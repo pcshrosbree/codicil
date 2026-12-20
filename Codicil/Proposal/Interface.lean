@@ -3,7 +3,7 @@ import Codicil.Source
 /-!
 # Format proposal: what the worked rules assume
 
-The six worked rules of the format proposal need verification types, the type
+The worked rules of the format proposal need verification types, the type
 relations and the exception-handling blocks. Those shared definitions are not
 written yet: two blind authors write them, from the standard, after the format is
 approved. So that this proposal does not anticipate their reading, the worked

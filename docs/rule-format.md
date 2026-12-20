@@ -219,11 +219,16 @@ instruction has a rule of its own, with its own clauses. It is not the rule for
 | the further condition | none | boxed thisType is verifier-assignable-to the type the method belongs to |
 
 ```lean
+  .test .constrained_this (T.VerifierAssignableTo (T.boxed thisType) m.owner) <|
   .bind .constrained_stack (popCall m.params.length s.stack) fun (ptr, args, rest) =>
+  .test .constrained_args (Forall₂ T.VerifierAssignableTo args m.params) <|
   .bind .constrained_ptr_byref (T.pointee ptr) fun pointee =>
   .test .constrained_ptr_type (pointee = thisType) <|
-  .test .constrained_this (T.VerifierAssignableTo (T.boxed thisType) m.owner) <|
 ```
+
+Each condition stands below only the lines whose values it reads. The condition on
+boxed thisType reads neither the stack nor ptr, so it comes first and is reported
+whatever the stack holds.
 
 With one method and one stack, a managed pointer to a value type under an `int32`,
 the examples show `callvirt` rejected as unverifiable by `callvirt_this`, and
@@ -311,7 +316,13 @@ one, a new predicate or table. No failure rules and no proofs.
 - **`constrained.` covers the `callvirt` form only.** The augments document also
   allows the prefix on `call` and `ldftn`, for a virtual static method of an
   interface. Those forms are not written, and until they are, the worked rule rejects
-  them, which is wrong for such a method.
+  them, which is wrong for such a method. The clause `constrained_follows` cites the
+  standard only, because the augments document does not support it.
+- **"A managed pointer to thisType" is tested as equality of types.** With the
+  placeholder types, `constrained_ptr_type` asks that the type ptr points to be the
+  same type as thisType. Whether §III.2.1 means identity of types, identity of
+  verification types, or the standard's pointer-element-compatible-with relation is
+  to be settled when the type definitions are written.
 - **The blind authors do not see these rules.** Every worked instruction is in the
   first slice. The authors get a description of the format with one example of
   an instruction outside the slice, written for that purpose. The worked rules then

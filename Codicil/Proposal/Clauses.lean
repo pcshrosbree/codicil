@@ -1,7 +1,7 @@
 import Codicil.Source
 
 /-!
-# Format proposal: the clauses of the six worked rules
+# Format proposal: the clauses of the worked rules
 
 A *clause* is one thing a rule says: a condition on the stack before, a side
 condition, or a definition of the result. Each clause has an identifier here,
@@ -300,11 +300,12 @@ def ClauseId.info : ClauseId → ClauseInfo
   | .constrained_follows =>
     { kind := requires invalid
       text := "the prefix is immediately followed by a callvirt instruction"
+      -- The augments document replaces the paragraph cited second, and permits the
+      -- prefix on `call` and `ldftn` as well. It is not cited: it does not support
+      -- this clause, which states the standard's condition for the form written so far.
       sources :=
         [ std .III [2, 1] "Correctness, sentence 1"
-        , std .III [2, 1] "Description, sentence 1"
-        , .augment "III.2.1, constrained. - (prefix) invoke a member on a value of a variable \
-            type (page 316)" ] }
+        , std .III [2, 1] "Description, sentence 1" ] }
   | .constrained_type_token =>
     { kind := requires invalid
       text := "thisType is a typedef, typeref or typespec token that refers to a type"

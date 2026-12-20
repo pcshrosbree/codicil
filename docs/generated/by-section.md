@@ -199,7 +199,3 @@ For each section of ECMA-335 that a clause or a finding cites: the clauses that 
 - [`constrained_args`](rules/constrained.md): Verifiability, item (c)
 - [`constrained_result`](rules/constrained.md): Verifiability, paragraph after item (d)
 
-## The augments document
-
-- [`constrained_follows`](rules/constrained.md): “III.2.1, constrained. - (prefix) invoke a member on a value of a variable type (page 316)”
-

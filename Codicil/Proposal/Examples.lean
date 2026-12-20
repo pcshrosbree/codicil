@@ -98,6 +98,16 @@ def M : Method Toy where
 /-- The same method without `localsinit`. -/
 def MNoInit : Method Toy := { M with localsInit := false }
 
+/-- The same method, with token 3 added: an instance method on `string` taking
+`(int32)` and returning nothing. -/
+def MString : Method Toy :=
+  { M with
+    callee := fun
+      | 3 => some
+          { owner := .string, this := some .string, params := [.int32], ret := none
+            accessible := true, abstract := false }
+      | t => M.callee t }
+
 /-- **Mutually protecting:** two catch handlers on one try block. Two entries
 share the protected block 4–8, with handlers at 8–12 and 12–16. -/
 def MMutual : Method Toy :=
@@ -361,6 +371,30 @@ example :
 example :
     (step T M 0 ⟨[.constrained 10], .callvirt 2⟩ ⟨[.int32, .byref .int32]⟩).failed
       = [.constrained_ptr_type] := by decide
+
+-- A condition that does not read ptr is reported whatever ptr is. Here ptr is
+-- not a managed pointer and the argument has the wrong type: both are reported.
+example :
+    (step T M 0 ⟨[.constrained 11], .callvirt 2⟩ ⟨[.float, .string]⟩).failed
+      = [.constrained_args, .constrained_ptr_byref] := by decide
+example :
+    (step T M 0 ⟨[.constrained 11], .callvirt 2⟩ ⟨[.float, .string]⟩).verdict?
+      = some .invalid := by decide
+
+-- The condition on boxed thisType reads neither the stack nor ptr. The boxed
+-- value type is `object`, which is not verifier-assignable-to `string`.
+example :
+    stackAfter (step T MString 0 ⟨[.constrained 11], .callvirt 3⟩ ⟨[.int32, .byref .string]⟩)
+      = some [] := by decide
+example :
+    (step T MString 0 ⟨[.constrained 10], .callvirt 3⟩ ⟨[.int32, .byref .value]⟩).failed
+      = [.constrained_this] := by decide
+example :
+    (step T MString 0 ⟨[.constrained 10], .callvirt 3⟩ ⟨[]⟩).failed
+      = [.constrained_this, .constrained_stack] := by decide
+example :
+    (step T MString 0 ⟨[.constrained 10], .callvirt 3⟩ ⟨[.int32, .object]⟩).failed
+      = [.constrained_this, .constrained_ptr_byref] := by decide
 
 -- The type token must name a type.
 example :

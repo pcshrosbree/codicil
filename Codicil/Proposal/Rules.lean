@@ -1,7 +1,7 @@
 import Codicil.Proposal.Predicates
 
 /-!
-# Format proposal: the six worked rules
+# Format proposal: the worked rules
 
 Each rule is written once, as a clause tree: one line per clause, giving the
 clause and the condition it states. Read a rule from the top; the last line is
@@ -168,7 +168,18 @@ rule of its own; it is not the rule for `callvirt` with lines added. Where
 `this` type, the prefixed form asks that ptr be a managed pointer to thisType
 and that boxed thisType be verifier-assignable-to the type the method belongs
 to. The first line reads the whole instruction, prefixes and operation: the
-prefix must come immediately before a `callvirt`. -/
+prefix must come immediately before a `callvirt`.
+
+Each condition stands below only the lines whose values it reads. The condition
+on boxed thisType reads neither the stack nor ptr, and the condition on the
+arguments does not read what ptr points to, so each is reported whether or not
+ptr is a managed pointer.
+
+This rule is the standard's §III.2.1 alone. The augments document replaces the
+first paragraph of that section's Description so that the prefix is also
+permitted on `call` and `ldftn`; those two forms are not written yet, and until
+they are, this rule rejects them. The clause `constrained_follows` therefore
+cites the standard only. -/
 
 def constrainedShape : Shape :=
   .bind .constrained_follows <|
@@ -177,11 +188,11 @@ def constrainedShape : Shape :=
   .test .constrained_has_this <|
   .test .constrained_accessible <|
   .test .constrained_no_byref_return <|
+  .test .constrained_this <|
   .bind .constrained_stack <|
+  .test .constrained_args <|
   .bind .constrained_ptr_byref <|
   .test .constrained_ptr_type <|
-  .test .constrained_this <|
-  .test .constrained_args <|
   .done .constrained_result
 
 def constrainedRule [DecidableEq Ty] (i : Instr) (s : State Ty) :
@@ -192,11 +203,11 @@ def constrainedRule [DecidableEq Ty] (i : Instr) (s : State Ty) :
   .test .constrained_has_this (m.this.isSome = true) <|
   .test .constrained_accessible (m.accessible = true) <|
   .test .constrained_no_byref_return (NoByrefReturn T m) <|
+  .test .constrained_this (T.VerifierAssignableTo (T.boxed thisType) m.owner) <|
   .bind .constrained_stack (popCall m.params.length s.stack) fun (ptr, args, rest) =>
+  .test .constrained_args (Forall₂ T.VerifierAssignableTo args m.params) <|
   .bind .constrained_ptr_byref (T.pointee ptr) fun pointee =>
   .test .constrained_ptr_type (pointee = thisType) <|
-  .test .constrained_this (T.VerifierAssignableTo (T.boxed thisType) m.owner) <|
-  .test .constrained_args (Forall₂ T.VerifierAssignableTo args m.params) <|
   .done .constrained_result ⟨some ⟨(m.ret.map T.intermediate).toList ++ rest⟩, []⟩
 
 /-! ## volatile. — pointer reference is volatile (§III.2.6)
