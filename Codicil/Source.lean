@@ -55,6 +55,10 @@ inductive ClauseKind where
   | requires (onFail : Verdict)
   /-- Defines part of the result (the stack after, a successor). It cannot fail. -/
   | defines
+  /-- Records that something is accepted. It cannot fail. It exists so that a
+  choice to accept, where the sources are silent, is a clause with a source like
+  any other, and an accepted instruction can report that it rests on it. -/
+  | allows
   deriving DecidableEq, Repr
 
 /-- The data attached to one clause. -/
@@ -88,6 +92,10 @@ structure Finding where
   summary : String
   /-- What this project does meanwhile. -/
   workingChoice : String
+  /-- The clauses, by name, in which the working choice is made. -/
+  clauses : List String
+  /-- If no clause carries the working choice yet, why not. -/
+  pending : Option String := none
   deriving Repr
 
 end Codicil

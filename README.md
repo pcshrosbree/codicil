@@ -13,7 +13,9 @@ exists is the charter and a proposed format for rules, shown on six worked rules
 |---|---|
 | Charter and list of sources | Written: [`CHARTER.md`](CHARTER.md), [`SOURCES.md`](SOURCES.md) |
 | Rule format | **Proposed**, not yet approved: [`docs/rule-format.md`](docs/rule-format.md) |
-| Six worked rules (`ldloc`, `stloc`, `add`, `call`, `leave`, `volatile. ldind`) | A demonstration of the format. Written in both forms, and **proved** to agree. They rest on placeholder type definitions and are not yet the project's reading of these instructions. |
+| How a rule is read: when it accepts, which clauses fail, the verdict, and the checker | **Proved**, once for every rule: the checker agrees exactly with the rules |
+| Six worked rules (`ldloc`, `stloc`, `add`, `call`, `leave`, `volatile. ldind`) | A demonstration of the format. They rest on placeholder type definitions and are not yet the project's reading of these instructions. |
+| Conventions for classes of finding | **Proposed**, not in force: [`docs/proposed-conventions.md`](docs/proposed-conventions.md) |
 | Examples that run the checker on the worked rules | **Tested** only. Passing examples show that the checker is consistent with what their author expected. They are not evidence that a rule reads the standard correctly. |
 | Shared definitions: verification types, the three type relations, the merge of stack states, the exception-handling rules | **Not yet written** |
 | Laws of the type relations and of the merge | **Not yet written** |
@@ -30,9 +32,10 @@ the rule beside the clause it cites.
 ECMA-335 says which CIL programs are *verifiable* in prose, tables and a sketch of an
 algorithm. Codicil writes one reading of that text down formally:
 
-- **Rules** in the style of inference rules, one for each way an instruction can be
-  accepted or rejected.
-- **An executable checker** that computes what the rules say.
+- **Rules**, one for each instruction: its conditions, clause by clause, and its
+  result.
+- **An executable checker** that computes what the rules say, and reports every
+  clause that fails.
 - **Proofs** that the rules and the checker agree exactly.
 - **A source for every clause**, held as data beside the rule: the partition, section
   and paragraph of the standard, or a heading of the augments document.
@@ -51,8 +54,9 @@ specification can later be compared with them. See the [charter](CHARTER.md).
 - [`docs/generated/rules.md`](docs/generated/rules.md) lists every rule with its
   clauses and sources, and the findings so far. It is generated from the Lean source.
 - The Lean source is in [`Codicil/`](Codicil/). The worked rules are in
-  `Codicil/Proposal/`: `Rules.lean` (the rules), `Checker.lean` (the checker) and
-  `Agreement.lean` (the proofs).
+  `Codicil/Proposal/`: `Clauses.lean` (the clauses and their sources), `Rules.lean`
+  (the rules), `Predicates.lean` (the tables and predicates the rules use) and
+  `Tree.lean` (how any rule is read and checked, with the proofs).
 
 ## Building and checking
 
@@ -93,3 +97,7 @@ in this work is licensed in the same way, without additional terms.
 
 The codicil name and logo are covered by the same licence; see
 [`assets/README.md`](assets/README.md).
+
+[`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md) is the exception: it is adapted from the
+[Contributor Covenant](https://www.contributor-covenant.org/version/3/0/), version
+3.0, and is licensed under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).

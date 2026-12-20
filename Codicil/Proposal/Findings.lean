@@ -34,7 +34,8 @@ def findings : List Finding :=
         local's type; call asks for \"the correct number and type of arguments\"; the table \
         that would settle it for call, Table III.9, is informative."
       workingChoice := "A failed verifier-assignable-to condition is unverifiable. A missing \
-        stack item, or an operand type that an operand type table marks ✗, is invalid." }
+        stack item, or an operand type that an operand type table marks ✗, is invalid."
+      clauses := ["stloc_assignable", "call_this", "call_args", "ldind_assignable", "add_valid"] }
   , { id := "F-002"
       kind := .conflict
       about :=
@@ -46,7 +47,8 @@ def findings : List Finding :=
         one of the listed instructions, while the Correctness and Verifiability paragraph says \
         it \"should\" be followed by one. The same paragraph for unaligned. says \"shall\"."
       workingChoice := "Read as \"shall\": volatile. before any other instruction is invalid, \
-        as §III.2 paragraph 1 says of every prefix." }
+        as §III.2 paragraph 1 says of every prefix."
+      clauses := ["volatile_follows"] }
   , { id := "F-003"
       kind := .silent
       about :=
@@ -54,7 +56,8 @@ def findings : List Finding :=
         , std .III [1, 7, 1] "paragraph 4" ]
       summary := "The standard does not say whether the same prefix may appear twice on one \
         instruction (volatile. volatile. ldind.i4)."
-      workingChoice := "The worked rule accepts a repeated volatile. prefix." }
+      workingChoice := "The worked rule accepts a repeated volatile. prefix."
+      clauses := ["volatile_repeat"] }
   , { id := "F-004"
       kind := .silent
       about := [ std .III [3, 46] "Verifiability", std .III [1, 8] "whole clause" ]
@@ -62,7 +65,8 @@ def findings : List Finding :=
         and §III.1.8 does not mention leave. The conditions on leave are in §I.12.4.2.8.2.8, \
         which states them as conditions of validity."
       workingChoice := "Every condition of §I.12.4.2.8.2.8 is a validity condition; leave has \
-        no further verifiability condition." }
+        no further verifiability condition."
+      clauses := ["leave_target", "leave_src_handler", "leave_src_protected", "leave_src_catch", "leave_tgt_handler", "leave_tgt_protected"] }
   , { id := "F-005"
       kind := .ambiguous
       about := [ std .I [12, 4, 2, 8, 2, 8] "source, rules 2 and 3" ]
@@ -73,7 +77,8 @@ def findings : List Finding :=
         pairs of exception entries, not for pairs of blocks."
       workingChoice := "Disjoint from the block the rule is being applied to: the source's \
         protected block in rule 2, the source's handler in rule 3. Two blocks are disjoint when \
-        they share no address." }
+        they share no address."
+      clauses := ["leave_src_protected", "leave_src_catch"] }
   , { id := "F-006"
       kind := .ambiguous
       about :=
@@ -84,14 +89,16 @@ def findings : List Finding :=
         not define. Whether a load from a local in a method without localsinit is verifiable \
         therefore depends on an analysis left to the implementation."
       workingChoice := "No definite-assignment analysis: without localsinit, ldloc is \
-        unverifiable." }
+        unverifiable."
+      clauses := ["ldloc_init"] }
   , { id := "F-007"
       kind := .silent
       about := [ std .III [1, 5] "paragraph 1 and Table III.2" ]
       summary := "The operand type tables have rows and columns for six types. A value type or \
         a typed reference on the stack has none, and the standard does not say what an \
         arithmetic instruction applied to one is."
-      workingChoice := "Invalid, like a cell marked ✗." }
+      workingChoice := "Invalid, like a cell marked ✗."
+      clauses := ["add_tracked"] }
   , { id := "F-008"
       kind := .conflict
       about :=
@@ -102,7 +109,9 @@ def findings : List Finding :=
       summary := "The merge rules, and the introduction to the verification type system, cite \
         §III.1.8.1.2.2 for the type compatibility rules. That subclause is about \
         controlled-mutability managed pointers; the relation is defined in §III.1.8.1.2.3."
-      workingChoice := "Read both citations as §III.1.8.1.2.3." }
+      workingChoice := "Read both citations as §III.1.8.1.2.3."
+      clauses := []
+      pending := some "The merge of stack states is not written yet. None of the six worked rules uses it." }
   , { id := "F-009"
       kind := .ambiguous
       about :=
@@ -112,7 +121,8 @@ def findings : List Finding :=
         token\" among the things verification checks. Read alone, a bad token would make the \
         call unverifiable; but an instruction whose token names no method is not an \
         instruction the Description defines."
-      workingChoice := "A token that does not refer to a method makes the call invalid." }
+      workingChoice := "A token that does not refer to a method makes the call invalid."
+      clauses := ["call_token"] }
   , { id := "F-010"
       kind := .conflict
       about :=
@@ -123,7 +133,8 @@ def findings : List Finding :=
         shall be within the same filter, and its note says control \"cannot be transferred out \
         of a filter, fault handler, or finally handler via the leave(.s) instruction\"."
       workingChoice := "Follow §I.12.4.2.8.2.8, which states the rule: leave cannot exit a \
-        filter." }
+        filter."
+      clauses := ["leave_src_handler"] }
   ]
 
 end Codicil.Proposal

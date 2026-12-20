@@ -25,6 +25,12 @@ proof uses them, but they are declarations of the library, so they are listed.
 The audit report names every one of these declarations. Anything else that is unsafe,
 partial, opaque, or replaced at compile time fails the audit.
 
+The audit does not go by the name alone. It accepts a declaration as generated only
+if Lean records no source position for it, which is true of what the compiler
+generates and false of anything written in a file; if it carries exactly the marks
+above and no other; and if Lean itself reports the link to the declaration it was
+generated for.
+
 **What this means for trust.** A theorem in this library depends on Lean's kernel and
 on at most the three axioms `propext`, `Classical.choice` and `Quot.sound`. Running
 the checker as a compiled program depends, in addition, on the Lean compiler, the

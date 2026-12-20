@@ -1,377 +1,320 @@
-import Codicil.Proposal.Interface
-import Codicil.Proposal.Clauses
+import Codicil.Proposal.Predicates
 
 /-!
-# Format proposal: the six worked rules, as inference rules
+# Format proposal: the six worked rules
 
-Each constructor of `StepOp` and `Step` is one inference rule. Its premises are
-tagged with the clause they state (`Clause c p`), and a failure rule has one
-premise saying that a clause does not hold (`Violated c p`) and concludes
-`fail c`.
+Each rule is written once, as a clause tree: one line per clause, giving the
+clause and the condition it states. Read a rule from the top; the last line is
+the result.
 
-For each instruction there is one success rule, which cites every condition of
-the instruction, and one failure rule for each condition. A failure rule repeats
-only the premises it needs in order to be stated: a type condition on the top of
-the stack needs the stack to have a top.
+* `.bind c found fun x => …` — clause `c` holds when `found` yields a value, and
+  the lines below may use it as `x`. They need this clause.
+* `.test c p` — clause `c` holds when `p` does. The lines below do not need it.
+* `.note c` — clause `c` always holds.
+* `.done c result` — clause `c` defines the result.
 
-More than one failure rule can apply to the same instruction and state. The
-verdict is then computed from all the failed clauses, by `verdictOf`.
+Before each rule comes its *shape*: the same clauses with the conditions left
+out. The shape is the declared record of which clause needs which, and Lean
+rejects a rule that does not have the shape declared for it.
+
+Nothing else is written per instruction. When a rule accepts, which clauses
+fail, the verdict, the checker, and the proofs that these agree, all come from
+`Codicil.Proposal.Tree`.
 -/
 
 namespace Codicil.Proposal
 
-/-! ## Table III.2, for `add` -/
-
-/-- A cell of an operand type table (§III.1.5). -/
-inductive Cell where
-  /-- The cell holds a result type and is not shaded. -/
-  | verifiable (result : Num)
-  /-- The cell is shaded: "a CIL instruction that is not verifiable". -/
-  | unverifiable
-  /-- The cell is marked ✗, or lists instructions that do not include this one. -/
-  | invalid
-  deriving DecidableEq, Repr
-
-/-- Table III.2 (Binary Numeric Operations), read for `add`: the cell for
-`A add B`, where `A` is the type of value1 and `B` the type of value2.
-Transcribed from the PDF, printed page 302. -/
-def addCell : Kind → Kind → Cell
-  | .num .int32,     .num .int32     => .verifiable .int32
-  | .num .int32,     .num .nativeInt => .verifiable .nativeInt
-  | .num .int32,     .byref          => .unverifiable
-  | .num .int64,     .num .int64     => .verifiable .int64
-  | .num .nativeInt, .num .int32     => .verifiable .nativeInt
-  | .num .nativeInt, .num .nativeInt => .verifiable .nativeInt
-  | .num .nativeInt, .byref          => .unverifiable
-  | .num .F,         .num .F         => .verifiable .F
-  | .byref,          .num .int32     => .unverifiable
-  | .byref,          .num .nativeInt => .unverifiable
-  | _,               _               => .invalid
-
-/-! ## The exception-handling conditions on `leave` (§I.12.4.2.8.2.8)
-
-"For the source and each target of an instruction, consider each protected
-block, filter, or handler that encloses that address" (§I.12.4.2.8.2). Each
-condition below therefore ranges over every block of the method. -/
-
-/-- A filter, fault handler or finally handler: the blocks `leave` cannot exit. -/
-def BlockKind.isSealed : BlockKind → Bool
-  | .filter | .faultHandler | .finallyHandler => true
-  | _ => false
-
-/-- A catch handler or filtered handler. -/
-def BlockKind.isCatching : BlockKind → Bool
-  | .catchHandler | .filteredHandler => true
-  | _ => false
-
-/-- The address is not within any protected block. -/
-def InNoProtected (blocks : List Block) (a : Nat) : Prop :=
-  ∀ q ∈ blocks, q.kind = .tryBlock → q.has a = false
-
-/-- Source, rule 1. -/
-def LeaveSrcHandler (blocks : List Block) (src tgt : Nat) : Prop :=
-  ∀ b ∈ blocks, b.kind.isSealed = true → b.has src = true → b.has tgt = true
-
-/-- Source, rule 2. -/
-def LeaveSrcProtected (blocks : List Block) (src tgt : Nat) : Prop :=
-  ∀ b ∈ blocks, b.kind = .tryBlock → b.has src = true →
-      b.has tgt = true
-    ∨ (∃ q ∈ blocks, q.kind = .tryBlock ∧ q.encloses b = true ∧ q.has tgt = true)
-    ∨ (∃ q ∈ blocks, q.kind = .tryBlock ∧ q.disjoint b = true ∧ q.start = tgt)
-    ∨ InNoProtected blocks tgt
-
-/-- Source, rule 3. -/
-def LeaveSrcCatch (blocks : List Block) (src tgt : Nat) : Prop :=
-  ∀ h ∈ blocks, h.kind.isCatching = true → h.has src = true →
-      h.has tgt = true
-    ∨ (∃ p ∈ blocks, p.kind = .tryBlock ∧ p.entry = h.entry ∧ p.has tgt = true)
-    ∨ (∃ q ∈ blocks, q.kind = .tryBlock ∧ q.encloses h = true ∧ q.has tgt = true)
-    ∨ (∃ q ∈ blocks, q.kind = .tryBlock ∧ q.disjoint h = true ∧ q.start = tgt)
-    ∨ InNoProtected blocks tgt
-
-/-- Target, rule 1. -/
-def LeaveTgtHandler (blocks : List Block) (src tgt : Nat) : Prop :=
-  ∀ b ∈ blocks, b.kind ≠ .tryBlock → b.has tgt = true → b.has src = true
-
-/-- `h` is a catch handler or filtered handler associated with the protected
-block `b`: it belongs to an exception entry whose protected block has the same
-addresses as `b`. Two entries can share one protected block ("they mutually
-protect", §I.12.4.2.7); the handlers of both are then associated with it. -/
-def AssociatedHandler (blocks : List Block) (b h : Block) : Prop :=
-  h.kind.isCatching = true
-    ∧ ∃ p ∈ blocks, p.kind = .tryBlock ∧ p.entry = h.entry
-        ∧ p.start = b.start ∧ p.stop = b.stop
-
-/-- Target, rule 2. -/
-def LeaveTgtProtected (blocks : List Block) (src tgt : Nat) : Prop :=
-  ∀ b ∈ blocks, b.kind = .tryBlock → b.has tgt = true → tgt ≠ b.start →
-      b.has src = true
-    ∨ (∃ h ∈ blocks, AssociatedHandler blocks b h ∧ h.has src = true)
-
-/-! ## The rules -/
-
-/-- `Forall₂ R as bs`: the two lists have the same length, and `R` holds of each
-pair of corresponding items. -/
-inductive Forall₂ {α β : Type} (R : α → β → Prop) : List α → List β → Prop
-  | nil : Forall₂ R [] []
-  | cons {a : α} {b : β} {as : List α} {bs : List β} :
-      R a b → Forall₂ R as bs → Forall₂ R (a :: as) (b :: bs)
-
-/-- The outcome of one rule: the successors, or the clause that failed. -/
-inductive Outcome (Ty : Type) where
-  | ok (succ : Succ Ty)
-  | fail (clause : ClauseId)
-
-/-- The number of `this` pointers the method takes: one or none. -/
-def Callee.thisCount {Ty : Type} (m : Callee Ty) : Nat := m.this.toList.length
-
-/-- The number of items a call pops. -/
-def Callee.arity {Ty : Type} (m : Callee Ty) : Nat := m.thisCount + m.params.length
-
-/-- The type `ldind.<type>` pushes, given the type `t` that addr points to. -/
-def ldindResult {Ty : Type} (T : Types Ty) (type : IndType) (t : Ty) : Ty :=
-  match type with
-  | .ref => T.verification t
-  | ty => T.intermediate (T.ofInd ty)
-
-/-- The instructions `volatile.` may precede (§III.2.6). Of the worked
-instructions only `ldind` is one. -/
-def Op.volatileAllowed : Op → Bool
-  | .ldind _ => true
-  | _ => false
-
 section
 variable {Ty : Type} (T : Types Ty) (M : Method Ty)
 
-/-- `StepOp T M pc op s o`: the instruction `op`, without prefixes, at address
-`pc` of method `M`, in state `s`, has outcome `o`. -/
-inductive StepOp (pc : Nat) : Op → State Ty → Outcome Ty → Prop
+/-! ## ldloc — load local variable onto the stack (§III.3.43) -/
 
-  /- ### ldloc — load local variable onto the stack (§III.3.43) -/
+def ldlocShape : Shape :=
+  .test .ldloc_range <|
+  .test .ldloc_init <|
+  .bind .ldloc_index <|
+  .done .ldloc_result
 
-  | ldloc_ok {n : Nat} {s s' : State Ty} {t : Ty} :
-      Clause .ldloc_index (M.locals[n]? = some t) →
-      Clause .ldloc_range (n ≤ 65534) →
-      Clause .ldloc_init (M.localsInit = true) →
-      Clause .ldloc_result (s' = ⟨T.intermediate t :: s.stack⟩) →
-      StepOp pc (.ldloc n) s (.ok ⟨some s', []⟩)
-  | ldloc_fail_index {n : Nat} {s : State Ty} :
-      Violated .ldloc_index (∃ t, M.locals[n]? = some t) →
-      StepOp pc (.ldloc n) s (.fail .ldloc_index)
-  | ldloc_fail_range {n : Nat} {s : State Ty} :
-      Violated .ldloc_range (n ≤ 65534) →
-      StepOp pc (.ldloc n) s (.fail .ldloc_range)
-  | ldloc_fail_init {n : Nat} {s : State Ty} :
-      Violated .ldloc_init (M.localsInit = true) →
-      StepOp pc (.ldloc n) s (.fail .ldloc_init)
+def ldlocRule (n : Nat) (s : State Ty) : Rule (Succ Ty) ldlocShape :=
+  .test .ldloc_range (n ≤ 65534) <|
+  .test .ldloc_init (M.localsInit = true) <|
+  .bind .ldloc_index M.locals[n]? fun t =>
+  .done .ldloc_result ⟨some ⟨T.intermediate t :: s.stack⟩, []⟩
 
-  /- ### stloc — pop value from stack to local variable (§III.3.63) -/
+/-! ## stloc — pop value from stack to local variable (§III.3.63) -/
 
-  | stloc_ok {n : Nat} {s s' : State Ty} {v t : Ty} {rest : List Ty} :
-      Clause .stloc_stack (s.stack = v :: rest) →
-      Clause .stloc_index (M.locals[n]? = some t) →
-      Clause .stloc_range (n ≤ 65534) →
-      Clause .stloc_assignable (T.VerifierAssignableTo v t) →
-      Clause .stloc_result (s' = ⟨rest⟩) →
-      StepOp pc (.stloc n) s (.ok ⟨some s', []⟩)
-  | stloc_fail_stack {n : Nat} {s : State Ty} :
-      Violated .stloc_stack (∃ v rest, s.stack = v :: rest) →
-      StepOp pc (.stloc n) s (.fail .stloc_stack)
-  | stloc_fail_index {n : Nat} {s : State Ty} :
-      Violated .stloc_index (∃ t, M.locals[n]? = some t) →
-      StepOp pc (.stloc n) s (.fail .stloc_index)
-  | stloc_fail_range {n : Nat} {s : State Ty} :
-      Violated .stloc_range (n ≤ 65534) →
-      StepOp pc (.stloc n) s (.fail .stloc_range)
-  | stloc_fail_assignable {n : Nat} {s : State Ty} {v t : Ty} {rest : List Ty} :
-      Clause .stloc_stack (s.stack = v :: rest) →
-      Clause .stloc_index (M.locals[n]? = some t) →
-      Violated .stloc_assignable (T.VerifierAssignableTo v t) →
-      StepOp pc (.stloc n) s (.fail .stloc_assignable)
+def stlocShape : Shape :=
+  .test .stloc_range <|
+  .bind .stloc_stack <|
+  .bind .stloc_index <|
+  .test .stloc_assignable <|
+  .done .stloc_result
 
-  /- ### add — add numeric values (§III.3.1) -/
+def stlocRule (n : Nat) (s : State Ty) : Rule (Succ Ty) stlocShape :=
+  .test .stloc_range (n ≤ 65534) <|
+  .bind .stloc_stack (top1 s.stack) fun (v, rest) =>
+  .bind .stloc_index M.locals[n]? fun t =>
+  .test .stloc_assignable (T.VerifierAssignableTo v t) <|
+  .done .stloc_result ⟨some ⟨rest⟩, []⟩
 
-  | add_ok {s s' : State Ty} {v1 v2 : Ty} {rest : List Ty} {k1 k2 : Kind} {r : Num} :
-      Clause .add_stack (s.stack = v2 :: v1 :: rest) →
-      Clause .add_tracked (T.kind v1 = some k1 ∧ T.kind v2 = some k2) →
-      Clause .add_valid (addCell k1 k2 ≠ .invalid) →
-      Clause .add_verifiable (addCell k1 k2 = .verifiable r) →
-      Clause .add_result (s' = ⟨T.ofNum r :: rest⟩) →
-      StepOp pc .add s (.ok ⟨some s', []⟩)
-  | add_fail_stack {s : State Ty} :
-      Violated .add_stack (∃ v2 v1 rest, s.stack = v2 :: v1 :: rest) →
-      StepOp pc .add s (.fail .add_stack)
-  | add_fail_tracked {s : State Ty} {v1 v2 : Ty} {rest : List Ty} :
-      Clause .add_stack (s.stack = v2 :: v1 :: rest) →
-      Violated .add_tracked (∃ k1 k2, T.kind v1 = some k1 ∧ T.kind v2 = some k2) →
-      StepOp pc .add s (.fail .add_tracked)
-  | add_fail_valid {s : State Ty} {v1 v2 : Ty} {rest : List Ty} {k1 k2 : Kind} :
-      Clause .add_stack (s.stack = v2 :: v1 :: rest) →
-      Clause .add_tracked (T.kind v1 = some k1 ∧ T.kind v2 = some k2) →
-      Violated .add_valid (addCell k1 k2 ≠ .invalid) →
-      StepOp pc .add s (.fail .add_valid)
-  | add_fail_verifiable {s : State Ty} {v1 v2 : Ty} {rest : List Ty} {k1 k2 : Kind} :
-      Clause .add_stack (s.stack = v2 :: v1 :: rest) →
-      Clause .add_tracked (T.kind v1 = some k1 ∧ T.kind v2 = some k2) →
-      Clause .add_valid (addCell k1 k2 ≠ .invalid) →
-      Violated .add_verifiable (∃ r, addCell k1 k2 = .verifiable r) →
-      StepOp pc .add s (.fail .add_verifiable)
+/-! ## add — add numeric values (§III.3.1) -/
 
-  /- ### call — call a method (§III.3.19), "typical use" only -/
+def addShape : Shape :=
+  .bind .add_stack <|
+  .bind .add_tracked <|
+  .test .add_valid <|
+  .bind .add_verifiable <|
+  .done .add_result
 
-  | call_ok {tok : Nat} {s s' : State Ty} {m : Callee Ty} {actuals rest : List Ty} :
-      Clause .call_token (M.callee tok = some m) →
-      Clause .call_stack (s.stack = actuals.reverse ++ rest ∧ actuals.length = m.arity) →
-      Clause .call_this
-        (∀ tt a, m.this = some tt → actuals.head? = some a → T.VerifierAssignableTo a tt) →
-      Clause .call_args
-        (Forall₂ T.VerifierAssignableTo (actuals.drop m.thisCount) m.params) →
-      Clause .call_accessible (m.accessible = true) →
-      Clause .call_not_abstract (m.abstract = false) →
-      Clause .call_no_byref_return (∀ r, m.ret = some r → T.pointee r = none) →
-      Clause .call_result (s' = ⟨(m.ret.map T.intermediate).toList ++ rest⟩) →
-      StepOp pc (.call tok) s (.ok ⟨some s', []⟩)
-  | call_fail_token {tok : Nat} {s : State Ty} :
-      Violated .call_token (∃ m, M.callee tok = some m) →
-      StepOp pc (.call tok) s (.fail .call_token)
-  | call_fail_stack {tok : Nat} {s : State Ty} {m : Callee Ty} :
-      Clause .call_token (M.callee tok = some m) →
-      Violated .call_stack
-        (∃ actuals rest : List Ty,
-          s.stack = actuals.reverse ++ rest ∧ actuals.length = m.arity) →
-      StepOp pc (.call tok) s (.fail .call_stack)
-  | call_fail_this {tok : Nat} {s : State Ty} {m : Callee Ty} {actuals rest : List Ty} :
-      Clause .call_token (M.callee tok = some m) →
-      Clause .call_stack (s.stack = actuals.reverse ++ rest ∧ actuals.length = m.arity) →
-      Violated .call_this
-        (∀ tt a, m.this = some tt → actuals.head? = some a → T.VerifierAssignableTo a tt) →
-      StepOp pc (.call tok) s (.fail .call_this)
-  | call_fail_args {tok : Nat} {s : State Ty} {m : Callee Ty} {actuals rest : List Ty} :
-      Clause .call_token (M.callee tok = some m) →
-      Clause .call_stack (s.stack = actuals.reverse ++ rest ∧ actuals.length = m.arity) →
-      Violated .call_args
-        (Forall₂ T.VerifierAssignableTo (actuals.drop m.thisCount) m.params) →
-      StepOp pc (.call tok) s (.fail .call_args)
-  | call_fail_accessible {tok : Nat} {s : State Ty} {m : Callee Ty} :
-      Clause .call_token (M.callee tok = some m) →
-      Violated .call_accessible (m.accessible = true) →
-      StepOp pc (.call tok) s (.fail .call_accessible)
-  | call_fail_abstract {tok : Nat} {s : State Ty} {m : Callee Ty} :
-      Clause .call_token (M.callee tok = some m) →
-      Violated .call_not_abstract (m.abstract = false) →
-      StepOp pc (.call tok) s (.fail .call_not_abstract)
-  | call_fail_byref_return {tok : Nat} {s : State Ty} {m : Callee Ty} :
-      Clause .call_token (M.callee tok = some m) →
-      Violated .call_no_byref_return (∀ r, m.ret = some r → T.pointee r = none) →
-      StepOp pc (.call tok) s (.fail .call_no_byref_return)
+def addRule (s : State Ty) : Rule (Succ Ty) addShape :=
+  .bind .add_stack (top2 s.stack) fun (v2, v1, rest) =>
+  .bind .add_tracked (kinds2 T v1 v2) fun (k1, k2) =>
+  .test .add_valid (addCell k1 k2 ≠ .invalid) <|
+  .bind .add_verifiable (addCell k1 k2).result? fun r =>
+  .done .add_result ⟨some ⟨T.ofNum r :: rest⟩, []⟩
 
-  /- ### leave — exit a protected region of code (§III.3.46) -/
+/-! ## call — call a method (§III.3.19), "typical use" only -/
 
-  | leave_ok {tgt : Nat} {s : State Ty} {σ : Succ Ty} :
-      Clause .leave_target (M.isInstr tgt = true) →
-      Clause .leave_src_handler (LeaveSrcHandler M.blocks pc tgt) →
-      Clause .leave_src_protected (LeaveSrcProtected M.blocks pc tgt) →
-      Clause .leave_src_catch (LeaveSrcCatch M.blocks pc tgt) →
-      Clause .leave_tgt_handler (LeaveTgtHandler M.blocks pc tgt) →
-      Clause .leave_tgt_protected (LeaveTgtProtected M.blocks pc tgt) →
-      Clause .leave_result (σ = ⟨none, [(tgt, ⟨[]⟩)]⟩) →
-      StepOp pc (.leave tgt) s (.ok σ)
-  | leave_fail_target {tgt : Nat} {s : State Ty} :
-      Violated .leave_target (M.isInstr tgt = true) →
-      StepOp pc (.leave tgt) s (.fail .leave_target)
-  | leave_fail_src_handler {tgt : Nat} {s : State Ty} :
-      Violated .leave_src_handler (LeaveSrcHandler M.blocks pc tgt) →
-      StepOp pc (.leave tgt) s (.fail .leave_src_handler)
-  | leave_fail_src_protected {tgt : Nat} {s : State Ty} :
-      Violated .leave_src_protected (LeaveSrcProtected M.blocks pc tgt) →
-      StepOp pc (.leave tgt) s (.fail .leave_src_protected)
-  | leave_fail_src_catch {tgt : Nat} {s : State Ty} :
-      Violated .leave_src_catch (LeaveSrcCatch M.blocks pc tgt) →
-      StepOp pc (.leave tgt) s (.fail .leave_src_catch)
-  | leave_fail_tgt_handler {tgt : Nat} {s : State Ty} :
-      Violated .leave_tgt_handler (LeaveTgtHandler M.blocks pc tgt) →
-      StepOp pc (.leave tgt) s (.fail .leave_tgt_handler)
-  | leave_fail_tgt_protected {tgt : Nat} {s : State Ty} :
-      Violated .leave_tgt_protected (LeaveTgtProtected M.blocks pc tgt) →
-      StepOp pc (.leave tgt) s (.fail .leave_tgt_protected)
+def callShape : Shape :=
+  .bind .call_token <|
+  .test .call_accessible <|
+  .test .call_not_abstract <|
+  .test .call_no_byref_return <|
+  .bind .call_stack <|
+  .test .call_this <|
+  .test .call_args <|
+  .done .call_result
 
-  /- ### ldind.<type> — load value indirect onto the stack (§III.3.42) -/
+def callRule (token : Nat) (s : State Ty) : Rule (Succ Ty) callShape :=
+  .bind .call_token (M.callee token) fun m =>
+  .test .call_accessible (m.accessible = true) <|
+  .test .call_not_abstract (m.abstract = false) <|
+  .test .call_no_byref_return (NoByrefReturn T m) <|
+  .bind .call_stack (popN m.arity s.stack) fun (actuals, rest) =>
+  .test .call_this (ThisAssignable T m actuals) <|
+  .test .call_args (Forall₂ T.VerifierAssignableTo (actuals.drop m.thisCount) m.params) <|
+  .done .call_result ⟨some ⟨(m.ret.map T.intermediate).toList ++ rest⟩, []⟩
 
-  | ldind_ok {type : IndType} {s s' : State Ty} {addr t : Ty} {rest : List Ty} :
-      Clause .ldind_stack (s.stack = addr :: rest) →
-      Clause .ldind_address
-        ((∃ t', T.pointee addr = some t') ∨ T.kind addr = some (.num .nativeInt)) →
-      Clause .ldind_managed (T.pointee addr = some t) →
-      Clause .ldind_ref_not_generic (type = .ref → T.isGenericParam t = false) →
-      Clause .ldind_ref_reference (type = .ref → T.isReference t = true) →
-      Clause .ldind_assignable (type ≠ .ref → T.AssignableTo t (T.ofInd type)) →
-      Clause .ldind_result (s' = ⟨ldindResult T type t :: rest⟩) →
-      StepOp pc (.ldind type) s (.ok ⟨some s', []⟩)
-  | ldind_fail_stack {type : IndType} {s : State Ty} :
-      Violated .ldind_stack (∃ addr rest, s.stack = addr :: rest) →
-      StepOp pc (.ldind type) s (.fail .ldind_stack)
-  | ldind_fail_address {type : IndType} {s : State Ty} {addr : Ty} {rest : List Ty} :
-      Clause .ldind_stack (s.stack = addr :: rest) →
-      Violated .ldind_address
-        ((∃ t', T.pointee addr = some t') ∨ T.kind addr = some (.num .nativeInt)) →
-      StepOp pc (.ldind type) s (.fail .ldind_address)
-  | ldind_fail_managed {type : IndType} {s : State Ty} {addr : Ty} {rest : List Ty} :
-      Clause .ldind_stack (s.stack = addr :: rest) →
-      Clause .ldind_address
-        ((∃ t', T.pointee addr = some t') ∨ T.kind addr = some (.num .nativeInt)) →
-      Violated .ldind_managed (∃ t, T.pointee addr = some t) →
-      StepOp pc (.ldind type) s (.fail .ldind_managed)
-  | ldind_fail_ref_not_generic {type : IndType} {s : State Ty} {addr t : Ty} {rest : List Ty} :
-      Clause .ldind_stack (s.stack = addr :: rest) →
-      Clause .ldind_managed (T.pointee addr = some t) →
-      Violated .ldind_ref_not_generic (type = .ref → T.isGenericParam t = false) →
-      StepOp pc (.ldind type) s (.fail .ldind_ref_not_generic)
-  | ldind_fail_ref_reference {type : IndType} {s : State Ty} {addr t : Ty} {rest : List Ty} :
-      Clause .ldind_stack (s.stack = addr :: rest) →
-      Clause .ldind_managed (T.pointee addr = some t) →
-      Violated .ldind_ref_reference (type = .ref → T.isReference t = true) →
-      StepOp pc (.ldind type) s (.fail .ldind_ref_reference)
-  | ldind_fail_assignable {type : IndType} {s : State Ty} {addr t : Ty} {rest : List Ty} :
-      Clause .ldind_stack (s.stack = addr :: rest) →
-      Clause .ldind_managed (T.pointee addr = some t) →
-      Violated .ldind_assignable (type ≠ .ref → T.AssignableTo t (T.ofInd type)) →
-      StepOp pc (.ldind type) s (.fail .ldind_assignable)
+/-! ## leave — exit a protected region of code (§III.3.46) -/
 
-/-- `Step T M pc i s o`: the instruction `i`, with its prefixes, at address `pc`
-of method `M`, in state `s`, has outcome `o`. -/
-inductive Step (pc : Nat) : Instr → State Ty → Outcome Ty → Prop
-  | plain {op : Op} {s : State Ty} {o : Outcome Ty} :
-      StepOp T M pc op s o →
-      Step pc ⟨[], op⟩ s o
+def leaveShape : Shape :=
+  .test .leave_target <|
+  .test .leave_src_handler <|
+  .test .leave_src_protected <|
+  .test .leave_src_catch <|
+  .test .leave_tgt_handler <|
+  .test .leave_tgt_protected <|
+  .done .leave_result
 
-  /- ### volatile. — pointer reference is volatile (§III.2.6) -/
+def leaveRule (pc target : Nat) : Rule (Succ Ty) leaveShape :=
+  .test .leave_target (M.isInstr target = true) <|
+  .test .leave_src_handler (LeaveSrcHandler M.blocks pc target) <|
+  .test .leave_src_protected (LeaveSrcProtected M.blocks pc target) <|
+  .test .leave_src_catch (LeaveSrcCatch M.blocks pc target) <|
+  .test .leave_tgt_handler (LeaveTgtHandler M.blocks pc target) <|
+  .test .leave_tgt_protected (LeaveTgtProtected M.blocks pc target) <|
+  .done .leave_result ⟨none, [(target, ⟨[]⟩)]⟩
 
-  | volatile_ok {ps : List Prefix} {op : Op} {s : State Ty} {σ : Succ Ty} :
-      Clause .volatile_follows (op.volatileAllowed = true) →
-      Clause .volatile_transparent (Step pc ⟨ps, op⟩ s (.ok σ)) →
-      Step pc ⟨.volatile :: ps, op⟩ s (.ok σ)
-  | volatile_fail_follows {ps : List Prefix} {op : Op} {s : State Ty} :
-      Violated .volatile_follows (op.volatileAllowed = true) →
-      Step pc ⟨.volatile :: ps, op⟩ s (.fail .volatile_follows)
-  | volatile_fail_inner {ps : List Prefix} {op : Op} {s : State Ty} {c : ClauseId} :
-      Clause .volatile_transparent (Step pc ⟨ps, op⟩ s (.fail c)) →
-      Step pc ⟨.volatile :: ps, op⟩ s (.fail c)
+/-! ## ldind.<type> — load value indirect onto the stack (§III.3.42) -/
 
-/-- `Rejected T M pc i s v`: the instruction is rejected, with verdict `v`.
+def ldindShape : Shape :=
+  .bind .ldind_stack <|
+  .test .ldind_address <|
+  .bind .ldind_managed <|
+  .test .ldind_ref_not_generic <|
+  .test .ldind_ref_reference <|
+  .test .ldind_assignable <|
+  .done .ldind_result
 
-"Only valid programs shall be verifiable" (§III.1.8.1, last paragraph). So the
-verdict is `invalid` if any failed clause makes the code invalid, and
-`unverifiable` if some clause fails and none of the failed clauses does. -/
-inductive Rejected (pc : Nat) (i : Instr) (s : State Ty) : Verdict → Prop
-  | invalid {c : ClauseId} :
-      Step T M pc i s (.fail c) →
-      c.onFail = .invalid →
-      Rejected pc i s .invalid
-  | unverifiable {c : ClauseId} :
-      Step T M pc i s (.fail c) →
-      (∀ c', Step T M pc i s (.fail c') → c'.onFail ≠ .invalid) →
-      Rejected pc i s .unverifiable
+def ldindRule (type : IndType) (s : State Ty) : Rule (Succ Ty) ldindShape :=
+  .bind .ldind_stack (top1 s.stack) fun (addr, rest) =>
+  .test .ldind_address
+    ((T.pointee addr).isSome = true ∨ T.kind addr = some (.num .nativeInt)) <|
+  .bind .ldind_managed (T.pointee addr) fun t =>
+  .test .ldind_ref_not_generic (type = .ref → T.isGenericParam t = false) <|
+  .test .ldind_ref_reference (type = .ref → T.isReference t = true) <|
+  .test .ldind_assignable (type ≠ .ref → T.AssignableTo t (T.ofInd type)) <|
+  .done .ldind_result ⟨some ⟨ldindResult T type t :: rest⟩, []⟩
+
+/-! ## volatile. — pointer reference is volatile (§III.2.6)
+
+A prefix adds its clauses in front of the rule of the instruction it precedes.
+`volatile.` changes nothing about that instruction, so it adds one condition and
+two notes. A prefix that changes what the instruction requires or produces, such
+as `constrained.` or `readonly.`, is written as a rule of its own for the
+prefixed instruction, not in this way. -/
+
+def prefixShape : List Prefix → Shape → Shape
+  | [], sh => sh
+  | .volatile :: ps, sh =>
+    .test .volatile_follows <|
+    .note .volatile_repeat <|
+    .note .volatile_transparent <|
+    prefixShape ps sh
+
+def prefixRule {σ : Type} (op : Op) :
+    (ps : List Prefix) → {sh : Shape} → Rule σ sh → Rule σ (prefixShape ps sh)
+  | [], _, r => r
+  | .volatile :: ps, _, r =>
+    .test .volatile_follows (op.volatileAllowed = true) <|
+    .note .volatile_repeat <|
+    .note .volatile_transparent <|
+    prefixRule op ps r
+
+/-! ## Every instruction -/
+
+/-- The shape of the rule for an instruction without prefixes. -/
+def Op.shape : Op → Shape
+  | .ldloc _ => ldlocShape
+  | .stloc _ => stlocShape
+  | .add => addShape
+  | .call _ => callShape
+  | .leave _ => leaveShape
+  | .ldind _ => ldindShape
+
+/-- The rule for an instruction without prefixes, at address `pc`, in state `s`. -/
+def opRule (pc : Nat) (s : State Ty) : (op : Op) → Rule (Succ Ty) op.shape
+  | .ldloc n => ldlocRule T M n s
+  | .stloc n => stlocRule T M n s
+  | .add => addRule T s
+  | .call token => callRule T M token s
+  | .leave target => leaveRule M pc target
+  | .ldind type => ldindRule T type s
+
+/-- The shape of the rule for an instruction with its prefixes. -/
+def Instr.shape (i : Instr) : Shape := prefixShape i.prefixes i.op.shape
+
+/-- The rule for an instruction with its prefixes. -/
+def rule (pc : Nat) (i : Instr) (s : State Ty) : Rule (Succ Ty) i.shape :=
+  prefixRule i.op i.prefixes (opRule T M pc s i.op)
+
+/-- `Accepted T M pc i s σ`: instruction `i` at address `pc` of method `M`, in
+state `s`, is accepted, with successors `σ`. -/
+def Accepted (pc : Nat) (i : Instr) (s : State Ty) (σ : Succ Ty) : Prop :=
+  (rule T M pc i s).Accepts σ
+
+/-- `Failed T M pc i s c`: clause `c` fails for instruction `i`. -/
+def Failed (pc : Nat) (i : Instr) (s : State Ty) (c : ClauseId) : Prop :=
+  (rule T M pc i s).Fails c
+
+/-- `Rejected T M pc i s v`: instruction `i` is rejected, with verdict `v`. -/
+def Rejected (pc : Nat) (i : Instr) (s : State Ty) (v : Verdict) : Prop :=
+  (rule T M pc i s).Rejects v
+
+/-- The checker: the successors, or every clause that failed. -/
+def step (pc : Nat) (i : Instr) (s : State Ty) : Result (Succ Ty) :=
+  (rule T M pc i s).run
 
 end
+
+/-- The conventions an instruction rests on when it is accepted: the clauses of
+its rule that the sources do not supply. -/
+def Instr.restsOn (i : Instr) : List ClauseId :=
+  i.shape.clauses.filter ClauseId.isConvention
+
+/-! ## Agreement
+
+Each is an instance of a theorem proved once in `Codicil.Proposal.Tree`. -/
+
+section
+variable {Ty : Type} {T : Types Ty} {M : Method Ty} {pc : Nat} {i : Instr} {s : State Ty}
+
+/-- **Agreement on acceptance.** -/
+theorem step_ok_iff {σ : Succ Ty} : Accepted T M pc i s σ ↔ step T M pc i s = .ok σ :=
+  Rule.run_ok_iff _ _
+
+/-- **Agreement on failed clauses.** -/
+theorem step_fail_iff {c : ClauseId} :
+    Failed T M pc i s c ↔ c ∈ (step T M pc i s).failed :=
+  Rule.run_fail_iff _ _
+
+/-- **Agreement on the verdict.** -/
+theorem rejected_iff {v : Verdict} :
+    Rejected T M pc i s v ↔ (step T M pc i s).verdict? = some v :=
+  Rule.run_verdict_iff _ _
+
+/-- **The rules are total.** -/
+theorem step_total : (∃ σ, Accepted T M pc i s σ) ∨ (∃ c, Failed T M pc i s c) :=
+  Rule.total _
+
+/-- **Acceptance is deterministic.** -/
+theorem accepted_unique {σ σ' : Succ Ty}
+    (h : Accepted T M pc i s σ) (h' : Accepted T M pc i s σ') : σ = σ' :=
+  Rule.accepts_unique _ h h'
+
+/-- **Acceptance and failure exclude each other.** -/
+theorem accepted_not_failed {σ : Succ Ty} {c : ClauseId}
+    (h : Accepted T M pc i s σ) : ¬ Failed T M pc i s c :=
+  Rule.accepts_not_fails _ h
+
+end
+
+/-! ## Checks on the form of the rules, as theorems -/
+
+/-- The shape of every worked rule, and of the `volatile.` prefix. -/
+def allShapes : List Shape :=
+  [ ldlocShape, stlocShape, addShape, callShape, leaveShape
+  , prefixShape [.volatile] ldindShape ]
+
+/-- Every clause belongs to exactly one rule. -/
+theorem every_clause_in_one_rule :
+    ∀ c ∈ ClauseId.all, ((allShapes.flatMap Shape.clauses).filter (· == c)).length = 1 := by
+  decide
+
+/-- A `bind` or `test` line carries a condition; a `note` line and the last line
+carry a clause that cannot fail; and the last line defines the result. -/
+def Shape.wellKinded : Shape → Bool
+  | .done c => c.info.kind == .defines
+  | .bind c rest | .test c rest =>
+    (match c.info.kind with
+      | .requires _ => true
+      | _ => false) && rest.wellKinded
+  | .note c rest =>
+    (match c.info.kind with
+      | .requires _ => false
+      | _ => true) && rest.wellKinded
+
+theorem shapes_wellKinded : ∀ sh ∈ allShapes, sh.wellKinded = true := by
+  decide
+
+/-- Each place where a validity clause needs a verifiability clause, with the
+reason it has to. When the verifiability clause fails, the validity clause is
+not checked, and the verdict is *unverifiable* although the instruction might
+also have been *invalid*. -/
+def crossVerdictNotes : List (ClauseId × ClauseId × String) :=
+  [ ( .ldind_ref_not_generic, .ldind_managed
+    , "The condition is about T, the type addr points to. T exists only when addr is a \
+       managed pointer; for a native int address there is no T to test." ) ]
+
+/-- `crossVerdictNotes` lists every such place, and no other. -/
+theorem crossVerdict_all_justified :
+    allShapes.flatMap Shape.crossVerdict = crossVerdictNotes.map (fun n => (n.1, n.2.1)) := by
+  decide
+
+/-! ## One rule restated as a classical inference rule
+
+A tree can be restated in the usual form, premises above and conclusion below,
+and the restatement proved. This is `stloc`. -/
+
+theorem stloc_accepts_iff {Ty : Type} {T : Types Ty} {M : Method Ty} {n : Nat} {s : State Ty}
+    {σ : Succ Ty} :
+    (stlocRule T M n s).Accepts σ ↔
+      ∃ v rest t,
+        s.stack = v :: rest
+        ∧ M.locals[n]? = some t
+        ∧ n ≤ 65534
+        ∧ T.VerifierAssignableTo v t
+        ∧ σ = ⟨some ⟨rest⟩, []⟩ := by
+  cases hs : s.stack with
+  | nil => simp [stlocRule, Rule.Accepts, top1, hs]
+  | cons v rest =>
+    simp only [stlocRule, Rule.Accepts, top1, hs]
+    constructor
+    · intro ⟨hr, a, ha, t, ht, hv, hσ⟩
+      cases ha
+      exact ⟨v, rest, t, rfl, ht, hr, hv, hσ⟩
+    · intro ⟨v', rest', t, hvr, ht, hr, hv, hσ⟩
+      cases hvr
+      exact ⟨hr, (v, rest), rfl, t, ht, hv, hσ⟩
 
 end Codicil.Proposal

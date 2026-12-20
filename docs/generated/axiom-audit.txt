@@ -1,62 +1,47 @@
 Codicil audit
 Lean 4.37.1
 
-Declarations checked: 1480 (624 theorems, compiler-generated ones included).
+Declarations checked: 1563 (639 theorems, compiler-generated ones included).
 Source files scanned: 9.
 Allowed axioms: [propext, Classical.choice, Quot.sound].
 
-#print axioms, for each of the 48 theorems written in the source:
+#print axioms, for each of the 33 theorems written in the source:
 
 'Codicil.Proposal.ClauseId.mem_all' depends on axioms: [propext]
 'Codicil.Proposal.ClauseId.sources_ne_nil' depends on axioms: [propext]
-'Codicil.Proposal.Result.failed_fail' does not depend on any axioms
-'Codicil.Proposal.Result.failed_of' does not depend on any axioms
-'Codicil.Proposal.Result.failed_ok' does not depend on any axioms
-'Codicil.Proposal.Result.of_eq_ok' depends on axioms: [propext]
-'Codicil.Proposal.Result.of_ne_fail_nil' depends on axioms: [propext]
+'Codicil.Proposal.Result.addFailure_ne_ok' depends on axioms: [propext]
+'Codicil.Proposal.Result.failed_addFailure' does not depend on any axioms
+'Codicil.Proposal.Rule.accepts_not_fails' depends on axioms: [propext, Quot.sound]
+'Codicil.Proposal.Rule.accepts_unique' depends on axioms: [propext, Quot.sound]
+'Codicil.Proposal.Rule.run_fail_iff' depends on axioms: [propext, Quot.sound]
+'Codicil.Proposal.Rule.run_fail_ne_nil' depends on axioms: [propext]
+'Codicil.Proposal.Rule.run_ok_iff' depends on axioms: [propext, Quot.sound]
+'Codicil.Proposal.Rule.run_verdict_iff' depends on axioms: [propext, Quot.sound]
+'Codicil.Proposal.Rule.total' depends on axioms: [propext, Quot.sound]
 'Codicil.Proposal.Types.assignableTo_iff' does not depend on any axioms
 'Codicil.Proposal.Types.verifierAssignableTo_iff' does not depend on any axioms
-'Codicil.Proposal.add_fail_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Codicil.Proposal.add_ok_iff' depends on axioms: [propext, Classical.choice]
+'Codicil.Proposal.accepted_not_failed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Codicil.Proposal.accepted_unique' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Codicil.Proposal.all2_iff' depends on axioms: [propext, Classical.choice]
 'Codicil.Proposal.associatedHandler_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Codicil.Proposal.call_fail_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Codicil.Proposal.call_ok_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Codicil.Proposal.check_eq_nil' depends on axioms: [propext]
-'Codicil.Proposal.eq_false_iff_not' depends on axioms: [propext]
+'Codicil.Proposal.crossVerdict_all_justified' does not depend on any axioms
+'Codicil.Proposal.every_clause_in_one_rule' does not depend on any axioms
 'Codicil.Proposal.inNoProtected_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Codicil.Proposal.ldind_fail_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Codicil.Proposal.ldind_ok_iff' depends on axioms: [propext, Classical.choice]
-'Codicil.Proposal.ldloc_fail_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Codicil.Proposal.ldloc_ok_iff' depends on axioms: [propext, Classical.choice]
 'Codicil.Proposal.leaveSrcCatch_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Codicil.Proposal.leaveSrcHandler_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Codicil.Proposal.leaveSrcProtected_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Codicil.Proposal.leaveTgtHandler_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Codicil.Proposal.leaveTgtProtected_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Codicil.Proposal.leave_fail_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Codicil.Proposal.leave_ok_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Codicil.Proposal.mem_check' depends on axioms: [propext]
 'Codicil.Proposal.noByrefReturn_iff' depends on axioms: [propext, Quot.sound]
 'Codicil.Proposal.rejected_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Codicil.Proposal.split_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Codicil.Proposal.stepOp_fail_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Codicil.Proposal.stepOp_fail_ne_nil' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Codicil.Proposal.stepOp_ok_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Codicil.Proposal.stepPrefixed_fail_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Codicil.Proposal.stepPrefixed_fail_ne_nil' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Codicil.Proposal.stepPrefixed_ok_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Codicil.Proposal.shapes_wellKinded' depends on axioms: [propext, Classical.choice]
 'Codicil.Proposal.step_fail_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Codicil.Proposal.step_fail_ne_nil' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Codicil.Proposal.step_ok_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Codicil.Proposal.step_ok_not_fail' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Codicil.Proposal.step_ok_unique' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Codicil.Proposal.step_total' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Codicil.Proposal.stloc_fail_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Codicil.Proposal.stloc_ok_iff' depends on axioms: [propext, Classical.choice]
-'Codicil.Proposal.thisOk_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Codicil.Proposal.stloc_accepts_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Codicil.Proposal.thisAssignable_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
 
-Generated by the Lean compiler and listed in ALLOWED.md (34):
+Generated by the Lean compiler and listed in ALLOWED.md (48):
 
   Codicil.ClauseKind.ctorIdx: constructor index, with a compiled replacement
   Codicil.ClauseKind.ctorIdx._impl: the compiled replacement of a constructor index, unsafe
@@ -82,12 +67,26 @@ Generated by the Lean compiler and listed in ALLOWED.md (34):
   Codicil.Proposal.Num.ctorIdx._impl: the compiled replacement of a constructor index, unsafe
   Codicil.Proposal.Op.ctorIdx: constructor index, with a compiled replacement
   Codicil.Proposal.Op.ctorIdx._impl: the compiled replacement of a constructor index, unsafe
-  Codicil.Proposal.Outcome.ctorIdx: constructor index, with a compiled replacement
-  Codicil.Proposal.Outcome.ctorIdx._impl: the compiled replacement of a constructor index, unsafe
   Codicil.Proposal.Result.ctorIdx: constructor index, with a compiled replacement
   Codicil.Proposal.Result.ctorIdx._impl: the compiled replacement of a constructor index, unsafe
+  Codicil.Proposal.Rule.Accepts._unsafe_rec: the compiled copy of a recursive definition, partial
+  Codicil.Proposal.Rule.Fails._unsafe_rec: the compiled copy of a recursive definition, partial
+  Codicil.Proposal.Rule.ctorIdx: constructor index, with a compiled replacement
+  Codicil.Proposal.Rule.ctorIdx._impl: the compiled replacement of a constructor index, unsafe
+  Codicil.Proposal.Rule.run._unsafe_rec: the compiled copy of a recursive definition, partial
+  Codicil.Proposal.Shape.binds._unsafe_rec: the compiled copy of a recursive definition, partial
+  Codicil.Proposal.Shape.clauses._unsafe_rec: the compiled copy of a recursive definition, partial
+  Codicil.Proposal.Shape.ctorIdx: constructor index, with a compiled replacement
+  Codicil.Proposal.Shape.ctorIdx._impl: the compiled replacement of a constructor index, unsafe
+  Codicil.Proposal.Shape.last._unsafe_rec: the compiled copy of a recursive definition, partial
+  Codicil.Proposal.Shape.needs._unsafe_rec: the compiled copy of a recursive definition, partial
+  Codicil.Proposal.Shape.notes._unsafe_rec: the compiled copy of a recursive definition, partial
+  Codicil.Proposal.Shape.wellKinded._unsafe_rec: the compiled copy of a recursive definition, partial
   Codicil.Proposal.all2._unsafe_rec: the compiled copy of a recursive definition, partial
-  Codicil.Proposal.stepPrefixed._unsafe_rec: the compiled copy of a recursive definition, partial
+  Codicil.Proposal.instDecidableEqShape.decEq._unsafe_rec: the compiled copy of a recursive definition, partial
+  Codicil.Proposal.instReprShape.repr._unsafe_rec: the compiled copy of a recursive definition, partial
+  Codicil.Proposal.prefixRule._unsafe_rec: the compiled copy of a recursive definition, partial
+  Codicil.Proposal.prefixShape._unsafe_rec: the compiled copy of a recursive definition, partial
   Codicil.Source.ctorIdx: constructor index, with a compiled replacement
   Codicil.Source.ctorIdx._impl: the compiled replacement of a constructor index, unsafe
   Codicil.Verdict.ctorIdx: constructor index, with a compiled replacement

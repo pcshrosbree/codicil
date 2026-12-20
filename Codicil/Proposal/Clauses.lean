@@ -33,7 +33,7 @@ inductive ClauseId where
   | ldind_stack | ldind_address | ldind_managed | ldind_ref_not_generic
   | ldind_ref_reference | ldind_assignable | ldind_result
   -- volatile. (§III.2.6)
-  | volatile_follows | volatile_transparent
+  | volatile_follows | volatile_repeat | volatile_transparent
   deriving DecidableEq, Repr
 
 private def std (p : Partition) (sect : List Nat) (para : String) : Source :=
@@ -251,6 +251,12 @@ def ClauseId.info : ClauseId → ClauseInfo
         , std .III [2, 6] "Correctness and Verifiability"
         , std .III [2] "paragraph 1 (\"It is not valid CIL to have a prefix without \
             immediately following it by one of the instructions it is permitted to precede.\")" ] }
+  | .volatile_repeat =>
+    { kind := allows
+      text := "the instruction may already carry a volatile. prefix"
+      sources :=
+        [ .convention "The standard does not say whether a prefix may appear twice on one \
+            instruction. This reading accepts it. Should it be invalid?" ] }
   | .volatile_transparent =>
     { kind := defines
       text := "the prefixed instruction has the stack transition of the instruction without \
@@ -270,7 +276,7 @@ def ClauseId.all : List ClauseId :=
   , .leave_tgt_handler, .leave_tgt_protected, .leave_result
   , .ldind_stack, .ldind_address, .ldind_managed, .ldind_ref_not_generic
   , .ldind_ref_reference, .ldind_assignable, .ldind_result
-  , .volatile_follows, .volatile_transparent ]
+  , .volatile_follows, .volatile_repeat, .volatile_transparent ]
 
 /-- `ClauseId.all` lists every clause. -/
 theorem ClauseId.mem_all (c : ClauseId) : c ∈ ClauseId.all := by
@@ -286,18 +292,19 @@ def ClauseId.onFail (c : ClauseId) : Verdict :=
   match c.info.kind with
   | .requires v => v
   | .defines => .invalid
+  | .allows => .invalid
+
+/-- Does the clause rest on a convention: a choice the sources do not make? -/
+def ClauseId.isConvention (c : ClauseId) : Bool :=
+  c.info.sources.any fun s =>
+    match s with
+    | .convention _ => true
+    | _ => false
 
 /-- The verdict for a set of failed clauses. "Only valid programs shall be
 verifiable" (§III.1.8.1, last paragraph): if any failed clause makes the code
 invalid, the verdict is `invalid`; otherwise it is `unverifiable`. -/
 def verdictOf (failed : List ClauseId) : Verdict :=
   if failed.any (fun c => c.onFail = .invalid) then .invalid else .unverifiable
-
-/-- A premise of a rule, tagged with the clause it states. The tag does not
-change the meaning: `Clause c p` is `p`. -/
-abbrev Clause (_c : ClauseId) (p : Prop) : Prop := p
-
-/-- The premise of a failure rule: clause `c`, which states `p`, does not hold. -/
-abbrev Violated (_c : ClauseId) (p : Prop) : Prop := ¬ p
 
 end Codicil.Proposal

@@ -1,4 +1,4 @@
-import Codicil.Proposal.Agreement
+import Codicil.Proposal.Rules
 
 /-!
 # Format proposal: the checker run on small cases
@@ -94,13 +94,13 @@ def MTwoCatches : Method Toy :=
 def MNoInit : Method Toy := { M with localsInit := false }
 
 /-- The stack an accepted instruction falls through with. -/
-def stackAfter (r : Result Toy) : Option (List Toy) :=
+def stackAfter (r : Result (Succ Toy)) : Option (List Toy) :=
   match r with
   | .ok σ => σ.next.map (·.stack)
   | .fail _ => none
 
 /-- The branch targets of an accepted instruction, with the stack at each. -/
-def jumpsOf (r : Result Toy) : List (Nat × List Toy) :=
+def jumpsOf (r : Result (Succ Toy)) : List (Nat × List Toy) :=
   match r with
   | .ok σ => σ.jumps.map fun (a, s) => (a, s.stack)
   | .fail _ => []
@@ -115,7 +115,7 @@ example : (step T M 0 ⟨[], .ldloc 2⟩ ⟨[]⟩).verdict? = some .invalid := b
 
 -- An index above 65534 is out of range as well as past the last local.
 example :
-    (step T M 0 ⟨[], .ldloc 70000⟩ ⟨[]⟩).failed = [.ldloc_index, .ldloc_range] := by decide
+    (step T M 0 ⟨[], .ldloc 70000⟩ ⟨[]⟩).failed = [.ldloc_range, .ldloc_index] := by decide
 
 -- Without localsinit the load is unverifiable, not invalid.
 example : (step T MNoInit 0 ⟨[], .ldloc 0⟩ ⟨[]⟩).failed = [.ldloc_init] := by decide
@@ -123,7 +123,7 @@ example : (step T MNoInit 0 ⟨[], .ldloc 0⟩ ⟨[]⟩).verdict? = some .unveri
 
 -- Both at once: every failed clause is reported, and invalid wins.
 example :
-    (step T MNoInit 0 ⟨[], .ldloc 2⟩ ⟨[]⟩).failed = [.ldloc_index, .ldloc_init] := by decide
+    (step T MNoInit 0 ⟨[], .ldloc 2⟩ ⟨[]⟩).failed = [.ldloc_init, .ldloc_index] := by decide
 example : (step T MNoInit 0 ⟨[], .ldloc 2⟩ ⟨[]⟩).verdict? = some .invalid := by decide
 
 /-! ## stloc -/
@@ -141,7 +141,10 @@ example : (step T M 0 ⟨[], .stloc 0⟩ ⟨[]⟩).failed = [.stloc_stack] := by
 example : stackAfter (step T M 0 ⟨[], .add⟩ ⟨[.nativeInt, .int32]⟩) = some [.nativeInt] := by
   decide
 
--- int32 + int64 is a cell marked ✗: invalid.
+-- int32 + int64 is a cell marked ✗: not valid, and so not verifiable either.
+example :
+    (step T M 0 ⟨[], .add⟩ ⟨[.int64, .int32]⟩).failed = [.add_valid, .add_verifiable] := by
+  decide
 example : (step T M 0 ⟨[], .add⟩ ⟨[.int64, .int32]⟩).verdict? = some .invalid := by decide
 
 -- A managed pointer plus an int32 is a shaded cell: valid, not verifiable.
@@ -201,8 +204,11 @@ example :
 -- A native int address is correct CIL but not verifiable.
 example : (step T M 0 ⟨[], .ldind .i4⟩ ⟨[.nativeInt]⟩).failed = [.ldind_managed] := by decide
 
--- An object reference is not an address at all.
-example : (step T M 0 ⟨[], .ldind .i4⟩ ⟨[.object]⟩).failed = [.ldind_address] := by decide
+-- An object reference is not an address at all, and so not a managed pointer either.
+example :
+    (step T M 0 ⟨[], .ldind .i4⟩ ⟨[.object]⟩).failed = [.ldind_address, .ldind_managed] := by
+  decide
+example : (step T M 0 ⟨[], .ldind .i4⟩ ⟨[.object]⟩).verdict? = some .invalid := by decide
 
 -- volatile. before an instruction it may not precede.
 example : (step T M 0 ⟨[.volatile], .add⟩ ⟨[.int32, .int32]⟩).failed = [.volatile_follows] := by
@@ -212,5 +218,13 @@ example : (step T M 0 ⟨[.volatile], .add⟩ ⟨[.int32, .int32]⟩).failed = [
 example :
     (step T M 0 ⟨[.volatile], .add⟩ ⟨[.int32]⟩).failed = [.volatile_follows, .add_stack] := by
   decide
+
+/-! ## The conventions an accepted instruction rests on -/
+
+example : (⟨[], .ldloc 0⟩ : Instr).restsOn = [.ldloc_init] := by decide
+example : (⟨[], .add⟩ : Instr).restsOn = [.add_tracked] := by decide
+example : (⟨[], .call 1⟩ : Instr).restsOn = [.call_token] := by decide
+example : (⟨[], .stloc 0⟩ : Instr).restsOn = [] := by decide
+example : (⟨[.volatile], .ldind .i4⟩ : Instr).restsOn = [.volatile_repeat] := by decide
 
 end Codicil.Proposal.Examples
