@@ -1,0 +1,300 @@
+import Codicil.Source
+
+/-!
+# Format proposal: the clauses of the six worked rules
+
+A *clause* is one thing a rule says: a condition on the stack before, a side
+condition, or a definition of the result. Each clause has an identifier here,
+and `ClauseId.info` gives its kind, an English line and its sources.
+
+`ClauseId.info` is a total function, so Lean rejects this file if any clause is
+left without that data.
+-/
+
+namespace Codicil.Proposal
+
+open Codicil
+
+/-- The clauses of the worked rules. -/
+inductive ClauseId where
+  -- ldloc (§III.3.43)
+  | ldloc_index | ldloc_range | ldloc_init | ldloc_result
+  -- stloc (§III.3.63)
+  | stloc_stack | stloc_index | stloc_range | stloc_assignable | stloc_result
+  -- add (§III.3.1)
+  | add_stack | add_tracked | add_valid | add_verifiable | add_result
+  -- call (§III.3.19)
+  | call_token | call_stack | call_this | call_args | call_accessible
+  | call_not_abstract | call_no_byref_return | call_result
+  -- leave (§III.3.46)
+  | leave_target | leave_src_handler | leave_src_protected | leave_src_catch
+  | leave_tgt_handler | leave_tgt_protected | leave_result
+  -- ldind.<type> (§III.3.42)
+  | ldind_stack | ldind_address | ldind_managed | ldind_ref_not_generic
+  | ldind_ref_reference | ldind_assignable | ldind_result
+  -- volatile. (§III.2.6)
+  | volatile_follows | volatile_transparent
+  deriving DecidableEq, Repr
+
+private def std (p : Partition) (sect : List Nat) (para : String) : Source :=
+  .standard p sect para
+
+/-- "Correct CIL generation always requires guaranteeing that the top items on
+the stack correspond to the types shown in the stack transition diagram." -/
+private def stackDiagram : Source :=
+  std .III [1, 8] "paragraph 5 (\"The verifiability section of each operation description…\")"
+
+open ClauseKind Verdict in
+/-- The data attached to each clause. -/
+def ClauseId.info : ClauseId → ClauseInfo
+  | .ldloc_index =>
+    { kind := requires invalid
+      text := "indx is the index of a local variable of the method"
+      sources := [std .III [3, 43] "Correctness, sentence 1"] }
+  | .ldloc_range =>
+    { kind := requires invalid
+      text := "indx is not 65535"
+      sources := [std .III [3, 43] "Correctness, sentence 2"] }
+  | .ldloc_init =>
+    { kind := requires unverifiable
+      text := "the method's localsinit flag is set"
+      sources :=
+        [ std .III [3, 43] "Verifiability, sentence 1"
+        , std .III [1, 8, 1, 1] "paragraph 2 (\"verifiable methods shall have the localsinit bit set\")"
+        , .convention "The standard lets a CLI accept a method without localsinit if it \
+            performs definite-assignment analysis, and does not define that analysis. \
+            This reading performs none. Should it?" ] }
+  | .ldloc_result =>
+    { kind := defines
+      text := "the intermediate type of the local variable's type is pushed"
+      sources :=
+        [ std .III [3, 43] "Stack Transition"
+        , std .III [3, 43] "Verifiability, sentence 2" ] }
+  | .stloc_stack =>
+    { kind := requires invalid
+      text := "the stack holds at least one item, value"
+      sources := [std .III [3, 63] "Stack Transition", stackDiagram] }
+  | .stloc_index =>
+    { kind := requires invalid
+      text := "indx is the index of a local variable of the method"
+      sources := [std .III [3, 63] "Correctness, sentence 1"] }
+  | .stloc_range =>
+    { kind := requires invalid
+      text := "indx is not 65535"
+      sources := [std .III [3, 63] "Correctness, sentence 2"] }
+  | .stloc_assignable =>
+    { kind := requires unverifiable
+      text := "the type of value is verifier-assignable-to the type of the local variable"
+      sources := [std .III [3, 63] "Verifiability"] }
+  | .stloc_result =>
+    { kind := defines
+      text := "value is popped"
+      sources := [std .III [3, 63] "Stack Transition"] }
+  | .add_stack =>
+    { kind := requires invalid
+      text := "the stack holds at least two items, value1 and value2"
+      sources := [std .III [3, 1] "Stack Transition", stackDiagram] }
+  | .add_tracked =>
+    { kind := requires invalid
+      text := "each operand has one of the six types tracked by the CLI"
+      sources :=
+        [ std .III [1, 5] "paragraph 1"
+        , .convention "Table III.2 has no row or column for a value type or a typed \
+            reference on the stack. This reading treats such an operand as invalid, \
+            like a cell marked ✗. Is that right?" ] }
+  | .add_valid =>
+    { kind := requires invalid
+      text := "the cell of Table III.2 for the two operand types is not marked ✗, \
+               and is not restricted to instructions other than add"
+      sources :=
+        [ std .III [3, 1] "Correctness and Verifiability"
+        , std .III [1, 5] "Table III.2: Binary Numeric Operations" ] }
+  | .add_verifiable =>
+    { kind := requires unverifiable
+      text := "the cell of Table III.2 for the two operand types is not shaded"
+      sources :=
+        [ std .III [3, 1] "Correctness and Verifiability"
+        , std .III [1, 5] "Table III.2: Binary Numeric Operations" ] }
+  | .add_result =>
+    { kind := defines
+      text := "both operands are popped and the result type given by Table III.2 is pushed"
+      sources :=
+        [ std .III [3, 1] "Stack Transition"
+        , std .III [1, 5] "Table III.2: Binary Numeric Operations" ] }
+  | .call_token =>
+    { kind := requires invalid
+      text := "method is a methodref, methoddef or methodspec token that refers to a method"
+      sources :=
+        [ std .III [3, 19] "Description, paragraph 1"
+        , std .III [3, 19] "Verifiability, item (a)" ] }
+  | .call_stack =>
+    { kind := requires invalid
+      text := "the stack holds the this pointer, if the method requires one, and one item \
+               for each parameter"
+      sources :=
+        [ std .III [3, 19] "Stack Transition"
+        , std .III [3, 19] "Correctness, sentence 1" ] }
+  | .call_this =>
+    { kind := requires unverifiable
+      text := "the type of the this pointer on the stack is verifier-assignable-to the \
+               this type of the method's signature"
+      sources := [std .III [3, 19] "Verifiability, item (b)"] }
+  | .call_args =>
+    { kind := requires unverifiable
+      text := "the type of each argument on the stack is verifier-assignable-to the type \
+               of the corresponding parameter"
+      sources :=
+        [ std .III [3, 19] "Verifiability, item (c)"
+        , std .III [1, 6] "paragraph 2" ] }
+  | .call_accessible =>
+    { kind := requires unverifiable
+      text := "the method is accessible from the call site"
+      sources := [std .III [3, 19] "Verifiability, item (d)"] }
+  | .call_not_abstract =>
+    { kind := requires unverifiable
+      text := "the method is not abstract"
+      sources := [std .III [3, 19] "Verifiability, item (e)"] }
+  | .call_no_byref_return =>
+    { kind := requires unverifiable
+      text := "the method does not return a managed pointer"
+      sources :=
+        [ std .III [1, 8, 1, 2, 1] "paragraph after the table (\"A method can be defined as \
+            returning a managed pointer, but calls upon such methods are not verifiable.\")" ] }
+  | .call_result =>
+    { kind := defines
+      text := "the this pointer and the arguments are popped; if the method returns a value, \
+               the intermediate type of its return type is pushed"
+      sources :=
+        [ std .III [3, 19] "Stack Transition"
+        , std .III [3, 19] "Description, last paragraph"
+        , std .III [3, 19] "Verifiability, paragraph after item (e)" ] }
+  | .leave_target =>
+    { kind := requires invalid
+      text := "target is the first byte of an instruction of the method"
+      sources :=
+        [ std .III [3, 46] "Correctness"
+        , std .III [1, 7, 6] "whole subclause"
+        , std .III [1, 7, 2] "paragraph 1" ] }
+  | .leave_src_handler =>
+    { kind := requires invalid
+      text := "if the source is within a filter, fault handler or finally handler, the \
+               target is within the same one"
+      sources := [std .I [12, 4, 2, 8, 2, 8] "source, rule 1"] }
+  | .leave_src_protected =>
+    { kind := requires invalid
+      text := "if the source is within a protected block, the target is within the same \
+               protected block, within an enclosing protected block, the first instruction \
+               of a disjoint protected block, or not within any protected block"
+      sources := [std .I [12, 4, 2, 8, 2, 8] "source, rule 2"] }
+  | .leave_src_catch =>
+    { kind := requires invalid
+      text := "if the source is within a catch handler or filtered handler, the target is \
+               within the same handler, within the associated protected block, within a \
+               protected block that encloses the handler, the first instruction of a \
+               disjoint protected block, or not within any protected block"
+      sources := [std .I [12, 4, 2, 8, 2, 8] "source, rule 3"] }
+  | .leave_tgt_handler =>
+    { kind := requires invalid
+      text := "if the target is within a filter or handler, the source is within the same one"
+      sources := [std .I [12, 4, 2, 8, 2, 8] "target, rule 1"] }
+  | .leave_tgt_protected =>
+    { kind := requires invalid
+      text := "if the target is within a protected block and is not its first instruction, \
+               the source is within the same protected block or within its associated catch \
+               handler or filtered handler"
+      sources := [std .I [12, 4, 2, 8, 2, 8] "target, rule 2"] }
+  | .leave_result =>
+    { kind := defines
+      text := "control goes to target with an empty stack; there is no fall-through"
+      sources :=
+        [ std .III [3, 46] "Description, paragraphs 1 and 2"
+        , std .I [12, 4, 2, 8, 1] "the note beginning \"Most instructions can allow control to fall through\"" ] }
+  | .ldind_stack =>
+    { kind := requires invalid
+      text := "the stack holds at least one item, addr"
+      sources := [std .III [3, 42] "Stack Transition", stackDiagram] }
+  | .ldind_address =>
+    { kind := requires invalid
+      text := "addr is a managed pointer or a native int"
+      sources := [std .III [3, 42] "Description, paragraph 1"] }
+  | .ldind_managed =>
+    { kind := requires unverifiable
+      text := "addr is a managed pointer, T&"
+      sources := [std .III [3, 42] "Verifiability, both paragraphs"] }
+  | .ldind_ref_not_generic =>
+    { kind := requires invalid
+      text := "for ldind.ref, T is not a generic parameter"
+      sources := [std .III [3, 42] "Correctness, sentence 2"] }
+  | .ldind_ref_reference =>
+    { kind := requires unverifiable
+      text := "for ldind.ref, T is a reference type"
+      sources := [std .III [3, 42] "Verifiability, paragraph 1"] }
+  | .ldind_assignable =>
+    { kind := requires unverifiable
+      text := "for the other variants, T is assignable-to the type named by the instruction"
+      sources := [std .III [3, 42] "Verifiability, paragraph 2"] }
+  | .ldind_result =>
+    { kind := defines
+      text := "addr is popped; ldind.ref pushes the verification type of T, and the other \
+               variants push the intermediate type of the type named by the instruction"
+      sources :=
+        [ std .III [3, 42] "Stack Transition"
+        , std .III [3, 42] "Verifiability, both paragraphs" ] }
+  | .volatile_follows =>
+    { kind := requires invalid
+      text := "the instruction that follows the prefix is one that volatile. may precede"
+      sources :=
+        [ std .III [2, 6] "Description, paragraph 2"
+        , std .III [2, 6] "Correctness and Verifiability"
+        , std .III [2] "paragraph 1 (\"It is not valid CIL to have a prefix without \
+            immediately following it by one of the instructions it is permitted to precede.\")" ] }
+  | .volatile_transparent =>
+    { kind := defines
+      text := "the prefixed instruction has the stack transition of the instruction without \
+               the prefix"
+      sources :=
+        [ std .III [2, 6] "Stack Transition"
+        , std .III [1, 7, 1] "paragraph 4 (a prefixed instruction is one instruction)" ] }
+
+/-- Every clause, in declaration order. -/
+def ClauseId.all : List ClauseId :=
+  [ .ldloc_index, .ldloc_range, .ldloc_init, .ldloc_result
+  , .stloc_stack, .stloc_index, .stloc_range, .stloc_assignable, .stloc_result
+  , .add_stack, .add_tracked, .add_valid, .add_verifiable, .add_result
+  , .call_token, .call_stack, .call_this, .call_args, .call_accessible
+  , .call_not_abstract, .call_no_byref_return, .call_result
+  , .leave_target, .leave_src_handler, .leave_src_protected, .leave_src_catch
+  , .leave_tgt_handler, .leave_tgt_protected, .leave_result
+  , .ldind_stack, .ldind_address, .ldind_managed, .ldind_ref_not_generic
+  , .ldind_ref_reference, .ldind_assignable, .ldind_result
+  , .volatile_follows, .volatile_transparent ]
+
+/-- `ClauseId.all` lists every clause. -/
+theorem ClauseId.mem_all (c : ClauseId) : c ∈ ClauseId.all := by
+  cases c <;> decide
+
+/-- No clause is without a source. -/
+theorem ClauseId.sources_ne_nil (c : ClauseId) : c.info.sources ≠ [] := by
+  cases c <;> simp [ClauseId.info]
+
+/-- The verdict when a clause fails. A clause that only defines part of the
+result cannot fail; it is given `invalid` here and never used. -/
+def ClauseId.onFail (c : ClauseId) : Verdict :=
+  match c.info.kind with
+  | .requires v => v
+  | .defines => .invalid
+
+/-- The verdict for a set of failed clauses. "Only valid programs shall be
+verifiable" (§III.1.8.1, last paragraph): if any failed clause makes the code
+invalid, the verdict is `invalid`; otherwise it is `unverifiable`. -/
+def verdictOf (failed : List ClauseId) : Verdict :=
+  if failed.any (fun c => c.onFail = .invalid) then .invalid else .unverifiable
+
+/-- A premise of a rule, tagged with the clause it states. The tag does not
+change the meaning: `Clause c p` is `p`. -/
+abbrev Clause (_c : ClauseId) (p : Prop) : Prop := p
+
+/-- The premise of a failure rule: clause `c`, which states `p`, does not hold. -/
+abbrev Violated (_c : ClauseId) (p : Prop) : Prop := ¬ p
+
+end Codicil.Proposal

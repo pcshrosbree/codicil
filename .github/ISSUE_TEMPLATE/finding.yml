@@ -1,0 +1,35 @@
+name: Finding
+description: A place where the standard is silent, ambiguous or contradicts itself, and it bears on verification.
+title: "[finding] "
+body:
+  - type: dropdown
+    id: kind
+    attributes:
+      label: Kind
+      options:
+        - The standard is silent
+        - The standard is ambiguous
+        - Two places in the standard conflict
+    validations:
+      required: true
+  - type: textarea
+    id: passages
+    attributes:
+      label: The passages
+      description: Quote each, with partition, section and paragraph.
+    validations:
+      required: true
+  - type: textarea
+    id: question
+    attributes:
+      label: The question it leaves open
+      description: If you can, give the readings you think are possible.
+    validations:
+      required: true
+  - type: checkboxes
+    id: clean
+    attributes:
+      label: Sources
+      options:
+        - label: This report rests on the text of the standard, not on the source code or behaviour of an implementation.
+          required: true

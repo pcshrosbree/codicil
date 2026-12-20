@@ -1,0 +1,13 @@
+# Text files are stored with LF line endings.
+* text=auto eol=lf
+
+# Brand assets and other binaries are never converted. The SVG files are kept
+# byte for byte as exported, so they are treated as binary too.
+assets/** -text
+*.png binary
+*.ico binary
+*.pdf binary
+
+# Generated files: collapsed in diffs on GitHub.
+docs/generated/** linguist-generated=true
+lake-manifest.json linguist-generated=true

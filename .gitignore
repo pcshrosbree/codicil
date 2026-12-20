@@ -1,0 +1,14 @@
+# Pinned third-party sources and staged inputs: kept locally, never committed.
+sources/
+inputs/
+
+# Local working files: drafts, scratch and notes that are not part of the project.
+.local/
+.remember/
+
+# Lean build output.
+.lake/
+
+# Python caches.
+__pycache__/
+*.pyc

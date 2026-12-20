@@ -1,0 +1,16 @@
+name = "codicil"
+version = "0.1.0"
+description = "A formal reading of CIL verification under ECMA-335, written and proved in Lean 4."
+license = "MIT OR Apache-2.0"
+licenseFiles = ["LICENSE-MIT", "LICENSE-APACHE"]
+homepage = "https://github.com/pcshrosbree/codicil"
+keywords = ["cil", "ecma-335", "verification", "formal-specification", "lean4"]
+defaultTargets = ["Codicil"]
+
+# The specification library. It imports only Lean's core library (Init and Std).
+[[lean_lib]]
+name = "Codicil"
+
+# The files in Tools/ (the audit and the documentation generator) are not part
+# of the library. They are run by the scripts in scripts/ and import the `Lean`
+# compiler library that ships with the pinned toolchain.

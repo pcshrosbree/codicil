@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+message: "If you use or refer to this work, please cite it as below."
+title: "codicil: a formal reading of CIL verification under ECMA-335"
+type: software
+authors:
+  - family-names: Shrosbree
+    given-names: Peter
+repository-code: "https://github.com/pcshrosbree/codicil"
+abstract: >-
+  A formal reading of CIL verification under ECMA-335, written and proved in Lean 4.
+  Every rule cites the standard clause by clause; where the standard is silent or
+  ambiguous, that is recorded as a finding. A reference to test verifiers against.
+keywords:
+  - CIL
+  - ECMA-335
+  - bytecode verification
+  - formal specification
+  - Lean 4
+license: "MIT OR Apache-2.0"

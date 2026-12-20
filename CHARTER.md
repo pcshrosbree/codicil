@@ -1,0 +1,157 @@
+# Charter
+
+> **TL;DR:** Codicil is a formal reading of CIL verification as ECMA-335 specifies it,
+> written and proved in Lean 4 from the text of the standard alone. It is meant to be
+> read, cited and shown wrong, and later used as a reference to test verifiers
+> against. This charter says what is in scope, which sources count, how the work is
+> done and what "done" means for each part.
+
+## 1. Purpose
+
+ECMA-335 specifies which CIL programs are verifiable in prose, tables and a sketch of
+an algorithm. Implementations of verification differ from one another and from the
+text, and the text is in places silent or ambiguous.
+
+Codicil writes down one reading of the text, formally:
+
+- as **rules** that read like the standard's own conditions, each tied to the clause
+  it comes from;
+- as an **executable checker** that computes what the rules say;
+- with **proofs** that the two agree.
+
+Where the standard does not settle a question, Codicil does not settle it quietly. It
+records a **finding**, makes a working choice, and marks the choice as open.
+
+The result is a reference: something a verifier can be compared with, where each
+difference can be traced to a clause of the standard or to a recorded finding.
+
+## 2. What it is not
+
+- It is not a description of any implementation. It does not say what ILVerify, the
+  .NET runtime, Mono or any other system does.
+- It is not a proof that verified programs are memory safe. It formalises the
+  verification rules, not the execution of CIL.
+- It is not a metadata validator or a file parser. It starts from decoded
+  instructions and metadata facts.
+
+## 3. Sources
+
+`SOURCES.md` lists the sources with their editions and digests. In short:
+
+- **Authority:** ECMA-335, 6th edition, Partitions I to III; the ECMA-335 augments
+  document from dotnet/runtime, at a pinned commit; and rulings made for this project,
+  recorded in `RULINGS.md` as they are made.
+- **Background only:** published formal models of CLR verification. They may suggest
+  where to look. No rule rests on one.
+- **Excluded:** the source code of every CIL verifier and CLR implementation. Nobody
+  writing this specification reads it, and no argument here appeals to what an
+  implementation does.
+
+The exclusion is what makes the later comparison meaningful. A specification written
+with one eye on an implementation would agree with it for the wrong reason.
+
+## 4. The artifact
+
+**Language.** Lean 4, at the version pinned in `lean-toolchain`. The specification
+library imports only Lean's core library (`Init` and `Std`).
+
+**Inputs.** The checker is given, as data: the decoded instructions of a method, its
+exception table, and the metadata facts the rules need (signatures, the class
+hierarchy, accessibility and the like). The metadata is assumed complete. The checker
+parses no files.
+
+**Two layers of rules.**
+
+1. *Per-instruction rules*, including an instruction with its prefixes: the stack
+   before, the stack after, the side conditions, and the verdict when a condition
+   fails.
+2. *Whole-method judgments*: control flow, the merge of stack states where paths meet,
+   and exception-handling regions.
+
+**Two verdicts, kept apart.** Code can be rejected as **invalid** (not correct CIL) or
+as **unverifiable** (correct CIL outside the verifiable subset). The standard
+distinguishes them (§III.1.8), and so does every rule here.
+
+**Every judgment is written twice:** as an inductive relation that reads like
+inference rules, and as an executable function.
+
+- For per-instruction rules, for the shared relations, and for a *certificate checker*
+  (which checks a supplied map from blocks to stack states over all blocks, edges and
+  exception regions), the two forms are proved to agree exactly.
+- The *solver*, which computes such a map, is a total function. Where it needs a bound
+  the bound is an explicit argument. It is proved sound, and complete when the bound
+  is sufficient.
+
+**Shared definitions are written once:** the verification types; the standard's three
+type relations, *compatible-with* (§I.8.7.1, extended to location types in §I.8.7.2),
+*assignable-to* (§I.8.7.3) and *verifier-assignable-to* (§III.1.8.1.2.3); the merge of
+stack states (§III.1.8.1.3); and the exception-handling rules (§I.12.4.2).
+
+**Laws.** For each type relation, reflexivity and transitivity are proved; the merge
+is proved to be a least upper bound. A definition follows the standard's text and is
+never bent to make a law provable. If a law fails, that is a finding: a counterexample
+is proved where possible, and the clause responsible is recorded.
+
+**Sources are data.** Every clause of every rule carries its source as data: a place
+in the standard (partition, section, paragraph), a heading of the augments document, a
+ruling, or a *convention* where the sources are silent. A convention is an open
+question until it is ruled on. The rule documentation is generated from this data and
+from the rules themselves.
+
+**Nothing unproved is hidden.** The library may not use `sorry`, new axioms,
+`partial`, `unsafe`, `native_decide`, `implemented_by`, `extern`, `opaque`, `csimp`,
+`Lean.ofReduceBool` or `Lean.trustCompiler`, except as listed, with a reason, in
+`ALLOWED.md`. A script runs `#print axioms` on every theorem and confirms that nothing
+beyond `propext`, `Classical.choice` and `Quot.sound` appears.
+
+## 5. How the work is done
+
+**Two blind authors.** Each batch of definitions or rules is written twice, by two
+authors working independently from the sources and from the definitions already
+agreed. Neither sees the other's draft. The two drafts are then reconciled.
+
+**Every difference is recorded.** Where the two authors read the standard differently,
+the difference goes into `DIFFERENCES.md` as a question. Two careful readers
+disagreeing is evidence that the standard is ambiguous at that point.
+
+**Review before publication.** The charter, each proposal and each deliverable is
+reviewed by an advisor before it is published.
+
+**Rulings.** Open questions, whether findings, conventions or differences, are decided
+by the maintainer. Each decision is recorded in `RULINGS.md` with its date and the
+question it answers, and from then on may be cited as a source.
+
+**Arguing from the text.** A reading is defended by quoting the sources. "This is what
+implementations do" is not an argument here.
+
+## 6. What "proved" and "tested" mean
+
+The README says, for each part, which of these applies:
+
+- **Proved:** stated as a Lean theorem, checked by the kernel, and covered by the
+  axiom audit.
+- **Tested:** exercised by examples only. A passing test shows that the checker
+  agrees with what the test's author expected. It shows self-consistency and nothing
+  more: it is not evidence that the reading is right.
+- **Not yet written.**
+
+A proof of agreement between the rules and the checker shows that they say the same
+thing. It does not show that either is a correct reading of the standard. That
+question is answered only by reading the rule beside the clause it cites, which is
+why the citation is attached to the rule.
+
+## 7. Order of work
+
+1. This charter and `SOURCES.md`.
+2. The rule format, shown on six worked rules.
+3. The shared definitions and their laws.
+4. The rules for a first slice of instructions.
+5. For that slice: the certificate checker and the solver, their tests, the axiom
+   audit, the laws proved and the laws that failed, `DIFFERENCES.md`, and the list of
+   every place the standard is silent or ambiguous.
+
+## 8. Out of scope for now
+
+- Comparing the specification with any implementation.
+- Rules for instructions beyond the first slice.
+- Partitions IV to VI of the standard.

@@ -1,0 +1,44 @@
+name: Rule or citation problem
+description: A rule misreads the clause it cites, cites the wrong clause, or misses a condition.
+title: "[rule] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you. Please argue from the text of ECMA-335 or the augments document.
+        What an implementation does is not evidence here; see CONTRIBUTING.md.
+  - type: input
+    id: rule
+    attributes:
+      label: Rule or clause
+      description: Its name in docs/generated/rules.md, for example `stloc_assignable`.
+    validations:
+      required: true
+  - type: textarea
+    id: passage
+    attributes:
+      label: The passage of the standard
+      description: Quote it, with partition, section and paragraph (for example §III.3.63, Verifiability).
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: What the rule says, and what you think the passage says
+    validations:
+      required: true
+  - type: textarea
+    id: example
+    attributes:
+      label: An example, if you have one
+      description: An instruction and a stack on which the rule gives the wrong answer.
+    validations:
+      required: false
+  - type: checkboxes
+    id: clean
+    attributes:
+      label: Sources
+      options:
+        - label: This report rests on the text of the standard, not on the source code or behaviour of an implementation.
+          required: true

@@ -1,0 +1,181 @@
+import Lean
+import Codicil
+
+/-!
+# The audit
+
+Run with `scripts/audit.sh`. Elaborating this file checks the built `Codicil`
+library and fails, with a non-zero exit code, if any check fails.
+
+1. **Axioms.** For every theorem and definition declared in a `Codicil` module,
+   compiler-generated ones included, the axioms it depends on are collected by
+   the function behind `#print axioms`. Only `propext`, `Classical.choice` and
+   `Quot.sound` are allowed. For every theorem written in the source, the
+   `#print axioms` command itself is also run and its output printed.
+2. **Declarations.** No `Codicil` module may declare an axiom, an opaque
+   constant, or an unsafe or partial definition, or attach a compiled
+   replacement or a foreign implementation to a definition. The one exception
+   is what the Lean compiler generates by itself for every inductive type and
+   every recursive definition; `ALLOWED.md` lists it, and the report names each
+   such declaration.
+3. **Source text.** No `.lean` file of the library may contain any of the
+   constructs the project does not allow, as a whole word, anywhere, comments
+   included.
+
+This file is a tool, not part of the specification. It imports the `Lean`
+compiler library that ships with the pinned toolchain.
+-/
+
+open Lean Elab Command
+
+namespace Codicil.Audit
+
+/-- The only axioms a declaration may depend on. -/
+def allowedAxioms : List Name := [``propext, ``Classical.choice, ``Quot.sound]
+
+/-- Constructs that may not appear in the library's source text. -/
+def forbiddenWords : List String :=
+  [ "sorry", "axiom", "partial", "unsafe", "native_decide", "implemented_by"
+  , "extern", "opaque", "csimp", "ofReduceBool", "trustCompiler" ]
+
+/-- Is the module part of the specification library? -/
+def isLibraryModule (m : Name) : Bool := m.getRoot == `Codicil
+
+def isWordChar (c : Char) : Bool := c.isAlphanum || c == '_' || c == '\''
+
+/-- Does `word` occur in `text` with no word character on either side? -/
+def containsWord (text word : String) : Bool := Id.run do
+  let parts := text.splitOn word
+  if parts.length < 2 then return false
+  let mut before := parts.head!
+  for after in parts.tail! do
+    let leftOk := before.isEmpty || !isWordChar before.back
+    let rightOk := after.isEmpty || !isWordChar after.front
+    if leftOk && rightOk then return true
+    before := after
+  return false
+
+/-- Every `.lean` file of the library, relative to the repository root. -/
+def libraryFiles : IO (Array System.FilePath) := do
+  let mut files := #[System.FilePath.mk "Codicil.lean"]
+  for f in (← System.FilePath.walkDir "Codicil") do
+    if f.extension == some "lean" then files := files.push f
+  return files.qsort (fun a b => a.toString < b.toString)
+
+/-- The declarations the Lean compiler generates by itself, which `ALLOWED.md`
+lists. Anything else that is unsafe, partial or replaced at compile time is a
+problem.
+
+* `T.ctorIdx`, for an inductive type `T` of the library: the number of a value's
+  constructor. Lean attaches a compiled replacement, `T.ctorIdx._impl`, which it
+  marks unsafe.
+* `f._unsafe_rec`, for a recursive definition `f` of the library: the copy of
+  `f` that Lean compiles. Lean marks it partial. -/
+def generatedKind (env : Environment) (name : Name) : Option String :=
+  let isInductive (n : Name) : Bool :=
+    match env.find? n with
+    | some (.inductInfo _) => true
+    | _ => false
+  let isDefinition (n : Name) : Bool :=
+    match env.find? n with
+    | some (.defnInfo _) => true
+    | _ => false
+  match name with
+  | .str t "ctorIdx" =>
+    if isInductive t then some "constructor index, with a compiled replacement" else none
+  | .str (.str t "ctorIdx") "_impl" =>
+    if isInductive t then some "the compiled replacement of a constructor index, unsafe" else none
+  | .str f "_unsafe_rec" =>
+    if isDefinition f then some "the compiled copy of a recursive definition, partial" else none
+  | _ => none
+
+end Codicil.Audit
+
+open Codicil.Audit in
+run_cmd do
+  let env ← getEnv
+  let mut problems : Array String := #[]
+  let mut declared : Array (Name × ConstantInfo) := #[]
+  for (name, info) in env.constants.toList do
+    match env.getModuleIdxFor? name with
+    | some idx =>
+      if isLibraryModule env.header.moduleNames[idx.toNat]! then
+        declared := declared.push (name, info)
+    | none => pure ()
+  declared := declared.qsort (fun a b => a.1.toString < b.1.toString)
+
+  -- 1. Axioms, for every declaration.
+  let mut written : Array Name := #[]
+  let mut theorems := 0
+  for (name, info) in declared do
+    let axioms ← collectAxioms name
+    for a in axioms do
+      unless allowedAxioms.contains a do
+        problems := problems.push s!"{name} depends on the axiom {a}"
+    if let .thmInfo _ := info then
+      theorems := theorems + 1
+      if (← findDeclarationRanges? name).isSome && !name.isInternal then
+        written := written.push name
+
+  -- 2. Declarations.
+  let mut generated : Array String := #[]
+  for (name, info) in declared do
+    match info with
+    | .axiomInfo _ => problems := problems.push s!"{name} is declared as an axiom"
+    | .opaqueInfo _ => problems := problems.push s!"{name} is an opaque constant"
+    | _ => pure ()
+    let mut flags : Array String := #[]
+    if info.isUnsafe then flags := flags.push "is unsafe"
+    if info.isPartial then flags := flags.push "is partial"
+    if (Compiler.getImplementedBy? env name).isSome then
+      flags := flags.push "has a compiled replacement"
+    if isExtern env name then flags := flags.push "has a foreign implementation"
+    unless flags.isEmpty do
+      match generatedKind env name with
+      | some kind =>
+        -- Generated by the Lean compiler, not written in the source; see ALLOWED.md.
+        generated := generated.push s!"{name}: {kind}"
+      | none =>
+        for flag in flags do
+          problems := problems.push s!"{name} {flag}"
+
+  -- 3. Source text.
+  let files ← libraryFiles
+  for f in files do
+    let text ← IO.FS.readFile f
+    for w in forbiddenWords do
+      if containsWord text w then
+        problems := problems.push s!"{f} contains `{w}`"
+
+  -- The report.
+  IO.println "Codicil audit"
+  IO.println s!"Lean {Lean.versionString}"
+  IO.println ""
+  IO.println s!"Declarations checked: {declared.size} ({theorems} theorems, \
+    compiler-generated ones included)."
+  IO.println s!"Source files scanned: {files.size}."
+  IO.println s!"Allowed axioms: {allowedAxioms}."
+  IO.println ""
+  IO.println s!"#print axioms, for each of the {written.size} theorems written in the source:"
+  IO.println ""
+  for name in written do
+    let before := (← get).messages
+    modify fun st => { st with messages := {} }
+    elabCommand (← `(#print axioms $(mkIdent name)))
+    for msg in (← get).messages.toList do
+      IO.println (← msg.data.toString)
+    modify fun st => { st with messages := before }
+  IO.println ""
+  IO.println s!"Generated by the Lean compiler and listed in ALLOWED.md ({generated.size}):"
+  IO.println ""
+  for g in generated do
+    IO.println s!"  {g}"
+  IO.println ""
+  if problems.isEmpty then
+    IO.println "RESULT: PASS. No declaration depends on any axiom other than the allowed three, \
+      and no disallowed construct was found beyond those listed in ALLOWED.md."
+  else
+    IO.println s!"RESULT: FAIL. {problems.size} problem(s):"
+    for p in problems do
+      IO.println s!"  - {p}"
+    throwError "the audit failed"
