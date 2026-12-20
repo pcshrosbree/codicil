@@ -131,11 +131,14 @@ def findings : List (Finding ClauseId) :=
       kind := .ambiguous
       about :=
         [ std .III [3, 19] "Verifiability, item (a)"
-        , std .III [3, 19] "Description, paragraph 1" ]
+        , std .III [3, 19] "Description, paragraph 1"
+        , std .III [4, 2] "Correctness, sentence 1" ]
       summary := "call lists \"method refers to a valid methodref, methoddef, or methodspec \
         token\" among the things verification checks. Read alone, a bad token would make the \
         call unverifiable; but an instruction whose token names no method is not an \
-        instruction the Description defines."
+        instruction the Description defines. callvirt differs: its Correctness paragraph says \
+        that correct CIL \"ensures that the destination method exists\", so there a bad token \
+        is plainly invalid, and callvirt carries no finding."
       workingChoice := "A token that does not refer to a method makes the call invalid."
       clauses := [.call_token] }
   , { id := "F-010"
