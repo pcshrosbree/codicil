@@ -1,14 +1,17 @@
-import Codicil.Source
+import Codicil.Proposal.Rules
 
 /-!
-# Format proposal: findings met while writing the six worked rules
+# Format proposal: findings met while writing the worked rules
 
 A finding is a place where the admitted sources are silent, ambiguous or in
 conflict. Findings are data, like sources, so that the list in the documentation
 is generated and cannot drift from the rules.
 
-These are the findings met so far. They are first observations by one reader,
-recorded to show the form; each is a question until it is ruled on.
+Each finding names the clauses that carry its working choice, so an accepted
+instruction can report every open choice it rests on.
+
+These are first observations by one reader, recorded to show the form; each is a
+question until it is ruled on.
 -/
 
 namespace Codicil.Proposal
@@ -19,7 +22,7 @@ private def std (p : Partition) (sect : List Nat) (para : String) : Source :=
   .standard p sect para
 
 /-- The findings met while writing the worked rules. -/
-def findings : List Finding :=
+def findings : List (Finding ClauseId) :=
   [ { id := "F-001"
       kind := .ambiguous
       about :=
@@ -34,8 +37,12 @@ def findings : List Finding :=
         local's type; call asks for \"the correct number and type of arguments\"; the table \
         that would settle it for call, Table III.9, is informative."
       workingChoice := "A failed verifier-assignable-to condition is unverifiable. A missing \
-        stack item, or an operand type that an operand type table marks ✗, is invalid."
-      clauses := ["stloc_assignable", "call_this", "call_args", "ldind_assignable", "add_valid"] }
+        stack item, an operand type that an operand type table marks ✗, or an operand that is \
+        not of the kind the Description names, is invalid."
+      clauses :=
+        [ .stloc_assignable, .add_valid, .call_this, .call_args, .callvirt_this, .callvirt_args
+        , .ldind_address, .ldind_assignable, .constrained_ptr_byref, .constrained_ptr_type
+        , .constrained_args ] }
   , { id := "F-002"
       kind := .conflict
       about :=
@@ -48,7 +55,7 @@ def findings : List Finding :=
         it \"should\" be followed by one. The same paragraph for unaligned. says \"shall\"."
       workingChoice := "Read as \"shall\": volatile. before any other instruction is invalid, \
         as §III.2 paragraph 1 says of every prefix."
-      clauses := ["volatile_follows"] }
+      clauses := [.volatile_follows] }
   , { id := "F-003"
       kind := .silent
       about :=
@@ -56,8 +63,8 @@ def findings : List Finding :=
         , std .III [1, 7, 1] "paragraph 4" ]
       summary := "The standard does not say whether the same prefix may appear twice on one \
         instruction (volatile. volatile. ldind.i4)."
-      workingChoice := "The worked rule accepts a repeated volatile. prefix."
-      clauses := ["volatile_repeat"] }
+      workingChoice := "A repeated volatile. prefix is accepted."
+      clauses := [.volatile_repeat] }
   , { id := "F-004"
       kind := .silent
       about := [ std .III [3, 46] "Verifiability", std .III [1, 8] "whole clause" ]
@@ -66,7 +73,9 @@ def findings : List Finding :=
         which states them as conditions of validity."
       workingChoice := "Every condition of §I.12.4.2.8.2.8 is a validity condition; leave has \
         no further verifiability condition."
-      clauses := ["leave_target", "leave_src_handler", "leave_src_protected", "leave_src_catch", "leave_tgt_handler", "leave_tgt_protected"] }
+      clauses :=
+        [ .leave_target, .leave_src_handler, .leave_src_protected, .leave_src_catch
+        , .leave_tgt_handler, .leave_tgt_protected ] }
   , { id := "F-005"
       kind := .ambiguous
       about := [ std .I [12, 4, 2, 8, 2, 8] "source, rules 2 and 3" ]
@@ -78,7 +87,7 @@ def findings : List Finding :=
       workingChoice := "Disjoint from the block the rule is being applied to: the source's \
         protected block in rule 2, the source's handler in rule 3. Two blocks are disjoint when \
         they share no address."
-      clauses := ["leave_src_protected", "leave_src_catch"] }
+      clauses := [.leave_src_protected, .leave_src_catch] }
   , { id := "F-006"
       kind := .ambiguous
       about :=
@@ -90,7 +99,7 @@ def findings : List Finding :=
         therefore depends on an analysis left to the implementation."
       workingChoice := "No definite-assignment analysis: without localsinit, ldloc is \
         unverifiable."
-      clauses := ["ldloc_init"] }
+      clauses := [.ldloc_init] }
   , { id := "F-007"
       kind := .silent
       about := [ std .III [1, 5] "paragraph 1 and Table III.2" ]
@@ -98,7 +107,7 @@ def findings : List Finding :=
         a typed reference on the stack has none, and the standard does not say what an \
         arithmetic instruction applied to one is."
       workingChoice := "Invalid, like a cell marked ✗."
-      clauses := ["add_tracked"] }
+      clauses := [.add_tracked] }
   , { id := "F-008"
       kind := .conflict
       about :=
@@ -111,7 +120,8 @@ def findings : List Finding :=
         controlled-mutability managed pointers; the relation is defined in §III.1.8.1.2.3."
       workingChoice := "Read both citations as §III.1.8.1.2.3."
       clauses := []
-      pending := some "The merge of stack states is not written yet. None of the six worked rules uses it." }
+      pending := some "The merge of stack states is not written yet. None of the worked rules \
+        uses it." }
   , { id := "F-009"
       kind := .ambiguous
       about :=
@@ -122,7 +132,7 @@ def findings : List Finding :=
         call unverifiable; but an instruction whose token names no method is not an \
         instruction the Description defines."
       workingChoice := "A token that does not refer to a method makes the call invalid."
-      clauses := ["call_token"] }
+      clauses := [.call_token] }
   , { id := "F-010"
       kind := .conflict
       about :=
@@ -134,7 +144,63 @@ def findings : List Finding :=
         of a filter, fault handler, or finally handler via the leave(.s) instruction\"."
       workingChoice := "Follow §I.12.4.2.8.2.8, which states the rule: leave cannot exit a \
         filter."
-      clauses := ["leave_src_handler"] }
+      clauses := [.leave_src_handler] }
+  , { id := "F-011"
+      kind := .ambiguous
+      about :=
+        [ std .III [3, 42] "Description, paragraph 1"
+        , std .III [3, 62] "Description, paragraph 1" ]
+      summary := "The description of ldind gives addr as \"an unmanaged pointer, native int, or \
+        managed pointer, &\", as if an unmanaged pointer and a native int were different stack \
+        types. The description of stind gives it as \"an unmanaged pointer, type native int, or \
+        managed pointer, type &\"."
+      workingChoice := "An unmanaged pointer on the stack has type native int, as stind says. \
+        ldind accepts as an address a managed pointer or a native int."
+      clauses := [.ldind_address] }
+  , { id := "F-012"
+      kind := .conflict
+      about :=
+        [ std .III [2, 6] "Stack Transition"
+        , std .III [2, 6] "Description, paragraph 2, last sentence" ]
+      summary := "The stack transition of volatile. is \"…, addr → …, addr\". The Description \
+        also allows the prefix on ldsfld and stsfld, which take no address from the stack."
+      workingChoice := "The diagram is read as saying that the prefix leaves the stack as it \
+        is, whatever the instruction that follows takes from it."
+      clauses := [.volatile_transparent] }
+  , { id := "F-013"
+      kind := .ambiguous
+      about :=
+        [ std .III [2, 1] "Verifiability, sentences 2 and 3"
+        , std .III [1, 8, 1, 2, 3] "rules 6 and 7" ]
+      summary := "For constrained. callvirt the standard says the rules of callvirt \"apply \
+        after the ptr transformation\", and that this \"is equivalent to requiring that a boxed \
+        thisType must be a subclass of the class which method belongs to\". \"Subclass\" is \
+        not one of the standard's type relations, and read literally it leaves out a method \
+        that belongs to an interface thisType implements."
+      workingChoice := "\"Subclass of\" is read as verifier-assignable-to, which takes a boxed \
+        type to its base class and to the interfaces it implements."
+      clauses := [.constrained_this] }
   ]
+
+/-- The open choices an instruction rests on when it is accepted: the clauses of
+its rule that rest on a convention, or that carry the working choice of a
+finding. -/
+def Instr.restsOn (i : Instr) : List ClauseId :=
+  i.shape.clauses.filter fun c =>
+    c.isConvention || findings.any (fun f => f.clauses.contains c)
+
+/-- The findings whose working choices an accepted instruction rests on. -/
+def Instr.openFindings (i : Instr) : List String :=
+  (findings.filter fun f => f.clauses.any fun c => i.shape.clauses.contains c).map (·.id)
+
+/-- Every convention is recorded by a finding. -/
+theorem every_convention_has_a_finding :
+    ∀ c ∈ ClauseId.all, c.isConvention = true → findings.any (fun f => f.clauses.contains c) = true := by
+  decide
+
+/-- Every finding names a clause, or says why it names none yet. -/
+theorem every_finding_has_a_clause :
+    ∀ f ∈ findings, f.clauses ≠ [] ∨ f.pending.isSome = true := by
+  decide
 
 end Codicil.Proposal

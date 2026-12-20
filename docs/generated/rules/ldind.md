@@ -1,0 +1,59 @@
+# ldind
+
+> Generated from the Lean source by `scripts/docs.sh`. Do not edit.
+
+A worked rule of the format proposal. It shows the format; it is not yet the project's reading of this instruction.
+
+| | |
+|---|---|
+| Forms covered | `ldind.i1`, `ldind.u1`, `ldind.i2`, `ldind.u2`, `ldind.i4`, `ldind.u4`, `ldind.i8`, `ldind.u8`, `ldind.i`, `ldind.r4`, `ldind.r8`, `ldind.ref` |
+| Parameterised by | the type named by the instruction |
+| Described in | §III.3.42, whole section |
+
+## Clauses
+
+| Clause | Line | Kind | Needs | Statement | Sources |
+|---|---|---|---|---|---|
+| `ldind_stack` | bind | condition; **invalid** if it fails |  | the stack holds at least one item, addr | §III.3.42, Stack Transition<br>§III.1.8, paragraph 5 ("The verifiability section of each operation description…") |
+| `ldind_address` | test | condition; **invalid** if it fails | `ldind_stack` | addr is a managed pointer or a native int | §III.3.42, Description, paragraph 1 |
+| `ldind_managed` | bind | condition; **unverifiable** if it fails | `ldind_stack` | addr is a managed pointer, T& | §III.3.42, Verifiability, both paragraphs |
+| `ldind_ref_not_generic` | test | condition; **invalid** if it fails | `ldind_stack`, `ldind_managed` | for ldind.ref, T is not a generic parameter | §III.3.42, Correctness, sentence 2 |
+| `ldind_ref_reference` | test | condition; **unverifiable** if it fails | `ldind_stack`, `ldind_managed` | for ldind.ref, T is a reference type | §III.3.42, Verifiability, paragraph 1 |
+| `ldind_assignable` | test | condition; **unverifiable** if it fails | `ldind_stack`, `ldind_managed` | for the other variants, T is assignable-to the type named by the instruction | §III.3.42, Verifiability, paragraph 2 |
+| `ldind_result` | done | defines the result | `ldind_stack`, `ldind_managed` | addr is popped; ldind.ref pushes the verification type of T, and the other variants push the intermediate type of the type named by the instruction | §III.3.42, Stack Transition<br>§III.3.42, Verifiability, both paragraphs |
+
+## Rule
+
+Read from the top, one clause to a line. A `bind` line finds a value that later lines use; a `test` line states a condition; a `note` line always holds; the `done` line gives the result. The names it mentions are defined in [the definitions](../definitions.md).
+
+```lean
+def ldindRule (type : IndType) (s : State Ty) : Rule (Succ Ty) ldindShape :=
+  .bind .ldind_stack (top1 s.stack) fun (addr, rest) =>
+  .test .ldind_address
+    ((T.pointee addr).isSome = true ∨ T.kind addr = some (.num .nativeInt)) <|
+  .bind .ldind_managed (T.pointee addr) fun t =>
+  .test .ldind_ref_not_generic (type = .ref → T.isGenericParam t = false) <|
+  .test .ldind_ref_reference (type = .ref → T.isReference t = true) <|
+  .test .ldind_assignable (type ≠ .ref → T.AssignableTo t (T.ofInd type)) <|
+  .done .ldind_result ⟨some ⟨ldindResult T type t :: rest⟩, []⟩
+```
+
+## When it is rejected
+
+Derived from the rule; not written separately. A condition is reported as failed when it does not hold although every clause it needs does. The verdict is *invalid* if any reported condition is a validity condition, and *unverifiable* otherwise.
+
+| Condition | If it fails | Reported only when these hold |
+|---|---|---|
+| `ldind_stack` | invalid | always |
+| `ldind_address` | invalid | `ldind_stack` |
+| `ldind_managed` | unverifiable | `ldind_stack` |
+| `ldind_ref_not_generic` | invalid | `ldind_stack`, `ldind_managed` |
+| `ldind_ref_reference` | unverifiable | `ldind_stack`, `ldind_managed` |
+| `ldind_assignable` | unverifiable | `ldind_stack`, `ldind_managed` |
+
+## Open choices
+
+An accepted instruction of this family rests on these findings' working choices:
+
+- [F-001](../by-finding.md#f-001), through `ldind_address`, `ldind_assignable`
+- [F-011](../by-finding.md#f-011), through `ldind_address`

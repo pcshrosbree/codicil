@@ -1,0 +1,74 @@
+# constrained
+
+> Generated from the Lean source by `scripts/docs.sh`. Do not edit.
+
+A worked rule of the format proposal. It shows the format; it is not yet the project's reading of this instruction.
+
+| | |
+|---|---|
+| Forms covered | `constrained. thisType callvirt method` |
+| Parameterised by | the type token and the method token |
+| Described in | §III.2.1, whole section |
+
+## Clauses
+
+| Clause | Line | Kind | Needs | Statement | Sources |
+|---|---|---|---|---|---|
+| `constrained_follows` | bind | condition; **invalid** if it fails |  | the prefix is immediately followed by a callvirt instruction | §III.2.1, Correctness, sentence 1<br>§III.2.1, Description, sentence 1<br>Augments, “III.2.1, constrained. - (prefix) invoke a member on a value of a variable type (page 316)” |
+| `constrained_type_token` | bind | condition; **invalid** if it fails | `constrained_follows` | thisType is a typedef, typeref or typespec token that refers to a type | §III.2.1, Correctness, sentence 2 |
+| `constrained_method` | bind | condition; **invalid** if it fails | `constrained_follows`, `constrained_type_token` | method is a methoddef, methodref or methodspec token that refers to a method | §III.4.2, Description, paragraph beginning "method is a metadata token"<br>§III.4.2, Correctness, sentence 1 |
+| `constrained_has_this` | test | condition; **invalid** if it fails | `constrained_follows`, `constrained_type_token`, `constrained_method` | the method takes a this pointer | §III.4.2, Description, paragraph beginning "The arguments are placed on the stack" ("The this pointer (always required for callvirt) shall be pushed first") |
+| `constrained_accessible` | test | condition; **unverifiable** if it fails | `constrained_follows`, `constrained_type_token`, `constrained_method` | the method is accessible from the call site | §III.4.2, Verifiability, item (d)<br>§III.2.1, Verifiability, sentence 2 |
+| `constrained_no_byref_return` | test | condition; **unverifiable** if it fails | `constrained_follows`, `constrained_type_token`, `constrained_method` | the method does not return a managed pointer | §III.1.8.1.2.1, paragraph after the table ("A method can be defined as returning a managed pointer, but calls upon such methods are not verifiable.") |
+| `constrained_stack` | bind | condition; **invalid** if it fails | `constrained_follows`, `constrained_type_token`, `constrained_method` | the stack holds ptr and one item for each parameter | §III.2.1, Stack Transition<br>§III.4.2, Stack Transition |
+| `constrained_ptr_byref` | bind | condition; **invalid** if it fails | `constrained_follows`, `constrained_type_token`, `constrained_method`, `constrained_stack` | ptr is a managed pointer | §III.2.1, Description, sentence 2 |
+| `constrained_ptr_type` | test | condition; **unverifiable** if it fails | `constrained_follows`, `constrained_type_token`, `constrained_method`, `constrained_stack`, `constrained_ptr_byref` | ptr is a managed pointer to thisType | §III.2.1, Verifiability, sentence 1<br>§III.2.1, Description, sentence 2 |
+| `constrained_this` | test | condition; **unverifiable** if it fails | `constrained_follows`, `constrained_type_token`, `constrained_method`, `constrained_stack`, `constrained_ptr_byref` | boxed thisType is verifier-assignable-to the type the method belongs to | §III.2.1, Verifiability, sentence 3 ("This is equivalent to requiring that a boxed thisType must be a subclass of the class which method belongs to.")<br>§III.2.1, Verifiability, sentence 2 |
+| `constrained_args` | test | condition; **unverifiable** if it fails | `constrained_follows`, `constrained_type_token`, `constrained_method`, `constrained_stack`, `constrained_ptr_byref` | the type of each argument on the stack is verifier-assignable-to the type of the corresponding parameter | §III.4.2, Verifiability, item (c)<br>§III.2.1, Verifiability, sentence 2 |
+| `constrained_result` | done | defines the result | `constrained_follows`, `constrained_type_token`, `constrained_method`, `constrained_stack`, `constrained_ptr_byref` | ptr and the arguments are popped; if the method returns a value, the intermediate type of its return type is pushed | §III.2.1, Stack Transition<br>§III.4.2, Verifiability, paragraph after item (d) |
+
+## Rule
+
+Read from the top, one clause to a line. A `bind` line finds a value that later lines use; a `test` line states a condition; a `note` line always holds; the `done` line gives the result. The names it mentions are defined in [the definitions](../definitions.md).
+
+```lean
+def constrainedRule [DecidableEq Ty] (i : Instr) (s : State Ty) :
+    Rule (Succ Ty) constrainedShape :=
+  .bind .constrained_follows i.constrainedCallvirt? fun (typeToken, token) =>
+  .bind .constrained_type_token (M.typeOf typeToken) fun thisType =>
+  .bind .constrained_method (M.callee token) fun m =>
+  .test .constrained_has_this (m.this.isSome = true) <|
+  .test .constrained_accessible (m.accessible = true) <|
+  .test .constrained_no_byref_return (NoByrefReturn T m) <|
+  .bind .constrained_stack (popCall m.params.length s.stack) fun (ptr, args, rest) =>
+  .bind .constrained_ptr_byref (T.pointee ptr) fun pointee =>
+  .test .constrained_ptr_type (pointee = thisType) <|
+  .test .constrained_this (T.VerifierAssignableTo (T.boxed thisType) m.owner) <|
+  .test .constrained_args (Forall₂ T.VerifierAssignableTo args m.params) <|
+  .done .constrained_result ⟨some ⟨(m.ret.map T.intermediate).toList ++ rest⟩, []⟩
+```
+
+## When it is rejected
+
+Derived from the rule; not written separately. A condition is reported as failed when it does not hold although every clause it needs does. The verdict is *invalid* if any reported condition is a validity condition, and *unverifiable* otherwise.
+
+| Condition | If it fails | Reported only when these hold |
+|---|---|---|
+| `constrained_follows` | invalid | always |
+| `constrained_type_token` | invalid | `constrained_follows` |
+| `constrained_method` | invalid | `constrained_follows`, `constrained_type_token` |
+| `constrained_has_this` | invalid | `constrained_follows`, `constrained_type_token`, `constrained_method` |
+| `constrained_accessible` | unverifiable | `constrained_follows`, `constrained_type_token`, `constrained_method` |
+| `constrained_no_byref_return` | unverifiable | `constrained_follows`, `constrained_type_token`, `constrained_method` |
+| `constrained_stack` | invalid | `constrained_follows`, `constrained_type_token`, `constrained_method` |
+| `constrained_ptr_byref` | invalid | `constrained_follows`, `constrained_type_token`, `constrained_method`, `constrained_stack` |
+| `constrained_ptr_type` | unverifiable | `constrained_follows`, `constrained_type_token`, `constrained_method`, `constrained_stack`, `constrained_ptr_byref` |
+| `constrained_this` | unverifiable | `constrained_follows`, `constrained_type_token`, `constrained_method`, `constrained_stack`, `constrained_ptr_byref` |
+| `constrained_args` | unverifiable | `constrained_follows`, `constrained_type_token`, `constrained_method`, `constrained_stack`, `constrained_ptr_byref` |
+
+## Open choices
+
+An accepted instruction of this family rests on these findings' working choices:
+
+- [F-001](../by-finding.md#f-001), through `constrained_ptr_byref`, `constrained_ptr_type`, `constrained_args`
+- [F-013](../by-finding.md#f-013), through `constrained_this`

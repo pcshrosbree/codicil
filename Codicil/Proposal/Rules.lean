@@ -136,30 +136,101 @@ def ldindRule (type : IndType) (s : State Ty) : Rule (Succ Ty) ldindShape :=
   .test .ldind_assignable (type ≠ .ref → T.AssignableTo t (T.ofInd type)) <|
   .done .ldind_result ⟨some ⟨ldindResult T type t :: rest⟩, []⟩
 
+/-! ## callvirt — call a method associated, at runtime, with an object (§III.4.2)
+
+"Typical use" only, like `call`. -/
+
+def callvirtShape : Shape :=
+  .bind .callvirt_token <|
+  .bind .callvirt_has_this <|
+  .test .callvirt_accessible <|
+  .test .callvirt_no_byref_return <|
+  .bind .callvirt_stack <|
+  .test .callvirt_this <|
+  .test .callvirt_args <|
+  .done .callvirt_result
+
+def callvirtRule (token : Nat) (s : State Ty) : Rule (Succ Ty) callvirtShape :=
+  .bind .callvirt_token (M.callee token) fun m =>
+  .bind .callvirt_has_this m.this fun thisType =>
+  .test .callvirt_accessible (m.accessible = true) <|
+  .test .callvirt_no_byref_return (NoByrefReturn T m) <|
+  .bind .callvirt_stack (popCall m.params.length s.stack) fun (obj, args, rest) =>
+  .test .callvirt_this (T.VerifierAssignableTo obj thisType) <|
+  .test .callvirt_args (Forall₂ T.VerifierAssignableTo args m.params) <|
+  .done .callvirt_result ⟨some ⟨(m.ret.map T.intermediate).toList ++ rest⟩, []⟩
+
+/-! ## constrained. callvirt — invoke a member on a value of a variable type (§III.2.1)
+
+`constrained.` changes what the call requires, so the prefixed instruction has a
+rule of its own; it is not the rule for `callvirt` with lines added. Where
+`callvirt` asks that the type of obj be verifier-assignable-to the method's
+`this` type, the prefixed form asks that ptr be a managed pointer to thisType
+and that boxed thisType be verifier-assignable-to the type the method belongs
+to. The first line reads the whole instruction, prefixes and operation: the
+prefix must come immediately before a `callvirt`. -/
+
+def constrainedShape : Shape :=
+  .bind .constrained_follows <|
+  .bind .constrained_type_token <|
+  .bind .constrained_method <|
+  .test .constrained_has_this <|
+  .test .constrained_accessible <|
+  .test .constrained_no_byref_return <|
+  .bind .constrained_stack <|
+  .bind .constrained_ptr_byref <|
+  .test .constrained_ptr_type <|
+  .test .constrained_this <|
+  .test .constrained_args <|
+  .done .constrained_result
+
+def constrainedRule [DecidableEq Ty] (i : Instr) (s : State Ty) :
+    Rule (Succ Ty) constrainedShape :=
+  .bind .constrained_follows i.constrainedCallvirt? fun (typeToken, token) =>
+  .bind .constrained_type_token (M.typeOf typeToken) fun thisType =>
+  .bind .constrained_method (M.callee token) fun m =>
+  .test .constrained_has_this (m.this.isSome = true) <|
+  .test .constrained_accessible (m.accessible = true) <|
+  .test .constrained_no_byref_return (NoByrefReturn T m) <|
+  .bind .constrained_stack (popCall m.params.length s.stack) fun (ptr, args, rest) =>
+  .bind .constrained_ptr_byref (T.pointee ptr) fun pointee =>
+  .test .constrained_ptr_type (pointee = thisType) <|
+  .test .constrained_this (T.VerifierAssignableTo (T.boxed thisType) m.owner) <|
+  .test .constrained_args (Forall₂ T.VerifierAssignableTo args m.params) <|
+  .done .constrained_result ⟨some ⟨(m.ret.map T.intermediate).toList ++ rest⟩, []⟩
+
 /-! ## volatile. — pointer reference is volatile (§III.2.6)
 
-A prefix adds its clauses in front of the rule of the instruction it precedes.
-`volatile.` changes nothing about that instruction, so it adds one condition and
-two notes. A prefix that changes what the instruction requires or produces, such
-as `constrained.` or `readonly.`, is written as a rule of its own for the
-prefixed instruction, not in this way. -/
+`volatile.` changes nothing about the instruction it precedes, so it adds lines
+in front of that instruction's rule: one condition, and a note that the
+instruction is otherwise unchanged. If the prefix appears more than once, a
+further note records that this is accepted. -/
 
-def prefixShape : List Prefix → Shape → Shape
-  | [], sh => sh
-  | .volatile :: ps, sh =>
+def volatileShape : (present repeated : Bool) → Shape → Shape
+  | false, _, sh => sh
+  | true, false, sh =>
+    .test .volatile_follows <|
+    .note .volatile_transparent <|
+    sh
+  | true, true, sh =>
     .test .volatile_follows <|
     .note .volatile_repeat <|
     .note .volatile_transparent <|
-    prefixShape ps sh
+    sh
 
-def prefixRule {σ : Type} (op : Op) :
-    (ps : List Prefix) → {sh : Shape} → Rule σ sh → Rule σ (prefixShape ps sh)
-  | [], _, r => r
-  | .volatile :: ps, _, r =>
+def volatileRule {σ : Type} (op : Op) :
+    (present repeated : Bool) → {sh : Shape} → Rule σ sh →
+      Rule σ (volatileShape present repeated sh)
+  | false, _, _, r => r
+  | true, false, _, r =>
+    .test .volatile_follows (op.volatileAllowed = true) <|
+    .note .volatile_transparent <|
+    r
+  | true, true, _, r =>
     .test .volatile_follows (op.volatileAllowed = true) <|
     .note .volatile_repeat <|
     .note .volatile_transparent <|
-    prefixRule op ps r
+    r
 
 /-! ## Every instruction -/
 
@@ -169,6 +240,7 @@ def Op.shape : Op → Shape
   | .stloc _ => stlocShape
   | .add => addShape
   | .call _ => callShape
+  | .callvirt _ => callvirtShape
   | .leave _ => leaveShape
   | .ldind _ => ldindShape
 
@@ -178,46 +250,62 @@ def opRule (pc : Nat) (s : State Ty) : (op : Op) → Rule (Succ Ty) op.shape
   | .stloc n => stlocRule T M n s
   | .add => addRule T s
   | .call token => callRule T M token s
+  | .callvirt token => callvirtRule T M token s
   | .leave target => leaveRule M pc target
   | .ldind type => ldindRule T type s
 
+def Instr.hasConstrained (i : Instr) : Bool := i.prefixes.any Prefix.isConstrained
+
+def Instr.hasVolatile (i : Instr) : Bool := i.prefixes.contains .volatile
+
+def Instr.repeatsVolatile (i : Instr) : Bool := decide (2 ≤ i.prefixes.count .volatile)
+
+/-- The shape of an instruction's rule before the `volatile.` lines: that of
+`constrained. callvirt` if the instruction has a `constrained.` prefix, and
+otherwise that of its operation. -/
+def baseShape : (constrained : Bool) → Op → Shape
+  | true, _ => constrainedShape
+  | false, op => op.shape
+
+def baseRule [DecidableEq Ty] (pc : Nat) (s : State Ty) (i : Instr) :
+    (constrained : Bool) → Rule (Succ Ty) (baseShape constrained i.op)
+  | true => constrainedRule T M i s
+  | false => opRule T M pc s i.op
+
 /-- The shape of the rule for an instruction with its prefixes. -/
-def Instr.shape (i : Instr) : Shape := prefixShape i.prefixes i.op.shape
+def Instr.shape (i : Instr) : Shape :=
+  volatileShape i.hasVolatile i.repeatsVolatile (baseShape i.hasConstrained i.op)
 
 /-- The rule for an instruction with its prefixes. -/
-def rule (pc : Nat) (i : Instr) (s : State Ty) : Rule (Succ Ty) i.shape :=
-  prefixRule i.op i.prefixes (opRule T M pc s i.op)
+def rule [DecidableEq Ty] (pc : Nat) (i : Instr) (s : State Ty) : Rule (Succ Ty) i.shape :=
+  volatileRule i.op i.hasVolatile i.repeatsVolatile (baseRule T M pc s i i.hasConstrained)
 
 /-- `Accepted T M pc i s σ`: instruction `i` at address `pc` of method `M`, in
 state `s`, is accepted, with successors `σ`. -/
-def Accepted (pc : Nat) (i : Instr) (s : State Ty) (σ : Succ Ty) : Prop :=
+def Accepted [DecidableEq Ty] (pc : Nat) (i : Instr) (s : State Ty) (σ : Succ Ty) : Prop :=
   (rule T M pc i s).Accepts σ
 
 /-- `Failed T M pc i s c`: clause `c` fails for instruction `i`. -/
-def Failed (pc : Nat) (i : Instr) (s : State Ty) (c : ClauseId) : Prop :=
+def Failed [DecidableEq Ty] (pc : Nat) (i : Instr) (s : State Ty) (c : ClauseId) : Prop :=
   (rule T M pc i s).Fails c
 
 /-- `Rejected T M pc i s v`: instruction `i` is rejected, with verdict `v`. -/
-def Rejected (pc : Nat) (i : Instr) (s : State Ty) (v : Verdict) : Prop :=
+def Rejected [DecidableEq Ty] (pc : Nat) (i : Instr) (s : State Ty) (v : Verdict) : Prop :=
   (rule T M pc i s).Rejects v
 
 /-- The checker: the successors, or every clause that failed. -/
-def step (pc : Nat) (i : Instr) (s : State Ty) : Result (Succ Ty) :=
+def step [DecidableEq Ty] (pc : Nat) (i : Instr) (s : State Ty) : Result (Succ Ty) :=
   (rule T M pc i s).run
 
 end
-
-/-- The conventions an instruction rests on when it is accepted: the clauses of
-its rule that the sources do not supply. -/
-def Instr.restsOn (i : Instr) : List ClauseId :=
-  i.shape.clauses.filter ClauseId.isConvention
 
 /-! ## Agreement
 
 Each is an instance of a theorem proved once in `Codicil.Proposal.Tree`. -/
 
 section
-variable {Ty : Type} {T : Types Ty} {M : Method Ty} {pc : Nat} {i : Instr} {s : State Ty}
+variable {Ty : Type} [DecidableEq Ty] {T : Types Ty} {M : Method Ty} {pc : Nat} {i : Instr}
+  {s : State Ty}
 
 /-- **Agreement on acceptance.** -/
 theorem step_ok_iff {σ : Succ Ty} : Accepted T M pc i s σ ↔ step T M pc i s = .ok σ :=
@@ -249,12 +337,73 @@ theorem accepted_not_failed {σ : Succ Ty} {c : ClauseId}
 
 end
 
+/-! ## Instruction families
+
+A rule covers a family of instructions: every encoding of one operation, and
+every value of its parameter. -/
+
+/-- One family of instructions, for the documentation. -/
+structure Family where
+  /-- The family's name, which is also the name of its page. -/
+  name : String
+  /-- The assembly forms the rule covers. -/
+  forms : List String
+  /-- What the rule is parameterised by. -/
+  parameters : String
+  /-- The section of the standard that describes the family. -/
+  describedIn : Source
+  /-- The clauses that belong to the family, in rule order. -/
+  shape : Shape
+  /-- An instruction of the family. -/
+  sample : Instr
+
+def families : List Family :=
+  [ { name := "ldloc", parameters := "the index of the local variable"
+      forms := ["ldloc indx", "ldloc.s indx", "ldloc.0", "ldloc.1", "ldloc.2", "ldloc.3"]
+      describedIn := .standard .III [3, 43] "whole section"
+      shape := ldlocShape, sample := ⟨[], .ldloc 0⟩ }
+  , { name := "stloc", parameters := "the index of the local variable"
+      forms := ["stloc indx", "stloc.s indx", "stloc.0", "stloc.1", "stloc.2", "stloc.3"]
+      describedIn := .standard .III [3, 63] "whole section"
+      shape := stlocShape, sample := ⟨[], .stloc 0⟩ }
+  , { name := "add", parameters := "none"
+      forms := ["add"]
+      describedIn := .standard .III [3, 1] "whole section"
+      shape := addShape, sample := ⟨[], .add⟩ }
+  , { name := "call", parameters := "the method token"
+      forms := ["call method"]
+      describedIn := .standard .III [3, 19] "whole section"
+      shape := callShape, sample := ⟨[], .call 0⟩ }
+  , { name := "callvirt", parameters := "the method token"
+      forms := ["callvirt method"]
+      describedIn := .standard .III [4, 2] "whole section"
+      shape := callvirtShape, sample := ⟨[], .callvirt 0⟩ }
+  , { name := "leave", parameters := "the target address"
+      forms := ["leave target", "leave.s target"]
+      describedIn := .standard .III [3, 46] "whole section"
+      shape := leaveShape, sample := ⟨[], .leave 0⟩ }
+  , { name := "ldind", parameters := "the type named by the instruction"
+      forms :=
+        [ "ldind.i1", "ldind.u1", "ldind.i2", "ldind.u2", "ldind.i4", "ldind.u4"
+        , "ldind.i8", "ldind.u8", "ldind.i", "ldind.r4", "ldind.r8", "ldind.ref" ]
+      describedIn := .standard .III [3, 42] "whole section"
+      shape := ldindShape, sample := ⟨[], .ldind .i4⟩ }
+  , { name := "constrained", parameters := "the type token and the method token"
+      forms := ["constrained. thisType callvirt method"]
+      describedIn := .standard .III [2, 1] "whole section"
+      shape := constrainedShape, sample := ⟨[.constrained 0], .callvirt 0⟩ }
+  , { name := "volatile", parameters := "the instruction that follows the prefix"
+      forms := ["volatile. followed by an instruction"]
+      describedIn := .standard .III [2, 6] "whole section"
+      shape := volatileShape true true (.done .ldind_result)
+      sample := ⟨[.volatile, .volatile], .ldind .i4⟩ } ]
+
 /-! ## Checks on the form of the rules, as theorems -/
 
-/-- The shape of every worked rule, and of the `volatile.` prefix. -/
+/-- The shape of every worked rule, with the `volatile.` lines once. -/
 def allShapes : List Shape :=
-  [ ldlocShape, stlocShape, addShape, callShape, leaveShape
-  , prefixShape [.volatile] ldindShape ]
+  [ ldlocShape, stlocShape, addShape, callShape, callvirtShape, leaveShape
+  , constrainedShape, volatileShape true true ldindShape ]
 
 /-- Every clause belongs to exactly one rule. -/
 theorem every_clause_in_one_rule :

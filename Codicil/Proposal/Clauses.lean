@@ -26,12 +26,20 @@ inductive ClauseId where
   -- call (§III.3.19)
   | call_token | call_stack | call_this | call_args | call_accessible
   | call_not_abstract | call_no_byref_return | call_result
+  -- callvirt (§III.4.2)
+  | callvirt_token | callvirt_has_this | callvirt_accessible | callvirt_no_byref_return
+  | callvirt_stack | callvirt_this | callvirt_args | callvirt_result
   -- leave (§III.3.46)
   | leave_target | leave_src_handler | leave_src_protected | leave_src_catch
   | leave_tgt_handler | leave_tgt_protected | leave_result
   -- ldind.<type> (§III.3.42)
   | ldind_stack | ldind_address | ldind_managed | ldind_ref_not_generic
   | ldind_ref_reference | ldind_assignable | ldind_result
+  -- constrained. callvirt (§III.2.1)
+  | constrained_follows | constrained_type_token | constrained_method
+  | constrained_has_this | constrained_accessible | constrained_no_byref_return
+  | constrained_stack | constrained_ptr_byref | constrained_ptr_type
+  | constrained_this | constrained_args | constrained_result
   -- volatile. (§III.2.6)
   | volatile_follows | volatile_repeat | volatile_transparent
   deriving DecidableEq, Repr
@@ -243,6 +251,124 @@ def ClauseId.info : ClauseId → ClauseInfo
       sources :=
         [ std .III [3, 42] "Stack Transition"
         , std .III [3, 42] "Verifiability, both paragraphs" ] }
+  | .callvirt_token =>
+    { kind := requires invalid
+      text := "method is a methoddef, methodref or methodspec token that refers to a method"
+      sources :=
+        [ std .III [4, 2] "Description, paragraph beginning \"method is a metadata token\""
+        , std .III [4, 2] "Correctness, sentence 1" ] }
+  | .callvirt_has_this =>
+    { kind := requires invalid
+      text := "the method takes a this pointer"
+      sources :=
+        [ std .III [4, 2] "Description, paragraph beginning \"The arguments are placed on the \
+            stack\" (\"The this pointer (always required for callvirt) shall be pushed first\")" ] }
+  | .callvirt_accessible =>
+    { kind := requires unverifiable
+      text := "the method is accessible from the call site"
+      sources := [std .III [4, 2] "Verifiability, item (d)"] }
+  | .callvirt_no_byref_return =>
+    { kind := requires unverifiable
+      text := "the method does not return a managed pointer"
+      sources := [ std .III [1, 8, 1, 2, 1] "paragraph after the table (\"A method can be defined as \
+            returning a managed pointer, but calls upon such methods are not verifiable.\")" ] }
+  | .callvirt_stack =>
+    { kind := requires invalid
+      text := "the stack holds obj and one item for each parameter"
+      sources :=
+        [ std .III [4, 2] "Stack Transition"
+        , std .III [4, 2] "Correctness, sentence 1" ] }
+  | .callvirt_this =>
+    { kind := requires unverifiable
+      text := "the type of obj is verifier-assignable-to the this type of the method's signature"
+      sources := [std .III [4, 2] "Verifiability, item (b)"] }
+  | .callvirt_args =>
+    { kind := requires unverifiable
+      text := "the type of each argument on the stack is verifier-assignable-to the type \
+               of the corresponding parameter"
+      sources :=
+        [ std .III [4, 2] "Verifiability, item (c)"
+        , std .III [1, 6] "paragraph 2" ] }
+  | .callvirt_result =>
+    { kind := defines
+      text := "obj and the arguments are popped; if the method returns a value, the \
+               intermediate type of its return type is pushed"
+      sources :=
+        [ std .III [4, 2] "Stack Transition"
+        , std .III [4, 2] "Description, paragraph beginning \"callvirt pops the object\""
+        , std .III [4, 2] "Verifiability, paragraph after item (d)" ] }
+  | .constrained_follows =>
+    { kind := requires invalid
+      text := "the prefix is immediately followed by a callvirt instruction"
+      sources :=
+        [ std .III [2, 1] "Correctness, sentence 1"
+        , std .III [2, 1] "Description, sentence 1"
+        , .augment "III.2.1, constrained. - (prefix) invoke a member on a value of a variable \
+            type (page 316)" ] }
+  | .constrained_type_token =>
+    { kind := requires invalid
+      text := "thisType is a typedef, typeref or typespec token that refers to a type"
+      sources := [std .III [2, 1] "Correctness, sentence 2"] }
+  | .constrained_method =>
+    { kind := requires invalid
+      text := "method is a methoddef, methodref or methodspec token that refers to a method"
+      sources :=
+        [ std .III [4, 2] "Description, paragraph beginning \"method is a metadata token\""
+        , std .III [4, 2] "Correctness, sentence 1" ] }
+  | .constrained_has_this =>
+    { kind := requires invalid
+      text := "the method takes a this pointer"
+      sources :=
+        [ std .III [4, 2] "Description, paragraph beginning \"The arguments are placed on the \
+            stack\" (\"The this pointer (always required for callvirt) shall be pushed first\")" ] }
+  | .constrained_accessible =>
+    { kind := requires unverifiable
+      text := "the method is accessible from the call site"
+      sources :=
+        [ std .III [4, 2] "Verifiability, item (d)"
+        , std .III [2, 1] "Verifiability, sentence 2" ] }
+  | .constrained_no_byref_return =>
+    { kind := requires unverifiable
+      text := "the method does not return a managed pointer"
+      sources := [ std .III [1, 8, 1, 2, 1] "paragraph after the table (\"A method can be defined as \
+            returning a managed pointer, but calls upon such methods are not verifiable.\")" ] }
+  | .constrained_stack =>
+    { kind := requires invalid
+      text := "the stack holds ptr and one item for each parameter"
+      sources :=
+        [ std .III [2, 1] "Stack Transition"
+        , std .III [4, 2] "Stack Transition" ] }
+  | .constrained_ptr_byref =>
+    { kind := requires invalid
+      text := "ptr is a managed pointer"
+      sources := [std .III [2, 1] "Description, sentence 2"] }
+  | .constrained_ptr_type =>
+    { kind := requires unverifiable
+      text := "ptr is a managed pointer to thisType"
+      sources :=
+        [ std .III [2, 1] "Verifiability, sentence 1"
+        , std .III [2, 1] "Description, sentence 2" ] }
+  | .constrained_this =>
+    { kind := requires unverifiable
+      text := "boxed thisType is verifier-assignable-to the type the method belongs to"
+      sources :=
+        [ std .III [2, 1] "Verifiability, sentence 3 (\"This is equivalent to requiring that a \
+            boxed thisType must be a subclass of the class which method belongs to.\")"
+        , std .III [2, 1] "Verifiability, sentence 2" ] }
+  | .constrained_args =>
+    { kind := requires unverifiable
+      text := "the type of each argument on the stack is verifier-assignable-to the type \
+               of the corresponding parameter"
+      sources :=
+        [ std .III [4, 2] "Verifiability, item (c)"
+        , std .III [2, 1] "Verifiability, sentence 2" ] }
+  | .constrained_result =>
+    { kind := defines
+      text := "ptr and the arguments are popped; if the method returns a value, the \
+               intermediate type of its return type is pushed"
+      sources :=
+        [ std .III [2, 1] "Stack Transition"
+        , std .III [4, 2] "Verifiability, paragraph after item (d)" ] }
   | .volatile_follows =>
     { kind := requires invalid
       text := "the instruction that follows the prefix is one that volatile. may precede"
@@ -272,10 +398,16 @@ def ClauseId.all : List ClauseId :=
   , .add_stack, .add_tracked, .add_valid, .add_verifiable, .add_result
   , .call_token, .call_stack, .call_this, .call_args, .call_accessible
   , .call_not_abstract, .call_no_byref_return, .call_result
+  , .callvirt_token, .callvirt_has_this, .callvirt_accessible, .callvirt_no_byref_return
+  , .callvirt_stack, .callvirt_this, .callvirt_args, .callvirt_result
   , .leave_target, .leave_src_handler, .leave_src_protected, .leave_src_catch
   , .leave_tgt_handler, .leave_tgt_protected, .leave_result
   , .ldind_stack, .ldind_address, .ldind_managed, .ldind_ref_not_generic
   , .ldind_ref_reference, .ldind_assignable, .ldind_result
+  , .constrained_follows, .constrained_type_token, .constrained_method
+  , .constrained_has_this, .constrained_accessible, .constrained_no_byref_return
+  , .constrained_stack, .constrained_ptr_byref, .constrained_ptr_type
+  , .constrained_this, .constrained_args, .constrained_result
   , .volatile_follows, .volatile_repeat, .volatile_transparent ]
 
 /-- `ClauseId.all` lists every clause. -/

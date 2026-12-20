@@ -24,7 +24,7 @@ is not evidence about what the clause says.
 
 Open an issue with the **Rule or citation problem** form. The best reports give:
 
-- the rule or clause (its name in `docs/generated/rules.md`);
+- the rule or clause (its name in the pages under `docs/generated/`);
 - the passage of the standard, quoted, with its section number;
 - what the rule says and what you think the passage says.
 

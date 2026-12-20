@@ -53,6 +53,8 @@ structure Types (Ty : Type) where
   /-- The type tracked by the CLI for a stack type, if it is one of the six of
   §III.1.5. A value type on the stack has none. -/
   kind : Ty → Option Kind
+  /-- The boxed form of a type, which occurs only on the stack (§III.1.8.1.1). -/
+  boxed : Ty → Ty
   /-- The built-in type named by an `ldind` suffix other than `ref`. -/
   ofInd : IndType → Ty
   /-- For a managed pointer type `T&`, ordinary or controlled-mutability, `T`. -/
@@ -105,6 +107,8 @@ def Block.disjoint (q b : Block) : Bool := q.stop ≤ b.start || b.stop ≤ q.st
 rule covers only the "typical use" of §III.3.19; constructors, `tail.` and
 non-final virtual methods need further facts and further clauses. -/
 structure Callee (Ty : Type) where
+  /-- The type the method belongs to. -/
+  owner : Ty
   /-- The type of the `this` parameter, if the method requires one. -/
   this : Option Ty
   /-- The parameter types, in order, not counting `this`. -/
@@ -123,6 +127,9 @@ structure Method (Ty : Type) where
   locals : List Ty
   /-- The `localsinit` flag of the method header. -/
   localsInit : Bool
+  /-- What a metadata token refers to, when it is a typedef, typeref or typespec
+  token that refers to a type. -/
+  typeOf : Nat → Option Ty
   /-- What a metadata token refers to, when it refers to a method. -/
   callee : Nat → Option (Callee Ty)
   /-- Is the address the first byte of an instruction of this method (§III.1.7.2)? -/
@@ -143,9 +150,11 @@ structure Succ (Ty : Type) where
   /-- The state carried to each branch target. -/
   jumps : List (Nat × State Ty)
 
-/-- A prefix. The worked rules use only `volatile.`. -/
+/-- A prefix. The worked rules use `volatile.` and `constrained.`; the latter
+carries its type token. -/
 inductive Prefix where
   | volatile
+  | constrained (thisType : Nat)
   deriving DecidableEq, Repr
 
 /-- The decoded instructions of the worked rules. Short and long encodings decode
@@ -155,6 +164,7 @@ inductive Op where
   | stloc (index : Nat)
   | add
   | call (token : Nat)
+  | callvirt (token : Nat)
   | leave (target : Nat)
   | ldind (type : IndType)
   deriving DecidableEq, Repr

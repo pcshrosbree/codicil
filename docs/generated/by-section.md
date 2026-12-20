@@ -1,0 +1,205 @@
+# Index by section of the standard
+
+> Generated from the Lean source by `scripts/docs.sh`. Do not edit.
+
+For each section of ECMA-335 that a clause or a finding cites: the clauses that cite it, with the place cited, and the findings about it.
+
+## §I.12.4.2.8.1
+
+- [`leave_result`](rules/leave.md): the note beginning "Most instructions can allow control to fall through"
+
+## §I.12.4.2.8.2.8
+
+- [`leave_src_handler`](rules/leave.md): source, rule 1
+- [`leave_src_protected`](rules/leave.md): source, rule 2
+- [`leave_src_catch`](rules/leave.md): source, rule 3
+- [`leave_tgt_handler`](rules/leave.md): target, rule 1
+- [`leave_tgt_protected`](rules/leave.md): target, rule 2
+- Finding [F-005](by-finding.md#f-005): source, rules 2 and 3
+- Finding [F-010](by-finding.md#f-010): source, rule 1, and the note after it
+
+## §III.1.5
+
+- [`add_tracked`](rules/add.md): paragraph 1
+- [`add_valid`](rules/add.md): Table III.2: Binary Numeric Operations
+- [`add_verifiable`](rules/add.md): Table III.2: Binary Numeric Operations
+- [`add_result`](rules/add.md): Table III.2: Binary Numeric Operations
+- Finding [F-007](by-finding.md#f-007): paragraph 1 and Table III.2
+
+## §III.1.6
+
+- [`call_args`](rules/call.md): paragraph 2
+- [`callvirt_args`](rules/callvirt.md): paragraph 2
+- Finding [F-001](by-finding.md#f-001): Table III.9 (informative)
+
+## §III.1.7.1
+
+- [`volatile_transparent`](rules/volatile.md): paragraph 4 (a prefixed instruction is one instruction)
+- Finding [F-003](by-finding.md#f-003): paragraph 4
+
+## §III.1.7.2
+
+- [`leave_target`](rules/leave.md): paragraph 1
+
+## §III.1.7.6
+
+- [`leave_target`](rules/leave.md): whole subclause
+
+## §III.1.8
+
+- [`stloc_stack`](rules/stloc.md): paragraph 5 ("The verifiability section of each operation description…")
+- [`add_stack`](rules/add.md): paragraph 5 ("The verifiability section of each operation description…")
+- [`ldind_stack`](rules/ldind.md): paragraph 5 ("The verifiability section of each operation description…")
+- Finding [F-001](by-finding.md#f-001): paragraph 5
+- Finding [F-004](by-finding.md#f-004): whole clause
+
+## §III.1.8.1.1
+
+- [`ldloc_init`](rules/ldloc.md): paragraph 2 ("verifiable methods shall have the localsinit bit set")
+- Finding [F-006](by-finding.md#f-006): paragraph 2 and the rationale after it
+
+## §III.1.8.1.2
+
+- Finding [F-008](by-finding.md#f-008): paragraph 1
+
+## §III.1.8.1.2.1
+
+- [`call_no_byref_return`](rules/call.md): paragraph after the table ("A method can be defined as returning a managed pointer, but calls upon such methods are not verifiable.")
+- [`callvirt_no_byref_return`](rules/callvirt.md): paragraph after the table ("A method can be defined as returning a managed pointer, but calls upon such methods are not verifiable.")
+- [`constrained_no_byref_return`](rules/constrained.md): paragraph after the table ("A method can be defined as returning a managed pointer, but calls upon such methods are not verifiable.")
+
+## §III.1.8.1.2.3
+
+- Finding [F-008](by-finding.md#f-008): whole subclause
+- Finding [F-013](by-finding.md#f-013): rules 6 and 7
+
+## §III.1.8.1.3
+
+- Finding [F-008](by-finding.md#f-008): paragraph 2 ("the compatibility function defined in §III.1.8.1.2.2")
+
+## §III.2
+
+- [`volatile_follows`](rules/volatile.md): paragraph 1 ("It is not valid CIL to have a prefix without immediately following it by one of the instructions it is permitted to precede.")
+- Finding [F-002](by-finding.md#f-002): paragraph 1
+
+## §III.2.1
+
+- [`constrained_follows`](rules/constrained.md): Correctness, sentence 1
+- [`constrained_follows`](rules/constrained.md): Description, sentence 1
+- [`constrained_type_token`](rules/constrained.md): Correctness, sentence 2
+- [`constrained_accessible`](rules/constrained.md): Verifiability, sentence 2
+- [`constrained_stack`](rules/constrained.md): Stack Transition
+- [`constrained_ptr_byref`](rules/constrained.md): Description, sentence 2
+- [`constrained_ptr_type`](rules/constrained.md): Verifiability, sentence 1
+- [`constrained_ptr_type`](rules/constrained.md): Description, sentence 2
+- [`constrained_this`](rules/constrained.md): Verifiability, sentence 3 ("This is equivalent to requiring that a boxed thisType must be a subclass of the class which method belongs to.")
+- [`constrained_this`](rules/constrained.md): Verifiability, sentence 2
+- [`constrained_args`](rules/constrained.md): Verifiability, sentence 2
+- [`constrained_result`](rules/constrained.md): Stack Transition
+- Finding [F-013](by-finding.md#f-013): Verifiability, sentences 2 and 3
+
+## §III.2.5
+
+- Finding [F-002](by-finding.md#f-002): Correctness and Verifiability
+
+## §III.2.6
+
+- [`volatile_follows`](rules/volatile.md): Description, paragraph 2
+- [`volatile_follows`](rules/volatile.md): Correctness and Verifiability
+- [`volatile_transparent`](rules/volatile.md): Stack Transition
+- Finding [F-002](by-finding.md#f-002): Description, paragraph 2
+- Finding [F-002](by-finding.md#f-002): Correctness and Verifiability
+- Finding [F-003](by-finding.md#f-003): Description, paragraph 2
+- Finding [F-012](by-finding.md#f-012): Stack Transition
+- Finding [F-012](by-finding.md#f-012): Description, paragraph 2, last sentence
+
+## §III.3.1
+
+- [`add_stack`](rules/add.md): Stack Transition
+- [`add_valid`](rules/add.md): Correctness and Verifiability
+- [`add_verifiable`](rules/add.md): Correctness and Verifiability
+- [`add_result`](rules/add.md): Stack Transition
+
+## §III.3.19
+
+- [`call_token`](rules/call.md): Description, paragraph 1
+- [`call_token`](rules/call.md): Verifiability, item (a)
+- [`call_stack`](rules/call.md): Stack Transition
+- [`call_stack`](rules/call.md): Correctness, sentence 1
+- [`call_this`](rules/call.md): Verifiability, item (b)
+- [`call_args`](rules/call.md): Verifiability, item (c)
+- [`call_accessible`](rules/call.md): Verifiability, item (d)
+- [`call_not_abstract`](rules/call.md): Verifiability, item (e)
+- [`call_result`](rules/call.md): Stack Transition
+- [`call_result`](rules/call.md): Description, last paragraph
+- [`call_result`](rules/call.md): Verifiability, paragraph after item (e)
+- Finding [F-001](by-finding.md#f-001): Correctness, sentence 1
+- Finding [F-009](by-finding.md#f-009): Verifiability, item (a)
+- Finding [F-009](by-finding.md#f-009): Description, paragraph 1
+
+## §III.3.42
+
+- [`ldind_stack`](rules/ldind.md): Stack Transition
+- [`ldind_address`](rules/ldind.md): Description, paragraph 1
+- [`ldind_managed`](rules/ldind.md): Verifiability, both paragraphs
+- [`ldind_ref_not_generic`](rules/ldind.md): Correctness, sentence 2
+- [`ldind_ref_reference`](rules/ldind.md): Verifiability, paragraph 1
+- [`ldind_assignable`](rules/ldind.md): Verifiability, paragraph 2
+- [`ldind_result`](rules/ldind.md): Stack Transition
+- [`ldind_result`](rules/ldind.md): Verifiability, both paragraphs
+- Finding [F-011](by-finding.md#f-011): Description, paragraph 1
+
+## §III.3.43
+
+- [`ldloc_index`](rules/ldloc.md): Correctness, sentence 1
+- [`ldloc_range`](rules/ldloc.md): Correctness, sentence 2
+- [`ldloc_init`](rules/ldloc.md): Verifiability, sentence 1
+- [`ldloc_result`](rules/ldloc.md): Stack Transition
+- [`ldloc_result`](rules/ldloc.md): Verifiability, sentence 2
+- Finding [F-006](by-finding.md#f-006): Verifiability, sentence 1
+
+## §III.3.46
+
+- [`leave_target`](rules/leave.md): Correctness
+- [`leave_result`](rules/leave.md): Description, paragraphs 1 and 2
+- Finding [F-004](by-finding.md#f-004): Verifiability
+- Finding [F-010](by-finding.md#f-010): Description, paragraph 2
+
+## §III.3.62
+
+- Finding [F-011](by-finding.md#f-011): Description, paragraph 1
+
+## §III.3.63
+
+- [`stloc_stack`](rules/stloc.md): Stack Transition
+- [`stloc_index`](rules/stloc.md): Correctness, sentence 1
+- [`stloc_range`](rules/stloc.md): Correctness, sentence 2
+- [`stloc_assignable`](rules/stloc.md): Verifiability
+- [`stloc_result`](rules/stloc.md): Stack Transition
+- Finding [F-001](by-finding.md#f-001): Description, sentence 2
+
+## §III.4.2
+
+- [`callvirt_token`](rules/callvirt.md): Description, paragraph beginning "method is a metadata token"
+- [`callvirt_token`](rules/callvirt.md): Correctness, sentence 1
+- [`callvirt_has_this`](rules/callvirt.md): Description, paragraph beginning "The arguments are placed on the stack" ("The this pointer (always required for callvirt) shall be pushed first")
+- [`callvirt_accessible`](rules/callvirt.md): Verifiability, item (d)
+- [`callvirt_stack`](rules/callvirt.md): Stack Transition
+- [`callvirt_stack`](rules/callvirt.md): Correctness, sentence 1
+- [`callvirt_this`](rules/callvirt.md): Verifiability, item (b)
+- [`callvirt_args`](rules/callvirt.md): Verifiability, item (c)
+- [`callvirt_result`](rules/callvirt.md): Stack Transition
+- [`callvirt_result`](rules/callvirt.md): Description, paragraph beginning "callvirt pops the object"
+- [`callvirt_result`](rules/callvirt.md): Verifiability, paragraph after item (d)
+- [`constrained_method`](rules/constrained.md): Description, paragraph beginning "method is a metadata token"
+- [`constrained_method`](rules/constrained.md): Correctness, sentence 1
+- [`constrained_has_this`](rules/constrained.md): Description, paragraph beginning "The arguments are placed on the stack" ("The this pointer (always required for callvirt) shall be pushed first")
+- [`constrained_accessible`](rules/constrained.md): Verifiability, item (d)
+- [`constrained_stack`](rules/constrained.md): Stack Transition
+- [`constrained_args`](rules/constrained.md): Verifiability, item (c)
+- [`constrained_result`](rules/constrained.md): Verifiability, paragraph after item (d)
+
+## The augments document
+
+- [`constrained_follows`](rules/constrained.md): “III.2.1, constrained. - (prefix) invoke a member on a value of a variable type (page 316)”
+

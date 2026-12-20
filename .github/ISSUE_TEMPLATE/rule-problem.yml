@@ -12,7 +12,7 @@ body:
     id: rule
     attributes:
       label: Rule or clause
-      description: Its name in docs/generated/rules.md, for example `stloc_assignable`.
+      description: Its name in the pages under docs/generated/, for example `stloc_assignable`.
     validations:
       required: true
   - type: textarea

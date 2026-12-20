@@ -34,7 +34,7 @@ jobs:
       - name: Axiom audit
         run: scripts/audit.sh
 
-      - name: Generate the rule documentation and check the form of the rules
+      - name: Rule-form checks and rule documentation
         run: scripts/docs.sh
 
       - name: Brand assets match their manifest

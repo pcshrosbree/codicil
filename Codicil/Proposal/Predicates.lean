@@ -31,6 +31,13 @@ def top2 {α : Type} : List α → Option (α × α × List α)
 def popN {α : Type} (n : Nat) (stack : List α) : Option (List α × List α) :=
   if n ≤ stack.length then some ((stack.take n).reverse, stack.drop n) else none
 
+/-- For a call through an object: the object, the `n` arguments above it in the
+order they were pushed, and the rest of the stack. -/
+def popCall {α : Type} (n : Nat) (stack : List α) : Option (α × List α × List α) :=
+  match popN (n + 1) stack with
+  | some (obj :: args, rest) => some (obj, args, rest)
+  | _ => none
+
 /-! ## Table III.2, for `add` -/
 
 /-- A cell of an operand type table (§III.1.5). -/
@@ -176,6 +183,21 @@ instructions only `ldind` is one. -/
 def Op.volatileAllowed : Op → Bool
   | .ldind _ => true
   | _ => false
+
+/-! ## `constrained.` -/
+
+def Prefix.isConstrained : Prefix → Bool
+  | .constrained _ => true
+  | _ => false
+
+/-- If the instruction is `constrained. thisType callvirt method`, with the prefix
+immediately before the `callvirt` and no other `constrained.` prefix: the type
+token and the method token. -/
+def Instr.constrainedCallvirt? (i : Instr) : Option (Nat × Nat) :=
+  match i.prefixes.reverse, i.op with
+  | .constrained thisType :: before, .callvirt method =>
+    if before.any Prefix.isConstrained then none else some (thisType, method)
+  | _, _ => none
 
 /-! ## The exception-handling conditions on `leave` (§I.12.4.2.8.2.8)
 

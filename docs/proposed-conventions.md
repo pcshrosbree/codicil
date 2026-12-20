@@ -6,11 +6,13 @@
 > choices recorded with each finding.
 
 A finding is a place where the admitted sources are silent, ambiguous or in conflict.
-The findings so far are listed in [`generated/rules.md`](generated/rules.md).
+The findings so far are listed in [`generated/by-finding.md`](generated/by-finding.md).
 
 ## Class 1. A wrong operand type: invalid, or only unverifiable?
 
-**Findings in the class:** F-001, and through it F-007 and F-009.
+**Findings in the class:** F-001. F-007 is an operand type the tables do not list, and
+is settled by class 2. F-009 is about a metadata token, not an operand, and is not in
+this class; it belongs with the conflicts listed at the end.
 
 **The question.** When the type of an operand is not what an instruction asks for, is
 the code *invalid*, or correct CIL that is *unverifiable*?
@@ -36,17 +38,20 @@ transition diagrams name the operands without typing them.
 
 **Proposed convention C-1.**
 
-> A type condition makes an instruction **invalid** only where the standard states it
-> in terms of the types tracked by the CLI: in an operand type table, or in normative
-> text that names the tracked type of an operand. Every other type condition, and in
-> particular every condition stated with *verifier-assignable-to* or *assignable-to*,
-> makes it **unverifiable**.
+> A condition on the type of an operand makes an instruction **invalid** where the
+> standard says so: in a Correctness paragraph; in an operand type table; or in
+> normative text that names the type, among those tracked by the CLI, that an
+> operand must have. Every other condition on an operand's type, and in particular
+> every one stated with *verifier-assignable-to* or *assignable-to* in a Verifiability
+> paragraph, makes it **unverifiable**.
 
 **What it settles.**
 
 - `add` on `int32` and `int64` is invalid: Table III.2 marks the cell ✗.
 - `ldind` on an object reference is invalid: its Description gives addr as "an
   unmanaged pointer, native int, or managed pointer".
+- `ldind.ref` through a pointer to a generic parameter is invalid: the Correctness
+  paragraph says so, although a generic parameter is not one of the tracked types.
 - `stloc` of a value that is not verifier-assignable-to the local's type is
   unverifiable. The Description's "the type of value shall match the type of the
   local variable" does not say at which level, so it creates no separate validity
@@ -89,8 +94,14 @@ standard does not support.
 
 **Proposed convention C-2.**
 
-> Where the admitted sources do not define a use, it is **invalid**. Each application
-> of this convention is a clause, with C-2 among its sources.
+> Where the admitted sources do not say what a use means or whether it is allowed, it
+> is **invalid**. Each application of this convention is a clause, with C-2 among its
+> sources.
+
+**What it does not cover.** C-2 is about uses the standard leaves undefined. It does
+not apply where the standard defines a use and is silent only about some further
+condition. F-004 is such a case: §III.3.46 says what `leave` does, and only its
+Verifiability paragraph is empty. C-2 gives no ground for rejecting `leave`.
 
 **What it settles.**
 
@@ -108,7 +119,9 @@ and ruled on singly.
 
 ## Classes not yet proposed
 
-- **Two places in the standard conflict** (F-002, F-008, F-010): which text governs.
+- **Two places in the standard conflict, or one place can be read two ways** (F-002,
+  F-008, F-009, F-010, F-011, F-012, F-013): which text, or which reading, governs.
+- **A defined use with an empty Verifiability paragraph** (F-004).
 - **An optional analysis** (F-006): whether the reading performs an analysis the
   standard permits and does not define.
 - **An undefined term** (F-005): how a word the standard uses without defining it is

@@ -7,14 +7,14 @@ ambiguous, that is recorded as a finding. A reference to test verifiers against.
 ## Status: work in progress
 
 This is early work. **Nothing here is yet a reference for any instruction.** What
-exists is the charter and a proposed format for rules, shown on six worked rules.
+exists is the charter and a proposed format for rules, shown on a few worked rules.
 
 | Part | State |
 |---|---|
 | Charter and list of sources | Written: [`CHARTER.md`](CHARTER.md), [`SOURCES.md`](SOURCES.md) |
 | Rule format | **Proposed**, not yet approved: [`docs/rule-format.md`](docs/rule-format.md) |
 | How a rule is read: when it accepts, which clauses fail, the verdict, and the checker | **Proved**, once for every rule: the checker agrees exactly with the rules |
-| Six worked rules (`ldloc`, `stloc`, `add`, `call`, `leave`, `volatile. ldind`) | A demonstration of the format. They rest on placeholder type definitions and are not yet the project's reading of these instructions. |
+| Worked rules (`ldloc`, `stloc`, `add`, `call`, `callvirt`, `leave`, `ldind`, and the prefixes `volatile.` and `constrained.`) | A demonstration of the format. They rest on placeholder type definitions and are not yet the project's reading of these instructions. |
 | Conventions for classes of finding | **Proposed**, not in force: [`docs/proposed-conventions.md`](docs/proposed-conventions.md) |
 | Examples that run the checker on the worked rules | **Tested** only. Passing examples show that the checker is consistent with what their author expected. They are not evidence that a rule reads the standard correctly. |
 | Shared definitions: verification types, the three type relations, the merge of stack states, the exception-handling rules | **Not yet written** |
@@ -51,8 +51,10 @@ specification can later be compared with them. See the [charter](CHARTER.md).
 ## Reading the rules
 
 - [`docs/rule-format.md`](docs/rule-format.md) explains the format.
-- [`docs/generated/rules.md`](docs/generated/rules.md) lists every rule with its
-  clauses and sources, and the findings so far. It is generated from the Lean source.
+- [`docs/generated/`](docs/generated/README.md) has one page for each family of
+  instructions, with its clauses, their sources and its rule; an index by section of
+  the standard; an index by finding; and every definition the rules use. It is
+  generated from the Lean source.
 - The Lean source is in [`Codicil/`](Codicil/). The worked rules are in
   `Codicil/Proposal/`: `Clauses.lean` (the clauses and their sources), `Rules.lean`
   (the rules), `Predicates.lean` (the tables and predicates the rules use) and
@@ -66,7 +68,7 @@ pinned in `lean-toolchain`. There are no other dependencies.
 ```sh
 lake build          # build the library and check every proof
 scripts/audit.sh    # run `#print axioms` on every theorem; check for disallowed constructs
-scripts/docs.sh     # regenerate docs/generated/rules.md and check the form of the rules
+scripts/docs.sh     # regenerate the rule documentation under docs/generated/
 ```
 
 The audit confirms that no theorem depends on any axiom other than `propext`,

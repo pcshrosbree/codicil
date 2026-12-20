@@ -83,8 +83,9 @@ inductive FindingKind where
   | failedLaw
   deriving DecidableEq, Repr
 
-/-- A place where the admitted sources are silent, ambiguous or in conflict. -/
-structure Finding where
+/-- A place where the admitted sources are silent, ambiguous or in conflict.
+`Clause` is the type of clause identifiers of the rules the finding bears on. -/
+structure Finding (Clause : Type) where
   id : String
   kind : FindingKind
   /-- The places in the sources that the finding is about. -/
@@ -92,8 +93,8 @@ structure Finding where
   summary : String
   /-- What this project does meanwhile. -/
   workingChoice : String
-  /-- The clauses, by name, in which the working choice is made. -/
-  clauses : List String
+  /-- The clauses in which the working choice is made. -/
+  clauses : List Clause
   /-- If no clause carries the working choice yet, why not. -/
   pending : Option String := none
   deriving Repr

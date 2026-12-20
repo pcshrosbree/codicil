@@ -5,22 +5,23 @@ import Codicil
 # The documentation generator
 
 Run with `scripts/docs.sh`. Elaborating this file reads the rules out of the
-built `Codicil` library and prints them as Markdown.
+built `Codicil` library and writes, under `docs/generated/`:
+
+* `README.md` — the list of instruction families;
+* `rules/<family>.md` — one page per family: its clause table, with what each
+  clause needs, its verdict and its citations; its rule; and, as a secondary
+  view, when each condition is reported as failed;
+* `by-section.md` — an index by section of the standard;
+* `by-finding.md` — an index by finding;
+* `definitions.md` — every predicate, function, table and structure a rule uses.
 
 Nothing in the output is written by hand. Each rule and each definition is
 printed from the source text of its declaration, found through the position
-Lean records for it. The clause tables, what each clause needs, and the
-conventions an accepted instruction rests on are computed from the library's
-own data.
+Lean records for it. The tables are computed from the library's own data.
 
-While it runs it also checks, and fails if a check fails:
-
-1. every finding names clauses that exist, or says why it names none yet;
-2. every clause that rests on a convention is named by some finding.
-
-The other checks on the form of the rules are theorems of the library
-(`every_clause_in_one_rule`, `shapes_wellKinded`, `crossVerdict_all_justified`),
-so they are checked whenever the library is built.
+The checks on the form of the rules are theorems of the library, so they are
+checked whenever the library is built. This tool fails only if it cannot find
+the source of a rule.
 
 This file is a tool, not part of the specification. It imports the `Lean`
 compiler library that ships with the pinned toolchain.
@@ -47,13 +48,29 @@ def lineKinds : Shape → List (ClauseId × String)
   | .test c rest => (c, "test") :: lineKinds rest
   | .note c rest => (c, "note") :: lineKinds rest
 
+/-- The family a clause belongs to: the first that has it. -/
+def familyOf (c : ClauseId) : Option Family :=
+  families.find? fun f => f.shape.clauses.contains c
+
+/-- The clauses documented on a family's page. -/
+def ownClauses (f : Family) : List (ClauseId × String) :=
+  (lineKinds f.shape).filter fun (c, _) => (familyOf c).map (·.name) == some f.name
+
+def clauseLink (fromRoot : Bool) (c : ClauseId) : String :=
+  let dir := if fromRoot then "rules/" else ""
+  match familyOf c with
+  | some f => s!"[`{clauseName c}`]({dir}{f.name}.md)"
+  | none => s!"`{clauseName c}`"
+
+def findingAnchor (id : String) : String := id.toLower
+
 /-- The file a library module is written in. -/
 def fileOfModule (m : Name) : System.FilePath :=
   System.FilePath.mk ("/".intercalate (m.components.map fun part => part.toString) ++ ".lean")
 
-/-- The source text of a declaration, doc comment included, with the position
-it starts at. -/
-def sourceOf (n : Name) : CommandElabM (Option (Name × Nat × String)) := do
+/-- The source text of a declaration, doc comment included, with its module and
+the lines it occupies. -/
+def sourceOf (n : Name) : CommandElabM (Option (Name × Nat × Nat × String)) := do
   let env ← getEnv
   let some ranges ← findDeclarationRanges? n | return none
   let some idx := env.getModuleIdxFor? n | return none
@@ -63,13 +80,13 @@ def sourceOf (n : Name) : CommandElabM (Option (Name × Nat × String)) := do
   let first := ranges.range.pos.line
   let last := ranges.range.endPos.line
   let body := (lines.drop (first - 1)).take (last - first + 1)
-  return some (module, first, "\n".intercalate body)
+  return some (module, first, last, "\n".intercalate body)
 
-/-- The modules whose definitions are printed beside the rules. -/
+/-- The modules whose definitions are printed. -/
 def printedModules : List Name := [`Codicil.Proposal.Interface, `Codicil.Proposal.Predicates]
 
-/-- Every declaration of the printed modules that the given declarations use,
-directly or through other declarations. -/
+/-- Every declaration of the library that the given declarations use, directly
+or through other declarations. -/
 def usedBy (roots : List Name) : CommandElabM (List Name) := do
   let env ← getEnv
   let inLibrary (n : Name) : Bool :=
@@ -99,132 +116,226 @@ def usedBy (roots : List Name) : CommandElabM (List Name) := do
       todo := next ++ todo
   return seen.toList
 
+def partitionOrder : Partition → Nat
+  | .I => 1 | .II => 2 | .III => 3
+
+/-- Is one section number before another? -/
+def sectLt : List Nat → List Nat → Bool
+  | [], [] => false
+  | [], _ => true
+  | _, [] => false
+  | a :: as, b :: bs => a < b || (a == b && sectLt as bs)
+
+def sectionName (p : Partition) (sect : List Nat) : String :=
+  "§" ++ p.numeral ++ String.join (sect.map fun n => "." ++ toString n)
+
+def header : String :=
+  "> Generated from the Lean source by `scripts/docs.sh`. Do not edit.\n\n"
+
 end Codicil.GenDocs
 
 open Codicil.GenDocs in
 run_cmd do
-  let env ← getEnv
   let mut problems : Array String := #[]
+  let out : System.FilePath := "docs/generated"
+  IO.FS.createDirAll (out / "rules")
 
-  -- The rules, in the order they are documented.
-  let groups : List (String × Shape × Name × Option Instr) :=
-    [ ("ldloc", ldlocShape, ``ldlocRule, some ⟨[], .ldloc 0⟩)
-    , ("stloc", stlocShape, ``stlocRule, some ⟨[], .stloc 0⟩)
-    , ("add", addShape, ``addRule, some ⟨[], .add⟩)
-    , ("call", callShape, ``callRule, some ⟨[], .call 0⟩)
-    , ("leave", leaveShape, ``leaveRule, some ⟨[], .leave 0⟩)
-    , ("ldind", ldindShape, ``ldindRule, some ⟨[], .ldind .i4⟩)
-    , ("volatile. (prefix)", prefixShape [.volatile] (.done .ldind_result), ``prefixRule, none) ]
-
-  let mut md := "# Rules\n\n"
-  md := md ++ "> Generated from the Lean source by `scripts/docs.sh`. Do not edit.\n\n"
-  md := md ++ "These are the six worked rules of the format proposal. They show the format; \
-    they are not yet the project's reading of these instructions.\n\n"
-  md := md ++ "A rule is read from the top, one clause to a line. `bind` lines find a value \
-    that later lines use; `test` lines state a condition; `note` lines always hold; the `done` \
-    line gives the result. A clause *needs* the `bind` clauses above it: if one of those \
-    fails, the clause cannot be stated and is not reported.\n\n"
-
-  for (title, shape, ruleName, instr?) in groups do
-    md := md ++ s!"## {title}\n\n"
-    let lines := lineKinds shape
-    -- The prefix is documented by its own three clauses only.
-    let lines := if instr?.isNone then lines.filter (fun (c, _) => clauseName c != "ldind_result")
-      else lines
+  -- One page per family.
+  let ruleDecl (f : Family) : Name := Name.mkStr `Codicil.Proposal (f.name ++ "Rule")
+  for f in families do
+    let mut md := s!"# {f.name}\n\n" ++ header
+    md := md ++ "A worked rule of the format proposal. It shows the format; it is not yet the \
+      project's reading of this instruction.\n\n"
+    md := md ++ "| | |\n|---|---|\n"
+    md := md ++ "| Forms covered | " ++ ", ".intercalate (f.forms.map fun x => s!"`{x}`") ++ " |\n"
+    md := md ++ s!"| Parameterised by | {f.parameters} |\n"
+    md := md ++ s!"| Described in | {f.describedIn.cite} |\n\n"
+    md := md ++ "## Clauses\n\n"
     md := md ++ "| Clause | Line | Kind | Needs | Statement | Sources |\n|---|---|---|---|---|---|\n"
-    for (c, line) in lines do
+    for (c, line) in ownClauses f do
       let info := c.info
-      let needs := match shape.needs.find? (fun (d, _) => d == c) with
+      let needs := match f.shape.needs.find? (fun (d, _) => d == c) with
         | some (_, ns) => ", ".intercalate (ns.map fun n => s!"`{clauseName n}`")
         | none => ""
       let sources := "<br>".intercalate (info.sources.map fun s => s.cite)
       md := md ++ s!"| `{clauseName c}` | {line} | {kindText info.kind} | {needs} | \
         {info.text} | {sources} |\n"
-    match ← sourceOf ruleName with
-    | some (_, _, text) => md := md ++ s!"\n```lean\n{text}\n```\n\n"
-    | none => problems := problems.push s!"no source position for {ruleName}"
-    if let some i := instr? then
-      let rests := i.restsOn
-      if rests.isEmpty then
-        md := md ++ "An accepted instruction rests on no convention.\n\n"
-      else
-        md := md ++ "An accepted instruction rests on these conventions: "
-          ++ ", ".intercalate (rests.map fun c => s!"`{clauseName c}`") ++ ".\n\n"
+    md := md ++ "\n## Rule\n\n"
+    md := md ++ "Read from the top, one clause to a line. A `bind` line finds a value that later \
+      lines use; a `test` line states a condition; a `note` line always holds; the `done` line \
+      gives the result. The names it mentions are defined in \
+      [the definitions](../definitions.md).\n\n"
+    match ← sourceOf (ruleDecl f) with
+    | some (_, _, _, text) => md := md ++ s!"```lean\n{text}\n```\n\n"
+    | none => problems := problems.push s!"no source position for {ruleDecl f}"
+    md := md ++ "## When it is rejected\n\n"
+    md := md ++ "Derived from the rule; not written separately. A condition is reported as \
+      failed when it does not hold although every clause it needs does. The verdict is \
+      *invalid* if any reported condition is a validity condition, and *unverifiable* \
+      otherwise.\n\n"
+    md := md ++ "| Condition | If it fails | Reported only when these hold |\n|---|---|---|\n"
+    for (c, _) in ownClauses f do
+      match c.info.kind with
+      | .requires v =>
+        let needs := match f.shape.needs.find? (fun (d, _) => d == c) with
+          | some (_, ns) =>
+            if ns.isEmpty then "always" else ", ".intercalate (ns.map fun n => s!"`{clauseName n}`")
+          | none => ""
+        let verdict := match v with
+          | .invalid => "invalid"
+          | .unverifiable => "unverifiable"
+        md := md ++ s!"| `{clauseName c}` | {verdict} | {needs} |\n"
+      | _ => pure ()
+    md := md ++ "\n## Open choices\n\n"
+    let open? := findings.filter fun fi =>
+      fi.clauses.any fun c => (ownClauses f).any fun (d, _) => d == c
+    if open?.isEmpty then
+      md := md ++ "An accepted instruction of this family rests on no open choice.\n"
+    else
+      md := md ++ "An accepted instruction of this family rests on these findings' working \
+        choices:\n\n"
+      for fi in open? do
+        let cs := fi.clauses.filter fun c => (ownClauses f).any fun (d, _) => d == c
+        md := md ++ s!"- [{fi.id}](../by-finding.md#{findingAnchor fi.id}), through "
+          ++ ", ".intercalate (cs.map fun c => s!"`{clauseName c}`") ++ "\n"
+    IO.FS.writeFile (out / "rules" / s!"{f.name}.md") md
+
+  -- The index of families.
+  let mut idx := "# Rules\n\n" ++ header
+  idx := idx ++ "These are the worked rules of the format proposal. They show the format; they \
+    are not yet the project's reading of these instructions.\n\n"
+  idx := idx ++ "| Family | Forms covered | Described in |\n|---|---|---|\n"
+  for f in families do
+    idx := idx ++ s!"| [{f.name}](rules/{f.name}.md) | "
+      ++ ", ".intercalate (f.forms.map fun x => s!"`{x}`")
+      ++ s!" | {sectionName .III (match f.describedIn with | .standard _ s _ => s | _ => [])} |\n"
+  idx := idx ++ "\nOther views:\n\n"
+  idx := idx ++ "- [by section of the standard](by-section.md)\n"
+  idx := idx ++ "- [by finding](by-finding.md)\n"
+  idx := idx ++ "- [the definitions the rules use](definitions.md)\n"
+  idx := idx ++ "- [the axiom audit](axiom-audit.txt)\n\n"
+  idx := idx ++ s!"{families.length} families, {ClauseId.all.length} clauses and \
+    {findings.length} findings.\n\n"
+  idx := idx ++ "Checked whenever the library is built, as theorems: every clause belongs to \
+    exactly one rule; each line of a rule carries a clause of the right kind; every validity \
+    clause that needs a verifiability clause is listed with its reason; every convention is \
+    recorded by a finding; every finding names a clause or says why it names none. Checked by \
+    Lean's type checker: every rule has exactly the shape declared for it.\n"
+  IO.FS.writeFile (out / "README.md") idx
+
+  -- The index by section of the standard.
+  let mut cited : Array (Partition × List Nat) := #[]
+  for c in ClauseId.all do
+    for s in c.info.sources do
+      if let .standard p sect _ := s then
+        unless cited.contains (p, sect) do cited := cited.push (p, sect)
+  for fi in findings do
+    for s in fi.about do
+      if let .standard p sect _ := s then
+        unless cited.contains (p, sect) do cited := cited.push (p, sect)
+  cited := cited.qsort fun (p1, s1) (p2, s2) =>
+    partitionOrder p1 < partitionOrder p2 || (partitionOrder p1 == partitionOrder p2 && sectLt s1 s2)
+  let mut bySec := "# Index by section of the standard\n\n" ++ header
+  bySec := bySec ++ "For each section of ECMA-335 that a clause or a finding cites: the clauses \
+    that cite it, with the place cited, and the findings about it.\n\n"
+  for (p, sect) in cited do
+    bySec := bySec ++ s!"## {sectionName p sect}\n\n"
+    for c in ClauseId.all do
+      for s in c.info.sources do
+        if let .standard p' sect' para := s then
+          if p' == p && sect' == sect then
+            bySec := bySec ++ s!"- {clauseLink true c}: {para}\n"
+    for fi in findings do
+      for s in fi.about do
+        if let .standard p' sect' para := s then
+          if p' == p && sect' == sect then
+            bySec := bySec ++ s!"- Finding [{fi.id}](by-finding.md#{findingAnchor fi.id}): {para}\n"
+    bySec := bySec ++ "\n"
+  let augments := ClauseId.all.filter fun c =>
+    c.info.sources.any fun s => match s with | .augment _ => true | _ => false
+  unless augments.isEmpty do
+    bySec := bySec ++ "## The augments document\n\n"
+    for c in augments do
+      for s in c.info.sources do
+        if let .augment heading := s then
+          bySec := bySec ++ s!"- {clauseLink true c}: “{heading}”\n"
+    bySec := bySec ++ "\n"
+  IO.FS.writeFile (out / "by-section.md") bySec
+
+  -- The index by finding.
+  let mut byF := "# Index by finding\n\n" ++ header
+  byF := byF ++ "A finding is a place where the admitted sources are silent, ambiguous or in \
+    conflict. Each is an open question. The working choice is what the rules do meanwhile, and \
+    the clauses named are where they do it.\n\n"
+  byF := byF ++ "| Finding | Kind | Clauses |\n|---|---|---|\n"
+  let kindOf (fi : Finding ClauseId) : String := match fi.kind with
+    | .silent => "silent"
+    | .ambiguous => "ambiguous"
+    | .conflict => "conflict"
+    | .failedLaw => "failed law"
+  for fi in findings do
+    byF := byF ++ s!"| [{fi.id}](#{findingAnchor fi.id}) | {kindOf fi} | "
+      ++ ", ".intercalate (fi.clauses.map (clauseLink true)) ++ " |\n"
+  byF := byF ++ "\n"
+  for fi in findings do
+    byF := byF ++ s!"## {fi.id}\n\n*{kindOf fi}*\n\n{fi.summary}\n\n"
+    byF := byF ++ s!"**Working choice.** {fi.workingChoice}\n\n"
+    match fi.clauses, fi.pending with
+    | [], some why => byF := byF ++ s!"**Clauses.** None yet. {why}\n\n"
+    | cs, _ =>
+      byF := byF ++ "**Clauses.** " ++ ", ".intercalate (cs.map (clauseLink true)) ++ "\n\n"
+    byF := byF ++ "**About.** " ++ "; ".intercalate (fi.about.map fun s => s.cite) ++ "\n\n"
+  let conventions := ClauseId.all.filter ClauseId.isConvention
+  byF := byF ++ "## Conventions\n\n"
+  byF := byF ++ "Clauses the sources do not supply, each with the question it raises.\n\n"
+  for c in conventions do
+    for s in c.info.sources do
+      if let .convention q := s then
+        byF := byF ++ s!"- {clauseLink true c}: {q}\n"
+  IO.FS.writeFile (out / "by-finding.md") byF
 
   -- The definitions the rules use.
-  md := md ++ "## Definitions the rules use\n\n"
-  md := md ++ "Every predicate, function, table and structure that a rule above mentions, as \
-    it is written in the library. How a rule is read (when it accepts, which clauses fail, \
-    the verdict) is defined once, for every rule, in `Codicil/Proposal/Tree.lean`.\n\n"
-  let used ← usedBy (groups.map fun (_, _, n, _) => n)
-  let mut printed : Array (Name × Nat × String) := #[]
+  let mut defs := "# Definitions the rules use\n\n" ++ header
+  defs := defs ++ "Every predicate, function, table and structure that a rule mentions, as it \
+    is written in the library, found by following the rules' own references. How a rule is \
+    read (when it accepts, which clauses fail, the verdict) is defined once, for every rule, \
+    in `Codicil/Proposal/Tree.lean`.\n\n"
+  let used ← usedBy (families.map ruleDecl)
+  let mut found : Array (Name × Nat × Nat × String) := #[]
   for n in used do
     let isInst := match n with
       | .str _ last => last.startsWith "inst"
       | _ => false
     if n.isInternal || isInst then continue
-    match env.find? n with
+    match (← getEnv).find? n with
     | some (.defnInfo _) | some (.inductInfo _) => pure ()
     | _ => continue
-    let some (module, line, text) ← sourceOf n | continue
-    unless printedModules.contains module do continue
-    unless printed.any (fun (m, l, _) => m == module && l == line) do
-      printed := printed.push (module, line, text)
+    let some entry ← sourceOf n | continue
+    if printedModules.contains entry.1 then found := found.push entry
   let order (m : Name) : Nat := (printedModules.idxOf? m).getD 0
-  printed := printed.qsort fun (m1, l1, _) (m2, l2, _) =>
-    order m1 < order m2 || (order m1 == order m2 && l1 < l2)
-  for (_, _, text) in printed do
-    md := md ++ s!"```lean\n{text}\n```\n\n"
-
-  -- Validity clauses that need a verifiability clause.
-  md := md ++ "## Where a validity clause needs a verifiability clause\n\n"
-  md := md ++ "If the verifiability clause fails, the validity clause is not checked, and the \
-    verdict is *unverifiable* although the instruction might also have been *invalid*. The \
+  found := found.qsort fun (m1, f1, l1, _) (m2, f2, l2, _) =>
+    order m1 < order m2 || (order m1 == order m2 && (f1 < f2 || (f1 == f2 && l1 > l2)))
+  -- A field of a structure lies inside the structure's own text; print each text once.
+  let mut lastModule : Name := .anonymous
+  let mut lastEnd := 0
+  let mut count := 0
+  for (m, first, last, text) in found do
+    if m == lastModule && first ≤ lastEnd then continue
+    lastModule := m
+    lastEnd := last
+    count := count + 1
+    defs := defs ++ s!"```lean\n{text}\n```\n\n"
+  defs := defs ++ "## Where a validity clause needs a verifiability clause\n\n"
+  defs := defs ++ "If the verifiability clause fails, the validity clause is not checked, and \
+    the verdict is *unverifiable* although the instruction might also have been *invalid*. The \
     theorem `crossVerdict_all_justified` proves that this table is complete.\n\n"
-  md := md ++ "| Validity clause | needs | Why |\n|---|---|---|\n"
+  defs := defs ++ "| Validity clause | needs | Why |\n|---|---|---|\n"
   for (c, b, why) in crossVerdictNotes do
-    md := md ++ s!"| `{clauseName c}` | `{clauseName b}` | {why} |\n"
-  md := md ++ "\n"
+    defs := defs ++ s!"| {clauseLink true c} | {clauseLink true b} | {why} |\n"
+  IO.FS.writeFile (out / "definitions.md") defs
 
-  -- Findings.
-  md := md ++ "## Findings\n\n"
-  md := md ++ "Places where the admitted sources are silent, ambiguous or in conflict. Each \
-    is an open question. The working choice is what the rules do meanwhile, and the clauses \
-    named are where they do it.\n\n"
-  let names := ClauseId.all.map clauseName
-  for f in findings do
-    let kind := match f.kind with
-      | .silent => "silent"
-      | .ambiguous => "ambiguous"
-      | .conflict => "conflict"
-      | .failedLaw => "failed law"
-    md := md ++ s!"### {f.id} ({kind})\n\n{f.summary}\n\n"
-    md := md ++ s!"*Working choice:* {f.workingChoice}\n\n"
-    match f.clauses, f.pending with
-    | [], none => problems := problems.push s!"{f.id} names no clause and gives no reason"
-    | [], some why => md := md ++ s!"*Clauses:* none yet. {why}\n\n"
-    | cs, _ =>
-      md := md ++ "*Clauses:* " ++ ", ".intercalate (cs.map fun c => s!"`{c}`") ++ "\n\n"
-    for c in f.clauses do
-      unless names.contains c do
-        problems := problems.push s!"{f.id} names the clause {c}, which does not exist"
-    md := md ++ "*About:* " ++ "; ".intercalate (f.about.map fun s => s.cite) ++ "\n\n"
-  for c in ClauseId.all do
-    if c.isConvention && !(findings.any fun f => f.clauses.contains (clauseName c)) then
-      problems := problems.push s!"{clauseName c} rests on a convention that no finding records"
-
-  md := md ++ "## Checks\n\n"
-  md := md ++ s!"{groups.length} rules, {ClauseId.all.length} clauses and {findings.length} \
-    findings were read. "
-  if problems.isEmpty then
-    md := md ++ "Every finding names clauses that exist or says why it names none, and every \
-      convention is recorded by a finding. That every clause belongs to exactly one rule, that \
-      each line of a rule carries a clause of the right kind, and that the table of validity \
-      clauses needing verifiability clauses is complete, are theorems of the library.\n"
-  else
-    md := md ++ "The checks failed; the problems are listed below.\n"
-  IO.print md
+  IO.println s!"wrote {families.length} family pages, 2 indexes and {count} definitions to {out}"
   unless problems.isEmpty do
     for p in problems do
       IO.eprintln s!"PROBLEM: {p}"
-    throwError "the rules are not in the agreed form"
+    throwError "the documentation could not be generated"

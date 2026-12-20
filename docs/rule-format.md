@@ -5,15 +5,17 @@
 > kind and its verdict as data. When a rule accepts, which clauses fail, the verdict,
 > the executable checker, and the proofs that these agree are all defined **once**,
 > for every rule. An author writes a clause table and a rule of about seven lines,
-> and no proofs. Six worked rules show the format. **Status: proposed, awaiting
+> and no proofs. Nine worked rule families show the format, one of them a prefix that
+> changes what its instruction requires. **Status: proposed, awaiting
 > approval.** Section 14 lists the decisions asked for, one of which departs from the
 > charter and needs a ruling.
 
-This document proposes how per-instruction rules are written. The six worked rules
-test the form on real clauses of the standard; they are not yet the project's reading
-of those instructions. They are in `Codicil/Proposal/`, and
-[`generated/rules.md`](generated/rules.md) prints them in full with every definition
-they use.
+This document proposes how per-instruction rules are written. The worked rules test
+the form on real clauses of the standard; they are not yet the project's reading of
+those instructions. They are in `Codicil/Proposal/`. The generated documentation,
+starting at [`generated/README.md`](generated/README.md), has one page for each
+family of instructions, an index by section of the standard, an index by finding,
+and every definition the rules use.
 
 The first version of this proposal wrote every failure rule and every agreement proof
 by hand. It is kept in the repository's history and compared in section 12.
@@ -169,14 +171,15 @@ data in the library, with a working choice.
 **Every working choice is a clause.** A choice to reject is a `requires` clause with a
 convention among its sources. A choice to accept is an `allows` clause, which always
 holds; `volatile_repeat` records that a repeated `volatile.` prefix is accepted.
-Each finding names the clauses that carry its choice, and the documentation generator
-fails if a finding names none without saying why, or if a convention belongs to no
-finding.
+Each finding names the clauses that carry its choice.
 
-**An accepted instruction reports the conventions it rests on.** `Instr.restsOn`
-gives them: an accepted `ldloc` rests on `ldloc_init`, an accepted `call` on
-`call_token`, an accepted `volatile. ldind.i4` on `volatile_repeat`, and an accepted
-`stloc` on none.
+**An accepted instruction reports the open choices it rests on.** `Instr.restsOn`
+gives the clauses of its rule that rest on a convention or carry a finding's working
+choice, and `Instr.openFindings` gives the findings. An accepted `ldloc` rests on
+F-006; an accepted `stloc` on F-001; an accepted `leave` on F-004, F-005 and F-010.
+A single `volatile.` prefix does not rest on the choice about repeated prefixes; a
+repeated one does. Two theorems, `every_convention_has_a_finding` and
+`every_finding_has_a_clause`, keep the two lists in step.
 
 Findings will be ruled on by class.
 [`proposed-conventions.md`](proposed-conventions.md) proposes the first two classes.
@@ -198,20 +201,44 @@ delivered in the same way.
 An instruction and its prefixes are one instruction (§III.1.7.1), so a rule's subject
 is the list of prefixes together with the operation.
 
-`volatile.` changes nothing about the instruction it precedes. It adds three lines in
-front of that instruction's rule: a condition on what follows it, and two notes.
+There are two kinds of prefix, and one of each is worked.
 
-The other prefixes are not all like that, and are **not** written in this way:
+**A prefix that leaves the instruction as it is: `volatile.`** It adds lines in front
+of that instruction's rule: a condition on what follows it, and a note that the
+instruction is otherwise unchanged. If the prefix is repeated, a further note records
+that this is accepted.
 
-- `constrained.` changes what must be on the stack before the call (§III.2.1);
-- `readonly.` changes the type the instruction pushes (§III.2.3);
-- `tail.` changes where control goes and adds conditions on the next instruction and
-  on the enclosing blocks (§III.2.4);
-- prefixes are also restricted jointly: §III.2.6 allows `volatile.` on `ldsfld` and
-  `stsfld` but not `unaligned.`.
+**A prefix that changes what the instruction requires: `constrained.`** The prefixed
+instruction has a rule of its own, with its own clauses. It is not the rule for
+`callvirt` with lines added, because the two ask different things of the same stack:
 
-Each such prefixed form gets a rule of its own, with its own clauses, and the joint
-restrictions are clauses over the whole list of prefixes. None of that is written yet.
+| | `callvirt method` | `constrained. thisType callvirt method` |
+|---|---|---|
+| the item under the arguments | obj | ptr |
+| what it must be | of a type verifier-assignable-to the method's `this` type | a managed pointer to thisType |
+| the further condition | none | boxed thisType is verifier-assignable-to the type the method belongs to |
+
+```lean
+  .bind .constrained_stack (popCall m.params.length s.stack) fun (ptr, args, rest) =>
+  .bind .constrained_ptr_byref (T.pointee ptr) fun pointee =>
+  .test .constrained_ptr_type (pointee = thisType) <|
+  .test .constrained_this (T.VerifierAssignableTo (T.boxed thisType) m.owner) <|
+```
+
+With one method and one stack, a managed pointer to a value type under an `int32`,
+the examples show `callvirt` rejected as unverifiable by `callvirt_this`, and
+`constrained. callvirt` accepted.
+
+The first line of the prefixed rule reads the whole instruction, prefixes and
+operation together, so where a prefix may stand is an ordinary clause:
+`constrained_follows` requires the prefix immediately before a `callvirt`, and fails
+for `constrained. add`, for a doubled prefix, and for `constrained. volatile.
+callvirt`.
+
+Still to be written in the same two ways: `readonly.` and `tail.`, which change what
+the instruction produces or where control goes, and `unaligned.` and `no.`; and the
+joint restrictions, such as §III.2.6 allowing `volatile.` on `ldsfld` and `stsfld`
+but not `unaligned.`, which are clauses over the whole list of prefixes.
 
 ## 9. Instruction variants and encodings
 
@@ -234,12 +261,12 @@ As theorems, checked whenever the library is built:
 - `shapes_wellKinded`: `bind` and `test` lines carry conditions, `note` lines and the
   last line carry clauses that cannot fail, and the last line defines the result;
 - `crossVerdict_all_justified`: section 5's table is complete;
+- `every_convention_has_a_finding` and `every_finding_has_a_clause` (section 6);
 - the six agreement theorems of section 4.
 
 By Lean's type checker: every rule has exactly its declared shape.
 
-By `scripts/docs.sh`: every finding names clauses that exist; every convention is
-recorded by a finding.
+By `scripts/docs.sh`: every rule's source can be found and printed.
 
 By `scripts/audit.sh`: `#print axioms` on every theorem; no disallowed construct; no
 library file left unimported; each compiler-generated declaration is confirmed by
@@ -280,9 +307,13 @@ one, a new predicate or table. No failure rules and no proofs.
   initialised; the virtual-call restriction needs to know that a stack item is the
   `this` argument.
 - **`maxstack`** is proposed for the whole-method judgment (§III.1.7.4).
-- **Only `volatile.`** among the prefixes (section 8).
-- **The blind authors do not see these rules.** All six worked instructions are in
-  the first slice. The authors get a description of the format with one example of
+- **Two prefixes only**, `volatile.` and `constrained.` (section 8).
+- **`constrained.` covers the `callvirt` form only.** The augments document also
+  allows the prefix on `call` and `ldftn`, for a virtual static method of an
+  interface. Those forms are not written, and until they are, the worked rule rejects
+  them, which is wrong for such a method.
+- **The blind authors do not see these rules.** Every worked instruction is in the
+  first slice. The authors get a description of the format with one example of
   an instruction outside the slice, written for that purpose. The worked rules then
   serve as a third reading, with the caveat that their author is also the reconciler.
 
