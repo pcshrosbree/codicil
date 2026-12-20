@@ -79,6 +79,17 @@ def M : Method Toy where
     [ { entry := 0, kind := .tryBlock, start := 4, stop := 8 }
     , { entry := 0, kind := .finallyHandler, start := 8, stop := 12 } ]
 
+/-- A method with two catch handlers on one try block: two exception entries
+that share the protected block at addresses 4–8, with handlers at 8–12 and
+12–16 ("they mutually protect", §I.12.4.2.7). -/
+def MTwoCatches : Method Toy :=
+  { M with
+    blocks :=
+      [ { entry := 0, kind := .tryBlock, start := 4, stop := 8 }
+      , { entry := 0, kind := .catchHandler, start := 8, stop := 12 }
+      , { entry := 1, kind := .tryBlock, start := 4, stop := 8 }
+      , { entry := 1, kind := .catchHandler, start := 12, stop := 16 } ] }
+
 /-- The same method without `localsinit`. -/
 def MNoInit : Method Toy := { M with localsInit := false }
 
@@ -101,6 +112,10 @@ example : stackAfter (step T M 0 ⟨[], .ldloc 1⟩ ⟨[]⟩) = some [.object] :
 -- An index past the last local is invalid.
 example : (step T M 0 ⟨[], .ldloc 2⟩ ⟨[]⟩).failed = [.ldloc_index] := by decide
 example : (step T M 0 ⟨[], .ldloc 2⟩ ⟨[]⟩).verdict? = some .invalid := by decide
+
+-- An index above 65534 is out of range as well as past the last local.
+example :
+    (step T M 0 ⟨[], .ldloc 70000⟩ ⟨[]⟩).failed = [.ldloc_index, .ldloc_range] := by decide
 
 -- Without localsinit the load is unverifiable, not invalid.
 example : (step T MNoInit 0 ⟨[], .ldloc 0⟩ ⟨[]⟩).failed = [.ldloc_init] := by decide
@@ -162,6 +177,14 @@ example : (step T M 14 ⟨[], .leave 6⟩ ⟨[]⟩).failed = [.leave_tgt_protect
 
 -- To the first instruction of the try block from outside: allowed.
 example : jumpsOf (step T M 14 ⟨[], .leave 4⟩ ⟨[]⟩) = [(4, [])] := by decide
+
+-- From either catch handler back into the middle of the try block they share.
+example : jumpsOf (step T MTwoCatches 9 ⟨[], .leave 6⟩ ⟨[]⟩) = [(6, [])] := by decide
+example : jumpsOf (step T MTwoCatches 13 ⟨[], .leave 6⟩ ⟨[]⟩) = [(6, [])] := by decide
+
+-- But not from outside both handlers.
+example :
+    (step T MTwoCatches 17 ⟨[], .leave 6⟩ ⟨[]⟩).failed = [.leave_tgt_protected] := by decide
 
 -- To an address that is not an instruction.
 example : (step T M 14 ⟨[], .leave 40⟩ ⟨[]⟩).failed = [.leave_target] := by decide

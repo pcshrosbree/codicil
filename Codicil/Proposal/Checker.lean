@@ -66,11 +66,17 @@ def leaveSrcCatch (blocks : List Block) (src tgt : Nat) : Bool :=
 def leaveTgtHandler (blocks : List Block) (src tgt : Nat) : Bool :=
   blocks.all fun b => decide (b.kind = .tryBlock) || !b.has tgt || b.has src
 
+def associatedHandler (blocks : List Block) (b h : Block) : Bool :=
+  h.kind.isCatching
+    && blocks.any (fun p =>
+        decide (p.kind = .tryBlock) && decide (p.entry = h.entry)
+          && decide (p.start = b.start) && decide (p.stop = b.stop))
+
 def leaveTgtProtected (blocks : List Block) (src tgt : Nat) : Bool :=
   blocks.all fun b =>
     !(decide (b.kind = .tryBlock) && b.has tgt && decide (tgt ≠ b.start))
     || b.has src
-    || blocks.any (fun h => h.kind.isCatching && decide (h.entry = b.entry) && h.has src)
+    || blocks.any (fun h => associatedHandler blocks b h && h.has src)
 
 /-! ## The checker -/
 
@@ -94,12 +100,12 @@ def noByrefReturn (m : Callee Ty) : Bool :=
 def stepOp (pc : Nat) : Op → State Ty → Result Ty
   | .ldloc n, s =>
     let others :=
-      check .ldloc_range (decide (n ≠ 65535)) ++ check .ldloc_init M.localsInit
+      check .ldloc_range (decide (n ≤ 65534)) ++ check .ldloc_init M.localsInit
     match M.locals[n]? with
     | some t => .of others ⟨some ⟨T.intermediate t :: s.stack⟩, []⟩
     | none => .fail (.ldloc_index :: others)
   | .stloc n, s =>
-    let range := check .stloc_range (decide (n ≠ 65535))
+    let range := check .stloc_range (decide (n ≤ 65534))
     match s.stack, M.locals[n]? with
     | v :: rest, some t =>
       .of (range ++ check .stloc_assignable (T.verifierAssignableTo v t)) ⟨some ⟨rest⟩, []⟩
@@ -152,10 +158,9 @@ def stepOp (pc : Nat) : Op → State Ty → Result Ty
         else .fail [.ldind_address]
       | some t =>
         if type = .ref then
-          if T.isGenericParam t then .fail [.ldind_ref_not_generic]
-          else
-            .of (check .ldind_ref_reference (T.isReference t))
-              ⟨some ⟨ldindResult T type t :: rest⟩, []⟩
+          .of (check .ldind_ref_not_generic (!T.isGenericParam t)
+                ++ check .ldind_ref_reference (T.isReference t))
+            ⟨some ⟨ldindResult T type t :: rest⟩, []⟩
         else
           .of (check .ldind_assignable (T.assignableTo t (T.ofInd type)))
             ⟨some ⟨ldindResult T type t :: rest⟩, []⟩

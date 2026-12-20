@@ -53,7 +53,7 @@ def ClauseId.info : ClauseId → ClauseInfo
       sources := [std .III [3, 43] "Correctness, sentence 1"] }
   | .ldloc_range =>
     { kind := requires invalid
-      text := "indx is not 65535"
+      text := "indx is at most 65534"
       sources := [std .III [3, 43] "Correctness, sentence 2"] }
   | .ldloc_init =>
     { kind := requires unverifiable
@@ -80,7 +80,7 @@ def ClauseId.info : ClauseId → ClauseInfo
       sources := [std .III [3, 63] "Correctness, sentence 1"] }
   | .stloc_range =>
     { kind := requires invalid
-      text := "indx is not 65535"
+      text := "indx is at most 65534"
       sources := [std .III [3, 63] "Correctness, sentence 2"] }
   | .stloc_assignable =>
     { kind := requires unverifiable
@@ -126,7 +126,10 @@ def ClauseId.info : ClauseId → ClauseInfo
       text := "method is a methodref, methoddef or methodspec token that refers to a method"
       sources :=
         [ std .III [3, 19] "Description, paragraph 1"
-        , std .III [3, 19] "Verifiability, item (a)" ] }
+        , std .III [3, 19] "Verifiability, item (a)"
+        , .convention "Item (a) is listed among the things verification checks, which read \
+            alone would make a bad token unverifiable. This reading makes it invalid, because \
+            the Description defines call only for a token that names a method. Which is it?" ] }
   | .call_stack =>
     { kind := requires invalid
       text := "the stack holds the this pointer, if the method requires one, and one item \

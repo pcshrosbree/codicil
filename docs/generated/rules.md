@@ -11,14 +11,14 @@ Each rule is printed as its premises, a line, and its conclusion. A premise is t
 | Clause | Kind | Statement | Sources |
 |---|---|---|---|
 | `ldloc_index` | condition; **invalid** if it fails | indx is the index of a local variable of the method | §III.3.43, Correctness, sentence 1 |
-| `ldloc_range` | condition; **invalid** if it fails | indx is not 65535 | §III.3.43, Correctness, sentence 2 |
+| `ldloc_range` | condition; **invalid** if it fails | indx is at most 65534 | §III.3.43, Correctness, sentence 2 |
 | `ldloc_init` | condition; **unverifiable** if it fails | the method's localsinit flag is set | §III.3.43, Verifiability, sentence 1<br>§III.1.8.1.1, paragraph 2 ("verifiable methods shall have the localsinit bit set")<br>Convention, not in the sources. Open question: The standard lets a CLI accept a method without localsinit if it performs definite-assignment analysis, and does not define that analysis. This reading performs none. Should it? |
 | `ldloc_result` | defines the result | the intermediate type of the local variable's type is pushed | §III.3.43, Stack Transition<br>§III.3.43, Verifiability, sentence 2 |
 
 ```text
 ldloc_ok
   [ldloc_index]   M.locals[n]? = some t
-  [ldloc_range]   n ≠ 65535
+  [ldloc_range]   n ≤ 65534
   [ldloc_init]    M.localsInit = true
   [ldloc_result]  s' = { stack := T.intermediate t :: s.stack }
   ────────────────────────────────────────────────────────────
@@ -30,7 +30,7 @@ ldloc_fail_index
   StepOp T M pc (Op.ldloc n) s (Outcome.fail ClauseId.ldloc_index)
 
 ldloc_fail_range
-  [ldloc_range]  not: n ≠ 65535
+  [ldloc_range]  not: n ≤ 65534
   ────────────────────────────────────────────────────────────
   StepOp T M pc (Op.ldloc n) s (Outcome.fail ClauseId.ldloc_range)
 
@@ -46,7 +46,7 @@ ldloc_fail_init
 |---|---|---|---|
 | `stloc_stack` | condition; **invalid** if it fails | the stack holds at least one item, value | §III.3.63, Stack Transition<br>§III.1.8, paragraph 5 ("The verifiability section of each operation description…") |
 | `stloc_index` | condition; **invalid** if it fails | indx is the index of a local variable of the method | §III.3.63, Correctness, sentence 1 |
-| `stloc_range` | condition; **invalid** if it fails | indx is not 65535 | §III.3.63, Correctness, sentence 2 |
+| `stloc_range` | condition; **invalid** if it fails | indx is at most 65534 | §III.3.63, Correctness, sentence 2 |
 | `stloc_assignable` | condition; **unverifiable** if it fails | the type of value is verifier-assignable-to the type of the local variable | §III.3.63, Verifiability |
 | `stloc_result` | defines the result | value is popped | §III.3.63, Stack Transition |
 
@@ -54,7 +54,7 @@ ldloc_fail_init
 stloc_ok
   [stloc_stack]       s.stack = v :: rest
   [stloc_index]       M.locals[n]? = some t
-  [stloc_range]       n ≠ 65535
+  [stloc_range]       n ≤ 65534
   [stloc_assignable]  T.VerifierAssignableTo v t
   [stloc_result]      s' = { stack := rest }
   ────────────────────────────────────────────────────────────
@@ -71,7 +71,7 @@ stloc_fail_index
   StepOp T M pc (Op.stloc n) s (Outcome.fail ClauseId.stloc_index)
 
 stloc_fail_range
-  [stloc_range]  not: n ≠ 65535
+  [stloc_range]  not: n ≤ 65534
   ────────────────────────────────────────────────────────────
   StepOp T M pc (Op.stloc n) s (Outcome.fail ClauseId.stloc_range)
 
@@ -134,7 +134,7 @@ add_fail_verifiable
 
 | Clause | Kind | Statement | Sources |
 |---|---|---|---|
-| `call_token` | condition; **invalid** if it fails | method is a methodref, methoddef or methodspec token that refers to a method | §III.3.19, Description, paragraph 1<br>§III.3.19, Verifiability, item (a) |
+| `call_token` | condition; **invalid** if it fails | method is a methodref, methoddef or methodspec token that refers to a method | §III.3.19, Description, paragraph 1<br>§III.3.19, Verifiability, item (a)<br>Convention, not in the sources. Open question: Item (a) is listed among the things verification checks, which read alone would make a bad token unverifiable. This reading makes it invalid, because the Description defines call only for a token that names a method. Which is it? |
 | `call_stack` | condition; **invalid** if it fails | the stack holds the this pointer, if the method requires one, and one item for each parameter | §III.3.19, Stack Transition<br>§III.3.19, Correctness, sentence 1 |
 | `call_this` | condition; **unverifiable** if it fails | the type of the this pointer on the stack is verifier-assignable-to the this type of the method's signature | §III.3.19, Verifiability, item (b) |
 | `call_args` | condition; **unverifiable** if it fails | the type of each argument on the stack is verifier-assignable-to the type of the corresponding parameter | §III.3.19, Verifiability, item (c)<br>§III.1.6, paragraph 2 |
@@ -305,10 +305,9 @@ ldind_fail_ref_not_generic
   StepOp T M pc (Op.ldind type) s (Outcome.fail ClauseId.ldind_ref_not_generic)
 
 ldind_fail_ref_reference
-  [ldind_stack]            s.stack = addr :: rest
-  [ldind_managed]          T.pointee addr = some t
-  [ldind_ref_not_generic]  type = IndType.ref → T.isGenericParam t = false
-  [ldind_ref_reference]    not: type = IndType.ref → T.isReference t = true
+  [ldind_stack]          s.stack = addr :: rest
+  [ldind_managed]        T.pointee addr = some t
+  [ldind_ref_reference]  not: type = IndType.ref → T.isReference t = true
   ────────────────────────────────────────────────────────────
   StepOp T M pc (Op.ldind type) s (Outcome.fail ClauseId.ldind_ref_reference)
 
@@ -420,6 +419,14 @@ call lists "method refers to a valid methodref, methoddef, or methodspec token" 
 *Working choice:* A token that does not refer to a method makes the call invalid.
 
 *About:* §III.3.19, Verifiability, item (a); §III.3.19, Description, paragraph 1
+
+### F-010 (conflict)
+
+The description of leave says it "can be used to exit a try, filter, or catch block". §I.12.4.2.8.2.8 says that if the source is within a filter the target shall be within the same filter, and its note says control "cannot be transferred out of a filter, fault handler, or finally handler via the leave(.s) instruction".
+
+*Working choice:* Follow §I.12.4.2.8.2.8, which states the rule: leave cannot exit a filter.
+
+*About:* §III.3.46, Description, paragraph 2; §I.12.4.2.8.2.8, source, rule 1, and the note after it
 
 ## Checks on the form of the rules
 

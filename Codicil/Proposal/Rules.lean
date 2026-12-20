@@ -93,11 +93,20 @@ def LeaveSrcCatch (blocks : List Block) (src tgt : Nat) : Prop :=
 def LeaveTgtHandler (blocks : List Block) (src tgt : Nat) : Prop :=
   ∀ b ∈ blocks, b.kind ≠ .tryBlock → b.has tgt = true → b.has src = true
 
+/-- `h` is a catch handler or filtered handler associated with the protected
+block `b`: it belongs to an exception entry whose protected block has the same
+addresses as `b`. Two entries can share one protected block ("they mutually
+protect", §I.12.4.2.7); the handlers of both are then associated with it. -/
+def AssociatedHandler (blocks : List Block) (b h : Block) : Prop :=
+  h.kind.isCatching = true
+    ∧ ∃ p ∈ blocks, p.kind = .tryBlock ∧ p.entry = h.entry
+        ∧ p.start = b.start ∧ p.stop = b.stop
+
 /-- Target, rule 2. -/
 def LeaveTgtProtected (blocks : List Block) (src tgt : Nat) : Prop :=
   ∀ b ∈ blocks, b.kind = .tryBlock → b.has tgt = true → tgt ≠ b.start →
       b.has src = true
-    ∨ (∃ h ∈ blocks, h.kind.isCatching = true ∧ h.entry = b.entry ∧ h.has src = true)
+    ∨ (∃ h ∈ blocks, AssociatedHandler blocks b h ∧ h.has src = true)
 
 /-! ## The rules -/
 
@@ -142,7 +151,7 @@ inductive StepOp (pc : Nat) : Op → State Ty → Outcome Ty → Prop
 
   | ldloc_ok {n : Nat} {s s' : State Ty} {t : Ty} :
       Clause .ldloc_index (M.locals[n]? = some t) →
-      Clause .ldloc_range (n ≠ 65535) →
+      Clause .ldloc_range (n ≤ 65534) →
       Clause .ldloc_init (M.localsInit = true) →
       Clause .ldloc_result (s' = ⟨T.intermediate t :: s.stack⟩) →
       StepOp pc (.ldloc n) s (.ok ⟨some s', []⟩)
@@ -150,7 +159,7 @@ inductive StepOp (pc : Nat) : Op → State Ty → Outcome Ty → Prop
       Violated .ldloc_index (∃ t, M.locals[n]? = some t) →
       StepOp pc (.ldloc n) s (.fail .ldloc_index)
   | ldloc_fail_range {n : Nat} {s : State Ty} :
-      Violated .ldloc_range (n ≠ 65535) →
+      Violated .ldloc_range (n ≤ 65534) →
       StepOp pc (.ldloc n) s (.fail .ldloc_range)
   | ldloc_fail_init {n : Nat} {s : State Ty} :
       Violated .ldloc_init (M.localsInit = true) →
@@ -161,7 +170,7 @@ inductive StepOp (pc : Nat) : Op → State Ty → Outcome Ty → Prop
   | stloc_ok {n : Nat} {s s' : State Ty} {v t : Ty} {rest : List Ty} :
       Clause .stloc_stack (s.stack = v :: rest) →
       Clause .stloc_index (M.locals[n]? = some t) →
-      Clause .stloc_range (n ≠ 65535) →
+      Clause .stloc_range (n ≤ 65534) →
       Clause .stloc_assignable (T.VerifierAssignableTo v t) →
       Clause .stloc_result (s' = ⟨rest⟩) →
       StepOp pc (.stloc n) s (.ok ⟨some s', []⟩)
@@ -172,7 +181,7 @@ inductive StepOp (pc : Nat) : Op → State Ty → Outcome Ty → Prop
       Violated .stloc_index (∃ t, M.locals[n]? = some t) →
       StepOp pc (.stloc n) s (.fail .stloc_index)
   | stloc_fail_range {n : Nat} {s : State Ty} :
-      Violated .stloc_range (n ≠ 65535) →
+      Violated .stloc_range (n ≤ 65534) →
       StepOp pc (.stloc n) s (.fail .stloc_range)
   | stloc_fail_assignable {n : Nat} {s : State Ty} {v t : Ty} {rest : List Ty} :
       Clause .stloc_stack (s.stack = v :: rest) →
@@ -320,7 +329,6 @@ inductive StepOp (pc : Nat) : Op → State Ty → Outcome Ty → Prop
   | ldind_fail_ref_reference {type : IndType} {s : State Ty} {addr t : Ty} {rest : List Ty} :
       Clause .ldind_stack (s.stack = addr :: rest) →
       Clause .ldind_managed (T.pointee addr = some t) →
-      Clause .ldind_ref_not_generic (type = .ref → T.isGenericParam t = false) →
       Violated .ldind_ref_reference (type = .ref → T.isReference t = true) →
       StepOp pc (.ldind type) s (.fail .ldind_ref_reference)
   | ldind_fail_assignable {type : IndType} {s : State Ty} {addr t : Ty} {rest : List Ty} :

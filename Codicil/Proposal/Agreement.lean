@@ -109,9 +109,14 @@ theorem leaveTgtHandler_iff {blocks : List Block} {src tgt : Nat} :
   simp [leaveTgtHandler, LeaveTgtHandler]
   grind
 
+theorem associatedHandler_iff {blocks : List Block} {b h : Block} :
+    associatedHandler blocks b h = true ↔ AssociatedHandler blocks b h := by
+  simp [associatedHandler, AssociatedHandler]
+  grind
+
 theorem leaveTgtProtected_iff {blocks : List Block} {src tgt : Nat} :
     leaveTgtProtected blocks src tgt = true ↔ LeaveTgtProtected blocks src tgt := by
-  simp [leaveTgtProtected, LeaveTgtProtected]
+  simp [leaveTgtProtected, LeaveTgtProtected, associatedHandler_iff]
   grind
 
 /-! ## Per-instruction agreement -/
@@ -484,12 +489,10 @@ theorem ldind_ok_iff {type : IndType} {s : State Ty} {σ : Succ Ty} :
       | some t =>
         by_cases htype : type = .ref
         · subst htype
-          by_cases hg : T.isGenericParam t = true
-          · simp [stepOp, hS, hp, hg] at h
-          · simp [stepOp, hS, hp, hg, Result.of_eq_ok] at h
-            obtain ⟨hr, rfl⟩ := h
-            exact .ldind_ok hS (.inl ⟨t, hp⟩) hp (fun _ => by simpa using hg) (fun _ => hr)
-              (fun hne => absurd rfl hne) rfl
+          simp [stepOp, hS, hp, Result.of_eq_ok] at h
+          obtain ⟨⟨hg, hr⟩, rfl⟩ := h
+          exact .ldind_ok hS (.inl ⟨t, hp⟩) hp (fun _ => hg) (fun _ => hr)
+            (fun hne => absurd rfl hne) rfl
         · simp [stepOp, hS, hp, htype, Result.of_eq_ok] at h
           obtain ⟨ha, rfl⟩ := h
           exact .ldind_ok hS (.inl ⟨t, hp⟩) hp (fun h' => absurd h' htype)
@@ -530,14 +533,13 @@ theorem ldind_fail_iff {type : IndType} {s : State Ty} {c : ClauseId} :
       have hv' : type = .ref ∧ T.isGenericParam t = true := by
         simpa [Violated] using hv
       simp [stepOp, hs, hm, hv'.1, hv'.2]
-    | ldind_fail_ref_reference hs hm hng hv =>
+    | ldind_fail_ref_reference hs hm hv =>
       rename_i addr t rest
       have hs : s.stack = addr :: rest := hs
       have hm : T.pointee addr = some t := hm
       have hv' : type = .ref ∧ T.isReference t = false := by
         simpa [Violated] using hv
-      have hg := hng hv'.1
-      simp [stepOp, hs, hm, hv'.1, hv'.2, hg]
+      simp [stepOp, hs, hm, hv'.1, hv'.2]
     | ldind_fail_assignable hs hm hv =>
       rename_i addr t rest
       have hs : s.stack = addr :: rest := hs
@@ -563,14 +565,10 @@ theorem ldind_fail_iff {type : IndType} {s : State Ty} {c : ClauseId} :
       | some t =>
         by_cases htype : type = .ref
         · subst htype
-          by_cases hg : T.isGenericParam t = true
-          · simp [stepOp, hS, hp, hg] at h
-            subst h
-            exact .ldind_fail_ref_not_generic hS hp (by simp [Violated, hg])
-          · simp [stepOp, hS, hp, hg] at h
-            obtain ⟨rfl, hr⟩ := h
-            exact .ldind_fail_ref_reference hS hp (fun _ => by simpa using hg)
-              (by simp [Violated, hr])
+          simp [stepOp, hS, hp] at h
+          rcases h with ⟨rfl, hg⟩ | ⟨rfl, hr⟩
+          · exact .ldind_fail_ref_not_generic hS hp (by simp [Violated, hg])
+          · exact .ldind_fail_ref_reference hS hp (by simp [Violated, hr])
         · simp [stepOp, hS, hp, htype] at h
           obtain ⟨rfl, ha⟩ := h
           refine .ldind_fail_assignable hS hp ?_

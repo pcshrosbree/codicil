@@ -64,7 +64,7 @@ For `stloc` the clauses are:
 |---|---|---|---|
 | `stloc_stack` | condition; **invalid** if it fails | the stack holds at least one item, value | §III.3.63, Stack Transition; §III.1.8, paragraph 5 |
 | `stloc_index` | condition; **invalid** if it fails | indx is the index of a local variable of the method | §III.3.63, Correctness, sentence 1 |
-| `stloc_range` | condition; **invalid** if it fails | indx is not 65535 | §III.3.63, Correctness, sentence 2 |
+| `stloc_range` | condition; **invalid** if it fails | indx is at most 65534 | §III.3.63, Correctness, sentence 2 |
 | `stloc_assignable` | condition; **unverifiable** if it fails | the type of value is verifier-assignable-to the type of the local variable | §III.3.63, Verifiability |
 | `stloc_result` | defines the result | value is popped | §III.3.63, Stack Transition |
 
@@ -93,7 +93,7 @@ The success rule for `stloc`, as the generator prints it:
 stloc_ok
   [stloc_stack]       s.stack = v :: rest
   [stloc_index]       M.locals[n]? = some t
-  [stloc_range]       n ≠ 65535
+  [stloc_range]       n ≤ 65534
   [stloc_assignable]  T.VerifierAssignableTo v t
   [stloc_result]      s' = { stack := rest }
   ────────────────────────────────────────────────────────────
@@ -106,7 +106,7 @@ and in Lean:
 | stloc_ok {n : Nat} {s s' : State Ty} {v t : Ty} {rest : List Ty} :
     Clause .stloc_stack (s.stack = v :: rest) →
     Clause .stloc_index (M.locals[n]? = some t) →
-    Clause .stloc_range (n ≠ 65535) →
+    Clause .stloc_range (n ≤ 65534) →
     Clause .stloc_assignable (T.VerifierAssignableTo v t) →
     Clause .stloc_result (s' = ⟨rest⟩) →
     StepOp pc (.stloc n) s (.ok ⟨some s', []⟩)
@@ -237,7 +237,7 @@ compiled. The other five disallowed words were not tried one by one.
 
 A finding is a place where the sources are silent, ambiguous or in conflict. Findings
 are data in the library, like sources, and are listed in the generated documentation
-with the working choice made meanwhile. Writing six rules produced nine. Three
+with the working choice made meanwhile. Writing six rules produced ten. Three
 examples:
 
 - **F-001.** The standard does not say, in general, when a wrong operand type makes an
@@ -260,17 +260,31 @@ examples:
   the `this` argument. The state will grow fields for these.
 - **`maxstack` is not checked per instruction.** The proposal is to check it in the
   whole-method judgment (§III.1.7.4), since it is a property of the method.
-- **Only `volatile.`** is shown. `unaligned.`, `tail.`, `constrained.`, `readonly.`
-  and `no.` follow the same pattern but are not written.
+- **Only `volatile.` is shown, and it is the easy case.** `volatile.` leaves the
+  instruction it precedes unchanged, so its rule passes the unprefixed instruction's
+  outcome straight through. The other prefixes do not all work like that:
+  - `constrained.` changes what must be on the stack before the call (§III.2.1), so a
+    constrained call cannot be read off the rule for the unprefixed call;
+  - `readonly.` changes the type the instruction pushes (§III.2.3);
+  - `tail.` changes where control goes and adds conditions on the next instruction
+    and on the enclosing blocks (§III.2.4);
+  - prefixes are also restricted jointly: §III.2.6 allows `volatile.` on `ldsfld` and
+    `stsfld` but not `unaligned.`, which a rule that looks at one prefix at a time
+    cannot express.
+
+  The format covers these, because a rule's subject is the whole instruction, the
+  list of prefixes together with the operation. A prefix of this kind gets its own
+  rules for each prefixed form, with its own clauses, in place of a pass-through
+  rule. None of that is written yet.
 
 ## 10. How the worked rules relate to the blind authors
 
-Five of the six worked instructions are in the first slice. The two blind authors
-will write those rules independently and **will not be shown the worked rules**. They
-will be given the format (sections 1 to 7 of this document) with one example,
-`stloc`, which is not in the first slice. The worked rules then serve as a third
-reading for the reconciliation, with the caveat that their author is also the
-reconciler.
+All six worked instructions are in the first slice. The two blind authors will write
+those rules independently and **will not be shown the worked rules**, nor the
+examples from them that this document prints. They will be given a description of
+the format with one worked example of an instruction outside the first slice (`neg`,
+say), written for that purpose. The worked rules then serve as a third reading for
+the reconciliation, with the caveat that their author is also the reconciler.
 
 ## 11. Decisions asked for
 

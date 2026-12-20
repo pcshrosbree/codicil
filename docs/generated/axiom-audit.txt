@@ -1,11 +1,11 @@
 Codicil audit
 Lean 4.37.1
 
-Declarations checked: 1472 (619 theorems, compiler-generated ones included).
+Declarations checked: 1480 (624 theorems, compiler-generated ones included).
 Source files scanned: 9.
 Allowed axioms: [propext, Classical.choice, Quot.sound].
 
-#print axioms, for each of the 47 theorems written in the source:
+#print axioms, for each of the 48 theorems written in the source:
 
 'Codicil.Proposal.ClauseId.mem_all' depends on axioms: [propext]
 'Codicil.Proposal.ClauseId.sources_ne_nil' depends on axioms: [propext]
@@ -19,6 +19,7 @@ Allowed axioms: [propext, Classical.choice, Quot.sound].
 'Codicil.Proposal.add_fail_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Codicil.Proposal.add_ok_iff' depends on axioms: [propext, Classical.choice]
 'Codicil.Proposal.all2_iff' depends on axioms: [propext, Classical.choice]
+'Codicil.Proposal.associatedHandler_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Codicil.Proposal.call_fail_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Codicil.Proposal.call_ok_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Codicil.Proposal.check_eq_nil' depends on axioms: [propext]

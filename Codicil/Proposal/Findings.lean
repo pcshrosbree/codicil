@@ -113,6 +113,17 @@ def findings : List Finding :=
         call unverifiable; but an instruction whose token names no method is not an \
         instruction the Description defines."
       workingChoice := "A token that does not refer to a method makes the call invalid." }
+  , { id := "F-010"
+      kind := .conflict
+      about :=
+        [ std .III [3, 46] "Description, paragraph 2"
+        , std .I [12, 4, 2, 8, 2, 8] "source, rule 1, and the note after it" ]
+      summary := "The description of leave says it \"can be used to exit a try, filter, or \
+        catch block\". §I.12.4.2.8.2.8 says that if the source is within a filter the target \
+        shall be within the same filter, and its note says control \"cannot be transferred out \
+        of a filter, fault handler, or finally handler via the leave(.s) instruction\"."
+      workingChoice := "Follow §I.12.4.2.8.2.8, which states the rule: leave cannot exit a \
+        filter." }
   ]
 
 end Codicil.Proposal
