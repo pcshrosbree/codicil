@@ -29,13 +29,17 @@ def findings : List (Finding ClauseId) :=
         [ std .III [1, 8] "paragraph 5"
         , std .III [3, 63] "Description, sentence 2"
         , std .III [3, 19] "Correctness, sentence 1"
-        , std .III [1, 6] "Table III.9 (informative)" ]
+        , std .III [1, 6] "Table III.9 (informative)"
+        , .augment "Implict argument coercion rules" "Implict argument coercion rules"
+            .III [1, 6] ]
       summary := "The standard does not say, in general, when a wrong operand type makes an \
         instruction invalid and when it makes it only unverifiable. §III.1.8 requires the stack \
         to \"correspond to the types shown in the stack transition diagram\", but most diagrams \
         name items without giving types. stloc says the type of value \"shall match\" the \
         local's type; call asks for \"the correct number and type of arguments\"; the table \
-        that would settle it for call, Table III.9, is informative."
+        that would settle it for call, Table III.9, is informative. The augments document \
+        says of §III.1.6 only that one of its conversions does not match practice; it does \
+        not make the table normative."
       workingChoice := "A failed verifier-assignable-to condition is unverifiable. A missing \
         stack item, an operand type that an operand type table marks ✗, or an operand that is \
         not of the kind the Description names, is invalid."
@@ -188,6 +192,42 @@ def findings : List (Finding ClauseId) :=
       workingChoice := "\"Subclass of\" is read as verifier-assignable-to, which takes a boxed \
         type to its base class and to the interfaces it implements."
       clauses := [.constrained_this] }
+  , { id := "F-014"
+      kind := .conflict
+      about :=
+        [ .augment "Backward branch constraints" "Backward branch constraints" .III [1, 7, 5]
+        , std .III [1, 7, 5] "whole section" ]
+      summary := "The augments document says that \"Section \"II.1.7.5 Backward branch \
+        constraints\" is deleted\". The section with that title is §III.1.7.5, not a section \
+        of Partition II."
+      workingChoice := "Read as §III.1.7.5: that section is deleted."
+      clauses := []
+      pending := some "§III.1.7.5 bears on the whole-method judgment, which is not written \
+        yet. No worked rule cites it." }
+  , { id := "F-015"
+      kind := .conflict
+      about :=
+        [ .augment "Unsigned data conversion with overflow detection"
+            "III.3.19, conv.ovf.to type.un (page 354)" .III [3, 29]
+        , std .III [3, 29] "whole section"
+        , std .III [3, 19] "whole section" ]
+      summary := "A heading of the augments document reads \"III.3.19, conv.ovf.to type.un \
+        (page 354)\". §III.3.19 is call. The instruction the heading names, and the page it \
+        gives, are those of §III.3.29, conv.ovf.<to type>.un."
+      workingChoice := "Read as §III.3.29. The text under the heading does not amend call."
+      clauses := []
+      pending := some "No rule for conv.ovf.<to type>.un is written yet." }
+  , { id := "F-016"
+      kind := .conflict
+      about :=
+        [ .augment "Signatures" "5. TypeSpecs can encode more than specified" .II [23, 2, 14]
+        , std .II [23, 2, 12] "whole section" ]
+      summary := "Under \"Signatures\", items 3 and 5 of the augments document refer to \
+        \"II.23.21.12\" for the grammar of Type. The grammar of Type is §II.23.2.12."
+      workingChoice := "Read as §II.23.2.12."
+      clauses := []
+      pending := some "Signature grammars are metadata, which the checker takes as given. \
+        No rule cites them." }
   ]
 
 /-- The open choices an instruction rests on when it is accepted: the clauses of
@@ -209,6 +249,21 @@ theorem every_convention_has_a_finding :
 /-- Every finding names a clause, or says why it names none yet. -/
 theorem every_finding_has_a_clause :
     ∀ f ∈ findings, f.clauses ≠ [] ∨ f.pending.isSome = true := by
+  decide
+
+/-- Every citation of the augments document by a finding names a heading that is
+in the table, under its area, for a section that heading amends. -/
+theorem finding_augments_known :
+    ∀ f ∈ findings, f.about.all Source.augmentKnown = true := by
+  decide
+
+/-- Every finding the table of augment headings names is recorded. -/
+theorem augment_findings_recorded :
+    augments.all (fun a =>
+      a.amends.all fun x =>
+        match x.finding with
+        | some id => findings.any fun f => f.id == id
+        | none => true) = true := by
   decide
 
 end Codicil.Proposal

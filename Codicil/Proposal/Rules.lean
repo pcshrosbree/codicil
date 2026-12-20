@@ -442,6 +442,103 @@ theorem crossVerdict_all_justified :
     allShapes.flatMap Shape.crossVerdict = crossVerdictNotes.map (fun n => (n.1, n.2.1)) := by
   decide
 
+/-! ## The augments document
+
+The augments document amends sections that the rules cite. Each family either
+cites the amendment or records why it does not. -/
+
+/-- A recorded reason why a family cites a section that the augments document
+amends, without citing the amendment. -/
+structure AugmentNote where
+  /-- The family's name. -/
+  family : String
+  /-- The line of the heading, as in `Codicil.augments`. -/
+  line : Nat
+  reason : String
+
+/-- The sections of the standard a family's clauses cite. -/
+def Family.cited (f : Family) : List (Partition × List Nat) :=
+  f.shape.clauses.flatMap fun c =>
+    c.info.sources.filterMap fun
+      | .standard p sect _ => some (p, sect)
+      | _ => none
+
+/-- Whether a clause of the family cites a heading of the augments document. -/
+def Family.citesAugment (f : Family) (a : Augment) : Bool :=
+  f.shape.clauses.any fun c =>
+    c.info.sources.any fun
+      | .augment area heading _ _ => area == a.area && heading == a.title
+      | _ => false
+
+def augmentNotes : List AugmentNote :=
+  [ { family := "call", line := 846
+      reason := "Under this heading the Description of call is changed to include calls to \
+        virtual static methods. The worked rule covers the typical use of call only and \
+        treats no virtual static method. The amended form is to be written with the rules \
+        of the first slice." }
+  , { family := "call", line := 1224
+      reason := "The text says that §III.1.6 does not match practice in how an int32 is \
+        converted to a native unsigned int when an argument is coerced. That is about the \
+        value produced when the call runs, not about which argument types are accepted, and \
+        it gives no replacement wording." }
+  , { family := "callvirt", line := 1224
+      reason := "As for call: the text is about the value an argument coercion produces \
+        when the call runs, and gives no replacement wording." }
+  , { family := "callvirt", line := 434
+      reason := "For §III.4.2 the text adds two exceptions that callvirt may throw when it \
+        runs. It changes no condition under Correctness or Verifiability." }
+  , { family := "constrained", line := 434
+      reason := "For §III.2.1 the text extends the paragraph on the case where ptr is boxed, \
+        and for §III.4.2 it adds two exceptions thrown when the call runs. It changes no \
+        condition under Correctness or Verifiability." }
+  , { family := "constrained", line := 1078
+      reason := "The text adds a case to what the prefixed call does when it runs: an \
+        exception at the call site when thisType is ByRefLike and does not implement the \
+        method. It states no condition of verification. Whether it bears on the condition \
+        that boxed thisType be verifier-assignable-to the method's type, for a type that \
+        cannot be boxed, is to be considered when the type definitions are written." }
+  , { family := "volatile", line := 434
+      reason := "The family cites §III.2, the introduction to prefixes. This heading \
+        amends §III.2.1, constrained., and says nothing of volatile." }
+  , { family := "volatile", line := 802
+      reason := "The family cites §III.2, the introduction to prefixes. This heading \
+        amends §III.2.1, constrained., and says nothing of volatile." }
+  , { family := "volatile", line := 1078
+      reason := "The family cites §III.2, the introduction to prefixes. This heading \
+        amends §III.2.1, constrained., and says nothing of volatile." } ]
+
+/-- The headings of the augments document that touch a section the family cites,
+and that the family neither cites nor has a note for. By line. -/
+def Family.overlooked (f : Family) : List Nat :=
+  (augments.filter fun a =>
+    (a.amends.any fun x => f.cited.any fun (p, sect) => x.touches p sect)
+      && !f.citesAugment a
+      && !(augmentNotes.any fun n => n.family == f.name && n.line == a.line)).map (·.line)
+
+/-- **No amendment is overlooked.** Where the augments document touches a section
+a family cites, a clause of the family cites the amendment or a note says why
+not. -/
+theorem no_augment_overlooked : ∀ f ∈ families, f.overlooked = [] := by
+  decide
+
+/-- Every note is for a family and a heading that exist, and is needed: the
+heading touches a section the family cites, and the family does not cite it. -/
+theorem augment_notes_needed :
+    augmentNotes.all (fun n =>
+      families.any fun f =>
+        f.name == n.family
+          && augments.any fun a =>
+              a.line == n.line && !f.citesAugment a
+                && a.amends.any fun x => f.cited.any fun (p, sect) => x.touches p sect)
+      = true := by
+  decide
+
+/-- Every citation of the augments document by a clause names a heading that is
+in the table, under its area, for a section that heading amends. -/
+theorem clause_augments_known :
+    ∀ c ∈ ClauseId.all, c.info.sources.all Source.augmentKnown = true := by
+  decide
+
 /-! ## One rule restated as a classical inference rule
 
 A tree can be restated in the usual form, premises above and conclusion below,

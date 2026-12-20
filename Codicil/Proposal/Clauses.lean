@@ -1,4 +1,4 @@
-import Codicil.Source
+import Codicil.Augments
 
 /-!
 # Format proposal: the clauses of the worked rules
@@ -303,8 +303,9 @@ def ClauseId.info : ClauseId → ClauseInfo
       sources :=
         [ std .III [2, 1] "Correctness, sentence 1"
         , std .III [2, 1] "Description, sentence 1"
-        , .augment "III.2.1, constrained. - (prefix) invoke a member on a value of a variable \
-            type (page 316)" ]
+        , .augment "Static Interface Methods"
+            "III.2.1, constrained. - (prefix) invoke a member on a value of a variable type \
+              (page 316)" .III [2, 1] ]
       leftOut := some "Under the heading cited, the augments document replaces both sentences \
         of the standard cited here, and permits the prefix on call and ldftn as well as on \
         callvirt. This clause accepts only callvirt. The call and ldftn forms apply to a \

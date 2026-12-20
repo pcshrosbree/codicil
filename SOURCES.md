@@ -37,7 +37,11 @@ tables, so every table is read from the PDF, and every citation is to the PDF.
 A citation to the standard gives the partition, the section and a locator within the
 section: for example *§III.3.43, Correctness, sentence 1*. Printed page numbers of
 the 6th edition are given where a table is transcribed. A citation to the augments
-document gives the heading the text appears under.
+document gives the feature area, the heading the text appears under, and the section
+of the standard that the text amends. Every heading of that document is transcribed
+once, with the sections it amends, in
+[`docs/generated/augments.md`](docs/generated/augments.md), and each citation is
+checked against that table when the library is built.
 
 ## Not sources
 

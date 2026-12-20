@@ -362,14 +362,17 @@ Ruled earlier: a ruling is a fourth kind of source; tools may import the `Lean`
 library; compiler-generated declarations are allowed and listed in
 [`ALLOWED.md`](../ALLOWED.md).
 
-**Changes required before the rules of the first slice are written.** None is made
-yet; the sections above describe the library as it is.
+**Changes required before the rules of the first slice are written.** The first is
+made. The others are not, and for them the sections above describe the library as it
+is.
 
-- *Augments.* An augment source is to carry its feature area, its heading and the
-  section of the standard it amends. Every heading of the augments document is to be
-  transcribed once, as data. The build is to fail when a section a family cites is
-  amended by an augment that no clause of the family cites and no recorded note
-  excuses.
+- *Augments: made.* An augment source carries its feature area, its heading and the
+  section of the standard it amends. Every heading of the augments document is
+  transcribed once, as data, in `Codicil/Augments.lean`, and printed in
+  [`generated/augments.md`](generated/augments.md). The build fails when a citation
+  names a heading that is not in the table, and when the augments document touches a
+  section a family cites and neither a clause of the family cites the amendment nor a
+  recorded note says why not.
 - *Findings.* A finding is to record its candidate readings as data, each with its
   effect: it accepts something the working choice rejects, rejects something the
   working choice accepts, or changes only the verdict of a rejection.

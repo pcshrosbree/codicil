@@ -19,18 +19,21 @@ A finding is a place where the admitted sources are silent, ambiguous or in conf
 | [F-011](#f-011) | ambiguous | [`ldind_address`](rules/ldind.md) |
 | [F-012](#f-012) | conflict | [`volatile_transparent`](rules/volatile.md) |
 | [F-013](#f-013) | ambiguous | [`constrained_this`](rules/constrained.md) |
+| [F-014](#f-014) | conflict |  |
+| [F-015](#f-015) | conflict |  |
+| [F-016](#f-016) | conflict |  |
 
 ## F-001
 
 *ambiguous*
 
-The standard does not say, in general, when a wrong operand type makes an instruction invalid and when it makes it only unverifiable. §III.1.8 requires the stack to "correspond to the types shown in the stack transition diagram", but most diagrams name items without giving types. stloc says the type of value "shall match" the local's type; call asks for "the correct number and type of arguments"; the table that would settle it for call, Table III.9, is informative.
+The standard does not say, in general, when a wrong operand type makes an instruction invalid and when it makes it only unverifiable. §III.1.8 requires the stack to "correspond to the types shown in the stack transition diagram", but most diagrams name items without giving types. stloc says the type of value "shall match" the local's type; call asks for "the correct number and type of arguments"; the table that would settle it for call, Table III.9, is informative. The augments document says of §III.1.6 only that one of its conversions does not match practice; it does not make the table normative.
 
 **Working choice.** A failed verifier-assignable-to condition is unverifiable. A missing stack item, an operand type that an operand type table marks ✗, or an operand that is not of the kind the Description names, is invalid.
 
 **Clauses.** [`stloc_assignable`](rules/stloc.md), [`add_valid`](rules/add.md), [`call_this`](rules/call.md), [`call_args`](rules/call.md), [`callvirt_this`](rules/callvirt.md), [`callvirt_args`](rules/callvirt.md), [`ldind_address`](rules/ldind.md), [`ldind_assignable`](rules/ldind.md), [`constrained_ptr_byref`](rules/constrained.md), [`constrained_ptr_type`](rules/constrained.md), [`constrained_args`](rules/constrained.md)
 
-**About.** §III.1.8, paragraph 5; §III.3.63, Description, sentence 2; §III.3.19, Correctness, sentence 1; §III.1.6, Table III.9 (informative)
+**About.** §III.1.8, paragraph 5; §III.3.63, Description, sentence 2; §III.3.19, Correctness, sentence 1; §III.1.6, Table III.9 (informative); Augments, Implict argument coercion rules, “Implict argument coercion rules”, amending §III.1.6
 
 ## F-002
 
@@ -120,13 +123,13 @@ The merge rules, and the introduction to the verification type system, cite §II
 
 *ambiguous*
 
-call lists "method refers to a valid methodref, methoddef, or methodspec token" among the things verification checks. Read alone, a bad token would make the call unverifiable; but an instruction whose token names no method is not an instruction the Description defines.
+call lists "method refers to a valid methodref, methoddef, or methodspec token" among the things verification checks. Read alone, a bad token would make the call unverifiable; but an instruction whose token names no method is not an instruction the Description defines. callvirt differs: its Correctness paragraph says that correct CIL "ensures that the destination method exists", so there a bad token is plainly invalid, and callvirt carries no finding.
 
 **Working choice.** A token that does not refer to a method makes the call invalid.
 
 **Clauses.** [`call_token`](rules/call.md)
 
-**About.** §III.3.19, Verifiability, item (a); §III.3.19, Description, paragraph 1
+**About.** §III.3.19, Verifiability, item (a); §III.3.19, Description, paragraph 1; §III.4.2, Correctness, sentence 1
 
 ## F-010
 
@@ -175,6 +178,42 @@ For constrained. callvirt the standard says the rules of callvirt "apply after t
 **Clauses.** [`constrained_this`](rules/constrained.md)
 
 **About.** §III.2.1, Verifiability, sentences 2 and 3; §III.1.8.1.2.3, rules 6 and 7
+
+## F-014
+
+*conflict*
+
+The augments document says that "Section "II.1.7.5 Backward branch constraints" is deleted". The section with that title is §III.1.7.5, not a section of Partition II.
+
+**Working choice.** Read as §III.1.7.5: that section is deleted.
+
+**Clauses.** None yet. §III.1.7.5 bears on the whole-method judgment, which is not written yet. No worked rule cites it.
+
+**About.** Augments, Backward branch constraints, “Backward branch constraints”, amending §III.1.7.5; §III.1.7.5, whole section
+
+## F-015
+
+*conflict*
+
+A heading of the augments document reads "III.3.19, conv.ovf.to type.un (page 354)". §III.3.19 is call. The instruction the heading names, and the page it gives, are those of §III.3.29, conv.ovf.<to type>.un.
+
+**Working choice.** Read as §III.3.29. The text under the heading does not amend call.
+
+**Clauses.** None yet. No rule for conv.ovf.<to type>.un is written yet.
+
+**About.** Augments, Unsigned data conversion with overflow detection, “III.3.19, conv.ovf.to type.un (page 354)”, amending §III.3.29; §III.3.29, whole section; §III.3.19, whole section
+
+## F-016
+
+*conflict*
+
+Under "Signatures", items 3 and 5 of the augments document refer to "II.23.21.12" for the grammar of Type. The grammar of Type is §II.23.2.12.
+
+**Working choice.** Read as §II.23.2.12.
+
+**Clauses.** None yet. Signature grammars are metadata, which the checker takes as given. No rule cites them.
+
+**About.** Augments, Signatures, “5. TypeSpecs can encode more than specified”, amending §II.23.2.14; §II.23.2.12, whole section
 
 ## Conventions
 

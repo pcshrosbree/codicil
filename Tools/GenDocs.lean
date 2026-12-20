@@ -215,6 +215,8 @@ run_cmd do
   idx := idx ++ "\nOther views:\n\n"
   idx := idx ++ "- [by section of the standard](by-section.md)\n"
   idx := idx ++ "- [by finding](by-finding.md)\n"
+  idx := idx ++ "- [the headings of the augments document](augments.md), with the sections \
+    they amend\n"
   idx := idx ++ "- [the definitions the rules use](definitions.md)\n"
   idx := idx ++ "- [the axiom audit](axiom-audit.txt)\n\n"
   idx := idx ++ s!"{families.length} families, {ClauseId.all.length} clauses and \
@@ -222,7 +224,10 @@ run_cmd do
   idx := idx ++ "Checked whenever the library is built, as theorems: every clause belongs to \
     exactly one rule; each line of a rule carries a clause of the right kind; every validity \
     clause that needs a verifiability clause is listed with its reason; every convention is \
-    recorded by a finding; every finding names a clause or says why it names none. Checked by \
+    recorded by a finding; every finding names a clause or says why it names none; every \
+    citation of the augments document names a heading in the table and a section it amends; \
+    and where the augments document touches a section a family cites, a clause cites the \
+    amendment or a note says why not. Checked by \
     Lean's type checker: every rule has exactly the shape declared for it.\n"
   IO.FS.writeFile (out / "README.md") idx
 
@@ -253,17 +258,57 @@ run_cmd do
         if let .standard p' sect' para := s then
           if p' == p && sect' == sect then
             bySec := bySec ++ s!"- Finding [{fi.id}](by-finding.md#{findingAnchor fi.id}): {para}\n"
-    bySec := bySec ++ "\n"
-  let augments := ClauseId.all.filter fun c =>
-    c.info.sources.any fun s => match s with | .augment _ => true | _ => false
-  unless augments.isEmpty do
-    bySec := bySec ++ "## The augments document\n\n"
-    for c in augments do
-      for s in c.info.sources do
-        if let .augment heading := s then
-          bySec := bySec ++ s!"- {clauseLink true c}: “{heading}”\n"
+    for a in augmentsOf p sect do
+      let which := ", ".intercalate (a.amends.filterMap fun x =>
+        if x.touches p sect then some (sectionName x.partition x.sect) else none)
+      let citing := ClauseId.all.filter fun c => c.info.sources.any fun s =>
+        match s with
+        | .augment area heading _ _ => area == a.area && heading == a.title
+        | _ => false
+      let citingF := findings.filter fun fi => fi.about.any fun s =>
+        match s with
+        | .augment area heading _ _ => area == a.area && heading == a.title
+        | _ => false
+      bySec := bySec ++ s!"- **Amended** by the augments document, {a.area}, “{a.title}” \
+        ([line {a.line}](augments.md)), which amends {which}."
+      unless citing.isEmpty do
+        bySec := bySec ++ " Cited by " ++ ", ".intercalate (citing.map (clauseLink true)) ++ "."
+      unless citingF.isEmpty do
+        bySec := bySec ++ " Cited by finding " ++ ", ".intercalate (citingF.map fun fi =>
+          s!"[{fi.id}](by-finding.md#{findingAnchor fi.id})") ++ "."
+      bySec := bySec ++ "\n"
+      for n in augmentNotes do
+        if n.line == a.line then
+          if let some f := families.find? (·.name == n.family) then
+            if f.cited.any fun (p', sect') => p' == p && sect' == sect then
+              bySec := bySec ++ s!"  - Not cited by [{n.family}](rules/{n.family}.md): {n.reason}\n"
     bySec := bySec ++ "\n"
   IO.FS.writeFile (out / "by-section.md") bySec
+
+  -- The table of the augments document's headings.
+  let mut aug := "# The headings of the augments document\n\n" ++ header
+  aug := aug ++ "Every heading of the pinned copy of the augments document, with the sections \
+    of the standard that the text directly under it amends. It is transcribed once, in \
+    `Codicil/Augments.lean`, and every citation of the document is checked against it. The \
+    line is the line of the heading in the pinned copy; `SOURCES.md` gives its commit and \
+    SHA-256.\n\n"
+  aug := aug ++ "A heading amends a section when the text under it, down to the next heading, \
+    changes the section's text or says the section is wrong. A section the document adds is \
+    listed under its new number. A section that is only referred to is not listed.\n\n"
+  aug := aug ++ "| Line | Feature area | Heading | Amends | Note |\n|---|---|---|---|---|\n"
+  for a in augments do
+    let amends := "<br>".intercalate (a.amends.map fun x =>
+      sectionName x.partition x.sect
+        ++ (match x.printedAs with
+            | some pr => s!" (printed as {pr})"
+            | none => "")
+        ++ (match x.finding with
+            | some id => s!", finding [{id}](by-finding.md#{findingAnchor id})"
+            | none => ""))
+    let cell := ((a.title.replace "|" "\\|").replace "<a " "&lt;a ").replace "</a>" "&lt;/a>"
+    aug := aug ++ s!"| {a.line} | {a.area} | {cell} | {amends} | {a.note} |\n"
+  aug := aug ++ s!"\n{augments.length} headings.\n"
+  IO.FS.writeFile (out / "augments.md") aug
 
   -- The index by finding.
   let mut byF := "# Index by finding\n\n" ++ header

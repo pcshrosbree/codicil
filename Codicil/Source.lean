@@ -17,8 +17,11 @@ inductive Source where
   /-- ECMA-335, 6th edition (June 2012): a partition, a section number within it,
   and a locator for the paragraph, table or list item within that section. -/
   | standard (partition : Partition) (sect : List Nat) (paragraph : String)
-  /-- The ECMA-335 augments document, by the heading the text appears under. -/
-  | augment (heading : String)
+  /-- The ECMA-335 augments document: the feature area, the heading the text
+  appears under, and the section of the standard that the text amends. The
+  headings are transcribed in `Codicil.Augments`, and every citation is checked
+  against that table. -/
+  | augment (area : String) (heading : String) (partition : Partition) (sect : List Nat)
   /-- A ruling made for this project, by its identifier in `RULINGS.md`. -/
   | ruling (id : String)
   /-- The admitted sources are silent. The clause is this project's working
@@ -35,7 +38,9 @@ def Partition.numeral : Partition → String
 def Source.cite : Source → String
   | .standard p sect para =>
     "§" ++ p.numeral ++ String.join (sect.map fun n => "." ++ toString n) ++ ", " ++ para
-  | .augment heading => "Augments, “" ++ heading ++ "”"
+  | .augment area heading p sect =>
+    "Augments, " ++ area ++ ", “" ++ heading ++ "”, amending §" ++ p.numeral
+      ++ String.join (sect.map fun n => "." ++ toString n)
   | .ruling id => "Ruling " ++ id
   | .convention question => "Convention, not in the sources. Open question: " ++ question
 

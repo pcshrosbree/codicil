@@ -18,6 +18,13 @@ For each section of ECMA-335 that a clause or a finding cites: the clauses that 
 - Finding [F-005](by-finding.md#f-005): source, rules 2 and 3
 - Finding [F-010](by-finding.md#f-010): source, rule 1, and the note after it
 
+## §II.23.2.12
+
+- Finding [F-016](by-finding.md#f-016): whole section
+- **Amended** by the augments document, Signatures, “1. `(CLASS | VALUETYPE)` cannot be followed by TypeSpec in practice › Proposed specification change” ([line 78](augments.md)), which amends §II.23.2.12.
+- **Amended** by the augments document, Signatures, “3. Custom modifiers can go in more places than specified › Proposed specification change” ([line 192](augments.md)), which amends §II.23.2.12.
+- **Amended** by the augments document, Ref Fields, “II.23.2.12” ([line 1036](augments.md)), which amends §II.23.2.12.
+
 ## §III.1.5
 
 - [`add_tracked`](rules/add.md): paragraph 1
@@ -31,6 +38,9 @@ For each section of ECMA-335 that a clause or a finding cites: the clauses that 
 - [`call_args`](rules/call.md): paragraph 2
 - [`callvirt_args`](rules/callvirt.md): paragraph 2
 - Finding [F-001](by-finding.md#f-001): Table III.9 (informative)
+- **Amended** by the augments document, Implict argument coercion rules, “Implict argument coercion rules” ([line 1224](augments.md)), which amends §III.1.6. Cited by finding [F-001](by-finding.md#f-001).
+  - Not cited by [call](rules/call.md): The text says that §III.1.6 does not match practice in how an int32 is converted to a native unsigned int when an argument is coerced. That is about the value produced when the call runs, not about which argument types are accepted, and it gives no replacement wording.
+  - Not cited by [callvirt](rules/callvirt.md): As for call: the text is about the value an argument coercion produces when the call runs, and gives no replacement wording.
 
 ## §III.1.7.1
 
@@ -40,6 +50,11 @@ For each section of ECMA-335 that a clause or a finding cites: the clauses that 
 ## §III.1.7.2
 
 - [`leave_target`](rules/leave.md): paragraph 1
+
+## §III.1.7.5
+
+- Finding [F-014](by-finding.md#f-014): whole section
+- **Amended** by the augments document, Backward branch constraints, “Backward branch constraints” ([line 1159](augments.md)), which amends §III.1.7.5. Cited by finding [F-014](by-finding.md#f-014).
 
 ## §III.1.7.6
 
@@ -82,6 +97,12 @@ For each section of ECMA-335 that a clause or a finding cites: the clauses that 
 - [`volatile_follows`](rules/volatile.md): paragraph 1 ("It is not valid CIL to have a prefix without immediately following it by one of the instructions it is permitted to precede.")
 - Finding [F-002](by-finding.md#f-002): paragraph 1
 - Finding [F-003](by-finding.md#f-003): paragraph 1
+- **Amended** by the augments document, Default Interface Methods, “Proposed specification change” ([line 434](augments.md)), which amends §III.2.1.
+  - Not cited by [volatile](rules/volatile.md): The family cites §III.2, the introduction to prefixes. This heading amends §III.2.1, constrained., and says nothing of volatile.
+- **Amended** by the augments document, Static Interface Methods, “III.2.1, constrained. - (prefix) invoke a member on a value of a variable type (page 316)” ([line 802](augments.md)), which amends §III.2.1. Cited by [`constrained_follows`](rules/constrained.md).
+  - Not cited by [volatile](rules/volatile.md): The family cites §III.2, the introduction to prefixes. This heading amends §III.2.1, constrained., and says nothing of volatile.
+- **Amended** by the augments document, ByRefLike types in generics, “III.2.1” ([line 1078](augments.md)), which amends §III.2.1.
+  - Not cited by [volatile](rules/volatile.md): The family cites §III.2, the introduction to prefixes. This heading amends §III.2.1, constrained., and says nothing of volatile.
 
 ## §III.2.1
 
@@ -98,6 +119,11 @@ For each section of ECMA-335 that a clause or a finding cites: the clauses that 
 - [`constrained_args`](rules/constrained.md): Verifiability, sentence 2
 - [`constrained_result`](rules/constrained.md): Stack Transition
 - Finding [F-013](by-finding.md#f-013): Verifiability, sentences 2 and 3
+- **Amended** by the augments document, Default Interface Methods, “Proposed specification change” ([line 434](augments.md)), which amends §III.2.1.
+  - Not cited by [constrained](rules/constrained.md): For §III.2.1 the text extends the paragraph on the case where ptr is boxed, and for §III.4.2 it adds two exceptions thrown when the call runs. It changes no condition under Correctness or Verifiability.
+- **Amended** by the augments document, Static Interface Methods, “III.2.1, constrained. - (prefix) invoke a member on a value of a variable type (page 316)” ([line 802](augments.md)), which amends §III.2.1. Cited by [`constrained_follows`](rules/constrained.md).
+- **Amended** by the augments document, ByRefLike types in generics, “III.2.1” ([line 1078](augments.md)), which amends §III.2.1.
+  - Not cited by [constrained](rules/constrained.md): The text adds a case to what the prefixed call does when it runs: an exception at the call site when thisType is ByRefLike and does not implement the method. It states no condition of verification. Whether it bears on the condition that boxed thisType be verifier-assignable-to the method's type, for a type that cannot be boxed, is to be considered when the type definitions are written.
 
 ## §III.2.5
 
@@ -137,6 +163,14 @@ For each section of ECMA-335 that a clause or a finding cites: the clauses that 
 - Finding [F-001](by-finding.md#f-001): Correctness, sentence 1
 - Finding [F-009](by-finding.md#f-009): Verifiability, item (a)
 - Finding [F-009](by-finding.md#f-009): Description, paragraph 1
+- Finding [F-015](by-finding.md#f-015): whole section
+- **Amended** by the augments document, Static Interface Methods, “III.3.19, call - call a method (page 342)” ([line 846](augments.md)), which amends §III.3.19.
+  - Not cited by [call](rules/call.md): Under this heading the Description of call is changed to include calls to virtual static methods. The worked rule covers the typical use of call only and treats no virtual static method. The amended form is to be written with the rules of the first slice.
+
+## §III.3.29
+
+- Finding [F-015](by-finding.md#f-015): whole section
+- **Amended** by the augments document, Unsigned data conversion with overflow detection, “III.3.19, conv.ovf.to type.un (page 354)” ([line 979](augments.md)), which amends §III.3.29. Cited by finding [F-015](by-finding.md#f-015).
 
 ## §III.3.42
 
@@ -199,8 +233,8 @@ For each section of ECMA-335 that a clause or a finding cites: the clauses that 
 - [`constrained_stack`](rules/constrained.md): Stack Transition
 - [`constrained_args`](rules/constrained.md): Verifiability, item (c)
 - [`constrained_result`](rules/constrained.md): Verifiability, paragraph after item (d)
-
-## The augments document
-
-- [`constrained_follows`](rules/constrained.md): “III.2.1, constrained. - (prefix) invoke a member on a value of a variable type (page 316)”
+- Finding [F-009](by-finding.md#f-009): Correctness, sentence 1
+- **Amended** by the augments document, Default Interface Methods, “Proposed specification change” ([line 434](augments.md)), which amends §III.4.2.
+  - Not cited by [callvirt](rules/callvirt.md): For §III.4.2 the text adds two exceptions that callvirt may throw when it runs. It changes no condition under Correctness or Verifiability.
+  - Not cited by [constrained](rules/constrained.md): For §III.2.1 the text extends the paragraph on the case where ptr is boxed, and for §III.4.2 it adds two exceptions thrown when the call runs. It changes no condition under Correctness or Verifiability.
 
