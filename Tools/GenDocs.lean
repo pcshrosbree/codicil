@@ -158,8 +158,11 @@ run_cmd do
         | some (_, ns) => ", ".intercalate (ns.map fun n => s!"`{clauseName n}`")
         | none => ""
       let sources := "<br>".intercalate (info.sources.map fun s => s.cite)
+      let statement := match info.leftOut with
+        | some what => info.text ++ "<br>**Left out.** " ++ what
+        | none => info.text
       md := md ++ s!"| `{clauseName c}` | {line} | {kindText info.kind} | {needs} | \
-        {info.text} | {sources} |\n"
+        {statement} | {sources} |\n"
     md := md ++ "\n## Rule\n\n"
     md := md ++ "Read from the top, one clause to a line. A `bind` line finds a value that later \
       lines use; a `test` line states a condition; a `note` line always holds; the `done` line \

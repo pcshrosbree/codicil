@@ -321,6 +321,17 @@ example :
     stackAfter (step T M 0 ⟨[.volatile], .ldind .i4⟩ ⟨[.byref .int32]⟩) = some [.int32] := by
   decide
 
+-- A repeated volatile. prefix is invalid, by convention C-2. Twice and three times.
+example :
+    (step T M 0 ⟨[.volatile, .volatile], .ldind .i4⟩ ⟨[.byref .int32]⟩).failed
+      = [.volatile_repeat] := by decide
+example :
+    (step T M 0 ⟨[.volatile, .volatile], .ldind .i4⟩ ⟨[.byref .int32]⟩).verdict?
+      = some .invalid := by decide
+example :
+    (step T M 0 ⟨[.volatile, .volatile, .volatile], .ldind .i4⟩ ⟨[.byref .int32]⟩).failed
+      = [.volatile_repeat] := by decide
+
 -- A native int address is correct CIL but not verifiable.
 example : (step T M 0 ⟨[], .ldind .i4⟩ ⟨[.nativeInt]⟩).failed = [.ldind_managed] := by decide
 
@@ -438,11 +449,13 @@ example : (⟨[], .ldind .i4⟩ : Instr).openFindings = ["F-001", "F-011"] := by
 example :
     (⟨[.constrained 10], .callvirt 2⟩ : Instr).openFindings = ["F-001", "F-013"] := by decide
 
--- A single volatile. prefix does not rest on the choice about repeated prefixes;
--- a repeated one does.
+-- These lists are computed from the clauses of the instruction's rule. So a single
+-- volatile. prefix lists F-003, the finding about a repeated prefix, although no
+-- reading of F-003 would reject it. This is to change: what an outcome rests on
+-- will be computed from the outcome.
 example :
-    (⟨[.volatile], .ldind .i4⟩ : Instr).openFindings = ["F-001", "F-002", "F-011", "F-012"] := by
-  decide
+    (⟨[.volatile], .ldind .i4⟩ : Instr).openFindings
+      = ["F-001", "F-002", "F-003", "F-011", "F-012"] := by decide
 example :
     (⟨[.volatile, .volatile], .ldind .i4⟩ : Instr).openFindings
       = ["F-001", "F-002", "F-003", "F-011", "F-012"] := by decide

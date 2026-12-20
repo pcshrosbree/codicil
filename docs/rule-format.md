@@ -1,4 +1,4 @@
-# The rule format (proposal, second version)
+# The rule format
 
 > **TL;DR:** A rule is written once, as a *clause tree*: one line per clause, each
 > giving the clause and the condition it states. Each clause carries its source, its
@@ -6,11 +6,12 @@
 > the executable checker, and the proofs that these agree are all defined **once**,
 > for every rule. An author writes a clause table and a rule of about seven lines,
 > and no proofs. Nine worked rule families show the format, one of them a prefix that
-> changes what its instruction requires. **Status: proposed, awaiting
-> approval.** Section 14 lists the decisions asked for, one of which departs from the
-> charter and needs a ruling.
+> changes what its instruction requires. **Status: the design was approved by the
+> maintainer on 2026-12-20, with changes required before the rules of the first slice
+> are written.** Section 14 gives the decisions and lists those changes. Until they
+> are made, the library is as this document describes it.
 
-This document proposes how per-instruction rules are written. The worked rules test
+This document says how per-instruction rules are written. The worked rules test
 the form on real clauses of the standard; they are not yet the project's reading of
 those instructions. They are in `Codicil/Proposal/`. The generated documentation,
 starting at [`generated/README.md`](generated/README.md), has one page for each
@@ -169,20 +170,25 @@ A *finding* is a place where the sources are silent, ambiguous or in conflict. I
 data in the library, with a working choice.
 
 **Every working choice is a clause.** A choice to reject is a `requires` clause with a
-convention among its sources. A choice to accept is an `allows` clause, which always
-holds; `volatile_repeat` records that a repeated `volatile.` prefix is accepted.
-Each finding names the clauses that carry its choice.
+convention among its sources: `volatile_repeat` makes a repeated `volatile.` prefix
+invalid, by convention C-2. A choice to accept is an `allows` clause, which always
+holds; no worked rule has one at present. Each finding names the clauses that carry
+its choice.
 
 **An accepted instruction reports the open choices it rests on.** `Instr.restsOn`
 gives the clauses of its rule that rest on a convention or carry a finding's working
 choice, and `Instr.openFindings` gives the findings. An accepted `ldloc` rests on
 F-006; an accepted `stloc` on F-001; an accepted `leave` on F-004, F-005 and F-010.
-A single `volatile.` prefix does not rest on the choice about repeated prefixes; a
-repeated one does. Two theorems, `every_convention_has_a_finding` and
-`every_finding_has_a_clause`, keep the two lists in step.
+Two theorems, `every_convention_has_a_finding` and `every_finding_has_a_clause`, keep
+the two lists in step.
 
-Findings will be ruled on by class.
-[`proposed-conventions.md`](proposed-conventions.md) proposes the first two classes.
+These lists are computed from the clauses of the instruction's rule, which reports
+too much: an accepted `volatile. ldind.i4` lists F-002 and F-003, though no reading
+of either finding would reject it. Section 14 lists the change required.
+
+Findings are handled by class. [`conventions.md`](conventions.md) gives the
+conventions for the first two classes. They are working conventions, in force, and
+not rulings.
 
 ## 7. Named predicates, functions and tables
 
@@ -205,8 +211,8 @@ There are two kinds of prefix, and one of each is worked.
 
 **A prefix that leaves the instruction as it is: `volatile.`** It adds lines in front
 of that instruction's rule: a condition on what follows it, and a note that the
-instruction is otherwise unchanged. If the prefix is repeated, a further note records
-that this is accepted.
+instruction is otherwise unchanged. A second condition makes a repeated prefix
+invalid, by convention C-2.
 
 **A prefix that changes what the instruction requires: `constrained.`** The prefixed
 instruction has a rule of its own, with its own clauses. It is not the rule for
@@ -317,36 +323,71 @@ one, a new predicate or table. No failure rules and no proofs.
   allows the prefix on `call` and `ldftn`, for a virtual static method of an
   interface. Those forms are not written, and until they are, the worked rule rejects
   them, which is wrong for such a method. The clause `constrained_follows` cites the
-  standard only, because the augments document does not support it.
+  augment and records, as data, what it leaves out and why; the generated page prints
+  it beside the clause.
 - **"A managed pointer to thisType" is tested as equality of types.** With the
   placeholder types, `constrained_ptr_type` asks that the type ptr points to be the
   same type as thisType. Whether §III.2.1 means identity of types, identity of
   verification types, or the standard's pointer-element-compatible-with relation is
   to be settled when the type definitions are written.
-- **The blind authors do not see these rules.** Every worked instruction is in the
-  first slice. The authors get a description of the format with one example of
-  an instruction outside the slice, written for that purpose. The worked rules then
-  serve as a third reading, with the caveat that their author is also the reconciler.
+- **The blind authors see one worked family, `ldloc`.** Every worked instruction is in
+  the first slice. The two authors are given this format, the conventions in force and
+  the `ldloc` family, which is marked as not blind-authored. They are not given the
+  other eight worked families, the predicates those use, the examples or the list of
+  findings. For those eight families the worked rule is a third draft when the two
+  authors' drafts are reconciled, with the caveat that its author is also the
+  reconciler; a difference from it is recorded like any other.
 
-## 14. Decisions asked for
+## 14. Decisions, and changes required
 
-1. **The format:** rules as clause trees with declared shapes (section 3), with
-   failure, verdict, checker and agreement defined once (section 4).
+The maintainer decided the four questions this document asked, on 2026-12-20.
 
-   *This departs from the charter*, which says each judgment is written twice, as an
-   inductive relation and as an executable function, and proved to agree. Here an
-   instruction's rule is written once, and it is the two *readings* of a rule that
-   are written twice and proved to agree, for all rules together. What is lost is the
-   chance that two hand-written forms of one instruction disagree and expose a slip.
-   What is gained is that they cannot disagree, and that an author writes fifteen
-   lines and no proofs. The shared relations, the certificate checker and the solver
-   are still written twice, as the charter says. If this is approved, section 4 of
-   the charter is amended to say so.
-2. **All failed clauses, not the first** (section 5).
-3. **Invalid outranks unverifiable**, with every validity clause that needs a
-   verifiability clause listed and justified (section 5).
-4. **`maxstack` in the whole-method judgment**, not in each instruction's rule.
+1. **The format: approved.** A per-instruction rule is written once, as a clause tree
+   (section 3). What it means for a tree to accept, which clauses fail, when it
+   rejects and the checker are defined once for every tree and proved to agree once
+   (section 4). That proof shows that the checker computes the tree's meaning; it is
+   not a second statement of any rule. What is still written twice and proved to
+   agree: every named predicate, table or function that a rule's condition uses and
+   that is more than a lookup of input data; the shared relations; and the
+   certificate checker. The charter's section 4 was amended to say so.
+2. **All failed clauses, not the first: approved.** Every failed clause whose
+   prerequisites hold is reported (section 5).
+3. **Invalid outranks unverifiable: approved,** with every validity clause that
+   depends on a verifiability clause listed and justified (section 5).
+4. **The stack limit in the whole-method judgment: approved.** Each family page is to
+   say so, and the verdict when the limit is exceeded is to be a clause there, with a
+   source.
 
-Already ruled: a ruling is a fourth kind of source; tools may import the `Lean`
+Ruled earlier: a ruling is a fourth kind of source; tools may import the `Lean`
 library; compiler-generated declarations are allowed and listed in
-[`ALLOWED.md`](../ALLOWED.md); the blind authors are not shown the worked rules.
+[`ALLOWED.md`](../ALLOWED.md).
+
+**Changes required before the rules of the first slice are written.** None is made
+yet; the sections above describe the library as it is.
+
+- *Augments.* An augment source is to carry its feature area, its heading and the
+  section of the standard it amends. Every heading of the augments document is to be
+  transcribed once, as data. The build is to fail when a section a family cites is
+  amended by an augment that no clause of the family cites and no recorded note
+  excuses.
+- *Findings.* A finding is to record its candidate readings as data, each with its
+  effect: it accepts something the working choice rejects, rejects something the
+  working choice accepts, or changes only the verdict of a rejection.
+- *What an outcome rests on* is to be computed from the outcome, not from the
+  instruction's shape. A rejection rests on the findings of its failed clauses. An
+  acceptance rests only on findings that have an alternative which would reject.
+- *One mechanism for open choices.* A clause under a finding is to cite the finding,
+  in place of a convention with its own question. Rulings are to be data, each with
+  its basis: it follows the text, it follows an observed behaviour, or it is a choice
+  where the sources are silent. `RULINGS.md` is to be generated from them.
+- *Shared clauses.* A named group of clauses may be shared by several rules, so that
+  `constrained. callvirt` does not restate five clauses of `callvirt`.
+- *Prefixes.* The treatment of the list of prefixes, its order and repetition, is to
+  be stated once, as clauses with sources, for every prefix.
+- *Exception entries.* "Associated" is to have one definition.
+- *One module for each family,* holding its clauses, shape, rule and examples, with
+  the tree generic in the type of clause.
+- *Results by named operations* (push, replace the stack, fall through, branch to),
+  so that the verification state can gain fields without every rule being edited.
+- *Family pages* are to show each clause on one row: the citation, the English line
+  and the Lean line.

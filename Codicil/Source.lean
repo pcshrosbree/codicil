@@ -69,6 +69,9 @@ structure ClauseInfo where
   text : String
   /-- Where the clause comes from. Never empty. -/
   sources : List Source
+  /-- If the clause states less than its sources do: what is left out, and why.
+  A clause that cites a source it does not yet fully follow says so here. -/
+  leftOut : Option String := none
   deriving Repr
 
 /-- How the admitted sources fall short at one place. -/

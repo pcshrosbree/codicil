@@ -81,6 +81,7 @@ For each section of ECMA-335 that a clause or a finding cites: the clauses that 
 
 - [`volatile_follows`](rules/volatile.md): paragraph 1 ("It is not valid CIL to have a prefix without immediately following it by one of the instructions it is permitted to precede.")
 - Finding [F-002](by-finding.md#f-002): paragraph 1
+- Finding [F-003](by-finding.md#f-003): paragraph 1
 
 ## §III.2.1
 
@@ -198,4 +199,8 @@ For each section of ECMA-335 that a clause or a finding cites: the clauses that 
 - [`constrained_stack`](rules/constrained.md): Stack Transition
 - [`constrained_args`](rules/constrained.md): Verifiability, item (c)
 - [`constrained_result`](rules/constrained.md): Verifiability, paragraph after item (d)
+
+## The augments document
+
+- [`constrained_follows`](rules/constrained.md): “III.2.1, constrained. - (prefix) invoke a member on a value of a variable type (page 316)”
 

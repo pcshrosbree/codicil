@@ -15,7 +15,7 @@ A worked rule of the format proposal. It shows the format; it is not yet the pro
 | Clause | Line | Kind | Needs | Statement | Sources |
 |---|---|---|---|---|---|
 | `volatile_follows` | test | condition; **invalid** if it fails |  | the instruction that follows the prefix is one that volatile. may precede | §III.2.6, Description, paragraph 2<br>§III.2.6, Correctness and Verifiability<br>§III.2, paragraph 1 ("It is not valid CIL to have a prefix without immediately following it by one of the instructions it is permitted to precede.") |
-| `volatile_repeat` | note | records what is accepted |  | the instruction may already carry a volatile. prefix | Convention, not in the sources. Open question: The standard does not say whether a prefix may appear twice on one instruction. This reading accepts it. Should it be invalid? |
+| `volatile_repeat` | test | condition; **invalid** if it fails |  | the volatile. prefix appears only once on the instruction | Convention, not in the sources. Open question: Convention C-2 is applied: the sources do not say what a prefix that appears twice on one instruction means, so it is invalid. Finding F-003. Should a repeated prefix be accepted? |
 | `volatile_transparent` | note | defines the result |  | the prefixed instruction has the stack transition of the instruction without the prefix | §III.2.6, Stack Transition<br>§III.1.7.1, paragraph 4 (a prefixed instruction is one instruction) |
 
 ## Rule
@@ -23,17 +23,12 @@ A worked rule of the format proposal. It shows the format; it is not yet the pro
 Read from the top, one clause to a line. A `bind` line finds a value that later lines use; a `test` line states a condition; a `note` line always holds; the `done` line gives the result. The names it mentions are defined in [the definitions](../definitions.md).
 
 ```lean
-def volatileRule {σ : Type} (op : Op) :
-    (present repeated : Bool) → {sh : Shape} → Rule σ sh →
-      Rule σ (volatileShape present repeated sh)
-  | false, _, _, r => r
-  | true, false, _, r =>
+def volatileRule {σ : Type} (op : Op) (repeated : Bool) :
+    (present : Bool) → {sh : Shape} → Rule σ sh → Rule σ (volatileShape present sh)
+  | false, _, r => r
+  | true, _, r =>
     .test .volatile_follows (op.volatileAllowed = true) <|
-    .note .volatile_transparent <|
-    r
-  | true, true, _, r =>
-    .test .volatile_follows (op.volatileAllowed = true) <|
-    .note .volatile_repeat <|
+    .test .volatile_repeat (repeated = false) <|
     .note .volatile_transparent <|
     r
 ```
@@ -45,6 +40,7 @@ Derived from the rule; not written separately. A condition is reported as failed
 | Condition | If it fails | Reported only when these hold |
 |---|---|---|
 | `volatile_follows` | invalid | always |
+| `volatile_repeat` | invalid | always |
 
 ## Open choices
 

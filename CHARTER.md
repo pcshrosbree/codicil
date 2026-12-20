@@ -28,7 +28,10 @@ difference can be traced to a clause of the standard or to a recorded finding.
 ## 2. What it is not
 
 - It is not a description of any implementation. It does not say what ILVerify, the
-  .NET runtime, Mono or any other system does.
+  .NET runtime, Mono or any other system does, and no rule rests on an
+  implementation. What implementations are observed to do is recorded separately from
+  the rules. An observation may be cited by a ruling, and where an implementation
+  differs from a rule the difference is listed as a divergence.
 - It is not a proof that verified programs are memory safe. It formalises the
   verification rules, not the execution of CIL.
 - It is not a metadata validator or a file parser. It starts from decoded
@@ -49,6 +52,14 @@ difference can be traced to a clause of the standard or to a recorded finding.
 
 The exclusion is what makes the later comparison meaningful. A specification written
 with one eye on an implementation would agree with it for the wrong reason.
+
+**Observations, kept apart.** Implementations are observed from outside: small CIL
+cases are run on named implementations, with their versions recorded, and the
+verdicts are noted. Those who write, reconcile and review the rules do not make the
+observations and do not run an implementation. An observation is not a source for
+any rule: no rule rests on an implementation. Observations are recorded separately
+from the rules. A ruling may cite one, and each difference between an implementation
+and a rule is listed as a divergence.
 
 ## 4. The artifact
 
@@ -72,15 +83,26 @@ parses no files.
 as **unverifiable** (correct CIL outside the verifiable subset). The standard
 distinguishes them (§III.1.8), and so does every rule here.
 
-**Every judgment is written twice:** as an inductive relation that reads like
-inference rules, and as an executable function.
+**A per-instruction rule is written once,** as a *clause tree*: one line for each
+clause, giving the clause and the condition it states. What it means for a tree to
+accept, which of its clauses fail, when it rejects, and the function that checks it
+are each defined once, for every tree, and proved to agree once. That proof shows
+that the checker computes the tree's meaning. It is not a second statement of any
+rule. A rule is stated once, and a slip in it is found by reading the rule beside the
+clause it cites, not by the proof.
 
-- For per-instruction rules, for the shared relations, and for a *certificate checker*
-  (which checks a supplied map from blocks to stack states over all blocks, edges and
-  exception regions), the two forms are proved to agree exactly.
-- The *solver*, which computes such a map, is a total function. Where it needs a bound
-  the bound is an explicit argument. It is proved sound, and complete when the bound
-  is sufficient.
+**Written twice and proved to agree exactly,** as a relation that reads like the
+standard's own conditions and as an executable function:
+
+- every named predicate, table or function that a rule's condition uses and that is
+  more than a lookup of input data;
+- the shared relations;
+- the *certificate checker*, which checks a supplied map from blocks to stack states
+  over all blocks, edges and exception regions.
+
+The *solver*, which computes such a map, is a total function. Where it needs a bound
+the bound is an explicit argument. It is proved sound, and complete when the bound is
+sufficient.
 
 **Shared definitions are written once:** the verification types; the standard's three
 type relations, *compatible-with* (§I.8.7.1, extended to location types in §I.8.7.2),
@@ -121,8 +143,14 @@ reviewed by an advisor before it is published.
 by the maintainer. Each decision is recorded in `RULINGS.md` with its date and the
 question it answers, and from then on may be cited as a source.
 
-**Arguing from the text.** A reading is defended by quoting the sources. "This is what
-implementations do" is not an argument here.
+**Arguing from the text.** The authors, whoever reconciles their drafts, and the
+advisor defend a reading by quoting the sources. "This is what implementations do" is
+not an argument they may use. Only the maintainer's rulings may cite an observation.
+
+**The reading comes first.** Each batch of rules, with its findings and working
+choices, is committed before any observation of it is made. The commit is recorded
+with the batch, so that anyone can see that the reading came first. Where the text is
+clear and an implementation differs, the rule follows the text.
 
 ## 6. What "proved" and "tested" mean
 
@@ -143,7 +171,7 @@ why the citation is attached to the rule.
 ## 7. Order of work
 
 1. This charter and `SOURCES.md`.
-2. The rule format, shown on six worked rules.
+2. The rule format, shown on worked rules.
 3. The shared definitions and their laws.
 4. The rules for a first slice of instructions.
 5. For that slice: the certificate checker and the solver, their tests, the axiom
@@ -152,6 +180,17 @@ why the citation is attached to the rule.
 
 ## 8. Out of scope for now
 
-- Comparing the specification with any implementation.
 - Rules for instructions beyond the first slice.
 - Partitions IV to VI of the standard.
+
+Comparing the specification with implementations is in scope, but it is not done by
+those who write the rules. It is made separately, from this repository as published,
+as section 3 describes.
+
+## 9. Amendments
+
+- **2026-12-20.** Section 4: a per-instruction rule is written once, as a clause
+  tree, where the charter first said that every judgment is written twice. Sections
+  2, 3 and 5: observations of implementations are recorded separately, may be cited
+  only by a ruling, and are listed as divergences. Section 8: comparison with
+  implementations is no longer out of scope; it is made separately.

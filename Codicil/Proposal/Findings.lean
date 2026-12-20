@@ -57,13 +57,18 @@ def findings : List (Finding ClauseId) :=
         as §III.2 paragraph 1 says of every prefix."
       clauses := [.volatile_follows] }
   , { id := "F-003"
-      kind := .silent
+      kind := .ambiguous
       about :=
-        [ std .III [2, 6] "Description, paragraph 2"
+        [ std .III [2] "paragraph 1"
+        , std .III [2, 6] "Description, paragraph 2"
         , std .III [1, 7, 1] "paragraph 4" ]
-      summary := "The standard does not say whether the same prefix may appear twice on one \
-        instruction (volatile. volatile. ldind.i4)."
-      workingChoice := "A repeated volatile. prefix is accepted."
+      summary := "The standard never says whether the same prefix may appear twice on one \
+        instruction (volatile. volatile. ldind.i4). Two places lean towards forbidding it: \
+        §III.2 says a prefix must be immediately followed \"by one of the instructions it is \
+        permitted to precede\", and §III.2.6 names only unaligned. as a prefix that volatile. \
+        may be combined with. One leaves room for it: §III.1.7.1 treats an instruction with its \
+        prefixes as one instruction, and nothing forbids the repetition in so many words."
+      workingChoice := "Convention C-2 is applied: a repeated volatile. prefix is invalid."
       clauses := [.volatile_repeat] }
   , { id := "F-004"
       kind := .silent

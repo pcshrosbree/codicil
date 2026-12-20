@@ -300,12 +300,17 @@ def ClauseId.info : ClauseId → ClauseInfo
   | .constrained_follows =>
     { kind := requires invalid
       text := "the prefix is immediately followed by a callvirt instruction"
-      -- The augments document replaces the paragraph cited second, and permits the
-      -- prefix on `call` and `ldftn` as well. It is not cited: it does not support
-      -- this clause, which states the standard's condition for the form written so far.
       sources :=
         [ std .III [2, 1] "Correctness, sentence 1"
-        , std .III [2, 1] "Description, sentence 1" ] }
+        , std .III [2, 1] "Description, sentence 1"
+        , .augment "III.2.1, constrained. - (prefix) invoke a member on a value of a variable \
+            type (page 316)" ]
+      leftOut := some "Under the heading cited, the augments document replaces both sentences \
+        of the standard cited here, and permits the prefix on call and ldftn as well as on \
+        callvirt. This clause accepts only callvirt. The call and ldftn forms apply to a \
+        virtual static method of an interface, and need the rules for call and ldftn as that \
+        document amends them, which are not written yet. Until they are, constrained. call and \
+        constrained. ldftn are rejected here as invalid, and that is not what the sources say." }
   | .constrained_type_token =>
     { kind := requires invalid
       text := "thisType is a typedef, typeref or typespec token that refers to a type"
@@ -379,11 +384,12 @@ def ClauseId.info : ClauseId → ClauseInfo
         , std .III [2] "paragraph 1 (\"It is not valid CIL to have a prefix without \
             immediately following it by one of the instructions it is permitted to precede.\")" ] }
   | .volatile_repeat =>
-    { kind := allows
-      text := "the instruction may already carry a volatile. prefix"
+    { kind := requires invalid
+      text := "the volatile. prefix appears only once on the instruction"
       sources :=
-        [ .convention "The standard does not say whether a prefix may appear twice on one \
-            instruction. This reading accepts it. Should it be invalid?" ] }
+        [ .convention "Convention C-2 is applied: the sources do not say what a prefix that \
+            appears twice on one instruction means, so it is invalid. Finding F-003. Should a \
+            repeated prefix be accepted?" ] }
   | .volatile_transparent =>
     { kind := defines
       text := "the prefixed instruction has the stack transition of the instruction without \

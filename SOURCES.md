@@ -5,6 +5,10 @@ kept in the repository: ECMA-335 is the property of Ecma International, and the
 augments document belongs to the .NET runtime project. To check a citation, fetch the
 file from its URL and compare its SHA-256 with the one given here.
 
+Sentences of the standard are quoted beside the rules that rest on them.
+[`NOTICE.md`](NOTICE.md) carries the standard's copyright notice, licence and
+disclaimer, as that licence requires.
+
 ## Admitted as authority
 
 | Source | Edition or commit | URL | SHA-256 |
@@ -40,5 +44,54 @@ document gives the heading the text appears under.
 - **Implementations.** The source code of any CIL verifier or CLR implementation is
   not a source, and has not been read in writing this specification. What an
   implementation does is not evidence for what the standard says.
-- **Published formal models** of CLR verification are background reading only. No rule
-  cites one.
+- **Observations of implementations.** What an implementation is observed to do,
+  when small CIL cases are run on it, is recorded separately from the rules and is
+  not a source for any rule. The observations are made by others than those who
+  write the rules, after the rules concerned are committed. A ruling may cite an
+  observation, and a difference between an implementation and a rule is listed as a
+  divergence. No observation has been made yet.
+- **Published formal models** of CIL and its verification are background reading
+  only. No rule, finding or ruling cites one. They are listed below.
+
+## Background reading
+
+Published formal models of CIL and its verification, most relevant first. None is
+kept in the repository.
+
+1. Fruja, *Type safety of C# and .NET CLR*, doctoral thesis, ETH Zürich, 2007.
+   https://research-collection.ethz.ch/handle/20.500.11850/72699
+2. Fruja, "Towards proving type safety of .NET CIL", *Science of Computer Programming*
+   72(3), 2008. https://doi.org/10.1016/j.scico.2008.05.004
+3. Fruja and Börger, "Modeling the .NET CLR Exception Handling Mechanism for a
+   Mathematical Analysis", *Journal of Object Technology*, 2006.
+   https://typeset.io/pdf/modeling-the-net-clr-exception-handling-mechanism-for-a-4uf0znyi2r.pdf
+4. Fruja and Börger, "Analysis of the .NET CLR Exception Handling Mechanism", ETH
+   technical report 489, 2005.
+   https://www.research-collection.ethz.ch/handle/20.500.11850/69594
+5. Fruja, "Type Safety of Generics for the .NET Common Language Runtime", ESOP 2006.
+   https://doi.org/10.1007/11693024_22
+6. Gordon and Syme, "Typing a Multi-Language Intermediate Code", POPL 2001.
+   https://www.microsoft.com/en-us/research/publication/typing-a-multi-language-intermediate-code/
+7. Yu, Kennedy and Syme, "Formalization of Generics for the .NET Common Language
+   Runtime", POPL 2004.
+   https://www.microsoft.com/en-us/research/wp-content/uploads/2004/01/formalizationofgenerics.pdf
+8. Bannwart and Müller, "A Program Logic for Bytecode", 2005.
+   https://doi.org/10.1016/J.ENTCS.2005.02.026
+9. Nipkow, "Verified Bytecode Verifiers".
+   https://link.springer.com/content/pdf/10.1007/3-540-45315-6_23.pdf
+
+**How they are handled.**
+
+- Papers 1 to 8 are read only by the project's advisor. The authors of the rules and
+  whoever reconciles their drafts do not read them: several describe what an
+  implementation did, and not only what the standard says.
+- The advisor reads the part of a paper that covers a topic only after the rules on
+  that topic are committed and the advisor has given its own reading of them.
+- They are used to find places in the standard that were missed or read too quickly.
+  Whatever the advisor raises from one is put as a question about the text, citing
+  the section of ECMA-335 or of the augments document. What a paper says an
+  implementation does is not passed on.
+- They date from 2001 to 2008, and so model earlier editions and subsets of the
+  standard. Where a paper and the sources above differ, the sources govern.
+- Paper 9 is about the Java virtual machine and about proof method. It may be read by
+  those who write the whole-method proofs.

@@ -175,11 +175,10 @@ on boxed thisType reads neither the stack nor ptr, and the condition on the
 arguments does not read what ptr points to, so each is reported whether or not
 ptr is a managed pointer.
 
-This rule is the standard's §III.2.1 alone. The augments document replaces the
-first paragraph of that section's Description so that the prefix is also
-permitted on `call` and `ldftn`; those two forms are not written yet, and until
-they are, this rule rejects them. The clause `constrained_follows` therefore
-cites the standard only. -/
+This rule covers the `callvirt` form only. The augments document amends §III.2.1
+so that the prefix is also permitted on `call` and `ldftn`; those two forms are
+not written yet, and until they are, this rule rejects them. The clause
+`constrained_follows` cites the augment and records what it leaves out. -/
 
 def constrainedShape : Shape :=
   .bind .constrained_follows <|
@@ -214,32 +213,24 @@ def constrainedRule [DecidableEq Ty] (i : Instr) (s : State Ty) :
 
 `volatile.` changes nothing about the instruction it precedes, so it adds lines
 in front of that instruction's rule: one condition, and a note that the
-instruction is otherwise unchanged. If the prefix appears more than once, a
-further note records that this is accepted. -/
+instruction is otherwise unchanged. A second condition applies convention C-2:
+the sources do not say what a repeated prefix means, so the prefix may appear
+only once. -/
 
-def volatileShape : (present repeated : Bool) → Shape → Shape
-  | false, _, sh => sh
-  | true, false, sh =>
+def volatileShape : (present : Bool) → Shape → Shape
+  | false, sh => sh
+  | true, sh =>
     .test .volatile_follows <|
-    .note .volatile_transparent <|
-    sh
-  | true, true, sh =>
-    .test .volatile_follows <|
-    .note .volatile_repeat <|
+    .test .volatile_repeat <|
     .note .volatile_transparent <|
     sh
 
-def volatileRule {σ : Type} (op : Op) :
-    (present repeated : Bool) → {sh : Shape} → Rule σ sh →
-      Rule σ (volatileShape present repeated sh)
-  | false, _, _, r => r
-  | true, false, _, r =>
+def volatileRule {σ : Type} (op : Op) (repeated : Bool) :
+    (present : Bool) → {sh : Shape} → Rule σ sh → Rule σ (volatileShape present sh)
+  | false, _, r => r
+  | true, _, r =>
     .test .volatile_follows (op.volatileAllowed = true) <|
-    .note .volatile_transparent <|
-    r
-  | true, true, _, r =>
-    .test .volatile_follows (op.volatileAllowed = true) <|
-    .note .volatile_repeat <|
+    .test .volatile_repeat (repeated = false) <|
     .note .volatile_transparent <|
     r
 
@@ -285,11 +276,11 @@ def baseRule [DecidableEq Ty] (pc : Nat) (s : State Ty) (i : Instr) :
 
 /-- The shape of the rule for an instruction with its prefixes. -/
 def Instr.shape (i : Instr) : Shape :=
-  volatileShape i.hasVolatile i.repeatsVolatile (baseShape i.hasConstrained i.op)
+  volatileShape i.hasVolatile (baseShape i.hasConstrained i.op)
 
 /-- The rule for an instruction with its prefixes. -/
 def rule [DecidableEq Ty] (pc : Nat) (i : Instr) (s : State Ty) : Rule (Succ Ty) i.shape :=
-  volatileRule i.op i.hasVolatile i.repeatsVolatile (baseRule T M pc s i i.hasConstrained)
+  volatileRule i.op i.repeatsVolatile i.hasVolatile (baseRule T M pc s i i.hasConstrained)
 
 /-- `Accepted T M pc i s σ`: instruction `i` at address `pc` of method `M`, in
 state `s`, is accepted, with successors `σ`. -/
@@ -406,7 +397,7 @@ def families : List Family :=
   , { name := "volatile", parameters := "the instruction that follows the prefix"
       forms := ["volatile. followed by an instruction"]
       describedIn := .standard .III [2, 6] "whole section"
-      shape := volatileShape true true (.done .ldind_result)
+      shape := volatileShape true (.done .ldind_result)
       sample := ⟨[.volatile, .volatile], .ldind .i4⟩ } ]
 
 /-! ## Checks on the form of the rules, as theorems -/
@@ -414,7 +405,7 @@ def families : List Family :=
 /-- The shape of every worked rule, with the `volatile.` lines once. -/
 def allShapes : List Shape :=
   [ ldlocShape, stlocShape, addShape, callShape, callvirtShape, leaveShape
-  , constrainedShape, volatileShape true true ldindShape ]
+  , constrainedShape, volatileShape true ldindShape ]
 
 /-- Every clause belongs to exactly one rule. -/
 theorem every_clause_in_one_rule :

@@ -7,15 +7,17 @@ ambiguous, that is recorded as a finding. A reference to test verifiers against.
 ## Status: work in progress
 
 This is early work. **Nothing here is yet a reference for any instruction.** What
-exists is the charter and a proposed format for rules, shown on a few worked rules.
+exists is the charter and a format for rules, shown on a few worked rules.
 
 | Part | State |
 |---|---|
 | Charter and list of sources | Written: [`CHARTER.md`](CHARTER.md), [`SOURCES.md`](SOURCES.md) |
-| Rule format | **Proposed**, not yet approved: [`docs/rule-format.md`](docs/rule-format.md) |
+| Rule format | Design **approved**, with changes required before the rules of the first slice are written: [`docs/rule-format.md`](docs/rule-format.md), section 14 |
 | How a rule is read: when it accepts, which clauses fail, the verdict, and the checker | **Proved**, once for every rule: the checker agrees exactly with the rules |
 | Worked rules (`ldloc`, `stloc`, `add`, `call`, `callvirt`, `leave`, `ldind`, and the prefixes `volatile.` and `constrained.`) | A demonstration of the format. They rest on placeholder type definitions and are not yet the project's reading of these instructions. |
-| Conventions for classes of finding | **Proposed**, not in force: [`docs/proposed-conventions.md`](docs/proposed-conventions.md) |
+| Conventions for classes of finding | Two **adopted as working conventions**, in force; they are not rulings: [`docs/conventions.md`](docs/conventions.md) |
+| Rulings | **None yet** |
+| Comparison with implementations | **Not yet made.** It is made separately, by observation, after the rules concerned are committed; see the [charter](CHARTER.md), section 3. |
 | Examples that run the checker on the worked rules | **Tested** only. Passing examples show that the checker is consistent with what their author expected. They are not evidence that a rule reads the standard correctly. |
 | Shared definitions: verification types, the three type relations, the merge of stack states, the exception-handling rules | **Not yet written** |
 | Laws of the type relations and of the merge | **Not yet written** |
@@ -79,7 +81,9 @@ report is [`docs/generated/axiom-audit.txt`](docs/generated/axiom-audit.txt).
 ## Sources
 
 [`SOURCES.md`](SOURCES.md) gives the edition, URL and SHA-256 of each source. The
-standard and the augments document are not redistributed here.
+standard and the augments document are not redistributed here. Sentences of the
+standard are quoted, so that each rule can be read beside its text;
+[`NOTICE.md`](NOTICE.md) carries the standard's copyright notice and licence.
 
 ## Showing it wrong
 
@@ -97,7 +101,12 @@ Licensed under either of
 at your option. Unless you state otherwise, any contribution you submit for inclusion
 in this work is licensed in the same way, without additional terms.
 
-The codicil name and logo are covered by the same licence; see
+These licences cover the work of this project. They do not cover the text quoted
+from ECMA-335: every quotation from the standard remains © 2012 Ecma International,
+and is reproduced under the standard's own Copyright License and Disclaimer, which
+[`NOTICE.md`](NOTICE.md) gives in full.
+
+The codicil name and logo are covered by the same licence as the project's work; see
 [`assets/README.md`](assets/README.md).
 
 [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md) is the exception: it is adapted from the

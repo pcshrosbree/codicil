@@ -8,7 +8,7 @@ A finding is a place where the admitted sources are silent, ambiguous or in conf
 |---|---|---|
 | [F-001](#f-001) | ambiguous | [`stloc_assignable`](rules/stloc.md), [`add_valid`](rules/add.md), [`call_this`](rules/call.md), [`call_args`](rules/call.md), [`callvirt_this`](rules/callvirt.md), [`callvirt_args`](rules/callvirt.md), [`ldind_address`](rules/ldind.md), [`ldind_assignable`](rules/ldind.md), [`constrained_ptr_byref`](rules/constrained.md), [`constrained_ptr_type`](rules/constrained.md), [`constrained_args`](rules/constrained.md) |
 | [F-002](#f-002) | conflict | [`volatile_follows`](rules/volatile.md) |
-| [F-003](#f-003) | silent | [`volatile_repeat`](rules/volatile.md) |
+| [F-003](#f-003) | ambiguous | [`volatile_repeat`](rules/volatile.md) |
 | [F-004](#f-004) | silent | [`leave_target`](rules/leave.md), [`leave_src_handler`](rules/leave.md), [`leave_src_protected`](rules/leave.md), [`leave_src_catch`](rules/leave.md), [`leave_tgt_handler`](rules/leave.md), [`leave_tgt_protected`](rules/leave.md) |
 | [F-005](#f-005) | ambiguous | [`leave_src_protected`](rules/leave.md), [`leave_src_catch`](rules/leave.md) |
 | [F-006](#f-006) | ambiguous | [`ldloc_init`](rules/ldloc.md) |
@@ -46,15 +46,15 @@ For volatile., the Description says the prefix "shall" immediately precede one o
 
 ## F-003
 
-*silent*
+*ambiguous*
 
-The standard does not say whether the same prefix may appear twice on one instruction (volatile. volatile. ldind.i4).
+The standard never says whether the same prefix may appear twice on one instruction (volatile. volatile. ldind.i4). Two places lean towards forbidding it: §III.2 says a prefix must be immediately followed "by one of the instructions it is permitted to precede", and §III.2.6 names only unaligned. as a prefix that volatile. may be combined with. One leaves room for it: §III.1.7.1 treats an instruction with its prefixes as one instruction, and nothing forbids the repetition in so many words.
 
-**Working choice.** A repeated volatile. prefix is accepted.
+**Working choice.** Convention C-2 is applied: a repeated volatile. prefix is invalid.
 
 **Clauses.** [`volatile_repeat`](rules/volatile.md)
 
-**About.** §III.2.6, Description, paragraph 2; §III.1.7.1, paragraph 4
+**About.** §III.2, paragraph 1; §III.2.6, Description, paragraph 2; §III.1.7.1, paragraph 4
 
 ## F-004
 
@@ -183,4 +183,4 @@ Clauses the sources do not supply, each with the question it raises.
 - [`ldloc_init`](rules/ldloc.md): The standard lets a CLI accept a method without localsinit if it performs definite-assignment analysis, and does not define that analysis. This reading performs none. Should it?
 - [`add_tracked`](rules/add.md): Table III.2 has no row or column for a value type or a typed reference on the stack. This reading treats such an operand as invalid, like a cell marked ✗. Is that right?
 - [`call_token`](rules/call.md): Item (a) is listed among the things verification checks, which read alone would make a bad token unverifiable. This reading makes it invalid, because the Description defines call only for a token that names a method. Which is it?
-- [`volatile_repeat`](rules/volatile.md): The standard does not say whether a prefix may appear twice on one instruction. This reading accepts it. Should it be invalid?
+- [`volatile_repeat`](rules/volatile.md): Convention C-2 is applied: the sources do not say what a prefix that appears twice on one instruction means, so it is invalid. Finding F-003. Should a repeated prefix be accepted?

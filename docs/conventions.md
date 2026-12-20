@@ -1,9 +1,11 @@
-# Proposed conventions, by class of finding
+# Conventions, by class of finding
 
-> **TL;DR:** Findings are ruled on by class. This page proposes a convention for each
-> of the first two classes, with the text of the standard each rests on. **Status:
-> proposed. Neither is in force.** The rules in the library still follow the working
-> choices recorded with each finding.
+> **TL;DR:** Findings are handled by class. This page gives a convention for each of
+> the first two classes, with the text of the standard each rests on. **Status: both
+> were adopted by the maintainer on 2026-12-20 as working conventions, and are in
+> force. They are not rulings.** Each application of a convention is a clause that
+> cites it and stays an open finding. Applications are ruled on one at a time, and a
+> ruling may reverse one.
 
 A finding is a place where the admitted sources are silent, ambiguous or in conflict.
 The findings so far are listed in [`generated/by-finding.md`](generated/by-finding.md).
@@ -36,7 +38,7 @@ correctness is stated, and the finer types of verification. It does not say, for
 every instruction, what the tracked types of its operands must be. Most stack
 transition diagrams name the operands without typing them.
 
-**Proposed convention C-1.**
+**Convention C-1.**
 
 > A condition on the type of an operand makes an instruction **invalid** where the
 > standard says so: in a Correctness paragraph; in an operand type table; or in
@@ -68,8 +70,8 @@ kinds of rejection.
 ## Class 2. The standard is silent: accept, or reject?
 
 **Findings in the class:** F-003 (a prefix repeated on one instruction) and F-007 (an
-arithmetic operand of a type the operand tables do not list). The working choices
-disagree: F-003 accepts, F-007 rejects.
+arithmetic operand of a type the operand tables do not list). Before the convention
+the working choices disagreed: F-003 accepted, F-007 rejected.
 
 **The question.** When the standard neither permits nor forbids a use, does the
 reading accept it?
@@ -92,7 +94,7 @@ so it is not correct CIL in the standard's own sense. And a reference that accep
 it would be asserting that every compliant implementation must accept it, which the
 standard does not support.
 
-**Proposed convention C-2.**
+**Convention C-2.**
 
 > Where the admitted sources do not say what a use means or whether it is allowed, it
 > is **invalid**. Each application of this convention is a clause, with C-2 among its
@@ -106,18 +108,18 @@ Verifiability paragraph is empty. C-2 gives no ground for rejecting `leave`.
 **What it settles.**
 
 - F-007 stands: `add` on a value type is invalid.
-- F-003 changes: a repeated prefix becomes invalid. The clause `volatile_repeat`
-  turns from one that records an acceptance into a condition. The text already
-  leans this way: §III.2.6 says the prefix "shall immediately precede" one of the
-  listed instructions, and names only `unaligned.` as a prefix it may be combined
-  with.
+- F-003 changed: a repeated prefix is invalid. The clause `volatile_repeat` was one
+  that recorded an acceptance and is now a condition. The text already leans this
+  way: §III.2.6 says the prefix "shall immediately precede" one of the listed
+  instructions, and names only `unaligned.` as a prefix it may be combined with.
+  Because the text leans one way, F-003 is recorded as ambiguous, not as silent.
 
 **What it costs.** The reading may reject, as invalid, code that every implementation
 runs. That is the direction the standard itself chooses for verification, and each
 such rejection is visible as a clause that names the convention, so it can be found
 and ruled on singly.
 
-## Classes not yet proposed
+## Classes with no convention yet
 
 - **Two places in the standard conflict, or one place can be read two ways** (F-002,
   F-008, F-009, F-010, F-011, F-012, F-013): which text, or which reading, governs.
