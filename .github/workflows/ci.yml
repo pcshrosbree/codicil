@@ -46,15 +46,15 @@ jobs:
       - name: Rule-form checks and rule documentation
         run: scripts/docs.sh
 
-      # The two steps above rewrite docs/generated/. What is committed must be what
-      # the source regenerates.
+      # The two steps above rewrite docs/generated/ and RULINGS.md. What is committed
+      # must be what the source regenerates.
       - name: Generated pages and audit report are up to date
         run: |
-          changed="$(git status --porcelain -- docs/generated)"
+          changed="$(git status --porcelain -- docs/generated RULINGS.md)"
           if [ -n "$changed" ]; then
             echo "$changed"
-            git diff -- docs/generated | head -n 200
-            echo "docs/generated/ is not what the source regenerates."
+            git diff -- docs/generated RULINGS.md | head -n 200
+            echo "docs/generated/ or RULINGS.md is not what the source regenerates."
             echo "Run scripts/audit.sh and scripts/docs.sh, and commit the result."
             exit 1
           fi
