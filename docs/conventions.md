@@ -104,8 +104,9 @@ against it.
 ## Class 2. The standard is silent: accept, or reject?
 
 **Findings in the class:** F-003 (a prefix repeated on one instruction), F-007 (an
-arithmetic operand of a type the operand tables do not list) and F-026 (two different
-prefixes on one instruction). Before convention C-2
+arithmetic operand of a type the operand tables do not list), F-026 (two different
+prefixes on one instruction) and F-065 (a protected block or a handler that holds no
+instruction). Before convention C-2
 the working choices disagreed: F-003 accepted the repeated prefix, and F-007 rejected
 the unlisted operand type.
 
@@ -155,6 +156,9 @@ for `leave`. C-2 gives no ground for rejecting `leave`.
   one instruction means.
 - F-026: two different prefixes on one instruction are invalid unless the standard
   says that they can be combined. The clause is `prefixes.together`.
+- F-065: a protected block or a handler region of length 0 is invalid. The condition is
+  the shared definition `Exceptions.NonEmpty`. No rule uses that definition yet, so no
+  clause cites the finding.
 
 **What it costs.** The reading may reject, as invalid, code that every implementation
 runs. That is the direction the standard itself chooses for verification. Each such
@@ -171,3 +175,17 @@ be found and ruled on singly.
   standard permits and does not define.
 - **An undefined term** (F-005): how a word the standard uses without defining it is
   read.
+
+The findings of the shared definitions, F-028 to F-050 and F-060 to F-080, are of
+these classes too, apart from F-065, which applies C-2, and F-034 and F-035, which
+record laws that fail. [The index by finding](generated/by-finding.md) gives each.
+
+## A third convention, proposed and not in force
+
+Two of those findings, F-029 and F-061, are questions on which the lead finds no
+ground in the text for preferring one reading. For such findings a third convention
+has been proposed to the maintainer: the working choice is the reading that accepts
+less. It is set out, with the other options, in
+[`DIFFERENCES.md`](../DIFFERENCES.md), after question 10. The two findings take that
+working choice meanwhile, and each says that the convention it rests on is not
+approved.

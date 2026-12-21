@@ -114,6 +114,18 @@ def declOf (n : Name) : CommandElabM (Option Decl) := do
 def sourceOf (n : Name) : CommandElabM (Option String) := do
   return (← declOf n).map (·.text)
 
+/-- A declaration as the definitions page prints it: a definition whole, a theorem
+without its proof. -/
+def statementOf (d : Decl) : CommandElabM String := do
+  match (← getEnv).find? d.name with
+  | some (.thmInfo _) =>
+    match d.text.splitOn ":=" with
+    | statement :: _ :: _ =>
+      let kept := (statement.toList.reverse.dropWhile Char.isWhitespace).reverse
+      return String.ofList kept ++ "\n  -- proved in the file"
+    | _ => return d.text
+  | _ => return d.text
+
 /-- Every declaration of the library that the given declarations use, directly
 or through other declarations. -/
 def usedBy (roots : List Name) : CommandElabM (List Name) := do
@@ -374,12 +386,28 @@ def collect : CommandElabM Json := do
       , ("note", a.note) ]
   let mut defs : Array Json := #[]
   for d in definitions do
-    let some text ← sourceOf d.name.toName
-      | throwError "no source found for the definition {d.name}"
+    let mut texts : Array String := #[]
+    let mut file := ""
+    for n in d.name :: d.others do
+      let some decl ← declOf n.toName
+        | throwError "no source found for the declaration {n} of the definition {d.name}"
+      if file == "" then file := (fileOfModule decl.module).toString
+      texts := texts.push (← statementOf decl)
+    let mut findingIds : Array String := #[]
+    for n in d.findings do
+      match (Findings.all (F := FindingId)).find? fun x => (Findings.info x).number == n with
+      | some x => findingIds := findingIds.push (Findings.info x).id
+      | none => throwError "the definition {d.name} names finding {n}, which is not listed"
+    let onFail := d.onFail.map fun
+      | .invalid => "invalid"
+      | .unverifiable => "unverifiable"
     defs := defs.push <| Json.mkObj
-      [ ("id", d.name), ("defines", d.defines)
+      [ ("id", d.name), ("others", strs d.others), ("file", file), ("defines", d.defines)
       , ("cites", Json.arr (d.cites.map placeJson).toArray)
-      , ("writtenBy", authorshipId d.authorship), ("lean", text) ]
+      , ("findings", strs findingIds.toList), ("onFail", opt onFail)
+      , ("leftOut", opt d.leftOut)
+      , ("writtenBy", authorshipId d.authorship)
+      , ("lean", "\n\n".intercalate texts.toList) ]
   let all := (citing.flatMap fun u => u.sections).eraseDups
   let sorted := all.toArray.qsort fun (p, s) (q, t) =>
     partitionOrder p < partitionOrder q || (p == q && sectLt s t)
@@ -592,7 +620,9 @@ def findingsPage (data : Json) : String := Id.run do
     choice may apply a [convention](../conventions.md), a choice adopted for a whole class of \
     findings. A ruling is the maintainer's decision on one finding, and gives the reading \
     chosen. **Clauses** lists the clauses that cite the finding, a clause being one named \
-    condition or step of a rule; where there are none, the entry says why.\n\n"
+    condition or step of a rule; where there are none, the entry says why. **Shared \
+    definitions** lists the [shared definitions](definitions.md) whose statement depends on \
+    the finding.\n\n"
   for fi in A data "findings" do
     md := md ++ s!"## {S fi "id"}\n\n"
     md := md ++ s!"**Kind.** {findingKindText (S fi "kind")}\n\n"
@@ -612,6 +642,10 @@ def findingsPage (data : Json) : String := Id.run do
     match SS fi "clauses", O fi "pending" with
     | [], some why => md := md ++ s!"**Clauses.** None yet. {why}\n\n"
     | cs, _ => md := md ++ "**Clauses.** " ++ ", ".intercalate (cs.map (clauseLink 0)) ++ "\n\n"
+    let deps := (A data "definitions").filter fun d => (SS d "findings").contains (S fi "id")
+    if !deps.isEmpty then
+      md := md ++ "**Shared definitions.** "
+        ++ ", ".intercalate (deps.map fun d => declLink 0 (S d "id")) ++ "\n\n"
   return md
 
 def rulingsPage (data : Json) : String := Id.run do
@@ -674,9 +708,11 @@ def sectionsPage (data : Json) : String := Id.run do
     for line in A s "augments" do
       let a := (augs.find? fun a => J a "line" == line).getD Json.null
       md := md ++ s!"- Augments, line {S a "line"}, {S a "area"}, “{S a "heading"}”.\n"
-      for n in A s "notes" do
-        if J n "line" == line then
-          md := md ++ s!"  - {S n "by"}: {S n "reason"}\n"
+      -- Notes that give the same reason are printed once, with every name they are for.
+      let notes := (A s "notes").filter fun n => J n "line" == line
+      for reason in (notes.map fun n => S n "reason").eraseDups do
+        let who := (notes.filter fun n => S n "reason" == reason).map fun n => S n "by"
+        md := md ++ s!"  - {", ".intercalate who}: {reason}\n"
     md := md ++ "\n"
   return md
 
@@ -684,21 +720,46 @@ def definitionsPage (data : Json) : String := Id.run do
   let decls := A data "declarations"
   let mut md := "# Definitions\n\n" ++ header
   md := md ++ "## Shared definitions, with their sources\n\n"
-  md := md ++ "A shared definition is a table, predicate or function that rules use and \
-    that is more than a lookup of what the instruction or the method supplies. Each records \
-    the places in the sources it is written from. These are checked, as a rule's are, so \
-    that no amendment made by the [augments document](augments.md), the .NET runtime's \
-    addendum to ECMA-335, is overlooked.\n\n"
+  md := md ++ "A shared definition is a table, predicate or function that rules use, or \
+    will use, and that is more than a lookup of what the instruction or the method supplies. \
+    Each records the places in the sources it is written from. These are checked, as a \
+    rule's are, so that no amendment made by the [augments document](augments.md), the .NET \
+    runtime's addendum to ECMA-335, is overlooked. A definition may also record the \
+    findings its statement depends on (the open questions listed in \
+    [the index by finding](by-finding.md)), what a failure of the condition makes the code, \
+    and what it leaves out. A theorem is printed without its proof. The definitions are \
+    grouped by the file they are written in.\n\n"
+  let short := fun (id : String) =>
+    if id.startsWith "Codicil." then (id.drop 8).toString else id
+  let mut defFile := ""
   for d in A data "definitions" do
+    if S d "file" != defFile then
+      defFile := S d "file"
+      md := md ++ s!"### Shared definitions in `{defFile}`\n\n"
     let declared := decls.any fun x => S x "id" == S d "id"
-    md := md ++ s!"### {if declared then declLink 0 (S d "id") else "`" ++ S d "id" ++ "`"}\n\n"
+    if !declared then
+      md := md ++ s!"<a id=\"{S d "id"}\"></a>\n\n"
+    md := md ++ s!"#### {if declared then declLink 0 (S d "id") else "`" ++ short (S d "id") ++ "`"}\n\n"
+    if !(SS d "others").isEmpty then
+      md := md ++ "**With.** "
+        ++ ", ".intercalate ((SS d "others").map fun n => "`" ++ short n ++ "`") ++ ".\n\n"
     md := md ++ s!"**Defines.** {S d "defines"}.\n\n"
     md := md ++ "**Written from.**\n\n"
     for p in A d "cites" do
       match O p "section" with
       | some sec => md := md ++ s!"- {S p "cite"} ({sectionLink 0 sec})\n"
       | none => md := md ++ s!"- {S p "cite"}\n"
-    md := md ++ s!"\n**Written by.** {authorText "definition" (S d "writtenBy")}\n\n"
+    md := md ++ "\n"
+    if !(SS d "findings").isEmpty then
+      md := md ++ "**Depends on.** "
+        ++ ", ".intercalate ((SS d "findings").map fun id => findingLink 0 id) ++ ".\n\n"
+    match O d "onFail" with
+    | some v => md := md ++ s!"**If it fails.** The code is {v}.\n\n"
+    | none => pure ()
+    match O d "leftOut" with
+    | some x => md := md ++ s!"**Left out.** {x}\n\n"
+    | none => pure ()
+    md := md ++ s!"**Written by.** {authorText "definition" (S d "writtenBy")}\n\n"
     if !declared then
       md := md ++ "```lean\n" ++ S d "lean" ++ "\n```\n\n"
   md := md ++ "## Every definition the rules use\n\n"

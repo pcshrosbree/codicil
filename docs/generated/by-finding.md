@@ -2,7 +2,7 @@
 
 > Generated from the Lean source by `scripts/docs.sh`. Do not edit.
 
-A finding is a place where the sources the project admits are silent, ambiguous or in conflict. Each gives the working choice the rules use meanwhile, and every other reading the sources allow, with what that reading would change. A working choice may apply a [convention](../conventions.md), a choice adopted for a whole class of findings. A ruling is the maintainer's decision on one finding, and gives the reading chosen. **Clauses** lists the clauses that cite the finding, a clause being one named condition or step of a rule; where there are none, the entry says why.
+A finding is a place where the sources the project admits are silent, ambiguous or in conflict. Each gives the working choice the rules use meanwhile, and every other reading the sources allow, with what that reading would change. A working choice may apply a [convention](../conventions.md), a choice adopted for a whole class of findings. A ruling is the maintainer's decision on one finding, and gives the reading chosen. **Clauses** lists the clauses that cite the finding, a clause being one named condition or step of a rule; where there are none, the entry says why. **Shared definitions** lists the [shared definitions](definitions.md) whose statement depends on the finding.
 
 ## F-002
 
@@ -257,6 +257,8 @@ The Verifiability paragraph of leave says only "See §III.1.8 for details", and 
 
 **Clauses.** [`leave.srcSealed`](rules/leave.md#leave.srcSealed), [`leave.srcProtected`](rules/leave.md#leave.srcProtected), [`leave.srcCatch`](rules/leave.md#leave.srcCatch), [`leave.tgtHandler`](rules/leave.md#leave.tgtHandler), [`leave.tgtProtected`](rules/leave.md#leave.tgtProtected)
 
+**Shared definitions.** [`Exceptions.LeaveAllowed`](definitions.md#Codicil.Exceptions.LeaveAllowed)
+
 ## F-005
 
 **Kind.** ambiguous
@@ -277,6 +279,8 @@ The phrase "the first instruction of a disjoint protected block" does not say wh
 
 **Clauses.** [`leave.srcProtected`](rules/leave.md#leave.srcProtected), [`leave.srcCatch`](rules/leave.md#leave.srcCatch)
 
+**Shared definitions.** [`Exceptions.DisjointProtected`](definitions.md#Codicil.Exceptions.DisjointProtected), [`Exceptions.LeaveOutward`](definitions.md#Codicil.Exceptions.LeaveOutward), [`Exceptions.LeaveSource3`](definitions.md#Codicil.Exceptions.LeaveSource3)
+
 ## F-010
 
 **Kind.** conflict
@@ -294,6 +298,8 @@ According to its description, leave "can be used to exit a try, filter, or catch
 **Ruling.** None yet.
 
 **Clauses.** [`leave.srcSealed`](rules/leave.md#leave.srcSealed)
+
+**Shared definitions.** [`Exceptions.LeaveSource1`](definitions.md#Codicil.Exceptions.LeaveSource1)
 
 ## F-020
 
@@ -313,6 +319,8 @@ The description of endfilter says that "it is not valid to execute a ret or leav
 
 **Clauses.** [`leave.srcSealed`](rules/leave.md#leave.srcSealed)
 
+**Shared definitions.** [`Exceptions.LeaveSource1`](definitions.md#Codicil.Exceptions.LeaveSource1), [`Exceptions.LeaveAllowed`](definitions.md#Codicil.Exceptions.LeaveAllowed), [`Exceptions.LeaveNotInFilterFinallyOrFault`](definitions.md#Codicil.Exceptions.LeaveNotInFilterFinallyOrFault)
+
 ## F-011
 
 **Kind.** ambiguous
@@ -330,6 +338,8 @@ The description of ldind gives addr as "an unmanaged pointer, native int, or man
 **Ruling.** None yet.
 
 **Clauses.** [`ldind.address`](rules/ldind.md#ldind.address)
+
+**Shared definitions.** [`Types.Reading`](definitions.md#Codicil.Types.Reading), [`Types.Verification`](definitions.md#Codicil.Types.Verification), [`Types.Intermediate`](definitions.md#Codicil.Types.Intermediate)
 
 ## F-022
 
@@ -493,4 +503,898 @@ The merge rules, and the introduction to the verification type system, cite §II
 **Ruling.** None yet.
 
 **Clauses.** None yet. The merge of stack states where control-flow paths meet is not yet written, and none of the rules written so far uses it.
+
+**Shared definitions.** [`Types.Merge`](definitions.md#Codicil.Types.Merge)
+
+## F-060
+
+**Kind.** conflict
+
+**About.** §I.12.4.2.8.2.2, source, rule 1, and the note after it (“The catch handler need not be the innermost enclosing exception-handling block. For example, the rethrow may be within a finally that is within a catch.”); §III.4.24, Correctness (“Correct CIL uses this instruction only within the body of a catch handler (not of any exception handlers embedded within that catch handler).”); §I.12.4.2.8.2, paragraph 2, the sentence in parentheses (“Obviously, the instruction shall still follow all other validity rules.”); §I.4.2, the list of markers of informative text (“[Note: … end note]”) and the last sentence (“Unless text is identified as being informative, it is normative.”)
+
+Partition I allows a rethrow within a finally handler that is within a catch handler: its rule asks only that the rethrow be enclosed in a catch handler, and its note gives this case as an example. §III.4.24 says that correct CIL uses rethrow only within the body of a catch handler, “not of any exception handlers embedded within that catch handler”. May a rethrow stand in a handler that is nested within a catch handler? Author 1 allowed it; author 2 did not.
+
+**Working choice.** §III.4.24 applies as well: such a rethrow is not allowed. The rethrow is in the body of a catch handler and in no other handler embedded within that catch handler (`RethrowNotInEmbeddedHandler`, part of `RethrowAllowed`). The rule of Partition I says only “Shall be enclosed in a catch handler”; what allows the embedded case is a note, and notes are informative (§I.4.2), while the Correctness paragraph of §III.4.24 is normative. A rethrow within a protected block nested in the catch handler stays allowed: a protected block is not a handler.
+
+**Other readings.**
+
+- Partition I alone: a rethrow is allowed when some catch handler encloses it, whatever lies between, as the note of §I.12.4.2.8.2.2 says (`RethrowAllowedPartitionI`). *Effect: it accepts something the working choice rejects.*
+- The innermost block enclosing the rethrow, of any kind, shall be a catch handler, so that a protected block between the catch handler and the rethrow is not allowed either. *Effect: it rejects something the working choice accepts.*
+
+**Ruling.** None yet.
+
+**Clauses.** None yet. No rule written so far uses this definition.
+
+**Shared definitions.** [`Exceptions.RethrowSource`](definitions.md#Codicil.Exceptions.RethrowSource), [`Exceptions.RethrowNotInEmbeddedHandler`](definitions.md#Codicil.Exceptions.RethrowNotInEmbeddedHandler), [`Exceptions.RethrowAllowed`](definitions.md#Codicil.Exceptions.RethrowAllowed)
+
+## F-061
+
+**Kind.** conflict
+
+**About.** §I.12.4.2.8.2.2, source, rule 1 (“Shall be enclosed in a catch handler”); §III.4.24, Description, sentence 1, and Correctness; §III.3.34, Description, the paragraph beginning “Control cannot be transferred into a filter block” (“Control cannot be transferred out of a filter block except through the use of a throw instruction or executing the final endfilter instruction.”); §I.12.4.2.7, paragraph 6, bullet 1 (“the enclosing region shall not be a filter”), and paragraph 8 (a filter and a handler are distinct kinds of exception-handling block); §II.19, paragraph 2, sentence 1 (“No two handlers (fault, filter, catch, or finally) can have the same starting address.”)
+
+An exception entry may nest within the handler of another, so a filter may lie within a catch handler. A rethrow in that filter is enclosed in the catch handler, as the rule of Partition I asks. May it stand there? No text decides it, and the question has two layers. First: is a filter one of the “exception handlers embedded within that catch handler” of §III.4.24? §II.19 lists “handlers (fault, filter, catch, or finally)”, while §I.12.4.2.7 distinguishes a filter from a handler region. Second: is rethrow among the exits §III.3.34 allows from a filter, “except through the use of a throw instruction or executing the final endfilter instruction”? Its later sentence speaks of an exception “thrown inside the filter block” being intercepted. Author 2 raised this; author 1 allowed it without a finding.
+
+**Working choice.** Not allowed: the rethrow is not within a filter that lies within the catch handler (`RethrowNotInFilterWithinCatch`, part of `RethrowAllowed`). This is taken under a convention that has been proposed to the maintainer and is not yet approved: where the text gives no ground to choose between readings, the reading that accepts less.
+
+**Other readings.**
+
+- The rethrow is allowed, since the catch handler encloses it and a filter is not a handler embedded in it, and rethrow throws (`RethrowAllowedNoEmbedded`, or `RethrowAllowedPartitionI` if F-060 is ruled the other way too). *Effect: it accepts something the working choice rejects.*
+
+**Ruling.** None yet.
+
+**Clauses.** None yet. No rule written so far uses this definition.
+
+**Shared definitions.** [`Exceptions.RethrowSource`](definitions.md#Codicil.Exceptions.RethrowSource), [`Exceptions.RethrowNotInFilterWithinCatch`](definitions.md#Codicil.Exceptions.RethrowNotInFilterWithinCatch), [`Exceptions.RethrowAllowed`](definitions.md#Codicil.Exceptions.RethrowAllowed)
+
+## F-062
+
+**Kind.** conflict
+
+**About.** §I.12.4.2, paragraph 2, sentence 2 (“A single protected block shall have exactly one handler associated with it”); §II.19, paragraph 1, sentence 3 (“It can then associate one or more handlers with that try block.”); §I.12.4.2.7, paragraph 6, bullet 3 (“They mutually protect”)
+
+§I.12.4.2 says a single protected block shall have exactly one handler. §II.19 says one or more handlers can be associated with a try block, and §I.12.4.2.7 allows two entries to “mutually protect”: “the protected blocks are the same”. Is a method whose exception table has two entries with the same protected block allowed? Both authors raised this and answered alike.
+
+**Working choice.** Yes. The sentence of §I.12.4.2 is read as saying that each exception entry has exactly one handler; this holds by the form of an entry. Two entries may share a protected block when they mutually protect, as §I.12.4.2.7 states.
+
+**Other readings.**
+
+- No two entries may have the same protected block: the condition “mutually protect” of §I.12.4.2.7 can then never be met. *Effect: it rejects something the working choice accepts.*
+
+**Ruling.** None yet.
+
+**Clauses.** None yet. No rule written so far uses this definition.
+
+**Shared definitions.** [`Exceptions.Entry`](definitions.md#Codicil.Exceptions.Entry), [`Exceptions.Table`](definitions.md#Codicil.Exceptions.Table), [`Exceptions.NestsWithin`](definitions.md#Codicil.Exceptions.NestsWithin)
+
+## F-063
+
+**Kind.** ambiguous
+
+**About.** §I.12.4.2.7, paragraph 2, bullet 1 (“Optional: a type token (the type of exception to be handled) or filterstart”); §I.12.4.2.7, paragraph 7 (“only a filtered handler … can have a filter”); §II.19.3, the production for catch (“catch TypeReference HandlerBlock”); §II.19.4, the productions for filter
+
+§I.12.4.2.7 lists the type token or the filterstart of an entry as optional. Is each optional for every kind of handler, or does a catch handler always have a type token and a filtered handler always a filterstart? Author 2 raised this; author 1 required the datum by the form of a handler without a finding.
+
+**Working choice.** A catch handler has a type token and a filtered handler a filterstart; a finally or fault handler has neither. “Optional” covers the union of the kinds. The form of `Handler` builds this in.
+
+**Other readings.**
+
+- A catch handler without a type token, or a filtered handler without a filter, is allowed. *Effect: it accepts something the working choice rejects.*
+
+**Ruling.** None yet.
+
+**Clauses.** None yet. No rule written so far uses this definition.
+
+**Shared definitions.** [`Exceptions.HandlerKind`](definitions.md#Codicil.Exceptions.HandlerKind)
+
+## F-064
+
+**Kind.** ambiguous
+
+**About.** §I.12.4.2.7, paragraph 5 (“Each region must begin and end on an instruction boundary.”); §III.1.7.3, sentences 2 and 3; §II.19.1, the paragraph after the TryBlock table (“the second label is the instruction just beyond the last one to be protected”)
+
+“Instruction boundary” is not defined. Is the address just past the last instruction of the method (the end of the instruction block) a boundary on which a region may end? Both authors raised this and answered alike.
+
+**Working choice.** Yes. A region ends on a boundary when its end is the address of an instruction or the end of the instruction block. A region begins only at the address of an instruction, since §III.1.7.3 requires its start to be a valid branch target.
+
+**Other readings.**
+
+- Only the address of an instruction is a boundary, as for a branch target, so no region may end at the end of the method. *Effect: it rejects something the working choice accepts.*
+
+**Ruling.** None yet.
+
+**Clauses.** None yet. No rule written so far uses this definition.
+
+**Shared definitions.** [`Exceptions.EndsOnBoundary`](definitions.md#Codicil.Exceptions.EndsOnBoundary)
+
+## F-065
+
+**Kind.** silent
+
+**About.** §I.12.4.2.7, paragraph 1, sentences 1 and 3; §III.1.7.3, sentence 3 (“It is invalid for a protected block, filter clause, or handler to end without forming a complete last instruction.”)
+
+The texts describe a protected region and a handler region by their first and last instructions, and speak of a region's “complete last instruction”, but no text says whether a region of length 0 is allowed. Both authors raised this and answered alike.
+
+**Working choice.** A protected block and a handler region shall each contain at least one instruction; one of length 0 makes the method invalid. A filter, when present, is never empty, since filterstart strictly precedes handlerstart. This applies convention [C-2](../conventions.md).
+
+**Other readings.**
+
+- A region of length 0 is allowed; it contains no address. *Effect: it accepts something the working choice rejects.*
+
+**Ruling.** None yet.
+
+**Clauses.** None yet. No rule written so far uses this definition.
+
+**Shared definitions.** [`Exceptions.NonEmpty`](definitions.md#Codicil.Exceptions.NonEmpty)
+
+## F-066
+
+**Kind.** ambiguous
+
+**About.** §I.12.4.2.7, paragraph 1 (the tryend and handlerend follow the last instruction) and paragraph 6, bullet 1 (“within a single region of the other entry”); §I.12.4.2.8.2, paragraph 2, sentence 3 (“An instruction is considered to be within a block even if the source of the instruction is at the very start of that block.”); §I.12.4.2.8.2.9, Example 1 (two protected blocks that start at the same instruction)
+
+The standard uses “within” and “encloses” without defining them. Is an address at the end of a region within it, and may a region within another share its start or its end? Author 2 raised this; author 1 answered alike in its text without a finding.
+
+**Working choice.** An address is within a region from the region's start, inclusive, up to its end, exclusive. A region is within another when every address within the first is within the second, so the two may share their start and their end, as the protected blocks of Example 1 do.
+
+**Other readings.**
+
+- A region within another shall leave a margin at both ends, which makes the table of Example 1 not well formed. *Effect: it rejects something the working choice accepts.*
+
+**Ruling.** None yet.
+
+**Clauses.** None yet. No rule written so far uses this definition.
+
+**Shared definitions.** [`Exceptions.Within`](definitions.md#Codicil.Exceptions.Within), [`Exceptions.NestsWithin`](definitions.md#Codicil.Exceptions.NestsWithin)
+
+## F-067
+
+**Kind.** ambiguous
+
+**About.** §I.12.4.2.7, paragraph 3, sentence 4 (“If there is no filterstart then the filter is empty (hence it does not overlap with any region).”); §I.12.4.2.7, paragraph 6, bullet 1 (“all three regions of one entry shall be within a single region of the other entry”)
+
+Two entries nest when “all three regions” of one are within a single region of the other. How does an entry without a filter take part in this test? Author 2 raised this; author 1 answered alike without a finding.
+
+**Working choice.** An absent filter is the empty region and contributes no address: an entry without a filter nests when its protected block and its handler region are within a single region of the other entry.
+
+**Other readings.**
+
+- The test needs three actual regions in the inner entry, so that an entry without a filter can never nest within another. *Effect: it rejects something the working choice accepts.*
+
+**Ruling.** None yet.
+
+**Clauses.** None yet. No rule written so far uses this definition.
+
+**Shared definitions.** [`Exceptions.Entry.tryRegion`](definitions.md#Codicil.Exceptions.Entry.tryRegion), [`Exceptions.NestsWithin`](definitions.md#Codicil.Exceptions.NestsWithin)
+
+## F-068
+
+**Kind.** silent
+
+**About.** §I.12.4.2.7, paragraphs 3 to 6; §I.12.4.2.5, the bullet list after “Some things to notice are”, bullet 1; §II.19, paragraph 2, sentence 1; §III.1.8.1, the last paragraph (“Validity conditions are specified on a per-CIL instruction basis (see §III.3), and on the overall file format in Partition II.”)
+
+The conditions on an exception table in §I.12.4.2.7, §I.12.4.2.5, §II.19 and §III.3.34 say “must”, “shall”, “can” and “hence there can only be”; except for §III.1.7.3 (“It is invalid …”), no text says whether a table that breaks them makes the method invalid or only unverifiable. Both authors raised this and answered alike.
+
+**Working choice.** Invalid: they are conditions on the form of the method, and the one of them for which a text names the consequence (§III.1.7.3) makes it invalid.
+
+**Other readings.**
+
+- Unverifiable: the method is correct CIL outside the verifiable subset. *Effect: it changes only the verdict of a rejection (invalid or unverifiable).*
+
+**Ruling.** None yet.
+
+**Clauses.** None yet. No rule written so far uses this definition.
+
+**Shared definitions.** [`Exceptions.BeginsOnInstruction`](definitions.md#Codicil.Exceptions.BeginsOnInstruction), [`Exceptions.NonEmpty`](definitions.md#Codicil.Exceptions.NonEmpty), [`Exceptions.FilterPrecedesHandler`](definitions.md#Codicil.Exceptions.FilterPrecedesHandler), [`Exceptions.FilterEndsWithEndfilter`](definitions.md#Codicil.Exceptions.FilterEndsWithEndfilter), [`Exceptions.SingleEndfilter`](definitions.md#Codicil.Exceptions.SingleEndfilter), [`Exceptions.RegionsOfEntryDisjoint`](definitions.md#Codicil.Exceptions.RegionsOfEntryDisjoint), [`Exceptions.NestsWithin`](definitions.md#Codicil.Exceptions.NestsWithin), [`Exceptions.InnerTryBlocksFirst`](definitions.md#Codicil.Exceptions.InnerTryBlocksFirst), [`Exceptions.HandlerStartsDistinct`](definitions.md#Codicil.Exceptions.HandlerStartsDistinct), [`Exceptions.WellFormed`](definitions.md#Codicil.Exceptions.WellFormed)
+
+## F-069
+
+**Kind.** ambiguous
+
+**About.** §I.12.4.2.5, the bullet list after “Some things to notice are”, bullet 1 (“If handlers are nested, the most deeply nested try blocks shall come before the try blocks that enclose them.”)
+
+Which pairs of entries does the ordering condition bind, and is it a condition at all? It speaks of nested handlers, but of try blocks that enclose try blocks; and it stands in a list of “things to notice”. Both authors raised this and answered alike.
+
+**Working choice.** It is a condition. It binds a pair of entries when the protected block of one lies within the protected block of the other and the two are not the same: that entry shall come first. An entry nested only within a handler of another is not bound.
+
+**Other readings.**
+
+- It binds every pair of entries that nest in the sense of §I.12.4.2.7: an entry nested within any region of another entry (for example within its handler) shall come before it. *Effect: it rejects something the working choice accepts.*
+- It binds only the most deeply nested try blocks of all, and leaves the order of the intermediate ones free. *Effect: it accepts something the working choice rejects.*
+- It is a remark on how the search of §I.12.4.2.5 works and puts no condition on the table. *Effect: it accepts something the working choice rejects.*
+
+**Ruling.** None yet.
+
+**Clauses.** None yet. No rule written so far uses this definition.
+
+**Shared definitions.** [`Exceptions.InnerTryBlocksFirst`](definitions.md#Codicil.Exceptions.InnerTryBlocksFirst)
+
+## F-070
+
+**Kind.** ambiguous
+
+**About.** §II.19, paragraph 2, sentence 1 (“No two handlers (fault, filter, catch, or finally) can have the same starting address.”); §I.12.4.2.7, paragraph 6
+
+§II.19 says: “No two handlers (fault, filter, catch, or finally) can have the same starting address.” §I.12.4.2.7 does not forbid it: an entry nested within the handler of another may have its handler start where the enclosing handler starts. Is the sentence of §II.19, in the chapter on assembler syntax, a condition on the exception table; and does “filter” in it, named among the handlers, mean a filtered handler, or a filter? Both authors raised this and answered alike, comparing the starts of handler regions only.
+
+**Working choice.** It is a condition on the table: the handler regions of two distinct entries do not start at the same address. “filter” names the kind of handler (a filtered handler); the start of a filter is not a handler's starting address.
+
+**Other readings.**
+
+- The start of a filter also counts as a handler's starting address, so no filter may start where another filter or a handler starts. *Effect: it rejects something the working choice accepts.*
+- The sentence binds only assembler source (ilasm), and puts no condition on the exception table. *Effect: it accepts something the working choice rejects.*
+
+**Ruling.** None yet.
+
+**Clauses.** None yet. No rule written so far uses this definition.
+
+**Shared definitions.** [`Exceptions.HandlerStartsDistinct`](definitions.md#Codicil.Exceptions.HandlerStartsDistinct)
+
+## F-071
+
+**Kind.** silent
+
+**About.** §I.12.4.2.8.1, the paragraph “Entry to protected blocks can be accomplished by fall-through, at which time the evaluation stack shall be empty.”; §I.12.4.2.8.1, the paragraph “Exit from protected blocks, filters, or handlers cannot be accomplished via fall through.”
+
+Of the restrictions on fall through, only the one on entering a filter or handler says what breaking it makes the code (“it is not valid”). Is code that enters a protected block by fall through with a non-empty stack, or leaves a block by fall through, invalid or only unverifiable? Author 1 raised this; author 2 made both invalid without a finding.
+
+**Working choice.** Invalid, like the restriction beside them, and like every rule of §I.12.4.2.8.2 (“valid with respect to exception-handling”).
+
+**Other readings.**
+
+- Unverifiable. *Effect: it changes only the verdict of a rejection (invalid or unverifiable).*
+
+**Ruling.** None yet.
+
+**Clauses.** None yet. No rule written so far uses this definition.
+
+**Shared definitions.** [`Exceptions.FallThroughEntryStackEmpty`](definitions.md#Codicil.Exceptions.FallThroughEntryStackEmpty), [`Exceptions.NoFallThroughExit`](definitions.md#Codicil.Exceptions.NoFallThroughExit), [`Exceptions.FallThroughAllowed`](definitions.md#Codicil.Exceptions.FallThroughAllowed)
+
+## F-072
+
+**Kind.** silent
+
+**About.** §I.12.4.2.8.1, the paragraph “Entry to protected blocks can be accomplished by fall-through, at which time the evaluation stack shall be empty.”; §I.12.4.2.8.2.7, target, rule 1
+
+A protected block may be entered by fall through only with an empty evaluation stack. A branch to its first instruction is also allowed; no text says whether the stack must then be empty. Both authors raised this and answered alike.
+
+**Working choice.** The rules for branches put no condition on the stack; the text states the condition for fall through only. (Convention C-2 does not apply: the use is defined, and the text is silent only about a further condition.)
+
+**Other readings.**
+
+- Entry to a protected block by a branch also requires an empty evaluation stack. *Effect: it rejects something the working choice accepts.*
+
+**Ruling.** None yet.
+
+**Clauses.** None yet. No rule written so far uses this definition.
+
+**Shared definitions.** [`Exceptions.FallThroughEntryStackEmpty`](definitions.md#Codicil.Exceptions.FallThroughEntryStackEmpty), [`Exceptions.BranchTarget1`](definitions.md#Codicil.Exceptions.BranchTarget1)
+
+## F-073
+
+**Kind.** conflict
+
+**About.** §I.12.4.2.8.2.7, target, rule 1 and the note after rule 2 (“Code can branch to the first instruction of a protected block, but not into the middle of one.”); §I.12.4.2.8.2.9, Examples 1 and 2; §III.3.15, Description (“Control transfers into and out of try, catch, filter, and finally blocks cannot be performed by this instruction.”); the same sentence is in §III.3.5 to §III.3.14, §III.3.17, §III.3.18 and §III.3.66
+
+Partition I allows a branch from outside a protected block to its first instruction. The pages of Partition III for br, the conditional branches and switch say that “control transfers into … try … blocks cannot be performed by this instruction”, with no exception for the first instruction, and their Correctness paragraphs make this a condition of correct CIL. Both authors raised this and answered alike.
+
+**Working choice.** Partition I: a branch may target the first instruction of a protected block from outside it. The rule of Partition I is the detailed one, the pages of Partition III refer to it (“see Partition I for details”), and its Examples 1 and 2 apply it.
+
+**Other readings.**
+
+- Partition III: no branch may enter a protected block, even at its first instruction (`BranchNoEntryIII`). *Effect: it rejects something the working choice accepts.*
+
+**Ruling.** None yet.
+
+**Clauses.** None yet. No rule written so far uses this definition.
+
+**Shared definitions.** [`Exceptions.BranchTarget1`](definitions.md#Codicil.Exceptions.BranchTarget1), [`Exceptions.BranchAllowed`](definitions.md#Codicil.Exceptions.BranchAllowed), [`Exceptions.BranchNoEntryIII`](definitions.md#Codicil.Exceptions.BranchNoEntryIII)
+
+## F-074
+
+**Kind.** ambiguous
+
+**About.** §I.12.4.2.8.2.2, source, rule 1 (“Shall be enclosed in a catch handler”); §III.4.24, Description, sentence 1, and Correctness; §I.12.4.2.7, paragraph 2, bullet 3 (“There are four kinds of handler regions: catch handlers, filtered handlers, finally handlers, and fault handlers.”); §I.12.4.2.5, paragraph 2, the second item of the search (“Is a catch handler block and”)
+
+Does “catch handler” in the rule for rethrow include a filtered handler? §I.12.4.2.7 counts catch handlers and filtered handlers as distinct kinds, and the rules for leave name both where they mean both; but §I.12.4.2.5 calls every handler that the search may choose a “catch handler block”. Both authors raised this and answered alike.
+
+**Working choice.** No: only a catch handler (a typed handler) satisfies the rule; a rethrow within a filtered handler and no catch handler is invalid.
+
+**Other readings.**
+
+- A filtered handler is a catch handler for this rule. *Effect: it accepts something the working choice rejects.*
+
+**Ruling.** None yet.
+
+**Clauses.** None yet. No rule written so far uses this definition.
+
+**Shared definitions.** [`Exceptions.RethrowSource`](definitions.md#Codicil.Exceptions.RethrowSource)
+
+## F-075
+
+**Kind.** silent
+
+**About.** §I.12.4.2.8.2.6, source, rule 1 (“The innermost enclosing protected block, filter, or handler shall be a finally or fault handler”); §I.12.4.2.8.2.5, the second note (“the innermost exception-handling block enclosing an endfilter instruction shall be a filter”)
+
+“Innermost enclosing” block is not defined. Author 1 raised this; author 2 took the same reading under its finding on shared ends.
+
+**Working choice.** A block that encloses the address and whose region lies within the region of every block that encloses the address (a least block under inclusion of regions). Where no such block exists, there is no innermost block and the rule fails.
+
+**Other readings.**
+
+- A block that encloses the address such that no other block that encloses it lies strictly within it (a minimal block). By author 1's argument, not proved, it differs from the working choice only for tables in which two enclosing blocks overlap without one lying within the other, which the conditions on the table reject. *Effect: it accepts something the working choice rejects.*
+
+**Ruling.** None yet.
+
+**Clauses.** None yet. No rule written so far uses this definition.
+
+**Shared definitions.** [`Exceptions.InnermostEnclosing`](definitions.md#Codicil.Exceptions.InnermostEnclosing), [`Exceptions.EndfinallySource`](definitions.md#Codicil.Exceptions.EndfinallySource), [`Exceptions.HandlerEndsNormally`](definitions.md#Codicil.Exceptions.HandlerEndsNormally)
+
+## F-076
+
+**Kind.** silent
+
+**About.** §I.12.4.2.8.2.8, source, rule 2 (“within an enclosing protected block”); §I.12.4.2.8.2.8, source, rule 3 (“within a protected block that encloses the catch handler or filtered handler”)
+
+In leave source rule 2, an “enclosing protected block” is not said to enclose anything in particular: the protected block under consideration, or the source of the leave? Author 1 raised this; author 2 took the same side without a finding.
+
+**Working choice.** A protected block whose region contains the region of the protected block under consideration (the one that encloses the source), as rule 3 says outright for a catch handler (“a protected block that encloses the catch handler”).
+
+**Other readings.**
+
+- Any protected block that encloses the source of the leave. By author 1's argument, not proved, it differs from the working choice only for tables in which two protected blocks overlap without one lying within the other, which the conditions on the table reject. *Effect: it accepts something the working choice rejects.*
+
+**Ruling.** None yet.
+
+**Clauses.** None yet. No rule written so far uses this definition.
+
+**Shared definitions.** [`Exceptions.EnclosingProtected`](definitions.md#Codicil.Exceptions.EnclosingProtected), [`Exceptions.LeaveOutward`](definitions.md#Codicil.Exceptions.LeaveOutward), [`Exceptions.LeaveSource3`](definitions.md#Codicil.Exceptions.LeaveSource3)
+
+## F-077
+
+**Kind.** ambiguous
+
+**About.** §I.12.4.2.8.2.8, source, rule 3 (“within the associated protected block”) and target, rule 2 (“within the associated catch handler or filtered handler”); §I.12.4.2.7, paragraph 6, bullet 3 (“They mutually protect: the protected blocks are the same”); §III.3.46, Description, the sentence “To ease code generation for exception handlers it is valid from within a catch block to use a leave instruction to transfer control to any instruction within the associated try block.”
+
+When entries mutually protect, they have the same protected block and several handlers. Is each of those handlers “the associated catch handler or filtered handler” of the shared protected block, or only the handler of the same entry? Both authors raised this and answered alike; the worked rule for leave reads it the same way.
+
+**Working choice.** Each of them: a handler is associated with every protected block whose region is the protected region of the handler's entry. A protected block is identified by its region.
+
+**Other readings.**
+
+- Only the handler of the same entry. Since the target rules are applied for every enclosing protected block, and the shared block appears once per entry, a leave from one of the handlers into the middle of the shared protected block then fails for the other entries. *Effect: it rejects something the working choice accepts.*
+
+**Ruling.** None yet.
+
+**Clauses.** None yet. No rule written so far uses this definition.
+
+**Shared definitions.** [`Exceptions.Block.associatedProtected`](definitions.md#Codicil.Exceptions.Block.associatedProtected), [`Exceptions.LeaveSource3`](definitions.md#Codicil.Exceptions.LeaveSource3), [`Exceptions.LeaveTarget2`](definitions.md#Codicil.Exceptions.LeaveTarget2)
+
+## F-078
+
+**Kind.** ambiguous
+
+**About.** §III.3.46, Description, the sentence “To ease code generation for exception handlers it is valid from within a catch block to use a leave instruction to transfer control to any instruction within the associated try block.”; §I.12.4.2.8.2.8, source, rule 3; §I.12.4.2.8.2.9, Example 3
+
+§III.3.46 says that it is valid to leave from a catch block to any instruction within the associated try block. Does that permission override the rules for the other blocks that enclose the source or the target? Author 2 raised this; author 1 took the same side without a finding.
+
+**Working choice.** No. Every rule holds for every block that encloses the source or the target, as Example 3 applies them: the leave at EX4 is invalid although its target is within the protected block associated with the outer catch handler.
+
+**Other readings.**
+
+- The permission has priority: a leave from a catch handler to any instruction of its associated protected block is valid, which admits the leave at EX4 of Example 3 and a leave into the middle of a nested protected block. *Effect: it accepts something the working choice rejects.*
+
+**Ruling.** None yet.
+
+**Clauses.** None yet. No rule written so far uses this definition.
+
+**Shared definitions.** [`Exceptions.LeaveSource3`](definitions.md#Codicil.Exceptions.LeaveSource3), [`Exceptions.LeaveAllowed`](definitions.md#Codicil.Exceptions.LeaveAllowed)
+
+## F-079
+
+**Kind.** conflict
+
+**About.** §II.19.5, the sentence after the grammar (“The last possible CIL instruction that can be executed in a finally handler shall be endfinally.”); §II.19.6, the sentence after the grammar (“The last possible CIL instruction that can be executed in a fault handler shall be endfault.”); §I.12.4.2.8.2.6, the second note (“a finally or fault handler might not require an endfinally/endfault at all if all control-flow paths terminate through other means. This can happen if, for example, the finally or fault handler throws.”); §III.3.35, Description (“Control cannot be transferred out of a finally (or fault) block except through the use of a throw instruction or executing the endfinally (or endfault) instruction.”)
+
+§II.19.5 and §II.19.6 say the last instruction that can be executed in a finally (fault) handler shall be endfinally (endfault). Partition I and §III.3.35 allow a finally or fault handler to be left by throw. Both authors raised this and answered alike; author 2 also stated the requirement as a predicate.
+
+**Working choice.** The requirement binds each normal completion of a finally or fault handler: where the handler returns control to the exception mechanism, the instruction is endfinally or endfault (`HandlerEndsNormally`). A path that ends by throw needs no endfinally, and a handler may contain none.
+
+**Other readings.**
+
+- §II.19.5 read as a rule on every path: every path through a finally or fault handler shall end in endfinally, so a throw that leaves the handler is invalid. *Effect: it rejects something the working choice accepts.*
+- §II.19.5 read lexically: the last instruction of a finally or fault handler shall be endfinally, even where no path reaches it. *Effect: it rejects something the working choice accepts.*
+
+**Ruling.** None yet.
+
+**Clauses.** None yet. No rule written so far uses this definition.
+
+**Shared definitions.** [`Exceptions.ThrowSource`](definitions.md#Codicil.Exceptions.ThrowSource), [`Exceptions.HandlerEndsNormally`](definitions.md#Codicil.Exceptions.HandlerEndsNormally)
+
+## F-080
+
+**Kind.** ambiguous
+
+**About.** §III.4.24, Correctness (“If a rethrow occurs elsewhere, an exception will be thrown, but precisely which exception, is undefined”); §III.3.37, Description (“The jmp instruction cannot be used to transferred control out of a try, filter, catch, fault or finally block; or out of a synchronized region. If this is done, results are undefined.”), Correctness and Verifiability; §III.1.8, the paragraph beginning “The verifiability section of each operation description” (“The operation of CIL sequences that do not meet the CIL correctness requirements is unspecified.”)
+
+Both authors made a rethrow outside a catch handler, and a jmp out of a protected block, filter or handler, invalid, and neither recorded a finding. But the texts say what happens then: for rethrow “an exception will be thrown, but precisely which exception, is undefined”; for jmp “results are undefined”. Do these sentences make the code invalid, or do they describe correct code whose effect is left open?
+
+**Working choice.** Invalid. Each sentence stands beside a Correctness paragraph that asks correct CIL to obey the restriction, and the operation of a sequence that does not meet the correctness requirements is unspecified (§III.1.8); “undefined” says no more than that.
+
+**Other readings.**
+
+- A rethrow outside a catch handler is correct CIL that throws some exception: the rule for rethrow rejects nothing. *Effect: it accepts something the working choice rejects.*
+- A jmp out of a protected block, filter or handler is correct CIL with an unspecified result. Since jmp “is never verifiable” (§III.3.37, Verifiability), this changes only the verdict, from invalid to unverifiable. *Effect: it changes only the verdict of a rejection (invalid or unverifiable).*
+
+**Ruling.** None yet.
+
+**Clauses.** None yet. No rule written so far uses this definition.
+
+**Shared definitions.** [`Exceptions.RethrowSource`](definitions.md#Codicil.Exceptions.RethrowSource), [`Exceptions.JmpSource`](definitions.md#Codicil.Exceptions.JmpSource)
+
+## F-028
+
+**Kind.** silent
+
+**About.** §III.1.8.1.3, paragraph 2, rule 3; §I.8.9.9, paragraph 1 ("The graph of the inherits-relation shall form a singly rooted tree with System.Object at the base"); §I.8.9.11, paragraph 1 ("Object types form a single inheritance tree; interface types do not")
+
+Rule 3 of the merge reads "Otherwise, if S and T are both object types, then let V be the closest common supertype of S and T then U=V." The standard does not define "closest common supertype": neither the order in which one type is closer than another, nor what happens where no single closest one exists.
+
+**Working choice.** The first type on the chain of base classes of S that is also on the chain of T: the nearest common base class (`Closest`, used by `Merge`). Object types form a singly rooted tree, so among them it exists and is unique, and rule 3, which presupposes one closest supertype, always has one. An interface is never the result. The law that a successful merge gives a least upper bound then fails (finding F-034).
+
+**Other readings.**
+
+- Author 1's: a type to which both S and T are verifier-assignable-to and which is verifier-assignable-to every other such type (`LeastClosest`, used by `MergeLeast`); where there is none, the merge fails. The law of a least upper bound then holds by this definition (`mergeLeast_isLUB`). It rejects merges the working choice accepts (two classes extending B that both implement an interface I that B does not), and it can give an interface where the working choice gives a class, so that a later use of the merged value as that interface is accepted. *Effect: it rejects something the working choice accepts.*
+- Any minimal common supertype, where there are several: the merge is then not a function. Neither author takes it. It can give an interface or a class, and so accepts some later uses and rejects others. *Effect: it rejects something the working choice accepts.*
+
+**Ruling.** None yet.
+
+**Clauses.** None yet. No rule written so far uses this definition.
+
+**Shared definitions.** [`Types.Closest`](definitions.md#Codicil.Types.Closest), [`Types.Merge`](definitions.md#Codicil.Types.Merge), [`Types.StackMerge`](definitions.md#Codicil.Types.StackMerge), [`Types.mergeLeast_isLUB`](definitions.md#Codicil.Types.mergeLeast_isLUB), [`Types.Siblings.typeCounterexample`](definitions.md#Codicil.Types.Siblings.typeCounterexample), [`Types.Siblings.mergedLeast`](definitions.md#Codicil.Types.Siblings.mergedLeast), [`Types.Vectors.array_not_least`](definitions.md#Codicil.Types.Vectors.array_not_least)
+
+## F-029
+
+**Kind.** ambiguous
+
+**About.** §III.1.8.1.3, paragraph 2, rule 3 ("if S and T are both object types"); §I.8.9, the note after the list of explicit type definers ("Array types, explicitly defined object types, and boxed types are object types"); §I.8.2.4, paragraph 1, sentence 4 ("A boxed type is an object type and a boxed value is an object"); §III.1.8.1.1, the paragraph "In the verification semantics" ("This notion of boxed type is extended to generic parameters")
+
+Is the boxed form of a generic parameter an object type for rule 3 of the merge? The sentence that calls boxed types object types is a note, and §I.8.2.4 says it of the boxed form of a value type; nothing says what the supertypes of a boxed generic parameter are, apart from its constraints.
+
+**Working choice.** No (`ObjectType`): only the boxed forms of value types are object types. The merge of a boxed generic parameter with a type it is not already related to fails. This is taken under a convention that has been proposed to the maintainer and is not yet approved: where the text gives no ground to choose between readings, the reading that accepts less.
+
+**Other readings.**
+
+- Author 1's: every boxed type is an object type, the boxed form of a generic parameter included (`ObjectTypeWithBoxedParams`). Under author 1's reading of finding F-028, a boxed X constrained to an interface I merges with a class D that implements I, to I. Under the working choice of F-028 a boxed generic parameter has no base class, so the merge fails either way. *Effect: it accepts something the working choice rejects.*
+
+**Ruling.** None yet.
+
+**Clauses.** None yet. No rule written so far uses this definition.
+
+**Shared definitions.** [`Types.ObjectType`](definitions.md#Codicil.Types.ObjectType), [`Types.Merge`](definitions.md#Codicil.Types.Merge)
+
+## F-030
+
+**Kind.** ambiguous
+
+**About.** §I.8.7.1, rules 5 and 6; §I.8.9.1, the paragraph after CLS Rule 16 ("a vector is distinct from a single-dimensional array of the same element type that has a non-zero lower bound")
+
+Rule 6 of compatible-with reads "T is an array with rank r and element type V, and U is an array with the same rank r and element type W, and V is array-element-compatible-with W." Does it relate vectors, which rule 5 already covers, to general arrays of rank 1?
+
+**Working choice.** No (`Rule6Shapes` under `Reading.working`): rule 6 relates general arrays of the same rank. A vector reaches a general array by no rule (`vector_not_compatible_general`). Under the other reading rule 5 would say nothing that rule 6 does not, and the standard treats a vector and a general array of rank 1 as different types.
+
+**Other readings.**
+
+- Author 2's (`Reading.vectorsInRule6`): rule 6 relates any two arrays of the same rank. int32[] and a general array of rank 1 of int32 are each compatible-with the other, and through rule 7 such a general array is compatible-with IList<int32>. *Effect: it accepts something the working choice rejects.*
+
+**Ruling.** None yet.
+
+**Clauses.** None yet. No rule written so far uses this definition.
+
+**Shared definitions.** [`Types.Reading`](definitions.md#Codicil.Types.Reading), [`Types.Compatible`](definitions.md#Codicil.Types.Compatible), [`Types.vector_not_compatible_general`](definitions.md#Codicil.Types.vector_not_compatible_general)
+
+## F-031
+
+**Kind.** conflict
+
+**About.** §III.1.8.1.1, "To accommodate generics", the bullets on generic parameters and boxed generic parameters; §I.8.7.3, paragraph 2 ("A location type T is assignable-to a location type U if one of the following holds"); §III.1.8.1.2.3, rules 3 and 8, and the note after them; §I.8.7, Informative text, "transient types"
+
+§III.1.8.1.1 says "boxed generic parameters: a boxed generic parameter is assignable-to (§I.8.7.3)the constraint types declared on the generic parameter." Rule 8 of verifier-assignable-to says the same of verifier-assignable-to. Is it a rule of assignable-to?
+
+**Working choice.** No: a boxed generic parameter is verifier-assignable-to its constraints by rule 8, and assignable-to only itself (`boxed_param_not_assignable`). §I.8.7.3 defines assignable-to on location types, and a boxed type occurs only on the stack. If assignable-to already held, rule 8 would add nothing to rule 3 of verifier-assignable-to. The bullet before it, "a generic parameter is only assignable-to (§I.8.7.3) itself", restates a consequence of §I.8.7.3 and adds no rule. Against this reading, the sentence names assignable-to and its section.
+
+**Other readings.**
+
+- Author 2's: the sentence adds a rule to assignable-to (`BoxedConstraintRule`). Verifier-assignable-to is the same under both readings. No rule written so far tests assignable-to on a boxed type. *Effect: it has no established effect on a verdict.*
+
+**Ruling.** None yet.
+
+**Clauses.** None yet. No rule written so far uses this definition.
+
+**Shared definitions.** [`Types.Assignable`](definitions.md#Codicil.Types.Assignable), [`Types.BoxedConstraintRule`](definitions.md#Codicil.Types.BoxedConstraintRule), [`Types.boxed_param_not_assignable`](definitions.md#Codicil.Types.boxed_param_not_assignable)
+
+## F-032
+
+**Kind.** ambiguous
+
+**About.** §I.8.7, Definitions, "The verification type", rule 2 ("If T is a managed pointer type S&"); §I.8.7.2, rules 1 and 2 ("managed pointer types"); §III.1.8.1.2.2, paragraph 1 ("Unlike ordinary managed pointer types"); §III.1.8.1.2.3, rules 4 and 5, and the note after them
+
+Do the rules of §I.8.7 for managed pointer types, rule 2 of the verification type and the rules of §I.8.7.2, apply to a controlled-mutability managed pointer? §III.1.8.1.2.2 sets these pointers apart from "ordinary managed pointer types", and the note after §III.1.8.1.2.3 counts them among the types that occur only on the stack.
+
+**Working choice.** No (`Reading.working`): a controlled-mutability pointer is its own verification type, and for §I.8.7.2 it is not a managed pointer type, so compatible-with on location types is reflexive on every type (`location_refl`). Only rules 4 and 5 of verifier-assignable-to, which name these pointers, relate them to others.
+
+**Other readings.**
+
+- Author 2's (`Reading.controlledAsOrdinary`): the element of a controlled-mutability pointer is reduced as rule 2 says, and the pointer counts as a managed pointer type for §I.8.7.2. A controlled pointer to unsigned int32 is then assignable-to one to int32, and no rule relates a controlled pointer to itself as a location type (`location_not_refl_controlledAsOrdinary`). Verifier-assignable-to gives the same answers, by its rules 4 and 5. *Effect: it has no established effect on a verdict.*
+
+**Ruling.** None yet.
+
+**Clauses.** None yet. No rule written so far uses this definition.
+
+**Shared definitions.** [`Types.Reading`](definitions.md#Codicil.Types.Reading), [`Types.Verification`](definitions.md#Codicil.Types.Verification), [`Types.Location`](definitions.md#Codicil.Types.Location), [`Types.location_refl`](definitions.md#Codicil.Types.location_refl), [`Types.location_not_refl_controlledAsOrdinary`](definitions.md#Codicil.Types.location_not_refl_controlledAsOrdinary), [`Types.boxed_param_not_assignable`](definitions.md#Codicil.Types.boxed_param_not_assignable), [`Types.controlled_assignable_differs`](definitions.md#Codicil.Types.controlled_assignable_differs), [`Types.controlled_not_verifier_byref`](definitions.md#Codicil.Types.controlled_not_verifier_byref)
+
+## F-033
+
+**Kind.** ambiguous
+
+**About.** §III.1.8.1.2.3, rules 6 and 7; §I.8.2.4, paragraph 1, sentence 1 ("For every value type, the CTS defines a corresponding reference type called the boxed type."); §III.4.1, Description ("If typeTok is a reference type, the box instruction does returns val unchanged as obj."); §III.4.1, Verifiability, sentences 2-3; §III.1.8.1.1, the paragraph "In the verification semantics"
+
+Rules 6 and 7 of verifier-assignable-to speak of "boxed V". What is the boxed form of a type that is neither a value type nor a generic parameter, such as a class C, and what is it verifier-assignable-to? §III.2.1 speaks of "a boxed thisType" where thisType may be a reference type.
+
+**Working choice.** The boxed form is defined for value types and generic parameters only (`Boxable`), and the relations say nothing of any other: rules 6 and 7 apply only when the boxed content is a value type, and boxed C has no base class and no interfaces. The text: §I.8.2.4 defines the boxed type "For every value type"; §III.1.8.1.1 extends the notion to generic parameters and to nothing else; and of box, §III.4.1 says "When typeTok represents a non-nullable value type or a generic parameter, the resulting type is “boxed” typeTok; when typeTok is Nullable<T>, the resulting type is “boxed” T." and, of a reference type, "the resulting type is typeTok."
+
+**Other readings.**
+
+- Author 1's: rule 6 takes the base class of whatever V is, so boxed C, for a class C extending B, is verifier-assignable-to B. *Effect: it accepts something the working choice rejects.*
+- Author 2's: every boxed type other than a boxed enumeration or generic parameter has System.ValueType as its base, so boxed C is verifier-assignable-to System.ValueType and not to B. *Effect: it accepts something the working choice rejects.*
+
+**Ruling.** None yet.
+
+**Clauses.** None yet. No rule written so far uses this definition.
+
+**Shared definitions.** [`Types.ValueType`](definitions.md#Codicil.Types.ValueType), [`Types.DirectBase`](definitions.md#Codicil.Types.DirectBase), [`Types.Verifier`](definitions.md#Codicil.Types.Verifier), [`Types.ObjectType`](definitions.md#Codicil.Types.ObjectType)
+
+## F-034
+
+**Kind.** a law that does not hold
+
+**About.** §III.1.8.1.3, paragraph 2, rule 3; §III.1.8.1.2.3, rules 1-9
+
+Is a successful merge a least upper bound, under verifier-assignable-to, of the two types, and slot by slot of the two stack states? Under the working choice of finding F-028 it is not. Classes Left and Right extend System.Object and both implement an interface Shared; they merge to System.Object, and Shared is an upper bound that System.Object is not verifier-assignable-to (`Siblings.typeCounterexample`, and `Siblings.stackCounterexample` for stacks of one slot). The passage responsible is rule 3 of §III.1.8.1.3, read as finding F-028's working choice reads it.
+
+**Working choice.** The merge is defined as the working choice of finding F-028 reads the text, and the law is recorded as failing. Where rule 1 or rule 2 applies the result is a least upper bound (`comparable_least`).
+
+**Other readings.**
+
+- Under author 1's reading of finding F-028 the law holds, for types and for stacks (`mergeLeast_isLUB`, `stackMergeLeast_isLUB`): Left and Right merge to Shared (`Siblings.mergedLeast`). The effect is that of finding F-028's first other reading. *Effect: it rejects something the working choice accepts.*
+
+**Ruling.** None yet.
+
+**Clauses.** None yet. No rule written so far uses this definition.
+
+**Shared definitions.** [`Types.Siblings.typeCounterexample`](definitions.md#Codicil.Types.Siblings.typeCounterexample)
+
+## F-035
+
+**Kind.** a law that does not hold
+
+**About.** §III.1.8.1.3, paragraph 2, rules 3 and 4; §III.1.8.1.2.3, rules 1-9
+
+Do two types that have a least upper bound under verifier-assignable-to always merge? No, under either reading of finding F-028. Interfaces I1 and I2 both require I0; I0 is their least upper bound, but neither is verifier-assignable-to the other and interfaces are not object types, so rule 4 makes the merge fail (`Interfaces.not_complete`, `merge_not_complete`). The passage responsible is rule 3 of §III.1.8.1.3, which applies to object types only.
+
+**Working choice.** The merge is defined as the text states it, and the law is recorded as failing.
+
+**Other readings.**
+
+- Interface types count as object types in rule 3: under author 1's reading of finding F-028 the counterexample then merges, to I0. *Effect: it accepts something the working choice rejects.*
+
+**Ruling.** None yet.
+
+**Clauses.** None yet. No rule written so far uses this definition.
+
+**Shared definitions.** [`Types.merge_not_complete`](definitions.md#Codicil.Types.merge_not_complete)
+
+## F-036
+
+**Kind.** conflict
+
+**About.** §I.8.7, Definitions, "A type T is a reference type if and only if", rules 1-2; §I.8.2.1, the list item "Reference types"; §I.8.9.2, paragraph 2, sentence 1 ("While pointer types are reference types"); §I.8.2.4, paragraph 1, sentence 4; §III.1.8.1.2.3, rule 9
+
+§I.8.7 says that a type is a reference type "if and only if" it is a possibly-instantiated object, delegate or interface, or an array type. §I.8.2.1 and §I.8.9.2 count pointer types as reference types, and §I.8.2.4 makes boxed types object types. Which set is meant in rules 3 and 4 of compatible-with and rule 9 of verifier-assignable-to, where the null type may go? Both authors raised this and answered alike.
+
+**Working choice.** The definition of §I.8.7 (`Reference`): named classes, delegates and interfaces, and arrays. Pointer types, boxed types, generic parameters and the null type are not reference types.
+
+**Other readings.**
+
+- Pointer types and boxed types are reference types too. Rule 9 then makes the null type verifier-assignable-to them. *Effect: it accepts something the working choice rejects.*
+
+**Ruling.** None yet.
+
+**Clauses.** None yet. No rule written so far uses this definition.
+
+**Shared definitions.** [`Types.Reference`](definitions.md#Codicil.Types.Reference), [`Types.Compatible`](definitions.md#Codicil.Types.Compatible), [`Types.Verifier`](definitions.md#Codicil.Types.Verifier)
+
+## F-037
+
+**Kind.** conflict
+
+**About.** §I.8.7, Definitions, "The reduced type of a type T", rule 2; §I.8.7, Informative text, "reduced types" ("The reduced types are a subset of the underlying types"); §I.8.5.2, the paragraph on enums ("Instances of an enum, however, shall be assignable-to the underlying type, and vice versa"); §II.14.3, paragraph 1, and the paragraph on binding ("an unboxed enum freely interconverts with its underlying type")
+
+Rule 2 of the reduced type reads "Otherwise, the reduced type is itself." For an enumeration over bool or char, taken as T itself, the enumeration is its own reduced, verification and intermediate type, and is not assignable-to its underlying type, against §I.8.5.2; and the reduced types would not be a subset of the underlying types. Both authors raised this and answered alike.
+
+**Working choice.** "Itself" is the underlying type of T (`Reduced`): an enumeration over bool or char reduces to bool or char, and its verification type is int8 or int16.
+
+**Other readings.**
+
+- "Itself" is T: such an enumeration is its own reduced, verification and intermediate type, and is not assignable-to bool, char or int32. *Effect: it rejects something the working choice accepts.*
+
+**Ruling.** None yet.
+
+**Clauses.** None yet. No rule written so far uses this definition.
+
+**Shared definitions.** [`Types.Reduced`](definitions.md#Codicil.Types.Reduced), [`Types.Verification`](definitions.md#Codicil.Types.Verification)
+
+## F-038
+
+**Kind.** ambiguous
+
+**About.** §I.8.7.1, paragraph 1 ("Formally, the compatible-with relation is the smallest relation that is closed under the following rules"); §I.8.7.3, paragraph 2 ("if one of the following holds"); §III.1.8.1.2.3, paragraph 2 ("if and only if")
+
+Only compatible-with is said to be the smallest relation closed under its rules. Assignable-to is introduced with "if", and verifier-assignable-to with "if and only if" over rules that refer to the relation itself. Is each the least relation closed under its rules? Both authors raised this and answered alike.
+
+**Working choice.** Yes: each relation is the least closed under its rules, an inductive definition (`Holds`), with finite derivations.
+
+**Other readings.**
+
+- A larger relation that satisfies the rules is allowed, so that pairs no finite use of the rules relates may be related. *Effect: it accepts something the working choice rejects.*
+
+**Ruling.** None yet.
+
+**Clauses.** None yet. No rule written so far uses this definition.
+
+**Shared definitions.** [`Types.Compatible`](definitions.md#Codicil.Types.Compatible), [`Types.Assignable`](definitions.md#Codicil.Types.Assignable), [`Types.Verifier`](definitions.md#Codicil.Types.Verifier)
+
+## F-039
+
+**Kind.** silent
+
+**About.** §III.1.8.1.2.3, rules 4 and 5; §I.8.7.2, paragraph 3 (pointer-element-compatible-with)
+
+Rules 4 and 5 of verifier-assignable-to use "V is pointer-element-assignable-to W", which no passage defines. Both authors raised this and answered alike.
+
+**Working choice.** V& is pointer-element-compatible-with W& (§I.8.7.2): the two ordinary managed pointers have the same verification type.
+
+**Other readings.**
+
+- V is assignable-to W: a pointer to int32 could then flow to a controlled-mutability pointer to native int. *Effect: it accepts something the working choice rejects.*
+- V is verifier-assignable-to W: a controlled-mutability pointer to a class is then verifier-assignable-to one to its base class. *Effect: it accepts something the working choice rejects.*
+- Rules 4 and 5 are unusable, the term being undefined; the merge of the last paragraph of §III.1.8.1.3 still holds by its own sentence. *Effect: it rejects something the working choice accepts.*
+
+**Ruling.** None yet.
+
+**Clauses.** None yet. No rule written so far uses this definition.
+
+**Shared definitions.** [`Types.Verifier`](definitions.md#Codicil.Types.Verifier)
+
+## F-040
+
+**Kind.** ambiguous
+
+**About.** §III.1.8.1.2.3, rule 8
+
+Rule 8 of verifier-assignable-to reads "T is boxed X for a generic parameter X and V is a generic constraint declared on parameter X." V is bound nowhere, and U does not occur. Both authors raised this and answered alike.
+
+**Working choice.** V is read as U: boxed X is verifier-assignable-to each type constraint declared on X.
+
+**Other readings.**
+
+- As written: the rule holds for every U as soon as X has a declared constraint. *Effect: it accepts something the working choice rejects.*
+
+**Ruling.** None yet.
+
+**Clauses.** None yet. No rule written so far uses this definition.
+
+**Shared definitions.** [`Types.Verifier`](definitions.md#Codicil.Types.Verifier)
+
+## F-041
+
+**Kind.** silent
+
+**About.** §III.1.8.1.2.3, rules 6-8; §I.8.7, Definitions, the note after "The direct base class" rule 4 ("generic parameters have no direct base class"); §II.9.11, paragraph 1 (type constraints and special constraints)
+
+A generic parameter has no direct base class and no directly implemented interfaces, so boxed X is verifier-assignable-to only what rule 8 names. Is boxed X verifier-assignable-to System.Object when no constraint says so, or to System.ValueType under a value-type special constraint? Both authors raised this and answered alike.
+
+**Working choice.** No: boxed X is verifier-assignable-to its declared type constraints, and to what they are verifier-assignable-to, only. The special constraints name no target.
+
+**Other readings.**
+
+- Boxed X is always verifier-assignable-to System.Object, and to System.ValueType under a value-type constraint. *Effect: it accepts something the working choice rejects.*
+
+**Ruling.** None yet.
+
+**Clauses.** None yet. No rule written so far uses this definition.
+
+**Shared definitions.** [`Types.Verifier`](definitions.md#Codicil.Types.Verifier)
+
+## F-042
+
+**Kind.** conflict
+
+**About.** §I.8.7, Definitions, "The intermediate type of a type T", rule 2; §III.1.8.1.2.1, the informative table, column "Verification Type (in stack state)", rows float32 and float64
+
+The intermediate type of float32 and float64 is F (§I.8.7); the informative table of §III.1.8.1.2.1 gives float64 for both in the stack state. Both authors raised this and answered alike.
+
+**Working choice.** F, by the numbered definition of §I.8.7; the table is informative.
+
+**Other readings.**
+
+- float64 is the stack type of both. Both readings map float32 and float64 to one stack type, so the relations relate the same pairs; only the name of the type pushed differs. *Effect: it has no established effect on a verdict.*
+
+**Ruling.** None yet.
+
+**Clauses.** None yet. No rule written so far uses this definition.
+
+**Shared definitions.** [`Types.Intermediate`](definitions.md#Codicil.Types.Intermediate)
+
+## F-043
+
+**Kind.** silent
+
+**About.** §I.8.7.1, method-signature compatible-with, rule 3; §II.14.6.1, delegate-assignable-to, rule 2 ("T and D have the same number of parameters")
+
+Rule 3 of method-signature compatible-with relates "each parameter type of P of T, and corresponding type Q of U". It does not say that the two signatures have the same number of parameters, or of generic parameters. Both authors raised this and answered alike on the parameters.
+
+**Working choice.** The two have the same number of parameters (each is paired with one of the other to the end of both lists), and, as author 2 records it, the same number of generic parameters.
+
+**Other readings.**
+
+- Only the parameters that have a counterpart are compared, or the numbers of generic parameters are not compared. *Effect: it accepts something the working choice rejects.*
+
+**Ruling.** None yet.
+
+**Clauses.** None yet. No rule written so far uses this definition.
+
+**Shared definitions.** [`Types.Compatible`](definitions.md#Codicil.Types.Compatible)
+
+## F-044
+
+**Kind.** ambiguous
+
+**About.** §I.8.7, "For the purpose of type compatibility", item iv; Augments, Function Pointer Type Identity, “I.8.7 Assignment compatibility”, amending §I.8.7; §I.8.7.1, method-signature compatible-with, rule 2
+
+The augments document changes item iv of §I.8.7 so that only whether a calling convention is managed or unmanaged is part of a function pointer type: "For the purposes of type identity, the only important bit is whether the calling convention is managed or unmanaged." Rule 2 of method-signature compatible-with still says that the calling conventions "shall match exactly". What else of a convention is compared? Both authors raised this.
+
+**Working choice.** Author 2's record (`ConventionKey`): whether the convention is managed, the number of generic parameters and where a variable argument list starts are compared; which unmanaged convention is not.
+
+**Other readings.**
+
+- Author 1's: only whether the convention is managed is part of the type, so two signatures that differ in a variable argument list can be compatible. *Effect: it accepts something the working choice rejects.*
+- The whole convention is compared, unmanaged variants included, as rule 2 says. *Effect: it rejects something the working choice accepts.*
+
+**Ruling.** None yet.
+
+**Clauses.** None yet. No rule written so far uses this definition.
+
+**Shared definitions.** [`Types.Ty`](definitions.md#Codicil.Types.Ty), [`Types.Compatible`](definitions.md#Codicil.Types.Compatible)
+
+## F-045
+
+**Kind.** conflict
+
+**About.** §III.1.8.1.2.3, rule 6; §I.8.7, Definitions, "The direct base class of a type T", rule 3 and the note after rule 4; §I.8.9.10, paragraph 1; §I.8.9.7, items 2 and 3
+
+Rule 6 of verifier-assignable-to reads "T is boxed V and U is the immediate base class of V." "Immediate base class" is not defined. By rule 3 of the direct base class a value type has the base it is declared to extend, but the note after rule 4 says that "the unboxed form of a value type" has none, and §I.8.9.10 says that "In their unboxed form value types do not inherit from any type".
+
+**Working choice.** Author 2's (`directBase`): an unboxed value type has no direct base class, as the note says, and the immediate base class in rule 6 is the base of the boxed type, System.Enum for an enumeration and System.ValueType otherwise (§I.8.9.10).
+
+**Other readings.**
+
+- Author 1's: the direct base class by rule 3, what the value type is declared to extend. For a declaration that §I.8.9.10 allows the two give the same answers. *Effect: it has no established effect on a verdict.*
+- The note read alone: an unboxed value type has no base class, so rule 6 never applies to a boxed value type. *Effect: it rejects something the working choice accepts.*
+
+**Ruling.** None yet.
+
+**Clauses.** None yet. No rule written so far uses this definition.
+
+**Shared definitions.** [`Types.DirectBase`](definitions.md#Codicil.Types.DirectBase), [`Types.Verifier`](definitions.md#Codicil.Types.Verifier)
+
+## F-046
+
+**Kind.** ambiguous
+
+**About.** §I.8.7.1, method-signature compatible-with, rule 1 and the note to it; §II.22.26, rules 31-32 (EXPLICITTHIS)
+
+The note to rule 1 of method-signature compatible-with says that variables whose signatures have HASTHIS with EXPLICITTHIS "cannot be used in verified code and are unsupported by method-signature compatible-with". Author 2 raised this; author 1 does not represent the case.
+
+**Working choice.** Author 2's: a signature whose `this` is an explicit variable, or not known, is method-signature compatible-with nothing (`Receiver`).
+
+**Other readings.**
+
+- Rule 1 alone: such a signature carries the type of this and is compared like any other. *Effect: it accepts something the working choice rejects.*
+
+**Ruling.** None yet.
+
+**Clauses.** None yet. No rule written so far uses this definition.
+
+**Shared definitions.** [`Types.Ty`](definitions.md#Codicil.Types.Ty), [`Types.Compatible`](definitions.md#Codicil.Types.Compatible)
+
+## F-047
+
+**Kind.** ambiguous
+
+**About.** §I.8.7.1, method-signature compatible-with, rule 4; §I.8.7, paragraph 1 ("No location or value shall have type System.Void.")
+
+Rule 4 of method-signature compatible-with compares the return types by assignable-to, which is defined on location types; no location has type void. How are two methods that return nothing compared? Author 2 raised this; author 1 takes the same side.
+
+**Working choice.** `void` marks a missing result, and it is related to itself by rule 1 of assignable-to and to nothing else.
+
+**Other readings.**
+
+- Rule 4 needs location types: two signatures that return nothing are not method-signature compatible-with each other. *Effect: it rejects something the working choice accepts.*
+
+**Ruling.** None yet.
+
+**Clauses.** None yet. No rule written so far uses this definition.
+
+**Shared definitions.** [`Types.Ty`](definitions.md#Codicil.Types.Ty), [`Types.Compatible`](definitions.md#Codicil.Types.Compatible)
+
+## F-048
+
+**Kind.** silent
+
+**About.** §I.8.7.1, paragraph 1 ("A signature type T"); §I.8.7.3, paragraph 2 ("A location type T"); §I.8.7, Informative text, "transient types"; §III.1.8.1.2.3, rules 2 and 3
+
+Compatible-with is defined on signature types and assignable-to on location types, yet rule 3 of verifier-assignable-to applies assignable-to to verification types, which include the transient types, and its rule 2 lets V range over all types. Are the relations of §I.8.7 defined on transient types? Author 1 raised this; author 2 takes the same side.
+
+**Working choice.** The relations are defined on every type of the model, transient types included; their rules relate a transient type to another only through rules 4 to 9 of verifier-assignable-to.
+
+**Other readings.**
+
+- Compatible-with and assignable-to do not hold of transient types at all. Rule 1 of verifier-assignable-to still gives identity. *Effect: it has no established effect on a verdict.*
+
+**Ruling.** None yet.
+
+**Clauses.** None yet. No rule written so far uses this definition.
+
+**Shared definitions.** [`Types.Assignable`](definitions.md#Codicil.Types.Assignable)
+
+## F-049
+
+**Kind.** ambiguous
+
+**About.** §I.8.7, Informative text, "storage types" and "transient types"; §I.8.7.1, rule 9; §III.1.8.1.2.1, the informative table, row "Method pointer"
+
+The informative text says that method signatures are not storage types. How does a method pointer take part in compatible-with on location types and assignable-to? Author 2 raised this; author 1 takes the same side.
+
+**Working choice.** A method signature types a method pointer, and rule 9 of compatible-with applies to it through rule 1 of §I.8.7.2.
+
+**Other readings.**
+
+- Method pointers are compared by identity alone as locations, so two compatible but different signatures are not assignable-to each other. *Effect: it rejects something the working choice accepts.*
+
+**Ruling.** None yet.
+
+**Clauses.** None yet. No rule written so far uses this definition.
+
+**Shared definitions.** [`Types.Location`](definitions.md#Codicil.Types.Location)
+
+## F-050
+
+**Kind.** silent
+
+**About.** §I.8.7, Definitions, "The underlying type of a type T", rule 1; §I.8.2.2, Table I.1; §II.14.3, paragraph 1
+
+The built-in value types of Table I.1 are types of the class library. The texts do not say outright that none of them is an enumeration type. Author 1 raised this; author 2 takes the same side.
+
+**Working choice.** No built-in type is an enumeration; only a declared type is.
+
+**Other readings.**
+
+- A built-in type is an enumeration where its declaration in the library says so. No admitted text declares one so. *Effect: it has no established effect on a verdict.*
+
+**Ruling.** None yet.
+
+**Clauses.** None yet. No rule written so far uses this definition.
+
+**Shared definitions.** [`Types.Ty`](definitions.md#Codicil.Types.Ty)
 

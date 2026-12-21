@@ -6,6 +6,17 @@ import Codicil.Stack
 import Codicil.Family
 import Codicil.Unowned
 import Codicil.Tables.Numeric
+import Codicil.Exceptions.Findings
+import Codicil.Exceptions.Table
+import Codicil.Exceptions.Regions
+import Codicil.Exceptions.WellFormed
+import Codicil.Exceptions.Flow
+import Codicil.Types.Findings
+import Codicil.Types.Types
+import Codicil.Types.Functions
+import Codicil.Types.Relations
+import Codicil.Types.Merge
+import Codicil.Types.Laws
 import Codicil.Groups.Calls
 import Codicil.Groups.Prefixes
 import Codicil.Families.Ldloc

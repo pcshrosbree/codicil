@@ -299,7 +299,10 @@ these definitions as it is written. Among them are the definitions in
 `Codicil/Instr.lean` that give the conditions of the prefix lines; the page of the
 prefix group lists them. A *shared definition*, such as `addCell`, is also recorded
 with the places in the sources it is written from, and the same page lists those
-places.
+places. A shared definition may also record the findings its statement depends on,
+what a failure of the condition makes the code, and what it leaves out. The
+definitions of the types, the type relations, the merge and exception handling, which
+two blind authors drafted, are recorded in this way; no worked rule uses them yet.
 
 Each predicate over the exception table is written twice, as a proposition and as a
 function to `Bool`, with a proof that the two agree. So are Table III.2 for `add`
@@ -496,8 +499,11 @@ proof that the checker agrees with a rule.
 
 ## 13. Limits of the worked rules
 
-- **Placeholder types.** The verification types and the type relations are not
-  written yet. The worked rules take them as a parameter.
+- **Placeholder types.** The worked rules take the verification types and the type
+  relations as a parameter. The definitions of both now exist, under `Codicil/Types/`,
+  drafted by two blind authors and reconciled, and the worked rules do not use them
+  yet. Nor does the worked rule for `leave` use the definitions under
+  `Codicil/Exceptions/`: it keeps its own.
 - **`call` is partial.** It covers the "typical use" of §III.3.19, items (a) to (e).
   Constructors, `tail.`, the restriction on calling a non-final virtual method, and
   calls to virtual static methods, which the augments document adds, are not

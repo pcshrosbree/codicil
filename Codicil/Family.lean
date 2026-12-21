@@ -45,13 +45,60 @@ structure Family (C : Type) where
 that is more than a lookup of input data. It records every place in the sources
 it is written from, so that an amendment of any of them is not overlooked. -/
 structure Definition where
-  /-- The name of the Lean declaration, or of the group of declarations. -/
+  /-- The full name of the Lean declaration, or of the first of a group of
+  declarations. -/
   name : String
   /-- What it defines, in one line. -/
   defines : String
   /-- The places in the sources it is written from. Never empty. -/
   cites : List Place
   authorship : Authorship
+  /-- The full names of the other Lean declarations it covers, if any. -/
+  others : List String := []
+  /-- The numbers of the findings its statement depends on. -/
+  findings : List Nat := []
+  /-- For a condition: what a failure makes the code. -/
+  onFail : Option Verdict := none
+  /-- If it states less than its sources do: what is left out, and why. -/
+  leftOut : Option String := none
+
+/-- What one definition reconciled from two drafts rests on, written beside the
+definition in its own module, with the findings named in the module's own type
+of finding. -/
+structure Stated (F : Type) where
+  /-- The full names of the Lean declarations the record covers, the main one
+  first. Never empty. -/
+  declarations : List String
+  /-- What it defines, in one line. -/
+  defines : String
+  /-- The places in the sources it is written from. Never empty. -/
+  cites : List Place
+  /-- The findings its statement depends on. -/
+  findings : List F := []
+  /-- The numbers of the findings it depends on that another module of the library
+  states. The registry checks that each names a finding. -/
+  elsewhere : List Nat := []
+  /-- For a condition: what a failure makes the code. -/
+  onFail : Option Verdict := none
+  /-- If it states less than its sources do: what is left out, and why. -/
+  leftOut : Option String := none
+  deriving Repr
+
+/-- The record as a shared definition of the library, written by two blind
+authors and reconciled. -/
+def Stated.toDefinition {F : Type} [Findings F] (s : Stated F) : Definition :=
+  { name := s.declarations.headD ""
+    defines := s.defines
+    cites := s.cites
+    authorship := .blind
+    others := s.declarations.drop 1
+    findings := s.elsewhere ++ s.findings.map fun f => (Findings.info f).number
+    onFail := s.onFail
+    leftOut := s.leftOut }
+
+/-- Every record names a declaration and cites at least one place. -/
+def Stated.allSourced {F : Type} (l : List (Stated F)) : Bool :=
+  l.all fun s => !s.declarations.isEmpty && !s.cites.isEmpty
 
 section
 variable {C F : Type} [Clauses C F] [Findings F] [DecidableEq C] [DecidableEq F]

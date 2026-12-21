@@ -1,0 +1,584 @@
+import Codicil.Family
+
+/-!
+# The findings of the types, the relations and the merge
+
+Every place where the sources do not settle something that the definitions under
+`Codicil/Types/` need: the questions on which the two authors of the definitions read
+the standard differently (F-028 to F-033), the laws that fail (F-034, F-035), the
+questions both authors raised and answered alike (F-036 to F-044), and further
+questions one author raised, whose working choice the text applies (F-045 to F-050).
+
+Three questions are already findings of the library, and are not repeated here:
+
+* F-008 (`Codicil/Unowned.lean`): the merge cites §III.1.8.1.2.2 for "S := T"; it is
+  read as verifier-assignable-to, as both authors read it.
+* F-011 (`Codicil/Families/Ldind.lean`): an unmanaged pointer on the stack is native
+  int. Both authors read §I.8.7 alone and made an unmanaged pointer type a type of its
+  own; the text applies F-011's working choice (`Reading.working`), and states the
+  other readings (`Reading.unmanagedNativeAtIntermediate`,
+  `Reading.unmanagedAsOwnType`).
+* F-013 (`Codicil/Families/Constrained.lean`): "subclass" in the rule for
+  `constrained.` read as verifier-assignable-to; it bears on finding F-033 here.
+
+No clause cites these findings yet: no rule written so far uses the definitions.
+
+Beside its definitions and laws, each module of `Codicil/Types/` lists what each rests
+on, as records of type `Codicil.Stated`: the declarations a record covers, the places
+in the sources it rests on, and the findings its statement depends on.
+-/
+
+namespace Codicil.Types
+
+open Codicil
+
+private def std (p : Partition) (sect : List Nat) (para : String) : Place :=
+  .standard p sect para
+
+/-- The findings of the types, the relations and the merge. -/
+inductive FindingId where
+  | closestSupertype
+  | boxedParamObjectType
+  | vectorsInRule6
+  | boxedParamAssignable
+  | controlledPointers
+  | boxedForm
+  | mergeNotLeast
+  | mergeNotComplete
+  | referenceTypes
+  | reducedItself
+  | leastRelation
+  | pointerElementAssignable
+  | constraintVariable
+  | unconstrainedBoxedParam
+  | floatStackType
+  | parameterCount
+  | callingConvention
+  | immediateBaseClass
+  | explicitReceiver
+  | voidResult
+  | transientDomains
+  | methodPointerLocations
+  | builtinEnumeration
+  deriving DecidableEq, Repr
+
+private def unused : Option String := some "No rule written so far uses this definition."
+
+def FindingId.info : FindingId → Finding
+  | .closestSupertype =>
+    { number := 28
+      kind := .silent
+      about :=
+        [ std .III [1, 8, 1, 3] "paragraph 2, rule 3"
+        , std .I [8, 9, 9] "paragraph 1 (\"The graph of the inherits-relation shall form a singly rooted tree with System.Object at the base\")"
+        , std .I [8, 9, 11] "paragraph 1 (\"Object types form a single inheritance tree; interface types do not\")" ]
+      summary := "Rule 3 of the merge reads \"Otherwise, if S and T are both object types, then \
+        let V be the closest common supertype of S and T then U=V.\" The standard does not \
+        define \"closest common supertype\": neither the order in which one type is closer \
+        than another, nor what happens where no single closest one exists."
+      workingChoice := "The first type on the chain of base classes of S that is also on the \
+        chain of T: the nearest common base class (`Closest`, used by `Merge`). Object types \
+        form a singly rooted tree, so among them it exists and is unique, and rule 3, which \
+        presupposes one closest supertype, always has one. An interface is never the result. \
+        The law that a successful merge gives a least upper bound then fails (finding F-034)."
+      alternatives :=
+        [ { reading := "Author 1's: a type to which both S and T are verifier-assignable-to and \
+              which is verifier-assignable-to every other such type (`LeastClosest`, used by \
+              `MergeLeast`); where there is none, the merge fails. The law of a least upper \
+              bound then holds by this definition (`mergeLeast_isLUB`). It rejects merges the \
+              working choice accepts (two classes extending B that both implement an interface \
+              I that B does not), and it can give an interface where the working choice gives a \
+              class, so that a later use of the merged value as that interface is accepted."
+            effect := .rejectsMore }
+        , { reading := "Any minimal common supertype, where there are several: the merge is then \
+              not a function. Neither author takes it. It can give an interface or a class, \
+              and so accepts some later uses and rejects others."
+            effect := .rejectsMore } ]
+      pending := unused }
+  | .boxedParamObjectType =>
+    { number := 29
+      kind := .ambiguous
+      about :=
+        [ std .III [1, 8, 1, 3] "paragraph 2, rule 3 (\"if S and T are both object types\")"
+        , std .I [8, 9] "the note after the list of explicit type definers (\"Array types, explicitly defined object types, and boxed types are object types\")"
+        , std .I [8, 2, 4] "paragraph 1, sentence 4 (\"A boxed type is an object type and a boxed value is an object\")"
+        , std .III [1, 8, 1, 1] "the paragraph \"In the verification semantics\" (\"This notion of boxed type is extended to generic parameters\")" ]
+      summary := "Is the boxed form of a generic parameter an object type for rule 3 of the \
+        merge? The sentence that calls boxed types object types is a note, and §I.8.2.4 says \
+        it of the boxed form of a value type; nothing says what the supertypes of a boxed \
+        generic parameter are, apart from its constraints."
+      workingChoice := "No (`ObjectType`): only the boxed forms of value types are object \
+        types. The merge of a boxed generic parameter with a type it is not already related \
+        to fails. This is taken under a convention that has been proposed to the maintainer \
+        and is not yet approved: where the text gives no ground to choose between readings, \
+        the reading that accepts less."
+      alternatives :=
+        [ { reading := "Author 1's: every boxed type is an object type, the boxed form of a \
+              generic parameter included (`ObjectTypeWithBoxedParams`). Under author 1's \
+              reading of finding F-028, a boxed X constrained to an interface I merges with a \
+              class D that implements I, to I. Under the working choice of F-028 a boxed \
+              generic parameter has no base class, so the merge fails either way."
+            effect := .acceptsMore } ]
+      pending := unused }
+  | .vectorsInRule6 =>
+    { number := 30
+      kind := .ambiguous
+      about :=
+        [ std .I [8, 7, 1] "rules 5 and 6"
+        , std .I [8, 9, 1] "the paragraph after CLS Rule 16 (\"a vector is distinct from a single-dimensional array of the same element type that has a non-zero lower bound\")" ]
+      summary := "Rule 6 of compatible-with reads \"T is an array with rank r and element type \
+        V, and U is an array with the same rank r and element type W, and V is \
+        array-element-compatible-with W.\" Does it relate vectors, which rule 5 already \
+        covers, to general arrays of rank 1?"
+      workingChoice := "No (`Rule6Shapes` under `Reading.working`): rule 6 relates general \
+        arrays of the same rank. A vector reaches a general array by no rule \
+        (`vector_not_compatible_general`). Under the other reading rule 5 would say nothing \
+        that rule 6 does not, and the standard treats a vector and a general array of rank 1 \
+        as different types."
+      alternatives :=
+        [ { reading := "Author 2's (`Reading.vectorsInRule6`): rule 6 relates any two arrays of \
+              the same rank. int32[] and a general array of rank 1 of int32 are each \
+              compatible-with the other, and through rule 7 such a general array is \
+              compatible-with IList<int32>."
+            effect := .acceptsMore } ]
+      pending := unused }
+  | .boxedParamAssignable =>
+    { number := 31
+      kind := .conflict
+      about :=
+        [ std .III [1, 8, 1, 1] "\"To accommodate generics\", the bullets on generic parameters and boxed generic parameters"
+        , std .I [8, 7, 3] "paragraph 2 (\"A location type T is assignable-to a location type U if one of the following holds\")"
+        , std .III [1, 8, 1, 2, 3] "rules 3 and 8, and the note after them"
+        , std .I [8, 7] "Informative text, \"transient types\"" ]
+      summary := "§III.1.8.1.1 says \"boxed generic parameters: a boxed generic parameter is \
+        assignable-to (§I.8.7.3)the constraint types declared on the generic parameter.\" Rule \
+        8 of verifier-assignable-to says the same of verifier-assignable-to. Is it a rule of \
+        assignable-to?"
+      workingChoice := "No: a boxed generic parameter is verifier-assignable-to its constraints \
+        by rule 8, and assignable-to only itself (`boxed_param_not_assignable`). §I.8.7.3 \
+        defines assignable-to on location types, and a boxed type occurs only on the stack. \
+        If assignable-to already held, rule 8 would add nothing to rule 3 of \
+        verifier-assignable-to. The bullet before it, \"a generic parameter is only \
+        assignable-to (§I.8.7.3) itself\", restates a consequence of §I.8.7.3 and adds no \
+        rule. Against this reading, the sentence names assignable-to and its section."
+      alternatives :=
+        [ { reading := "Author 2's: the sentence adds a rule to assignable-to \
+              (`BoxedConstraintRule`). Verifier-assignable-to is the same under both readings. \
+              No rule written so far tests assignable-to on a boxed type."
+            effect := .notEstablished } ]
+      pending := unused }
+  | .controlledPointers =>
+    { number := 32
+      kind := .ambiguous
+      about :=
+        [ std .I [8, 7] "Definitions, \"The verification type\", rule 2 (\"If T is a managed pointer type S&\")"
+        , std .I [8, 7, 2] "rules 1 and 2 (\"managed pointer types\")"
+        , std .III [1, 8, 1, 2, 2] "paragraph 1 (\"Unlike ordinary managed pointer types\")"
+        , std .III [1, 8, 1, 2, 3] "rules 4 and 5, and the note after them" ]
+      summary := "Do the rules of §I.8.7 for managed pointer types, rule 2 of the verification \
+        type and the rules of §I.8.7.2, apply to a controlled-mutability managed pointer? \
+        §III.1.8.1.2.2 sets these pointers apart from \"ordinary managed pointer types\", and \
+        the note after §III.1.8.1.2.3 counts them among the types that occur only on the \
+        stack."
+      workingChoice := "No (`Reading.working`): a controlled-mutability pointer is its own \
+        verification type, and for §I.8.7.2 it is not a managed pointer type, so compatible-with \
+        on location types is reflexive on every type (`location_refl`). Only rules 4 and 5 of \
+        verifier-assignable-to, which name these pointers, relate them to others."
+      alternatives :=
+        [ { reading := "Author 2's (`Reading.controlledAsOrdinary`): the element of a \
+              controlled-mutability pointer is reduced as rule 2 says, and the pointer counts \
+              as a managed pointer type for §I.8.7.2. A controlled pointer to unsigned int32 is \
+              then assignable-to one to int32, and no rule relates a controlled pointer to \
+              itself as a location type (`location_not_refl_controlledAsOrdinary`). \
+              Verifier-assignable-to gives the same answers, by its rules 4 and 5."
+            effect := .notEstablished } ]
+      pending := unused }
+  | .boxedForm =>
+    { number := 33
+      kind := .ambiguous
+      about :=
+        [ std .III [1, 8, 1, 2, 3] "rules 6 and 7"
+        , std .I [8, 2, 4] "paragraph 1, sentence 1 (\"For every value type, the CTS defines a corresponding reference type called the boxed type.\")"
+        , std .III [4, 1] "Description (\"If typeTok is a reference type, the box instruction does returns val unchanged as obj.\")"
+        , std .III [4, 1] "Verifiability, sentences 2-3"
+        , std .III [1, 8, 1, 1] "the paragraph \"In the verification semantics\"" ]
+      summary := "Rules 6 and 7 of verifier-assignable-to speak of \"boxed V\". What is the boxed \
+        form of a type that is neither a value type nor a generic parameter, such as a class \
+        C, and what is it verifier-assignable-to? §III.2.1 speaks of \"a boxed thisType\" where \
+        thisType may be a reference type."
+      workingChoice := "The boxed form is defined for value types and generic parameters only \
+        (`Boxable`), and the relations say nothing of any other: rules 6 and 7 apply only \
+        when the boxed content is a value type, and boxed C has no base class and no \
+        interfaces. The text: §I.8.2.4 defines the boxed type \"For every value type\"; \
+        §III.1.8.1.1 extends the notion to generic parameters and to nothing else; and of \
+        box, §III.4.1 says \"When typeTok represents a non-nullable value type or a generic \
+        parameter, the resulting type is “boxed” typeTok; when typeTok is Nullable<T>, the \
+        resulting type is “boxed” T.\" and, of a reference type, \"the resulting type is \
+        typeTok.\""
+      alternatives :=
+        [ { reading := "Author 1's: rule 6 takes the base class of whatever V is, so boxed C, \
+              for a class C extending B, is verifier-assignable-to B."
+            effect := .acceptsMore }
+        , { reading := "Author 2's: every boxed type other than a boxed enumeration or generic \
+              parameter has System.ValueType as its base, so boxed C is verifier-assignable-to \
+              System.ValueType and not to B."
+            effect := .acceptsMore } ]
+      pending := unused }
+  | .mergeNotLeast =>
+    { number := 34
+      kind := .failedLaw
+      about :=
+        [ std .III [1, 8, 1, 3] "paragraph 2, rule 3"
+        , std .III [1, 8, 1, 2, 3] "rules 1-9" ]
+      summary := "Is a successful merge a least upper bound, under verifier-assignable-to, of \
+        the two types, and slot by slot of the two stack states? Under the working choice of \
+        finding F-028 it is not. Classes Left and Right extend System.Object and both \
+        implement an interface Shared; they merge to System.Object, and Shared is an upper \
+        bound that System.Object is not verifier-assignable-to (`Siblings.typeCounterexample`, \
+        and `Siblings.stackCounterexample` for stacks of one slot). The passage responsible is \
+        rule 3 of §III.1.8.1.3, read as finding F-028's working choice reads it."
+      workingChoice := "The merge is defined as the working choice of finding F-028 reads the \
+        text, and the law is recorded as failing. Where rule 1 or rule 2 applies the result is \
+        a least upper bound (`comparable_least`)."
+      alternatives :=
+        [ { reading := "Under author 1's reading of finding F-028 the law holds, for types and \
+              for stacks (`mergeLeast_isLUB`, `stackMergeLeast_isLUB`): Left and Right merge to \
+              Shared (`Siblings.mergedLeast`). The effect is that of finding F-028's first other \
+              reading."
+            effect := .rejectsMore } ]
+      pending := unused }
+  | .mergeNotComplete =>
+    { number := 35
+      kind := .failedLaw
+      about :=
+        [ std .III [1, 8, 1, 3] "paragraph 2, rules 3 and 4"
+        , std .III [1, 8, 1, 2, 3] "rules 1-9" ]
+      summary := "Do two types that have a least upper bound under verifier-assignable-to \
+        always merge? No, under either reading of finding F-028. Interfaces I1 and I2 both \
+        require I0; I0 is their least upper bound, but neither is verifier-assignable-to the \
+        other and interfaces are not object types, so rule 4 makes the merge fail \
+        (`Interfaces.not_complete`, `merge_not_complete`). The passage responsible is rule 3 \
+        of §III.1.8.1.3, which applies to object types only."
+      workingChoice := "The merge is defined as the text states it, and the law is recorded as \
+        failing."
+      alternatives :=
+        [ { reading := "Interface types count as object types in rule 3: under author 1's \
+              reading of finding F-028 the counterexample then merges, to I0."
+            effect := .acceptsMore } ]
+      pending := unused }
+  | .referenceTypes =>
+    { number := 36
+      kind := .conflict
+      about :=
+        [ std .I [8, 7] "Definitions, \"A type T is a reference type if and only if\", rules 1-2"
+        , std .I [8, 2, 1] "the list item \"Reference types\""
+        , std .I [8, 9, 2] "paragraph 2, sentence 1 (\"While pointer types are reference types\")"
+        , std .I [8, 2, 4] "paragraph 1, sentence 4"
+        , std .III [1, 8, 1, 2, 3] "rule 9" ]
+      summary := "§I.8.7 says that a type is a reference type \"if and only if\" it is a \
+        possibly-instantiated object, delegate or interface, or an array type. §I.8.2.1 and \
+        §I.8.9.2 count pointer types as reference types, and §I.8.2.4 makes boxed types object \
+        types. Which set is meant in rules 3 and 4 of compatible-with and rule 9 of \
+        verifier-assignable-to, where the null type may go? Both authors raised this and \
+        answered alike."
+      workingChoice := "The definition of §I.8.7 (`Reference`): named classes, delegates and \
+        interfaces, and arrays. Pointer types, boxed types, generic parameters and the null \
+        type are not reference types."
+      alternatives :=
+        [ { reading := "Pointer types and boxed types are reference types too. Rule 9 then makes \
+              the null type verifier-assignable-to them."
+            effect := .acceptsMore } ]
+      pending := unused }
+  | .reducedItself =>
+    { number := 37
+      kind := .conflict
+      about :=
+        [ std .I [8, 7] "Definitions, \"The reduced type of a type T\", rule 2"
+        , std .I [8, 7] "Informative text, \"reduced types\" (\"The reduced types are a subset of the underlying types\")"
+        , std .I [8, 5, 2] "the paragraph on enums (\"Instances of an enum, however, shall be assignable-to the underlying type, and vice versa\")"
+        , std .II [14, 3] "paragraph 1, and the paragraph on binding (\"an unboxed enum freely interconverts with its underlying type\")" ]
+      summary := "Rule 2 of the reduced type reads \"Otherwise, the reduced type is itself.\" \
+        For an enumeration over bool or char, taken as T itself, the enumeration is its own \
+        reduced, verification and intermediate type, and is not assignable-to its underlying \
+        type, against §I.8.5.2; and the reduced types would not be a subset of the underlying \
+        types. Both authors raised this and answered alike."
+      workingChoice := "\"Itself\" is the underlying type of T (`Reduced`): an enumeration over \
+        bool or char reduces to bool or char, and its verification type is int8 or int16."
+      alternatives :=
+        [ { reading := "\"Itself\" is T: such an enumeration is its own reduced, verification \
+              and intermediate type, and is not assignable-to bool, char or int32."
+            effect := .rejectsMore } ]
+      pending := unused }
+  | .leastRelation =>
+    { number := 38
+      kind := .ambiguous
+      about :=
+        [ std .I [8, 7, 1] "paragraph 1 (\"Formally, the compatible-with relation is the smallest relation that is closed under the following rules\")"
+        , std .I [8, 7, 3] "paragraph 2 (\"if one of the following holds\")"
+        , std .III [1, 8, 1, 2, 3] "paragraph 2 (\"if and only if\")" ]
+      summary := "Only compatible-with is said to be the smallest relation closed under its \
+        rules. Assignable-to is introduced with \"if\", and verifier-assignable-to with \"if and \
+        only if\" over rules that refer to the relation itself. Is each the least relation \
+        closed under its rules? Both authors raised this and answered alike."
+      workingChoice := "Yes: each relation is the least closed under its rules, an inductive \
+        definition (`Holds`), with finite derivations."
+      alternatives :=
+        [ { reading := "A larger relation that satisfies the rules is allowed, so that pairs no \
+              finite use of the rules relates may be related."
+            effect := .acceptsMore } ]
+      pending := unused }
+  | .pointerElementAssignable =>
+    { number := 39
+      kind := .silent
+      about :=
+        [ std .III [1, 8, 1, 2, 3] "rules 4 and 5"
+        , std .I [8, 7, 2] "paragraph 3 (pointer-element-compatible-with)" ]
+      summary := "Rules 4 and 5 of verifier-assignable-to use \"V is \
+        pointer-element-assignable-to W\", which no passage defines. Both authors raised this \
+        and answered alike."
+      workingChoice := "V& is pointer-element-compatible-with W& (§I.8.7.2): the two ordinary \
+        managed pointers have the same verification type."
+      alternatives :=
+        [ { reading := "V is assignable-to W: a pointer to int32 could then flow to a \
+              controlled-mutability pointer to native int."
+            effect := .acceptsMore }
+        , { reading := "V is verifier-assignable-to W: a controlled-mutability pointer to a class \
+              is then verifier-assignable-to one to its base class."
+            effect := .acceptsMore }
+        , { reading := "Rules 4 and 5 are unusable, the term being undefined; the merge of the \
+              last paragraph of §III.1.8.1.3 still holds by its own sentence."
+            effect := .rejectsMore } ]
+      pending := unused }
+  | .constraintVariable =>
+    { number := 40
+      kind := .ambiguous
+      about := [ std .III [1, 8, 1, 2, 3] "rule 8" ]
+      summary := "Rule 8 of verifier-assignable-to reads \"T is boxed X for a generic parameter \
+        X and V is a generic constraint declared on parameter X.\" V is bound nowhere, and U \
+        does not occur. Both authors raised this and answered alike."
+      workingChoice := "V is read as U: boxed X is verifier-assignable-to each type constraint \
+        declared on X."
+      alternatives :=
+        [ { reading := "As written: the rule holds for every U as soon as X has a declared \
+              constraint."
+            effect := .acceptsMore } ]
+      pending := unused }
+  | .unconstrainedBoxedParam =>
+    { number := 41
+      kind := .silent
+      about :=
+        [ std .III [1, 8, 1, 2, 3] "rules 6-8"
+        , std .I [8, 7] "Definitions, the note after \"The direct base class\" rule 4 (\"generic parameters have no direct base class\")"
+        , std .II [9, 11] "paragraph 1 (type constraints and special constraints)" ]
+      summary := "A generic parameter has no direct base class and no directly implemented \
+        interfaces, so boxed X is verifier-assignable-to only what rule 8 names. Is boxed X \
+        verifier-assignable-to System.Object when no constraint says so, or to \
+        System.ValueType under a value-type special constraint? Both authors raised this and \
+        answered alike."
+      workingChoice := "No: boxed X is verifier-assignable-to its declared type constraints, \
+        and to what they are verifier-assignable-to, only. The special constraints name no \
+        target."
+      alternatives :=
+        [ { reading := "Boxed X is always verifier-assignable-to System.Object, and to \
+              System.ValueType under a value-type constraint."
+            effect := .acceptsMore } ]
+      pending := unused }
+  | .floatStackType =>
+    { number := 42
+      kind := .conflict
+      about :=
+        [ std .I [8, 7] "Definitions, \"The intermediate type of a type T\", rule 2"
+        , std .III [1, 8, 1, 2, 1] "the informative table, column \"Verification Type (in stack state)\", rows float32 and float64" ]
+      summary := "The intermediate type of float32 and float64 is F (§I.8.7); the informative \
+        table of §III.1.8.1.2.1 gives float64 for both in the stack state. Both authors raised \
+        this and answered alike."
+      workingChoice := "F, by the numbered definition of §I.8.7; the table is informative."
+      alternatives :=
+        [ { reading := "float64 is the stack type of both. Both readings map float32 and \
+              float64 to one stack type, so the relations relate the same pairs; only the name \
+              of the type pushed differs."
+            effect := .notEstablished } ]
+      pending := unused }
+  | .parameterCount =>
+    { number := 43
+      kind := .silent
+      about :=
+        [ std .I [8, 7, 1] "method-signature compatible-with, rule 3"
+        , std .II [14, 6, 1] "delegate-assignable-to, rule 2 (\"T and D have the same number of parameters\")" ]
+      summary := "Rule 3 of method-signature compatible-with relates \"each parameter type of P \
+        of T, and corresponding type Q of U\". It does not say that the two signatures have \
+        the same number of parameters, or of generic parameters. Both authors raised this and \
+        answered alike on the parameters."
+      workingChoice := "The two have the same number of parameters (each is paired with one of \
+        the other to the end of both lists), and, as author 2 records it, the same number of \
+        generic parameters."
+      alternatives :=
+        [ { reading := "Only the parameters that have a counterpart are compared, or the numbers \
+              of generic parameters are not compared."
+            effect := .acceptsMore } ]
+      pending := unused }
+  | .callingConvention =>
+    { number := 44
+      kind := .ambiguous
+      about :=
+        [ std .I [8, 7] "\"For the purpose of type compatibility\", item iv"
+        , .augment "Function Pointer Type Identity" "I.8.7 Assignment compatibility" .I [8, 7]
+        , std .I [8, 7, 1] "method-signature compatible-with, rule 2" ]
+      summary := "The augments document changes item iv of §I.8.7 so that only whether a \
+        calling convention is managed or unmanaged is part of a function pointer type: \"For \
+        the purposes of type identity, the only important bit is whether the calling \
+        convention is managed or unmanaged.\" Rule 2 of method-signature compatible-with still \
+        says that the calling conventions \"shall match exactly\". What else of a convention \
+        is compared? Both authors raised this."
+      workingChoice := "Author 2's record (`ConventionKey`): whether the convention is \
+        managed, the number of generic parameters and where a variable argument list starts \
+        are compared; which unmanaged convention is not."
+      alternatives :=
+        [ { reading := "Author 1's: only whether the convention is managed is part of the type, \
+              so two signatures that differ in a variable argument list can be compatible."
+            effect := .acceptsMore }
+        , { reading := "The whole convention is compared, unmanaged variants included, as rule 2 \
+              says."
+            effect := .rejectsMore } ]
+      pending := unused }
+  | .immediateBaseClass =>
+    { number := 45
+      kind := .conflict
+      about :=
+        [ std .III [1, 8, 1, 2, 3] "rule 6"
+        , std .I [8, 7] "Definitions, \"The direct base class of a type T\", rule 3 and the note after rule 4"
+        , std .I [8, 9, 10] "paragraph 1"
+        , std .I [8, 9, 7] "items 2 and 3" ]
+      summary := "Rule 6 of verifier-assignable-to reads \"T is boxed V and U is the immediate \
+        base class of V.\" \"Immediate base class\" is not defined. By rule 3 of the direct \
+        base class a value type has the base it is declared to extend, but the note after \
+        rule 4 says that \"the unboxed form of a value type\" has none, and §I.8.9.10 says \
+        that \"In their unboxed form value types do not inherit from any type\"."
+      workingChoice := "Author 2's (`directBase`): an unboxed value type has no direct base \
+        class, as the note says, and the immediate base class in rule 6 is the base of the \
+        boxed type, System.Enum for an enumeration and System.ValueType otherwise \
+        (§I.8.9.10)."
+      alternatives :=
+        [ { reading := "Author 1's: the direct base class by rule 3, what the value type is \
+              declared to extend. For a declaration that §I.8.9.10 allows the two give the \
+              same answers."
+            effect := .notEstablished }
+        , { reading := "The note read alone: an unboxed value type has no base class, so rule 6 \
+              never applies to a boxed value type."
+            effect := .rejectsMore } ]
+      pending := unused }
+  | .explicitReceiver =>
+    { number := 46
+      kind := .ambiguous
+      about :=
+        [ std .I [8, 7, 1] "method-signature compatible-with, rule 1 and the note to it"
+        , std .II [22, 26] "rules 31-32 (EXPLICITTHIS)" ]
+      summary := "The note to rule 1 of method-signature compatible-with says that variables \
+        whose signatures have HASTHIS with EXPLICITTHIS \"cannot be used in verified code and \
+        are unsupported by method-signature compatible-with\". Author 2 raised this; author 1 \
+        does not represent the case."
+      workingChoice := "Author 2's: a signature whose `this` is an explicit variable, or not \
+        known, is method-signature compatible-with nothing (`Receiver`)."
+      alternatives :=
+        [ { reading := "Rule 1 alone: such a signature carries the type of this and is compared \
+              like any other."
+            effect := .acceptsMore } ]
+      pending := unused }
+  | .voidResult =>
+    { number := 47
+      kind := .ambiguous
+      about :=
+        [ std .I [8, 7, 1] "method-signature compatible-with, rule 4"
+        , std .I [8, 7] "paragraph 1 (\"No location or value shall have type System.Void.\")" ]
+      summary := "Rule 4 of method-signature compatible-with compares the return types by \
+        assignable-to, which is defined on location types; no location has type void. How \
+        are two methods that return nothing compared? Author 2 raised this; author 1 takes the \
+        same side."
+      workingChoice := "`void` marks a missing result, and it is related to itself by rule 1 \
+        of assignable-to and to nothing else."
+      alternatives :=
+        [ { reading := "Rule 4 needs location types: two signatures that return nothing are not \
+              method-signature compatible-with each other."
+            effect := .rejectsMore } ]
+      pending := unused }
+  | .transientDomains =>
+    { number := 48
+      kind := .silent
+      about :=
+        [ std .I [8, 7, 1] "paragraph 1 (\"A signature type T\")"
+        , std .I [8, 7, 3] "paragraph 2 (\"A location type T\")"
+        , std .I [8, 7] "Informative text, \"transient types\""
+        , std .III [1, 8, 1, 2, 3] "rules 2 and 3" ]
+      summary := "Compatible-with is defined on signature types and assignable-to on location \
+        types, yet rule 3 of verifier-assignable-to applies assignable-to to verification \
+        types, which include the transient types, and its rule 2 lets V range over all types. \
+        Are the relations of §I.8.7 defined on transient types? Author 1 raised this; author 2 \
+        takes the same side."
+      workingChoice := "The relations are defined on every type of the model, transient types \
+        included; their rules relate a transient type to another only through rules 4 to 9 of \
+        verifier-assignable-to."
+      alternatives :=
+        [ { reading := "Compatible-with and assignable-to do not hold of transient types at all. \
+              Rule 1 of verifier-assignable-to still gives identity."
+            effect := .notEstablished } ]
+      pending := unused }
+  | .methodPointerLocations =>
+    { number := 49
+      kind := .ambiguous
+      about :=
+        [ std .I [8, 7] "Informative text, \"storage types\" and \"transient types\""
+        , std .I [8, 7, 1] "rule 9"
+        , std .III [1, 8, 1, 2, 1] "the informative table, row \"Method pointer\"" ]
+      summary := "The informative text says that method signatures are not storage types. How \
+        does a method pointer take part in compatible-with on location types and \
+        assignable-to? Author 2 raised this; author 1 takes the same side."
+      workingChoice := "A method signature types a method pointer, and rule 9 of \
+        compatible-with applies to it through rule 1 of §I.8.7.2."
+      alternatives :=
+        [ { reading := "Method pointers are compared by identity alone as locations, so two \
+              compatible but different signatures are not assignable-to each other."
+            effect := .rejectsMore } ]
+      pending := unused }
+  | .builtinEnumeration =>
+    { number := 50
+      kind := .silent
+      about :=
+        [ std .I [8, 7] "Definitions, \"The underlying type of a type T\", rule 1"
+        , std .I [8, 2, 2] "Table I.1"
+        , std .II [14, 3] "paragraph 1" ]
+      summary := "The built-in value types of Table I.1 are types of the class library. The \
+        texts do not say outright that none of them is an enumeration type. Author 1 raised \
+        this; author 2 takes the same side."
+      workingChoice := "No built-in type is an enumeration; only a declared type is."
+      alternatives :=
+        [ { reading := "A built-in type is an enumeration where its declaration in the library \
+              says so. No admitted text declares one so."
+            effect := .notEstablished } ]
+      pending := unused }
+
+/-- The findings, in order. -/
+def FindingId.all : List FindingId :=
+  [ .closestSupertype, .boxedParamObjectType, .vectorsInRule6, .boxedParamAssignable
+  , .controlledPointers, .boxedForm, .mergeNotLeast, .mergeNotComplete, .referenceTypes
+  , .reducedItself, .leastRelation, .pointerElementAssignable, .constraintVariable
+  , .unconstrainedBoxedParam, .floatStackType, .parameterCount, .callingConvention
+  , .immediateBaseClass, .explicitReceiver, .voidResult, .transientDomains
+  , .methodPointerLocations, .builtinEnumeration ]
+
+instance : Findings FindingId where
+  info := FindingId.info
+  all := FindingId.all
+
+/-- The findings are numbered in order from 28. -/
+theorem findings_numbered :
+    FindingId.all.map (fun f => (FindingId.info f).number) = (List.range 23).map (· + 28) := by
+  decide
+
+/-- Every finding gives at least one other reading. -/
+theorem findings_have_readings : findingsHaveReadings FindingId = true := by decide
+
+/-- Every finding says why no clause cites it yet. -/
+theorem findings_pending : (FindingId.all.all fun f => (FindingId.info f).pending.isSome) = true := by
+  decide
+
+end Codicil.Types

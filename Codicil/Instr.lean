@@ -1,5 +1,7 @@
 import Codicil.Augments
 import Codicil.Unowned
+import Codicil.Exceptions.Findings
+import Codicil.Types.Findings
 import Codicil.Groups.Prefixes
 import Codicil.Families.Ldloc
 import Codicil.Families.Stloc
@@ -117,10 +119,13 @@ inductive FindingId where
   | constrained (f : Constrained.FindingId)
   | augments (f : Augments.FindingId)
   | unowned (f : Unowned.FindingId)
+  | exceptions (f : Exceptions.FindingId)
+  | types (f : Types.FindingId)
   deriving DecidableEq, Repr
 
 /-- The findings of the library, in parts: those of each group of shared clauses,
-of each family, of the augments document, and those no module owns yet. The
+of each family, of the augments document, those no module owns yet, and those of
+the shared definitions of exception handling and of the types. The
 checks across the library are proved part by part, so that none of them
 evaluates one list of every clause. One check does read one list about every
 finding: that no two findings share a number. -/
@@ -136,7 +141,9 @@ def findingParts : List (List FindingId) :=
   , (Findings.all (F := Ldind.FindingId)).map .ldind
   , (Findings.all (F := Constrained.FindingId)).map .constrained
   , (Findings.all (F := Augments.FindingId)).map .augments
-  , (Findings.all (F := Unowned.FindingId)).map .unowned ]
+  , (Findings.all (F := Unowned.FindingId)).map .unowned
+  , (Findings.all (F := Exceptions.FindingId)).map .exceptions
+  , (Findings.all (F := Types.FindingId)).map .types ]
 
 instance : Findings FindingId where
   info
@@ -152,6 +159,8 @@ instance : Findings FindingId where
     | .constrained f => Findings.info f
     | .augments f => Findings.info f
     | .unowned f => Findings.info f
+    | .exceptions f => Findings.info f
+    | .types f => Findings.info f
   all := findingParts.flatten
 
 inductive Clause where

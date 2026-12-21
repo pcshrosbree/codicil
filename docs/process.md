@@ -9,13 +9,14 @@
 
 # How the work is done
 
-> **TL;DR:** No batch of the specification has been written by this procedure yet.
-> Two authors will draft each batch independently, with no access to each other's
-> work, the rest of the repository or the network. The lead will reconcile the two
-> drafts and record every difference. The reading is committed before anyone observes
-> what an implementation does, and those who write the rules never make the
-> observations. The worked rules in the repository today, which show the format, each
-> had one author.
+> **TL;DR:** Two authors draft each batch of the specification independently, with no
+> access to each other's work, the rest of the repository or the network. The lead
+> reconciles the two drafts and records every difference. The first two batches, the
+> shared definitions, have been written this way; their differences are in
+> [`DIFFERENCES.md`](../DIFFERENCES.md) and await the maintainer's rulings. The reading
+> is committed before anyone observes what an implementation does, and those who write
+> the rules never make the observations. The worked rules in the repository today,
+> which show the format, each had one author.
 
 The [charter](../CHARTER.md), section 5, states the principles. This page gives the
 procedure. Where a step has not been carried out yet, it says so.
@@ -98,8 +99,13 @@ author runs in a sandbox in which:
 
 Before the first batch, a test run of each author process must show all four, and the
 advisor checks the records of both test runs. **Both test runs have been made, and
-the advisor has checked their records: each showed all four.** No batch has started
-yet.
+the advisor has checked their records: each showed all four.**
+
+The first two batches, `definitions-1` and `definitions-2`, were drafted in these
+sandboxes, and the advisor checked the record of each of the four runs. For the two
+runs of one of the author processes, the text of the test that the sandbox runs when
+it starts was not saved. The advisor audited the full transcripts and request logs of
+those two runs instead, and found no access outside the folder and the toolchain.
 
 Each draft records how its author was confined. If an author reaches the network, or
 reads a file in neither its folder nor the Lean toolchain, its draft is discarded, the
@@ -128,10 +134,21 @@ The lead reads the two drafts side by side and writes the reconciled text.
   worked rules, that rule is a third draft. It is compared with the two drafts in the
   same way, and it has no more weight than either.
 
+For the first two batches the lead worked with two assistants, AI models that it
+directed, one for each batch. Each first listed every difference between the two
+drafts, and then wrote the reconciled Lean text to the lead's decisions. The lead
+checked the lists against the drafts and the standard, chose the working choices,
+wrote [`DIFFERENCES.md`](../DIFFERENCES.md) and reviewed the reconciled text. The
+advisor read the passages independently before the reconciled text was finished, and
+some working choices changed on its reading; `DIFFERENCES.md` says where.
+
 Each family's generated page says how its rule was written: by two blind authors (two
 authors, neither of whom saw the other's draft), by one author as an example, or by one
 author as a third draft (a rule the lead has written before the authors draft it, as in
-the last item above). Every worked rule in the repository today had one author.
+the last item above). Every worked rule in the repository today had one author. The
+shared definitions under `Codicil/Types/` and `Codicil/Exceptions/` were written by two
+blind authors and reconciled; [the definitions page](generated/definitions.md) says so
+of each.
 
 ## 4. Checks before anything is published
 

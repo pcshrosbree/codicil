@@ -1,4 +1,6 @@
 import Codicil.Instr
+import Codicil.Exceptions.Flow
+import Codicil.Types.Laws
 
 /-!
 # Every family, finding and ruling, and the checks across them
@@ -43,7 +45,7 @@ def distinct {α : Type} [DecidableEq α] : List α → Bool
 
 The clauses of the library are the clauses of the prefix lines and of each family
 (`clauseParts`), and its findings are those of each group, of each family, and
-of two modules that own findings but no clause (`findingParts`). A property of
+of the modules that own findings but no clause (`findingParts`). A property of
 every clause is proved for each part, from what the family's own module proves,
 and the whole follows. No check evaluates one list of every clause, so the cost
 of a check does not grow faster than the library. -/
@@ -183,6 +185,10 @@ theorem every_finding_listed (x : FindingId) : x ∈ Findings.all (F := FindingI
     exact finding_listed_of_part .augments (by simp [findingParts]) x (by cases x <;> decide)
   | unowned x =>
     exact finding_listed_of_part .unowned (by simp [findingParts]) x (by cases x <;> decide)
+  | exceptions x =>
+    exact finding_listed_of_part .exceptions (by simp [findingParts]) x (by cases x <;> decide)
+  | types x =>
+    exact finding_listed_of_part .types (by simp [findingParts]) x (by cases x <;> decide)
 
 /-! ## Families and clauses -/
 
@@ -269,7 +275,7 @@ theorem pending_reasons_given :
     ((Findings.all (F := FindingId)).all fun x => (Findings.info x).pending != some "") = true := by
   refine all_flatten_of findingParts _ fun part h => ?_
   simp only [findingParts, List.mem_cons, List.not_mem_nil, or_false] at h
-  rcases h with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> decide
+  rcases h with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> decide
 
 /-- Every place in the augments document that a finding is about names a heading
 that is in the table, under its area, and, where it names a section, one that the
@@ -280,13 +286,14 @@ theorem finding_places_known :
       (Findings.info x).about.all Place.augmentKnown) = true := by
   refine all_flatten_of findingParts _ fun part h => ?_
   simp only [findingParts, List.mem_cons, List.not_mem_nil, or_false] at h
-  rcases h with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> decide
+  rcases h with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> decide
 
 /-- The clauses that can cite a finding. A clause's sources can name only the
 findings of its own family and of the groups its family uses, so a finding of a
 family can be cited only by that family's clauses, and a finding of the group for
 calls only by the clauses of the families that use the group. No clause can name
-a finding of the augments document or one that no module owns.
+a finding of the augments document, one that no module owns, or one of the shared
+definitions, which no rule uses yet.
 `citers_complete` proves that this leaves no citing clause out. -/
 def FindingId.citers : FindingId → List Clause
   | .prefixes _ => prefixClauses
@@ -299,7 +306,7 @@ def FindingId.citers : FindingId → List Clause
   | .leave _ => Clause.of .leave
   | .ldind _ => Clause.of .ldind
   | .constrained _ => Clause.of .constrained
-  | .augments _ | .unowned _ => []
+  | .augments _ | .unowned _ | .exceptions _ | .types _ => []
 
 /-- Does some clause cite the finding? -/
 def FindingId.cited (x : FindingId) : Bool :=
@@ -322,7 +329,7 @@ theorem findings_cited_or_pending :
       x.cited != (Findings.info x).pending.isSome) = true := by
   refine all_flatten_of findingParts _ fun part h => ?_
   simp only [findingParts, List.mem_cons, List.not_mem_nil, or_false] at h
-  rcases h with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> decide
+  rcases h with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> decide
 
 /-- No clause cites a finding one of whose readings has an effect that is not
 established. When a rule first needs such a finding, the effect is worked out in
@@ -333,7 +340,7 @@ theorem cited_findings_have_established_effects :
       !x.cited || (Findings.info x).effectsEstablished) = true := by
   refine all_flatten_of findingParts _ fun part h => ?_
   simp only [findingParts, List.mem_cons, List.not_mem_nil, or_false] at h
-  rcases h with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> decide
+  rcases h with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> decide
 
 /-! ## Rulings -/
 
@@ -452,8 +459,31 @@ clauses, a shared definition, and later the judgments on whole methods. Each of
 them is listed here with the places it cites. The checks below are proved for
 each of them in turn. -/
 
+/-- The shared definitions written so far, in parts: the table of binary numeric
+operations, and the definitions of each module of `Codicil/Types/` and of
+`Codicil/Exceptions/`. The checks below are proved part by part. -/
+def definitionParts : List (List Definition) :=
+  [ [addTable]
+  , Types.typesStated.map Stated.toDefinition
+  , Types.functionsStated.map Stated.toDefinition
+  , Types.relationsStated.map Stated.toDefinition
+  , Types.mergeStated.map Stated.toDefinition
+  , Types.lawsStated.map Stated.toDefinition
+  , Exceptions.tableStated.map Stated.toDefinition
+  , Exceptions.regionsStated.map Stated.toDefinition
+  , Exceptions.wellFormedStated.map Stated.toDefinition
+  , Exceptions.flowStated.map Stated.toDefinition ]
+
 /-- The shared definitions written so far. -/
-def definitions : List Definition := [addTable]
+def definitions : List Definition := definitionParts.flatten
+
+/-- Every finding that a shared definition says it depends on is a finding of the
+library. Proved for the definitions of each part. -/
+theorem definition_findings_listed :
+    (definitions.all fun d => d.findings.all fun n => findingNumbers.contains n) = true := by
+  refine all_flatten_of definitionParts _ fun part h => ?_
+  simp only [definitionParts, List.mem_cons, List.not_mem_nil, or_false] at h
+  rcases h with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> decide
 
 /-- What kind of thing cites the sources. -/
 inductive CitingKind where
@@ -479,15 +509,31 @@ def Clause.ofGroup : Clause → Bool
   | .call (.calls _) | .callvirt (.calls _) | .constrained (.calls _) => true
   | _ => false
 
-/-- Everything that cites the sources. A family is counted with the section that
-describes it and the places its own clauses cite. -/
-def citing : List Citing :=
+/-- A shared definition, as something that cites the sources. -/
+def Definition.citing (d : Definition) : Citing :=
+  { kind := .definition, name := d.name, places := d.cites }
+
+/-- The families and the groups of shared clauses, as things that cite the
+sources. A family is counted with the section that describes it and the places
+its own clauses cite. -/
+def citingRules : List Citing :=
   (families.map fun f =>
     { kind := .family, name := f.name
       places := f.describedIn :: placesOf (f.shape.clauses.filter fun c => !c.ofGroup) })
   ++ [ { kind := .group, name := "prefixes", places := placesOf (Clauses.all (C := Prefixes.Clause)) }
      , { kind := .group, name := "calls", places := placesOf (Clauses.all (C := Calls.Clause)) } ]
-  ++ definitions.map fun d => { kind := .definition, name := d.name, places := d.cites }
+
+/-- Everything that cites the sources: the families, the groups of shared clauses
+and the shared definitions. -/
+def citing : List Citing := citingRules ++ definitions.map Definition.citing
+
+/-- A property of everything that cites the sources holds if it holds of each
+family and group, and of the definitions of each part. -/
+theorem citing_all_of (p : Citing → Bool) (hr : citingRules.all p = true)
+    (hd : ∀ part, part ∈ definitionParts → part.all (fun d => p d.citing) = true) :
+    citing.all p = true := by
+  simp only [citing, List.all_append, Bool.and_eq_true, List.all_map]
+  exact ⟨hr, all_flatten_of definitionParts (fun d => p d.citing) hd⟩
 
 /-- The sections of the standard it cites. -/
 def Citing.sections (u : Citing) : List (Partition × List Nat) :=
@@ -516,7 +562,7 @@ structure AugmentNote where
   line : Nat
   reason : String
 
-def augmentNotes : List AugmentNote :=
+def ruleAugmentNotes : List AugmentNote :=
   [ { name := "call", line := 846
       reason := "This heading changes the Description of call to include calls to virtual \
         static methods. The call rule written so far covers only the typical use of call and \
@@ -570,6 +616,120 @@ def augmentNotes : List AugmentNote :=
         it runs. It changes nothing about which instruction a prefix may precede, or about \
         how prefixes combine." } ]
 
+/-- The same note for each of several names. -/
+def notesFor (line : Nat) (reason : String) (names : List String) : List AugmentNote :=
+  names.map fun name => { name, line, reason }
+
+/-- The notes for the definitions under `Codicil/Types/`, one list for each heading.
+Most of these definitions cite §I.8.7 or a section within it, which three headings of
+the augments document amend. Each definition a heading touches is named, so that a
+new definition is not covered without being looked at. -/
+def typeAugmentNotes : List (List AugmentNote) :=
+  [ notesFor 892
+      "The text under this heading adds a relation, covariant-return-compatible-with, \
+        that governs the overriding of methods. It changes no rule of the relations of \
+        §I.8.7.1, and no definition under `Codicil/Types/` uses the new relation, which \
+        the library does not define."
+      [ "Codicil.Types.Ty"
+      , "Codicil.Types.ArityOk"
+      , "Codicil.Types.Reading"
+      , "Codicil.Types.Underlying"
+      , "Codicil.Types.Reduced"
+      , "Codicil.Types.Verification"
+      , "Codicil.Types.Intermediate"
+      , "Codicil.Types.DirectBase"
+      , "Codicil.Types.Interfaces"
+      , "Codicil.Types.Reference"
+      , "Codicil.Types.Assignable"
+      , "Codicil.Types.Verifier"
+      , "Codicil.Types.certificate_iff"
+      , "Codicil.Types.Closest"
+      , "Codicil.Types.compatible_refl"
+      , "Codicil.Types.verifier_refl"
+      , "Codicil.Types.vector_not_compatible_general"
+      , "Codicil.Types.controlled_assignable_differs"
+      , "Codicil.Types.Vectors.array_not_least"
+      , "Codicil.Types.region_list" ]
+  , notesFor 955
+      "The text under this heading changes item iv of the list on determining a type \
+        from a signature: only whether a calling convention is managed or unmanaged is \
+        part of a function pointer type. The model of method signature types \
+        (`Codicil.Types.Ty`) and the rules of compatible-with \
+        (`Codicil.Types.Compatible`, finding F-044) cite it. This definition takes method \
+        signature types as that model gives them, and the text changes nothing else that \
+        §I.8.7 defines."
+      [ "Codicil.Types.ArityOk"
+      , "Codicil.Types.Reading"
+      , "Codicil.Types.Underlying"
+      , "Codicil.Types.Reduced"
+      , "Codicil.Types.Verification"
+      , "Codicil.Types.Intermediate"
+      , "Codicil.Types.DirectBase"
+      , "Codicil.Types.Interfaces"
+      , "Codicil.Types.Reference"
+      , "Codicil.Types.Location"
+      , "Codicil.Types.Assignable"
+      , "Codicil.Types.Verifier"
+      , "Codicil.Types.certificate_iff"
+      , "Codicil.Types.Closest"
+      , "Codicil.Types.compatible_refl"
+      , "Codicil.Types.location_refl"
+      , "Codicil.Types.location_not_refl_controlledAsOrdinary"
+      , "Codicil.Types.assignable_refl"
+      , "Codicil.Types.verifier_refl"
+      , "Codicil.Types.int32_native_both"
+      , "Codicil.Types.vector_not_compatible_general"
+      , "Codicil.Types.controlled_assignable_differs"
+      , "Codicil.Types.Vectors.array_not_least"
+      , "Codicil.Types.region_list" ]
+  , notesFor 1019
+      "The text under this heading changes only the section from which the byref \
+        constraint is referenced, in the list on determining a type from a signature. It \
+        changes no definition of §I.8.7."
+      [ "Codicil.Types.ArityOk"
+      , "Codicil.Types.Reading"
+      , "Codicil.Types.Underlying"
+      , "Codicil.Types.Reduced"
+      , "Codicil.Types.Verification"
+      , "Codicil.Types.Intermediate"
+      , "Codicil.Types.DirectBase"
+      , "Codicil.Types.Interfaces"
+      , "Codicil.Types.Reference"
+      , "Codicil.Types.Compatible"
+      , "Codicil.Types.Location"
+      , "Codicil.Types.Assignable"
+      , "Codicil.Types.Verifier"
+      , "Codicil.Types.certificate_iff"
+      , "Codicil.Types.Closest"
+      , "Codicil.Types.compatible_refl"
+      , "Codicil.Types.location_refl"
+      , "Codicil.Types.location_not_refl_controlledAsOrdinary"
+      , "Codicil.Types.assignable_refl"
+      , "Codicil.Types.verifier_refl"
+      , "Codicil.Types.int32_native_both"
+      , "Codicil.Types.vector_not_compatible_general"
+      , "Codicil.Types.controlled_assignable_differs"
+      , "Codicil.Types.Vectors.array_not_least"
+      , "Codicil.Types.region_list" ]
+  , notesFor 1022
+      "The text under this heading adds that an unmanaged pointer type cannot point to a \
+        managed pointer. It does not bear on which types are value types or object types."
+      [ "Codicil.Types.ValueType"
+      , "Codicil.Types.ObjectType" ]
+  , notesFor 434
+      "For §I.8.9.5 the text changes when a type initializer runs. It does not bear on \
+        which types are value types or object types."
+      [ "Codicil.Types.ValueType"
+      , "Codicil.Types.ObjectType" ]
+  , notesFor 1039
+      "The text under this heading changes what a managed pointer may point to, and \
+        permits a null managed pointer. It does not bear on the verification type of any \
+        type."
+      [ "Codicil.Types.Verification" ] ]
+
+/-- Every note. -/
+def augmentNotes : List AugmentNote := ruleAugmentNotes ++ typeAugmentNotes.flatten
+
 /-- The headings that touch a section it cites, and that it neither cites nor
 has a note for. By line. -/
 def Citing.overlooked (u : Citing) : List Nat :=
@@ -585,10 +745,13 @@ that a family, a group of shared clauses or a shared definition cites, it cites
 the amendment or has a note for that heading. `augment_note_reasons_given` checks
 that the note gives a reason; whether the reason is a good one is for a reader. -/
 theorem no_augment_overlooked : (citing.all fun u => u.overlooked.isEmpty) = true := by
-  simp only [citing, families, definitions, List.map_cons, List.map_nil, List.cons_append,
-    List.nil_append, List.all_cons, List.all_nil, Bool.and_true, Bool.and_eq_true]
-  repeat' apply And.intro
-  all_goals decide
+  refine citing_all_of _ ?_ fun part h => ?_
+  · simp only [citingRules, families, List.map_cons, List.map_nil, List.cons_append,
+      List.nil_append, List.all_cons, List.all_nil, Bool.and_true, Bool.and_eq_true]
+    repeat' apply And.intro
+    all_goals decide
+  · simp only [definitionParts, List.mem_cons, List.not_mem_nil, or_false] at h
+    rcases h with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> decide
 
 /-- Every note is for something that exists and a heading that exists, and is
 needed: the heading touches a section it cites, and it does not cite the
@@ -599,9 +762,14 @@ theorem augment_notes_needed :
         u.name == n.name
           && augments.any fun a => a.line == n.line && u.touchedBy a && !u.citesAugment a)
       = true := by
-  simp only [augmentNotes, List.all_cons, List.all_nil, Bool.and_true, Bool.and_eq_true]
-  repeat' apply And.intro
-  all_goals decide
+  simp only [augmentNotes, List.all_append, Bool.and_eq_true]
+  constructor
+  · simp only [ruleAugmentNotes, List.all_cons, List.all_nil, Bool.and_true, Bool.and_eq_true]
+    repeat' apply And.intro
+    all_goals decide
+  · refine all_flatten_of typeAugmentNotes _ fun part h => ?_
+    simp only [typeAugmentNotes, List.mem_cons, List.not_mem_nil, or_false] at h
+    rcases h with rfl | rfl | rfl | rfl | rfl | rfl <;> decide
 
 /-- Every note gives a reason. -/
 theorem augment_note_reasons_given : (augmentNotes.all fun n => n.reason != "") = true := by
@@ -613,9 +781,12 @@ area, and, where it names a section, one that the heading amends.
 `finding_places_known` says the same of the places the findings are about. -/
 theorem augment_places_known :
     (citing.all fun u => u.places.all Place.augmentKnown) = true := by
-  simp only [citing, families, definitions, List.map_cons, List.map_nil, List.cons_append,
-    List.nil_append, List.all_cons, List.all_nil, Bool.and_true, Bool.and_eq_true]
-  repeat' apply And.intro
-  all_goals decide
+  refine citing_all_of _ ?_ fun part h => ?_
+  · simp only [citingRules, families, List.map_cons, List.map_nil, List.cons_append,
+      List.nil_append, List.all_cons, List.all_nil, Bool.and_true, Bool.and_eq_true]
+    repeat' apply And.intro
+    all_goals decide
+  · simp only [definitionParts, List.mem_cons, List.not_mem_nil, or_false] at h
+    rcases h with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> decide
 
 end Codicil

@@ -4,9 +4,11 @@
 
 ## Shared definitions, with their sources
 
-A shared definition is a table, predicate or function that rules use and that is more than a lookup of what the instruction or the method supplies. Each records the places in the sources it is written from. These are checked, as a rule's are, so that no amendment made by the [augments document](augments.md), the .NET runtime's addendum to ECMA-335, is overlooked.
+A shared definition is a table, predicate or function that rules use, or will use, and that is more than a lookup of what the instruction or the method supplies. Each records the places in the sources it is written from. These are checked, as a rule's are, so that no amendment made by the [augments document](augments.md), the .NET runtime's addendum to ECMA-335, is overlooked. A definition may also record the findings its statement depends on (the open questions listed in [the index by finding](by-finding.md)), what a failure of the condition makes the code, and what it leaves out. A theorem is printed without its proof. The definitions are grouped by the file they are written in.
 
-### [`addCell`](definitions.md#Codicil.addCell)
+### Shared definitions in `Codicil/Tables/Numeric.lean`
+
+#### [`addCell`](definitions.md#Codicil.addCell)
 
 **Defines.** Table III.2, Binary Numeric Operations, as it applies to add.
 
@@ -17,6 +19,3649 @@ A shared definition is a table, predicate or function that rules use and that is
 - §III.1.5, the sentences on Table III.2 (boxes marked ✗; shaded boxes) ([§III.1.5](by-section.md#III.1.5))
 
 **Written by.** One author, so far. Two further authors are each to draft this definition without seeing it or each other's draft. This one is then compared with their two drafts, as a third draft with no more weight than either.
+
+### Shared definitions in `Codicil/Types/Types.lean`
+
+<a id="Codicil.Types.Ty"></a>
+
+#### `Types.Ty`
+
+**With.** `Types.Args`, `Types.Width`, `Types.TypeKind`, `Types.ArrayShape`, `Types.ConventionKey`, `Types.Receiver`, `Types.Variance`, `Types.Program`, `Types.Args.length`.
+
+**Defines.** the types, and what a program declares about them.
+
+**Written from.**
+
+- §I.8.7, Notation ("T is of the form N<{Xi ← Ti}>") ([§I.8.7](by-section.md#I.8.7))
+- §I.8.7, "For the purpose of type compatibility when determining a type from a signature", items i-iv ([§I.8.7](by-section.md#I.8.7))
+- Augments, Function Pointer Type Identity, “I.8.7 Assignment compatibility”, amending §I.8.7 ([§I.8.7](by-section.md#I.8.7))
+- Augments, Ref Fields, “I.8.7”, amending §I.8.7 ([§I.8.7](by-section.md#I.8.7))
+- §I.8.7, Informative text, the six type subsets, and "Treatment of floating-point types", paragraph 1 ([§I.8.7](by-section.md#I.8.7))
+- §I.8.7, Definitions, direct base class rule 3 and interfaces directly implemented rule 1 ("with any occurrence of X1,...,Xn in S1,...,Sm replaced by the corresponding T1,...,Tn") ([§I.8.7](by-section.md#I.8.7))
+- §I.8.2.2, Table I.1 ([§I.8.2.2](by-section.md#I.8.2.2))
+- §I.8.2.1.1, paragraph 1 (managed pointers) ([§I.8.2.1.1](by-section.md#I.8.2.1.1))
+- Augments, Ref Fields, “I.8.2.1.1 Managed pointers and related types”, amending §I.8.2.1.1 ([§I.8.2.1.1](by-section.md#I.8.2.1.1))
+- §I.8.9.1, the paragraph after CLS Rule 16 (vectors, general arrays, "Zero-dimensional arrays are not supported") ([§I.8.9.1](by-section.md#I.8.9.1))
+- §I.8.9.2, paragraph 1 (unmanaged pointers) ([§I.8.9.2](by-section.md#I.8.9.2))
+- Augments, Ref Fields, “I.8.9.2”, amending §I.8.9.2 ([§I.8.9.2](by-section.md#I.8.9.2))
+- §II.14.3, paragraph 1 (the underlying integer types of an enum) ([§II.14.3](by-section.md#II.14.3))
+- §II.9.5, paragraphs 1-2 (variance) ([§II.9.5](by-section.md#II.9.5))
+- §I.8.7.1, method-signature compatible-with, rules 1-2 and the note to rule 1 ([§I.8.7.1](by-section.md#I.8.7.1))
+- §III.1.8.1.1, the paragraphs on boxed types and boxed generic parameters ([§III.1.8.1.1](by-section.md#III.1.8.1.1))
+- §III.1.8.1.2.1, paragraph 3 (the null type) ([§III.1.8.1.2.1](by-section.md#III.1.8.1.2.1))
+- §III.1.8.1.2.2, paragraph 1 (controlled-mutability managed pointers) ([§III.1.8.1.2.2](by-section.md#III.1.8.1.2.2))
+
+**Depends on.** [F-044](by-finding.md#f-044), [F-046](by-finding.md#f-046), [F-047](by-finding.md#f-047), [F-050](by-finding.md#f-050).
+
+**Left out.** Custom modifiers (ignored by §I.8.7, item iii); array bounds; whether a type may occur where it is used; the instantiation of a generic declaration, which is taken as input, already applied, and is not checked.
+
+**Written by.** Two blind authors: each drafted the definition from the sources without seeing the other's draft, and the two drafts were reconciled.
+
+```lean
+/-- The types. Names are resolved: a declared type is identified by a number. A
+built-in type and its name in the class library (Table I.1) are written the same way.
+`void` marks a method that returns no value; no location or value has it (§I.8.7,
+paragraph 1). -/
+inductive Ty where
+  /-- A built-in integer type; `unsigned` for the unsigned ones. -/
+  | integer (width : Width) (unsigned : Bool)
+  /-- An enumeration over an integer type (§II.14.3). -/
+  | enumeration (name : Nat) (width : Width) (unsigned : Bool)
+  /-- An enumeration over `bool` (§II.14.3). -/
+  | boolEnum (name : Nat)
+  /-- An enumeration over `char` (§II.14.3). -/
+  | charEnum (name : Nat)
+  | boolean | character | f32 | f64
+  /-- The floating-point type F (§I.8.7, "Treatment of floating-point types"). It is
+  an intermediate type and not a storage type. -/
+  | floating
+  | typedref
+  /-- A possibly instantiated class, delegate, interface or value type. -/
+  | named (kind : TypeKind) (name : Nat) (args : Args)
+  /-- A generic parameter. The number identifies the parameter with its binder. -/
+  | param (id : Nat)
+  | array (shape : ArrayShape) (elem : Ty)
+  /-- An unmanaged pointer type `T*` (§I.8.9.2). -/
+  | unmanaged (elem : Ty)
+  /-- A managed pointer type `T&` (§I.8.2.1.1). -/
+  | byref (elem : Ty)
+  /-- A controlled-mutability managed pointer to `elem` (§III.1.8.1.2.2). -/
+  | controlled (elem : Ty)
+  /-- The boxed form of `elem` (§I.8.2.4, §III.1.8.1.1). It is defined for a value
+  type and a generic parameter only (`Boxable`, finding F-033). -/
+  | boxed (elem : Ty)
+  /-- The null type (§III.1.8.1.2.1). -/
+  | null
+  | void
+  /-- A method signature type: the type of a method pointer. -/
+  | method (key : ConventionKey) (receiver : Receiver) (params : Args) (result : Ty)
+  deriving DecidableEq
+
+/-- A list of types. -/
+inductive Args where
+  | nil
+  | cons (head : Ty) (tail : Args)
+  deriving DecidableEq
+
+/-- The width of a built-in integer type (Table I.1, §I.8.2.2). -/
+inductive Width where
+  | w8 | w16 | w32 | w64 | native
+  deriving DecidableEq, Repr
+
+/-- The kind of a declared type that is named: a class, a delegate, an interface,
+or a value type (§I.8.9). Enumerations have their own constructors of `Ty`. -/
+inductive TypeKind where
+  | classType | delegate | iface | value
+  deriving DecidableEq, Repr
+
+/-- An array type is a vector, one of the "single dimensional, zero-based arrays
+(also known as vectors)", or a general array of some rank (§I.8.9.1). The rank of a
+general array is `rankMinusOne + 1`: "Zero-dimensional arrays are not supported"
+(§I.8.9.1). -/
+inductive ArrayShape where
+  | vector
+  | general (rankMinusOne : Nat)
+  deriving DecidableEq, Repr
+
+/-- What a method signature type records of its calling convention: whether it is
+managed (the augments document, "Function Pointer Type Identity": "the only important
+bit is whether the calling convention is managed or unmanaged"), the number of generic
+parameters, and where a variable argument list starts, if it has one. Author 2 kept
+the last two as parts of the signature (finding F-044). -/
+structure ConventionKey where
+  managed : Bool
+  genericArity : Nat
+  varargAfter : Option Nat
+  deriving DecidableEq, Repr
+
+/-- How a method signature carries `this` (§I.8.7.1, method-signature
+compatible-with, rule 1 and its note). `included`: the signature is for an instance
+method and its first parameter is the type of `this`. `explicitVariable`: a variable
+whose signature has HASTHIS with EXPLICITTHIS, which the note says is "unsupported by
+method-signature compatible-with" (finding F-046). `missing`: the type of `this` is not
+known. -/
+inductive Receiver where
+  | staticMethod | included | missing | explicitVariable
+  deriving DecidableEq, Repr
+
+/-- The variance declared on a generic parameter (§I.8.7.1, rule 8; §II.9.5). -/
+inductive Variance where
+  | invariant | covariant | contravariant
+  deriving DecidableEq, Repr
+
+/-- What a program declares. The base type and the interfaces are given already
+instantiated: `extendsAt n a` is the type that `n` applied to the arguments `a`
+extends, "with any occurrence of X1,...,Xn in S1,...,Sm replaced by the corresponding
+T1,...,Tn" (§I.8.7, direct base class, rule 3), and `implementsAt t` the interfaces
+that `t` is declared to implement, or to require if it is an interface, likewise
+instantiated (§I.8.7, interfaces directly implemented, rule 1). `implementsAt` also
+gives the interfaces of the built-in value types, from their declarations in the class
+library. `variance n` lists the declared generic parameters of `n` with their variance,
+and `constraints x` the type constraints declared on the generic parameter `x`. -/
+structure Program where
+  objectName : Nat
+  arrayName : Nat
+  valueName : Nat
+  enumName : Nat
+  listName : Nat
+  extendsAt : Nat → Args → Option Ty
+  implementsAt : Ty → List Ty
+  variance : Nat → List Variance
+  constraints : Nat → List Ty
+
+/-- The number of types in a list. -/
+def Args.length : Args → Nat
+  | .nil => 0
+  | .cons _ a => a.length + 1
+```
+
+<a id="Codicil.Types.ValueType"></a>
+
+#### `Types.ValueType`
+
+**With.** `Types.valueType`, `Types.valueType_iff`, `Types.Boxable`, `Types.boxable`, `Types.boxable_iff`.
+
+**Defines.** the value types, and the types whose boxed form is defined.
+
+**Written from.**
+
+- §I.8.2.4, paragraph 1, sentence 1 ("For every value type, the CTS defines a corresponding reference type called the boxed type.") ([§I.8.2.4](by-section.md#I.8.2.4))
+- §III.1.8.1.1, the paragraph "In the verification semantics" ("This notion of boxed type is extended to generic parameters") ([§III.1.8.1.1](by-section.md#III.1.8.1.1))
+- §III.4.1, Description and Verifiability (the result of box for a value type, a generic parameter and a reference type) ([§III.4.1](by-section.md#III.4.1))
+- §I.8.9, the list of explicit type definers ([§I.8.9](by-section.md#I.8.9))
+- §I.8.2.2, Table I.1 ([§I.8.2.2](by-section.md#I.8.2.2))
+
+**Depends on.** [F-033](by-finding.md#f-033).
+
+**Written by.** Two blind authors: each drafted the definition from the sources without seeing the other's draft, and the two drafts were reconciled.
+
+```lean
+/-- Is the type a value type? The built-in value types of Table I.1, the
+enumerations, and the declared value types. F is not: it is not a storage type
+(§I.8.7, informative text, "intermediate types"). -/
+def ValueType : Ty → Prop
+  | .integer .. | .enumeration .. | .boolEnum _ | .charEnum _ | .boolean | .character
+  | .f32 | .f64 | .typedref => True
+  | .named k _ _ => k = .value
+  | _ => False
+
+/-- The executable form of `ValueType`. -/
+def valueType : Ty → Bool
+  | .integer .. | .enumeration .. | .boolEnum _ | .charEnum _ | .boolean | .character
+  | .f32 | .f64 | .typedref => true
+  | .named k _ _ => k == .value
+  | _ => false
+
+theorem valueType_iff (t : Ty) : ValueType t ↔ valueType t = true
+  -- proved in the file
+
+/-- The types whose boxed form is defined: "For every value type, the CTS defines a
+corresponding reference type called the boxed type" (§I.8.2.4, paragraph 1), and
+"This notion of boxed type is extended to generic parameters" (§III.1.8.1.1). Under
+the working choice of finding F-033 the relations say nothing of the boxed form of any
+other type. -/
+def Boxable (t : Ty) : Prop := ValueType t ∨ ∃ x, t = .param x
+
+/-- The executable form of `Boxable`. -/
+def boxable (t : Ty) : Bool :=
+  valueType t || match t with
+    | .param _ => true
+    | _ => false
+
+theorem boxable_iff (t : Ty) : Boxable t ↔ boxable t = true
+  -- proved in the file
+```
+
+<a id="Codicil.Types.ArityOk"></a>
+
+#### `Types.ArityOk`
+
+**With.** `Types.arityOk`, `Types.arityOk_iff`.
+
+**Defines.** whether a named type has as many arguments as its declaration has generic parameters.
+
+**Written from.**
+
+- §I.8.7, Notation ("N is declared with generic parameters X1,...,Xn") ([§I.8.7](by-section.md#I.8.7))
+
+**Written by.** Two blind authors: each drafted the definition from the sources without seeing the other's draft, and the two drafts were reconciled.
+
+```lean
+/-- "T is of the form N<{Xi ← Ti}>" asks that "N is declared with generic parameters
+X1,...,Xn" (§I.8.7, Notation): a named type has as many arguments as its declaration
+has generic parameters. Author 1 checked this; no other definition here uses it. -/
+def ArityOk (p : Program) : Ty → Prop
+  | .named _ n a => a.length = (p.variance n).length
+  | _ => True
+
+/-- The executable form of `ArityOk`. -/
+def arityOk (p : Program) : Ty → Bool
+  | .named _ n a => a.length == (p.variance n).length
+  | _ => true
+
+theorem arityOk_iff (p : Program) (t : Ty) : ArityOk p t ↔ arityOk p t = true
+  -- proved in the file
+```
+
+<a id="Codicil.Types.Reading"></a>
+
+#### `Types.Reading`
+
+**With.** `Types.UnmanagedReading`, `Types.Reading.working`, `Types.Reading.vectorsInRule6`, `Types.Reading.controlledAsOrdinary`, `Types.Reading.unmanagedNativeAtIntermediate`, `Types.Reading.unmanagedAsOwnType`.
+
+**Defines.** the readings of the questions that change the relations, and the working choices.
+
+**Written from.**
+
+- §I.8.7.1, rules 5 and 6 ([§I.8.7.1](by-section.md#I.8.7.1))
+- §I.8.7, Definitions, "The verification type", rule 2 ([§I.8.7](by-section.md#I.8.7))
+- §I.8.7.2, rules 1 and 2 ([§I.8.7.2](by-section.md#I.8.7.2))
+- §III.1.8.1.2.2, paragraph 1 ([§III.1.8.1.2.2](by-section.md#III.1.8.1.2.2))
+- §I.12.1.1.1, last paragraph ([§I.12.1.1.1](by-section.md#I.12.1.1.1))
+
+**Depends on.** [F-011](by-finding.md#f-011), [F-030](by-finding.md#f-030), [F-032](by-finding.md#f-032).
+
+**Written by.** Two blind authors: each drafted the definition from the sources without seeing the other's draft, and the two drafts were reconciled.
+
+```lean
+/-- The answers to the questions that change the relations.
+
+* `rule6Vectors`: does rule 6 of compatible-with relate vectors as well as general
+  arrays (finding F-030)?
+* `controlledAsManaged`: do the rules of §I.8.7 for managed pointers apply to
+  controlled-mutability managed pointers (finding F-032)?
+* `unmanaged`: where does an unmanaged pointer type become native int (the library's
+  finding F-011)?
+
+Finding F-031 (is a boxed generic parameter assignable-to its constraints?) does not
+appear here: its other reading is stated as a separate rule, `BoxedConstraintRule`, in
+`Codicil/Types/Relations.lean`. -/
+structure Reading where
+  rule6Vectors : Bool
+  controlledAsManaged : Bool
+  unmanaged : UnmanagedReading
+  deriving DecidableEq, Repr
+
+/-- Where an unmanaged pointer type becomes native int, if it does (the library's
+finding F-011). §I.12.1.1.1 says that unmanaged pointer types "are translated into type
+native unsigned int for use by the VES"; the standard does not say whether that happens
+at the verification type or only at the intermediate type.
+
+* `atVerification`: the verification type of an unmanaged pointer type is native int,
+  and so its intermediate type is too (the working choice).
+* `atIntermediate`: the verification type is the pointer type itself, by rule 3 of the
+  verification type, and only the intermediate type is native int.
+* `never`: the pointer type is its own verification and intermediate type (the reading
+  of both authors). -/
+inductive UnmanagedReading where
+  | atVerification | atIntermediate | never
+  deriving DecidableEq, Repr
+
+/-- The working choices: rule 6 does not relate vectors; the rules of §I.8.7 for
+managed pointers do not apply to controlled-mutability pointers; an unmanaged pointer
+type has the verification type native int. -/
+def Reading.working : Reading :=
+  { rule6Vectors := false, controlledAsManaged := false, unmanaged := .atVerification }
+
+/-- Author 2's reading of finding F-030: rule 6 relates every two arrays of the same
+rank, vectors included. -/
+def Reading.vectorsInRule6 : Reading := { Reading.working with rule6Vectors := true }
+
+/-- Author 2's reading of finding F-032: a controlled-mutability pointer has its
+element reduced as for an ordinary managed pointer, and counts as a managed pointer
+type for §I.8.7.2. -/
+def Reading.controlledAsOrdinary : Reading :=
+  { Reading.working with controlledAsManaged := true }
+
+/-- A reading of the question of finding F-011: an unmanaged pointer type is its own
+verification type, and only its intermediate type is native int. -/
+def Reading.unmanagedNativeAtIntermediate : Reading :=
+  { Reading.working with unmanaged := .atIntermediate }
+
+/-- The reading of both authors on the question of finding F-011: an unmanaged pointer
+type is a type of its own on the stack. -/
+def Reading.unmanagedAsOwnType : Reading :=
+  { Reading.working with unmanaged := .never }
+```
+
+### Shared definitions in `Codicil/Types/Functions.lean`
+
+<a id="Codicil.Types.Underlying"></a>
+
+#### `Types.Underlying`
+
+**With.** `Types.underlying`, `Types.underlying_iff`.
+
+**Defines.** the underlying type of a type.
+
+**Written from.**
+
+- §I.8.7, Definitions, "The underlying type of a type T", rules 1-2 ([§I.8.7](by-section.md#I.8.7))
+- §II.14.3, paragraph 1 (the underlying integer types, bool and char among them) ([§II.14.3](by-section.md#II.14.3))
+
+**Written by.** Two blind authors: each drafted the definition from the sources without seeing the other's draft, and the two drafts were reconciled.
+
+```lean
+/-- "The underlying type of a type T is the following:
+1. If T is an enumeration type, then its underlying type is the underlying type
+   declared in the enumeration's definition.
+2. Otherwise, the underlying type is itself." (§I.8.7, Definitions) -/
+def Underlying (t u : Ty) : Prop :=
+  match t with
+  | .boolEnum _ => u = .boolean
+  | .charEnum _ => u = .character
+  | .enumeration _ w s => u = .integer w s
+  | _ => u = t
+
+def underlying (t : Ty) : Ty :=
+  match t with
+  | .boolEnum _ => .boolean
+  | .charEnum _ => .character
+  | .enumeration _ w s => .integer w s
+  | _ => t
+
+theorem underlying_iff (t u : Ty) : Underlying t u ↔ u = underlying t
+  -- proved in the file
+```
+
+<a id="Codicil.Types.Reduced"></a>
+
+#### `Types.Reduced`
+
+**With.** `Types.reduced`, `Types.reduced_iff`.
+
+**Defines.** the reduced type of a type.
+
+**Written from.**
+
+- §I.8.7, Definitions, "The reduced type of a type T", rules 1a-1e and 2, and the note after them ([§I.8.7](by-section.md#I.8.7))
+- §I.8.7, Informative text, "reduced types" ("The reduced types are a subset of the underlying types") ([§I.8.7](by-section.md#I.8.7))
+
+**Depends on.** [F-037](by-finding.md#f-037).
+
+**Written by.** Two blind authors: each drafted the definition from the sources without seeing the other's draft, and the two drafts were reconciled.
+
+```lean
+/-- "The reduced type of a type T is the following:
+1. If the underlying type of T is: a. int8, or unsigned int8, then its reduced type is
+   int8. […] e. native int, or unsigned native int, then its reduced type is native int.
+2. Otherwise, the reduced type is itself." (§I.8.7, Definitions)
+
+"Itself" in rule 2 is the underlying type of T (finding F-037), so that an
+enumeration over `bool` or `char` reduces to `bool` or `char`. -/
+def Reduced (t u : Ty) : Prop :=
+  ∃ v, Underlying t v ∧ match v with
+    | .integer w _ => u = .integer w false
+    | _ => u = v
+
+def reduced (t : Ty) : Ty :=
+  match underlying t with
+  | .integer w _ => .integer w false
+  | v => v
+
+theorem reduced_iff (t u : Ty) : Reduced t u ↔ u = reduced t
+  -- proved in the file
+```
+
+<a id="Codicil.Types.Verification"></a>
+
+#### `Types.Verification`
+
+**With.** `Types.verificationIn`, `Types.verification_iff`, `Types.Scalar`, `Types.scalar`, `Types.scalar_iff`, `Types.verification`, `Types.verificationControlledReduced`, `Types.verificationUnmanagedOwn`, `Types.verification_fixed`.
+
+**Defines.** the verification type of a type, under each reading.
+
+**Written from.**
+
+- §I.8.7, Definitions, "The verification type (§III.1.8.1.2.1) of a type T", rules 1a-1e, 2a-2e and 3, and the note after them ([§I.8.7](by-section.md#I.8.7))
+- §III.1.8.1.2.1, the informative table, columns "Verification Type" and "Managed Pointer to Type" ([§III.1.8.1.2.1](by-section.md#III.1.8.1.2.1))
+- §III.1.8.1.2.2, paragraph 1 ("Unlike ordinary managed pointer types") ([§III.1.8.1.2.2](by-section.md#III.1.8.1.2.2))
+- §I.12.1.1.1, last paragraph ("these types are translated into type native unsigned int for use by the VES") ([§I.12.1.1.1](by-section.md#I.12.1.1.1))
+- §III.1.1, paragraph 1, the list of basic CLI types ("Pointer types ( native unsigned int and &)") ([§III.1.1](by-section.md#III.1.1))
+- §III.1.1.5.1, paragraphs 1-2 (unmanaged pointers "can be used in any way that an integer can be used") ([§III.1.1.5.1](by-section.md#III.1.1.5.1))
+- §I.12.3.2.1, paragraph 3 (what the evaluation stack holds) ([§I.12.3.2.1](by-section.md#I.12.3.2.1))
+- Augments, Transient pointers, “Transient pointers”, amending §I.12.3.2.1 ([§I.12.3.2.1](by-section.md#I.12.3.2.1))
+
+**Depends on.** [F-011](by-finding.md#f-011), [F-037](by-finding.md#f-037), [F-032](by-finding.md#f-032).
+
+**Written by.** Two blind authors: each drafted the definition from the sources without seeing the other's draft, and the two drafts were reconciled.
+
+```lean
+/-- "The verification type (§III.1.8.1.2.1) of a type T is the following:
+1. If the reduced type of T is: a. int8 or bool, then its verification type is int8.
+   […] e. native int, then its verification type is native int.
+2. If T is a managed pointer type S& and the reduced type of S is: a. int8 or bool,
+   then its verification type is int8&. […] e. native int, then its verification type
+   is native int&.
+3. Otherwise, the verification type is itself." (§I.8.7, Definitions)
+
+Two further cases depend on the reading in force.
+
+* A controlled-mutability managed pointer: under the working choice of finding F-032
+  rule 2 is for ordinary managed pointers only, so by rule 3 the verification type is
+  the pointer itself. Under `Reading.controlledAsOrdinary` its element is reduced as
+  rule 2 says, and the pointer stays controlled.
+* An unmanaged pointer type (the library's finding F-011, in
+  `Codicil/Families/Ldind.lean`). §I.12.1.1.1, last paragraph: "The metadata allows
+  unmanaged pointers to be represented in a strongly typed manner, but these types are
+  translated into type native unsigned int for use by the VES." §III.1.1 lists among
+  the basic CLI types "Pointer types ( native unsigned int and &) without distinction
+  as to the type pointed to", and §III.1.1.5.1 says that marking locations that hold
+  unmanaged pointers as unsigned integers "is, in fact, how they are treated by the
+  CLI", and that unmanaged pointers "can be used in any way that an integer can be
+  used". §I.12.3.2.1 lists what the evaluation stack holds, and names no unmanaged
+  pointer type other than the transient pointer, which the augments document deletes.
+  The verification type of native unsigned int is native int, by rule 1. Under the
+  working choice that is the verification type of an unmanaged pointer type. The
+  standard does not say whether the translation happens at the verification type or
+  only at the intermediate type: under `Reading.unmanagedNativeAtIntermediate` the
+  pointer type is its own verification type, by rule 3, and only its intermediate type
+  is native int; under `Reading.unmanagedAsOwnType` it is its own verification and
+  intermediate type. -/
+def Verification (rd : Reading) (t u : Ty) : Prop :=
+  match t with
+  | .byref s => ∃ r v, Reduced s r ∧ Scalar r v ∧ u = .byref v
+  | .controlled s =>
+    if rd.controlledAsManaged = true then ∃ r v, Reduced s r ∧ Scalar r v ∧ u = .controlled v
+    else u = .controlled s
+  | .unmanaged s =>
+    if rd.unmanaged = .atVerification then u = .integer .native false else u = .unmanaged s
+  | _ => ∃ r, Reduced t r ∧ Scalar r u
+
+/-- The executable form of the verification type, under a reading. -/
+def verificationIn (rd : Reading) (t : Ty) : Ty :=
+  match t, rd.controlledAsManaged, rd.unmanaged with
+  | .byref s, _, _ => .byref (scalar (reduced s))
+  | .controlled s, true, _ => .controlled (scalar (reduced s))
+  | .controlled s, false, _ => .controlled s
+  | .unmanaged _, _, .atVerification => .integer .native false
+  | .unmanaged s, _, _ => .unmanaged s
+  | t, _, _ => scalar (reduced t)
+
+theorem verification_iff (rd : Reading) (t u : Ty) :
+    Verification rd t u ↔ u = verificationIn rd t
+  -- proved in the file
+
+/-- The table that rules 1 and 2 of the verification type share: "a. int8 or bool,
+then … int8. b. int16 or character, then … int16. c. int32 … d. int64 … e. native
+int". It is applied to a reduced type, so the integer types here are signed. -/
+def Scalar (t u : Ty) : Prop :=
+  match t with
+  | .boolean => u = .integer .w8 false
+  | .character => u = .integer .w16 false
+  | .integer w _ => u = .integer w false
+  | _ => u = t
+
+def scalar (t : Ty) : Ty :=
+  match t with
+  | .boolean => .integer .w8 false
+  | .character => .integer .w16 false
+  | .integer w _ => .integer w false
+  | _ => t
+
+theorem scalar_iff (t u : Ty) : Scalar t u ↔ u = scalar t
+  -- proved in the file
+
+/-- The verification type under the working choices. -/
+abbrev verification : Ty → Ty := verificationIn Reading.working
+
+/-- Author 2's reading of the verification type (finding F-032): a
+controlled-mutability pointer has its element reduced. -/
+abbrev verificationControlledReduced : Ty → Ty := verificationIn Reading.controlledAsOrdinary
+
+/-- A reading on the question of finding F-011 in which an unmanaged pointer type is
+its own verification type (and only its intermediate type is native int, or, under
+`Reading.unmanagedAsOwnType`, neither is). -/
+abbrev verificationUnmanagedOwn : Ty → Ty := verificationIn Reading.unmanagedNativeAtIntermediate
+
+/-- The verification type of a verification type is itself, under every reading. -/
+theorem verification_fixed (rd : Reading) (t : Ty) :
+    verificationIn rd (verificationIn rd t) = verificationIn rd t
+  -- proved in the file
+```
+
+<a id="Codicil.Types.Intermediate"></a>
+
+#### `Types.Intermediate`
+
+**With.** `Types.intermediateIn`, `Types.intermediate_iff`, `Types.intermediate`, `Types.intermediateUnmanagedAtIntermediate`, `Types.intermediateUnmanagedOwn`.
+
+**Defines.** the intermediate type of a type, under each reading.
+
+**Written from.**
+
+- §I.8.7, Definitions, "The intermediate type of a type T", rules 1-3, and the note after them ([§I.8.7](by-section.md#I.8.7))
+- §I.8.7, "Treatment of floating-point types", paragraph 1 ([§I.8.7](by-section.md#I.8.7))
+- §III.1.8.1.2.1, the informative table, column "Verification Type (in stack state)" ([§III.1.8.1.2.1](by-section.md#III.1.8.1.2.1))
+- §I.12.1.1.1, last paragraph ([§I.12.1.1.1](by-section.md#I.12.1.1.1))
+
+**Depends on.** [F-011](by-finding.md#f-011), [F-042](by-finding.md#f-042).
+
+**Written by.** Two blind authors: each drafted the definition from the sources without seeing the other's draft, and the two drafts were reconciled.
+
+```lean
+/-- "The intermediate type of a type T is the following:
+1. If the verification type of T is int8, int16, or int32, then its intermediate type
+   is int32.
+2. If the verification type of T is a floating-point type then its intermediate type
+   is F (§III.1.1.1).
+3. Otherwise, the intermediate type is the verification type of T." (§I.8.7,
+Definitions)
+
+The informative table of §III.1.8.1.2.1 gives float64 as the stack type of float32
+and float64; the numbered definition gives F, which is followed (finding F-042). Under
+`Reading.unmanagedNativeAtIntermediate` an unmanaged pointer type, which is then its
+own verification type, has the intermediate type native int (finding F-011). -/
+def Intermediate (rd : Reading) (t u : Ty) : Prop :=
+  ∃ v, Verification rd t v ∧ match v with
+    | .integer .w8 _ | .integer .w16 _ | .integer .w32 _ => u = .integer .w32 false
+    | .f32 | .f64 | .floating => u = .floating
+    | .unmanaged _ =>
+      if rd.unmanaged = .atIntermediate then u = .integer .native false else u = v
+    | _ => u = v
+
+/-- The executable form of the intermediate type, under a reading. -/
+def intermediateIn (rd : Reading) (t : Ty) : Ty :=
+  match verificationIn rd t with
+  | .integer .w8 _ | .integer .w16 _ | .integer .w32 _ => .integer .w32 false
+  | .f32 | .f64 | .floating => .floating
+  | .unmanaged s => if rd.unmanaged = .atIntermediate then .integer .native false else .unmanaged s
+  | v => v
+
+theorem intermediate_iff (rd : Reading) (t u : Ty) :
+    Intermediate rd t u ↔ u = intermediateIn rd t
+  -- proved in the file
+
+/-- The intermediate type under the working choices. -/
+abbrev intermediate : Ty → Ty := intermediateIn Reading.working
+
+/-- A reading on the question of finding F-011: an unmanaged pointer type is its own
+verification type, and only its intermediate type is native int. -/
+abbrev intermediateUnmanagedAtIntermediate : Ty → Ty :=
+  intermediateIn Reading.unmanagedNativeAtIntermediate
+
+/-- The reading of both authors on the question of finding F-011: an unmanaged pointer
+type is its own intermediate type. -/
+abbrev intermediateUnmanagedOwn : Ty → Ty := intermediateIn Reading.unmanagedAsOwnType
+```
+
+<a id="Codicil.Types.DirectBase"></a>
+
+#### `Types.DirectBase`
+
+**With.** `Types.directBase`, `Types.directBase_iff`.
+
+**Defines.** the direct base class of a type, and the base class of a boxed type.
+
+**Written from.**
+
+- §I.8.7, Definitions, "The direct base class of a type T", rules 1-4, and the note after them ([§I.8.7](by-section.md#I.8.7))
+- §I.8.9.10, paragraph 1 ("Boxed value types shall inherit directly from System.ValueType unless they are enumerations") ([§I.8.9.10](by-section.md#I.8.9.10))
+- §I.8.9.7, items 2 and 3 ([§I.8.9.7](by-section.md#I.8.9.7))
+- §I.8.2.4, paragraph 1, sentence 1 ([§I.8.2.4](by-section.md#I.8.2.4))
+- §III.1.8.1.2.3, rule 6 ([§III.1.8.1.2.3](by-section.md#III.1.8.1.2.3))
+
+**Depends on.** [F-045](by-finding.md#f-045), [F-033](by-finding.md#f-033).
+
+**Written by.** Two blind authors: each drafted the definition from the sources without seeing the other's draft, and the two drafts were reconciled.
+
+```lean
+/-- "The direct base class of a type T is the following:
+1. If T is an array type (zero-based single-dimensional, or general) then its direct
+   base class is System.Array.
+2. If T is an interface type, then its direct base class is System.Object.
+3. If T is of the form N<{Xi ← Ti}>, and N is declared to extend a type U of the form
+   M<{Yj ← Sj}>, then the direct base class of T is U with any occurrence of
+   X1,...,Xn in S1,...,Sm replaced by the corresponding T1,...,Tn.
+4. For any other form of type T, there is no direct base class." (§I.8.7,
+Definitions)
+
+The note after rule 4 says that "only System.Object itself, the unboxed form of a value
+type, and generic parameters have no direct base class". An unboxed value type is
+given none. The boxed form of a value type has the base that §I.8.9.10 gives it:
+"Boxed value types shall inherit directly from System.ValueType unless they are
+enumerations, in which case, they shall inherit from System.Enum" (finding F-045). A
+boxed generic parameter has none. The boxed form of any other type is outside what the
+relations speak of, and is given none (finding F-033). -/
+def DirectBase (p : Program) (t : Ty) (u : Option Ty) : Prop :=
+  match t with
+  | .array .. => u = some (.named .classType p.arrayName .nil)
+  | .named .iface _ _ => u = some (.named .classType p.objectName .nil)
+  | .named .classType n a | .named .delegate n a => u = p.extendsAt n a
+  | .boxed (.enumeration ..) | .boxed (.boolEnum _) | .boxed (.charEnum _) =>
+    u = some (.named .classType p.enumName .nil)
+  | .boxed v => ValueType v ∧ u = some (.named .classType p.valueName .nil) ∨ ¬ ValueType v ∧ u = none
+  | _ => u = none
+
+def directBase (p : Program) (t : Ty) : Option Ty :=
+  match t with
+  | .array .. => some (.named .classType p.arrayName .nil)
+  | .named .iface _ _ => some (.named .classType p.objectName .nil)
+  | .named .classType n a | .named .delegate n a => p.extendsAt n a
+  | .boxed (.enumeration ..) | .boxed (.boolEnum _) | .boxed (.charEnum _) =>
+    some (.named .classType p.enumName .nil)
+  | .boxed v => if valueType v then some (.named .classType p.valueName .nil) else none
+  | _ => none
+
+theorem directBase_iff (p : Program) (t : Ty) (u : Option Ty) :
+    DirectBase p t u ↔ u = directBase p t
+  -- proved in the file
+```
+
+<a id="Codicil.Types.Interfaces"></a>
+
+#### `Types.Interfaces`
+
+**With.** `Types.interfaces`, `Types.interfaces_iff`.
+
+**Defines.** the interfaces directly implemented by a type.
+
+**Written from.**
+
+- §I.8.7, Definitions, "The interfaces directly implemented by a type T", rules 1-2 ([§I.8.7](by-section.md#I.8.7))
+- §II.14.3, the paragraph beginning "Enums obey additional restrictions" ("they shall not implement any interfaces") ([§II.14.3](by-section.md#II.14.3))
+
+**Written by.** Two blind authors: each drafted the definition from the sources without seeing the other's draft, and the two drafts were reconciled.
+
+```lean
+/-- "The interfaces directly implemented by a type T are the following:
+1. If T is of the form N<{Xi ← Ti}> and is declared to implement (or require
+   implementation of, if N is an interface) interfaces U1,…,Um of the form
+   Mj<{Yj,k ← Sj.k}>, then the interfaces directly implemented by T are U1, …,Um with
+   any occurrence of Xi in Sj,k replaced by the corresponding Ti.
+2. For any other form of type T, there are no directly implemented interfaces."
+(§I.8.7, Definitions)
+
+An enumeration has none: enums "shall not implement any interfaces" (§II.14.3). -/
+def Interfaces (p : Program) (t : Ty) (u : List Ty) : Prop :=
+  match t with
+  | .named .. | .integer .. | .boolean | .character | .typedref | .f32 | .f64 => u = p.implementsAt t
+  | _ => u = []
+
+def interfaces (p : Program) (t : Ty) : List Ty :=
+  match t with
+  | .named .. | .integer .. | .boolean | .character | .typedref | .f32 | .f64 => p.implementsAt t
+  | _ => []
+
+theorem interfaces_iff (p : Program) (t : Ty) (u : List Ty) :
+    Interfaces p t u ↔ u = interfaces p t
+  -- proved in the file
+```
+
+<a id="Codicil.Types.Reference"></a>
+
+#### `Types.Reference`
+
+**With.** `Types.reference`, `Types.reference_iff`.
+
+**Defines.** whether a type is a reference type.
+
+**Written from.**
+
+- §I.8.7, Definitions, "A type T is a reference type if and only if", rules 1-2, and the note after them ([§I.8.7](by-section.md#I.8.7))
+
+**Depends on.** [F-036](by-finding.md#f-036).
+
+**Written by.** Two blind authors: each drafted the definition from the sources without seeing the other's draft, and the two drafts were reconciled.
+
+```lean
+/-- "A type T is a reference type if and only if one of the following holds.
+1. T is a possibly-instantiated object, delegate or interface of the form N<T1,…,Tn>
+   (n ≥ 0)
+2. T is an array type" (§I.8.7, Definitions)
+
+Pointer types, boxed types, generic parameters and the null type are not reference
+types in this sense (finding F-036). -/
+def Reference : Ty → Prop
+  | .named k _ _ => k ≠ .value
+  | .array .. => True
+  | _ => False
+
+def reference : Ty → Bool
+  | .named k _ _ => decide (k ≠ .value)
+  | .array .. => true
+  | _ => false
+
+theorem reference_iff (t : Ty) : Reference t ↔ reference t = true
+  -- proved in the file
+```
+
+### Shared definitions in `Codicil/Types/Relations.lean`
+
+<a id="Codicil.Types.Compatible"></a>
+
+#### `Types.Compatible`
+
+**With.** `Types.Holds`, `Types.Fact`, `Types.rank`, `Types.Rule6Shapes`, `Types.rule6Shapes`, `Types.rule6Shapes_iff`.
+
+**Defines.** compatible-with on signature types, array-element-compatible-with and method-signature compatible-with.
+
+**Written from.**
+
+- §I.8.7, paragraph 3, the list of relations ([§I.8.7](by-section.md#I.8.7))
+- §I.8.7.1, paragraph 1 and rules 1-9 ([§I.8.7.1](by-section.md#I.8.7.1))
+- §I.8.7.1, "A signature type T is array-element-compatible-with", rules 1-2, and the notes after them ([§I.8.7.1](by-section.md#I.8.7.1))
+- §I.8.7.1, "A method signature type T is method-signature compatible-with", rules 1-4, and the note to rule 1 ([§I.8.7.1](by-section.md#I.8.7.1))
+- §I.8.7, "For the purpose of type compatibility", item iv ([§I.8.7](by-section.md#I.8.7))
+- Augments, Function Pointer Type Identity, “I.8.7 Assignment compatibility”, amending §I.8.7 ([§I.8.7](by-section.md#I.8.7))
+- Augments, Covariant Return Types, “I.8.7.1 Assignment compatibility for signature types”, amending §I.8.7.1 ([§I.8.7.1](by-section.md#I.8.7.1))
+- §I.8.9.1, the paragraph after CLS Rule 16 (vectors) ([§I.8.9.1](by-section.md#I.8.9.1))
+- §II.9.5, paragraphs 1-2 (variance) ([§II.9.5](by-section.md#II.9.5))
+
+**Depends on.** [F-030](by-finding.md#f-030), [F-038](by-finding.md#f-038), [F-036](by-finding.md#f-036), [F-043](by-finding.md#f-043), [F-044](by-finding.md#f-044), [F-046](by-finding.md#f-046), [F-047](by-finding.md#f-047).
+
+**Left out.** Covariant-return-compatible-with, which the augments document adds under §I.8.7.1, is not defined: it governs overriding, and none of the three relations uses it.
+
+**Written by.** Two blind authors: each drafted the definition from the sources without seeing the other's draft, and the two drafts were reconciled.
+
+```lean
+/-- Compatible-with on signature types (§I.8.7.1), under the working choices. -/
+abbrev Compatible (p : Program) (t u : Ty) : Prop := Holds p Reading.working (.sig t u)
+
+/-- The relations of §I.8.7 and §III.1.8.1.2.3, rule by rule. -/
+inductive Holds (p : Program) (rd : Reading) : Fact → Prop where
+  /- §I.8.7.1: "A signature type T is compatible-with a signature type U if and only
+  if at least one of the following holds. [Formally, the compatible-with relation is
+  the smallest relation that is closed under the following rules.]" -/
+  /-- "1. T is identical to U." -/
+  | same {t : Ty} : Holds p rd (.sig t t)
+  /-- "2. There exists some V such that T is compatible-with V and V is
+  compatible-with U." -/
+  | through {t v u : Ty} : Holds p rd (.sig t v) → Holds p rd (.sig v u) → Holds p rd (.sig t u)
+  /-- "3. T is a reference type, and U is the direct base class of T." -/
+  | parent {t u : Ty} : reference t = true → directBase p t = some u → Holds p rd (.sig t u)
+  /-- "4. T is a reference type, and U is an interface directly implemented by T." -/
+  | implements {t u : Ty} : reference t = true → u ∈ interfaces p t → Holds p rd (.sig t u)
+  /-- "5. T is a zero-based rank-1 array V[], and U is a zero-based rank-1 array W[],
+  and V is array-element-compatible-with W." -/
+  | vectors {v w : Ty} : Holds p rd (.elem v w) →
+      Holds p rd (.sig (.array .vector v) (.array .vector w))
+  /-- "6. T is an array with rank r and element type V, and U is an array with the
+  same rank r and element type W, and V is array-element-compatible-with W."
+  (finding F-030) -/
+  | arrays {s z : ArrayShape} {v w : Ty} : Rule6Shapes rd s z → Holds p rd (.elem v w) →
+      Holds p rd (.sig (.array s v) (.array z w))
+  /-- "7. T is a zero-based rank-1 array V[], and U is IList<W>, and V is
+  array-element-compatible-with W." -/
+  | list {v w : Ty} : Holds p rd (.elem v w) →
+      Holds p rd (.sig (.array .vector v) (.named .iface p.listName (.cons w .nil)))
+  /-- "8. T is D<T1,…,Tn> and U is D<U1,…,Un> for some interface or delegate type D
+  with variance declarations var_1 to var_n, and for each i from 1 to n, one of the
+  following holds: …" -/
+  | variant {k : TypeKind} {n : Nat} {a b : Args} : (k = .iface ∨ k = .delegate) →
+      Holds p rd (.args (p.variance n) a b) → Holds p rd (.sig (.named k n a) (.named k n b))
+  /-- Rule 8, when no parameter is left. -/
+  | empty : Holds p rd (.args [] .nil .nil)
+  /-- "a. var_i = none (no variance), and Ti is identical to Ui" -/
+  | invariant {ds : List Variance} {t : Ty} {a b : Args} : Holds p rd (.args ds a b) →
+      Holds p rd (.args (.invariant :: ds) (.cons t a) (.cons t b))
+  /-- "b. var_i = + (covariance), and Ti is compatible-with Ui" -/
+  | covariant {ds : List Variance} {t u : Ty} {a b : Args} : Holds p rd (.sig t u) →
+      Holds p rd (.args ds a b) → Holds p rd (.args (.covariant :: ds) (.cons t a) (.cons u b))
+  /-- "c. var_i = - (contravariance), and Ui is compatible-with Ti" -/
+  | contravariant {ds : List Variance} {t u : Ty} {a b : Args} : Holds p rd (.sig u t) →
+      Holds p rd (.args ds a b) → Holds p rd (.args (.contravariant :: ds) (.cons t a) (.cons u b))
+  /-- "9. T and U are method signatures and T is method-signature compatible-with U." -/
+  | methods {t u : Ty} : Holds p rd (.method t u) → Holds p rd (.sig t u)
+  /- §I.8.7.1: "A signature type T is array-element-compatible-with a signature type U
+  if and only if T has underlying type V and U has underlying type W and either:" -/
+  /-- "1. V is compatible-with W; or" -/
+  | elements {t u : Ty} : Holds p rd (.sig (underlying t) (underlying u)) → Holds p rd (.elem t u)
+  /-- "2. V and W have the same reduced type." -/
+  | bits {t u : Ty} : reduced (underlying t) = reduced (underlying u) → Holds p rd (.elem t u)
+  /-- §I.8.7.1: "A method signature type T is method-signature compatible-with a method
+  signature type U if and only if: 1. For each signature, independently, if the
+  signature is for an instance method it carries the type of this. […] 2. The calling
+  conventions of T and U shall match exactly, ignoring the distinction between static
+  and instance methods … 3. For each parameter type of P of T, and corresponding type Q
+  of U, P is assignable-to Q. 4. For the return type P of T, and return type Q of U, Q
+  is assignable-to P."
+
+  Rule 1: each receiver is static or carried as the first parameter (finding F-046).
+  Rule 2: the two share one convention key (finding F-044). Rule 3: the parameter lists
+  are paired off to the end of both, so they have the same length (finding F-043). The
+  directions of rules 3 and 4 are the standard's, as printed. -/
+  | signature {c : ConventionKey} {i j : Receiver} {a b : Args} {t u : Ty} :
+      (i = .staticMethod ∨ i = .included) → (j = .staticMethod ∨ j = .included) →
+      Holds p rd (.params a b) → Holds p rd (.assign u t) →
+      Holds p rd (.method (.method c i a t) (.method c j b u))
+  /-- Rule 3 of method-signature compatible-with, when no parameter is left. -/
+  | noParams : Holds p rd (.params .nil .nil)
+  /-- Rule 3, for one pair of corresponding parameters. -/
+  | nextParam {t u : Ty} {a b : Args} : Holds p rd (.assign t u) → Holds p rd (.params a b) →
+      Holds p rd (.params (.cons t a) (.cons u b))
+  /- §I.8.7.2: "A location type T is compatible-with a location type U if and only if
+  one of the following holds." -/
+  /-- "1. T and U are not managed pointer types and T is compatible-with U according to
+  the definition in §I.8.7.1." -/
+  | ordinary {t u : Ty} : managed rd t = false → managed rd u = false → Holds p rd (.sig t u) →
+      Holds p rd (.loc t u)
+  /-- "2. T and U are both managed pointer types and T is pointer-element-compatible-with
+  U." -/
+  | pointers {v w : Ty} : Holds p rd (.pointer (.byref v) (.byref w)) →
+      Holds p rd (.loc (.byref v) (.byref w))
+  /-- "A managed pointer type T is pointer-element-compatible-with a managed pointer type
+  U if and only if T has verification type V and U has verification type W and V is
+  identical to W." (§I.8.7.2) -/
+  | pointerEq {v w : Ty} : verificationIn rd (.byref v) = verificationIn rd (.byref w) →
+      Holds p rd (.pointer (.byref v) (.byref w))
+  /- §I.8.7.3: "A location type T is assignable-to a location type U if one of the
+  following holds:" -/
+  /-- "1. T is identical to U." -/
+  | identity {t : Ty} : Holds p rd (.assign t t)
+  /-- "2. There exists some V such that T is assignable-to V and V is assignable-to U." -/
+  | chain {t v u : Ty} : Holds p rd (.assign t v) → Holds p rd (.assign v u) →
+      Holds p rd (.assign t u)
+  /-- "3. T has intermediate type V, U has intermediate type W, and V is identical to W." -/
+  | representation {t u : Ty} : intermediateIn rd t = intermediateIn rd u → Holds p rd (.assign t u)
+  /-- "4. T has intermediate type native int and U has intermediate type int32, or
+  vice-versa." The first half. -/
+  | native32 {t u : Ty} : intermediateIn rd t = .integer .native false →
+      intermediateIn rd u = .integer .w32 false → Holds p rd (.assign t u)
+  /-- Rule 4, "or vice-versa". -/
+  | toNative {t u : Ty} : intermediateIn rd t = .integer .w32 false →
+      intermediateIn rd u = .integer .native false → Holds p rd (.assign t u)
+  /-- "5. T is compatible-with U." Compatible-with on location types (§I.8.7.2). -/
+  | compatible {t u : Ty} : Holds p rd (.loc t u) → Holds p rd (.assign t u)
+  /- §III.1.8.1.2.3: "A type Q is verifier-assignable-to R (sometimes written R := Q)
+  if and only if T is the verification type of Q, and U is the verification type of R,
+  and at least one of the following holds:" -/
+  /-- "1. T is identical to U." -/
+  | equal {t : Ty} : Holds p rd (.ver t t)
+  /-- "2. There exists some V such that T is verifier-assignable-to V and V is
+  verifier-assignable-to U." Verifier-assignable-to is the rules applied to
+  verification types, so each of the three is taken to its verification type. -/
+  | via {t v u : Ty} : Holds p rd (.ver (verificationIn rd t) (verificationIn rd v)) →
+      Holds p rd (.ver (verificationIn rd v) (verificationIn rd u)) → Holds p rd (.ver t u)
+  /-- "3. T is assignable-to U according to the rules in §I.8.7.3." -/
+  | assignment {t u : Ty} : Holds p rd (.assign t u) → Holds p rd (.ver t u)
+  /-- "4. T is a controlled-mutability managed pointer type to type V and U is a
+  controlled-mutability managed pointer type to type W and V is
+  pointer-element-assignable-to W." Pointer-element-assignable-to is read as
+  pointer-element-compatible-with on V& and W& (finding F-039). -/
+  | controlled {v w : Ty} : Holds p rd (.pointer (.byref v) (.byref w)) →
+      Holds p rd (.ver (.controlled v) (.controlled w))
+  /-- "5. T is a managed pointer type V& and U is a controlled-mutability managed
+  pointer type to type W and V is pointer-element-assignable-to W." -/
+  | restrict {v w : Ty} : Holds p rd (.pointer (.byref v) (.byref w)) →
+      Holds p rd (.ver (.byref v) (.controlled w))
+  /-- "6. T is boxed V and U is the immediate base class of V." The immediate base
+  class of V is the base class of its boxed form (finding F-045), which exists only
+  when V is a value type (finding F-033). -/
+  | boxParent {v u : Ty} : directBase p (.boxed v) = some u → Holds p rd (.ver (.boxed v) u)
+  /-- "7. T is boxed V and U is an interface directly implemented by V." Only when V is
+  a value type (finding F-033). -/
+  | boxInterface {v u : Ty} : valueType v = true → u ∈ interfaces p v →
+      Holds p rd (.ver (.boxed v) u)
+  /-- "8. T is boxed X for a generic parameter X and V is a generic constraint declared
+  on parameter X." V is read as U (finding F-040). -/
+  | constraintType {n : Nat} {u : Ty} : u ∈ p.constraints n → Holds p rd (.ver (.boxed (.param n)) u)
+  /-- "9. T is the null type, and U is a reference type." -/
+  | nullRef {u : Ty} : reference u = true → Holds p rd (.ver .null u)
+
+/-- The judgments the relations are made of. `ver t u` is a rule of
+verifier-assignable-to applied to `t` and `u`, which are already verification types. -/
+inductive Fact where
+  /-- compatible-with on signature types, §I.8.7.1 -/
+  | sig (t u : Ty)
+  /-- rule 8 of compatible-with: the arguments `a` and `b` agree under the variances `ds` -/
+  | args (ds : List Variance) (a b : Args)
+  /-- array-element-compatible-with, §I.8.7.1 -/
+  | elem (t u : Ty)
+  /-- method-signature compatible-with, §I.8.7.1 -/
+  | method (t u : Ty)
+  /-- rule 3 of method-signature compatible-with: each parameter is assignable-to its
+  counterpart -/
+  | params (a b : Args)
+  /-- compatible-with on location types, §I.8.7.2 -/
+  | loc (t u : Ty)
+  /-- pointer-element-compatible-with, §I.8.7.2 -/
+  | pointer (t u : Ty)
+  /-- assignable-to, §I.8.7.3 -/
+  | assign (t u : Ty)
+  /-- the rules of verifier-assignable-to, §III.1.8.1.2.3, on verification types -/
+  | ver (t u : Ty)
+  deriving DecidableEq
+
+/-- The rank of an array (§II.14.2): 1 for a vector. -/
+def rank : ArrayShape → Nat
+  | .vector => 1
+  | .general n => n + 1
+
+/-- The two array shapes that rule 6 of compatible-with relates: "T is an array with
+rank r … and U is an array with the same rank r". Under the working choice of finding
+F-030 rule 6 is about general arrays, and vectors are left to rules 5 and 7; under
+`Reading.vectorsInRule6` it relates any two arrays of the same rank. -/
+def Rule6Shapes (rd : Reading) (s z : ArrayShape) : Prop :=
+  rank s = rank z ∧ (rd.rule6Vectors = true ∨ (s ≠ .vector ∧ z ≠ .vector))
+
+/-- The executable form of `Rule6Shapes`. -/
+def rule6Shapes (rd : Reading) (s z : ArrayShape) : Bool :=
+  rank s == rank z && (rd.rule6Vectors || (s != .vector && z != .vector))
+
+theorem rule6Shapes_iff (rd : Reading) (s z : ArrayShape) :
+    Rule6Shapes rd s z ↔ rule6Shapes rd s z = true
+  -- proved in the file
+```
+
+<a id="Codicil.Types.Location"></a>
+
+#### `Types.Location`
+
+**With.** `Types.Managed`, `Types.managed`, `Types.managed_iff`.
+
+**Defines.** compatible-with on location types, and pointer-element-compatible-with.
+
+**Written from.**
+
+- §I.8.7.2, paragraphs 1-3, rules 1-2 ([§I.8.7.2](by-section.md#I.8.7.2))
+- §III.1.8.1.2.2, paragraph 1 ("Unlike ordinary managed pointer types") ([§III.1.8.1.2.2](by-section.md#III.1.8.1.2.2))
+
+**Depends on.** [F-032](by-finding.md#f-032), [F-049](by-finding.md#f-049).
+
+**Written by.** Two blind authors: each drafted the definition from the sources without seeing the other's draft, and the two drafts were reconciled.
+
+```lean
+/-- Compatible-with on location types (§I.8.7.2), under the working choices. -/
+abbrev Location (p : Program) (t u : Ty) : Prop := Holds p Reading.working (.loc t u)
+
+/-- Is the type a managed pointer type, for §I.8.7.2? An ordinary managed pointer is.
+Under the working choice of finding F-032 a controlled-mutability pointer is not; under
+`Reading.controlledAsOrdinary` it is. -/
+def Managed (rd : Reading) (t : Ty) : Prop :=
+  (∃ v, t = .byref v) ∨ (rd.controlledAsManaged = true ∧ ∃ v, t = .controlled v)
+
+/-- The executable form of `Managed`. -/
+def managed (rd : Reading) : Ty → Bool
+  | .byref _ => true
+  | .controlled _ => rd.controlledAsManaged
+  | _ => false
+
+theorem managed_iff (rd : Reading) (t : Ty) : Managed rd t ↔ managed rd t = true
+  -- proved in the file
+```
+
+<a id="Codicil.Types.Assignable"></a>
+
+#### `Types.Assignable`
+
+**Defines.** assignable-to.
+
+**Written from.**
+
+- §I.8.7, paragraph 3, the list of relations ([§I.8.7](by-section.md#I.8.7))
+- §I.8.7.3, paragraph 2 and rules 1-5 ([§I.8.7.3](by-section.md#I.8.7.3))
+
+**Depends on.** [F-038](by-finding.md#f-038), [F-031](by-finding.md#f-031), [F-048](by-finding.md#f-048).
+
+**Written by.** Two blind authors: each drafted the definition from the sources without seeing the other's draft, and the two drafts were reconciled.
+
+```lean
+/-- Assignable-to (§I.8.7.3), under the working choices. -/
+abbrev Assignable (p : Program) (t u : Ty) : Prop := Holds p Reading.working (.assign t u)
+```
+
+<a id="Codicil.Types.BoxedConstraintRule"></a>
+
+#### `Types.BoxedConstraintRule`
+
+**Defines.** the rule of assignable-to that the other reading of finding F-031 adds.
+
+**Written from.**
+
+- §III.1.8.1.1, "To accommodate generics", the bullet on boxed generic parameters ([§III.1.8.1.1](by-section.md#III.1.8.1.1))
+
+**Depends on.** [F-031](by-finding.md#f-031).
+
+**Written by.** Two blind authors: each drafted the definition from the sources without seeing the other's draft, and the two drafts were reconciled.
+
+```lean
+/-- The rule that the bullet of §III.1.8.1.1 would add to assignable-to, under author
+2's reading of finding F-031: "boxed generic parameters: a boxed generic parameter is
+assignable-to (§I.8.7.3)the constraint types declared on the generic parameter". Under
+the working choice it is not a rule of assignable-to: boxed X is related to its
+constraints by rule 8 of verifier-assignable-to only. The rule is not wired into a
+second copy of the relations. -/
+def BoxedConstraintRule (p : Program) (t u : Ty) : Prop :=
+  ∃ n, t = .boxed (.param n) ∧ u ∈ p.constraints n
+```
+
+<a id="Codicil.Types.Verifier"></a>
+
+#### `Types.Verifier`
+
+**With.** `Types.VerifierIn`.
+
+**Defines.** verifier-assignable-to.
+
+**Written from.**
+
+- §I.8.7, paragraph 2 ("extended in Partition III, Verification type compatibility, with the verifier-assignable-to relation") ([§I.8.7](by-section.md#I.8.7))
+- §III.1.8.1.2.3, paragraph 2, rules 1-9, the note after them and the last paragraph ([§III.1.8.1.2.3](by-section.md#III.1.8.1.2.3))
+- §III.1.8.1.2.2, paragraph 1 ([§III.1.8.1.2.2](by-section.md#III.1.8.1.2.2))
+- §I.8.2.4, paragraph 1, sentence 1 ([§I.8.2.4](by-section.md#I.8.2.4))
+- §I.8.9.10, paragraph 1 ([§I.8.9.10](by-section.md#I.8.9.10))
+
+**Depends on.** [F-038](by-finding.md#f-038), [F-039](by-finding.md#f-039), [F-045](by-finding.md#f-045), [F-040](by-finding.md#f-040), [F-041](by-finding.md#f-041), [F-036](by-finding.md#f-036), [F-033](by-finding.md#f-033).
+
+**Written by.** Two blind authors: each drafted the definition from the sources without seeing the other's draft, and the two drafts were reconciled.
+
+```lean
+/-- Verifier-assignable-to under the working choices. "U := T" means that T is
+verifier-assignable-to U. -/
+abbrev Verifier (p : Program) (q r : Ty) : Prop := VerifierIn p Reading.working q r
+
+/-- Verifier-assignable-to under a reading: "Q is verifier-assignable-to R … if and
+only if T is the verification type of Q, and U is the verification type of R, and" one
+of the rules holds of T and U (§III.1.8.1.2.3). -/
+abbrev VerifierIn (p : Program) (rd : Reading) (q r : Ty) : Prop :=
+  Holds p rd (.ver (verificationIn rd q) (verificationIn rd r))
+```
+
+<a id="Codicil.Types.certificate_iff"></a>
+
+#### `Types.certificate_iff`
+
+**With.** `Types.Certificate`, `Types.Certificate.check`, `Types.Certificate.sound`.
+
+**Defines.** the checker of derivations of the relations, and its agreement with them.
+
+**Written from.**
+
+- §I.8.7.1, rules 1-9 and the definitions after them ([§I.8.7.1](by-section.md#I.8.7.1))
+- §I.8.7.2, rules 1-2 ([§I.8.7.2](by-section.md#I.8.7.2))
+- §I.8.7.3, rules 1-5 ([§I.8.7.3](by-section.md#I.8.7.3))
+- §III.1.8.1.2.3, rules 1-9 ([§III.1.8.1.2.3](by-section.md#III.1.8.1.2.3))
+
+**Left out.** No procedure that decides the relations: the rules of transitivity range over every type, and nothing here bounds the search for the intermediate type.
+
+**Written by.** Two blind authors: each drafted the definition from the sources without seeing the other's draft, and the two drafts were reconciled.
+
+```lean
+/-- The two forms agree: a judgment holds exactly when some certificate checks to it. -/
+theorem certificate_iff (p : Program) (rd : Reading) (f : Fact) :
+    Holds p rd f ↔ ∃ d : Certificate, d.check p rd = some f
+  -- proved in the file
+
+/-- A derivation, written out: one constructor for each rule, with every type the rule
+names. -/
+inductive Certificate where
+  | same (t : Ty)
+  | through (t v u : Ty) (h0 h1 : Certificate)
+  | parent (t u : Ty)
+  | implements (t u : Ty)
+  | vectors (v w : Ty) (h0 : Certificate)
+  | arrays (s z : ArrayShape) (v w : Ty) (h0 : Certificate)
+  | list (v w : Ty) (h0 : Certificate)
+  | variant (k : TypeKind) (n : Nat) (a b : Args) (h0 : Certificate)
+  | empty
+  | invariant (ds : List Variance) (t : Ty) (a b : Args) (h0 : Certificate)
+  | covariant (ds : List Variance) (t u : Ty) (a b : Args) (h0 h1 : Certificate)
+  | contravariant (ds : List Variance) (t u : Ty) (a b : Args) (h0 h1 : Certificate)
+  | methods (t u : Ty) (h0 : Certificate)
+  | elements (t u : Ty) (h0 : Certificate)
+  | bits (t u : Ty)
+  | signature (c : ConventionKey) (i j : Receiver) (a b : Args) (t u : Ty) (h0 h1 : Certificate)
+  | noParams
+  | nextParam (t u : Ty) (a b : Args) (h0 h1 : Certificate)
+  | ordinary (t u : Ty) (h0 : Certificate)
+  | pointers (v w : Ty) (h0 : Certificate)
+  | pointerEq (v w : Ty)
+  | identity (t : Ty)
+  | chain (t v u : Ty) (h0 h1 : Certificate)
+  | representation (t u : Ty)
+  | native32 (t u : Ty)
+  | toNative (t u : Ty)
+  | compatible (t u : Ty) (h0 : Certificate)
+  | equal (t : Ty)
+  | via (t v u : Ty) (h0 h1 : Certificate)
+  | assignment (t u : Ty) (h0 : Certificate)
+  | controlled (v w : Ty) (h0 : Certificate)
+  | restrict (v w : Ty) (h0 : Certificate)
+  | boxParent (v u : Ty)
+  | boxInterface (v u : Ty)
+  | constraintType (n : Nat) (u : Ty)
+  | nullRef (u : Ty)
+
+/-- The judgment a certificate proves, if it proves one: each case tests the
+conditions of its rule, and the judgments of the certificates under it. -/
+def Certificate.check (p : Program) (rd : Reading) : Certificate → Option Fact
+  | .same t => some (.sig t t)
+  | .through t v u h0 h1 =>
+      if (check p rd h0 = some (.sig t v)) ∧ (check p rd h1 = some (.sig v u)) then some (.sig t u) else none
+  | .parent t u =>
+      if (reference t = true) ∧ (directBase p t = some u) then some (.sig t u) else none
+  | .implements t u =>
+      if (reference t = true) ∧ (u ∈ interfaces p t) then some (.sig t u) else none
+  | .vectors v w h0 =>
+      if (check p rd h0 = some (.elem v w)) then some (.sig (.array .vector v) (.array .vector w)) else none
+  | .arrays s z v w h0 =>
+      if (Rule6Shapes rd s z) ∧ (check p rd h0 = some (.elem v w)) then some (.sig (.array s v) (.array z w)) else none
+  | .list v w h0 =>
+      if (check p rd h0 = some (.elem v w)) then some (.sig (.array .vector v) (.named .iface p.listName (.cons w .nil))) else none
+  | .variant k n a b h0 =>
+      if (k = .iface ∨ k = .delegate) ∧ (check p rd h0 = some (.args (p.variance n) a b)) then some (.sig (.named k n a) (.named k n b)) else none
+  | .empty => some (.args [] .nil .nil)
+  | .invariant ds t a b h0 =>
+      if (check p rd h0 = some (.args ds a b)) then some (.args (.invariant :: ds) (.cons t a) (.cons t b)) else none
+  | .covariant ds t u a b h0 h1 =>
+      if (check p rd h0 = some (.sig t u)) ∧ (check p rd h1 = some (.args ds a b)) then some (.args (.covariant :: ds) (.cons t a) (.cons u b)) else none
+  | .contravariant ds t u a b h0 h1 =>
+      if (check p rd h0 = some (.sig u t)) ∧ (check p rd h1 = some (.args ds a b)) then some (.args (.contravariant :: ds) (.cons t a) (.cons u b)) else none
+  | .methods t u h0 =>
+      if (check p rd h0 = some (.method t u)) then some (.sig t u) else none
+  | .elements t u h0 =>
+      if (check p rd h0 = some (.sig (underlying t) (underlying u))) then some (.elem t u) else none
+  | .bits t u =>
+      if (reduced (underlying t) = reduced (underlying u)) then some (.elem t u) else none
+  | .signature c i j a b t u h0 h1 =>
+      if (i = .staticMethod ∨ i = .included) ∧ (j = .staticMethod ∨ j = .included) ∧ (check p rd h0 = some (.params a b)) ∧ (check p rd h1 = some (.assign u t)) then some (.method (.method c i a t) (.method c j b u)) else none
+  | .noParams => some (.params .nil .nil)
+  | .nextParam t u a b h0 h1 =>
+      if (check p rd h0 = some (.assign t u)) ∧ (check p rd h1 = some (.params a b)) then some (.params (.cons t a) (.cons u b)) else none
+  | .ordinary t u h0 =>
+      if (managed rd t = false) ∧ (managed rd u = false) ∧ (check p rd h0 = some (.sig t u)) then some (.loc t u) else none
+  | .pointers v w h0 =>
+      if (check p rd h0 = some (.pointer (.byref v) (.byref w))) then some (.loc (.byref v) (.byref w)) else none
+  | .pointerEq v w =>
+      if (verificationIn rd (.byref v) = verificationIn rd (.byref w)) then some (.pointer (.byref v) (.byref w)) else none
+  | .identity t => some (.assign t t)
+  | .chain t v u h0 h1 =>
+      if (check p rd h0 = some (.assign t v)) ∧ (check p rd h1 = some (.assign v u)) then some (.assign t u) else none
+  | .representation t u =>
+      if (intermediateIn rd t = intermediateIn rd u) then some (.assign t u) else none
+  | .native32 t u =>
+      if (intermediateIn rd t = .integer .native false) ∧ (intermediateIn rd u = .integer .w32 false) then some (.assign t u) else none
+  | .toNative t u =>
+      if (intermediateIn rd t = .integer .w32 false) ∧ (intermediateIn rd u = .integer .native false) then some (.assign t u) else none
+  | .compatible t u h0 =>
+      if (check p rd h0 = some (.loc t u)) then some (.assign t u) else none
+  | .equal t => some (.ver t t)
+  | .via t v u h0 h1 =>
+      if (check p rd h0 = some (.ver (verificationIn rd t) (verificationIn rd v))) ∧ (check p rd h1 = some (.ver (verificationIn rd v) (verificationIn rd u))) then some (.ver t u) else none
+  | .assignment t u h0 =>
+      if (check p rd h0 = some (.assign t u)) then some (.ver t u) else none
+  | .controlled v w h0 =>
+      if (check p rd h0 = some (.pointer (.byref v) (.byref w))) then some (.ver (.controlled v) (.controlled w)) else none
+  | .restrict v w h0 =>
+      if (check p rd h0 = some (.pointer (.byref v) (.byref w))) then some (.ver (.byref v) (.controlled w)) else none
+  | .boxParent v u =>
+      if (directBase p (.boxed v) = some u) then some (.ver (.boxed v) u) else none
+  | .boxInterface v u =>
+      if (valueType v = true) ∧ (u ∈ interfaces p v) then some (.ver (.boxed v) u) else none
+  | .constraintType n u =>
+      if (u ∈ p.constraints n) then some (.ver (.boxed (.param n)) u) else none
+  | .nullRef u =>
+      if (reference u = true) then some (.ver .null u) else none
+
+/-- A certificate that checks proves its judgment. -/
+theorem Certificate.sound {p : Program} {rd : Reading} {d : Certificate} {f : Fact}
+    (h : d.check p rd = some f) : Holds p rd f
+  -- proved in the file
+```
+
+### Shared definitions in `Codicil/Types/Merge.lean`
+
+<a id="Codicil.Types.ObjectType"></a>
+
+#### `Types.ObjectType`
+
+**With.** `Types.objectType`, `Types.objectType_iff`, `Types.ObjectTypeWithBoxedParams`, `Types.objectTypeWithBoxedParams`, `Types.objectTypeWithBoxedParams_iff`.
+
+**Defines.** whether a type is an object type, for rule 3 of the merge, under each reading.
+
+**Written from.**
+
+- §III.1.8.1.3, rule 3 ([§III.1.8.1.3](by-section.md#III.1.8.1.3))
+- §I.8.2.3, paragraph 6 ("Exact types of objects are also called object types") ([§I.8.2.3](by-section.md#I.8.2.3))
+- §I.8.2.4, paragraph 1, sentence 4 ("A boxed type is an object type and a boxed value is an object") ([§I.8.2.4](by-section.md#I.8.2.4))
+- §I.8.9, the list of explicit type definers, and the note after it ([§I.8.9](by-section.md#I.8.9))
+- §I.8.9.9, last paragraph ("Arrays are object types") ([§I.8.9.9](by-section.md#I.8.9.9))
+- §III.1.8.1.1, the paragraph "In the verification semantics" (boxed generic parameters) ([§III.1.8.1.1](by-section.md#III.1.8.1.1))
+
+**Depends on.** [F-029](by-finding.md#f-029), [F-033](by-finding.md#f-033).
+
+**Written by.** Two blind authors: each drafted the definition from the sources without seeing the other's draft, and the two drafts were reconciled.
+
+```lean
+/-- An object type, for rule 3 of the merge: "Array types, explicitly defined object
+types, and boxed types are object types" (§I.8.9, note); "object types (including
+delegates)" (§I.8.9). Interface types and the null type are not. Under the working
+choice of finding F-029 a boxed generic parameter is not either; and the boxed form of
+a type that is not a value type is outside what the relations speak of (finding
+F-033). -/
+def ObjectType : Ty → Prop
+  | .named k _ _ => k = .classType ∨ k = .delegate
+  | .array .. => True
+  | .boxed v => ValueType v
+  | _ => False
+
+def objectType : Ty → Bool
+  | .named .classType .. | .named .delegate .. | .array .. => true
+  | .boxed v => valueType v
+  | _ => false
+
+theorem objectType_iff (t : Ty) : ObjectType t ↔ objectType t = true
+  -- proved in the file
+
+/-- Author 1's reading of finding F-029: every boxed type is an object type, the boxed
+form of a generic parameter included. §I.8.2.4 says of the boxed form of a value type
+that "A boxed type is an object type and a boxed value is an object". -/
+def ObjectTypeWithBoxedParams : Ty → Prop
+  | .boxed v => Boxable v
+  | t => ObjectType t
+
+def objectTypeWithBoxedParams : Ty → Bool
+  | .boxed v => boxable v
+  | t => objectType t
+
+theorem objectTypeWithBoxedParams_iff (t : Ty) :
+    ObjectTypeWithBoxedParams t ↔ objectTypeWithBoxedParams t = true
+  -- proved in the file
+```
+
+<a id="Codicil.Types.Closest"></a>
+
+#### `Types.Closest`
+
+**With.** `Types.closest`, `Types.closest_iff`, `Types.Line`, `Types.FirstCommon`, `Types.firstCommon`, `Types.firstCommon_iff`, `Types.Height`, `Types.lineage`, `Types.lineage_ok`, `Types.lineage_iff`, `Types.LeastClosest`.
+
+**Defines.** the closest common supertype of two types, under each reading.
+
+**Written from.**
+
+- §III.1.8.1.3, rule 3 ("the closest common supertype of S and T") ([§III.1.8.1.3](by-section.md#III.1.8.1.3))
+- §I.8.9.9, paragraph 1 ("The graph of the inherits-relation shall form a singly rooted tree with System.Object at the base") ([§I.8.9.9](by-section.md#I.8.9.9))
+- §I.8.9.11, paragraph 1 ("Object types form a single inheritance tree; interface types do not") ([§I.8.9.11](by-section.md#I.8.9.11))
+- §I.8.7, Definitions, "The direct base class of a type T" ([§I.8.7](by-section.md#I.8.7))
+
+**Depends on.** [F-028](by-finding.md#f-028).
+
+**Written by.** Two blind authors: each drafted the definition from the sources without seeing the other's draft, and the two drafts were reconciled.
+
+```lean
+/-- The closest common supertype of `s` and `t`, under the working choice of finding
+F-028: the first type on the chain of base classes of `s` that is also on the chain of
+`t`. Object types form "a singly rooted tree with System.Object at the base"
+(§I.8.9.9), and "Object types form a single inheritance tree; interface types do not"
+(§I.8.9.11), so among object types this is the nearest common base class, it exists,
+and it is unique. An interface is never the result. -/
+def Closest (p : Program) (s t u : Ty) : Prop :=
+  ∃ xs ys, Line p s xs ∧ Line p t ys ∧ FirstCommon ys xs u
+
+def closest (h : Height p) (s t : Ty) : Option Ty :=
+  firstCommon (lineage h t) (lineage h s)
+
+theorem closest_iff (h : Height p) (s t u : Ty) :
+    Closest p s t u ↔ closest h s t = some u
+  -- proved in the file
+
+/-- `Line p t ts`: `ts` is the chain of base classes from `t` up: `t`, its direct base
+class, that one's, and so on, to a type that has none. -/
+inductive Line (p : Program) : Ty → List Ty → Prop
+  | root {t} : directBase p t = none → Line p t [t]
+  | step {t b bs} : directBase p t = some b → Line p b bs → Line p t (t :: bs)
+
+/-- `FirstCommon ys xs u`: `u` is the first element of `xs` that is in `ys`. -/
+inductive FirstCommon (ys : List Ty) : List Ty → Ty → Prop
+  | hit {x xs} : x ∈ ys → FirstCommon ys (x :: xs) x
+  | skip {x xs u} : x ∉ ys → FirstCommon ys xs u → FirstCommon ys (x :: xs) u
+
+def firstCommon (ys xs : List Ty) : Option Ty := xs.find? (· ∈ ys)
+
+theorem firstCommon_iff (ys xs : List Ty) (u : Ty) :
+    FirstCommon ys xs u ↔ firstCommon ys xs = some u
+  -- proved in the file
+
+/-- A measure that decreases along every base-class edge: what the executable chain
+needs to terminate. In a valid program "The graph of the inherits-relation shall form
+a singly rooted tree with System.Object at the base" (§I.8.9.9); the input supplies
+the measure. -/
+structure Height (p : Program) where
+  depth : Ty → Nat
+  decreases : ∀ t b, directBase p t = some b → depth b < depth t
+
+/-- The executable chain of base classes. -/
+def lineage (h : Height p) (t : Ty) : List Ty :=
+  match _e : directBase p t with
+  | none => [t]
+  | some b => t :: lineage h b
+termination_by h.depth t
+decreasing_by apply h.decreases; assumption
+
+theorem lineage_ok (h : Height p) (t : Ty) : Line p t (lineage h t)
+  -- proved in the file
+
+theorem lineage_iff (h : Height p) (t : Ty) (ts : List Ty) :
+    Line p t ts ↔ lineage h t = ts
+  -- proved in the file
+
+/-- Author 1's reading of finding F-028: the closest common supertype of `s` and `t` is
+a type `u` to which both are verifier-assignable-to, and which is verifier-assignable-to
+every other such type. Where there is none, rule 3 gives nothing and the merge fails. -/
+def LeastClosest (p : Program) (s t u : Ty) : Prop :=
+  Verifier p s u ∧ Verifier p t u ∧ ∀ w, Verifier p s w → Verifier p t w → Verifier p u w
+```
+
+<a id="Codicil.Types.Merge"></a>
+
+#### `Types.Merge`
+
+**With.** `Types.MergeBy`, `Types.MergeLeast`, `Types.merge`, `Types.merge_iff`.
+
+**Defines.** the merge of two types, under each reading.
+
+**Written from.**
+
+- §III.1.8.1.3, paragraph 2, sentences 4-5 and rules 1-4 ([§III.1.8.1.3](by-section.md#III.1.8.1.3))
+- §III.1.8.1.2.3, last paragraph ("U := T" is "sometimes used to mean T is verifier-assignable-to U") ([§III.1.8.1.2.3](by-section.md#III.1.8.1.2.3))
+- §III.1.8.1.2, paragraph 1, sentence 2 ([§III.1.8.1.2](by-section.md#III.1.8.1.2))
+
+**Depends on.** [F-008](by-finding.md#f-008), [F-028](by-finding.md#f-028), [F-029](by-finding.md#f-029).
+
+**Written by.** Two blind authors: each drafted the definition from the sources without seeing the other's draft, and the two drafts were reconciled.
+
+```lean
+/-- The merge of two types under the working choices of findings F-028 and F-029. -/
+abbrev Merge (p : Program) : Ty → Ty → Ty → Prop := MergeBy p ObjectType (Closest p)
+
+/-- "Let T be the type from the slot on the newly computed state and S be the type from
+the corresponding slot on the previously stored state. The merged type, U, shall be
+computed as follows (recall that S := T is the compatibility function defined in
+§III.1.8.1.2.2):
+1. if S := T then U=S
+2. Otherwise, if T := S then U=T
+3. Otherwise, if S and T are both object types, then let V be the closest common
+   supertype of S and T then U=V.
+4. Otherwise, the merge shall fail." (§III.1.8.1.3, paragraph 2)
+
+`MergeBy p obj closest s t u`: the merge of the stored `s` and the new `t` is `u`, with
+`obj` for "object types" and `closest` for "the closest common supertype". Where no
+case holds, the merge fails (rule 4). "S := T" is read as: T is verifier-assignable-to S (the
+library's finding F-008). -/
+def MergeBy (p : Program) (obj : Ty → Prop) (closest : Ty → Ty → Ty → Prop) (s t u : Ty) : Prop :=
+  (Verifier p t s ∧ u = s) ∨
+  (¬ Verifier p t s ∧ Verifier p s t ∧ u = t) ∨
+  (¬ Verifier p t s ∧ ¬ Verifier p s t ∧ obj s ∧ obj t ∧ closest s t u)
+
+/-- The merge of two types under author 1's reading of finding F-028. -/
+abbrev MergeLeast (p : Program) : Ty → Ty → Ty → Prop := MergeBy p ObjectType (LeastClosest p)
+
+/-- The executable merge of two types, under the working choices, given a test for
+verifier-assignable-to. -/
+def merge (s t : Ty) : Option Ty :=
+  if test t s then some s
+  else if test s t then some t
+  else if objectType s && objectType t then closest h s t
+  else none
+
+theorem merge_iff (s t u : Ty) : Merge p s t u ↔ merge h test s t = some u
+  -- proved in the file
+```
+
+<a id="Codicil.Types.StackMerge"></a>
+
+#### `Types.StackMerge`
+
+**With.** `Types.StackState`, `Types.StackMergeBy`, `Types.StackMergeLeast`, `Types.stackMerge`, `Types.stackMerge_iff`, `Types.Store`, `Types.store`, `Types.store_iff`, `Types.failure_iff`.
+
+**Defines.** the merge of two stack states, and what is stored where paths meet.
+
+**Written from.**
+
+- §III.1.8.1.3, paragraphs 1-2 ([§III.1.8.1.3](by-section.md#III.1.8.1.3))
+- §III.1.8.1.1, paragraph 1 (what a stack state specifies), and the paragraph beginning "Verification simulates" ([§III.1.8.1.1](by-section.md#III.1.8.1.1))
+
+**Depends on.** [F-028](by-finding.md#f-028).
+
+**Written by.** Two blind authors: each drafted the definition from the sources without seeing the other's draft, and the two drafts were reconciled.
+
+```lean
+/-- The merge of two stack states under the working choices. -/
+abbrev StackMerge (p : Program) := StackMergeBy (Merge p)
+
+/-- A stack state: "The stack state specifies the number of slots on the CIL stack at
+that point in the code and for each slot a required type that shall be present in that
+slot" (§III.1.8.1.1). Top first. -/
+abbrev StackState := List Ty
+
+/-- "The merge shall be computed by comparing the number of slots in each stack state.
+If they differ, the merge shall fail. If they match, then the overall merge shall be
+computed by merging the states slot-by-slot" (§III.1.8.1.3, paragraph 2). -/
+inductive StackMergeBy (merge : Ty → Ty → Ty → Prop) : StackState → StackState → StackState → Prop
+  | empty : StackMergeBy merge [] [] []
+  | slot {s t u ss ts us} : merge s t u → StackMergeBy merge ss ts us →
+      StackMergeBy merge (s :: ss) (t :: ts) (u :: us)
+
+/-- The merge of two stack states under author 1's reading of finding F-028. -/
+abbrev StackMergeLeast (p : Program) := StackMergeBy (MergeLeast p)
+
+def stackMerge : StackState → StackState → Option StackState
+  | [], [] => some []
+  | s :: ss, t :: ts => do
+    let u ← merge h test s t
+    let us ← stackMerge ss ts
+    return u :: us
+  | _, _ => none
+
+theorem stackMerge_iff (ss ts us : StackState) :
+    StackMerge p ss ts us ↔ stackMerge h test ss ts = some us
+  -- proved in the file
+
+/-- What is stored at an instruction: the new stack state, if none was stored before
+("If there is no existing stack state, the simulated stack state is stored for future
+use"); otherwise the merge of the stored state and the new one. -/
+def Store (p : Program) (old : Option StackState) (new result : StackState) : Prop :=
+  match old with
+  | none => result = new
+  | some ss => StackMerge p ss new result
+
+def store (old : Option StackState) (new : StackState) : Option StackState :=
+  match old with
+  | none => some new
+  | some ss => stackMerge h test ss new
+
+theorem store_iff (old : Option StackState) (new result : StackState) :
+    Store p old new result ↔ store h test old new = some result
+  -- proved in the file
+
+/-- A failed slot, a difference in the number of slots, and the lack of a common base
+class all come to the same thing: nothing is stored, and "the verification algorithm
+shall fail". -/
+theorem failure_iff (old : Option StackState) (new : StackState) :
+    (¬ ∃ result, Store p old new result) ↔ store h test old new = none
+  -- proved in the file
+```
+
+### Shared definitions in `Codicil/Types/Laws.lean`
+
+<a id="Codicil.Types.compatible_refl"></a>
+
+#### `Types.compatible_refl`
+
+**With.** `Types.compatible_trans`.
+
+**Defines.** compatible-with on signature types is reflexive and transitive, by its rules 1 and 2.
+
+**Written from.**
+
+- §I.8.7.1, rules 1 and 2 ([§I.8.7.1](by-section.md#I.8.7.1))
+
+**Written by.** Two blind authors: each drafted the definition from the sources without seeing the other's draft, and the two drafts were reconciled.
+
+```lean
+theorem compatible_refl (p : Program) (rd : Reading) (x : Ty) : Holds p rd (.sig x x)
+  -- proved in the file
+
+theorem compatible_trans {p : Program} {rd : Reading} {x y z : Ty}
+    (a : Holds p rd (.sig x y)) (b : Holds p rd (.sig y z)) : Holds p rd (.sig x z)
+  -- proved in the file
+```
+
+<a id="Codicil.Types.location_refl"></a>
+
+#### `Types.location_refl`
+
+**With.** `Types.location_trans`.
+
+**Defines.** under the working choices, compatible-with on location types is reflexive on every type and transitive.
+
+**Written from.**
+
+- §I.8.7.2, rules 1 and 2 ([§I.8.7.2](by-section.md#I.8.7.2))
+- §III.1.8.1.2.2, paragraph 1 ([§III.1.8.1.2.2](by-section.md#III.1.8.1.2.2))
+
+**Depends on.** [F-032](by-finding.md#f-032).
+
+**Written by.** Two blind authors: each drafted the definition from the sources without seeing the other's draft, and the two drafts were reconciled.
+
+```lean
+/-- Under the working choice of finding F-032, compatible-with on location types is
+reflexive on every type. -/
+theorem location_refl (p : Program) (x : Ty) : Location p x x
+  -- proved in the file
+
+theorem location_trans {p : Program} {rd : Reading} {x y z : Ty}
+    (a : Holds p rd (.loc x y)) (b : Holds p rd (.loc y z)) : Holds p rd (.loc x z)
+  -- proved in the file
+```
+
+<a id="Codicil.Types.location_not_refl_controlledAsOrdinary"></a>
+
+#### `Types.location_not_refl_controlledAsOrdinary`
+
+**Defines.** under author 2's reading of finding F-032, no rule relates a controlled-mutability pointer to itself as a location type.
+
+**Written from.**
+
+- §I.8.7.2, rules 1 and 2 ([§I.8.7.2](by-section.md#I.8.7.2))
+
+**Depends on.** [F-032](by-finding.md#f-032).
+
+**Written by.** Two blind authors: each drafted the definition from the sources without seeing the other's draft, and the two drafts were reconciled.
+
+```lean
+/-- Under author 2's reading of finding F-032 no rule relates a controlled-mutability
+pointer to itself as a location type. -/
+theorem location_not_refl_controlledAsOrdinary (p : Program) (v : Ty) :
+    ¬ Holds p Reading.controlledAsOrdinary (.loc (.controlled v) (.controlled v))
+  -- proved in the file
+```
+
+<a id="Codicil.Types.assignable_refl"></a>
+
+#### `Types.assignable_refl`
+
+**With.** `Types.assignable_trans`.
+
+**Defines.** assignable-to is reflexive and transitive, by its rules 1 and 2.
+
+**Written from.**
+
+- §I.8.7.3, rules 1 and 2 ([§I.8.7.3](by-section.md#I.8.7.3))
+
+**Written by.** Two blind authors: each drafted the definition from the sources without seeing the other's draft, and the two drafts were reconciled.
+
+```lean
+theorem assignable_refl (p : Program) (rd : Reading) (x : Ty) : Holds p rd (.assign x x)
+  -- proved in the file
+
+theorem assignable_trans {p : Program} {rd : Reading} {x y z : Ty}
+    (a : Holds p rd (.assign x y)) (b : Holds p rd (.assign y z)) : Holds p rd (.assign x z)
+  -- proved in the file
+```
+
+<a id="Codicil.Types.verifier_refl"></a>
+
+#### `Types.verifier_refl`
+
+**With.** `Types.verifier_trans`.
+
+**Defines.** verifier-assignable-to is reflexive and transitive, under every reading.
+
+**Written from.**
+
+- §III.1.8.1.2.3, paragraph 2, rules 1 and 2 ([§III.1.8.1.2.3](by-section.md#III.1.8.1.2.3))
+- §I.8.7, Definitions, "The verification type" ([§I.8.7](by-section.md#I.8.7))
+
+**Written by.** Two blind authors: each drafted the definition from the sources without seeing the other's draft, and the two drafts were reconciled.
+
+```lean
+theorem verifier_refl (p : Program) (rd : Reading) (x : Ty) : VerifierIn p rd x x
+  -- proved in the file
+
+theorem verifier_trans {p : Program} {rd : Reading} {x y z : Ty}
+    (a : VerifierIn p rd x y) (b : VerifierIn p rd y z) : VerifierIn p rd x z
+  -- proved in the file
+```
+
+<a id="Codicil.Types.int32_native_both"></a>
+
+#### `Types.int32_native_both`
+
+**Defines.** verifier-assignable-to is not antisymmetric: int32 and native int are each verifier-assignable-to the other.
+
+**Written from.**
+
+- §I.8.7.3, rule 4 ([§I.8.7.3](by-section.md#I.8.7.3))
+
+**Written by.** Two blind authors: each drafted the definition from the sources without seeing the other's draft, and the two drafts were reconciled.
+
+```lean
+/-- The order is not antisymmetric: int32 and native int are each
+verifier-assignable-to the other (assignable-to rule 4). -/
+theorem int32_native_both (p : Program) :
+    Verifier p (.integer .w32 false) (.integer .native false) ∧
+    Verifier p (.integer .native false) (.integer .w32 false)
+  -- proved in the file
+```
+
+<a id="Codicil.Types.vector_not_compatible_general"></a>
+
+#### `Types.vector_not_compatible_general`
+
+**With.** `Types.general_only_from_general`, `Types.vector_compatible_general_vectorsInRule6`.
+
+**Defines.** under the working choice of finding F-030 a vector is not compatible-with a general array; under author 2's reading it is.
+
+**Written from.**
+
+- §I.8.7.1, rules 5-7 ([§I.8.7.1](by-section.md#I.8.7.1))
+
+**Depends on.** [F-030](by-finding.md#f-030).
+
+**Written by.** Two blind authors: each drafted the definition from the sources without seeing the other's draft, and the two drafts were reconciled.
+
+```lean
+/-- Under the working choice of finding F-030, a vector is not compatible-with a
+general array, in a program that declares no general array as a base type or an
+interface. Under author 2's reading, `int32[]` is compatible-with a general array of
+rank 1 of int32 by rule 6 (the example in `Relations.lean`). -/
+theorem vector_not_compatible_general (p : Program)
+    (hext : ∀ n a t, p.extendsAt n a = some t → ∀ m v, t ≠ .array (.general m) v)
+    (himp : ∀ t u, u ∈ p.implementsAt t → ∀ m v, u ≠ .array (.general m) v)
+    (v w : Ty) (n : Nat) : ¬ Compatible p (.array .vector v) (.array (.general n) w)
+  -- proved in the file
+
+/-- In a program that declares no general array as a base type or an interface, under
+the working choice of finding F-030, nothing that is not a general array is
+compatible-with a general array. -/
+theorem general_only_from_general (p : Program)
+    (hext : ∀ n a t, p.extendsAt n a = some t → ∀ m v, t ≠ .array (.general m) v)
+    (himp : ∀ t u, u ∈ p.implementsAt t → ∀ m v, u ≠ .array (.general m) v)
+    {f : Fact} (h : Holds p Reading.working f) :
+    match f with
+    | .sig a b | .method a b =>
+      (∀ m v, a ≠ .array (.general m) v) → ∀ m v, b ≠ .array (.general m) v
+    | _ => True
+  -- proved in the file
+
+theorem vector_compatible_general_vectorsInRule6 (p : Program) (v : Ty) :
+    Holds p Reading.vectorsInRule6 (.sig (.array .vector v) (.array (.general 0) v))
+  -- proved in the file
+```
+
+<a id="Codicil.Types.boxed_param_not_assignable"></a>
+
+#### `Types.boxed_param_not_assignable`
+
+**With.** `Types.stuck_only_itself`.
+
+**Defines.** under the working choices a boxed generic parameter, and a controlled-mutability pointer, are assignable-to only themselves; a boxed generic parameter is verifier-assignable-to its constraint.
+
+**Written from.**
+
+- §III.1.8.1.1, "To accommodate generics" ([§III.1.8.1.1](by-section.md#III.1.8.1.1))
+- §III.1.8.1.2.3, rule 8 ([§III.1.8.1.2.3](by-section.md#III.1.8.1.2.3))
+
+**Depends on.** [F-031](by-finding.md#f-031), [F-032](by-finding.md#f-032).
+
+**Written by.** Two blind authors: each drafted the definition from the sources without seeing the other's draft, and the two drafts were reconciled.
+
+```lean
+/-- Finding F-031, working choice: a boxed generic parameter is not assignable-to its
+constraint, though it is verifier-assignable-to it by rule 8, and the rule of author 2's
+reading relates the two. -/
+theorem boxed_param_not_assignable (p : Program) (n : Nat) (u : Ty) (hu : u ∈ p.constraints n)
+    (hv : verification u = u) (hne : u ≠ .boxed (.param n)) :
+    ¬ Assignable p (.boxed (.param n)) u ∧ Verifier p (.boxed (.param n)) u ∧
+      BoxedConstraintRule p (.boxed (.param n)) u
+  -- proved in the file
+
+/-- Under the working choices, a controlled-mutability pointer and a boxed generic
+parameter are compatible-with, compatible-with as location types, and assignable-to
+only themselves. -/
+theorem stuck_only_itself {p : Program} {f : Fact} (h : Holds p Reading.working f) :
+    match f with
+    | .sig a b | .method a b | .loc a b | .assign a b => Stuck a → b = a
+    | _ => True
+  -- proved in the file
+```
+
+<a id="Codicil.Types.controlled_assignable_differs"></a>
+
+#### `Types.controlled_assignable_differs`
+
+**Defines.** a controlled-mutability pointer to unsigned int32 is assignable-to one to int32 under author 2's reading of finding F-032 and not under the working choice.
+
+**Written from.**
+
+- §I.8.7.3, rule 3 ([§I.8.7.3](by-section.md#I.8.7.3))
+- §I.8.7, Definitions, "The verification type", rule 2 ([§I.8.7](by-section.md#I.8.7))
+
+**Depends on.** [F-032](by-finding.md#f-032).
+
+**Written by.** Two blind authors: each drafted the definition from the sources without seeing the other's draft, and the two drafts were reconciled.
+
+```lean
+/-- Finding F-032: under the working choice a controlled-mutability pointer to unsigned
+int32 is not assignable-to one to int32; under author 2's reading it is, by rule 3. -/
+theorem controlled_assignable_differs (p : Program) :
+    ¬ Assignable p (.controlled (.integer .w32 true)) (.controlled (.integer .w32 false)) ∧
+    Holds p Reading.controlledAsOrdinary
+      (.assign (.controlled (.integer .w32 true)) (.controlled (.integer .w32 false)))
+  -- proved in the file
+```
+
+<a id="Codicil.Types.controlled_not_verifier_byref"></a>
+
+#### `Types.controlled_not_verifier_byref`
+
+**Defines.** a controlled-mutability pointer is not verifier-assignable-to an ordinary managed pointer, as §III.1.8.1.2.2 says.
+
+**Written from.**
+
+- §III.1.8.1.2.2, paragraph 1, sentence 2 ([§III.1.8.1.2.2](by-section.md#III.1.8.1.2.2))
+
+**Depends on.** [F-032](by-finding.md#f-032).
+
+**Written by.** Two blind authors: each drafted the definition from the sources without seeing the other's draft, and the two drafts were reconciled.
+
+```lean
+/-- §III.1.8.1.2.2: "a controlled-mutability managed pointer is not
+verifier-assignable-to (§III.1.8.1.2.3) ordinary managed pointers". -/
+theorem controlled_not_verifier_byref (p : Program) (v w : Ty) :
+    ¬ Verifier p (.controlled v) (.byref w)
+  -- proved in the file
+```
+
+<a id="Codicil.Types.controlled_merge"></a>
+
+#### `Types.controlled_merge`
+
+**With.** `Types.byref_verifier_controlled`.
+
+**Defines.** the last paragraph of §III.1.8.1.3 follows from merge rules 1 and 2, whichever pointer is stored.
+
+**Written from.**
+
+- §III.1.8.1.3, last paragraph ([§III.1.8.1.3](by-section.md#III.1.8.1.3))
+- §III.1.8.1.2.3, rule 5 ([§III.1.8.1.2.3](by-section.md#III.1.8.1.2.3))
+
+**Written by.** Two blind authors: each drafted the definition from the sources without seeing the other's draft, and the two drafts were reconciled.
+
+```lean
+/-- §III.1.8.1.3, last paragraph: "Merging a controlled-mutability managed pointer with
+an ordinary (that is, non-controlled-mutability) managed pointer to the same type
+results in a controlled-mutability managed pointer to that type." It follows from rules
+1 and 2 of the merge, whichever of the two is stored, under either reading of rule 3. -/
+theorem controlled_merge (p : Program) (obj : Ty → Prop) (c : Ty → Ty → Ty → Prop) (v : Ty) :
+    MergeBy p obj c (.controlled v) (.byref v) (.controlled v) ∧
+    MergeBy p obj c (.byref v) (.controlled v) (.controlled v)
+  -- proved in the file
+
+/-- An ordinary managed pointer is verifier-assignable-to a controlled-mutability
+pointer to the same type, by rule 5. -/
+theorem byref_verifier_controlled (p : Program) (v : Ty) :
+    Verifier p (.byref v) (.controlled v)
+  -- proved in the file
+```
+
+<a id="Codicil.Types.comparable_least"></a>
+
+#### `Types.comparable_least`
+
+**With.** `Types.LeastUpper`.
+
+**Defines.** where merge rule 1 or 2 applies, the result is a least upper bound under verifier-assignable-to, under every reading of rule 3.
+
+**Written from.**
+
+- §III.1.8.1.3, paragraph 2, rules 1-4 ([§III.1.8.1.3](by-section.md#III.1.8.1.3))
+
+**Written by.** Two blind authors: each drafted the definition from the sources without seeing the other's draft, and the two drafts were reconciled.
+
+```lean
+/-- When merge rule 1 or rule 2 applies, the result is a least upper bound, under
+every reading of rule 3. -/
+theorem comparable_least {p : Program} {obj : Ty → Prop} {c : Ty → Ty → Ty → Prop} {x y z : Ty}
+    (m : MergeBy p obj c x y z) (h : Verifier p y x ∨ Verifier p x y) :
+    LeastUpper (Verifier p) x y z
+  -- proved in the file
+
+/-- `u` is a least upper bound of `s` and `t` in the order `le`. -/
+def LeastUpper {α : Type} (le : α → α → Prop) (s t u : α) : Prop :=
+  le s u ∧ le t u ∧ ∀ v, le s v → le t v → le u v
+```
+
+<a id="Codicil.Types.mergeLeast_isLUB"></a>
+
+#### `Types.mergeLeast_isLUB`
+
+**With.** `Types.stackMergeLeast_isLUB`, `Types.StackLE`, `Types.stackLE`, `Types.stackLE_iff`.
+
+**Defines.** under author 1's reading of finding F-028 a successful merge gives a least upper bound, for types and for stack states.
+
+**Written from.**
+
+- §III.1.8.1.3, paragraph 2, rules 1-4 ([§III.1.8.1.3](by-section.md#III.1.8.1.3))
+
+**Depends on.** [F-028](by-finding.md#f-028).
+
+**Written by.** Two blind authors: each drafted the definition from the sources without seeing the other's draft, and the two drafts were reconciled.
+
+```lean
+/-- Under author 1's reading of finding F-028, a successful merge of two types gives a
+least upper bound. -/
+theorem mergeLeast_isLUB {p : Program} {obj : Ty → Prop} {s t u : Ty}
+    (m : MergeBy p obj (LeastClosest p) s t u) : LeastUpper (Verifier p) s t u
+  -- proved in the file
+
+/-- Under author 1's reading of finding F-028, a successful merge of two stack states
+gives a least upper bound. -/
+theorem stackMergeLeast_isLUB {p : Program} {obj : Ty → Prop} {ss ts us : StackState}
+    (m : StackMergeBy (MergeBy p obj (LeastClosest p)) ss ts us) :
+    LeastUpper (StackLE p) ss ts us
+  -- proved in the file
+
+/-- The order on stack states: the same number of slots, and each slot's type
+verifier-assignable-to the type of the corresponding slot. -/
+inductive StackLE (p : Program) : StackState → StackState → Prop
+  | nil : StackLE p [] []
+  | cons {x y xs ys} : Verifier p x y → StackLE p xs ys → StackLE p (x :: xs) (y :: ys)
+
+def stackLE (test : Ty → Ty → Bool) : StackState → StackState → Bool
+  | [], [] => true
+  | x :: xs, y :: ys => test x y && stackLE test xs ys
+  | _, _ => false
+
+theorem stackLE_iff {p : Program} (test : Ty → Ty → Bool)
+    (ok : ∀ a b, Verifier p a b ↔ test a b = true) (xs ys : StackState) :
+    StackLE p xs ys ↔ stackLE test xs ys = true
+  -- proved in the file
+```
+
+<a id="Codicil.Types.Siblings.typeCounterexample"></a>
+
+#### `Types.Siblings.typeCounterexample`
+
+**With.** `Types.Siblings.stackCounterexample`, `Types.Siblings.merged`, `Types.Siblings.incomparable`, `Types.Siblings.program`.
+
+**Defines.** refuted under the working choice of finding F-028: a successful merge need not give a least upper bound, for types or for stack states (finding F-034).
+
+**Written from.**
+
+- §III.1.8.1.3, paragraph 2, rules 1-4 ([§III.1.8.1.3](by-section.md#III.1.8.1.3))
+- §I.8.9.11, paragraph 1 ([§I.8.9.11](by-section.md#I.8.9.11))
+
+**Depends on.** [F-028](by-finding.md#f-028), [F-034](by-finding.md#f-034).
+
+**Written by.** Two blind authors: each drafted the definition from the sources without seeing the other's draft, and the two drafts were reconciled.
+
+```lean
+/-- Finding F-034, for types: under the working choice of finding F-028 a successful
+merge need not give a least upper bound. `Shared` is an upper bound of `Left` and
+`Right` that `System.Object` is not verifier-assignable-to. -/
+theorem typeCounterexample : Merge program left right root ∧
+    ¬ LeastUpper (Verifier program) left right root
+  -- proved in the file
+
+/-- Finding F-034, for stack states: the same, with stacks of one slot. -/
+theorem stackCounterexample : StackMerge program [left] [right] [root] ∧
+    ¬ LeastUpper (StackLE program) [left] [right] [root]
+  -- proved in the file
+
+/-- Under the working choice of finding F-028, `Left` and `Right` merge to
+`System.Object`. -/
+theorem merged : Merge program left right root
+  -- proved in the file
+
+theorem incomparable : ¬ Verifier program left right ∧ ¬ Verifier program right left ∧
+    ¬ Verifier program root shared
+  -- proved in the file
+
+def program : Program where
+  objectName := 0
+  arrayName := 1
+  valueName := 2
+  enumName := 3
+  listName := 4
+  extendsAt n _ := match n with
+    | 0 => none
+    | 3 => some (.named .classType 2 .nil)
+    | _ => some root
+  implementsAt
+    | .named .classType 5 _ | .named .classType 6 _ => [shared]
+    | _ => []
+  variance n := if n = 4 then [.invariant] else []
+  constraints _ := []
+```
+
+<a id="Codicil.Types.Siblings.mergedLeast"></a>
+
+#### `Types.Siblings.mergedLeast`
+
+**With.** `Types.Siblings.leastClosest`.
+
+**Defines.** under author 1's reading of finding F-028 the siblings of the counterexample merge to their shared interface.
+
+**Written from.**
+
+- §III.1.8.1.3, paragraph 2, rules 1-4 ([§III.1.8.1.3](by-section.md#III.1.8.1.3))
+
+**Depends on.** [F-028](by-finding.md#f-028).
+
+**Written by.** Two blind authors: each drafted the definition from the sources without seeing the other's draft, and the two drafts were reconciled.
+
+```lean
+theorem mergedLeast : MergeLeast program left right shared
+  -- proved in the file
+
+/-- Under author 1's reading of finding F-028, `Shared` is the closest common supertype
+of `Left` and `Right`, and they merge to it. -/
+theorem leastClosest : LeastClosest program left right shared
+  -- proved in the file
+```
+
+<a id="Codicil.Types.merge_not_complete"></a>
+
+#### `Types.merge_not_complete`
+
+**With.** `Types.Interfaces.not_complete`, `Types.MergeIsComplete`, `Types.Interfaces.i0_least`, `Types.Interfaces.program`.
+
+**Defines.** refuted under both readings of finding F-028: two types can have a least upper bound and not merge (finding F-035).
+
+**Written from.**
+
+- §III.1.8.1.3, paragraph 2, rules 1-4 ([§III.1.8.1.3](by-section.md#III.1.8.1.3))
+
+**Depends on.** [F-035](by-finding.md#f-035).
+
+**Written by.** Two blind authors: each drafted the definition from the sources without seeing the other's draft, and the two drafts were reconciled.
+
+```lean
+theorem merge_not_complete : ¬ MergeIsComplete Closest ∧ ¬ MergeIsComplete LeastClosest
+  -- proved in the file
+
+/-- Finding F-035: `I0` is a least upper bound of `I1` and `I2`, and they do not merge,
+under either reading of finding F-028: neither is verifier-assignable-to the other,
+and interfaces are not object types, so rule 4 makes the merge fail. -/
+theorem not_complete (c : Ty → Ty → Ty → Prop) :
+    LeastUpper (Verifier program) i1 i2 i0 ∧ ∀ u, ¬ MergeBy program ObjectType c i1 i2 u
+  -- proved in the file
+
+/-- The law that every two types that have a least upper bound merge, for a reading of the
+closest common supertype. It fails under both (`Interfaces.not_complete`). -/
+def MergeIsComplete (c : Program → Ty → Ty → Ty → Prop) : Prop :=
+  ∀ (p : Program) (s t u : Ty), LeastUpper (Verifier p) s t u → ∃ v, MergeBy p ObjectType (c p) s t v
+
+theorem i0_least : LeastUpper (Verifier program) i1 i2 i0
+  -- proved in the file
+
+def program : Program where
+  objectName := 0
+  arrayName := 1
+  valueName := 2
+  enumName := 3
+  listName := 4
+  extendsAt n _ := match n with
+    | 0 => none
+    | 3 => some (.named .classType 2 .nil)
+    | _ => some root
+  implementsAt
+    | .named .iface 11 _ | .named .iface 12 _ => [i0]
+    | _ => []
+  variance n := if n = 4 then [.invariant] else []
+  constraints _ := []
+```
+
+<a id="Codicil.Types.Vectors.array_not_least"></a>
+
+#### `Types.Vectors.array_not_least`
+
+**With.** `Types.Vectors.closest_is_array`, `Types.Vectors.bUpper`, `Types.Vectors.arr_not_below_b`.
+
+**Defines.** under the working choice of finding F-028 the chains of two vectors of sibling classes meet at System.Array, which is not a least upper bound of them.
+
+**Written from.**
+
+- §III.1.8.1.3, paragraph 2, rules 1-4 ([§III.1.8.1.3](by-section.md#III.1.8.1.3))
+- §I.8.7, Definitions, "The direct base class of a type T", rule 1 ([§I.8.7](by-section.md#I.8.7))
+
+**Depends on.** [F-028](by-finding.md#f-028).
+
+**Written by.** Two blind authors: each drafted the definition from the sources without seeing the other's draft, and the two drafts were reconciled.
+
+```lean
+/-- So `System.Array` is not a least upper bound of `C1[]` and `C2[]`. -/
+theorem array_not_least :
+    ¬ LeastUpper (Verifier program) (.array .vector c1) (.array .vector c2) arr
+  -- proved in the file
+
+/-- The working choice's closest common supertype of `C1[]` and `C2[]` is
+`System.Array`. -/
+theorem closest_is_array : Closest program (.array .vector c1) (.array .vector c2) arr
+  -- proved in the file
+
+theorem bUpper : Verifier program (.array .vector c1) (.array .vector b) ∧
+    Verifier program (.array .vector c2) (.array .vector b)
+  -- proved in the file
+
+theorem arr_not_below_b : ¬ Verifier program arr (.array .vector b)
+  -- proved in the file
+```
+
+<a id="Codicil.Types.region_list"></a>
+
+#### `Types.region_list`
+
+**With.** `Types.region_closed`.
+
+**Defines.** a set of named types closed under rules 3, 4 and 8 of compatible-with is closed under every rule: the tool for the negative results.
+
+**Written from.**
+
+- §I.8.7.1, rules 1 and 2 ([§I.8.7.1](by-section.md#I.8.7.1))
+- §I.8.7.3, rules 1 and 2 ([§I.8.7.3](by-section.md#I.8.7.3))
+- §III.1.8.1.2.3, paragraph 2, rules 1 and 2 ([§III.1.8.1.2.3](by-section.md#III.1.8.1.2.3))
+
+**Written by.** Two blind authors: each drafted the definition from the sources without seeing the other's draft, and the two drafts were reconciled.
+
+```lean
+/-- `region_closed` for a finite set of types, with its conditions checked by
+evaluation. -/
+theorem region_list (p : Program) (L : List Ty)
+    (h1 : L.all isNamed = true)
+    (h2 : L.all (fun t => (directBase p t).all (fun u => decide (u ∈ L))) = true)
+    (h3 : L.all (fun t => (interfaces p t).all (fun u => decide (u ∈ L))) = true)
+    (h4 : L.all (variantClosed p) = true)
+    {q r : Ty} (h : Verifier p q r) : q ∈ L → r ∈ L
+  -- proved in the file
+
+/-- If `reg` holds only of named types and is closed under rules 3, 4 and 8 of
+compatible-with, every type a member of `reg` is related to is a member too. -/
+theorem region_closed (p : Program) (reg : Ty → Prop)
+    (hnamed : ∀ t, reg t → ∃ k n a, t = .named k n a)
+    (hparent : ∀ t u, reference t = true → directBase p t = some u → reg t → reg u)
+    (himpl : ∀ t u, reference t = true → u ∈ interfaces p t → reg t → reg u)
+    (hvar : ∀ k n a b, (k = .iface ∨ k = .delegate) → reg (.named k n a) →
+      Holds p Reading.working (.args (p.variance n) a b) → reg (.named k n b))
+    {f : Fact} (h : Holds p Reading.working f) :
+    match f with
+    | .sig a b | .method a b | .loc a b | .assign a b | .ver a b => reg a → reg b
+    | _ => True
+  -- proved in the file
+```
+
+### Shared definitions in `Codicil/Exceptions/Table.lean`
+
+<a id="Codicil.Exceptions.HandlerKind"></a>
+
+#### `Exceptions.HandlerKind`
+
+**With.** `Exceptions.Handler`.
+
+**Defines.** the four kinds of handler region, and the datum each carries.
+
+**Written from.**
+
+- §I.12.4.2, paragraph 2 (the four kinds of handlers) ([§I.12.4.2](by-section.md#I.12.4.2))
+- §I.12.4.2.7, paragraph 2, bullets 1 and 3 ([§I.12.4.2.7](by-section.md#I.12.4.2.7))
+- §I.12.4.2.7, paragraph 7 (only a filtered handler can have a filter) ([§I.12.4.2.7](by-section.md#I.12.4.2.7))
+- §I.12.4.2.5, paragraph 2, sentence 2 (“which shall be a catch handler, a filter handler, a finally handler, or a fault handler”) ([§I.12.4.2.5](by-section.md#I.12.4.2.5))
+- §II.19.3, the production for catch ([§II.19.3](by-section.md#II.19.3))
+- §II.19.4, the productions for filter ([§II.19.4](by-section.md#II.19.4))
+
+**Depends on.** [F-063](by-finding.md#f-063).
+
+**Written by.** Two blind authors: each drafted the definition from the sources without seeing the other's draft, and the two drafts were reconciled.
+
+```lean
+/-- The four kinds of handler region (§I.12.4.2.7, paragraph 2, bullet 3;
+§I.12.4.2, paragraph 2). A *filtered handler* is "the code that runs if the filter
+evaluates to true". -/
+inductive HandlerKind where
+  | catch | filtered | finally | fault
+  deriving DecidableEq, Repr
+
+/-- The handler of an entry, with the optional datum of §I.12.4.2.7, paragraph 2,
+bullet 1: a catch handler has a type token, a filtered handler a filterstart, and a
+finally or fault handler neither (F-063). The form makes true what §I.12.4.2.7,
+paragraph 7 says the file format guarantees: "only a filtered handler (not a catch
+handler, fault handler or finally handler) can have a filter". -/
+inductive Handler (Tok : Type) where
+  | catch (classToken : Tok)
+  | filtered (filterStart : Nat)
+  | finally
+  | fault
+  deriving DecidableEq, Repr
+```
+
+<a id="Codicil.Exceptions.Entry"></a>
+
+#### `Exceptions.Entry`
+
+**Defines.** an exception entry: protected block, handler region, handler.
+
+**Written from.**
+
+- §I.12.4.2.7, paragraph 1 (regions described by an address and a length) ([§I.12.4.2.7](by-section.md#I.12.4.2.7))
+- §I.12.4.2.7, paragraph 2 (what an exception entry consists of) ([§I.12.4.2.7](by-section.md#I.12.4.2.7))
+- §I.12.4.2.7, paragraph 3, sentence 2 (the filter runs from filterstart up to handlerstart) ([§I.12.4.2.7](by-section.md#I.12.4.2.7))
+
+**Depends on.** [F-062](by-finding.md#f-062).
+
+**Written by.** Two blind authors: each drafted the definition from the sources without seeing the other's draft, and the two drafts were reconciled.
+
+```lean
+/-- One exception entry (§I.12.4.2.7, paragraphs 1 and 2): its protected block,
+given by trystart and trylength, its handler region, given by handlerstart and
+handlerlength, and its handler with the optional datum. Its filter is not given
+separately: it runs from filterstart up to handlerstart (§I.12.4.2.7, paragraph 3,
+sentence 2). -/
+structure Entry (Tok : Type) where
+  tryStart : Nat
+  tryLength : Nat
+  handlerStart : Nat
+  handlerLength : Nat
+  handler : Handler Tok
+  deriving DecidableEq, Repr
+```
+
+<a id="Codicil.Exceptions.Table"></a>
+
+#### `Exceptions.Table`
+
+**Defines.** a method's exception table, as an ordered list of entries.
+
+**Written from.**
+
+- §I.12.4.2, paragraph 3, sentence 1 (“an Exception Handler Table associated with each method”) ([§I.12.4.2](by-section.md#I.12.4.2))
+- §I.12.4.2.5, paragraph 2, sentences 1 and 2 (“a (possibly empty) array of exception handling information”) ([§I.12.4.2.5](by-section.md#I.12.4.2.5))
+- §I.12.4.2.7, paragraph 2, sentence 1 (“a set of exception entries, called the exception set”) ([§I.12.4.2.7](by-section.md#I.12.4.2.7))
+- §I.12.4.2.5, “Some things to notice”, bullet 1 (the ordering is important) ([§I.12.4.2.5](by-section.md#I.12.4.2.5))
+- §II.19, paragraph 1, sentence 3, and the production for SEHBlock ([§II.19](by-section.md#II.19))
+
+**Depends on.** [F-062](by-finding.md#f-062).
+
+**Written by.** Two blind authors: each drafted the definition from the sources without seeing the other's draft, and the two drafts were reconciled.
+
+```lean
+/-- A method's exception table: its entries, in order. One handler belongs to each
+entry, and several entries may share a protected block (F-062). -/
+abbrev Table (Tok : Type) := List (Entry Tok)
+```
+
+<a id="Codicil.Exceptions.Code"></a>
+
+#### `Exceptions.Code`
+
+**Defines.** the instruction starts and the length of the instruction block, given.
+
+**Written from.**
+
+- §III.1.7.1, paragraphs 1 to 3 ([§III.1.7.1](by-section.md#III.1.7.1))
+- §III.1.7.2, paragraph 1, sentence 1 ([§III.1.7.2](by-section.md#III.1.7.2))
+
+**Written by.** Two blind authors: each drafted the definition from the sources without seeing the other's draft, and the two drafts were reconciled.
+
+```lean
+/-- What is given about the method's code: the addresses at which an instruction
+begins (§III.1.7.1; §III.1.7.2: "The set of addresses composed of the first byte
+of each instruction … defines the only valid instruction targets"), and the length
+of the instruction block (§III.1.7.1, paragraph 1). An instruction with prefixes
+begins at its first prefix (§III.1.7.1). -/
+structure Code where
+  starts : List Nat
+  size : Nat
+  deriving DecidableEq, Repr
+```
+
+### Shared definitions in `Codicil/Exceptions/Regions.lean`
+
+<a id="Codicil.Exceptions.Region"></a>
+
+#### `Exceptions.Region`
+
+**With.** `Exceptions.Region.stop`.
+
+**Defines.** a region given by an address and a length, and its end.
+
+**Written from.**
+
+- §I.12.4.2.7, paragraph 1 ([§I.12.4.2.7](by-section.md#I.12.4.2.7))
+- §II.19.1, the paragraph after the TryBlock table (“the second label is the instruction just beyond the last one to be protected”) ([§II.19.1](by-section.md#II.19.1))
+- §II.19.2, the paragraph after the HandlerBlock table (“the second is the instruction immediately after the handler”) ([§II.19.2](by-section.md#II.19.2))
+
+**Written by.** Two blind authors: each drafted the definition from the sources without seeing the other's draft, and the two drafts were reconciled.
+
+```lean
+/-- A region: an address and a length (§I.12.4.2.7, paragraph 1). -/
+structure Region where
+  start : Nat
+  length : Nat
+  deriving DecidableEq, Repr
+
+/-- The address immediately following the region's last instruction: the tryend
+or handlerend of §I.12.4.2.7, paragraph 1. -/
+def Region.stop (r : Region) : Nat := r.start + r.length
+```
+
+<a id="Codicil.Exceptions.Within"></a>
+
+#### `Exceptions.Within`
+
+**With.** `Exceptions.RegionWithin`.
+
+**Defines.** an address within a region; a region within a region.
+
+**Written from.**
+
+- §I.12.4.2.7, paragraph 1 (tryend and handlerend follow the last instruction) ([§I.12.4.2.7](by-section.md#I.12.4.2.7))
+- §I.12.4.2.7, paragraph 6, bullet 1 (“within a single region of the other entry”) ([§I.12.4.2.7](by-section.md#I.12.4.2.7))
+- §I.12.4.2.8.2, paragraph 2, sentence 3 (“An instruction is considered to be within a block even if the source of the instruction is at the very start of that block.”) ([§I.12.4.2.8.2](by-section.md#I.12.4.2.8.2))
+- §I.12.4.2.8.2.9, Example 1 ([§I.12.4.2.8.2.9](by-section.md#I.12.4.2.8.2.9))
+
+**Depends on.** [F-066](by-finding.md#f-066).
+
+**Written by.** Two blind authors: each drafted the definition from the sources without seeing the other's draft, and the two drafts were reconciled.
+
+```lean
+/-- Address `a` is within region `r`: from its start, inclusive, up to its end,
+exclusive (F-066). A lookup; it is decidable. -/
+def Within (a : Nat) (r : Region) : Prop := r.start ≤ a ∧ a < r.stop
+
+/-- Region `r` is within region `s`: every address within `r` is within `s`
+(F-066). The two may share their start and their end. -/
+def RegionWithin (r s : Region) : Prop := ∀ a, Within a r → Within a s
+```
+
+<a id="Codicil.Exceptions.Overlap"></a>
+
+#### `Exceptions.Overlap`
+
+**With.** `Exceptions.Disjoint`.
+
+**Defines.** two regions overlap: some address is within both; disjoint otherwise.
+
+**Written from.**
+
+- §I.12.4.2.7, paragraph 4 (“No two regions … may overlap”) ([§I.12.4.2.7](by-section.md#I.12.4.2.7))
+- §I.12.4.2.7, paragraph 6, bullet 2 (“pairwise-disjoint (no addresses overlap)”) ([§I.12.4.2.7](by-section.md#I.12.4.2.7))
+
+**Written by.** Two blind authors: each drafted the definition from the sources without seeing the other's draft, and the two drafts were reconciled.
+
+```lean
+/-- Two regions overlap: some address is within both (§I.12.4.2.7, paragraph 6,
+bullet 2: "no addresses overlap"). -/
+def Overlap (r s : Region) : Prop := ∃ a, Within a r ∧ Within a s
+
+/-- Two regions are disjoint: they do not overlap. -/
+def Disjoint (r s : Region) : Prop := ¬ Overlap r s
+```
+
+<a id="Codicil.Exceptions.Entry.tryRegion"></a>
+
+#### `Exceptions.Entry.tryRegion`
+
+**With.** `Exceptions.Entry.handlerRegion`, `Exceptions.Entry.filterRegion`, `Exceptions.Entry.regions`.
+
+**Defines.** the protected block, filter and handler region of an entry.
+
+**Written from.**
+
+- §I.12.4.2.7, paragraph 1 ([§I.12.4.2.7](by-section.md#I.12.4.2.7))
+- §I.12.4.2.7, paragraph 3, sentences 2 and 4 ([§I.12.4.2.7](by-section.md#I.12.4.2.7))
+- §II.19.4, the paragraph after the grammar (“The filter code begins at the specified label and ends at the first instruction of the handler block.”) ([§II.19.4](by-section.md#II.19.4))
+
+**Depends on.** [F-067](by-finding.md#f-067).
+
+**Written by.** Two blind authors: each drafted the definition from the sources without seeing the other's draft, and the two drafts were reconciled.
+
+```lean
+/-- The protected block (try block) of an entry. -/
+def Entry.tryRegion (e : Entry Tok) : Region := ⟨e.tryStart, e.tryLength⟩
+
+/-- The handler region of an entry. -/
+def Entry.handlerRegion (e : Entry Tok) : Region := ⟨e.handlerStart, e.handlerLength⟩
+
+/-- The filter of an entry: from filterstart up to, not including, handlerstart
+(§I.12.4.2.7, paragraph 3, sentence 2). "If there is no filterstart then the filter
+is empty (hence it does not overlap with any region)" (sentence 4): it is then the
+empty region at handlerstart (F-067). If filterstart does not precede handlerstart,
+which the conditions on the table forbid, the region is empty too. -/
+def Entry.filterRegion (e : Entry Tok) : Region :=
+  match e.handler with
+  | .filtered fs => ⟨fs, e.handlerStart - fs⟩
+  | _ => ⟨e.handlerStart, 0⟩
+
+/-- The three regions of an entry (§I.12.4.2.7, paragraph 4: "protected block,
+filter, handler region"), the filter being empty when there is none. -/
+def Entry.regions (e : Entry Tok) : List Region := [e.tryRegion, e.filterRegion, e.handlerRegion]
+```
+
+<a id="Codicil.Exceptions.BlockKind"></a>
+
+#### `Exceptions.BlockKind`
+
+**With.** `Exceptions.Block`, `Exceptions.Table.blocks`, `Exceptions.Block.IsProtected`, `Exceptions.Block.IsFilter`, `Exceptions.Block.IsHandler`, `Exceptions.Block.IsHandlerOf`, `Exceptions.Block.IsFilterOrHandler`, `Exceptions.Block.IsCatchOrFiltered`.
+
+**Defines.** the exception-handling blocks of a table, and their kinds.
+
+**Written from.**
+
+- §I.12.4.2.7, paragraph 8 (the definition of exception-handling block) ([§I.12.4.2.7](by-section.md#I.12.4.2.7))
+- §I.12.4.2.7, paragraph 2, bullet 3 (the four kinds of handler regions) ([§I.12.4.2.7](by-section.md#I.12.4.2.7))
+
+**Written by.** Two blind authors: each drafted the definition from the sources without seeing the other's draft, and the two drafts were reconciled.
+
+```lean
+/-- Which region of its entry a block is. -/
+inductive BlockKind where
+  | protectedBlock | filter | handler
+  deriving DecidableEq, Repr
+
+/-- An exception-handling block: the `index`-th entry of the table, and which of its
+regions. -/
+structure Block (Tok : Type) where
+  index : Nat
+  entry : Entry Tok
+  kind : BlockKind
+  deriving DecidableEq, Repr
+
+/-- Every exception-handling block of a table. -/
+def Table.blocks (t : Table Tok) : List (Block Tok) := blocksFrom 0 t
+
+def Block.IsProtected (b : Block Tok) : Prop := b.kind = .protectedBlock
+
+def Block.IsFilter (b : Block Tok) : Prop := b.kind = .filter
+
+def Block.IsHandler (b : Block Tok) : Prop := b.kind = .handler
+
+/-- A handler region whose handler is of kind `k`. -/
+def Block.IsHandlerOf (k : HandlerKind) (b : Block Tok) : Prop :=
+  b.kind = .handler ∧ b.entry.handler.kind = k
+
+/-- A filter or a handler: the blocks that only the exception system may enter
+(§I.12.4.2.8.1). -/
+def Block.IsFilterOrHandler (b : Block Tok) : Prop := b.IsFilter ∨ b.IsHandler
+
+/-- A catch handler or a filtered handler: the handlers of leave source rule 3. The
+filter of a filtered handler is not part of it. -/
+def Block.IsCatchOrFiltered (b : Block Tok) : Prop :=
+  b.IsHandlerOf .catch ∨ b.IsHandlerOf .filtered
+```
+
+<a id="Codicil.Exceptions.Encloses"></a>
+
+#### `Exceptions.Encloses`
+
+**With.** `Exceptions.WithinAnyBlock`, `Exceptions.WithinAnyProtected`.
+
+**Defines.** a block encloses an address; an address is within some block.
+
+**Written from.**
+
+- §I.12.4.2.8.2, paragraph 2, sentences 1 and 3 ([§I.12.4.2.8.2](by-section.md#I.12.4.2.8.2))
+- §I.12.4.2.8.2.3, source, rule 1 (“enclosed in any protected block, filter, or handler”) ([§I.12.4.2.8.2.3](by-section.md#I.12.4.2.8.2.3))
+- §I.12.4.2.8.2.8, source, rules 2 and 3 (“not within any protected block”) ([§I.12.4.2.8.2.8](by-section.md#I.12.4.2.8.2.8))
+
+**Written by.** Two blind authors: each drafted the definition from the sources without seeing the other's draft, and the two drafts were reconciled.
+
+```lean
+/-- Block `b` encloses address `a`: `a` is within the block's region
+(§I.12.4.2.8.2, paragraph 2). A lookup; it is decidable. -/
+def Encloses (b : Block Tok) (a : Nat) : Prop := Within a b.region
+
+/-- Address `a` is within some protected block, filter or handler of the table. -/
+def WithinAnyBlock (t : Table Tok) (a : Nat) : Prop := ∃ b ∈ t.blocks, Encloses b a
+
+/-- Address `a` is within some protected block of the table. -/
+def WithinAnyProtected (t : Table Tok) (a : Nat) : Prop :=
+  ∃ b ∈ t.blocks, b.IsProtected ∧ Encloses b a
+```
+
+<a id="Codicil.Exceptions.InnermostEnclosing"></a>
+
+#### `Exceptions.InnermostEnclosing`
+
+**Defines.** an innermost block enclosing an address.
+
+**Written from.**
+
+- §I.12.4.2.8.2.6, source, rule 1 ([§I.12.4.2.8.2.6](by-section.md#I.12.4.2.8.2.6))
+- §I.12.4.2.8.2.5, the second note ([§I.12.4.2.8.2.5](by-section.md#I.12.4.2.8.2.5))
+- §II.19, paragraph 2, sentence 2 (“the correct most lexically nested try block”) ([§II.19](by-section.md#II.19))
+
+**Depends on.** [F-075](by-finding.md#f-075).
+
+**Written by.** Two blind authors: each drafted the definition from the sources without seeing the other's draft, and the two drafts were reconciled.
+
+```lean
+/-- Block `b` (of table `t`) is an innermost block enclosing `a` (F-075): it
+encloses `a`, and its region is within the region of every block of the table
+that encloses `a`. That `b` is a block of `t` is stated where the word is used. -/
+def InnermostEnclosing (t : Table Tok) (a : Nat) (b : Block Tok) : Prop :=
+  Encloses b a ∧ ∀ b' ∈ t.blocks, Encloses b' a → RegionWithin b.region b'.region
+```
+
+<a id="Codicil.Exceptions.Block.associatedProtected"></a>
+
+#### `Exceptions.Block.associatedProtected`
+
+**With.** `Exceptions.AssociatedCatchOrFiltered`.
+
+**Defines.** the protected block associated with a handler, and the handlers associated with a protected block.
+
+**Written from.**
+
+- §I.12.4.2.8.2.8, source, rule 3; target, rule 2; the second note after the target rules ([§I.12.4.2.8.2.8](by-section.md#I.12.4.2.8.2.8))
+- §I.12.4.2.7, paragraph 6, bullet 3 (mutual protection) ([§I.12.4.2.7](by-section.md#I.12.4.2.7))
+- §II.19, paragraph 1, sentence 3 (“It can then associate one or more handlers with that try block.”) ([§II.19](by-section.md#II.19))
+- §III.3.46, Description, the sentence beginning “To ease code generation” ([§III.3.46](by-section.md#III.3.46))
+
+**Depends on.** [F-077](by-finding.md#f-077).
+
+**Written by.** Two blind authors: each drafted the definition from the sources without seeing the other's draft, and the two drafts were reconciled.
+
+```lean
+/-- The associated protected block of a handler or filter: the protected block of
+its entry. As a region, so that entries that mutually protect share it (F-077). -/
+def Block.associatedProtected (h : Block Tok) : Region := h.entry.tryRegion
+
+/-- `h` is an associated catch handler or filtered handler of protected block `p`
+(F-077): it is a catch or filtered handler, and the protected block of its entry is
+the region of `p`. A lookup; it is decidable. -/
+def AssociatedCatchOrFiltered (p h : Block Tok) : Prop :=
+  h.IsCatchOrFiltered ∧ h.entry.tryRegion = p.region
+```
+
+<a id="Codicil.Exceptions.EnclosingProtected"></a>
+
+#### `Exceptions.EnclosingProtected`
+
+**Defines.** a protected block that encloses a block.
+
+**Written from.**
+
+- §I.12.4.2.8.2.8, source, rule 2 (“within an enclosing protected block”) ([§I.12.4.2.8.2.8](by-section.md#I.12.4.2.8.2.8))
+- §I.12.4.2.8.2.8, source, rule 3 (“within a protected block that encloses the catch handler or filtered handler”) ([§I.12.4.2.8.2.8](by-section.md#I.12.4.2.8.2.8))
+
+**Depends on.** [F-076](by-finding.md#f-076).
+
+**Written by.** Two blind authors: each drafted the definition from the sources without seeing the other's draft, and the two drafts were reconciled.
+
+```lean
+/-- `q` is a protected block enclosing block `b` (F-076): its region contains
+`b`'s. -/
+def EnclosingProtected (b q : Block Tok) : Prop := q.IsProtected ∧ RegionWithin b.region q.region
+```
+
+<a id="Codicil.Exceptions.DisjointProtected"></a>
+
+#### `Exceptions.DisjointProtected`
+
+**Defines.** a protected block disjoint from a block (the library's F-005).
+
+**Written from.**
+
+- §I.12.4.2.8.2.8, source, rules 2 and 3 (“the first instruction of a disjoint protected block”) ([§I.12.4.2.8.2.8](by-section.md#I.12.4.2.8.2.8))
+- §I.12.4.2.8.2.9, Example 3, the paragraph on the inner catch handler ([§I.12.4.2.8.2.9](by-section.md#I.12.4.2.8.2.9))
+
+**Depends on.** [F-005](by-finding.md#f-005).
+
+**Written by.** Two blind authors: each drafted the definition from the sources without seeing the other's draft, and the two drafts were reconciled.
+
+```lean
+/-- `q` is a protected block disjoint from block `b`: their regions do not overlap.
+This is the working choice of the library's finding F-005 (disjoint from the block
+that encloses the source), which both authors took as well. -/
+def DisjointProtected (b q : Block Tok) : Prop := q.IsProtected ∧ Disjoint b.region q.region
+```
+
+<a id="Codicil.Exceptions.IsFirstInstruction"></a>
+
+#### `Exceptions.IsFirstInstruction`
+
+**Defines.** an address is the first instruction of a block.
+
+**Written from.**
+
+- §I.12.4.2.7, paragraph 1, sentence 1 ([§I.12.4.2.7](by-section.md#I.12.4.2.7))
+- §I.12.4.2.8.2.7, target, rule 1 (“except the first instruction of that protected block”) ([§I.12.4.2.8.2.7](by-section.md#I.12.4.2.8.2.7))
+
+**Written by.** Two blind authors: each drafted the definition from the sources without seeing the other's draft, and the two drafts were reconciled.
+
+```lean
+/-- Address `a` is the first instruction of block `q`: it is the block's start
+(§I.12.4.2.7, paragraph 1: "the trystart is the address of the first instruction to
+be protected"). A lookup; it is decidable. -/
+def IsFirstInstruction (a : Nat) (q : Block Tok) : Prop := a = q.region.start
+```
+
+### Shared definitions in `Codicil/Exceptions/WellFormed.lean`
+
+<a id="Codicil.Exceptions.BeginsOnInstruction"></a>
+
+#### `Exceptions.BeginsOnInstruction`
+
+**Defines.** each region begins at the address of an instruction.
+
+**Written from.**
+
+- §I.12.4.2.7, paragraph 5 (“Each region must begin and end on an instruction boundary.”) ([§I.12.4.2.7](by-section.md#I.12.4.2.7))
+- §III.1.7.3, sentence 2 (“The starting address of a protected block, filter clause, or handler shall be a valid branch target as specified in §III.1.7.2.”) ([§III.1.7.3](by-section.md#III.1.7.3))
+- §III.1.7.2, paragraph 1, sentences 1 and 2 ([§III.1.7.2](by-section.md#III.1.7.2))
+
+**Depends on.** [F-068](by-finding.md#f-068).
+
+**If it fails.** The code is invalid.
+
+**Written by.** Two blind authors: each drafted the definition from the sources without seeing the other's draft, and the two drafts were reconciled.
+
+```lean
+/-- Each region begins at the address of an instruction (§I.12.4.2.7, paragraph 5;
+§III.1.7.3, sentence 2: "The starting address of a protected block, filter clause,
+or handler shall be a valid branch target as specified in §III.1.7.2."). -/
+def BeginsOnInstruction (c : Code) (e : Entry Tok) : Prop :=
+  ∀ r ∈ e.regionsPresent, r.start ∈ c.starts
+```
+
+<a id="Codicil.Exceptions.EndsOnBoundary"></a>
+
+#### `Exceptions.EndsOnBoundary`
+
+**Defines.** each region ends at the address of an instruction or at the end of the code.
+
+**Written from.**
+
+- §I.12.4.2.7, paragraph 5 ([§I.12.4.2.7](by-section.md#I.12.4.2.7))
+- §III.1.7.3, sentence 3 (“It is invalid for a protected block, filter clause, or handler to end without forming a complete last instruction.”) ([§III.1.7.3](by-section.md#III.1.7.3))
+
+**Depends on.** [F-064](by-finding.md#f-064).
+
+**If it fails.** The code is invalid.
+
+**Written by.** Two blind authors: each drafted the definition from the sources without seeing the other's draft, and the two drafts were reconciled.
+
+```lean
+/-- Each region ends on an instruction boundary: its end is the address of an
+instruction, or the end of the instruction block (§I.12.4.2.7, paragraph 5;
+§III.1.7.3, sentence 3; F-064). -/
+def EndsOnBoundary (c : Code) (e : Entry Tok) : Prop :=
+  ∀ r ∈ e.regionsPresent, r.stop ∈ c.starts ∨ r.stop = c.size
+```
+
+<a id="Codicil.Exceptions.NonEmpty"></a>
+
+#### `Exceptions.NonEmpty`
+
+**Defines.** the protected block and the handler region are not empty.
+
+**Written from.**
+
+- §I.12.4.2.7, paragraph 1, sentences 1 and 3 ([§I.12.4.2.7](by-section.md#I.12.4.2.7))
+- §III.1.7.3, sentence 3 ([§III.1.7.3](by-section.md#III.1.7.3))
+
+**Depends on.** [F-065](by-finding.md#f-065), [F-068](by-finding.md#f-068).
+
+**If it fails.** The code is invalid.
+
+**Written by.** Two blind authors: each drafted the definition from the sources without seeing the other's draft, and the two drafts were reconciled.
+
+```lean
+/-- The protected block and the handler region each contain an instruction
+(F-065). A lookup; it is decidable. -/
+def NonEmpty (e : Entry Tok) : Prop := 0 < e.tryLength ∧ 0 < e.handlerLength
+```
+
+<a id="Codicil.Exceptions.FilterPrecedesHandler"></a>
+
+#### `Exceptions.FilterPrecedesHandler`
+
+**Defines.** filterstart strictly precedes handlerstart.
+
+**Written from.**
+
+- §I.12.4.2.7, paragraph 3, sentence 1 ([§I.12.4.2.7](by-section.md#I.12.4.2.7))
+- §II.19.4, the paragraph after the grammar (“the filter block shall immediately precede, within the CIL stream, its corresponding handler block”) ([§II.19.4](by-section.md#II.19.4))
+
+**Depends on.** [F-068](by-finding.md#f-068).
+
+**If it fails.** The code is invalid.
+
+**Written by.** Two blind authors: each drafted the definition from the sources without seeing the other's draft, and the two drafts were reconciled.
+
+```lean
+/-- "If an exception entry contains a filterstart, then filterstart strictly
+precedes handlerstart." (§I.12.4.2.7, paragraph 3, sentence 1; also §II.19.4.) -/
+def FilterPrecedesHandler (e : Entry Tok) : Prop :=
+  ∀ fs, e.handler.filterStart? = some fs → fs < e.handlerStart
+```
+
+<a id="Codicil.Exceptions.FilterEndsWithEndfilter"></a>
+
+#### `Exceptions.FilterEndsWithEndfilter`
+
+**Defines.** the lexically last instruction of a filter is endfilter.
+
+**Written from.**
+
+- §I.12.4.2.7, paragraph 3, sentence 3 (“The lexically last instruction in the filter must be endfilter.”) ([§I.12.4.2.7](by-section.md#I.12.4.2.7))
+- §III.3.34, Description (“The endfilter shall be the (lexically) last instruction in the filter's code block”); Correctness ([§III.3.34](by-section.md#III.3.34))
+
+**Depends on.** [F-068](by-finding.md#f-068).
+
+**If it fails.** The code is invalid.
+
+**Written by.** Two blind authors: each drafted the definition from the sources without seeing the other's draft, and the two drafts were reconciled.
+
+```lean
+/-- "The lexically last instruction in the filter must be endfilter."
+(§I.12.4.2.7, paragraph 3, sentence 3; §III.3.34, Description.) `isEndfilter a`
+says whether the instruction at `a` is endfilter; it is given. The last
+instruction of the filter is the instruction start, within the filter, that no
+other instruction start within the filter follows. -/
+def FilterEndsWithEndfilter (c : Code) (isEndfilter : Nat → Bool) (e : Entry Tok) : Prop :=
+  ∀ fs, e.handler.filterStart? = some fs →
+    ∃ s ∈ c.starts, fs ≤ s ∧ s < e.handlerStart ∧ isEndfilter s = true ∧
+      ∀ s' ∈ c.starts, fs ≤ s' → s' < e.handlerStart → s' ≤ s
+```
+
+<a id="Codicil.Exceptions.SingleEndfilter"></a>
+
+#### `Exceptions.SingleEndfilter`
+
+**Defines.** a filter has only one endfilter.
+
+**Written from.**
+
+- §III.3.34, Description (“hence there can only be one endfilter for any single filter block”); Correctness ([§III.3.34](by-section.md#III.3.34))
+
+**Depends on.** [F-068](by-finding.md#f-068).
+
+**If it fails.** The code is invalid.
+
+**Written by.** Two blind authors: each drafted the definition from the sources without seeing the other's draft, and the two drafts were reconciled.
+
+```lean
+/-- A filter has only one endfilter: "The endfilter shall be the (lexically) last
+instruction in the filter's code block (hence there can only be one endfilter for
+any single filter block)." (§III.3.34, Description.) Every instruction start within
+the filter that is an endfilter is one that no other instruction start within the
+filter follows. From author 2's draft. -/
+def SingleEndfilter (c : Code) (isEndfilter : Nat → Bool) (e : Entry Tok) : Prop :=
+  ∀ fs, e.handler.filterStart? = some fs →
+    ∀ s ∈ c.starts, fs ≤ s → s < e.handlerStart → isEndfilter s = true →
+      ∀ s' ∈ c.starts, fs ≤ s' → s' < e.handlerStart → s' ≤ s
+```
+
+<a id="Codicil.Exceptions.RegionsOfEntryDisjoint"></a>
+
+#### `Exceptions.RegionsOfEntryDisjoint`
+
+**Defines.** no two regions of one entry overlap.
+
+**Written from.**
+
+- §I.12.4.2.7, paragraph 4 ([§I.12.4.2.7](by-section.md#I.12.4.2.7))
+
+**Depends on.** [F-068](by-finding.md#f-068).
+
+**If it fails.** The code is invalid.
+
+**Written by.** Two blind authors: each drafted the definition from the sources without seeing the other's draft, and the two drafts were reconciled.
+
+```lean
+/-- "No two regions (protected block, filter, handler region) of a single exception
+entry may overlap with one another." (§I.12.4.2.7, paragraph 4.) -/
+def RegionsOfEntryDisjoint (e : Entry Tok) : Prop := PairwiseDisjoint e.regions
+```
+
+<a id="Codicil.Exceptions.NestsWithin"></a>
+
+#### `Exceptions.NestsWithin`
+
+**With.** `Exceptions.EntriesDisjoint`, `Exceptions.MutuallyProtect`, `Exceptions.PairAllowed`.
+
+**Defines.** every pair of entries nests, is disjoint, or mutually protects.
+
+**Written from.**
+
+- §I.12.4.2.7, paragraph 6 and its three bullets ([§I.12.4.2.7](by-section.md#I.12.4.2.7))
+- §III.3.34, Description (“It is not valid to embed a try block within a filter block.”) ([§III.3.34](by-section.md#III.3.34))
+
+**Depends on.** [F-062](by-finding.md#f-062), [F-067](by-finding.md#f-067), [F-066](by-finding.md#f-066), [F-068](by-finding.md#f-068).
+
+**If it fails.** The code is invalid.
+
+**Written by.** Two blind authors: each drafted the definition from the sources without seeing the other's draft, and the two drafts were reconciled.
+
+```lean
+/-- They nest, `e1` inside `e2`: "all three regions of one entry shall be within a
+single region of the other entry, with the further restriction that the enclosing
+region shall not be a filter." (§I.12.4.2.7, paragraph 6, bullet 1.) The enclosing
+region is therefore the protected block or the handler region of `e2`. An absent
+filter is the empty region, which is within every region (F-067). §III.3.34 says the
+same of a filter: "It is not valid to embed a try block within a filter block." -/
+def NestsWithin (e1 e2 : Entry Tok) : Prop :=
+  ∃ r ∈ [e2.tryRegion, e2.handlerRegion], ∀ x ∈ e1.regions, RegionWithin x r
+
+/-- They are disjoint: "all six regions of the two entries are pairwise-disjoint (no
+addresses overlap)." (§I.12.4.2.7, paragraph 6, bullet 2.) -/
+def EntriesDisjoint (e1 e2 : Entry Tok) : Prop := PairwiseDisjoint (e1.regions ++ e2.regions)
+
+/-- They mutually protect: "the protected blocks are the same and the other regions
+are pairwise-disjoint. In this case, all handlers shall be either catch handlers or
+filtered handlers." (§I.12.4.2.7, paragraph 6, bullet 3; F-062.) "The same" is read
+as the same region: the same trystart and trylength. -/
+def MutuallyProtect (e1 e2 : Entry Tok) : Prop :=
+  e1.tryRegion = e2.tryRegion ∧
+    PairwiseDisjoint [e1.filterRegion, e1.handlerRegion, e2.filterRegion, e2.handlerRegion] ∧
+    e1.IsCatchOrFiltered ∧ e2.IsCatchOrFiltered
+
+/-- The pair nests (one way or the other), is disjoint, or mutually protects. -/
+def PairAllowed (e1 e2 : Entry Tok) : Prop :=
+  NestsWithin e1 e2 ∨ NestsWithin e2 e1 ∨ EntriesDisjoint e1 e2 ∨ MutuallyProtect e1 e2
+```
+
+<a id="Codicil.Exceptions.InnerTryBlocksFirst"></a>
+
+#### `Exceptions.InnerTryBlocksFirst`
+
+**Defines.** a protected block nested in another comes before it in the table.
+
+**Written from.**
+
+- §I.12.4.2.5, “Some things to notice”, bullet 1 ([§I.12.4.2.5](by-section.md#I.12.4.2.5))
+- §I.12.4.2.7, paragraph 6, bullet 3, the last sentence (“The precedence of the handler regions is determined by their ordering in the Exception Handler Table”) ([§I.12.4.2.7](by-section.md#I.12.4.2.7))
+
+**Depends on.** [F-069](by-finding.md#f-069), [F-068](by-finding.md#f-068).
+
+**If it fails.** The code is invalid.
+
+**Written by.** Two blind authors: each drafted the definition from the sources without seeing the other's draft, and the two drafts were reconciled.
+
+```lean
+/-- "If handlers are nested, the most deeply nested try blocks shall come before the
+try blocks that enclose them." (§I.12.4.2.5, "Some things to notice", bullet 1;
+F-069.) No entry's protected block lies within, and differs from, the protected
+block of an entry that comes before it. -/
+def InnerTryBlocksFirst (t : Table Tok) : Prop :=
+  ∀ p ∈ pairs t, ¬ (RegionWithin p.2.tryRegion p.1.tryRegion ∧ p.2.tryRegion ≠ p.1.tryRegion)
+```
+
+<a id="Codicil.Exceptions.HandlerStartsDistinct"></a>
+
+#### `Exceptions.HandlerStartsDistinct`
+
+**Defines.** no two handlers have the same starting address.
+
+**Written from.**
+
+- §II.19, paragraph 2, sentence 1 ([§II.19](by-section.md#II.19))
+
+**Depends on.** [F-070](by-finding.md#f-070), [F-068](by-finding.md#f-068).
+
+**If it fails.** The code is invalid.
+
+**Written by.** Two blind authors: each drafted the definition from the sources without seeing the other's draft, and the two drafts were reconciled.
+
+```lean
+/-- "No two handlers (fault, filter, catch, or finally) can have the same starting
+address." (§II.19, paragraph 2, sentence 1; F-070.) -/
+def HandlerStartsDistinct (t : Table Tok) : Prop :=
+  ∀ p ∈ pairs t, p.1.handlerStart ≠ p.2.handlerStart
+```
+
+<a id="Codicil.Exceptions.WellFormed"></a>
+
+#### `Exceptions.WellFormed`
+
+**Defines.** all the conditions on the exception table.
+
+**Written from.**
+
+- §I.12.4.2.7, paragraphs 3 to 6 ([§I.12.4.2.7](by-section.md#I.12.4.2.7))
+- §I.12.4.2.5, “Some things to notice”, bullet 1 ([§I.12.4.2.5](by-section.md#I.12.4.2.5))
+- §II.19, paragraph 2, sentence 1 ([§II.19](by-section.md#II.19))
+- §III.1.7.3, sentences 2 and 3 ([§III.1.7.3](by-section.md#III.1.7.3))
+- §III.3.34, Description, the paragraph on the endfilter ([§III.3.34](by-section.md#III.3.34))
+
+**Depends on.** [F-068](by-finding.md#f-068).
+
+**If it fails.** The code is invalid.
+
+**Written by.** Two blind authors: each drafted the definition from the sources without seeing the other's draft, and the two drafts were reconciled.
+
+```lean
+/-- A method's exception table is well formed: every entry satisfies the
+conditions on an entry, every pair the condition on a pair, and the table the
+conditions on order and on handler starts. -/
+def WellFormed (c : Code) (isEndfilter : Nat → Bool) (t : Table Tok) : Prop :=
+  (∀ e ∈ t, EntryWellFormed c isEndfilter e) ∧ EveryPairAllowed t ∧ InnerTryBlocksFirst t ∧
+    HandlerStartsDistinct t
+```
+
+### Shared definitions in `Codicil/Exceptions/Flow.lean`
+
+<a id="Codicil.Exceptions.FallThroughClass"></a>
+
+#### `Exceptions.FallThroughClass`
+
+**With.** `Exceptions.CapableOfFallThrough`.
+
+**Defines.** the instructions capable of fall through.
+
+**Written from.**
+
+- §I.12.4.2.8.1, paragraph 1 and its three bullets ([§I.12.4.2.8.1](by-section.md#I.12.4.2.8.1))
+- §I.12.4.2.8.1, notes 1 and 2 ([§I.12.4.2.8.1](by-section.md#I.12.4.2.8.1))
+- §III.1.8.1.1, the paragraph beginning “With the exception of the unconditional branch instructions, throw, rethrow, and ret” ([§III.1.8.1.1](by-section.md#III.1.8.1.1))
+
+**Left out.** Which class an instruction belongs to is given, not defined here.
+
+**Written by.** Two blind authors: each drafted the definition from the sources without seeing the other's draft, and the two drafts were reconciled.
+
+```lean
+/-- The classes of instruction that §I.12.4.2.8.1, paragraph 1 distinguishes. Which
+class an instruction belongs to is given: "the ability of an instruction to fall
+through can be determined purely by the type of the instruction" (note 1). -/
+inductive FallThroughClass where
+  /-- "I1 is not a control-flow instruction (i.e., the only way control flow could be
+  altered by I1 would be if it threw an exception)." -/
+  | notControlFlow
+  /-- "I1 is a switch or conditional branch." -/
+  | switchOrConditional
+  /-- "I1 is a method call instruction." -/
+  | methodCall
+  /-- Every other control-flow instruction. Note 2 lists them: "unconditional
+  branches, ret, jmp, leave(.s), endfinally, endfault, endfilter, throw, and
+  rethrow". -/
+  | otherControlFlow
+  deriving DecidableEq, Repr
+
+/-- "An instruction I1 is capable of fall through if one of the following is true":
+it is not a control-flow instruction, a switch or conditional branch, or a method
+call. A lookup; it is decidable. -/
+def CapableOfFallThrough (c : FallThroughClass) : Prop := c ≠ .otherControlFlow
+```
+
+<a id="Codicil.Exceptions.NoFilterOrHandlerAtMethodStart"></a>
+
+#### `Exceptions.NoFilterOrHandlerAtMethodStart`
+
+**Defines.** no filter or handler encloses the first instruction of the method.
+
+**Written from.**
+
+- §I.12.4.2.8.1, the paragraph “Entry to filters or handlers can only be accomplished through the CLI exception system”, sentences 1 and 2 ([§I.12.4.2.8.1](by-section.md#I.12.4.2.8.1))
+- §III.1.7.1, paragraph 1 (“The first instruction is at the first byte (lowest address) of the instruction block.”) ([§III.1.7.1](by-section.md#III.1.7.1))
+
+**If it fails.** The code is invalid.
+
+**Written by.** Two blind authors: each drafted the definition from the sources without seeing the other's draft, and the two drafts were reconciled.
+
+```lean
+/-- "Entry to filters or handlers can only be accomplished through the CLI exception
+system; that is, it is not valid for control to fall through into such blocks. This
+means filters and handlers cannot appear at the beginning of a method, …": no filter
+or handler encloses the first instruction of the method, at address 0. -/
+def NoFilterOrHandlerAtMethodStart (t : Table Tok) : Prop :=
+  ∀ b ∈ t.blocks, b.IsFilterOrHandler → ¬ Encloses b 0
+```
+
+<a id="Codicil.Exceptions.NoFallThroughIntoFilterOrHandler"></a>
+
+#### `Exceptions.NoFallThroughIntoFilterOrHandler`
+
+**Defines.** control does not fall through into a filter or handler.
+
+**Written from.**
+
+- §I.12.4.2.8.1, the paragraph “Entry to filters or handlers can only be accomplished through the CLI exception system”, sentences 1 and 2 ([§I.12.4.2.8.1](by-section.md#I.12.4.2.8.1))
+- §I.12.4.2.8.1, the note after it (“a filter or handler cannot appear immediately following a conditional branch”) ([§I.12.4.2.8.1](by-section.md#I.12.4.2.8.1))
+- §I.12.4, restriction 1 (“Control transfer is never permitted to enter a catch handler or finally clause (see §I.12.4.2) except through the exception handling mechanism.”) ([§I.12.4](by-section.md#I.12.4))
+- §III.3.34, Description (“Control cannot be transferred into a filter block except through the exception mechanism.”) ([§III.3.34](by-section.md#III.3.34))
+- §III.3.35, Description (“Control cannot be transferred into a finally (or fault block) except through the exception mechanism.”) ([§III.3.35](by-section.md#III.3.35))
+
+**If it fails.** The code is invalid.
+
+**Written by.** Two blind authors: each drafted the definition from the sources without seeing the other's draft, and the two drafts were reconciled.
+
+```lean
+/-- "… it is not valid for control to fall through into such blocks. This means
+filters and handlers cannot appear … immediately following any instruction that can
+cause control flow to fall through." For an instruction at `src` capable of fall
+through, whose next instruction is at `next`: every filter or handler that encloses
+`next` encloses `src`. -/
+def NoFallThroughIntoFilterOrHandler (t : Table Tok) (src next : Nat) : Prop :=
+  ∀ b ∈ t.blocks, b.IsFilterOrHandler → Encloses b next → Encloses b src
+```
+
+<a id="Codicil.Exceptions.FallThroughEntryStackEmpty"></a>
+
+#### `Exceptions.FallThroughEntryStackEmpty`
+
+**Defines.** entry to a protected block by fall through is with an empty stack.
+
+**Written from.**
+
+- §I.12.4.2.8.1, the paragraph “Entry to protected blocks can be accomplished by fall-through, at which time the evaluation stack shall be empty.” ([§I.12.4.2.8.1](by-section.md#I.12.4.2.8.1))
+
+**Depends on.** [F-071](by-finding.md#f-071), [F-072](by-finding.md#f-072).
+
+**If it fails.** The code is invalid.
+
+**Written by.** Two blind authors: each drafted the definition from the sources without seeing the other's draft, and the two drafts were reconciled.
+
+```lean
+/-- "Entry to protected blocks can be accomplished by fall-through, at which time the
+evaluation stack shall be empty." For an instruction at `src` capable of fall
+through: if some protected block encloses `next` and not `src`, the evaluation
+stack after the instruction is empty. Whether it is empty is given (`stackEmpty`).
+No such condition is put on a branch (F-072). -/
+def FallThroughEntryStackEmpty (t : Table Tok) (src next : Nat) (stackEmpty : Bool) : Prop :=
+  ∀ b ∈ t.blocks, b.IsProtected → Encloses b next → ¬ Encloses b src → stackEmpty = true
+```
+
+<a id="Codicil.Exceptions.NoFallThroughExit"></a>
+
+#### `Exceptions.NoFallThroughExit`
+
+**Defines.** control does not leave a block by fall through.
+
+**Written from.**
+
+- §I.12.4.2.8.1, the paragraph “Exit from protected blocks, filters, or handlers cannot be accomplished via fall through.” ([§I.12.4.2.8.1](by-section.md#I.12.4.2.8.1))
+- §III.3.35, Description (“it is not valid to “fall out” of a finally (or fault) block”) ([§III.3.35](by-section.md#III.3.35))
+
+**Depends on.** [F-071](by-finding.md#f-071).
+
+**If it fails.** The code is invalid.
+
+**Written by.** Two blind authors: each drafted the definition from the sources without seeing the other's draft, and the two drafts were reconciled.
+
+```lean
+/-- "Exit from protected blocks, filters, or handlers cannot be accomplished via fall
+through." For an instruction at `src` capable of fall through: every block that
+encloses `src` encloses `next`. -/
+def NoFallThroughExit (t : Table Tok) (src next : Nat) : Prop :=
+  ∀ b ∈ t.blocks, Encloses b src → Encloses b next
+```
+
+<a id="Codicil.Exceptions.FallThroughAllowed"></a>
+
+#### `Exceptions.FallThroughAllowed`
+
+**Defines.** the rules on fall through for one instruction.
+
+**Written from.**
+
+- §I.12.4.2.8.1, paragraph 1, and the paragraphs on entry and exit ([§I.12.4.2.8.1](by-section.md#I.12.4.2.8.1))
+- §I.12.4.2.8.2.7, the second note (“they shall also obey the rules for fall through”) ([§I.12.4.2.8.2.7](by-section.md#I.12.4.2.8.2.7))
+
+**Depends on.** [F-071](by-finding.md#f-071).
+
+**If it fails.** The code is invalid.
+
+**Written by.** Two blind authors: each drafted the definition from the sources without seeing the other's draft, and the two drafts were reconciled.
+
+```lean
+/-- The rules on fall through for one instruction: they bind an instruction capable
+of fall through. (`NoFilterOrHandlerAtMethodStart` binds the method.) -/
+def FallThroughAllowed (t : Table Tok) (cls : FallThroughClass) (src next : Nat)
+    (stackEmpty : Bool) : Prop :=
+  CapableOfFallThrough cls →
+    NoFallThroughIntoFilterOrHandler t src next ∧ FallThroughEntryStackEmpty t src next stackEmpty ∧
+      NoFallThroughExit t src next
+```
+
+<a id="Codicil.Exceptions.ThrowSource"></a>
+
+#### `Exceptions.ThrowSource`
+
+**With.** `Exceptions.ThrowTarget`.
+
+**Defines.** throw and every instruction not listed: no restriction.
+
+**Written from.**
+
+- §I.12.4.2.8.2.1, source, rule 1; target, rule 1 ([§I.12.4.2.8.2.1](by-section.md#I.12.4.2.8.2.1))
+- §III.3.34, Description (out of a filter “through the use of a throw instruction”) ([§III.3.34](by-section.md#III.3.34))
+- §III.3.35, Description (out of a finally or fault block “through the use of a throw instruction”) ([§III.3.35](by-section.md#III.3.35))
+
+**Depends on.** [F-079](by-finding.md#f-079).
+
+**Written by.** Two blind authors: each drafted the definition from the sources without seeing the other's draft, and the two drafts were reconciled.
+
+```lean
+/-- The source rule of throw and of every instruction not listed below: none. -/
+def ThrowSource (_t : Table Tok) (_src : Nat) : Prop := True
+
+/-- The target rule of throw and of every instruction not listed below: none. -/
+def ThrowTarget (_t : Table Tok) (_src _tgt : Nat) : Prop := True
+```
+
+<a id="Codicil.Exceptions.RethrowSource"></a>
+
+#### `Exceptions.RethrowSource`
+
+**Defines.** rethrow is enclosed in a catch handler.
+
+**Written from.**
+
+- §I.12.4.2.8.2.2, source, rule 1, and the note after it ([§I.12.4.2.8.2.2](by-section.md#I.12.4.2.8.2.2))
+- §III.4.24, Description, sentence 1; Correctness ([§III.4.24](by-section.md#III.4.24))
+
+**Depends on.** [F-060](by-finding.md#f-060), [F-061](by-finding.md#f-061), [F-074](by-finding.md#f-074), [F-080](by-finding.md#f-080).
+
+**If it fails.** The code is invalid.
+
+**Written by.** Two blind authors: each drafted the definition from the sources without seeing the other's draft, and the two drafts were reconciled.
+
+```lean
+/-- rethrow, source rule 1: "Shall be enclosed in a catch handler". Some catch
+handler encloses the source. The note after the rule says "The catch handler need
+not be the innermost enclosing exception-handling block"; whether a rethrow may
+stand in a handler or a filter between them is F-060 and F-061, and the working
+choice (`RethrowAllowed`) adds the sentences of Partition III to this rule. A
+filtered handler is not a catch handler here (F-074). Target: no restriction. -/
+def RethrowSource (t : Table Tok) (src : Nat) : Prop :=
+  ∃ b ∈ t.blocks, b.IsHandlerOf .catch ∧ Encloses b src
+```
+
+<a id="Codicil.Exceptions.RetSource"></a>
+
+#### `Exceptions.RetSource`
+
+**Defines.** ret is enclosed in no protected block, filter or handler.
+
+**Written from.**
+
+- §I.12.4.2.8.2.3, source, rule 1, and the first note ([§I.12.4.2.8.2.3](by-section.md#I.12.4.2.8.2.3))
+- §III.3.57, Description, the paragraph beginning “The ret instruction cannot be used to transfer control out of a try, filter, catch, or finally block”; Correctness (“Correct CIL obeys the control constraints describe above.”) ([§III.3.57](by-section.md#III.3.57))
+- §III.3.34, Description (“it is not valid to execute a ret or leave instruction within a filter block”) ([§III.3.34](by-section.md#III.3.34))
+- §III.3.35, Description (“or to execute a ret or leave instruction within a finally (or fault) block”) ([§III.3.35](by-section.md#III.3.35))
+
+**If it fails.** The code is invalid.
+
+**Written by.** Two blind authors: each drafted the definition from the sources without seeing the other's draft, and the two drafts were reconciled.
+
+```lean
+/-- ret, source rule 1: "Shall not be enclosed in any protected block, filter, or
+handler." Target: no restriction. -/
+def RetSource (t : Table Tok) (src : Nat) : Prop := ¬ WithinAnyBlock t src
+```
+
+<a id="Codicil.Exceptions.JmpSource"></a>
+
+#### `Exceptions.JmpSource`
+
+**Defines.** jmp is enclosed in no protected block, filter or handler.
+
+**Written from.**
+
+- §I.12.4.2.8.2.4, source, rule 1 ([§I.12.4.2.8.2.4](by-section.md#I.12.4.2.8.2.4))
+- §III.3.37, Description (“If this is done, results are undefined.”); Correctness ([§III.3.37](by-section.md#III.3.37))
+
+**Depends on.** [F-080](by-finding.md#f-080).
+
+**If it fails.** The code is invalid.
+
+**Written by.** Two blind authors: each drafted the definition from the sources without seeing the other's draft, and the two drafts were reconciled.
+
+```lean
+/-- jmp, source rule 1: "Shall not be enclosed in any protected block, filter, or
+handler". Target: no restriction. §III.3.37 says that if it is, "results are
+undefined" (F-080). -/
+def JmpSource (t : Table Tok) (src : Nat) : Prop := ¬ WithinAnyBlock t src
+```
+
+<a id="Codicil.Exceptions.EndfilterSource"></a>
+
+#### `Exceptions.EndfilterSource`
+
+**Defines.** endfilter is the lexically last instruction of the filter enclosing it.
+
+**Written from.**
+
+- §I.12.4.2.8.2.5, source, rule 1, and the notes after it ([§I.12.4.2.8.2.5](by-section.md#I.12.4.2.8.2.5))
+- §III.3.34, Description, the paragraph beginning “The entry point of a filter”; Correctness ([§III.3.34](by-section.md#III.3.34))
+
+**If it fails.** The code is invalid.
+
+**Written by.** Two blind authors: each drafted the definition from the sources without seeing the other's draft, and the two drafts were reconciled.
+
+```lean
+/-- endfilter, source rule 1: "Shall appear as the lexically last instruction in the
+filter." Some filter encloses the source, and the instruction that follows the
+endfilter (at `next`, given) is the end of that filter. Target: no restriction. -/
+def EndfilterSource (t : Table Tok) (src next : Nat) : Prop :=
+  ∃ b ∈ t.blocks, b.IsFilter ∧ Encloses b src ∧ next = b.region.stop
+```
+
+<a id="Codicil.Exceptions.EndfinallySource"></a>
+
+#### `Exceptions.EndfinallySource`
+
+**Defines.** the innermost block enclosing endfinally/endfault is a finally or fault handler.
+
+**Written from.**
+
+- §I.12.4.2.8.2.6, source, rule 1 ([§I.12.4.2.8.2.6](by-section.md#I.12.4.2.8.2.6))
+- §III.3.35, Description (“An endfinally instruction can only appear lexically within a finally block. … These same restrictions apply to the endfault instruction and the fault block, mutatis mutandis.”); Correctness ([§III.3.35](by-section.md#III.3.35))
+
+**Depends on.** [F-075](by-finding.md#f-075).
+
+**If it fails.** The code is invalid.
+
+**Written by.** Two blind authors: each drafted the definition from the sources without seeing the other's draft, and the two drafts were reconciled.
+
+```lean
+/-- endfinally/endfault, source rule 1: "The innermost enclosing protected block,
+filter, or handler shall be a finally or fault handler" (F-075). Target: no
+restriction. -/
+def EndfinallySource (t : Table Tok) (src : Nat) : Prop :=
+  ∃ b ∈ t.blocks, InnermostEnclosing t src b ∧ (b.IsHandlerOf .finally ∨ b.IsHandlerOf .fault)
+```
+
+<a id="Codicil.Exceptions.BranchSource"></a>
+
+#### `Exceptions.BranchSource`
+
+**Defines.** a branch from within a block targets the same block.
+
+**Written from.**
+
+- §I.12.4.2.8.2.7, source, rule 1 ([§I.12.4.2.8.2.7](by-section.md#I.12.4.2.8.2.7))
+- §I.12.4.2.8.2, paragraph 2 (“For the source and each target of an instruction, consider each protected block, filter, or handler that encloses that address.”) ([§I.12.4.2.8.2](by-section.md#I.12.4.2.8.2))
+- §III.3.15, Description (“out of”); Correctness ([§III.3.15](by-section.md#III.3.15))
+
+**If it fails.** The code is invalid.
+
+**Written by.** Two blind authors: each drafted the definition from the sources without seeing the other's draft, and the two drafts were reconciled.
+
+```lean
+/-- Branch source rule 1: "If the source of the branch is within a protected block,
+filter, or handler, the target(s) shall be within the same protected block, filter,
+or handler". -/
+def BranchSource (t : Table Tok) (src tgt : Nat) : Prop :=
+  ∀ b ∈ t.blocks, Encloses b src → Encloses b tgt
+```
+
+<a id="Codicil.Exceptions.BranchTarget1"></a>
+
+#### `Exceptions.BranchTarget1`
+
+**Defines.** a branch into the middle of a protected block comes from within it.
+
+**Written from.**
+
+- §I.12.4.2.8.2.7, target, the definition of the target, and rule 1 ([§I.12.4.2.8.2.7](by-section.md#I.12.4.2.8.2.7))
+- §I.12.4.2.8.2.7, the first note (“Code can branch to the first instruction of a protected block, but not into the middle of one.”) ([§I.12.4.2.8.2.7](by-section.md#I.12.4.2.8.2.7))
+- §I.12.4.2.8.2.9, Examples 1 and 2 ([§I.12.4.2.8.2.9](by-section.md#I.12.4.2.8.2.9))
+- §I.12.4.2.8.2, paragraph 2 (“For the source and each target of an instruction, consider each protected block, filter, or handler that encloses that address.”) ([§I.12.4.2.8.2](by-section.md#I.12.4.2.8.2))
+
+**Depends on.** [F-073](by-finding.md#f-073), [F-072](by-finding.md#f-072).
+
+**If it fails.** The code is invalid.
+
+**Written by.** Two blind authors: each drafted the definition from the sources without seeing the other's draft, and the two drafts were reconciled.
+
+```lean
+/-- Branch target rule 1: "If any target of the branch is within a protected block,
+except the first instruction of that protected block, the source shall be within the
+same protected block." (F-073, F-072.) -/
+def BranchTarget1 (t : Table Tok) (src tgt : Nat) : Prop :=
+  ∀ b ∈ t.blocks, b.IsProtected → Encloses b tgt → ¬ IsFirstInstruction tgt b → Encloses b src
+```
+
+<a id="Codicil.Exceptions.BranchTarget2"></a>
+
+#### `Exceptions.BranchTarget2`
+
+**Defines.** a branch into a filter or handler comes from within it.
+
+**Written from.**
+
+- §I.12.4.2.8.2.7, target, rule 2 ([§I.12.4.2.8.2.7](by-section.md#I.12.4.2.8.2.7))
+- §I.12.4, restriction 1 ([§I.12.4](by-section.md#I.12.4))
+- §III.3.15, Description (“into”); Correctness ([§III.3.15](by-section.md#III.3.15))
+- §I.12.4.2.8.2, paragraph 2 (“For the source and each target of an instruction, consider each protected block, filter, or handler that encloses that address.”) ([§I.12.4.2.8.2](by-section.md#I.12.4.2.8.2))
+
+**If it fails.** The code is invalid.
+
+**Written by.** Two blind authors: each drafted the definition from the sources without seeing the other's draft, and the two drafts were reconciled.
+
+```lean
+/-- Branch target rule 2: "If any target of the branch is within a filter or handler,
+the source shall be within the same filter or handler." -/
+def BranchTarget2 (t : Table Tok) (src tgt : Nat) : Prop :=
+  ∀ b ∈ t.blocks, b.IsFilterOrHandler → Encloses b tgt → Encloses b src
+```
+
+<a id="Codicil.Exceptions.BranchAllowed"></a>
+
+#### `Exceptions.BranchAllowed`
+
+**Defines.** the rules for a branch and all its targets.
+
+**Written from.**
+
+- §I.12.4.2.8.2.7, source, rule 1; target, the definition of the targets, and rules 1 and 2 ([§I.12.4.2.8.2.7](by-section.md#I.12.4.2.8.2.7))
+- §I.12.4.2.8.2, paragraph 2 (“For the source and each target of an instruction, consider each protected block, filter, or handler that encloses that address.”) ([§I.12.4.2.8.2](by-section.md#I.12.4.2.8.2))
+
+**Depends on.** [F-073](by-finding.md#f-073).
+
+**If it fails.** The code is invalid.
+
+**Written by.** Two blind authors: each drafted the definition from the sources without seeing the other's draft, and the two drafts were reconciled.
+
+```lean
+/-- The rules for a branch at `src` with targets `tgts`. -/
+def BranchAllowed (t : Table Tok) (src : Nat) (tgts : List Nat) : Prop :=
+  ∀ tgt ∈ tgts, BranchSource t src tgt ∧ BranchTarget1 t src tgt ∧ BranchTarget2 t src tgt
+```
+
+<a id="Codicil.Exceptions.LeaveSource1"></a>
+
+#### `Exceptions.LeaveSource1`
+
+**Defines.** a leave from within a filter, fault or finally handler stays within it (the library's F-010 and F-020).
+
+**Written from.**
+
+- §I.12.4.2.8.2.8, source, rule 1, and its note ([§I.12.4.2.8.2.8](by-section.md#I.12.4.2.8.2.8))
+- §III.3.46, Description (“It is not valid to use a leave instruction to exit a finally block.”) ([§III.3.46](by-section.md#III.3.46))
+
+**Depends on.** [F-010](by-finding.md#f-010), [F-020](by-finding.md#f-020).
+
+**If it fails.** The code is invalid.
+
+**Written by.** Two blind authors: each drafted the definition from the sources without seeing the other's draft, and the two drafts were reconciled.
+
+```lean
+/-- Leave source rule 1: "If the source is within a filter, fault handler, or finally
+handler, the target shall be within the same filter, fault handler, or finally
+handler." So a leave cannot exit a filter, although §III.3.46 says leave "can be used
+to exit a try, filter, or catch block" (the library's F-010, whose working choice
+this follows). Whether a leave may stay within such a block is the library's F-020;
+this rule follows its working choice, and `LeaveNotInFilterFinallyOrFault` states
+the other reading. -/
+def LeaveSource1 (t : Table Tok) (src tgt : Nat) : Prop :=
+  ∀ b ∈ t.blocks, (b.IsFilter ∨ b.IsHandlerOf .fault ∨ b.IsHandlerOf .finally) →
+    Encloses b src → Encloses b tgt
+```
+
+<a id="Codicil.Exceptions.LeaveOutward"></a>
+
+#### `Exceptions.LeaveOutward`
+
+**With.** `Exceptions.LeaveSource2`.
+
+**Defines.** where a leave from within a protected block may go (the library's F-005).
+
+**Written from.**
+
+- §I.12.4.2.8.2.8, source, rule 2 ([§I.12.4.2.8.2.8](by-section.md#I.12.4.2.8.2.8))
+- §I.12.4.2.8.2.9, Example 4 (the protected region) ([§I.12.4.2.8.2.9](by-section.md#I.12.4.2.8.2.9))
+- §III.3.46, Description (“The leave instruction can be used to exit multiple nested blocks”) ([§III.3.46](by-section.md#III.3.46))
+
+**Depends on.** [F-005](by-finding.md#f-005), [F-076](by-finding.md#f-076).
+
+**If it fails.** The code is invalid.
+
+**Written by.** Two blind authors: each drafted the definition from the sources without seeing the other's draft, and the two drafts were reconciled.
+
+```lean
+/-- What leave source rules 2 and 3 have in common: the target is within an
+enclosing protected block of `b` (F-076), is the first instruction of a protected
+block disjoint from `b` (the library's F-005), or is not within any protected
+block. -/
+def LeaveOutward (t : Table Tok) (b : Block Tok) (tgt : Nat) : Prop :=
+  (∃ q ∈ t.blocks, EnclosingProtected b q ∧ Encloses q tgt) ∨
+    (∃ q ∈ t.blocks, DisjointProtected b q ∧ IsFirstInstruction tgt q) ∨
+    ¬ WithinAnyProtected t tgt
+
+/-- Leave source rule 2: "If the source is within a protected block, the target shall
+be within the same protected block, within an enclosing protected block, the first
+instruction of a disjoint protected block, or not within any protected block." -/
+def LeaveSource2 (t : Table Tok) (src tgt : Nat) : Prop :=
+  ∀ b ∈ t.blocks, b.IsProtected → Encloses b src → Encloses b tgt ∨ LeaveOutward t b tgt
+```
+
+<a id="Codicil.Exceptions.LeaveSource3"></a>
+
+#### `Exceptions.LeaveSource3`
+
+**Defines.** where a leave from within a catch or filtered handler may go (the library's F-005).
+
+**Written from.**
+
+- §I.12.4.2.8.2.8, source, rule 3 ([§I.12.4.2.8.2.8](by-section.md#I.12.4.2.8.2.8))
+- §I.12.4.2.8.2.9, Examples 3 and 4 (the catch handlers) ([§I.12.4.2.8.2.9](by-section.md#I.12.4.2.8.2.9))
+- §III.3.46, Description, the sentence beginning “To ease code generation” ([§III.3.46](by-section.md#III.3.46))
+
+**Depends on.** [F-005](by-finding.md#f-005), [F-077](by-finding.md#f-077), [F-076](by-finding.md#f-076), [F-078](by-finding.md#f-078).
+
+**If it fails.** The code is invalid.
+
+**Written by.** Two blind authors: each drafted the definition from the sources without seeing the other's draft, and the two drafts were reconciled.
+
+```lean
+/-- Leave source rule 3: "If the source is within a catch handler or filtered
+handler, the target shall be within the same catch handler or filtered handler,
+within the associated protected block, within a protected block that encloses the
+catch handler or filtered handler, the first instruction of a disjoint protected
+block, or not within any protected block." (F-077; the library's F-005.) The
+permission of §III.3.46 to reach any instruction of the associated try block does
+not override the rules for the other enclosing blocks (F-078). -/
+def LeaveSource3 (t : Table Tok) (src tgt : Nat) : Prop :=
+  ∀ b ∈ t.blocks, b.IsCatchOrFiltered → Encloses b src →
+    Encloses b tgt ∨ Within tgt b.associatedProtected ∨ LeaveOutward t b tgt
+```
+
+<a id="Codicil.Exceptions.LeaveTarget1"></a>
+
+#### `Exceptions.LeaveTarget1`
+
+**Defines.** a leave into a filter or handler comes from within it.
+
+**Written from.**
+
+- §I.12.4.2.8.2.8, target, the definition of the target, and rule 1 ([§I.12.4.2.8.2.8](by-section.md#I.12.4.2.8.2.8))
+- §I.12.4, restriction 1 ([§I.12.4](by-section.md#I.12.4))
+- §I.12.4.2.8.2, paragraph 2 (“For the source and each target of an instruction, consider each protected block, filter, or handler that encloses that address.”) ([§I.12.4.2.8.2](by-section.md#I.12.4.2.8.2))
+
+**If it fails.** The code is invalid.
+
+**Written by.** Two blind authors: each drafted the definition from the sources without seeing the other's draft, and the two drafts were reconciled.
+
+```lean
+/-- Leave target rule 1: "If the target is within a filter or handler, the source
+shall be within the same filter or handler." -/
+def LeaveTarget1 (t : Table Tok) (src tgt : Nat) : Prop :=
+  ∀ b ∈ t.blocks, b.IsFilterOrHandler → Encloses b tgt → Encloses b src
+```
+
+<a id="Codicil.Exceptions.LeaveTarget2"></a>
+
+#### `Exceptions.LeaveTarget2`
+
+**Defines.** a leave into the middle of a protected block comes from within it or its associated catch or filtered handler.
+
+**Written from.**
+
+- §I.12.4.2.8.2.8, target, rule 2, and the two notes after it ([§I.12.4.2.8.2.8](by-section.md#I.12.4.2.8.2.8))
+- §I.12.4.2.8.2.9, Examples 3 and 4 (the target rules) ([§I.12.4.2.8.2.9](by-section.md#I.12.4.2.8.2.9))
+- §III.3.46, Description, the sentence beginning “To ease code generation” ([§III.3.46](by-section.md#III.3.46))
+- §I.12.4.2.8.2, paragraph 2 (“For the source and each target of an instruction, consider each protected block, filter, or handler that encloses that address.”) ([§I.12.4.2.8.2](by-section.md#I.12.4.2.8.2))
+
+**Depends on.** [F-077](by-finding.md#f-077).
+
+**If it fails.** The code is invalid.
+
+**Written by.** Two blind authors: each drafted the definition from the sources without seeing the other's draft, and the two drafts were reconciled.
+
+```lean
+/-- Leave target rule 2: "If the target is within a protected block, except the first
+instruction of that protected block, the source shall be within the same protected
+block, or within the associated catch handler or filtered handler." (F-077.) -/
+def LeaveTarget2 (t : Table Tok) (src tgt : Nat) : Prop :=
+  ∀ b ∈ t.blocks, b.IsProtected → Encloses b tgt → ¬ IsFirstInstruction tgt b →
+    Encloses b src ∨ ∃ h ∈ t.blocks, AssociatedCatchOrFiltered b h ∧ Encloses h src
+```
+
+<a id="Codicil.Exceptions.LeaveAllowed"></a>
+
+#### `Exceptions.LeaveAllowed`
+
+**Defines.** the rules of Partition I for a leave: the working choice of the library's F-020.
+
+**Written from.**
+
+- §I.12.4.2.8.2.8, source, rules 1 to 3; target, rules 1 and 2 ([§I.12.4.2.8.2.8](by-section.md#I.12.4.2.8.2.8))
+- §I.12.4.2.8.2, paragraph 2 (“For the source and each target of an instruction, consider each protected block, filter, or handler that encloses that address.”) ([§I.12.4.2.8.2](by-section.md#I.12.4.2.8.2))
+
+**Depends on.** [F-004](by-finding.md#f-004), [F-020](by-finding.md#f-020), [F-078](by-finding.md#f-078).
+
+**If it fails.** The code is invalid.
+
+**Written by.** Two blind authors: each drafted the definition from the sources without seeing the other's draft, and the two drafts were reconciled.
+
+```lean
+/-- The rules of Partition I for a leave at `src` with target `tgt`: the working
+choice (the library's F-020; F-078). -/
+def LeaveAllowed (t : Table Tok) (src tgt : Nat) : Prop :=
+  LeaveSource1 t src tgt ∧ LeaveSource2 t src tgt ∧ LeaveSource3 t src tgt ∧
+    LeaveTarget1 t src tgt ∧ LeaveTarget2 t src tgt
+```
+
+<a id="Codicil.Exceptions.TailCallSource"></a>
+
+#### `Exceptions.TailCallSource`
+
+**Defines.** a tail. call is enclosed in no protected block, filter or handler.
+
+**Written from.**
+
+- §III.2.4, Description (“The tail. call (or calli or callvirt) instruction cannot be used to transfer control out of a try, filter, catch, or finally block.”); Correctness (“Correct CIL obeys the control transfer constraints listed above.”) ([§III.2.4](by-section.md#III.2.4))
+- §I.12.4.2.8.2.3, the second note ([§I.12.4.2.8.2.3](by-section.md#I.12.4.2.8.2.3))
+
+**If it fails.** The code is invalid.
+
+**Written by.** Two blind authors: each drafted the definition from the sources without seeing the other's draft, and the two drafts were reconciled.
+
+```lean
+/-- tail. call, calli or callvirt: "The tail. call (or calli or callvirt) instruction
+cannot be used to transfer control out of a try, filter, catch, or finally block.
+See Partition I." (§III.2.4, Description.) Partition I reaches the same end through
+the rule for ret: "Since the tail. prefix on an instruction requires that that
+instruction be followed by ret, tail calls are not allowed from within protected
+blocks, filters, or handlers." (§I.12.4.2.8.2.3, second note.) The source of a tail.
+call is within no protected block, filter or handler. -/
+def TailCallSource (t : Table Tok) (src : Nat) : Prop := ¬ WithinAnyBlock t src
+```
+
+<a id="Codicil.Exceptions.HandlerEndsNormally"></a>
+
+#### `Exceptions.HandlerEndsNormally`
+
+**Defines.** a finally or fault handler completes normally only by endfinally/endfault.
+
+**Written from.**
+
+- §II.19.5, the sentence after the grammar ([§II.19.5](by-section.md#II.19.5))
+- §II.19.6, the sentence after the grammar ([§II.19.6](by-section.md#II.19.6))
+- §I.12.4.2.8.2.6, the second note ([§I.12.4.2.8.2.6](by-section.md#I.12.4.2.8.2.6))
+- §III.3.35, Description (“Control cannot be transferred out of a finally (or fault) block except through the use of a throw instruction or executing the endfinally (or endfault) instruction.”; “Note that the endfault and endfinally instructions are aliases”) ([§III.3.35](by-section.md#III.3.35))
+
+**Depends on.** [F-079](by-finding.md#f-079), [F-075](by-finding.md#f-075).
+
+**If it fails.** The code is invalid.
+
+**Left out.** Where a handler completes normally, and which opcode is there, are given, not computed: no analysis of paths is made here.
+
+**Written by.** Two blind authors: each drafted the definition from the sources without seeing the other's draft, and the two drafts were reconciled.
+
+```lean
+/-- How a finally or fault handler ends: "The last possible CIL instruction that can be
+executed in a finally handler shall be endfinally." (§II.19.5; §II.19.6 says the
+same of a fault handler and endfault.) Read as binding each normal completion
+(F-079): where execution of a finally or fault handler returns control to the
+exception mechanism at the instruction at `src` (`completes`, given), that
+instruction is endfinally or endfault (`isEndfinally`, given; the two are one
+opcode, §III.3.35), and it obeys the rule for endfinally. A path that ends by throw
+is not a completion, and needs no endfinally. From author 2's draft. -/
+def HandlerEndsNormally (t : Table Tok) (src : Nat) (completes isEndfinally : Bool) : Prop :=
+  completes = true → isEndfinally = true ∧ EndfinallySource t src
+```
+
+<a id="Codicil.Exceptions.LeaveNotInFilterFinallyOrFault"></a>
+
+#### `Exceptions.LeaveNotInFilterFinallyOrFault`
+
+**With.** `Exceptions.LeaveAllowedWithIII`.
+
+**Defines.** no leave within a filter, finally or fault handler: the other reading of the library's F-020.
+
+**Written from.**
+
+- §III.3.34, Description (“In particular, it is not valid to execute a ret or leave instruction within a filter block.”); Correctness ([§III.3.34](by-section.md#III.3.34))
+- §III.3.35, Description (“or to execute a ret or leave instruction within a finally (or fault) block”); Correctness ([§III.3.35](by-section.md#III.3.35))
+- §I.12.4.2.8.2, paragraph 2, the sentence in parentheses (“Obviously, the instruction shall still follow all other validity rules.”) ([§I.12.4.2.8.2](by-section.md#I.12.4.2.8.2))
+
+**Depends on.** [F-020](by-finding.md#f-020).
+
+**If it fails.** The code is invalid.
+
+**Written by.** Two blind authors: each drafted the definition from the sources without seeing the other's draft, and the two drafts were reconciled.
+
+```lean
+/-- "In particular, it is not valid to execute a ret or leave instruction within a
+filter block." (§III.3.34.) "In particular, it is not valid to “fall out” of a
+finally (or fault) block or to execute a ret or leave instruction within a finally
+(or fault) block." (§III.3.35.) No filter, finally handler or fault handler encloses
+the source of a leave. The other reading of the library's F-020; not part of the
+working choice.
+
+Two things bear on F-020. First, each of the two sentences begins "In particular,"
+and follows a sentence about control being transferred *out of* the block: "Control
+cannot be transferred out of a filter block except through the use of a throw
+instruction or executing the final endfilter instruction." (§III.3.34), and the same
+of a finally or fault block (§III.3.35). Second, §I.12.4.2.7 allows an exception
+entry to be nested within a finally or fault handler: only a filter may not enclose
+one. A protected block cannot be exited by fall through (§I.12.4.2.8.1), by a branch
+(branch source rule 1) or by ret (ret source rule 1). So the only instruction that
+can exit, without throwing, a protected block nested within a finally handler is a
+leave whose source is also within that finally handler and, by leave source rule 1,
+whose target is within it too. Under this reading no such leave is valid
+(`Examples.q8_nested_withIII`). -/
+def LeaveNotInFilterFinallyOrFault (t : Table Tok) (src : Nat) : Prop :=
+  ∀ b ∈ t.blocks, (b.IsFilter ∨ b.IsHandlerOf .finally ∨ b.IsHandlerOf .fault) → ¬ Encloses b src
+
+/-- The rules of Partition I for a leave, with the sentences of §III.3.34 and §III.3.35
+added: the other reading of the library's F-020. -/
+def LeaveAllowedWithIII (t : Table Tok) (src tgt : Nat) : Prop :=
+  LeaveAllowed t src tgt ∧ LeaveNotInFilterFinallyOrFault t src
+```
+
+<a id="Codicil.Exceptions.RethrowNotInEmbeddedHandler"></a>
+
+#### `Exceptions.RethrowNotInEmbeddedHandler`
+
+**Defines.** rethrow not within a handler embedded in the catch handler: part of the working choice of F-060.
+
+**Written from.**
+
+- §III.4.24, Correctness, sentence 1 ([§III.4.24](by-section.md#III.4.24))
+- §I.4.2, the list of markers of informative text, and the last sentence ([§I.4.2](by-section.md#I.4.2))
+
+**Depends on.** [F-060](by-finding.md#f-060).
+
+**If it fails.** The code is invalid.
+
+**Written by.** Two blind authors: each drafted the definition from the sources without seeing the other's draft, and the two drafts were reconciled.
+
+```lean
+/-- "Correct CIL uses this instruction only within the body of a catch handler (not of
+any exception handlers embedded within that catch handler)." (§III.4.24,
+Correctness.) Some catch handler encloses the source, and no other handler whose
+region lies within that catch handler's region encloses the source. A protected
+block is not a handler, so a rethrow within a protected block nested in the catch
+handler satisfies it. Part of the working choice of F-060: the rule of Partition I
+says only "Shall be enclosed in a catch handler", what allows the embedded case is a
+note, and notes are informative (§I.4.2). -/
+def RethrowNotInEmbeddedHandler (t : Table Tok) (src : Nat) : Prop :=
+  ∃ c ∈ t.blocks, c.IsHandlerOf .catch ∧ Encloses c src ∧
+    ∀ h ∈ t.blocks, h.IsHandler → h.index ≠ c.index → RegionWithin h.region c.region →
+      ¬ Encloses h src
+```
+
+<a id="Codicil.Exceptions.RethrowNotInFilterWithinCatch"></a>
+
+#### `Exceptions.RethrowNotInFilterWithinCatch`
+
+**Defines.** rethrow not within a filter that lies within the catch handler: part of the working choice of F-061.
+
+**Written from.**
+
+- §III.4.24, Description, sentence 1 (“only permitted within the body of a catch handler”); Correctness ([§III.4.24](by-section.md#III.4.24))
+- §III.3.34, Description (“Control cannot be transferred out of a filter block except through the use of a throw instruction or executing the final endfilter instruction.”) ([§III.3.34](by-section.md#III.3.34))
+
+**Depends on.** [F-061](by-finding.md#f-061).
+
+**If it fails.** The code is invalid.
+
+**Written by.** Two blind authors: each drafted the definition from the sources without seeing the other's draft, and the two drafts were reconciled.
+
+```lean
+/-- A rethrow is not within a filter that lies within the catch handler: for every
+catch handler that encloses the source, no filter whose region lies within that
+catch handler's region encloses the source. A filter is not the body of the catch
+handler, and §III.3.34 names only throw and endfilter as the ways out of a filter.
+Part of the working choice of F-061, which rests on no decisive text and is taken
+under a convention proposed to the maintainer and not yet approved (the reading that
+accepts less). From author 2's draft, where it was part of a combined predicate. -/
+def RethrowNotInFilterWithinCatch (t : Table Tok) (src : Nat) : Prop :=
+  ∀ c ∈ t.blocks, c.IsHandlerOf .catch → Encloses c src →
+    ∀ f ∈ t.blocks, f.IsFilter → RegionWithin f.region c.region → ¬ Encloses f src
+```
+
+<a id="Codicil.Exceptions.RethrowAllowed"></a>
+
+#### `Exceptions.RethrowAllowed`
+
+**With.** `Exceptions.RethrowAllowedPartitionI`, `Exceptions.RethrowAllowedNoEmbedded`.
+
+**Defines.** the rules for a rethrow: with both sentences of Partition III (the working choice), with the rule of Partition I alone, and with only the sentence on embedded handlers.
+
+**Written from.**
+
+- §I.12.4.2.8.2.2, source, rule 1, and the note after it ([§I.12.4.2.8.2.2](by-section.md#I.12.4.2.8.2.2))
+- §III.4.24, Correctness ([§III.4.24](by-section.md#III.4.24))
+
+**Depends on.** [F-060](by-finding.md#f-060), [F-061](by-finding.md#f-061).
+
+**If it fails.** The code is invalid.
+
+**Written by.** Two blind authors: each drafted the definition from the sources without seeing the other's draft, and the two drafts were reconciled.
+
+```lean
+/-- The rules for a rethrow at `src`: the rule of Partition I with both sentences of
+Partition III added. The working choice (F-060, F-061). -/
+def RethrowAllowed (t : Table Tok) (src : Nat) : Prop :=
+  RethrowSource t src ∧ RethrowNotInEmbeddedHandler t src ∧ RethrowNotInFilterWithinCatch t src
+
+/-- The rule of Partition I alone for a rethrow at `src`: the other reading of F-060,
+and with it of F-061. -/
+def RethrowAllowedPartitionI (t : Table Tok) (src : Nat) : Prop := RethrowSource t src
+
+/-- The rule of Partition I for a rethrow with the sentence of §III.4.24 on embedded
+handlers added, and not the one on filters: the working choice of F-060 with the
+other reading of F-061. -/
+def RethrowAllowedNoEmbedded (t : Table Tok) (src : Nat) : Prop :=
+  RethrowSource t src ∧ RethrowNotInEmbeddedHandler t src
+```
+
+<a id="Codicil.Exceptions.BranchNoEntryIII"></a>
+
+#### `Exceptions.BranchNoEntryIII`
+
+**Defines.** no branch enters a block, even at its first instruction: the other reading of F-073.
+
+**Written from.**
+
+- §III.3.15, Description; Correctness ([§III.3.15](by-section.md#III.3.15))
+- §III.3.66, Description; Correctness ([§III.3.66](by-section.md#III.3.66))
+
+**Depends on.** [F-073](by-finding.md#f-073).
+
+**If it fails.** The code is invalid.
+
+**Written by.** Two blind authors: each drafted the definition from the sources without seeing the other's draft, and the two drafts were reconciled.
+
+```lean
+/-- "Control transfers into and out of try, catch, filter, and finally blocks cannot be
+performed by this instruction." (§III.3.15, Description, and the same sentence for
+the conditional branches and switch.) Read literally, with no exception for the
+first instruction of a protected block: every block that encloses the target
+encloses the source. (The transfers "out of" are `BranchSource`.) The other reading
+of F-073; not part of the working choice. -/
+def BranchNoEntryIII (t : Table Tok) (src tgt : Nat) : Prop :=
+  ∀ b ∈ t.blocks, Encloses b tgt → Encloses b src
+```
 
 ## Every definition the rules use
 

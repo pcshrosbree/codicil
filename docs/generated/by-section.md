@@ -4,6 +4,144 @@
 
 Each section that a family, a group of shared clauses or a shared definition cites, with what cites it, the headings of the [augments document](augments.md) that amend it, a section within it or a section containing it, and the note that says why an amendment is not cited. In **Cited by**, a name such as `call` is a family, the forms of an instruction that one rule covers; `prefixes` and `calls` are groups of shared clauses; a name that begins `Codicil.` is a shared definition, listed on [the definitions page](definitions.md). Each note under a heading begins with the family, group or definition it is about. Where a heading has no note for a name under **Cited by**, that name cites the heading itself. The findings the notes name are listed in [the index by finding](by-finding.md).
 
+<a id="I.4.2"></a>
+
+## §I.4.2
+
+Cited by: Codicil.Exceptions.RethrowNotInEmbeddedHandler.
+
+
+<a id="I.8.2.1.1"></a>
+
+## §I.8.2.1.1
+
+Cited by: Codicil.Types.Ty.
+
+- Augments, line 1000, Ref Fields, “I.8.2.1.1 Managed pointers and related types”.
+
+<a id="I.8.2.2"></a>
+
+## §I.8.2.2
+
+Cited by: Codicil.Types.Ty, Codicil.Types.ValueType.
+
+
+<a id="I.8.2.3"></a>
+
+## §I.8.2.3
+
+Cited by: Codicil.Types.ObjectType.
+
+
+<a id="I.8.2.4"></a>
+
+## §I.8.2.4
+
+Cited by: Codicil.Types.ValueType, Codicil.Types.DirectBase, Codicil.Types.Verifier, Codicil.Types.ObjectType.
+
+
+<a id="I.8.7"></a>
+
+## §I.8.7
+
+Cited by: Codicil.Types.Ty, Codicil.Types.ArityOk, Codicil.Types.Reading, Codicil.Types.Underlying, Codicil.Types.Reduced, Codicil.Types.Verification, Codicil.Types.Intermediate, Codicil.Types.DirectBase, Codicil.Types.Interfaces, Codicil.Types.Reference, Codicil.Types.Compatible, Codicil.Types.Assignable, Codicil.Types.Verifier, Codicil.Types.Closest, Codicil.Types.verifier_refl, Codicil.Types.controlled_assignable_differs, Codicil.Types.Vectors.array_not_least.
+
+- Augments, line 892, Covariant Return Types, “I.8.7.1 Assignment compatibility for signature types”.
+  - Codicil.Types.Ty, Codicil.Types.ArityOk, Codicil.Types.Reading, Codicil.Types.Underlying, Codicil.Types.Reduced, Codicil.Types.Verification, Codicil.Types.Intermediate, Codicil.Types.DirectBase, Codicil.Types.Interfaces, Codicil.Types.Reference, Codicil.Types.Assignable, Codicil.Types.Verifier, Codicil.Types.Closest, Codicil.Types.verifier_refl, Codicil.Types.controlled_assignable_differs, Codicil.Types.Vectors.array_not_least: The text under this heading adds a relation, covariant-return-compatible-with, that governs the overriding of methods. It changes no rule of the relations of §I.8.7.1, and no definition under `Codicil/Types/` uses the new relation, which the library does not define.
+- Augments, line 955, Function Pointer Type Identity, “I.8.7 Assignment compatibility”.
+  - Codicil.Types.ArityOk, Codicil.Types.Reading, Codicil.Types.Underlying, Codicil.Types.Reduced, Codicil.Types.Verification, Codicil.Types.Intermediate, Codicil.Types.DirectBase, Codicil.Types.Interfaces, Codicil.Types.Reference, Codicil.Types.Assignable, Codicil.Types.Verifier, Codicil.Types.Closest, Codicil.Types.verifier_refl, Codicil.Types.controlled_assignable_differs, Codicil.Types.Vectors.array_not_least: The text under this heading changes item iv of the list on determining a type from a signature: only whether a calling convention is managed or unmanaged is part of a function pointer type. The model of method signature types (`Codicil.Types.Ty`) and the rules of compatible-with (`Codicil.Types.Compatible`, finding F-044) cite it. This definition takes method signature types as that model gives them, and the text changes nothing else that §I.8.7 defines.
+- Augments, line 1019, Ref Fields, “I.8.7”.
+  - Codicil.Types.ArityOk, Codicil.Types.Reading, Codicil.Types.Underlying, Codicil.Types.Reduced, Codicil.Types.Verification, Codicil.Types.Intermediate, Codicil.Types.DirectBase, Codicil.Types.Interfaces, Codicil.Types.Reference, Codicil.Types.Compatible, Codicil.Types.Assignable, Codicil.Types.Verifier, Codicil.Types.Closest, Codicil.Types.verifier_refl, Codicil.Types.controlled_assignable_differs, Codicil.Types.Vectors.array_not_least: The text under this heading changes only the section from which the byref constraint is referenced, in the list on determining a type from a signature. It changes no definition of §I.8.7.
+
+<a id="I.8.7.1"></a>
+
+## §I.8.7.1
+
+Cited by: Codicil.Types.Ty, Codicil.Types.Reading, Codicil.Types.Compatible, Codicil.Types.certificate_iff, Codicil.Types.compatible_refl, Codicil.Types.vector_not_compatible_general, Codicil.Types.region_list.
+
+- Augments, line 892, Covariant Return Types, “I.8.7.1 Assignment compatibility for signature types”.
+  - Codicil.Types.Ty, Codicil.Types.Reading, Codicil.Types.certificate_iff, Codicil.Types.compatible_refl, Codicil.Types.vector_not_compatible_general, Codicil.Types.region_list: The text under this heading adds a relation, covariant-return-compatible-with, that governs the overriding of methods. It changes no rule of the relations of §I.8.7.1, and no definition under `Codicil/Types/` uses the new relation, which the library does not define.
+- Augments, line 955, Function Pointer Type Identity, “I.8.7 Assignment compatibility”.
+  - Codicil.Types.Reading, Codicil.Types.certificate_iff, Codicil.Types.compatible_refl, Codicil.Types.vector_not_compatible_general, Codicil.Types.region_list: The text under this heading changes item iv of the list on determining a type from a signature: only whether a calling convention is managed or unmanaged is part of a function pointer type. The model of method signature types (`Codicil.Types.Ty`) and the rules of compatible-with (`Codicil.Types.Compatible`, finding F-044) cite it. This definition takes method signature types as that model gives them, and the text changes nothing else that §I.8.7 defines.
+- Augments, line 1019, Ref Fields, “I.8.7”.
+  - Codicil.Types.Reading, Codicil.Types.Compatible, Codicil.Types.certificate_iff, Codicil.Types.compatible_refl, Codicil.Types.vector_not_compatible_general, Codicil.Types.region_list: The text under this heading changes only the section from which the byref constraint is referenced, in the list on determining a type from a signature. It changes no definition of §I.8.7.
+
+<a id="I.8.7.2"></a>
+
+## §I.8.7.2
+
+Cited by: Codicil.Types.Reading, Codicil.Types.Location, Codicil.Types.certificate_iff, Codicil.Types.location_refl, Codicil.Types.location_not_refl_controlledAsOrdinary.
+
+- Augments, line 955, Function Pointer Type Identity, “I.8.7 Assignment compatibility”.
+  - Codicil.Types.Reading, Codicil.Types.Location, Codicil.Types.certificate_iff, Codicil.Types.location_refl, Codicil.Types.location_not_refl_controlledAsOrdinary: The text under this heading changes item iv of the list on determining a type from a signature: only whether a calling convention is managed or unmanaged is part of a function pointer type. The model of method signature types (`Codicil.Types.Ty`) and the rules of compatible-with (`Codicil.Types.Compatible`, finding F-044) cite it. This definition takes method signature types as that model gives them, and the text changes nothing else that §I.8.7 defines.
+- Augments, line 1019, Ref Fields, “I.8.7”.
+  - Codicil.Types.Reading, Codicil.Types.Location, Codicil.Types.certificate_iff, Codicil.Types.location_refl, Codicil.Types.location_not_refl_controlledAsOrdinary: The text under this heading changes only the section from which the byref constraint is referenced, in the list on determining a type from a signature. It changes no definition of §I.8.7.
+
+<a id="I.8.7.3"></a>
+
+## §I.8.7.3
+
+Cited by: Codicil.Types.Assignable, Codicil.Types.certificate_iff, Codicil.Types.assignable_refl, Codicil.Types.int32_native_both, Codicil.Types.controlled_assignable_differs, Codicil.Types.region_list.
+
+- Augments, line 955, Function Pointer Type Identity, “I.8.7 Assignment compatibility”.
+  - Codicil.Types.Assignable, Codicil.Types.certificate_iff, Codicil.Types.assignable_refl, Codicil.Types.int32_native_both, Codicil.Types.controlled_assignable_differs, Codicil.Types.region_list: The text under this heading changes item iv of the list on determining a type from a signature: only whether a calling convention is managed or unmanaged is part of a function pointer type. The model of method signature types (`Codicil.Types.Ty`) and the rules of compatible-with (`Codicil.Types.Compatible`, finding F-044) cite it. This definition takes method signature types as that model gives them, and the text changes nothing else that §I.8.7 defines.
+- Augments, line 1019, Ref Fields, “I.8.7”.
+  - Codicil.Types.Assignable, Codicil.Types.certificate_iff, Codicil.Types.assignable_refl, Codicil.Types.int32_native_both, Codicil.Types.controlled_assignable_differs, Codicil.Types.region_list: The text under this heading changes only the section from which the byref constraint is referenced, in the list on determining a type from a signature. It changes no definition of §I.8.7.
+
+<a id="I.8.9"></a>
+
+## §I.8.9
+
+Cited by: Codicil.Types.ValueType, Codicil.Types.ObjectType.
+
+- Augments, line 434, Default Interface Methods, “Proposed specification change”.
+  - Codicil.Types.ValueType, Codicil.Types.ObjectType: For §I.8.9.5 the text changes when a type initializer runs. It does not bear on which types are value types or object types.
+- Augments, line 1022, Ref Fields, “I.8.9.2”.
+  - Codicil.Types.ValueType, Codicil.Types.ObjectType: The text under this heading adds that an unmanaged pointer type cannot point to a managed pointer. It does not bear on which types are value types or object types.
+
+<a id="I.8.9.1"></a>
+
+## §I.8.9.1
+
+Cited by: Codicil.Types.Ty, Codicil.Types.Compatible.
+
+
+<a id="I.8.9.2"></a>
+
+## §I.8.9.2
+
+Cited by: Codicil.Types.Ty.
+
+- Augments, line 1022, Ref Fields, “I.8.9.2”.
+
+<a id="I.8.9.7"></a>
+
+## §I.8.9.7
+
+Cited by: Codicil.Types.DirectBase.
+
+
+<a id="I.8.9.9"></a>
+
+## §I.8.9.9
+
+Cited by: Codicil.Types.ObjectType, Codicil.Types.Closest.
+
+
+<a id="I.8.9.10"></a>
+
+## §I.8.9.10
+
+Cited by: Codicil.Types.DirectBase, Codicil.Types.Verifier.
+
+
+<a id="I.8.9.11"></a>
+
+## §I.8.9.11
+
+Cited by: Codicil.Types.Closest, Codicil.Types.Siblings.typeCounterexample.
+
+
 <a id="I.12.1"></a>
 
 ## §I.12.1
@@ -11,18 +149,124 @@ Each section that a family, a group of shared clauses or a shared definition cit
 Cited by: add.
 
 
+<a id="I.12.1.1.1"></a>
+
+## §I.12.1.1.1
+
+Cited by: Codicil.Types.Reading, Codicil.Types.Verification, Codicil.Types.Intermediate.
+
+
+<a id="I.12.3.2.1"></a>
+
+## §I.12.3.2.1
+
+Cited by: Codicil.Types.Verification.
+
+- Augments, line 1163, Transient pointers, “Transient pointers”.
+
+<a id="I.12.4"></a>
+
+## §I.12.4
+
+Cited by: Codicil.Exceptions.NoFallThroughIntoFilterOrHandler, Codicil.Exceptions.BranchTarget2, Codicil.Exceptions.LeaveTarget1.
+
+
+<a id="I.12.4.2"></a>
+
+## §I.12.4.2
+
+Cited by: Codicil.Exceptions.HandlerKind, Codicil.Exceptions.Table.
+
+
+<a id="I.12.4.2.5"></a>
+
+## §I.12.4.2.5
+
+Cited by: Codicil.Exceptions.HandlerKind, Codicil.Exceptions.Table, Codicil.Exceptions.InnerTryBlocksFirst, Codicil.Exceptions.WellFormed.
+
+
+<a id="I.12.4.2.7"></a>
+
+## §I.12.4.2.7
+
+Cited by: Codicil.Exceptions.HandlerKind, Codicil.Exceptions.Entry, Codicil.Exceptions.Table, Codicil.Exceptions.Region, Codicil.Exceptions.Within, Codicil.Exceptions.Overlap, Codicil.Exceptions.Entry.tryRegion, Codicil.Exceptions.BlockKind, Codicil.Exceptions.Block.associatedProtected, Codicil.Exceptions.IsFirstInstruction, Codicil.Exceptions.BeginsOnInstruction, Codicil.Exceptions.EndsOnBoundary, Codicil.Exceptions.NonEmpty, Codicil.Exceptions.FilterPrecedesHandler, Codicil.Exceptions.FilterEndsWithEndfilter, Codicil.Exceptions.RegionsOfEntryDisjoint, Codicil.Exceptions.NestsWithin, Codicil.Exceptions.InnerTryBlocksFirst, Codicil.Exceptions.WellFormed.
+
+
 <a id="I.12.4.2.8.1"></a>
 
 ## §I.12.4.2.8.1
 
-Cited by: leave.
+Cited by: leave, Codicil.Exceptions.FallThroughClass, Codicil.Exceptions.NoFilterOrHandlerAtMethodStart, Codicil.Exceptions.NoFallThroughIntoFilterOrHandler, Codicil.Exceptions.FallThroughEntryStackEmpty, Codicil.Exceptions.NoFallThroughExit, Codicil.Exceptions.FallThroughAllowed.
+
+
+<a id="I.12.4.2.8.2"></a>
+
+## §I.12.4.2.8.2
+
+Cited by: Codicil.Exceptions.Within, Codicil.Exceptions.Encloses, Codicil.Exceptions.BranchSource, Codicil.Exceptions.BranchTarget1, Codicil.Exceptions.BranchTarget2, Codicil.Exceptions.BranchAllowed, Codicil.Exceptions.LeaveTarget1, Codicil.Exceptions.LeaveTarget2, Codicil.Exceptions.LeaveAllowed, Codicil.Exceptions.LeaveNotInFilterFinallyOrFault.
+
+
+<a id="I.12.4.2.8.2.1"></a>
+
+## §I.12.4.2.8.2.1
+
+Cited by: Codicil.Exceptions.ThrowSource.
+
+
+<a id="I.12.4.2.8.2.2"></a>
+
+## §I.12.4.2.8.2.2
+
+Cited by: Codicil.Exceptions.RethrowSource, Codicil.Exceptions.RethrowAllowed.
+
+
+<a id="I.12.4.2.8.2.3"></a>
+
+## §I.12.4.2.8.2.3
+
+Cited by: Codicil.Exceptions.Encloses, Codicil.Exceptions.RetSource, Codicil.Exceptions.TailCallSource.
+
+
+<a id="I.12.4.2.8.2.4"></a>
+
+## §I.12.4.2.8.2.4
+
+Cited by: Codicil.Exceptions.JmpSource.
+
+
+<a id="I.12.4.2.8.2.5"></a>
+
+## §I.12.4.2.8.2.5
+
+Cited by: Codicil.Exceptions.InnermostEnclosing, Codicil.Exceptions.EndfilterSource.
+
+
+<a id="I.12.4.2.8.2.6"></a>
+
+## §I.12.4.2.8.2.6
+
+Cited by: Codicil.Exceptions.InnermostEnclosing, Codicil.Exceptions.EndfinallySource, Codicil.Exceptions.HandlerEndsNormally.
+
+
+<a id="I.12.4.2.8.2.7"></a>
+
+## §I.12.4.2.8.2.7
+
+Cited by: Codicil.Exceptions.IsFirstInstruction, Codicil.Exceptions.FallThroughAllowed, Codicil.Exceptions.BranchSource, Codicil.Exceptions.BranchTarget1, Codicil.Exceptions.BranchTarget2, Codicil.Exceptions.BranchAllowed.
 
 
 <a id="I.12.4.2.8.2.8"></a>
 
 ## §I.12.4.2.8.2.8
 
-Cited by: leave.
+Cited by: leave, Codicil.Exceptions.Encloses, Codicil.Exceptions.Block.associatedProtected, Codicil.Exceptions.EnclosingProtected, Codicil.Exceptions.DisjointProtected, Codicil.Exceptions.LeaveSource1, Codicil.Exceptions.LeaveOutward, Codicil.Exceptions.LeaveSource3, Codicil.Exceptions.LeaveTarget1, Codicil.Exceptions.LeaveTarget2, Codicil.Exceptions.LeaveAllowed.
+
+
+<a id="I.12.4.2.8.2.9"></a>
+
+## §I.12.4.2.8.2.9
+
+Cited by: Codicil.Exceptions.Within, Codicil.Exceptions.DisjointProtected, Codicil.Exceptions.BranchTarget1, Codicil.Exceptions.LeaveOutward, Codicil.Exceptions.LeaveSource3, Codicil.Exceptions.LeaveTarget2.
 
 
 <a id="II.3"></a>
@@ -30,6 +274,20 @@ Cited by: leave.
 ## §II.3
 
 Cited by: call.
+
+
+<a id="II.9.5"></a>
+
+## §II.9.5
+
+Cited by: Codicil.Types.Ty, Codicil.Types.Compatible.
+
+
+<a id="II.14.3"></a>
+
+## §II.14.3
+
+Cited by: Codicil.Types.Ty, Codicil.Types.Underlying, Codicil.Types.Interfaces.
 
 
 <a id="II.15.2"></a>
@@ -40,6 +298,71 @@ Cited by: call.
 
 - Augments, line 771, Static Interface Methods, “II.15.2 Static, Instance and Virtual Methods (page 177)”.
   - call: The text under this heading replaces the first paragraph of §II.15.2, on static methods, to cover static virtual methods. The call rule cites a later sentence of §II.15.2, on abstract virtual methods, which the text leaves as it is. The call rule written so far treats no static virtual method; finding F-017 says so.
+
+<a id="II.19"></a>
+
+## §II.19
+
+Cited by: Codicil.Exceptions.Table, Codicil.Exceptions.InnermostEnclosing, Codicil.Exceptions.Block.associatedProtected, Codicil.Exceptions.HandlerStartsDistinct, Codicil.Exceptions.WellFormed.
+
+
+<a id="II.19.1"></a>
+
+## §II.19.1
+
+Cited by: Codicil.Exceptions.Region.
+
+
+<a id="II.19.2"></a>
+
+## §II.19.2
+
+Cited by: Codicil.Exceptions.Region.
+
+
+<a id="II.19.3"></a>
+
+## §II.19.3
+
+Cited by: Codicil.Exceptions.HandlerKind.
+
+
+<a id="II.19.4"></a>
+
+## §II.19.4
+
+Cited by: Codicil.Exceptions.HandlerKind, Codicil.Exceptions.Entry.tryRegion, Codicil.Exceptions.FilterPrecedesHandler.
+
+
+<a id="II.19.5"></a>
+
+## §II.19.5
+
+Cited by: Codicil.Exceptions.HandlerEndsNormally.
+
+
+<a id="II.19.6"></a>
+
+## §II.19.6
+
+Cited by: Codicil.Exceptions.HandlerEndsNormally.
+
+
+<a id="III.1.1"></a>
+
+## §III.1.1
+
+Cited by: Codicil.Types.Verification.
+
+- Augments, line 1039, Ref Fields, “III.1.1.5.2”.
+  - Codicil.Types.Verification: The text under this heading changes what a managed pointer may point to, and permits a null managed pointer. It does not bear on the verification type of any type.
+
+<a id="III.1.1.5.1"></a>
+
+## §III.1.1.5.1
+
+Cited by: Codicil.Types.Verification.
+
 
 <a id="III.1.5"></a>
 
@@ -62,14 +385,21 @@ Cited by: call, calls.
 
 ## §III.1.7.1
 
-Cited by: prefixes.
+Cited by: prefixes, Codicil.Exceptions.Code, Codicil.Exceptions.NoFilterOrHandlerAtMethodStart.
 
 
 <a id="III.1.7.2"></a>
 
 ## §III.1.7.2
 
-Cited by: leave.
+Cited by: leave, Codicil.Exceptions.Code, Codicil.Exceptions.BeginsOnInstruction.
+
+
+<a id="III.1.7.3"></a>
+
+## §III.1.7.3
+
+Cited by: Codicil.Exceptions.BeginsOnInstruction, Codicil.Exceptions.EndsOnBoundary, Codicil.Exceptions.NonEmpty, Codicil.Exceptions.WellFormed.
 
 
 <a id="III.1.7.6"></a>
@@ -90,14 +420,42 @@ Cited by: stloc, add, ldind.
 
 ## §III.1.8.1.1
 
-Cited by: ldloc.
+Cited by: ldloc, Codicil.Types.Ty, Codicil.Types.ValueType, Codicil.Types.BoxedConstraintRule, Codicil.Types.ObjectType, Codicil.Types.StackMerge, Codicil.Types.boxed_param_not_assignable, Codicil.Exceptions.FallThroughClass.
+
+
+<a id="III.1.8.1.2"></a>
+
+## §III.1.8.1.2
+
+Cited by: Codicil.Types.Merge.
 
 
 <a id="III.1.8.1.2.1"></a>
 
 ## §III.1.8.1.2.1
 
-Cited by: calls.
+Cited by: calls, Codicil.Types.Ty, Codicil.Types.Verification, Codicil.Types.Intermediate.
+
+
+<a id="III.1.8.1.2.2"></a>
+
+## §III.1.8.1.2.2
+
+Cited by: Codicil.Types.Ty, Codicil.Types.Reading, Codicil.Types.Verification, Codicil.Types.Location, Codicil.Types.Verifier, Codicil.Types.location_refl, Codicil.Types.controlled_not_verifier_byref.
+
+
+<a id="III.1.8.1.2.3"></a>
+
+## §III.1.8.1.2.3
+
+Cited by: Codicil.Types.DirectBase, Codicil.Types.Verifier, Codicil.Types.certificate_iff, Codicil.Types.Merge, Codicil.Types.verifier_refl, Codicil.Types.boxed_param_not_assignable, Codicil.Types.controlled_merge, Codicil.Types.region_list.
+
+
+<a id="III.1.8.1.3"></a>
+
+## §III.1.8.1.3
+
+Cited by: Codicil.Types.ObjectType, Codicil.Types.Closest, Codicil.Types.Merge, Codicil.Types.StackMerge, Codicil.Types.controlled_merge, Codicil.Types.comparable_least, Codicil.Types.mergeLeast_isLUB, Codicil.Types.Siblings.typeCounterexample, Codicil.Types.Siblings.mergedLeast, Codicil.Types.merge_not_complete, Codicil.Types.Vectors.array_not_least.
 
 
 <a id="III.2"></a>
@@ -127,6 +485,13 @@ Cited by: constrained, prefixes.
   - constrained: The text adds a case to what the prefixed call does when it runs: it throws an exception at the call site when thisType, the type the prefix names, is ByRefLike and does not implement the method. It states no condition of verification. The rule requires boxed thisType to be verifier-assignable-to the type the method belongs to. Whether the text bears on that condition when thisType cannot be boxed is left to be considered when the type definitions are written.
   - prefixes: The text adds a case to what a call with the constrained. prefix does when it runs. It changes nothing about which instruction a prefix may precede, or about how prefixes combine.
 
+<a id="III.2.4"></a>
+
+## §III.2.4
+
+Cited by: Codicil.Exceptions.TailCallSource.
+
+
 <a id="III.2.6"></a>
 
 ## §III.2.6
@@ -141,6 +506,13 @@ Cited by: prefixes.
 Cited by: add.
 
 
+<a id="III.3.15"></a>
+
+## §III.3.15
+
+Cited by: Codicil.Exceptions.BranchSource, Codicil.Exceptions.BranchTarget2, Codicil.Exceptions.BranchNoEntryIII.
+
+
 <a id="III.3.19"></a>
 
 ## §III.3.19
@@ -149,6 +521,27 @@ Cited by: call.
 
 - Augments, line 846, Static Interface Methods, “III.3.19, call - call a method (page 342)”.
   - call: This heading changes the Description of call to include calls to virtual static methods. The call rule written so far covers only the typical use of call and treats no virtual static method. The rule for the amended call is to be written with the rules for the first slice, the first group of instructions the project covers.
+
+<a id="III.3.34"></a>
+
+## §III.3.34
+
+Cited by: Codicil.Exceptions.FilterEndsWithEndfilter, Codicil.Exceptions.SingleEndfilter, Codicil.Exceptions.NestsWithin, Codicil.Exceptions.WellFormed, Codicil.Exceptions.NoFallThroughIntoFilterOrHandler, Codicil.Exceptions.ThrowSource, Codicil.Exceptions.RetSource, Codicil.Exceptions.EndfilterSource, Codicil.Exceptions.LeaveNotInFilterFinallyOrFault, Codicil.Exceptions.RethrowNotInFilterWithinCatch.
+
+
+<a id="III.3.35"></a>
+
+## §III.3.35
+
+Cited by: Codicil.Exceptions.NoFallThroughIntoFilterOrHandler, Codicil.Exceptions.NoFallThroughExit, Codicil.Exceptions.ThrowSource, Codicil.Exceptions.RetSource, Codicil.Exceptions.EndfinallySource, Codicil.Exceptions.HandlerEndsNormally, Codicil.Exceptions.LeaveNotInFilterFinallyOrFault.
+
+
+<a id="III.3.37"></a>
+
+## §III.3.37
+
+Cited by: Codicil.Exceptions.JmpSource.
+
 
 <a id="III.3.42"></a>
 
@@ -168,7 +561,14 @@ Cited by: ldloc.
 
 ## §III.3.46
 
-Cited by: leave.
+Cited by: leave, Codicil.Exceptions.Block.associatedProtected, Codicil.Exceptions.LeaveSource1, Codicil.Exceptions.LeaveOutward, Codicil.Exceptions.LeaveSource3, Codicil.Exceptions.LeaveTarget2.
+
+
+<a id="III.3.57"></a>
+
+## §III.3.57
+
+Cited by: Codicil.Exceptions.RetSource.
 
 
 <a id="III.3.63"></a>
@@ -176,6 +576,20 @@ Cited by: leave.
 ## §III.3.63
 
 Cited by: stloc.
+
+
+<a id="III.3.66"></a>
+
+## §III.3.66
+
+Cited by: Codicil.Exceptions.BranchNoEntryIII.
+
+
+<a id="III.4.1"></a>
+
+## §III.4.1
+
+Cited by: Codicil.Types.ValueType.
 
 
 <a id="III.4.2"></a>
@@ -188,4 +602,11 @@ Cited by: callvirt, constrained, calls.
   - callvirt: For §III.4.2 the text adds two exceptions that callvirt may throw when it runs. It changes no condition under Correctness or Verifiability.
   - constrained: In §III.2.1 the text extends the paragraph on the case where ptr, the managed pointer operand, is boxed. In §III.4.2 it adds two exceptions that the call may throw when it runs. It changes no condition under Correctness or Verifiability.
   - calls: As for callvirt: for §III.4.2 the text adds two exceptions that callvirt may throw when it runs. It changes no condition under Correctness or Verifiability.
+
+<a id="III.4.24"></a>
+
+## §III.4.24
+
+Cited by: Codicil.Exceptions.RethrowSource, Codicil.Exceptions.RethrowNotInEmbeddedHandler, Codicil.Exceptions.RethrowNotInFilterWithinCatch, Codicil.Exceptions.RethrowAllowed.
+
 
