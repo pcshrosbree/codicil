@@ -1,4 +1,4 @@
-# Notice: text quoted from ECMA-335
+# Notice: text quoted from ECMA-335 and from its augments document
 
 This repository is a commentary on ECMA-335, *Common Language Infrastructure (CLI)*,
 6th edition, June 2012. It quotes sentences, list items and table entries of that
@@ -65,6 +65,32 @@ The following is reproduced from page i of ECMA-335, 6th edition, June 2012.
 
 ## The augments document
 
-Headings and sentences are also quoted from the ECMA-335 augments document of the
-.NET runtime project. That text belongs to its authors and stays under that project's
-own licence. [`SOURCES.md`](SOURCES.md) gives the commit it is quoted from.
+Headings and sentences are also quoted from `Ecma-335-Augments.md`, the ECMA-335
+augments document of the .NET runtime project (dotnet/runtime), at commit
+`1da9846aeb987b062282a73d195742c2b7ce1cbd`. At that commit the project is under the
+MIT License, and the quotations are reproduced under it. Its notice follows, as that
+licence requires. The licences of this repository do not cover the quoted text.
+
+> The MIT License (MIT)
+>
+> Copyright (c) .NET Foundation and Contributors
+>
+> All rights reserved.
+>
+> Permission is hereby granted, free of charge, to any person obtaining a copy
+> of this software and associated documentation files (the "Software"), to deal
+> in the Software without restriction, including without limitation the rights
+> to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+> copies of the Software, and to permit persons to whom the Software is
+> furnished to do so, subject to the following conditions:
+>
+> The above copyright notice and this permission notice shall be included in all
+> copies or substantial portions of the Software.
+>
+> THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+> IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+> FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+> AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+> LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+> OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+> SOFTWARE.

@@ -19,8 +19,9 @@ problem. Please report it as a normal issue.
 ## How to report
 
 Use GitHub's private vulnerability reporting for this repository: open the
-**Security** tab and choose **Report a vulnerability**. Please do not open a public
-issue for a problem of the two kinds above.
+**Security** tab and choose **Report a vulnerability**. If you cannot use that, write
+to codicil@rydra.dev. Please do not open a public issue for a problem of the two
+kinds above.
 
 Include the rule or file concerned, the instruction sequence or input, and the clause
 of the standard you rely on.

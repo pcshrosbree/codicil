@@ -82,8 +82,8 @@ report is [`docs/generated/axiom-audit.txt`](docs/generated/axiom-audit.txt).
 
 [`SOURCES.md`](SOURCES.md) gives the edition, URL and SHA-256 of each source. The
 standard and the augments document are not redistributed here. Sentences of the
-standard are quoted, so that each rule can be read beside its text;
-[`NOTICE.md`](NOTICE.md) carries the standard's copyright notice and licence.
+standard and of the augments document are quoted, so that each rule can be read beside
+its text; [`NOTICE.md`](NOTICE.md) carries the copyright notice and licence of each.
 
 ## Showing it wrong
 
@@ -101,10 +101,14 @@ Licensed under either of
 at your option. Unless you state otherwise, any contribution you submit for inclusion
 in this work is licensed in the same way, without additional terms.
 
-These licences cover the work of this project. They do not cover the text quoted
-from ECMA-335: every quotation from the standard remains © 2012 Ecma International,
-and is reproduced under the standard's own Copyright License and Disclaimer, which
-[`NOTICE.md`](NOTICE.md) gives in full.
+These licences cover the work of this project. They do not cover quoted text:
+
+- Every quotation from ECMA-335 remains © 2012 Ecma International, and is reproduced
+  under the standard's own Copyright License and Disclaimer.
+- Every quotation from the augments document is from the .NET runtime project, and is
+  reproduced under that project's MIT License.
+
+[`NOTICE.md`](NOTICE.md) gives both notices in full.
 
 The codicil name and logo are covered by the same licence as the project's work; see
 [`assets/README.md`](assets/README.md).
