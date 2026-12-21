@@ -3,3 +3,10 @@ import Codicil.Tree
 import Codicil.State
 import Codicil.Family
 import Codicil.Families.Ldloc
+import Codicil.Augments
+import Codicil.Types.Findings
+import Codicil.Types.Types
+import Codicil.Types.Functions
+import Codicil.Types.Relations
+import Codicil.Types.Merge
+import Codicil.Types.Laws

@@ -22,6 +22,8 @@ in the text, and where the text does not settle something, say so as a **finding
 | `Codicil/State.lean` | The verification state, and the operations a rule's result may use. |
 | `Codicil/Family.lean` | What a family states about itself, and the checks on its form. |
 | `Codicil/Families/Ldloc.lean` | One family, whole: the example. It was written by one reader. It is not the product of two independent readings, and it may be wrong. |
+| `Codicil/Augments.lean` | The headings of the augments document, as data: where each is, and which section of the standard it amends. It also records three misprints in that document, each as a finding. |
+| `Codicil/Types/` | The shared definitions on types: the types, the functions on them, the three relations with a checker of certificates, the merge of stack states, their laws and their findings. Two authors drafted them without seeing each other's draft, and the drafts were reconciled. Your brief says what to build on them. |
 | `BRIEF.md` | What this batch asks you to write, and where to put it. |
 
 You are given nothing else, and you read nothing else. In particular you do not read

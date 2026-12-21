@@ -3,6 +3,11 @@
 # for a source document its SHA-256 as given in SOURCES.md.
 # The copy holds these files, the batch's brief as BRIEF.md, and an empty Draft
 # folder. It holds nothing else.
+# This is the list for the batch relations-decide, the first batch after the shared
+# definitions were reconciled. To the list of the first two batches it adds the shared
+# definitions on types (Codicil/Types/) and the one module they import that the copy
+# lacked (Codicil/Augments.lean). The shared definitions on exception handling are not
+# in it: that batch does not use them.
 # from	to	sha256
 lean-toolchain	lean-toolchain
 authoring/lakefile.toml	lakefile.toml
@@ -13,6 +18,13 @@ Codicil/Tree.lean	Codicil/Tree.lean
 Codicil/State.lean	Codicil/State.lean
 Codicil/Family.lean	Codicil/Family.lean
 Codicil/Families/Ldloc.lean	Codicil/Families/Ldloc.lean
+Codicil/Augments.lean	Codicil/Augments.lean
+Codicil/Types/Findings.lean	Codicil/Types/Findings.lean
+Codicil/Types/Types.lean	Codicil/Types/Types.lean
+Codicil/Types/Functions.lean	Codicil/Types/Functions.lean
+Codicil/Types/Relations.lean	Codicil/Types/Relations.lean
+Codicil/Types/Merge.lean	Codicil/Types/Merge.lean
+Codicil/Types/Laws.lean	Codicil/Types/Laws.lean
 sources/ECMA-335_6th_edition_june_2012.pdf	sources/ECMA-335_6th_edition_june_2012.pdf	8c1decf6d482f020776a12dd601537e024d5d5f30df130a3ea3bbf3c51adb1d6
 sources/ECMA-335_6th_edition_june_2012.layout.txt	sources/ECMA-335_6th_edition_june_2012.layout.txt	a1b789e9851d38300fd52b68c0261f57d8cec17a9cc597a8b6ffcfeb2da032da
 sources/Ecma-335-Augments@1da9846aeb98.md	sources/Ecma-335-Augments@1da9846aeb98.md	a3442394aa411b1c3fd8bf384cabd13c25b0144e81ac2cf6349f734324d5fe96

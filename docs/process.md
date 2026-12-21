@@ -70,10 +70,18 @@ folder for the draft:
   They hold the placeholder state (what a rule reads, which today holds only the stack),
   the form of a *family* (the instructions that one rule covers), and one worked rule,
   `ldloc`, with the one finding it cites (F-006), as an example of the format;
-- the definitions already agreed in earlier batches, when there are any.
+- the shared definitions that the batch builds on, once they are reconciled. From the
+  first batch of rules, `relations-decide`, on, these are the definitions on types
+  (`Codicil/Types/`), with the module they import, which lists the headings of the
+  augments document.
 
-An author is not given the other worked rules, their findings, the other author's draft,
-or the history of the repository.
+An author is not given the other worked rules, the other author's draft, or the history
+of the repository. Nor is an author given the findings recorded with those rules or
+elsewhere in the library, with two exceptions that come with the shared definitions. The module that lists the headings
+of the augments document records three misprints in that document as findings (F-014 to
+F-016). And the definitions on types name three findings where they bear on a definition
+(F-008, F-011 and F-013), because the two authors of those definitions met the same
+questions.
 [`scripts/author_copy.py`](../scripts/author_copy.py) builds the folder from the
 manifest and writes a record of every file in it with its SHA-256.
 
