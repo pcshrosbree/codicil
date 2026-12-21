@@ -20,7 +20,8 @@
 > instruction requires. **Status: the design was approved by the maintainer on
 > 2026-12-20, with changes required before the rules for the first slice of
 > instructions are written.** Those changes have now been made, one of them only in
-> part, and they await the maintainer's approval. Section 14 gives the decisions and
+> part, and the maintainer approved them on 2026-12-20. Whether the writing of those
+> rules starts is a separate decision, not yet made. Section 14 gives the decisions and
 > says where each change is.
 
 This document says how per-instruction rules are written. The worked rules test
@@ -593,8 +594,10 @@ departs from the first of these: a ruling is recorded in the finding it rules on
 is not a kind of source.
 
 **Changes required before the rules of the first slice are written.** They have been
-made, except the last, *Helper definitions in two forms*, which is made in part, and
-they await the maintainer's approval. The sections above describe the library with them made.
+made, except the last, *Helper definitions in two forms*, which is made in part. The
+maintainer approved them, as they stand, on 2026-12-20; whether the writing of the
+rules of the first slice starts is a separate decision of the maintainer's, not yet
+made. The sections above describe the library with them made.
 
 - *Augments: made.* An augment source carries its feature area, its heading and the
   section of the standard it amends. Every heading of the augments document is

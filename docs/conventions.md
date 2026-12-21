@@ -28,7 +28,7 @@ on) applies a convention names it, and a clause that applies the convention cite
 finding. A convention is not a kind of source of its own. The index by finding gives,
 for each finding, the convention it applies, if any, and the clauses that cite it.
 Section 14 of [the rule format](rule-format.md) describes this way of recording
-conventions, which awaits the maintainer's approval. The findings so far are listed in
+conventions, which the maintainer approved on 2026-12-20. The findings so far are listed in
 [`generated/by-finding.md`](generated/by-finding.md).
 
 ## Class 1. A wrong operand type: invalid, or only unverifiable?
