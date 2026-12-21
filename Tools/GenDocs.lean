@@ -469,6 +469,20 @@ def findingLink (depth : Nat) (id : String) : String :=
 def sectionLink (depth : Nat) (id : String) : String :=
   s!"[§{id}]({up depth}by-section.md#{id})"
 
+/-- The sections that a page would link to with `sectionLink` and that have no entry
+on the page by section. A source of a clause and a citation of a shared definition are
+printed with such a link. The page by section has an entry for each section that a
+family, a group or a shared definition cites in the standard itself; a citation of the
+augments document names the section it amends, and that section has an entry only if
+something cites it in the standard as well. -/
+def missingSections (data : Json) : List String :=
+  let known := (A data "sections").map fun s => S s "id"
+  let fromClauses := (A data "clauses").flatMap fun c =>
+    (A c "sources").filterMap fun s => O (J s "place") "section"
+  let fromDefinitions := (A data "definitions").flatMap fun d =>
+    (A d "cites").filterMap fun p => O p "section"
+  (fromClauses ++ fromDefinitions).eraseDups.filter fun id => !known.contains id
+
 /-- The page a clause is printed on, from its identifier. -/
 def clausePage (id : String) : String :=
   match id.splitOn "." with
@@ -841,6 +855,11 @@ run_cmd do
   let data ← match Json.parse text with
     | .ok j => pure j
     | .error e => throwError "docs/generated/codicil.json does not parse: {e}"
+  -- No page may link to a section that the page by section does not have.
+  let missing := missingSections data
+  unless missing.isEmpty do
+    throwError "a page would link to a section that by-section.md has no entry for: {missing}. \
+      Cite the section in the standard as well as in the augments document."
   for f in A data "families" do
     IO.FS.writeFile (out / "rules" / s!"{S f "id"}.md") (familyPage data f)
   for g in A data "groups" do
