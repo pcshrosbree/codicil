@@ -37,9 +37,9 @@ if all three of these hold:
 
 **What this means for trust.** A theorem in this library depends on Lean's kernel and
 on at most the three axioms `propext`, `Classical.choice` and `Quot.sound`. Running
-the checker as a compiled program also depends on the Lean compiler, including the
-generated declarations above. The examples in the library do not depend on the
-compiler: Lean's kernel evaluates them.
+the library's checker, which computes what the rules say, as a compiled program also
+depends on the Lean compiler, including the generated declarations above. The examples
+in the library do not depend on the compiler: Lean's kernel evaluates them.
 
 ## Tools
 

@@ -1,7 +1,7 @@
 # Contributing
 
-This project is a formal reading of a standard, ECMA-335. The most useful contribution
-is to show where the reading is wrong.
+This project is a formal reading of CIL verification as ECMA-335 specifies it. The most
+useful contribution is to show where the reading is wrong.
 
 ## Argue from the standard, not from implementations
 

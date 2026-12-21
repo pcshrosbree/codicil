@@ -1,23 +1,25 @@
 # The rule format
 
 > **TL;DR:** A rule is written once, as a *clause tree*: one line per clause, each
-> giving the clause and the condition it states. Each clause carries its source, its
-> kind and its verdict as data. When a rule accepts, which clauses fail, the verdict,
-> the executable checker, and the proofs that these agree are all defined **once**,
-> for every rule. An author writes a clause table, a rule of about seven lines and its
-> *shape* (the rule's lines with the conditions and the result left out), and no
-> proofs. Nine worked rule families show the format, one of them a prefix that changes
-> what its instruction requires. **Status: the design was approved by the maintainer
-> on 2026-12-20, with changes required before the rules for the first slice of
-> instructions are written.** Section 14 gives the decisions and lists those changes.
-> Until they are made, the library is as this document describes it.
+> giving the clause and the condition it states. Each clause carries its source and
+> its kind as data, and each condition its verdict. When a rule accepts, which
+> clauses fail, the verdict, the executable checker, and the proofs that these agree
+> are all defined **once**, for every rule. An author writes a clause table, a rule
+> of about seven lines and its *shape* (the rule's lines with the conditions and the
+> result left out), and no proofs. Nine worked rule families show the format, one of
+> them a prefix that changes what its instruction requires. **Status: the design was
+> approved by the maintainer on 2026-12-20, with changes required before the rules
+> for the first slice of instructions are written.** Section 14 gives the decisions
+> and lists those changes. Until they are made, the library is as this document
+> describes it.
 
 This document says how per-instruction rules are written. The worked rules test
 the form on real clauses of the standard; they are not yet the project's reading of
 those instructions. They are in `Codicil/Proposal/`. The generated documentation,
 starting at [`generated/README.md`](generated/README.md), has one page for each
-family of instructions, an index by section of the standard, an index by finding,
-and every definition the rules use.
+family of instructions, an index by section of the standard, an index by finding (a
+place where the sources are silent, ambiguous or in conflict; section 6), and every
+definition the rules use.
 
 The first version of this proposal wrote every failure rule and every agreement proof
 by hand. It is kept in the repository's history and compared in section 12.
@@ -47,9 +49,9 @@ structure ClauseInfo where
 | `allows` | records that something is accepted where the sources are silent; cannot fail |
 
 A source is a place in the standard (partition, section, locator), a heading of the
-augments document, a *ruling* (a decision of the maintainer), or a *convention*
-([`conventions.md`](conventions.md)), which carries the question it raises and stays
-open until ruled on.
+augments document ([`SOURCES.md`](../SOURCES.md)), a *ruling* (a decision of the
+maintainer), or a *convention* ([`conventions.md`](conventions.md)), which carries
+the question it raises and stays open until ruled on.
 
 The function from clause identifiers to this data is total, so Lean rejects the
 library if a clause has no data, and a theorem states that no clause has an empty
@@ -120,7 +122,7 @@ stack. Merging states at a target belongs to the whole-method judgment.
 - `r.run`: the executable checker, which returns the result or **every** failed
   clause, in the sense of `r.Fails`.
 
-It also proves, once for every rule:
+It also proves the following, each a single theorem about all rules:
 
 | Theorem | Statement |
 |---|---|
@@ -185,9 +187,10 @@ gives the clauses of its rule that rest on a convention or carry a finding's wor
 choice, and `Instr.openFindings` gives the findings. An accepted `ldloc` rests on
 F-006; an accepted `stloc` on F-001; an accepted `leave` on F-004, F-005 and F-010.
 Two theorems, `every_convention_has_a_finding` and `every_finding_has_a_clause`, keep
-the two lists in step.
+the clauses and the findings in step: every clause that rests on a convention is named
+by a finding, and every finding names its clauses or says why it names none yet.
 
-These lists are computed from the clauses of the instruction's rule, which reports
+These lists are computed from the clauses of the instruction's rule, so they report
 too much: an accepted `volatile. ldind.i4` lists F-002 and F-003, though no reading
 of either finding would reject it. Section 14 lists the change required.
 
@@ -238,13 +241,13 @@ instruction has a rule of its own, with its own clauses. It is not the rule for
   .test .constrained_ptr_type (pointee = thisType) <|
 ```
 
-Each condition stands below only the `bind` lines whose values it reads. The condition
-on boxed thisType reads neither the stack nor ptr, so it comes first in this excerpt,
-and its failure is reported whatever the stack holds.
+In this excerpt, each condition stands below only the `bind` lines whose values it
+reads. The condition on boxed thisType reads neither the stack nor ptr, so it comes
+first in this excerpt, and its failure is reported whatever the stack holds.
 
-With one method and one stack, a managed pointer to a value type under an `int32`,
-the examples show `callvirt` rejected as unverifiable by `callvirt_this`, and
-`constrained. callvirt` accepted.
+The examples use one method and one stack: a managed pointer to a value type, under
+an `int32`. On it, `callvirt` is rejected as unverifiable by `callvirt_this`, and
+`constrained. callvirt` is accepted.
 
 The first line of the prefixed rule reads the whole instruction, prefixes and
 operation together, so where a prefix may stand is an ordinary clause:
@@ -286,7 +289,7 @@ As theorems, checked whenever the library is built:
 
 By Lean's type checker: every rule has exactly its declared shape.
 
-By `scripts/docs.sh`: every rule's source can be found and printed.
+By `scripts/docs.sh`: the Lean source text of every rule can be found and printed.
 
 By `scripts/audit.sh`: `#print axioms` on every theorem; no disallowed construct; no
 library file left unimported; each compiler-generated declaration is confirmed by
@@ -299,9 +302,9 @@ results are reported with each delivery.
 ## 11. What the examples show
 
 `Codicil/Proposal/Examples.lean` runs the checker on a toy type system, with each
-example checked by Lean's kernel. They show that the checker computes and what its
-answers look like. They are **tested, not proved** to be right: a passing example
-shows only that the checker agrees with what the example's author expected.
+example checked by Lean's kernel. The examples show that the checker computes and
+what its answers look like. They are **tested, not proved** to be right: a passing
+example shows only that the checker agrees with what the example's author expected.
 
 ## 12. Cost, and what an author writes
 

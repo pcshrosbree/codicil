@@ -14,7 +14,7 @@ for rules in that format, with a proof that it computes what a rule means.
 |---|---|
 | Charter and list of sources | Written: [`CHARTER.md`](CHARTER.md), [`SOURCES.md`](SOURCES.md) |
 | Rule format | Design **approved**, with changes required before the rules of the first slice (the first group of instructions to be covered) are written: [`docs/rule-format.md`](docs/rule-format.md), section 14 |
-| What any rule means (when it accepts, which clauses fail, its verdict) and the checker that computes it, each defined once for all rules | **Proved** once, for all rules: the checker agrees exactly with the rules |
+| What any rule means (when it accepts, which of its conditions fail, its verdict) and the checker that computes it, each defined once for all rules | **Proved** once, for all rules: the checker agrees exactly with the rules |
 | Worked rules (`ldloc`, `stloc`, `add`, `call`, `callvirt`, `leave`, `ldind`, and the prefixes `volatile.` and `constrained.`) | A demonstration of the format. They rest on placeholder type definitions and are not yet the project's reading of these instructions. |
 | Conventions: a working rule for a whole class of findings | Two **adopted as working conventions**, in force; they are not rulings: [`docs/conventions.md`](docs/conventions.md) |
 | Rulings: the maintainer's recorded decisions on open questions | **None yet** |
@@ -28,7 +28,30 @@ for rules in that format, with a proof that it computes what a rule means.
 "Proved" means stated as a Lean theorem, checked by Lean's kernel, and covered by the
 axiom audit. A proof that the rules and the checker agree shows that they say the
 same thing. It does not show that either reads the standard correctly; for that, read
-the rule beside the clause it cites.
+each clause of the rule beside the passage it cites.
+
+## Why this exists
+
+More and more code is written by AI agents, and more of it than anyone can read. Tests
+show that code does what its author thought to test. Review shows that it looked right
+to a reader. Neither states what the code is supposed to do in a form a machine can
+check.
+
+A formal specification does. It states the requirement precisely enough that a program
+can be checked against it, whoever or whatever wrote the program.
+
+CIL verification is a good place to start. It is the standard's test of whether a
+piece of intermediate code is type-safe and memory-safe. A tool that generates or
+rewrites CIL needs it to check its own output. And its only statement is prose that
+implementations read differently. Codicil writes that statement down so that it can be
+checked.
+
+Codicil is itself written by AI agents, under a human maintainer who makes every
+ruling. That is why it is built the way it is. Every proof is checked by Lean's kernel.
+Every clause cites the text it rests on, or the recorded finding where the text runs
+out. Each batch is written twice, independently, and every disagreement between the two
+is recorded. You are not asked to trust the authors. You are asked to read a rule
+beside its clause and say where it is wrong.
 
 ## What it is
 
@@ -36,8 +59,8 @@ ECMA-335 uses prose, tables and a sketch of an algorithm to say which CIL progra
 *verifiable*. Codicil sets out to write one reading of that text down formally, in
 the parts below. The status table above says which of them exist so far.
 
-- **Rules**, one for each instruction: its conditions, each called a clause, and its
-  result.
+- **Rules**, one for each instruction or family of instructions: its conditions, each
+  called a clause, and its result.
 - **An executable checker** that computes what the rules say, and reports every
   clause that fails.
 - **Proofs** that the rules and the checker agree exactly.
@@ -94,7 +117,7 @@ its text; [`NOTICE.md`](NOTICE.md) carries the copyright notice and licence of e
 ## Showing it wrong
 
 This repository is meant to be checked and, where it is wrong, shown wrong. Open an
-issue if a rule misreads the clause it cites, cites the wrong clause, or
+issue if a rule misreads the passage it cites, cites the wrong passage, or
 misses a condition the standard states. See [`CONTRIBUTING.md`](CONTRIBUTING.md).
 
 ## Licence

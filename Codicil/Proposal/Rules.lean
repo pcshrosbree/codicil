@@ -473,9 +473,9 @@ def Family.citesAugment (f : Family) (a : Augment) : Bool :=
 def augmentNotes : List AugmentNote :=
   [ { family := "call", line := 846
       reason := "This heading changes the Description of call to include calls to virtual \
-        static methods. The worked rule covers only the typical use of call and treats no \
-        virtual static method. The amended form is to be written with the rules for the \
-        first slice, the first group of instructions the project covers." }
+        static methods. The call rule written so far covers only the typical use of call and \
+        treats no virtual static method. The rule for the amended call is to be written with \
+        the rules for the first slice, the first group of instructions the project covers." }
   , { family := "call", line := 1224
       reason := "The text under this heading says that implicit argument coercion as \
         defined in §III.1.6 does not match existing practice. It gives one example and no \

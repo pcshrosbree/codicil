@@ -77,7 +77,7 @@ The Verifiability paragraph of leave says only "See §III.1.8 for details", and 
 
 "The first instruction of a disjoint protected block" does not say what the block is disjoint from. In source rule 2 of §I.12.4.2.8.2.8, the block is presumably disjoint from the protected block that contains the source, the leave instruction. In source rule 3 the source is in a handler, and the candidates are that handler, its associated protected block, or the whole exception entry. §I.12.4.2.7 defines "disjoint" for pairs of exception entries, not for pairs of blocks.
 
-**Working choice.** The block is disjoint from the block the rule is applied to: the protected block that contains the source in rule 2, and the handler that contains it in rule 3. Two blocks are disjoint when they share no address.
+**Working choice.** The protected block in that phrase is disjoint from the block that contains the source: in rule 2 the protected block that contains it, and in rule 3 the handler that contains it. Two blocks are disjoint when they share no address.
 
 **Clauses.** [`leave_src_protected`](rules/leave.md), [`leave_src_catch`](rules/leave.md)
 
@@ -115,7 +115,7 @@ The merge rules, and the introduction to the verification type system, cite §II
 
 **Working choice.** Read both citations as §III.1.8.1.2.3.
 
-**Clauses.** None yet. The merge of stack states where control-flow paths meet is not yet written, and no worked rule uses it.
+**Clauses.** None yet. The merge of stack states where control-flow paths meet is not yet written, and none of the rules written so far uses it.
 
 **About.** §III.1.8.1.3, paragraph 2 ("the compatibility function defined in §III.1.8.1.2.2"); §III.1.8.1.2.3, whole section; §III.1.8.1.2, paragraph 1
 
@@ -123,7 +123,7 @@ The merge rules, and the introduction to the verification type system, cite §II
 
 *ambiguous*
 
-Under Verifiability, call lists "method refers to a valid methodref, methoddef, or methodspec token" among the things verification checks. Read alone, that makes a bad token only unverifiable. But the Description defines call only for a token that names a method, so a call whose token names no method is not an instruction the Description defines. For callvirt the standard differs. Its Correctness paragraph says that correct CIL "ensures that the destination method exists", so for callvirt a bad token is plainly invalid, and the callvirt token raises no finding.
+Under Verifiability, call lists "method refers to a valid methodref, methoddef, or methodspec token" among the things verification checks. Read alone, that makes a bad token only unverifiable. But the Description defines call only for a token that names a method, so it gives no meaning to a call whose token names none. For callvirt the standard differs. Its Correctness paragraph says that correct CIL "ensures that the destination method exists", so for callvirt a bad token is plainly invalid, and the callvirt token raises no finding.
 
 **Working choice.** A token that does not refer to a method makes the call invalid.
 
@@ -187,7 +187,7 @@ The augments document says that “Section "II.1.7.5 Backward branch constraints
 
 **Working choice.** Read as §III.1.7.5: that section is deleted.
 
-**Clauses.** None yet. §III.1.7.5 bears on the verification of a method as a whole. The rule for that is not yet written, and no worked rule cites the section.
+**Clauses.** None yet. §III.1.7.5 bears on the verification of a method as a whole. The rule for that is not yet written, and none of the rules written so far cites the section.
 
 **About.** Augments, Backward branch constraints, “Backward branch constraints”, amending §III.1.7.5; §III.1.7.5, whole section
 

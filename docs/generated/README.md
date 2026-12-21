@@ -30,10 +30,10 @@ The following are proved as theorems whenever the library is built. They check t
 
 - Every clause belongs to exactly one rule.
 - Each line of a rule carries a clause of the kind the line requires: a condition on a `bind` or `test` line, a clause that cannot fail on a `note` line, and the definition of the result on the last line.
-- Every place where a validity clause needs a verifiability clause to hold before it is checked is listed with the reason. Section 5 of [the rule format](../rule-format.md) gives the list.
+- Wherever a verifiability clause must hold before a validity clause is checked, the dependency is listed with the reason. Section 5 of [the rule format](../rule-format.md) gives the list.
 - Every clause that rests on a convention, a choice the sources do not make, is listed under a finding.
 - Every finding names at least one clause, or says why it names none yet.
 - Every citation of the augments document names a heading in [the table of headings](augments.md) and a section that heading amends.
-- Where the augments document amends a section that a family cites, a clause of the family cites the amendment, or a note in [the index by section](by-section.md) says why not. The same holds for a section within a cited section or containing it.
+- Where the augments document amends a section that a family cites, a clause of the family cites the amendment, or a note in [the index by section](by-section.md) says why not. The same holds when the amended section lies within a section the family cites, or contains one.
 
 Lean's type checker checks that every rule has exactly the shape declared for it. The shape gives the clauses the rule uses, in order, each on the kind of line declared.

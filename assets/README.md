@@ -57,7 +57,8 @@ The tagline reads "A formal reading of CIL verification".
 - Use the files as they are. Do not redraw, recolour, stretch or re-export them.
 - Clear space, from the brand sheet: half the height of the symbol, measured on the
   visible mark, not its frame. Leave that space around the stacked lockup, and between
-  the symbol and the tallest ascender.
+  the symbol and the tallest ascender (an ascender is the stroke of a letter such as
+  *d* or *l* that rises above the others).
 - Small sizes, from the brand sheet: use the full symbol at 48 px and above, and the
   reduced drawing at 16 and 32 px. The sheet also says: "Below 32 px, use the symbol
   on its own."

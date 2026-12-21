@@ -33,9 +33,9 @@ difference can be traced to a clause of the standard or to a recorded finding.
 - It is not a description of any implementation. It does not say what ILVerify, the
   .NET runtime, Mono or any other system does, and no rule rests on an
   implementation. What implementations are observed to do is recorded separately from
-  the rules. An observation may be cited by a ruling, and where an implementation
-  differs from a rule the difference is listed as a divergence. Section 3 describes
-  how observations are made.
+  the rules. An observation may be cited by a ruling (a decision of the maintainer,
+  section 3), and where an implementation differs from a rule the difference is listed
+  as a divergence. Section 3 describes how observations are made.
 - It is not a proof that verified programs are memory safe. It formalises the
   verification rules, not the execution of CIL.
 - It is not a metadata validator or a file parser. It starts from decoded
@@ -168,8 +168,8 @@ clear and an implementation differs, the rule follows the text.
 
 The README says, for each part, which of these applies:
 
-- **Proved:** stated as a Lean theorem, checked by the kernel, and covered by the
-  axiom audit.
+- **Proved:** stated as a Lean theorem, checked by Lean's kernel, and covered by the
+  axiom audit (section 4).
 - **Tested:** exercised by examples only. A passing test shows that the checker
   agrees with what the test's author expected. It shows self-consistency and nothing
   more: it is not evidence that the reading is right.

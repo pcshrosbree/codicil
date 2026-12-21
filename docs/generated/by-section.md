@@ -4,7 +4,7 @@
 
 This index lists each section of ECMA-335 that a clause or a finding cites. Under each section it lists the clauses that cite it, with the place cited, and the findings about it. A clause is one named condition or step of a rule. A finding is an open question where the sources are silent, ambiguous or in conflict; see [the index by finding](by-finding.md).
 
-Each entry also lists the headings of the augments document, the .NET runtime's addendum to ECMA-335, that amend the section, a section within it or a section containing it, each with its line in [the table of headings](augments.md). An indented note under a heading says why a family whose clauses cite the section does not cite that heading.
+Where headings of the augments document, the .NET runtime's addendum to ECMA-335, amend the section, a section within it or a section containing it, the entry also lists them, each with its line in [the table of headings](augments.md). A family is the set of forms of an instruction or prefix that one rule covers. An indented note under a heading says why a family whose clauses cite the section does not cite that heading.
 
 ## §I.12.4.2.8.1
 
@@ -167,7 +167,7 @@ Each entry also lists the headings of the augments document, the .NET runtime's 
 - Finding [F-009](by-finding.md#f-009): Description, paragraph 1
 - Finding [F-015](by-finding.md#f-015): whole section
 - **Augments document**, Static Interface Methods, “III.3.19, call - call a method (page 342)” ([line 846](augments.md)), which amends §III.3.19.
-  - Not cited by [call](rules/call.md): This heading changes the Description of call to include calls to virtual static methods. The worked rule covers only the typical use of call and treats no virtual static method. The amended form is to be written with the rules for the first slice, the first group of instructions the project covers.
+  - Not cited by [call](rules/call.md): This heading changes the Description of call to include calls to virtual static methods. The call rule written so far covers only the typical use of call and treats no virtual static method. The rule for the amended call is to be written with the rules for the first slice, the first group of instructions the project covers.
 
 ## §III.3.29
 

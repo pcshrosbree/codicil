@@ -7,7 +7,8 @@ addresses. -->
 
 - [ ] This does not change what any rule or shared definition says. (To change a
       rule or shared definition, open an issue instead of a pull request: each rule
-      is drafted by two authors independently, and their drafts are then reconciled.
+      and shared definition is drafted by two authors independently, and their drafts
+      are then reconciled.
       See CONTRIBUTING.md.)
 - [ ] `lake build`, `scripts/audit.sh` and `scripts/docs.sh` all succeed.
 - [ ] `docs/generated/` is up to date.

@@ -101,9 +101,9 @@ def findings : List (Finding ClauseId) :=
         source rule 3 the source is in a handler, and the candidates are that handler, its \
         associated protected block, or the whole exception entry. §I.12.4.2.7 defines \
         \"disjoint\" for pairs of exception entries, not for pairs of blocks."
-      workingChoice := "The block is disjoint from the block the rule is applied to: the \
-        protected block that contains the source in rule 2, and the handler that contains it \
-        in rule 3. Two blocks are disjoint when they share no address."
+      workingChoice := "The protected block in that phrase is disjoint from the block that \
+        contains the source: in rule 2 the protected block that contains it, and in rule 3 the \
+        handler that contains it. Two blocks are disjoint when they share no address."
       clauses := [.leave_src_protected, .leave_src_catch] }
   , { id := "F-006"
       kind := .ambiguous
@@ -138,7 +138,7 @@ def findings : List (Finding ClauseId) :=
       workingChoice := "Read both citations as §III.1.8.1.2.3."
       clauses := []
       pending := some "The merge of stack states where control-flow paths meet is not yet \
-        written, and no worked rule uses it." }
+        written, and none of the rules written so far uses it." }
   , { id := "F-009"
       kind := .ambiguous
       about :=
@@ -148,8 +148,8 @@ def findings : List (Finding ClauseId) :=
       summary := "Under Verifiability, call lists \"method refers to a valid methodref, \
         methoddef, or methodspec token\" among the things verification checks. Read alone, \
         that makes a bad token only unverifiable. But the Description defines call only for a \
-        token that names a method, so a call whose token names no method is not an \
-        instruction the Description defines. For callvirt the standard differs. Its \
+        token that names a method, so it gives no meaning to a call whose token names none. \
+        For callvirt the standard differs. Its \
         Correctness paragraph says that correct CIL \"ensures that the destination method \
         exists\", so for callvirt a bad token is plainly invalid, and the callvirt token \
         raises no finding."
@@ -215,7 +215,8 @@ def findings : List (Finding ClauseId) :=
       workingChoice := "Read as §III.1.7.5: that section is deleted."
       clauses := []
       pending := some "§III.1.7.5 bears on the verification of a method as a whole. The rule \
-        for that is not yet written, and no worked rule cites the section." }
+        for that is not yet written, and none of the rules written so far cites the \
+        section." }
   , { id := "F-015"
       kind := .conflict
       about :=

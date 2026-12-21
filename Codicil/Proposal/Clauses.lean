@@ -309,9 +309,10 @@ def ClauseId.info : ClauseId → ClauseInfo
       leftOut := some "This clause accepts only callvirt. Under the Static Interface Methods \
         heading cited, the augments document replaces the two sentences of §III.2.1 cited \
         here, and permits the prefix on call and ldftn as well as on callvirt. The call and \
-        ldftn forms apply to a virtual static method of an interface. They need the rules for call and ldftn as the augments document amends \
-        them, and those rules are not written yet. Until they are, constrained. call and \
-        constrained. ldftn are rejected here as invalid, and that is not what the sources say." }
+        ldftn forms apply to a virtual static method of an interface. Covering them needs the \
+        rules for call and ldftn as the augments document amends them, and the project has not \
+        written those rules yet. Until it has, constrained. call and constrained. ldftn are \
+        rejected here as invalid, and that is not what the sources say." }
   | .constrained_type_token =>
     { kind := requires invalid
       text := "thisType is a typedef, typeref or typespec token that refers to a type"

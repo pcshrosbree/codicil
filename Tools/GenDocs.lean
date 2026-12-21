@@ -238,8 +238,8 @@ run_cmd do
   idx := idx ++ "- Each line of a rule carries a clause of the kind the line requires: a \
     condition on a `bind` or `test` line, a clause that cannot fail on a `note` line, and \
     the definition of the result on the last line.\n"
-  idx := idx ++ "- Every place where a validity clause needs a verifiability clause to hold \
-    before it is checked is listed with the reason. Section 5 of \
+  idx := idx ++ "- Wherever a verifiability clause must hold before a validity clause is \
+    checked, the dependency is listed with the reason. Section 5 of \
     [the rule format](../rule-format.md) gives the list.\n"
   idx := idx ++ "- Every clause that rests on a convention, a choice the sources do not \
     make, is listed under a finding.\n"
@@ -248,7 +248,8 @@ run_cmd do
     [the table of headings](augments.md) and a section that heading amends.\n"
   idx := idx ++ "- Where the augments document amends a section that a family cites, a clause \
     of the family cites the amendment, or a note in [the index by section](by-section.md) \
-    says why not. The same holds for a section within a cited section or containing it.\n\n"
+    says why not. The same holds when the amended section lies within a section the family \
+    cites, or contains one.\n\n"
   idx := idx ++ "Lean's type checker checks that every rule has exactly the shape declared \
     for it. The shape gives the clauses the rule uses, in order, each on the kind of line \
     declared.\n"
@@ -272,11 +273,12 @@ run_cmd do
     the findings about it. A clause is one named condition or step of a rule. A finding is \
     an open question where the sources are silent, ambiguous or in conflict; see \
     [the index by finding](by-finding.md).\n\n"
-  bySec := bySec ++ "Each entry also lists the headings of the augments document, the .NET \
-    runtime's addendum to ECMA-335, that amend the section, a section within it or a section \
-    containing it, each with its line in [the table of headings](augments.md). An indented \
-    note under a heading says why a family whose clauses cite the section does not cite \
-    that heading.\n\n"
+  bySec := bySec ++ "Where headings of the augments document, the .NET runtime's addendum \
+    to ECMA-335, amend the section, a section within it or a section containing it, the \
+    entry also lists them, each with its line in [the table of headings](augments.md). A \
+    family is the set of forms of an instruction or prefix that one rule covers. An \
+    indented note under a heading says why a family whose clauses cite the section does not \
+    cite that heading.\n\n"
   for (p, sect) in cited do
     bySec := bySec ++ s!"## {sectionName p sect}\n\n"
     for c in ClauseId.all do

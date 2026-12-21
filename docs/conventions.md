@@ -2,12 +2,12 @@
 
 > **TL;DR:** A *finding* is a place where the admitted sources are silent, ambiguous
 > or in conflict. Findings are handled by class. This page gives a convention for each
-> of the first two classes (a wrong operand type; a use on which the standard is
-> silent), with the text of the standard each rests on. **Status: both were adopted by
-> the maintainer on 2026-12-20 as working conventions, and are in force. They are not
-> rulings.** Each application of a convention is a *clause* (one line of a rule) that
-> cites it and stays an open finding. Applications are ruled on by the maintainer one
-> at a time, and a ruling may reverse one.
+> of the first two classes (a wrong operand type; a use the standard leaves
+> undefined), with the text of the standard each rests on. **Status: both were
+> adopted by the maintainer on 2026-12-20 as working conventions, and are in force.
+> They are not rulings.** Each application of a convention is a *clause* (one line
+> of a rule) that cites it and stays an open finding. Applications are ruled on by the
+> maintainer one at a time, and a ruling may reverse one.
 
 The admitted sources are those listed as authority in [`SOURCES.md`](../SOURCES.md).
 The findings so far are listed in [`generated/by-finding.md`](generated/by-finding.md).
@@ -53,8 +53,8 @@ transition diagrams name the operands without typing them.
 
 - `add` with one `int32` operand and one `int64` operand is invalid: Table III.2 marks
   the cell ✗.
-- `ldind` on an object reference is invalid: its Description gives addr as "an
-  unmanaged pointer, native int, or managed pointer".
+- `ldind` on an object reference is invalid: its Description gives the address
+  operand, addr, as "an unmanaged pointer, native int, or managed pointer".
 - `ldind.ref` through a pointer to a generic parameter is invalid: the Correctness
   paragraph says so, although a generic parameter is not one of the tracked types.
 - `stloc` of a value that is not verifier-assignable-to the local's type is
@@ -117,7 +117,8 @@ Verifiability paragraph is empty. C-2 gives no ground for rejecting `leave`.
   the prefix appears only once. The text already leans this way: §III.2.6 says the
   prefix "shall immediately precede" one of the listed instructions, and names only
   `unaligned.` as a prefix it may be combined with. Because the text leans one way,
-  F-003 is recorded as ambiguous, not as silent.
+  F-003 is recorded as ambiguous, not as silent. C-2 still applies, because the
+  sources do not say what a prefix that appears twice on one instruction means.
 
 **What it costs.** The reading may reject, as invalid, code that every implementation
 runs. That is the direction the standard itself chooses for verification. Each such
