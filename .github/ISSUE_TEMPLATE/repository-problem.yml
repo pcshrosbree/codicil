@@ -9,9 +9,12 @@ body:
         Use this form for problems with the repository itself: the build, the scripts,
         the generated pages, the documents or the files in assets/.
 
-        Do not use it if a rule accepts as verifiable an instruction sequence that the
-        standard, read correctly, rejects. Report that privately instead, as
-        [SECURITY.md](https://github.com/pcshrosbree/codicil/blob/main/SECURITY.md) explains.
+        Do not use it for either of these. Report them privately instead, as
+        [SECURITY.md](https://github.com/pcshrosbree/codicil/blob/main/SECURITY.md) explains:
+
+        - a rule accepts as verifiable an instruction sequence that the standard, read
+          correctly, rejects;
+        - a script or workflow of this repository could be made to run untrusted input.
   - type: textarea
     id: what
     attributes:

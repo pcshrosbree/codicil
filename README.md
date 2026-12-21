@@ -64,9 +64,10 @@ A rejected instruction is either **invalid** (not correct CIL) or **unverifiable
 (correct CIL outside the verifiable subset). The two verdicts are never merged.
 
 The reading is made only from the sources that [`SOURCES.md`](SOURCES.md) admits as
-authority: the standard, the augments document and the maintainer's rulings. The
-source code of CIL verifiers and CLR implementations is deliberately not consulted, so
-that the specification can later be compared with them. See the [charter](CHARTER.md).
+authority: the standard, the augments document and the maintainer's rulings (recorded
+decisions on open questions). The source code of CIL verifiers and CLR implementations
+is deliberately not consulted, so that the specification can later be compared with
+them. See the [charter](CHARTER.md).
 
 ## Status: work in progress
 
@@ -76,38 +77,48 @@ for rules in that format, with a proof that it computes what a rule means.
 
 | Part | State |
 |---|---|
+| Milestone reached | **None yet.** Three are planned: [`docs/process.md`](docs/process.md), section 7 |
 | Charter and list of sources | Written: [`CHARTER.md`](CHARTER.md), [`SOURCES.md`](SOURCES.md) |
-| Rule format | Design **approved**, with changes required before the rules of the first slice (the first group of instructions to be covered) are written: [`docs/rule-format.md`](docs/rule-format.md), section 14 |
+| Rule format | Design **approved**, with changes required before the rules of the first slice (the first group of instructions to be covered) are written. The changes have been made, one of them only in part, and **await the maintainer's approval**: [`docs/rule-format.md`](docs/rule-format.md), section 14 |
 | What any rule means (when it accepts, which of its conditions fail, its verdict) and the checker that computes it, each defined once for all rules | **Proved** once, for all rules: the checker agrees exactly with the rules |
-| Worked rules (`ldloc`, `stloc`, `add`, `call`, `callvirt`, `leave`, `ldind`, and the prefixes `volatile.` and `constrained.`) | A demonstration of the format. They rest on placeholder type definitions and are not yet the project's reading of these instructions. Each had one author, and its page says so and lists the open points against it. Some helper definitions they use are written once, where the charter asks for two forms proved to agree: [`docs/rule-format.md`](docs/rule-format.md), section 14. |
+| Worked rules (`ldloc`, `stloc`, `add`, `call`, `callvirt`, `leave`, `ldind`, and the prefixes `volatile.` and `constrained.`) | A demonstration of the format. They rest on placeholder type definitions and are not yet the project's reading of these instructions. Each had one author; its page says so and lists the open points against it. Some helper definitions they use have only one form, where the charter asks for two forms proved to agree: [`docs/rule-format.md`](docs/rule-format.md), section 14. |
 | Conventions: a working rule for a whole class of findings | Two **adopted as working conventions**, in force; they are not rulings: [`docs/conventions.md`](docs/conventions.md) |
-| Rulings: the maintainer's recorded decisions on open questions | **None yet** |
-| Comparison with implementations | **Not yet made.** Once the rules concerned are committed, they will be compared with implementations in a separate step, by observing what the implementations do; see the [charter](CHARTER.md), section 3. |
+| Rulings: the maintainer's recorded decisions on open questions | **None yet**: [`RULINGS.md`](RULINGS.md) |
+| Comparison with implementations | **Not yet made.** Once the rules concerned are committed, they will be compared with implementations in a separate step, by observing what the implementations do; see the [charter](CHARTER.md), section 3. The requests for observations are in [`observations/`](observations/README.md); one has been written. |
 | Examples that run the checker on the worked rules | **Tested** only. Passing examples show that the checker is consistent with what their author expected. They are not evidence that a rule reads the standard correctly. |
 | Shared definitions: verification types, the three type relations, the merge of stack states, the exception-handling rules | **Not yet written** |
 | Laws of the type relations (reflexivity, transitivity) and of the merge (that it is a least upper bound) | **Not yet written** |
 | Rules for the first slice of instructions | **Not yet written** |
 | For whole methods: the certificate checker, which checks a supplied map from blocks to stack states, and the solver, which computes such a map | **Not yet written** |
 
-"Proved" means stated as a Lean theorem, checked by Lean's kernel, and covered by the
-axiom audit. A proof that the rules and the checker agree shows that they say the
-same thing. It does not show that either reads the standard correctly; for that, read
-each clause of the rule beside the passage it cites.
+"Proved" means stated as a Lean theorem, checked by Lean's kernel (its proof checker),
+and covered by the [axiom audit](#building-and-checking). A proof that the rules and
+the checker agree shows that they say the same thing. It does not show that either
+reads the standard correctly; for that, read each clause of the rule beside the passage
+it cites.
 
 ## Reading the rules
 
-- [`docs/rule-format.md`](docs/rule-format.md) explains the format.
+- [`docs/rule-format.md`](docs/rule-format.md) explains the format, and
+  [`docs/process.md`](docs/process.md) explains how the work is done.
 - [`docs/generated/`](docs/generated/README.md) has one page for each family of
-  instructions that one rule covers (such as `ldloc`, `ldloc.s` and `ldloc.0`), with
-  the rule, its clauses and their sources. It also has an index by section of the
-  standard, an index by finding, and every definition the rules' conditions use. (The
-  definitions that decide which rule applies to an instruction with prefixes are in
-  `Codicil/Proposal/Rules.lean`.) All of it is generated from the Lean source.
-- The Lean source is in [`Codicil/`](Codicil/). The worked rules are in
-  `Codicil/Proposal/`: `Clauses.lean` (the clauses and their sources), `Rules.lean`
-  (the rules), `Predicates.lean` (the tables and predicates the rules use) and
-  `Tree.lean` (what any rule means, the checker that computes it, and the proofs that
-  they agree).
+  instructions that one rule covers (such as `ldloc`, `ldloc.s` and `ldloc.0`). The
+  page has one row for each clause of the rule: its statement, its sources and the
+  Lean line that states it. There is also a page for each group of clauses that
+  several rules share, an index by section of the standard, an index by finding, a
+  list of the headings of the augments document, and every definition the rules use.
+  All of it is generated from the Lean source: the generator writes one data file,
+  [`docs/generated/codicil.json`](docs/generated/codicil.json), and renders every page
+  from that file.
+- The Lean source is in [`Codicil/`](Codicil/):
+  - `Tree.lean`: what any rule means, the checker that computes it, and the proofs
+    that they agree;
+  - `Source.lean`: sources, findings, conventions and rulings, as data;
+  - `Families/`: one module for each family, with its clauses, its rule and its
+    examples;
+  - `Groups/`: the clauses that several rules share, for calls and for prefixes;
+  - `Instr.lean`: the rule for an instruction with its prefixes;
+  - `Registry.lean`: the list of families, and the checks made across all of them.
 
 ## Building and checking
 
@@ -134,12 +145,11 @@ its text; [`NOTICE.md`](NOTICE.md) carries the copyright notice and licence of e
 
 ## Showing it wrong
 
-This repository is meant to be checked and, where it is wrong, shown wrong. Open an
-issue if a rule misreads the passage it cites, cites the wrong passage, or
-misses a condition the standard states. There is one exception: if a rule accepts as
-verifiable an instruction sequence that the standard, read correctly, rejects, report
-it privately, as [`SECURITY.md`](SECURITY.md) explains. See
-[`CONTRIBUTING.md`](CONTRIBUTING.md).
+This repository is meant to be checked and, where it is wrong, shown wrong. If a rule
+accepts as verifiable an instruction sequence that the standard, read correctly,
+rejects, report it privately, as [`SECURITY.md`](SECURITY.md) explains. Otherwise, open
+an issue if a rule misreads the passage it cites, cites the wrong passage, or misses a
+condition the standard states. See [`CONTRIBUTING.md`](CONTRIBUTING.md).
 
 ## Licence
 

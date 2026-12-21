@@ -135,11 +135,14 @@ standard's text and is never bent to make a law provable. If a law fails, that i
 finding: a counterexample is proved where possible, and the clause responsible is
 recorded.
 
-**Sources are data.** Every clause of every rule carries its source as data: a place
-in the standard (partition, section, paragraph), a heading of the augments document, a
-ruling, or a *convention* where the sources are silent. A convention is an open
-question until it is ruled on. The rule documentation is generated from this data and
-from the rules themselves.
+**Sources are data.** Every clause of every rule carries its sources as data: a place
+in the standard (partition, section, paragraph), a heading of the augments document,
+or a finding. A clause under a finding cites the finding. A finding records its
+readings, which are the working choice and each alternative, with its effect; and it
+records the *convention* its working choice applies, if any. Rulings are data,
+each with its basis: it follows the text, it follows an observed behaviour, or it is a
+choice where the sources are silent. A finding is an open question until it is ruled
+on. The rule documentation is generated from this data and from the rules themselves.
 
 **Nothing unproved is hidden.** The library may not use `sorry`, new axioms,
 `partial`, `unsafe`, `native_decide`, `implemented_by`, `extern`, `opaque`, `csimp`,
@@ -216,3 +219,7 @@ as published, as section 3 describes.
   cited only by a ruling, and each difference between an implementation and a rule is
   listed as a divergence. Section 8: comparison with
   implementations is no longer out of scope; it is made separately.
+- **2026-12-20.** Section 4, "Sources are data": a clause under a finding cites the
+  finding; a finding records its readings and any convention its working choice
+  applies; and rulings are data, each with its basis. A convention and a ruling are no
+  longer kinds of source of their own.

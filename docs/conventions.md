@@ -20,20 +20,22 @@
 
 The admitted sources are those listed as authority in [`SOURCES.md`](../SOURCES.md).
 
-**Two uses of one word.** On this page a convention is one of the two adopted rules
-below, C-1 and C-2, each for a whole class of findings. In the Lean source, a clause's
-source of kind `convention` is something else: any single choice the sources do not
-make, recorded on the clause with the question it raises. The index by finding lists
-every such clause. A clause that applies C-2 names it there. The clauses that apply
-C-1 are those listed under finding F-001; they do not yet name C-1. Section 14 of
-[the rule format](rule-format.md) lists the change that will make these one mechanism.
-The findings so far are listed in [`generated/by-finding.md`](generated/by-finding.md).
+**Conventions in the library.** On this page a convention is one of the two adopted
+rules below, C-1 and C-2, each for a whole class of findings. In the Lean source, a
+finding whose *working choice* (the reading the rules use until the finding is ruled
+on) applies a convention names it, and a clause that applies the convention cites that
+finding. A convention is not a kind of source of its own. The index by finding gives,
+for each finding, the convention it applies, if any, and the clauses that cite it.
+Section 14 of [the rule format](rule-format.md) describes this way of recording
+conventions, which awaits the maintainer's approval. The findings so far are listed in
+[`generated/by-finding.md`](generated/by-finding.md).
 
 ## Class 1. A wrong operand type: invalid, or only unverifiable?
 
-**Findings in the class:** F-001. F-007 is about an operand type the tables do not
-list, so class 2 covers it. F-009 is about a metadata token, not an operand, and is
-not in this class; it belongs with the conflicts listed at the end.
+**Findings in the class:** F-001, F-021, F-022, F-025 and F-027. F-007 is about an
+operand type the tables do not list, so class 2 covers it. F-009 is about a metadata
+token, not an operand, and is not in this class; it belongs with the conflicts listed
+at the end.
 
 **The question.** When the type of an operand is not what an instruction asks for, is
 the code *invalid*, or correct CIL that is *unverifiable*?
@@ -86,19 +88,24 @@ transition diagrams name the operands without typing them.
   level of type or by what relation, so no validity condition can be stated from it.
   Table III.9, which would mark some such calls invalid, is informative, and
   informative text is not used to make code invalid. This is a place where the rules
-  state less than the first limb of C-1 would allow: finding F-001 records the
-  requirement that is left unstated, for `call`, `callvirt` and `ldind`, and the
-  reading under which such a call would be invalid.
+  state less than the first sentence of C-1 would allow: finding F-001 records the
+  requirement that is left unstated, for `call` and `callvirt`, and the reading under
+  which such a call would be invalid. Finding F-027 records the same two things for
+  `ldind`.
 
 **What it costs.** Some code that a reader might call plainly wrong, such as storing a
-float into an `int32` local, is classed as unverifiable. No code is accepted
-that would otherwise be rejected: the convention moves code only between the two
-kinds of rejection.
+float into an `int32` local, is classed as unverifiable. The convention moves code
+between the two kinds of rejection. It leads the rules to accept code that another
+reading would reject only if a requirement the standard states in general words,
+such as "shall match" for `stloc`, is narrower than the relation its Verifiability
+paragraph names. Findings F-021 and F-027 record that reading, and what speaks
+against it.
 
 ## Class 2. The standard is silent: accept, or reject?
 
-**Findings in the class:** F-003 (a prefix repeated on one instruction) and F-007 (an
-arithmetic operand of a type the operand tables do not list). Before convention C-2
+**Findings in the class:** F-003 (a prefix repeated on one instruction), F-007 (an
+arithmetic operand of a type the operand tables do not list) and F-026 (two different
+prefixes on one instruction). Before convention C-2
 the working choices disagreed: F-003 accepted the repeated prefix, and F-007 rejected
 the unlisted operand type.
 
@@ -126,8 +133,8 @@ which the standard does not support.
 **Convention C-2.**
 
 > Where the admitted sources do not say what a use means or whether it is allowed, it
-> is **invalid**. Each application of this convention is a clause, with C-2 among its
-> sources.
+> is **invalid**. Each application of this convention is a clause that cites a
+> finding, and the finding names C-2.
 
 **What it does not cover.** C-2 is about uses the standard leaves undefined. It does
 not apply where the standard defines a use and is silent only about some further
@@ -138,22 +145,26 @@ Verifiability paragraph is empty. C-2 gives no ground for rejecting `leave`.
 
 - F-007 is unchanged: `add` on a user-defined value type is invalid.
 - F-003 changed: a repeated prefix is invalid. The clause `volatile_repeat` used to
-  record that a repeated `volatile.` prefix is accepted. It is now a condition that
-  the prefix appears only once. The text already leans this way: §III.2.6 says the
-  prefix "shall immediately precede" one of the listed instructions, and names only
-  `unaligned.` as a prefix it may be combined with. Because the text leans one way,
-  F-003 is recorded as ambiguous, not as silent. C-2 still applies, because the
-  sources do not say what a prefix that appears twice on one instruction means.
+  record that a repeated `volatile.` prefix is accepted. In its place is now a
+  condition, `prefixes.once.volatile`, that the prefix appears only once. The text already leans
+  this way: §III.2.6 says the prefix "shall immediately precede" one of the listed
+  instructions, and names only `unaligned.` as a prefix it may be combined with.
+  Because the text leans one way, F-003 is recorded as ambiguous, not as silent. C-2
+  still applies, because the sources do not say what a prefix that appears twice on
+  one instruction means.
+- F-026: two different prefixes on one instruction are invalid unless the standard
+  says that they can be combined. The clause is `prefixes.together`.
 
 **What it costs.** The reading may reject, as invalid, code that every implementation
 runs. That is the direction the standard itself chooses for verification. Each such
-rejection is visible as a clause that names the convention, so it can be found and
-ruled on singly.
+rejection is visible as a clause that cites a finding naming the convention, so it can
+be found and ruled on singly.
 
 ## Classes with no convention yet
 
 - **Two places in the standard conflict, or one place can be read two ways** (F-002,
-  F-008, F-009, F-010, F-011, F-012, F-013): which text, or which reading, governs.
+  F-008, F-009, F-010, F-011, F-012, F-013, F-014, F-015, F-016, F-017, F-018, F-019,
+  F-020, F-023, F-024): which text, or which reading, governs.
 - **A defined use with an empty Verifiability paragraph** (F-004).
 - **An optional analysis** (F-006): whether the reading performs an analysis the
   standard permits and does not define.

@@ -2,59 +2,55 @@
 
 > Generated from the Lean source by `scripts/docs.sh`. Do not edit.
 
-A worked rule, written to show [the rule format](../../rule-format.md). It is not yet the project's reading of this instruction.
-
 | | |
 |---|---|
 | Forms covered | `stloc indx`, `stloc.s indx`, `stloc.0`, `stloc.1`, `stloc.2`, `stloc.3` |
 | Parameterised by | the index of the local variable |
 | Described in | §III.3.63, whole section |
-| Written by | One author. It is a third draft: when two authors have each drafted this rule without seeing it, it is to be compared with their drafts. |
+| Written by | One author, so far. Two further authors are each to draft this rule without seeing it or each other's draft. This one is then compared with their two drafts, as a third draft with no more weight than either. |
+
+This is a worked rule, written to show [the rule format](../../rule-format.md). It is not yet the project's reading of the instruction.
 
 ## Clauses
 
-Each clause is one named condition or step of the rule. **Line** is how the clause appears in the rule below. A `bind` line finds a value that later lines use. A `test` line states a condition. A `note` line, where a rule has one, states something that always holds. The `done` line gives the result. **Needs** lists the clauses that must hold before this one is checked.
+One row for each clause of the rule (a clause is one named condition or step), in the order of the rule. **Line** is how the clause stands in the rule: a `bind` line finds a value that later lines use, a `test` line states a condition, a `note` line states something that always holds, and the `done` line gives the result. **Needs** lists the clauses that must hold before this one is checked. If several conditions fail, the verdict is **invalid** if any of them is marked invalid, and **unverifiable** otherwise (section 5 of [the rule format](../../rule-format.md)). **Rests on** is the weakest ground among the clause's sources; a working choice is the reading the rules use while a finding is open, and findings are explained under **Findings** below. **Lean** is the line that states the clause; a clause shared with other rules is stated in its group.
 
-| Clause | Line | Kind | Needs | Statement | Sources |
-|---|---|---|---|---|---|
-| `stloc_range` | test | condition; **invalid** if it fails |  | indx is at most 65534 | §III.3.63, Correctness, sentence 2 |
-| `stloc_stack` | bind | condition; **invalid** if it fails |  | the stack holds at least one item, value | §III.3.63, Stack Transition<br>§III.1.8, paragraph 5 ("The verifiability section of each operation description…") |
-| `stloc_index` | bind | condition; **invalid** if it fails | `stloc_stack` | indx is the index of a local variable of the method | §III.3.63, Correctness, sentence 1 |
-| `stloc_assignable` | test | condition; **unverifiable** if it fails | `stloc_stack`, `stloc_index` | the type of value is verifier-assignable-to the type of the local variable | §III.3.63, Verifiability |
-| `stloc_result` | done | defines the result | `stloc_stack`, `stloc_index` | value is popped | §III.3.63, Stack Transition |
+| Clause | Line | Kind | Needs | Statement | Sources | Rests on | Lean |
+|---|---|---|---|---|---|---|---|
+| <a id="stloc.range"></a>`stloc.range` | test | condition; **invalid** if it fails |  | indx is at most 65534 | §III.3.63, Correctness, sentence 2 ([§III.3.63](../by-section.md#III.3.63)) | the text | `.test Clause.range (indx ≤ 65534) <\|` |
+| <a id="stloc.stack"></a>`stloc.stack` | bind | condition; **invalid** if it fails |  | the stack holds at least one item, value | §III.3.63, Stack Transition ([§III.3.63](../by-section.md#III.3.63))<br>§III.1.8, paragraph 5 ("Correct CIL generation always requires guaranteeing that the top items on the stack correspond to the types shown in the stack transition diagram.") ([§III.1.8](../by-section.md#III.1.8)) | the text | `.bind Clause.stack (top1 s.stack) fun (value, rest) =>` |
+| <a id="stloc.index"></a>`stloc.index` | bind | condition; **invalid** if it fails | `stloc.stack` | indx is the index of a local variable of the method | §III.3.63, Correctness, sentence 1 ([§III.3.63](../by-section.md#III.3.63)) | the text | `.bind Clause.index locals[indx]? fun t =>` |
+| <a id="stloc.assignable"></a>`stloc.assignable` | test | condition; **unverifiable** if it fails | `stloc.stack`, `stloc.index` | the type of value is verifier-assignable-to the type of the local variable | §III.3.63, Verifiability ([§III.3.63](../by-section.md#III.3.63))<br>Finding [F-021](../by-finding.md#f-021) | a working choice under an open finding | `.test Clause.assignable (VerifierAssignableTo value t) <\|` |
+| <a id="stloc.result"></a>`stloc.result` | done | defines the result | `stloc.stack`, `stloc.index` | value is popped | §III.3.63, Stack Transition ([§III.3.63](../by-section.md#III.3.63)) | the text | `.done Clause.result (.fallThrough (s.withStack rest))` |
 
-## Rule
+The limit on the depth of the stack (§III.1.7.4) is not a clause of this rule. It belongs to the judgment on a whole method, which is not yet written.
 
-Read the rule from the top, one clause to a line. The names the rule uses are defined in [the definitions](../definitions.md).
+## The rule as written
+
+Each row of the table is a line of this rule. Where the rule uses a group of shared clauses, one line below may stand for several rows: the group's own lines state them.
 
 ```lean
-def stlocRule (n : Nat) (s : State Ty) : Rule (Succ Ty) stlocShape :=
-  .test .stloc_range (n ≤ 65534) <|
-  .bind .stloc_stack (top1 s.stack) fun (v, rest) =>
-  .bind .stloc_index M.locals[n]? fun t =>
-  .test .stloc_assignable (T.VerifierAssignableTo v t) <|
-  .done .stloc_result ⟨some ⟨rest⟩, []⟩
+def rule {Ty : Type} (VerifierAssignableTo : Ty → Ty → Prop) [DecidableRel VerifierAssignableTo]
+    (locals : List Ty) (indx : Nat) (s : State Ty) : Rule Clause (Succ Ty) shape :=
+  .test Clause.range (indx ≤ 65534) <|
+  .bind Clause.stack (top1 s.stack) fun (value, rest) =>
+  .bind Clause.index locals[indx]? fun t =>
+  .test Clause.assignable (VerifierAssignableTo value t) <|
+  .done Clause.result (.fallThrough (s.withStack rest))
 ```
 
-## When the instruction is rejected
+## Definitions the rule uses
 
-This table is derived from the rule, not written separately. A condition is reported as failed when it does not hold and every clause it needs does hold. If any reported condition is marked *invalid* below, the verdict is *invalid*; if every reported condition is marked *unverifiable*, the verdict is *unverifiable*.
-
-| Condition | If it fails | Reported only when these hold |
-|---|---|---|
-| `stloc_range` | invalid | always |
-| `stloc_stack` | invalid | always |
-| `stloc_index` | invalid | `stloc_stack` |
-| `stloc_assignable` | unverifiable | `stloc_stack`, `stloc_index` |
+Found by following the rule's own references: [`top1`](../definitions.md#Codicil.top1), [`State`](../definitions.md#Codicil.State), [`State.withStack`](../definitions.md#Codicil.State.withStack), [`Succ`](../definitions.md#Codicil.Succ), [`Succ.fallThrough`](../definitions.md#Codicil.Succ.fallThrough).
 
 ## Open points
 
-Points raised against this rule that are not settled. The rule is a demonstration of the format and is to be replaced; each point is to be taken up when the rule is drafted again.
+Points raised against this rule that are not settled. Each is to be taken up when the rule is drafted again.
 
 - §III.1.8.1.2.2 allows a controlled-mutability managed pointer only in certain operand positions and calls every other use invalid. The placeholder types do not tell such a pointer from another managed pointer, so the rule states no such condition.
 
-## Open choices
+## Findings
 
-A finding is an open question about how to read the sources. Its working choice is the answer the rules use until the question is ruled on. Clauses of this family's rule carry the working choices of the findings below. The list is made from the rule's lines and not from an outcome, so it can name a finding that a given accepted instruction does not depend on; section 14 of [the rule format](../../rule-format.md) lists the change that will mend this. Each entry lists the clauses that carry the choice:
+A finding is an open question about how to read the sources. The clauses of this rule cite these findings. A rejection rests on the findings of the clauses that failed. An acceptance rests on those marked, which have a reading that would reject more.
 
-- [F-001](../by-finding.md#f-001), through `stloc_assignable`
+- [F-021](../by-finding.md#f-021) (an acceptance rests on it): "Shall match" creates no condition of validity. The only condition on the type of value is the one in the Verifiability paragraph, and a value that fails it makes the instruction unverifiable.

@@ -1,0 +1,11 @@
+name = "codicil-author"
+version = "0.1.0"
+defaultTargets = ["Draft"]
+
+# What the author is given.
+[[lean_lib]]
+name = "Codicil"
+
+# What the author writes: Draft.lean and the files under Draft/.
+[[lean_lib]]
+name = "Draft"

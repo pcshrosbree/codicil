@@ -15,21 +15,32 @@
 > clauses fail, the verdict, the executable checker, and the proofs that these agree
 > are all defined **once**, for every rule. An author writes a clause table, a rule
 > of about seven lines and its *shape* (the rule's lines with the conditions and the
-> result left out), and no proofs. Nine worked rule families show the format, one of
-> them a prefix that changes what its instruction requires. **Status: the design was
-> approved by the maintainer on 2026-12-20, with changes required before the rules
-> for the first slice of instructions are written.** Section 14 gives the decisions
-> and lists those changes. Until they are made, the library is as this document
-> describes it.
+> result left out), and no proof that the checker agrees with the rule. Eight worked
+> rule families show the format, one of them for a prefix that changes what its
+> instruction requires. **Status: the design was approved by the maintainer on
+> 2026-12-20, with changes required before the rules for the first slice of
+> instructions are written.** Those changes have now been made, one of them only in
+> part, and they await the maintainer's approval. Section 14 gives the decisions and
+> says where each change is.
 
 This document says how per-instruction rules are written. The worked rules test
 the form on real clauses of the standard; they are not yet the project's reading of
-those instructions. They are in `Codicil/Proposal/`. The generated documentation,
-starting at [`generated/README.md`](generated/README.md), has one page for each
-family of instructions, an index by section of the standard, an index by finding (a
-place where the sources are silent, ambiguous or in conflict; section 6), and every
-definition the rules' conditions use. The definitions that decide which rule applies
-to an instruction with prefixes are in `Codicil/Proposal/Rules.lean`.
+those instructions. Each family of instructions is one module under
+`Codicil/Families/`, and the clauses shared by several rules are under
+`Codicil/Groups/`. The generated documentation, starting at
+[`generated/README.md`](generated/README.md), has one page for each family and for
+each group of shared clauses, an index by section of the standard, an index by
+finding (a place where the sources are silent, ambiguous or in conflict; section 6),
+the headings of the augments document (the .NET runtime project's addendum to
+ECMA-335, listed in [`SOURCES.md`](../SOURCES.md)), and every definition the rules
+use, including the shared definitions. The list of rulings (decisions of the
+maintainer), [`RULINGS.md`](../RULINGS.md), at the root of the repository, is
+generated with it. Every family, clause, finding, ruling and cited
+section has an identifier that does not depend on the page, such as `leave`,
+`callvirt.calls.method`, `F-006`, `R-001` and `III.3.19`; this document names clauses by
+these identifiers.
+The definitions that decide which rule applies to an instruction with prefixes are
+in `Codicil/Instr.lean`.
 
 The first version of this proposal wrote every failure rule and every agreement proof
 by hand. It is kept in the repository's history and compared in section 12.
@@ -46,11 +57,17 @@ standard says so**.
 A *clause* is one thing a rule says. Each has an identifier and a record of data:
 
 ```lean
-structure ClauseInfo where
-  kind : ClauseKind        -- requires v | defines | allows
-  text : String            -- one line of English, for the reader
-  sources : List Source    -- where the clause comes from; never empty
-  leftOut : Option String  -- if the clause states less than its sources do: what, and why
+structure ClauseInfo (F : Type) where
+  kind : ClauseKind
+  /-- A one-line statement of the clause in English. The formal statement is the
+  line of the rule that carries the clause; this line is for the reader, and Lean
+  does not check that the two agree. -/
+  text : String
+  /-- Where the clause comes from. Never empty. -/
+  sources : List (Source F)
+  /-- If the clause states less than its sources do: what is left out, and why. -/
+  leftOut : Option String := none
+  deriving Repr
 ```
 
 | Kind | Meaning |
@@ -59,25 +76,36 @@ structure ClauseInfo where
 | `defines` | defines part of the result; cannot fail |
 | `allows` | records that something is accepted where the sources are silent; cannot fail |
 
-A source is a place in the standard (partition, section, locator), a heading of the
-augments document ([`SOURCES.md`](../SOURCES.md)), a *ruling* (a decision of the
-maintainer), or a *convention* ([`conventions.md`](conventions.md)), which carries
-the question it raises and stays open until ruled on.
+Each family has its own type of clause identifiers, and so does each group of shared
+clauses. `F` is the type of the findings the clauses may cite, so a clause can cite
+only a finding that exists.
+
+A source is a place in the texts, or a finding (section 6). A place is in the
+standard (partition, section, locator), or under a heading of the augments document
+([`SOURCES.md`](../SOURCES.md)), with the section of the standard the text amends
+where it amends one. A *convention* (a rule adopted for a whole class of findings;
+[`conventions.md`](conventions.md)) and a *ruling* (a decision of the maintainer) are
+not sources of their own: a finding names the convention its *working choice* (the
+reading the rules use until the question is ruled on) applies, and records the ruling
+on it once there is one.
 
 The function from clause identifiers to this data is total, so Lean rejects the
-library if a clause has no data, and a theorem states that no clause has an empty
-list of sources. This clause table is the one place where the reading classifies each
-condition as a matter of validity or of verifiability.
+library if a clause has no data, and a theorem, `every_clause_sourced`, states that no
+clause has an empty list of sources. This clause table is the one place where the
+reading classifies each condition as a matter of validity or of verifiability.
 
 ## 3. A rule is a clause tree
 
+From `Codicil/Families/Stloc.lean`:
+
 ```lean
-def stlocRule (n : Nat) (s : State Ty) : Rule (Succ Ty) stlocShape :=
-  .test .stloc_range (n ≤ 65534) <|
-  .bind .stloc_stack (top1 s.stack) fun (v, rest) =>
-  .bind .stloc_index M.locals[n]? fun t =>
-  .test .stloc_assignable (T.VerifierAssignableTo v t) <|
-  .done .stloc_result ⟨some ⟨rest⟩, []⟩
+def rule {Ty : Type} (VerifierAssignableTo : Ty → Ty → Prop) [DecidableRel VerifierAssignableTo]
+    (locals : List Ty) (indx : Nat) (s : State Ty) : Rule Clause (Succ Ty) shape :=
+  .test Clause.range (indx ≤ 65534) <|
+  .bind Clause.stack (top1 s.stack) fun (value, rest) =>
+  .bind Clause.index locals[indx]? fun t =>
+  .test Clause.assignable (VerifierAssignableTo value t) <|
+  .done Clause.result (.fallThrough (s.withStack rest))
 ```
 
 Read it from the top. There are four kinds of line:
@@ -89,8 +117,8 @@ Read it from the top. There are four kinds of line:
 | `.note c` | clause `c` always holds |
 | `.done c result` | clause `c` defines the result |
 
-So the rule above says: the index is at most 65534; the stack has a top item `v`
-over `rest`; local `n` exists, with type `t`; `v` is verifier-assignable-to `t`; and
+So the rule above says: indx is at most 65534; the stack has a top item `value` over
+`rest`; local `indx` exists, with type `t`; `value` is verifier-assignable-to `t`; and
 the instruction falls through with the stack `rest`.
 
 **What a clause needs is declared, and checked by Lean.** A clause *needs* every
@@ -99,32 +127,35 @@ stated in terms of what they found. The declaration is the rule's *shape*: the s
 lines with the conditions and the result left out.
 
 ```lean
-def stlocShape : Shape :=
-  .test .stloc_range <|
-  .bind .stloc_stack <|
-  .bind .stloc_index <|
-  .test .stloc_assignable <|
-  .done .stloc_result
+def shape : Shape Clause :=
+  .test .range <|
+  .bind .stack <|
+  .bind .index <|
+  .test .assignable <|
+  .done .result
 ```
 
-The shape is part of the rule's type, `Rule (Succ Ty) stlocShape`, so a rule whose
+The shape is part of the rule's type, `Rule Clause (Succ Ty) shape`, so a rule whose
 lines differ from its declared shape does not compile. The generated documentation
 prints, for each clause, the clauses it needs.
 
 Two `bind` lines are always ordered, so the later is recorded as needing the earlier
-even when the two are independent, as `stloc_index` and `stloc_stack` are. Here the
+even when the two are independent, as `stloc.index` and `stloc.stack` are. Here the
 only effect is on which failures are reported: on an empty stack, a missing local is
 not reported as well. In general, such a need cannot change a verdict without the
 case being listed (section 5).
 
 **Successors.** The result gives the state on falling through, if the instruction can
-fall through, and the state carried to each branch target. `leave` ends
-`.done .leave_result ⟨none, [(target, ⟨[]⟩)]⟩`: no fall-through, one target, empty
-stack. Merging states at a target belongs to the whole-method judgment.
+fall through, and the state carried to each branch target. A rule builds it with the
+named operations of `Codicil/State.lean` (`State.push`, `State.withStack`,
+`Succ.fallThrough`, `Succ.branchTo`, `Succ.fallThroughOr`), so that the state can gain
+fields without any rule being edited. `leave` ends
+`.done Clause.result (.branchTo target (s.withStack []))`: no fall-through, one
+target, empty stack. Merging states at a target belongs to the whole-method judgment.
 
 ## 4. What is defined once, for every rule
 
-`Codicil/Proposal/Tree.lean` defines, by recursion on the lines of any rule:
+`Codicil/Tree.lean` defines, by recursion on the lines of any rule:
 
 - `r.Accepts x`: every clause holds, and the result is `x`;
 - `r.Fails c`: clause `c` fails, meaning its condition does not hold although every
@@ -147,14 +178,27 @@ It also proves the following, each a single theorem about all rules:
 So the failure rules are not written: "clause `c` fails" is derived from the success
 rule and the declared needs. And no agreement proof is written per instruction.
 
+All of this is generic in the type of clause identifiers. `Rule.map` renames a rule's
+clauses, and three theorems, `Rule.map_run`, `Rule.map_accepts` and `Rule.map_fails`,
+prove that renaming changes neither what a rule accepts nor which clauses fail.
+`Codicil/Instr.lean` renames each family's clauses into one type of clause for every
+instruction. Its agreement theorems for an instruction with its prefixes
+(`step_ok_iff`, `step_fail_iff`, `rejected_iff`, `step_total`, `accepted_unique` and
+`accepted_not_failed`) are instances of the six above.
+
 A rule can still be restated in the classical form, premises over a conclusion, and
-the restatement proved. `stloc_accepts_iff` does this for `stloc`:
+the restatement proved. `Stloc.accepts_iff` does this for `stloc`:
 
 ```lean
-(stlocRule T M n s).Accepts σ ↔
-  ∃ v rest t,
-    s.stack = v :: rest ∧ M.locals[n]? = some t ∧ n ≤ 65534
-    ∧ T.VerifierAssignableTo v t ∧ σ = ⟨some ⟨rest⟩, []⟩
+theorem accepts_iff {Ty : Type} {VA : Ty → Ty → Prop} [DecidableRel VA] {locals : List Ty}
+    {indx : Nat} {s : State Ty} {σ : Succ Ty} :
+    (rule VA locals indx s).Accepts σ ↔
+      ∃ value rest t,
+        indx ≤ 65534
+        ∧ s.stack = value :: rest
+        ∧ locals[indx]? = some t
+        ∧ VA value t
+        ∧ σ = .fallThrough (s.withStack rest) := by
 ```
 
 **What none of this proves.** Agreement shows that the checker computes what the
@@ -174,69 +218,129 @@ verdict independent of the order in which conditions are tested.
 There is one way this could be defeated: a validity clause that needs a
 verifiability clause. If the verifiability clause fails, the validity clause is not
 checked, and the verdict is *unverifiable* although the instruction might also have
-been *invalid*. Every such pair is therefore listed with its reason, and the theorem
-`crossVerdict_all_justified` proves the list complete. The worked rules have one:
+been *invalid*. Every such pair is therefore listed, with its reason, in a theorem of
+its family, `crossVerdict`, which states that the family's shape has exactly the
+pairs listed. The family's page prints the pairs, with the reason that the theorem's
+doc comment gives. The worked rules have one:
 
 | Validity clause | needs | Why |
 |---|---|---|
-| `ldind_ref_not_generic` | `ldind_managed` | The condition is about T, the type addr points to. T exists only when addr is a managed pointer. |
+| `ldind.refNotGeneric` | `ldind.managed` | The condition is about T, the type addr points to. T exists only when addr is a managed pointer. |
 
 ## 6. Conventions and findings
 
 A *finding* is a place where the sources are silent, ambiguous or in conflict. It is
 data in the library, with a *working choice*: the reading the rules use until the
-question is ruled on.
+question is ruled on. It also gives every other reading the sources allow, each with
+its effect: the reading accepts something the working choice rejects, rejects
+something the working choice accepts, or changes only the verdict of a rejection. A
+ruling, once made, is recorded in the finding it rules on, with what it rests on: the
+text, an observed behaviour, or a choice where the sources are silent.
 
-**Every working choice is carried by clauses.** A choice to reject is a `requires`
-clause with a convention among its sources: `volatile_repeat` makes a repeated
-`volatile.` prefix invalid, by convention C-2. A choice to accept is an `allows`
-clause, which always holds; no worked rule has one at present. Each finding names the
-clauses that carry its choice.
+**The three effects do not fit every reading.** For three findings the nearest of the
+three effects says more than is known, and the reading says so in its own text. F-015
+and F-016 are about misprinted references in the augments document, in passages that
+no rule written so far reads. What following either misprint would change in a verdict
+has not been worked out; for F-016 it may be nothing, since the checker takes metadata
+as given. The other reading of F-026 would accept two different prefixes on one
+instruction, but none of the instructions written so far may carry two different
+prefixes even then. Whether a finding may record an effect that is not yet known, or
+no effect, is a question for the maintainer.
 
-**An accepted instruction reports the open choices it rests on.** `Instr.restsOn`
-gives the clauses of its rule that rest on a convention or carry a finding's working
-choice, and `Instr.openFindings` gives the findings. An accepted `ldloc` rests on
-F-006; an accepted `stloc` on F-001; an accepted `leave` on F-004, F-005 and F-010.
-Two theorems, `every_convention_has_a_finding` and `every_finding_has_a_clause`, keep
-the clauses and the findings in step: every clause that rests on a convention is named
-by a finding, and every finding names its clauses or says why it names none yet.
+**Working choices are carried by clauses.** A clause whose statement depends on a
+finding cites the finding among its sources. A choice to reject is a `requires`
+clause: `prefixes.once.volatile` makes a repeated `volatile.` prefix invalid, and cites
+F-003, whose working choice applies convention C-2. A choice to accept may be carried
+by a `requires` clause that states less than its sources do: `callvirt.this` cites
+F-018, whose working choice is that the rule has no condition about value types. A choice to accept can
+also be an `allows` clause, which always holds; no worked rule has one at present. The
+index by finding lists, for each finding, the clauses that cite it. A finding that no
+clause cites yet says why.
 
-These lists are computed from the clauses of the instruction's rule, so they report
-too much: an accepted `volatile. ldind.i4` lists F-002 and F-003, though no reading
-of either finding would reject it. Section 14 lists the change required.
+**An outcome reports the open choices it rests on.** `Result.restsOn`, in
+`Codicil/Tree.lean`, is computed from the outcome. A rejection rests on the findings
+that its failed clauses cite. An acceptance rests only on those findings, among the
+ones its rule's clauses cite, that have a reading which would reject. `Result.basis`
+gives the weakest ground among them: the text, a ruling, or a working choice. An
+accepted `ldloc` rests on no finding. An accepted `stloc` rests on F-021: under one
+reading of that finding, "match" is narrower than verifier-assignable-to, and some
+stores the rule accepts are invalid. An accepted `leave` rests on F-020 and F-005. An
+accepted `volatile. ldind.i4` rests on F-027, for the same kind of reason as `stloc`;
+the other findings its clauses cite, F-002, F-003, F-011 and F-022, have no reading
+that would reject it. A rejection of `ldloc` for want of `localsinit` rests on F-006.
+The examples of each family, and those for instructions with prefixes, check such
+cases.
+
+The list for an acceptance is still made from the clauses of the instruction's rule,
+so it can report too much: an accepted `leave` whose source is in no handler lists
+F-020, which is about a `leave` within a handler. It lists F-005 as well, whose
+readings differ only on an exception table that §I.12.4.2.7 forbids; the rule does
+not check the table against that subclause.
+
+The theorem `findings_cited_or_pending` keeps the clauses and the findings in step:
+every finding is cited by a clause or says why none cites it yet, and none does both.
+A clause cannot rest on a convention except through a finding, since a convention is
+not a kind of source.
 
 Findings are grouped into classes by the kind of question they raise, and are handled
 by class. [`conventions.md`](conventions.md) gives the
 conventions for the first two classes. They are working conventions, in force, and
-not rulings.
+not rulings. Their text is `Convention.statement` in `Codicil/Source.lean`.
 
 ## 7. Named predicates, functions and tables
 
 Much of the reading sits in what the conditions mention: `addCell` is Table III.2,
-`LeaveSrcProtected` is a rule of §I.12.4.2.8.2.8. The generated documentation prints
-the definition of every predicate, function, table and structure that any rule uses,
-found by following the rules' own references, so nothing a rule depends on is out of
-sight.
+`SrcProtected` is a rule of §I.12.4.2.8.2.8. Each family page prints, for each clause,
+the Lean line that states it, and then the rule as written and the definitions it uses,
+found by following the rule's own references. Each group page lists the definitions
+its lines use. [`generated/definitions.md`](generated/definitions.md) prints each of
+these definitions as it is written. Among them are the definitions in
+`Codicil/Instr.lean` that give the conditions of the prefix lines; the page of the
+prefix group lists them. A *shared definition*, such as `addCell`, is also recorded
+with the places in the sources it is written from, and the same page lists those
+places.
 
-A predicate over the exception table is written twice, as a proposition and as a
-function to `Bool`, with a proof that the two agree. The type relations will be
-delivered in the same way.
+Each predicate over the exception table is written twice, as a proposition and as a
+function to `Bool`, with a proof that the two agree. So are Table III.2 for `add`
+(the relations `AddResult` and `AddShaded`, and the function `addCell`), the reading
+of the stack (`PopsN` and `popN`, `PopsCall` and `popCall`), and the predicates of
+`ldind` and of the rules for calls. The type relations will be delivered in the same
+way.
 
 ## 8. Prefixes
 
 An instruction and its prefixes are one instruction (§III.1.7.1), so a rule's subject
 is the list of prefixes together with the operation.
 
+What the standard asks of the list of prefixes is stated once, in
+`Codicil/Groups/Prefixes.lean`, as clauses with sources: each prefix stands on an
+instruction it may precede (`prefixes.permitted.volatile`,
+`prefixes.permitted.constrained`), no prefix is repeated (`prefixes.once.volatile`,
+`prefixes.once.constrained`), and two different prefixes stand together only where the
+standard says they can be combined, in an order it allows (`prefixes.together`). The
+rule for a prefixed instruction, in `Codicil/Instr.lean`, begins with these lines.
+
+On the order of prefixes the standard says one thing: `unaligned.` and `volatile.` can
+be combined in either order (§III.2.6). No line reads the order in which prefixes
+stand. Each reads only how often a prefix appears, and the line for two different
+prefixes asks whether the standard says that the two can be combined. It does not say
+so of `volatile.` and `constrained.`, the two prefixes written, so no question of order
+arises yet.
+Finding F-026 records what the standard leaves unsaid about other pairs and their
+order.
+
 There are two kinds of prefix, and one of each is worked.
 
 **A prefix that leaves the instruction as it is: `volatile.`** It adds lines in front
-of that instruction's rule: a condition on what follows it, and a note that the
-instruction is otherwise unchanged. A second condition makes a repeated prefix
-invalid, by convention C-2.
+of that instruction's rule: a condition on what follows it, a condition that it
+appears only once, and a note, `prefixes.transparent`, that the instruction is
+otherwise unchanged. The second condition makes a repeated prefix invalid; it cites
+F-003, whose working choice applies convention C-2.
 
 **A prefix that changes what the instruction requires: `constrained.`** The prefixed
-instruction has a rule of its own, with its own clauses. It is not the rule for
-`callvirt` with lines added, because the two ask different things of the same stack:
+instruction has a rule of its own, with its own clauses and five that it shares with
+`callvirt`. It is not the rule for `callvirt` with lines added, because the two ask
+different things of the same stack:
 
 | | `callvirt method` | `constrained. thisType callvirt method` |
 |---|---|---|
@@ -244,27 +348,32 @@ instruction has a rule of its own, with its own clauses. It is not the rule for
 | what it must be | of a type verifier-assignable-to the method's `this` type | a managed pointer to thisType |
 | the further condition | none | boxed thisType is verifier-assignable-to the type the method belongs to |
 
+From `Codicil/Families/Constrained.lean`:
+
 ```lean
-  .test .constrained_this (T.VerifierAssignableTo (T.boxed thisType) m.owner) <|
-  .bind .constrained_stack (popCall m.params.length s.stack) fun (ptr, args, rest) =>
-  .test .constrained_args (Forall₂ T.VerifierAssignableTo args m.params) <|
-  .bind .constrained_ptr_byref (T.pointee ptr) fun pointee =>
-  .test .constrained_ptr_type (pointee = thisType) <|
+  .test Clause.this (VerifierAssignableTo (boxed thisType) m.owner) <|
+  .bind Clause.stack (popCall m.params.length s.stack) fun (ptr, args, rest) =>
+  argsLine Clause.calls VerifierAssignableTo args m.params <|
+  .bind Clause.ptrByref (pointee ptr) fun pointedTo =>
+  .test Clause.ptrType (pointedTo = thisType) <|
 ```
 
 In this excerpt, each condition stands below only the `bind` lines whose values it
 reads. The condition on boxed thisType reads neither the stack nor ptr, so it comes
 first in this excerpt, and its failure is reported whatever the stack holds.
+`argsLine` places the clause on the arguments, which is written once in
+`Codicil/Groups/Calls.lean` and used by `callvirt` as well.
 
 The examples use one method, with the same two items on top of the stack: a managed
-pointer to a value type, under an `int32`. There, `callvirt` is rejected as unverifiable by `callvirt_this`, and
-`constrained. callvirt` is accepted.
+pointer to a value type, under an `int32`. There, `callvirt` is rejected as
+unverifiable by `callvirt.this`, and `constrained. callvirt` is accepted.
 
-The first line of the prefixed rule reads the whole instruction, prefixes and
-operation together, so where a prefix may stand is an ordinary clause:
-`constrained_follows` requires the prefix immediately before a `callvirt`, and fails
-for `constrained. add`, for a doubled prefix, and for `constrained. volatile.
-callvirt`.
+Which operation a prefix may stand on, and how prefixes combine, are ordinary clauses
+of the prefix lines: `prefixes.permitted.constrained` requires that the instruction be
+a `callvirt`, and fails for `constrained. add`; `prefixes.once.constrained` fails for a
+doubled prefix; and `prefixes.together` fails, with `prefixes.permitted.volatile`, for
+`constrained. volatile. callvirt`. The examples in `Codicil/Instr.lean` check each of
+these, and that `volatile. constrained. callvirt` gives the same result.
 
 Still to be written in the same two ways:
 
@@ -281,7 +390,7 @@ The input is a decoded instruction. `ldloc indx`, `ldloc.s indx` and `ldloc.0` t
 
 A condition the standard states on an instruction is in scope when it can be stated
 on the decoded form: "indx shall lie in the range 0–65534" is the clause
-`ldloc_range`, and holds trivially of the short forms. A condition that exists only
+`ldloc.range`, and holds trivially of the short forms. A condition that exists only
 in the bytes is the decoder's and is out of scope: that `ldloc.s` cannot express an
 index above 255, or that the instruction block ends on a complete instruction
 (§III.1.7.1). The decoded form does not record which encoding was used. If a rule is
@@ -291,17 +400,59 @@ found to depend on the encoding, the operation will gain a field for it.
 
 As theorems, checked whenever the library is built:
 
-- `every_clause_in_one_rule`: every clause stands on exactly one line of the rules,
-  where the lines for `volatile.` are counted once, in front of the rule for `ldind`;
-- `shapes_wellKinded`: `bind` and `test` lines carry conditions, `note` lines and the
-  last line carry clauses that cannot fail, and the last line defines the result;
-- `crossVerdict_all_justified`: section 5's table is complete;
-- `every_convention_has_a_finding` and `every_finding_has_a_clause` (section 6);
-- the six theorems listed in section 4.
+- in each family's module:
+  - `eachClauseOnce`: every clause of the family stands on exactly one line of its
+    rule;
+  - `noStrayClause`: every line carries a clause of the family;
+  - `sourced`: every clause of the family has a source;
+  - `wellKinded`: `bind` and `test` lines carry conditions, `note` lines and the last
+    line carry clauses that cannot fail, and the last line defines the result;
+  - `findingsCited`: every finding of the family is cited by a clause or says why
+    none cites it;
+  - `crossVerdict` (section 5);
+- in `Codicil/Registry.lean`, across the library:
+  - the lists of clauses and of findings hold every identifier there is
+    (`every_clause_listed`, `every_finding_listed`), except four identifiers of `call`
+    that name no clause; so the checks below, which run over those lists, are about
+    every clause and every finding;
+  - family names are distinct (`family_names_distinct`);
+  - every clause stands on a line of some family's rule or is one of the clauses of
+    the prefix lines (`every_clause_has_a_line`);
+  - every clause of the prefix lines stands on one of them
+    (`every_prefix_clause_has_a_line`);
+  - with the prefix lines in front, any rule is well kinded exactly when it is
+    without them (`prefix_lines_well_kinded`);
+  - every clause has a source (`every_clause_sourced`);
+  - finding numbers are distinct;
+  - every finding gives another reading (`findings_have_readings`);
+  - every finding is cited or says why not (`findings_cited_or_pending`, section 6),
+    where a finding is looked for among the clauses that can cite it, and
+    `citers_complete` proves that no citing clause is left out; the reason given is
+    not empty (`pending_reasons_given`);
+  - every place in the augments document that a finding is about is in the table of
+    headings (`finding_places_known`);
+  - the rulings are well formed; no ruling has been made, so these checks hold of an
+    empty list today;
+  - every list of open points names a family;
+  - no amendment of the augments document is overlooked (`no_augment_overlooked`,
+    with `augment_notes_needed` and `augment_places_known`; section 14).
+
+  A check about every clause is proved for each family from the theorems of the
+  family's own module, and the whole follows from the parts; a check about everything
+  that cites the sources is proved for each family, group and definition in turn.
+  None evaluates one list of every clause;
+- in `Codicil/Augments.lean`: the table of headings has 76 entries, in the order of
+  their lines, and each misprint of the augments document is recorded by one test.
+  That the table's entries are the document's headings, each with the sections the
+  text under it amends, is checked by reading the two side by side, not by Lean;
+- the six theorems listed in section 4, and the three about renaming.
 
 By Lean's type checker: every rule has exactly its declared shape.
 
-By `scripts/docs.sh`: the Lean source text of every rule can be found and printed.
+By `scripts/docs.sh`: the Lean line that states each clause, and the source text of
+each rule and of each shared definition, can be found and printed; the generator fails
+if it cannot. It also fails if a validity clause needs a verifiability clause and the
+family's `crossVerdict` theorem gives no reason.
 
 By `scripts/audit.sh`: `#print axioms` on every theorem; no disallowed construct; no
 library file left unimported; each compiler-generated declaration is confirmed by
@@ -313,41 +464,47 @@ results are reported with each delivery.
 
 ## 11. What the examples show
 
-`Codicil/Proposal/Examples.lean` runs the checker on a toy type system, with each
-example checked by Lean's kernel. The examples show that the checker computes and
-what its answers look like. They are **tested, not proved** to be right: a passing
-example shows only that the checker agrees with what the example's author expected.
+Each family's module ends with examples that run the checker on a toy type system,
+or, for `leave`, on small exception tables, with each example checked by Lean's
+kernel. The examples in `Codicil/Instr.lean` do the same for instructions with
+prefixes. The examples show that the checker computes and what its answers look like.
+They are **tested, not proved** to be right: a passing example shows only that the
+checker agrees with what the example's author expected.
 
 ## 12. Cost, and what an author writes
 
 | | First version | This version |
 |---|---|---|
-| Written per instruction | clause table; success rule; one failure rule per condition; checker; agreement proofs | clause table; shape; rule |
-| Lines per instruction, beyond the clause table | about 225, of which about 135 are proofs | about 15, none of them proofs |
-| Written once | — | about 290 lines, proofs included |
+| Written per instruction | clause table; success rule; one failure rule per condition; checker; agreement proofs | clause table; shape; rule; a `Family` record; the checks on its form |
+| Lines per instruction, beyond the clause table | about 225, of which about 135 are proofs | about 15 for the shape and the rule, none of them proofs; the checks on its form are one line each, proved by `decide` |
+| Written once | — | `Codicil/Tree.lean`, about 410 lines, proofs included |
 | A clause's needs | repeated by hand in each failure rule | declared once, in the shape |
 
 Two *blind authors* draft the rules independently, without seeing each other's drafts
-([`CHARTER.md`](../CHARTER.md), section 5). **Each writes**, for each instruction: the
-clause table entries (kind, verdict, statement, sources), the shape, and the rule;
-and, where a condition needs one, a new predicate or table. No failure rules and no
-proofs.
+([`CHARTER.md`](../CHARTER.md), section 5; [`process.md`](process.md) gives the
+procedure). **Each writes**, for each family: its findings, the clause table entries
+(kind, verdict, statement, sources), the shape, the rule, the `Family` record, the
+checks on its form, and examples; and, where a condition needs one, a new predicate or
+table, written twice with a proof that the two forms agree. No failure rules, and no
+proof that the checker agrees with a rule.
 
 ## 13. Limits of the worked rules
 
 - **Placeholder types.** The verification types and the type relations are not
   written yet. The worked rules take them as a parameter.
 - **`call` is partial.** It covers the "typical use" of §III.3.19, items (a) to (e).
-  Constructors, `tail.`, and the restriction on calling a non-final virtual method
-  are not covered. Nor is the sentence "If the target method is global (defined
+  Constructors, `tail.`, the restriction on calling a non-final virtual method, and
+  calls to virtual static methods, which the augments document adds, are not
+  covered. Nor is the sentence "If the target method is global (defined
   outside of any type), then the method shall be static": the description of a method
   that the rules read does not say whether it is global.
 - **`call` and `callvirt` state no type condition of validity.** Their Correctness
   paragraphs ask for arguments of the correct type in general words. The rules state
   only the verifiability conditions; finding F-001 records why, and the other reading.
-  The same holds for `ldind` and "in a manner consistent with the type of the
-  pointer". `ldind` also has no clause for the alignment of the address, which the
-  state does not record.
+  `ldind` likewise states no condition of validity for "in a manner consistent with
+  the type of the pointer"; finding F-027 records the question and the other readings,
+  and the clause `ldind.assignable` cites it. `ldind` also has no clause for the
+  alignment of the address, which the state does not record.
 - **`callvirt` has no condition about value types, and none that the method be
   virtual.** Partition II says that `callvirt` "shall not be used with unboxed value
   types" (finding F-018), and §I.12.4.1.3 says that the method token "shall refer to a
@@ -359,31 +516,42 @@ proofs.
   the rules do not pass that item on.
 - **The state is only the stack.** Constructors need to know whether `this` is
   initialised; the virtual-call restriction needs to know that a stack item is the
-  `this` argument.
+  `this` argument. [`shared-conditions.md`](shared-conditions.md) lists what the state
+  must carry besides the stack.
+- **Controlled-mutability managed pointers.** §III.1.8.1.2.2 allows them only in
+  certain operand positions. The placeholder types do not tell such a pointer from
+  another managed pointer, so the rules for `stloc`, `add`, `call`, `callvirt` and
+  `constrained. callvirt` state no such condition.
+- **`leave` within a filter or handler.** The rule follows §I.12.4.2.8.2.8 alone, and
+  accepts a `leave` within a filter, a fault handler or a finally handler when its
+  target is within the same region. The descriptions of `endfilter` and `endfinally`
+  call such a `leave` not valid (finding F-020).
 - **`maxstack`** is to be checked in the whole-method judgment (§III.1.7.4), as
-  approved in section 14.
+  approved in section 14. Each family page says so. That judgment is not written yet.
 - **Two prefixes only**, `volatile.` and `constrained.` (section 8).
 - **`constrained.` covers the `callvirt` form only.** The augments document also
   allows the prefix on `call` and `ldftn`, for a virtual static method of an
-  interface. Those forms are not written. Until they are, the worked rule rejects
+  interface. Those forms are not written. Until they are, the worked rules reject
   `constrained. call`, which is wrong for such a method, and `constrained. ldftn`
   cannot be written at all, since `ldftn` is not among the worked instructions. The
-  clause `constrained_follows` cites the
-  augment and records, as data, what it leaves out and why; the generated page prints
-  it beside the clause.
+  clause `prefixes.permitted.constrained` cites the augment and records, as data, what
+  it leaves out and why; the generated page prints it beside the clause.
 - **"A managed pointer to thisType" is tested as equality of types.** With the
-  placeholder types, `constrained_ptr_type` asks that the type ptr points to be the
-  same type as thisType. Whether §III.2.1 means identity of types, identity of
-  verification types, or the standard's pointer-element-compatible-with relation is
-  to be settled when the type definitions are written.
+  placeholder types, `constrained.ptrType` asks that the type ptr points to be the
+  same type as thisType; finding F-024 records the question. Whether §III.2.1 means
+  identity of types, identity of verification types, or the standard's
+  pointer-element-compatible-with relation is to be settled when the type definitions
+  are written.
 - **The blind authors see one worked family, `ldloc`.** Every worked instruction is in
-  the first slice of instructions to be drafted. The two authors are given this
-  format, the conventions in force and the `ldloc` family, which is marked as not
-  blind-authored. They are not given the other eight worked families, the predicates
-  those use, the examples or the list of findings. For those eight families the
-  worked rule is a third draft when the two authors' drafts are reconciled, with the
-  caveat that its author is also the reconciler; a difference from it is recorded
-  like any other.
+  the first slice of instructions to be drafted. The two authors are given the format
+  as `authoring/FORMAT.md` states it, the conventions in force and the `ldloc` family,
+  which is marked as not blind-authored. They are not given the other seven worked
+  families, the groups of shared clauses, the predicates and tables those use, their
+  examples or the findings they state. For those seven families the worked rule is a
+  third draft when the two authors' drafts are reconciled, with the caveat that its
+  author is also the reconciler; a difference from it is recorded like any other.
+
+Each family page also lists the open points against its rule.
 
 ## 14. Decisions, and changes required
 
@@ -403,47 +571,86 @@ The maintainer decided the four questions this document asked, on 2026-12-20.
    depends on a verifiability clause listed and justified (section 5).
 4. **The stack limit in the whole-method judgment: approved.** Each family page is to
    say so, and the verdict when the limit is exceeded is to be a clause there, with a
-   source.
+   source. Each family page now says so. There is no clause for the limit yet: the
+   judgments on a whole method are not written.
 
 Ruled earlier: a ruling is a fourth kind of source; tools may import the `Lean`
 library; compiler-generated declarations are allowed and listed in
-[`ALLOWED.md`](../ALLOWED.md).
+[`ALLOWED.md`](../ALLOWED.md). The change *One mechanism for open choices* below
+departs from the first of these: a ruling is recorded in the finding it rules on, and
+is not a kind of source.
 
-**Changes required before the rules of the first slice are written.** The first is
-made. The others are not, and for them the sections above describe the library as it
-is.
+**Changes required before the rules of the first slice are written.** They have been
+made, except the last, *Helper definitions in two forms*, which is made in part, and
+they await the maintainer's approval. The sections above describe the library with them made.
 
 - *Augments: made.* An augment source carries its feature area, its heading and the
   section of the standard it amends. Every heading of the augments document is
   transcribed once, as data, in `Codicil/Augments.lean`, and printed in
   [`generated/augments.md`](generated/augments.md). The build fails when a citation
   names a heading that is not in the table, and when the augments document touches a
-  section a family cites and neither a clause of the family cites the amendment nor a
-  recorded note says why not.
-- *Findings.* A finding is to record its candidate readings as data, each with its
-  effect: it accepts something the working choice rejects, rejects something the
-  working choice accepts, or changes only the verdict of a rejection.
-- *What an outcome rests on* is to be computed from the outcome, not from the
-  instruction's shape. A rejection rests on the findings of its failed clauses. An
-  acceptance rests only on findings that have an alternative which would reject.
-- *One mechanism for open choices.* A clause under a finding is to cite the finding,
-  in place of a convention with its own question. Rulings are to be data, each with
-  its basis: it follows the text, it follows an observed behaviour, or it is a choice
-  where the sources are silent. `RULINGS.md` is to be generated from them.
-- *Shared clauses.* A named group of clauses may be shared by several rules, so that
-  `constrained. callvirt` does not restate five clauses of `callvirt`.
-- *Prefixes.* The treatment of the list of prefixes, its order and repetition, is to
-  be stated once, as clauses with sources, for every prefix.
-- *Exception entries.* "Associated" is to have one definition.
-- *One module for each family,* holding its clauses, shape, rule and examples, with
-  the tree generic in the type of clause.
-- *Results by named operations* (push, replace the stack, fall through, branch to),
-  so that the verification state can gain fields without every rule being edited.
-- *Family pages* are to show each clause on one row: the citation, the English line
-  and the Lean line.
-- *Helper definitions in two forms.* Decision 1 keeps "written twice and proved to
-  agree" for every named predicate, table or function that a rule's condition uses.
-  Among the worked rules the predicates over the exception table are written so. The
-  table `addCell` and the functions `popN`, `popCall`, `volatileAllowed` and
-  `constrainedCallvirt?` are each written once so far, and are to be given their
-  second form and its proof.
+  section that a family, a group of shared clauses or a shared definition cites, and
+  neither does it cite the amendment nor does a recorded note say why not. The
+  misprints of the augments document are data in the same file.
+- *Findings: made.* A finding records its other readings as data
+  (`Alternative` in `Codicil/Source.lean`), each with its effect (`Effect`): it accepts
+  something the working choice rejects, rejects something the working choice accepts,
+  or changes only the verdict of a rejection. `findings_have_readings` checks that
+  every finding gives at least one.
+- *What an outcome rests on: made.* It is computed from the outcome, by
+  `Result.restsOn` in `Codicil/Tree.lean` (section 6). A rejection rests on the
+  findings of its failed clauses. An acceptance rests only on findings that have an
+  alternative which would reject (`Finding.couldReject`).
+- *One mechanism for open choices: made.* A clause under a finding cites the finding;
+  a source is a place or a finding, and the finding names the convention its working
+  choice applies. Rulings are data, recorded in the finding they rule on, each with
+  its basis (`RulingBasis`): it follows the text, it follows an observed behaviour,
+  or it is a choice where the sources are silent. The list of rulings is generated
+  from them, as [`RULINGS.md`](../RULINGS.md) at the root of the repository.
+- *Shared clauses: made.* A named group of clauses may be shared by several rules.
+  `Codicil/Groups/Calls.lean` holds five clauses that `callvirt` and
+  `constrained. callvirt` both use, so the latter does not restate them; `call` uses
+  one of them. `WithGroup`, in `Codicil/Source.lean`, gives a finding of a group one
+  identifier whichever family cites it.
+  [`shared-conditions.md`](shared-conditions.md) lists the conditions of the standard
+  that bear on every instruction or on a class of instructions, and says where each
+  will be written.
+- *Prefixes: made.* The treatment of the list of prefixes is stated once, as clauses
+  with sources, in `Codicil/Groups/Prefixes.lean`, for the two prefixes written: which
+  instruction each may precede, that none is repeated, and which two may stand
+  together, in an order the standard allows (section 8). No line reads the order in
+  which prefixes stand: the standard does not say that `volatile.` and `constrained.`
+  can be combined, so the rules reject the two together, in either order, and no
+  question of order arises.
+- *Exception entries: made.* "Associated" has one definition, `Entry.AssociatedWith`
+  in `Codicil/Families/Leave.lean`, used by both of the rules in which the word
+  appears.
+- *One module for each family: made.* Each module under `Codicil/Families/` holds its
+  findings, clauses, shape, rule and examples, and the tree is generic in the type of
+  clause. Each family proves the checks on its own form. The checks across the
+  library in `Codicil/Registry.lean` are proved from those, part by part, so that
+  none evaluates one list of every clause (section 10). In one run with 800
+  synthetic clauses in 40 families, each family's module built in 1 to 4 seconds and
+  the module of checks across them in about 4 seconds, with no limit of Lean raised.
+  Before this change, three of those checks evaluated one list of every clause: on
+  the same 800 clauses they failed at Lean's default recursion limit, and took about
+  two minutes with the limit raised.
+- *Results by named operations: made* (push, replace the stack, fall through, branch
+  to), in `Codicil/State.lean` (section 3), so that the verification state can gain
+  fields without every rule being edited. [`shared-conditions.md`](shared-conditions.md)
+  lists what the state must carry besides the stack.
+- *Family pages: made.* Each clause is shown on one row: its line kind, its kind, what
+  it needs, the English line, the citation, what it rests on and the Lean line. After
+  the table, each page says where the stack limit is checked, prints the rule as
+  written, links to the definitions the rule uses, and, where it applies, gives each
+  validity clause that needs a verifiability clause, with the reason (section 7).
+- *Helper definitions in two forms: made in part.* Decision 1 keeps "written twice and
+  proved to agree" for every named predicate, table or function that a rule's
+  condition uses and that is more than a lookup of input data. The table `addCell` and the functions `popN` and `popCall` now have
+  their second form and its proof (section 7). `volatileAllowed` and
+  `constrainedCallvirt?` are replaced by `Op.volatileMayPrecede`,
+  `Op.constrainedMayPrecede` and `Instr.base`, in `Codicil/Instr.lean`, which are each
+  written once. So are, among others, `kinds` in the rule for `add`, `thisCount` and
+  `arity` in the rule for `call`, and the functions on regions and entries in the rule
+  for `leave`. The library does not record whether each of these is more than a lookup
+  of input data.

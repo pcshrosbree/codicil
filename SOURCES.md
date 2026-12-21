@@ -32,7 +32,8 @@ The PDF is the authority for ECMA-335. Where the standard and the augments docum
 disagree, the augments document says how the standard is to be changed, and the rule
 cites both.
 
-No ruling has been made yet, so `RULINGS.md` does not exist yet.
+No ruling has been made yet, and [`RULINGS.md`](RULINGS.md) says so. It is generated
+from the rulings recorded in the project's Lean library.
 
 ## A working copy, not an authority
 
@@ -103,8 +104,8 @@ kept in the repository.
 
 - Papers 1 to 8 are read only by the project's advisor, who reviews each proposal and
   deliverable before it is published. The authors of the rules and whoever reconciles
-  their drafts do not read them: several describe what an implementation did, and not
-  only what the standard says.
+  their drafts do not read these papers: several describe what an implementation did,
+  and not only what the standard says.
 - The advisor reads the part of a paper that covers a topic only after the rules on
   that topic are committed and the advisor has given its own reading of them.
 - The papers are used to find places in the standard that were missed or read too

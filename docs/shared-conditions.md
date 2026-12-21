@@ -1,0 +1,178 @@
+<p>
+  <a href="../README.md">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="../assets/logo/codicil-lockup-horizontal-dark.svg">
+      <img src="../assets/logo/codicil-lockup-horizontal.svg" alt="Codicil" width="248">
+    </picture>
+  </a>
+</p>
+
+# Conditions that instructions share, and what a verifier must know
+
+> **TL;DR:** This page is a plan, not part of the specification. It lists the
+> conditions of the standard that many instructions share, and says where the library
+> will state each. It then lists what a verifier must know besides the types on the
+> stack. At most three things other than the stack have to be tracked as a method is
+> followed, and one of them has to be tracked only by a verifier that analyses which
+> locals have been assigned. The state in the library today holds only the stack.
+
+## 1. What this page is for
+
+A rule in this library belongs to one family of instructions, and states each of its
+conditions as a named *clause*. Some conditions of the standard are not about one
+family. A few bear on every instruction; others bear on every call, every branch, or
+every access to a local variable. The [rule format](rule-format.md) lets several rules
+use the same named group of clauses, so that such a condition is written once. This
+page lists those conditions and says where each will live.
+
+A rule also reads a *state*. The state in the library today holds the stack and
+nothing else, and [`Codicil/State.lean`](../Codicil/State.lean) marks it as a
+placeholder. Section 3 lists what the standard requires a verifier to know besides the
+stack.
+
+The project's lead (see [how the work is done](process.md)) drew up the lists to plan
+the work, from ECMA-335 and from the augments document, the .NET runtime project's
+addendum to ECMA-335. Each quotation was checked by script against the text of the
+standard. The lists may be incomplete, and where they say what a passage means they are
+one reader's
+reading. A condition becomes part of the specification only when a rule or a shared
+group states it as a clause, with its source. No rule cites this page, and the authors
+of the rules are not given it.
+
+The column **The text's word** gives the standard's own word for the requirement or
+for a failure of it: *invalid*, *not verifiable*, or only *shall* or *cannot*. Where
+the text says only *shall*, it leaves open whether a failure makes the code invalid or
+only unverifiable. When the clause is written, that question will be recorded as a
+*finding*: a place where the sources are silent, ambiguous or in conflict.
+
+## 2. Conditions on every instruction, or on a class of instructions
+
+### 2.1 Checked at each instruction
+
+Each of these can be checked at one instruction, from the state before it and from
+what is fixed for the method.
+
+| Condition | Where the standard states it | The text's word | Where it will live |
+|---|---|---|---|
+| The stack holds at least as many items as the instruction takes, and those items have types it accepts. | §III.1.8: "top items on the stack correspond to the types shown in the stack transition diagram" | "Correct CIL generation always requires" it | In each family's own clauses, as now. |
+| The stack never holds more items than the method declares. | §III.1.7.4: "is invalid (hence also unverifiable)" | invalid | The limit applies at each instruction. It will be stated with the judgments on a whole method, as already decided ([rule format](rule-format.md), section 14). |
+| The instruction's operand types are a combination that a table of §III.1.5 neither marks with a cross nor shades. | §III.1.5: "indicate an invalid CIL instruction"; "instruction that is not verifiable." | invalid for a cross, not verifiable for shading | In `Codicil/Tables/`, one table for each of Tables III.2 to III.8. The table for `add` is written, as a demonstration. |
+| Where a rule requires a reference type, a value of the null type is also accepted. | §III.1.8.1.2.1: "reference type, then a value of null type is also permitted." | a relaxation, not a failure | In the shared type relations, so that no rule states it separately. |
+| A controlled-mutability managed pointer is used only in the ways the standard lists. | §III.1.8.1.2.2: "All other operations (including stobj, stind.*, initobj, and mkrefany) are invalid."; §III.2.3: "must obey the verifier rules given in (2) of" that subclause | invalid. §III.2.3 calls the list verifier rules. §III.1.8 says that verification tests the requirements for correct CIL as well, so that name gives no other verdict. | In the verification types and their relations; and a clause in each rule that takes a managed pointer. |
+| A local variable is used with one type. | §I.12.3.2: "a particular slot shall be used in a type consistent way" | shall | In a group of clauses shared by the rules that read or write a local. |
+| In a constructor, an uninitialised `this` is used only to load and store fields, and the constructor does not return before `this` is initialised. | §III.1.8.1.4: "No operations can be performed on an uninitialized this except for storing into and"; "An object constructor shall not return unless a constructor for the base class or a different" | a rule of "the verification algorithm"; shall for the return | In a group of clauses shared by every rule that takes `this`, and by `ret`. It reads state that the library does not yet have (section 3). |
+| The arguments of a call are verifier-assignable-to the parameter types. A call to a method that returns a managed pointer is not verifiable. | §III.1.6: "In Verified CLI the validity of implicit argument coercion"; §III.1.8.1.2.1: "calls upon such methods are not" verifiable | not verifiable | In `Codicil/Groups/Calls.lean`, as now. Findings F-001 and F-023 are about these two conditions. |
+| No arithmetic on pointers, and no reading of memory through an unmanaged pointer. | §III.1.1.5: "None of these operations is allowed in verifiable code.", said of the arithmetic on pointers that the section lists; §III.1.1.5.1: "Verifiable code cannot use unmanaged pointers to reference memory." | not verifiable | In the tables, where the cell is shaded, and in the rules that dereference a pointer. |
+| A managed pointer is not stored in a static variable or an array element, nor in a field other than an instance field of a byref-like type. | §III.1.1.5.2: "Managed pointers cannot be stored in static variables, array elements, or fields of" objects or value types. The augments document, "Ref Fields", amends §I.8.2.1.1 to allow managed pointer types for "instance fields of byref-like types"; it does not reword the sentence of §III.1.1.5.2. | cannot. The amended §I.8.2.1.1 and the sentence of §III.1.1.5.2 disagree about such fields. A finding will record that when the rules that store are written. | In the type definitions, and in the rules of the instructions that store. |
+| A prefix is followed by an instruction it may precede. | §III.2: "It is not valid CIL to have a prefix without" | not valid | In `Codicil/Groups/Prefixes.lean`, as now. |
+| The target of a branch is the first byte of an instruction of the method, and is not the instruction that follows a prefix. | §III.1.7.2: "stream defines the only valid instruction targets."; §III.1.7.6: "The target of all branch instruction shall be a valid branch target"; §III.2: "It is not valid CIL to branch to the instruction following the" | shall; not valid for the prefix | In a group of clauses shared by every rule that has a target. The worked rule for `leave` states the first part today. |
+| The source and each target of an instruction obey the rules for the protected blocks, filters and handlers that enclose them. | §I.12.4.2.8.2: "For the source and each target of an instruction, consider each protected block, filter, or handler"; "then the instruction is valid with respect" to exception handling | valid, so a failure is invalid | In a group of clauses applied to every instruction. The standard gives the rules by kind of instruction: `rethrow`, `ret`, `jmp`, `endfilter`, `endfinally`, the branches, `leave`, and "throw (and all CIL instructions not listed below)". The worked rule for `leave` has its exception-handling clauses. |
+
+### 2.2 Checked on a whole method
+
+These need something about the method as a whole: its header, every path through it,
+every branch target, or the exception table. They belong to the charter's second layer, the
+judgments on a whole method, and will be written with it.
+
+| Condition | Where the standard states it | The text's word |
+|---|---|---|
+| A verifiable method has the localsinit bit set in its header. | §III.1.8.1.1: "verifiable methods shall have the localsinit bit set" | shall, of verifiable methods. The condition is on the method, whether or not the method uses a local. `ldloc` states it today, at each load, under finding F-006; section 3.1 gives the optional analysis that bears on it. |
+| Every reachable instruction has a valid stack state. | §III.1.8.1.1: "ensure that a valid stack state exists for every reachable CIL instruction" | the verification algorithm ends "Unsuccessfully" otherwise |
+| Where paths meet, the stack states merge. | §III.1.8.1.3: "The merge shall be computed by comparing the number of slots in each stack state."; §I.12.3.2.1: "shall be identical for all possible control flow paths." | shall. The two passages differ: one merges types, the other asks that they be identical. |
+| At the instruction that follows an unconditional transfer of control, the stack is empty unless an earlier branch has that instruction as its target. | §III.1.7.5: "the CLI demands that the evaluation stack at X be empty"; §I.12.4: "The stack shall be non-empty at such an instruction only if at some" | invalid in §III.1.7.5. The augments document deletes §III.1.7.5 and does not mention §I.12.4. |
+| No branch has its target inside a sequence that constructs a delegate, other than at the start of the sequence. | §III.1.8.1.5: "The verification algorithm shall fail if a branch target is within these instruction sequences (other than at the start of the sequence)." | verification fails |
+| Control does not fall through into a filter or a handler. It does not fall through out of a protected block, a filter or a handler. It falls through into a protected block only with an empty stack. | §I.12.4.2.8.1: "is not valid for control to fall through into such blocks"; "Exit from protected blocks, filters, or handlers cannot be accomplished via fall through."; "Entry to protected blocks can be accomplished by fall-through, at which time the evaluation" stack shall be empty | not valid; cannot; shall |
+| Control enters a catch handler or a finally clause only through the exception mechanism. | §I.12.4: "Control transfer is never permitted to enter a catch handler or finally clause" | never permitted |
+| Control does not run off the end of the method. | §I.12.4: "Control is not permitted to simply “fall through” the end of a method." | not permitted |
+| The exception table is well formed: each region begins and ends on an instruction boundary; the regions of one entry do not overlap; any two entries are nested, disjoint or mutually protecting. | §III.1.7.3: "It is invalid for a protected"; §I.12.4.2.7: "Each region must begin and end on an instruction boundary."; "No two regions (protected block, filter, handler region) of a single exception entry may overlap"; "For every pair of exception entries in an exception set, one of the following must be true:" | invalid for where a region ends; shall or must for the rest |
+| In a module that opts in to the restrictions with a version value of 11 or above, `this` of an instance method of a value type does not escape the method, except in the cases the augments document lists. | The augments document, §III.1.7.7, "based on the version value specified in the attribute", and §III.1.7.7.1, headed "(Version 11 and above)": "Valid IL shall ensure that the `this` argument of an instance method on a value type does not escape the method unless at least one of the following conditions holds:" | not valid. It is outside the first slice, the first group of instructions to be covered. |
+
+### 2.3 Conditions on the input
+
+The checker is given decoded instructions (the [charter](../CHARTER.md), section 2).
+The first two conditions below are therefore met before it starts. The library will
+list them as what the input is taken to satisfy, each with its source, so that a
+comparison with an implementation can tell a rejection by a decoder from a rejection
+by a verifier. The third row is about the method's header, not its instructions: it
+gives, for a method with a tiny header, the limit on the depth of the stack that a
+condition of section 2.1 reads.
+
+| Condition | Where the standard states it | The text's word |
+|---|---|---|
+| The code of a method is a sequence of whole instructions. | §III.1.7.1: "It is invalid for the instruction block (as" | invalid |
+| No instruction uses an experimental opcode. | §III.1.2.1: "method renders the method invalid and hence unverifiable." | invalid |
+| A method with a tiny header uses at most 8 stack entries. | §II.25.4.2: "The operand stack shall be no bigger than 8 entries" | shall. For such a method, 8 is the limit on the depth of the stack in section 2.1. |
+
+## 3. What a verifier must know besides the stack
+
+### 3.1 What changes as a method is followed
+
+At most three things change from one instruction to the next without being part of the
+type of a stack item. The third is needed only by a verifier that analyses which
+locals have been assigned.
+
+| What | Where the standard asks for it | What the text leaves open |
+|---|---|---|
+| In a constructor, whether `this` has been initialised. | §III.1.8.1.4: "algorithm shall treat the this pointer as uninitialized unless the base class constructor has been" called | Whether initialisation is recorded for argument 0, for each stack item that holds `this`, or for both; and how it is combined where two paths meet. |
+| Whether a stack item is "the result of ldarg.s 0, ldarg 0 or ldarg.0". | §III.3.19, on a call to a virtual method that is not final; §III.4.21, on constructing a delegate | Whether that origin is kept after `dup`, after a store to a local and a load back, or where two paths meet. |
+| Which local variables have been assigned. | §III.1.8.1.1: "a CLI might optionally choose to perform definite-assignment analysis" | The analysis is optional. Without it, a verifiable method has all its locals initialised on entry, and nothing about assignment is tracked for each local. |
+
+Each open point will be a finding when the clauses that read the state are written.
+
+### 3.2 What is part of a stack item's type
+
+These travel with a stack item. They belong to the verification types and their
+relations, which are the first batch of shared definitions.
+
+- Whether a managed pointer is a controlled-mutability pointer (§III.1.8.1.2.2).
+- Boxed types, including a boxed generic parameter (§III.1.8.1.1; §III.1.8.1.2.3).
+- The null type: "A null value of null type can only exist on the evaluation stack."
+  (§III.1.8.1.2.1).
+- The signature of the method a method pointer refers to: "Verification tracks the
+  method signature (§I.8.6.1.5) of the value" (§III.3.41).
+
+### 3.3 What is fixed for the method
+
+A rule reads these and never changes them. They are inputs.
+
+- The types and the number of the arguments and of the local variables (§I.12.3.2.2).
+- Whether the locals are initialised on entry (§III.1.8.1.1).
+- The declared limit on the depth of the stack (§III.1.7.4).
+- The declared return type (§III.3.57).
+- Whether the method takes a variable number of arguments (§I.12.3.2.3).
+- Whether the method is a constructor or a type initialiser, and of which type
+  (§III.1.8.1.4).
+- Which method, type and assembly the code belongs to, for the rules on accessibility
+  (§III.3.19).
+- The generic parameters in scope and their constraints (§III.1.8.1.2.3).
+- Whether the body stores to argument 0 or takes its address: "the caller’s body does
+  not contain starg.s 0, starg 0 or" `ldarga` of argument 0 (§III.3.19).
+- For each instruction: its prefixes; the protected blocks, filters and handlers that
+  enclose it, with the kind of each (§I.12.4.2.8.2); whether it is the target of a
+  branch; and whether it is part of a sequence that constructs a delegate
+  (§III.1.8.1.5).
+- The stack on entry to each filter and handler. The standard says that the exception
+  object is "pushed onto the evaluation stack as the first item upon entry of a filter
+  or catch clause." (§I.12.4.2.5). The sections read do not give its verification
+  type, or the stack on entry to a finally or fault handler. A finding will record both
+  questions.
+
+### 3.4 What a verifier does not track
+
+The standard says so in one place: verification "does not track pointers into the
+current frame." (§III.2.4).
+
+## 4. What this means for the library
+
+- **The state will gain at most three fields**, for what section 3.1 lists. Rules build
+  their results with named operations (`push`, `withStack`, `fallThrough`,
+  `branchTo`). Adding a field therefore means changing those operations; only a rule
+  that reads the field may have to be edited.
+- **The verification types will carry what section 3.2 lists.**
+- **Each family is given the fixed inputs its rule reads**, from section 3.3, as a
+  record of lookups. The worked rules do this now. When the judgments on a whole method
+  are written, one record for the method will supply them.
+- **Four more groups of shared clauses are planned**, beside the two that exist (calls
+  and prefixes): access to a local; use of `this` in a constructor; the target of a
+  branch; and the rules of exception handling for the source and the targets of every
+  instruction.

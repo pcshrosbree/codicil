@@ -1,0 +1,221 @@
+<p>
+  <a href="../README.md">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="../assets/logo/codicil-lockup-horizontal-dark.svg">
+      <img src="../assets/logo/codicil-lockup-horizontal.svg" alt="Codicil" width="248">
+    </picture>
+  </a>
+</p>
+
+# How the work is done
+
+> **TL;DR:** No batch of the specification has been written by this procedure yet.
+> Two authors will draft each batch independently, with no access to each other's
+> work, the rest of the repository or the network. The lead will reconcile the two
+> drafts and record every difference. The reading is committed before anyone observes
+> what an implementation does, and those who write the rules never make the
+> observations. The worked rules in the repository today, which show the format, each
+> had one author.
+
+The [charter](../CHARTER.md), section 5, states the principles. This page gives the
+procedure. Where a step has not been carried out yet, it says so.
+
+## 1. Who does what
+
+- **The maintainer** decides every open question. A decision is a *ruling*. It is
+  recorded as data in the library, and [`RULINGS.md`](../RULINGS.md) is generated from
+  that data.
+- **Two authors** draft each batch (a group of definitions or rules drafted together;
+  section 2). They are AI models of two different families. Each
+  works alone, from the sources.
+- **The lead** prepares each batch, reconciles the two drafts, and records the
+  differences. The lead is an AI agent. The lead wrote the worked rules that show the
+  format.
+- **The advisor** reviews each deliverable before it is published. It is an AI model of
+  a different family from the lead.
+- **An operator**, who takes no part in writing or reconciling the rules, starts the
+  author processes.
+- **Observers**, who take no part in writing the rules, run small cases on
+  implementations (section 5).
+
+The authors, the lead and the advisor do not read the source code of any CIL verifier
+or CLR implementation.
+
+## 2. A batch
+
+A batch is a group of definitions or rules drafted together: for example, the
+verification types and the type relations, or the rules for one group of instructions.
+For each batch the lead writes a brief, which says what to write and which sections of
+the standard to start from. The brief gives no reading of those sections.
+
+### What an author is given
+
+An author works in a folder that holds only what
+[`authoring/MANIFEST.tsv`](../authoring/MANIFEST.tsv) lists, the brief, and an empty
+folder for the draft:
+
+- the source documents: the standard as a PDF, a text copy of it for searching, and the
+  augments document (the .NET runtime project's addendum to ECMA-335), each checked
+  against the SHA-256 that [`SOURCES.md`](../SOURCES.md) gives;
+- [`authoring/FORMAT.md`](../authoring/FORMAT.md), which describes the form a draft
+  takes;
+- the Lean files the draft builds on. They give the form of a rule, which is a *clause
+  tree*: one line for each named condition, or *clause*. They give the form in which a
+  clause's sources are recorded, and the form of a *finding*, an open question about
+  how to read the standard. They state the two working conventions in force, each a
+  working rule for a whole class of findings ([`conventions.md`](conventions.md)).
+  They hold the placeholder state (what a rule reads, which today holds only the stack),
+  the form of a *family* (the instructions that one rule covers), and one worked rule,
+  `ldloc`, with the one finding it cites (F-006), as an example of the format;
+- the definitions already agreed in earlier batches, when there are any.
+
+An author is not given the other worked rules, their findings, the other author's draft,
+or the history of the repository.
+[`scripts/author_copy.py`](../scripts/author_copy.py) builds the folder from the
+manifest and writes a record of every file in it with its SHA-256.
+
+### One prompt
+
+Both authors are started from the same fixed prompt. The lead fills in the name of the
+batch and the list of files, and nothing else. The prompt tells an author to read the
+format and the brief, to work from the sources alone, to record a finding wherever the
+text does not settle a question, and to set aside anything it knows of how an
+implementation behaves. It also tells the author that a second author is writing the
+same batch independently, and that differences between the two drafts are wanted,
+because they show where the text can be read in more than one way. The advisor reviews
+the prompt before its first use. The prompt is kept outside the published repository.
+
+### How an author is confined
+
+The confinement is enforced by the author's process, not left to the author. Each
+author runs in a sandbox in which:
+
+1. there is no network;
+2. no instruction file or memory file is loaded, so that nothing reaches the author
+   but the prompt and the folder;
+3. the history of the repository cannot be seen;
+4. nothing can be read outside the author's folder and the Lean toolchain.
+
+Before the first batch, a test run of each author process must show all four, and the
+advisor checks the records of both test runs. **Those test runs have not yet been
+made.** Until they have, no batch starts.
+
+Each draft records how its author was confined. If an author reaches the network, or
+reads a file in neither its folder nor the Lean toolchain, its draft is discarded, the
+batch is drafted again by a fresh author, and the breach is recorded with the batch.
+Where an author process keeps a log of the files it opened, a script checks every path
+in the log against the folder and the toolchain. That is a second check; the
+confinement rests on the sandbox.
+
+After an author has finished, `scripts/author_copy.py verify` compares its folder with
+the record made when the folder was built. A file the author was given must be
+unchanged, and anything new must be part of the draft.
+
+## 3. Reconciling two drafts
+
+The lead reads the two drafts side by side and writes the reconciled text.
+
+- Where the drafts agree, the reconciled text says what they say.
+- Where they differ, the difference is recorded in `DIFFERENCES.md` as a question, with
+  what each draft says and the passage each rests on. Two careful readers disagreeing
+  is evidence that the standard can be read in two ways at that point. The lead does
+  not settle such a question by choosing the reading it prefers. The lead records it as
+  a finding, with a *working choice*: the reading the rules use until the maintainer
+  rules on the finding.
+- Where the lead has written a rule before the authors draft it, as it has for the
+  worked rules, that rule is a third draft. It is compared with the two drafts in the
+  same way, and it has no more weight than either.
+
+Each family's generated page says how its rule was written: by two blind authors (two
+authors, neither of whom saw the other's draft), by one author as an example, or by one
+author as a third draft (a rule the lead has written before the authors draft it, as in
+the last item above). Every worked rule in the repository today had one author.
+
+## 4. Checks before anything is published
+
+Before each push:
+
+- the library builds, which checks every proof;
+- the audit runs `#print axioms` on every theorem, to list the axioms each theorem
+  depends on, and looks for the constructs the project does not allow
+  ([`ALLOWED.md`](../ALLOWED.md));
+- the pages under [`docs/generated/`](generated/README.md) are regenerated, and what is
+  committed must be exactly what the source generates;
+- the advisor reviews the final state of what is to be pushed.
+
+The first three also run in the repository's CI workflow, on every push to `main` and
+on every pull request. The workflow fails
+if any of them fails.
+
+These checks show that the proofs hold and that the pages match the source. They do
+not show that a rule reads the standard correctly. That is checked by reading the rule
+beside the passage it cites (each family's [generated page](generated/README.md) gives
+the citation of each clause), and by anyone who reads a rule and opens an issue. From
+the first batch on, it will also be checked by the second author's independent draft
+of the same rule.
+
+## 5. Observing implementations
+
+The [charter](../CHARTER.md), sections 2, 3 and 5, sets the rule: no rule rests on an
+implementation, and observations are kept apart from the rules. The procedure is:
+
+1. **The reading comes first.** A batch, with its findings, its working choices and the
+   other readings of each finding, is committed before any observation of it is made.
+   The commit is recorded with the batch.
+2. **The lead writes an observation request** for a finding: the smallest instruction
+   sequence for which the readings give different verdicts, and the verdict each
+   reading gives. The request says nothing about what an implementation might do.
+   Requests are in [`observations/`](../observations/README.md).
+3. **Observers run the cases** on named implementations, with the versions recorded.
+   They take the cases from this repository as published, run each implementation as a
+   black box, and note its verdict.
+4. **The results go to the maintainer.** The authors, the lead and the advisor do not
+   see them until the maintainer passes them on with a ruling.
+5. **Only a ruling may cite an observation.** The authors, the lead and the advisor may
+   not argue from one. Where the text is clear and an implementation differs, the rule
+   follows the text, and the difference is listed as a *divergence* with the
+   observation's identifier.
+
+One request has been written so far. No observation has been made.
+
+## 6. The generated pages
+
+[`Tools/GenDocs.lean`](../Tools/GenDocs.lean) works in two steps. It first writes
+everything the pages show to one data file,
+[`docs/generated/codicil.json`](generated/codicil.json). The file lists the families
+and the groups of shared clauses. For each clause it gives the kind, the sources and
+the Lean line that states it. It also lists the findings with their readings, the
+rulings, the conventions, the definitions the rules use, the headings of the augments
+document, and the sections of the standard that are cited. The generator then reads
+that file back and renders every page from it and from nothing else.
+
+Every family, clause, finding, ruling and cited section has an identifier that does
+not change when a page is moved or renamed: a family name, a dotted clause name such
+as `callvirt.calls.method`, a finding identifier such as `F-006`, a ruling identifier such
+as `R-001`, or a section number such as `III.3.19`. Links use these identifiers.
+
+## 7. Planned work
+
+**A documentation site.** A site on GitHub Pages is planned. It is not built yet. Work
+on it starts when the first batch of rules for the first slice (the first group of
+instructions to be covered) has been reconciled and the maintainer says so. It will be
+rendered from the same data file as the pages in section 6. Until then the repository
+has no site tooling, no deployment workflow and no dependency for one.
+
+**A command-line driver.** A command-line driver and an input format are planned, so
+that anyone can give the checker a case from outside and get its verdict and the
+clauses that failed. Neither is built yet. The driver will use the same stable
+identifiers as the generated data file (section 6). It is tooling, outside the
+specification library. Work on it starts when the first batch of rules for the first
+slice has been reconciled and the maintainer says so. It ships with milestone 2.
+
+**Milestone releases.** Three milestones are planned:
+
+1. Milestone 1: the shared definitions and their laws, reconciled and ruled on.
+2. Milestone 2: the rules for the first slice, with the driver.
+3. Milestone 3: the certificate checker and the solver for that slice.
+
+At each milestone, after the maintainer's approval, a version tag is prepared, with
+release notes that say what is proved, what is tested and what is not yet written. The
+maintainer publishes the release. The status table in the [README](../README.md) names
+the milestone reached. No milestone has been reached yet.

@@ -1,0 +1,600 @@
+import Codicil.Instr
+
+/-!
+# Every family, finding and ruling, and the checks across them
+
+Each family module proves the checks on its own form. This module lists the
+families and proves the checks that hold only of the library as a whole: no two
+findings share a number, every finding is cited or says why not, every clause
+belongs to a family or to the prefix lines, and the rulings are well formed.
+
+The documentation is generated from these lists, so a family that is not listed
+here has no page.
+-/
+
+namespace Codicil
+
+/-- A family with its clauses named as clauses of an instruction. -/
+def Family.map {C D : Type} (g : C → D) (f : Family C) : Family D where
+  name := f.name
+  forms := f.forms
+  parameters := f.parameters
+  describedIn := f.describedIn
+  shape := f.shape.map g
+  authorship := f.authorship
+
+/-- Every family written so far, in the order of their pages. -/
+def families : List (Family Clause) :=
+  [ Ldloc.family.map .ldloc
+  , Stloc.family.map .stloc
+  , Add.family.map .add
+  , Call.family.map .call
+  , Callvirt.family.map .callvirt
+  , Leave.family.map .leave
+  , Ldind.family.map .ldind
+  , Constrained.family.map .constrained ]
+
+/-- No element of the list is repeated. -/
+def distinct {α : Type} [DecidableEq α] : List α → Bool
+  | [] => true
+  | x :: xs => !xs.contains x && distinct xs
+
+/-! ## The whole from its parts
+
+The clauses of the library are the clauses of the prefix lines and of each family
+(`clauseParts`), and its findings are those of each group, of each family, and
+of two modules that own findings but no clause (`findingParts`). A property of
+every clause is proved for each part, from what the family's own module proves,
+and the whole follows. No check evaluates one list of every clause, so the cost
+of a check does not grow faster than the library. -/
+
+/-- A property that holds of every item of every part holds of every item. -/
+theorem all_flatten_of {α : Type} (parts : List (List α)) (p : α → Bool)
+    (h : ∀ part, part ∈ parts → part.all p = true) : parts.flatten.all p = true := by
+  induction parts with
+  | nil => rfl
+  | cons a as ih =>
+    simp only [List.flatten_cons, List.all_append, Bool.and_eq_true]
+    exact ⟨h a (.head _), ih fun q hq => h q (.tail _ hq)⟩
+
+/-- Renaming the clauses of a shape renames the list of its clauses. -/
+theorem Shape.clauses_map {C D : Type} (e : C → D) (sh : Shape C) :
+    (sh.map e).clauses = sh.clauses.map e := by
+  induction sh with
+  | done c => rfl
+  | bind c rest ih => simp [Shape.map, Shape.clauses, ih]
+  | test c rest ih => simp [Shape.map, Shape.clauses, ih]
+  | note c rest ih => simp [Shape.map, Shape.clauses, ih]
+
+/-- If every clause of a family has a source, so has every clause of the family
+when named as a clause of an instruction. -/
+theorem sourced_part {C F : Type} [Clauses C F] (e : C → Clause) (g : F → FindingId)
+    (hinfo : ∀ c, Clauses.info (e c) = (Clauses.info c).map g)
+    (h : ((Clauses.all (C := C)).all fun c => !(Clauses.info c).sources.isEmpty) = true) :
+    ((Clause.of e).all fun d => !(Clauses.info d).sources.isEmpty) = true := by
+  rw [List.all_eq_true] at h
+  simp only [Clause.of, List.all_map, List.all_eq_true, Function.comp]
+  intro c hc
+  have hs := h c hc
+  rw [hinfo]
+  simpa [ClauseInfo.map] using hs
+
+/-- If every clause of a family stands on one line of its rule, every clause of
+the family, named as a clause of an instruction, stands on a line of the rule so
+named. -/
+theorem on_lines_part {C F : Type} [Clauses C F] [DecidableEq C] (f : Family C) (e : C → Clause)
+    (h : f.eachClauseOnce = true) :
+    ((Clause.of e).all fun d => (f.map e).shape.clauses.contains d) = true := by
+  have h' := List.all_eq_true.1 h
+  simp only [Clause.of, List.all_map, List.all_eq_true, Function.comp]
+  intro c hc
+  have h1 : f.shape.clauses.count c = 1 := by simpa using h' c hc
+  have hmem : c ∈ f.shape.clauses := List.count_pos_iff.1 (by omega)
+  show ((f.shape.map e).clauses.contains (e c)) = true
+  rw [Shape.clauses_map]
+  simpa using ⟨c, hmem, rfl⟩
+
+/-! ## Every identifier is listed
+
+The checks below are about the clauses and findings that the lists hold. These two
+theorems say that the lists hold every clause and every finding there is, with
+the one exception named below: a new identifier that is left out of its module's
+list does not build. -/
+
+/-- A clause of a part is in the list of all clauses, if the part lists it. -/
+theorem listed_of_part {C F : Type} [Clauses C F] (e : C → Clause)
+    (hp : (Clauses.all (C := C)).map e ∈ clauseParts) (c : C) (h : c ∈ Clauses.all (C := C)) :
+    e c ∈ Clauses.all (C := Clause) :=
+  List.mem_flatten.2 ⟨_, hp, List.mem_map.2 ⟨c, h, rfl⟩⟩
+
+/-- The identifiers that name no clause. The rule for `call` uses one clause of the
+group for calls, the one on a method that returns a managed pointer, and its type
+of identifiers has room for the group's other four. -/
+def Clause.namesNoClause : Clause → Bool
+  | .call (.calls g) => g != .noByrefReturn
+  | _ => false
+
+/-- Every identifier there is, is in the list of clauses, or is one of the four
+that name no clause. -/
+theorem every_clause_listed (c : Clause) :
+    c.namesNoClause = true ∨ c ∈ Clauses.all (C := Clause) := by
+  cases c with
+  | prefixes c =>
+    exact .inr (listed_of_part .prefixes (by simp [clauseParts, prefixClauses]) c
+      (by cases c <;> (try (rename_i k; cases k)) <;> decide))
+  | call c =>
+    by_cases h : c ∈ Clauses.all (C := Call.Clause)
+    · exact .inr (listed_of_part .call (by simp [clauseParts, Clause.of]) c h)
+    · left
+      revert h
+      cases c <;> (try (rename_i g; cases g)) <;> decide
+  | ldloc c =>
+    exact .inr (listed_of_part .ldloc (by simp [clauseParts, Clause.of]) c
+      (by cases c <;> (try (rename_i g; cases g)) <;> decide))
+  | stloc c =>
+    exact .inr (listed_of_part .stloc (by simp [clauseParts, Clause.of]) c
+      (by cases c <;> (try (rename_i g; cases g)) <;> decide))
+  | add c =>
+    exact .inr (listed_of_part .add (by simp [clauseParts, Clause.of]) c
+      (by cases c <;> (try (rename_i g; cases g)) <;> decide))
+  | callvirt c =>
+    exact .inr (listed_of_part .callvirt (by simp [clauseParts, Clause.of]) c
+      (by cases c <;> (try (rename_i g; cases g)) <;> decide))
+  | leave c =>
+    exact .inr (listed_of_part .leave (by simp [clauseParts, Clause.of]) c
+      (by cases c <;> (try (rename_i g; cases g)) <;> decide))
+  | ldind c =>
+    exact .inr (listed_of_part .ldind (by simp [clauseParts, Clause.of]) c
+      (by cases c <;> (try (rename_i g; cases g)) <;> decide))
+  | constrained c =>
+    exact .inr (listed_of_part .constrained (by simp [clauseParts, Clause.of]) c
+      (by cases c <;> (try (rename_i g; cases g)) <;> decide))
+
+/-- A finding of a part is in the list of all findings, if the part lists it. -/
+theorem finding_listed_of_part {F : Type} [Findings F] (e : F → FindingId)
+    (hp : (Findings.all (F := F)).map e ∈ findingParts) (x : F) (h : x ∈ Findings.all (F := F)) :
+    e x ∈ Findings.all (F := FindingId) :=
+  List.mem_flatten.2 ⟨_, hp, List.mem_map.2 ⟨x, h, rfl⟩⟩
+
+/-- Every finding there is, is in the list of findings. -/
+theorem every_finding_listed (x : FindingId) : x ∈ Findings.all (F := FindingId) := by
+  cases x with
+  | prefixes x =>
+    exact finding_listed_of_part .prefixes (by simp [findingParts]) x (by cases x <;> decide)
+  | calls x =>
+    exact finding_listed_of_part .calls (by simp [findingParts]) x (by cases x <;> decide)
+  | ldloc x =>
+    exact finding_listed_of_part .ldloc (by simp [findingParts]) x (by cases x <;> decide)
+  | stloc x =>
+    exact finding_listed_of_part .stloc (by simp [findingParts]) x (by cases x <;> decide)
+  | add x =>
+    exact finding_listed_of_part .add (by simp [findingParts]) x (by cases x <;> decide)
+  | call x =>
+    exact finding_listed_of_part .call (by simp [findingParts]) x (by cases x <;> decide)
+  | callvirt x =>
+    exact finding_listed_of_part .callvirt (by simp [findingParts]) x (by cases x <;> decide)
+  | leave x =>
+    exact finding_listed_of_part .leave (by simp [findingParts]) x (by cases x <;> decide)
+  | ldind x =>
+    exact finding_listed_of_part .ldind (by simp [findingParts]) x (by cases x <;> decide)
+  | constrained x =>
+    exact finding_listed_of_part .constrained (by simp [findingParts]) x (by cases x <;> decide)
+  | augments x =>
+    exact finding_listed_of_part .augments (by simp [findingParts]) x (by cases x <;> decide)
+  | unowned x =>
+    exact finding_listed_of_part .unowned (by simp [findingParts]) x (by cases x <;> decide)
+
+/-! ## Families and clauses -/
+
+/-- No two families share a name. -/
+theorem family_names_distinct : distinct (families.map (·.name)) = true := by decide
+
+/-- A clause that stands on a line of a listed family's rule stands on a line. -/
+theorem line_in_families (fam : Family Clause) (hf : fam ∈ families) (part : List Clause)
+    (h : (part.all fun d => fam.shape.clauses.contains d) = true) :
+    (part.all fun c =>
+      families.any (fun f => f.shape.clauses.contains c) || prefixClauses.contains c) = true := by
+  rw [List.all_eq_true] at h ⊢
+  intro c hc
+  simp only [Bool.or_eq_true, List.any_eq_true]
+  exact Or.inl ⟨fam, hf, h c hc⟩
+
+/-- Every clause stands on a line of some family's rule, or is one of the clauses
+of the prefix lines. Proved for each family from its own `eachClauseOnce`. -/
+theorem every_clause_has_a_line :
+    ((Clauses.all (C := Clause)).all fun c =>
+      families.any (fun f => f.shape.clauses.contains c) || prefixClauses.contains c) = true := by
+  refine all_flatten_of clauseParts _ fun part h => ?_
+  simp only [clauseParts, List.mem_cons, List.not_mem_nil, or_false] at h
+  rcases h with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+  · rw [List.all_eq_true]
+    intro c hc
+    simp only [Bool.or_eq_true]
+    exact Or.inr (by simpa using hc)
+  · exact line_in_families _ (by simp [families]) _ (on_lines_part Ldloc.family .ldloc Ldloc.eachClauseOnce)
+  · exact line_in_families _ (by simp [families]) _ (on_lines_part Stloc.family .stloc Stloc.eachClauseOnce)
+  · exact line_in_families _ (by simp [families]) _ (on_lines_part Add.family .add Add.eachClauseOnce)
+  · exact line_in_families _ (by simp [families]) _ (on_lines_part Call.family .call Call.eachClauseOnce)
+  · exact line_in_families _ (by simp [families]) _ (on_lines_part Callvirt.family .callvirt Callvirt.eachClauseOnce)
+  · exact line_in_families _ (by simp [families]) _ (on_lines_part Leave.family .leave Leave.eachClauseOnce)
+  · exact line_in_families _ (by simp [families]) _ (on_lines_part Ldind.family .ldind Ldind.eachClauseOnce)
+  · exact line_in_families _ (by simp [families]) _ (on_lines_part Constrained.family .constrained Constrained.eachClauseOnce)
+
+/-- Every clause of the prefix lines stands on one of them: the lines for an
+instruction with both prefixes hold them all. -/
+theorem every_prefix_clause_has_a_line :
+    (prefixClauses.all fun c =>
+      (prefixShape true true (Ldind.shape.map .ldind)).clauses.contains c) = true := by
+  decide
+
+/-- With the prefix lines in front, a rule is well kinded exactly when it is well
+kinded without them: each prefix line that is a `test` carries a condition, and
+the one that is a `note` carries a clause that cannot fail. This holds of every
+rule, whatever stands under the prefix lines. -/
+theorem prefix_lines_well_kinded (v c : Bool) (sh : Shape Clause) :
+    (prefixShape v c sh).wellKinded = sh.wellKinded := by
+  cases v <;> cases c <;> rfl
+
+/-- Every clause has a source. Proved for each family from its own `sourced`. -/
+theorem every_clause_sourced :
+    ((Clauses.all (C := Clause)).all fun c => !(Clauses.info c).sources.isEmpty) = true := by
+  refine all_flatten_of clauseParts _ fun part h => ?_
+  simp only [clauseParts, List.mem_cons, List.not_mem_nil, or_false] at h
+  rcases h with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+  · exact sourced_part .prefixes .prefixes (fun _ => rfl) Prefixes.sourced
+  · exact sourced_part .ldloc .ldloc (fun _ => rfl) Ldloc.sourced
+  · exact sourced_part .stloc .stloc (fun _ => rfl) Stloc.sourced
+  · exact sourced_part .add .add (fun _ => rfl) Add.sourced
+  · exact sourced_part .call (WithGroup.elim FindingId.calls FindingId.call) (fun _ => rfl) Call.sourced
+  · exact sourced_part .callvirt (WithGroup.elim FindingId.calls FindingId.callvirt) (fun _ => rfl) Callvirt.sourced
+  · exact sourced_part .leave .leave (fun _ => rfl) Leave.sourced
+  · exact sourced_part .ldind .ldind (fun _ => rfl) Ldind.sourced
+  · exact sourced_part .constrained (WithGroup.elim FindingId.calls FindingId.constrained) (fun _ => rfl) Constrained.sourced
+
+/-! ## Findings -/
+
+/-- The numbers of the findings, in order. -/
+def findingNumbers : List Nat :=
+  (Findings.all (F := FindingId)).map fun f => (Findings.info f).number
+
+/-- No two findings share a number. -/
+theorem finding_numbers_distinct : distinct findingNumbers = true := by decide
+
+/-- Every finding gives at least one reading other than the working choice. -/
+theorem findings_have_readings : findingsHaveReadings FindingId = true := by decide
+
+/-- A finding that says why no clause cites it yet gives a reason: the text is not
+empty. -/
+theorem pending_reasons_given :
+    ((Findings.all (F := FindingId)).all fun x => (Findings.info x).pending != some "") = true := by
+  refine all_flatten_of findingParts _ fun part h => ?_
+  simp only [findingParts, List.mem_cons, List.not_mem_nil, or_false] at h
+  rcases h with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> decide
+
+/-- Every place in the augments document that a finding is about names a heading
+that is in the table, under its area, and, where it names a section, one that the
+heading amends. The same is checked below for the places that clauses and shared
+definitions cite. -/
+theorem finding_places_known :
+    ((Findings.all (F := FindingId)).all fun x =>
+      (Findings.info x).about.all Place.augmentKnown) = true := by
+  refine all_flatten_of findingParts _ fun part h => ?_
+  simp only [findingParts, List.mem_cons, List.not_mem_nil, or_false] at h
+  rcases h with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> decide
+
+/-- The clauses that can cite a finding. A clause's sources can name only the
+findings of its own family and of the groups its family uses, so a finding of a
+family can be cited only by that family's clauses, and a finding of the group for
+calls only by the clauses of the families that use the group. No clause can name
+a finding of the augments document or one that no module owns.
+`citers_complete` proves that this leaves no citing clause out. -/
+def FindingId.citers : FindingId → List Clause
+  | .prefixes _ => prefixClauses
+  | .calls _ => Clause.of .call ++ Clause.of .callvirt ++ Clause.of .constrained
+  | .ldloc _ => Clause.of .ldloc
+  | .stloc _ => Clause.of .stloc
+  | .add _ => Clause.of .add
+  | .call _ => Clause.of .call
+  | .callvirt _ => Clause.of .callvirt
+  | .leave _ => Clause.of .leave
+  | .ldind _ => Clause.of .ldind
+  | .constrained _ => Clause.of .constrained
+  | .augments _ | .unowned _ => []
+
+/-- Does some clause cite the finding? -/
+def FindingId.cited (x : FindingId) : Bool :=
+  x.citers.any fun c => (Clauses.findingsOf c).contains x
+
+/-- Every clause that cites a finding is among the clauses that can cite it.
+Proved for the clauses of each part. -/
+theorem citers_complete :
+    ((Clauses.all (C := Clause)).all fun c =>
+      (Clauses.findingsOf c).all fun x => x.citers.contains c) = true := by
+  refine all_flatten_of clauseParts _ fun part h => ?_
+  simp only [clauseParts, List.mem_cons, List.not_mem_nil, or_false] at h
+  rcases h with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> decide
+
+/-- Every finding is cited by a clause, or says why none cites it yet; and none
+does both. Proved for the findings of each part, against the clauses that can
+cite them. -/
+theorem findings_cited_or_pending :
+    ((Findings.all (F := FindingId)).all fun x =>
+      x.cited != (Findings.info x).pending.isSome) = true := by
+  refine all_flatten_of findingParts _ fun part h => ?_
+  simp only [findingParts, List.mem_cons, List.not_mem_nil, or_false] at h
+  rcases h with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> decide
+
+/-! ## Rulings -/
+
+/-- Every ruling made so far, with the finding it rules on. -/
+def rulings : List (FindingId × Ruling) :=
+  (Findings.all (F := FindingId)).filterMap fun x => (Findings.info x).ruling.map fun r => (x, r)
+
+/-- No two rulings share a number. -/
+theorem ruling_numbers_distinct : distinct (rulings.map (·.2.number)) = true := by decide
+
+/-- Every ruling chooses a reading its finding lists. -/
+theorem rulings_choose_a_reading : rulingsChooseAReading FindingId = true := by decide
+
+/-- A ruling that follows an observed behaviour names the observation, and no
+other ruling names one. No ruling has been made yet, so this and the two theorems
+above hold of an empty list today. -/
+theorem observed_rulings_name_the_observation :
+    (rulings.all fun xr => decide (xr.2.basis = .observed) == xr.2.observation.isSome) = true := by
+  decide
+
+/-! ## Open points
+
+Points raised against a rule written so far that are not settled. Each is printed
+on the family's page, and is to be taken up when the rule is drafted again. -/
+
+/-- The open points against each family's rule, by the family's name. -/
+def openPoints : List (String × List String) :=
+  [ ("stloc", [ "§III.1.8.1.2.2 allows a controlled-mutability managed pointer only in certain \
+         operand positions and calls every other use invalid. The placeholder types do \
+         not tell such a pointer from another managed pointer, so the rule states no \
+         such condition." ])
+  , ("add", [ "§III.1.8.1.2.2 allows a controlled-mutability managed pointer only in certain \
+         operand positions and calls every other use invalid. The placeholder types do \
+         not tell such a pointer from another managed pointer, so the rule states no \
+         such condition." ])
+  , ("leave",
+      [ "The descriptions of endfilter and endfinally say that it is not valid to execute a \
+         leave within a filter, a fault handler or a finally handler. The rule follows \
+         §I.12.4.2.8.2.8 alone and accepts such a leave when its target is within the same \
+         region. Finding F-020."
+      , "Finding F-005 says that its readings of \"disjoint\" agree on every exception table \
+         that §I.12.4.2.7 allows. That is argued in the finding and is not proved in the \
+         library. The rule does not check the table against §I.12.4.2.7." ])
+  , ("call",
+      [ "The Correctness paragraph of §III.3.19 asks for arguments of the correct type. The \
+         rule states no condition of validity on the type of an argument. Finding F-001 \
+         says why, and gives the reading under which a wrong argument type is invalid."
+      , "§III.3.19 says that a global method shall be static. The rule does not read whether \
+         the method is global."
+      , "The rule covers the typical use of call only. Constructors, the tail. prefix and \
+         the restriction on calling a non-final virtual method are not covered."
+      , "Whether the method is accessible is read as one fact about the method. For family \
+         access, §I.8.5.3.2 adds a requirement for verifiable code on the item the member \
+         is accessed through, and the rule does not state it."
+      , "§I.12.4.1.4 says that for a method on an object the this pointer is an object \
+         reference, and §I.12.3.2.1 that a managed pointer may not be passed where an \
+         unmanaged pointer is required. Table II.2 marks a call to an instance method of an \
+         interface invalid. The rule states none of these as a condition of validity. \
+         Finding F-001 records the first two."
+      , "§III.1.8.1.2.2 allows a controlled-mutability managed pointer only in certain \
+         operand positions and calls every other use invalid. The placeholder types do \
+         not tell such a pointer from another managed pointer, so the rule states no \
+         such condition." ])
+  , ("callvirt",
+      [ "Partition II says that callvirt shall not be used with unboxed value types. The \
+         rule has no condition about value types. Finding F-018."
+      , "§I.12.4.1.3 says that the method token shall refer to a virtual method on a class \
+         that is a direct ancestor of the class of the first argument. The rule does not \
+         require the method to be virtual. Finding F-019."
+      , "The Correctness paragraph of §III.4.2 asks that the values on the stack correspond \
+         to the types of the parameters. The rule states no condition of validity on the \
+         type of an argument. Finding F-001."
+      , "Family access, the kind of the this pointer and the direction of pointer \
+         arguments: as for call."
+      , "§III.1.8.1.2.2 allows a controlled-mutability managed pointer only in certain \
+         operand positions and calls every other use invalid. The placeholder types do \
+         not tell such a pointer from another managed pointer, so the rule states no \
+         such condition." ])
+  , ("ldind",
+      [ "The Correctness paragraph of §III.3.42 asks that ldind be used in a manner \
+         consistent with the type of the pointer. The rule states no such condition of \
+         validity. Finding F-027."
+      , "The Description asks that the address be aligned for the type. The state the rule \
+         reads records no alignment, and no clause states the requirement." ])
+  , ("constrained",
+      [ "The augments document also permits the prefix on call and ldftn, for a virtual \
+         static method of an interface. The rule covers the callvirt form only: it rejects \
+         constrained. call, and that rejection is wrong for such a method; constrained. ldftn \
+         cannot be written, since ldftn is not among the instructions written so far."
+      , "The points against callvirt about a virtual method (finding F-019) and about \
+         family access apply here too."
+      , "The rule asks that the type ptr points to be the same type as thisType. Whether \
+         §III.2.1 means identity of types, identity of verification types or the standard's \
+         pointer-element-compatible-with relation is finding F-024. Its working choice is to \
+         be looked at again when the type definitions are written."
+      , "§III.1.8.1.2.2 allows a controlled-mutability managed pointer only in certain \
+         operand positions and calls every other use invalid. The placeholder types do \
+         not tell such a pointer from another managed pointer, so the rule states no \
+         such condition." ]) ]
+
+/-- Every list of open points is for a family that exists. -/
+theorem open_points_name_families :
+    (openPoints.all fun np => families.any fun f => f.name == np.1) = true := by
+  decide
+
+/-! ## Everything that cites the sources
+
+The augments document amends sections of the standard. Whatever cites a section
+has to take account of an amendment to it: a family's rule, a group of shared
+clauses, a shared definition, and later the judgments on whole methods. Each of
+them is listed here with the places it cites. The checks below are proved for
+each of them in turn. -/
+
+/-- The shared definitions written so far. -/
+def definitions : List Definition := [addTable]
+
+/-- What kind of thing cites the sources. -/
+inductive CitingKind where
+  | family | group | definition
+  deriving DecidableEq, Repr
+
+/-- Something that cites the sources, with the places it cites. -/
+structure Citing where
+  kind : CitingKind
+  name : String
+  places : List Place
+
+/-- The places the clauses cite. -/
+def placesOf {C F : Type} [Clauses C F] (cs : List C) : List Place :=
+  cs.flatMap fun c =>
+    (Clauses.info c).sources.filterMap fun
+      | .text place => some place
+      | .finding _ => none
+
+/-- Is the clause one of a shared group, stated on a family's line? Its places
+are then counted once, under the group. -/
+def Clause.ofGroup : Clause → Bool
+  | .call (.calls _) | .callvirt (.calls _) | .constrained (.calls _) => true
+  | _ => false
+
+/-- Everything that cites the sources. A family is counted with the section that
+describes it and the places its own clauses cite. -/
+def citing : List Citing :=
+  (families.map fun f =>
+    { kind := .family, name := f.name
+      places := f.describedIn :: placesOf (f.shape.clauses.filter fun c => !c.ofGroup) })
+  ++ [ { kind := .group, name := "prefixes", places := placesOf (Clauses.all (C := Prefixes.Clause)) }
+     , { kind := .group, name := "calls", places := placesOf (Clauses.all (C := Calls.Clause)) } ]
+  ++ definitions.map fun d => { kind := .definition, name := d.name, places := d.cites }
+
+/-- The sections of the standard it cites. -/
+def Citing.sections (u : Citing) : List (Partition × List Nat) :=
+  u.places.filterMap fun
+    | .standard p sect _ => some (p, sect)
+    | _ => none
+
+/-- Does it cite the heading of the augments document? -/
+def Citing.citesAugment (u : Citing) (a : Augment) : Bool :=
+  u.places.any fun
+    | .augment area heading _ _ => area == a.area && heading == a.title
+    | .augmentHeading area heading => area == a.area && heading == a.title
+    | .standard _ _ _ => false
+
+/-- Does the heading amend a section it cites, a section within one, or a
+section containing one? -/
+def Citing.touchedBy (u : Citing) (a : Augment) : Bool :=
+  a.amends.any fun x => u.sections.any fun (p, sect) => x.touches p sect
+
+/-- A recorded reason why something cites a section that the augments document
+amends, without citing the amendment. -/
+structure AugmentNote where
+  /-- The name of the family, group or definition. -/
+  name : String
+  /-- The line of the heading, as in `Codicil.augments`. -/
+  line : Nat
+  reason : String
+
+def augmentNotes : List AugmentNote :=
+  [ { name := "call", line := 846
+      reason := "This heading changes the Description of call to include calls to virtual \
+        static methods. The call rule written so far covers only the typical use of call and \
+        treats no virtual static method. The rule for the amended call is to be written with \
+        the rules for the first slice, the first group of instructions the project covers." }
+  , { name := "call", line := 771
+      reason := "The text under this heading replaces the first paragraph of §II.15.2, on \
+        static methods, to cover static virtual methods. The call rule cites a later \
+        sentence of §II.15.2, on abstract virtual methods, which the text leaves as it is. \
+        The call rule written so far treats no static virtual method; finding F-017 says \
+        so." }
+  , { name := "call", line := 1224
+      reason := "The text under this heading says that implicit argument coercion as \
+        defined in §III.1.6 does not match existing practice. It gives one example and no \
+        replacement wording, so there is nothing to apply. The doubt it casts on §III.1.6 \
+        is recorded in finding F-001." }
+  , { name := "calls", line := 1224
+      reason := "As for call: the text gives one example and no replacement wording, so \
+        there is nothing to apply. The doubt it casts on §III.1.6 is recorded in finding \
+        F-001." }
+  , { name := "callvirt", line := 434
+      reason := "For §III.4.2 the text adds two exceptions that callvirt may throw when it \
+        runs. It changes no condition under Correctness or Verifiability." }
+  , { name := "calls", line := 434
+      reason := "As for callvirt: for §III.4.2 the text adds two exceptions that callvirt \
+        may throw when it runs. It changes no condition under Correctness or \
+        Verifiability." }
+  , { name := "constrained", line := 434
+      reason := "In §III.2.1 the text extends the paragraph on the case where ptr, the \
+        managed pointer operand, is boxed. In §III.4.2 it adds two exceptions that the call \
+        may throw when it runs. It changes no condition under Correctness or Verifiability." }
+  , { name := "constrained", line := 802
+      reason := "The text under this heading permits the prefix on call and ldftn as well \
+        as on callvirt. The clause that says which instruction the prefix may precede is \
+        one of the prefix clauses, `prefixes.permitted.constrained`. That clause cites this \
+        heading and says what it leaves out. The rest of this rule is for the callvirt form \
+        only." }
+  , { name := "constrained", line := 1078
+      reason := "The text adds a case to what the prefixed call does when it runs: it throws \
+        an exception at the call site when thisType, the type the prefix names, is \
+        ByRefLike and does not implement the method. It states no condition of verification. \
+        The rule requires boxed thisType to be verifier-assignable-to the type the method \
+        belongs to. Whether the text bears on that condition when thisType cannot be boxed is \
+        left to be considered when the type definitions are written." }
+  , { name := "prefixes", line := 434
+      reason := "In §III.2.1 the text extends the paragraph on the case where ptr, the \
+        managed pointer operand, is boxed. It changes nothing about which instruction a \
+        prefix may precede, or about how prefixes combine." }
+  , { name := "prefixes", line := 1078
+      reason := "The text adds a case to what a call with the constrained. prefix does when \
+        it runs. It changes nothing about which instruction a prefix may precede, or about \
+        how prefixes combine." } ]
+
+/-- The headings that touch a section it cites, and that it neither cites nor
+has a note for. By line. -/
+def Citing.overlooked (u : Citing) : List Nat :=
+  (augments.filter fun a =>
+    u.touchedBy a && !u.citesAugment a
+      && !(augmentNotes.any fun n => n.name == u.name && n.line == a.line)).map (·.line)
+
+/-- No two of the things that cite the sources share a name, so a note names one. -/
+theorem citing_names_distinct : distinct (citing.map (·.name)) = true := by decide
+
+/-- **No amendment is overlooked.** Where the augments document touches a section
+that a family, a group of shared clauses or a shared definition cites, it cites
+the amendment or a note says why not. -/
+theorem no_augment_overlooked : (citing.all fun u => u.overlooked.isEmpty) = true := by
+  simp only [citing, families, definitions, List.map_cons, List.map_nil, List.cons_append,
+    List.nil_append, List.all_cons, List.all_nil, Bool.and_true, Bool.and_eq_true]
+  repeat' apply And.intro
+  all_goals decide
+
+/-- Every note is for something that exists and a heading that exists, and is
+needed: the heading touches a section it cites, and it does not cite the
+heading. -/
+theorem augment_notes_needed :
+    (augmentNotes.all fun n =>
+      citing.any fun u =>
+        u.name == n.name
+          && augments.any fun a => a.line == n.line && u.touchedBy a && !u.citesAugment a)
+      = true := by
+  simp only [augmentNotes, List.all_cons, List.all_nil, Bool.and_true, Bool.and_eq_true]
+  repeat' apply And.intro
+  all_goals decide
+
+/-- Every citation of the augments document by a family, a group of shared
+clauses or a shared definition names a heading that is in the table, under its
+area, and, where it names a section, one that the heading amends.
+`finding_places_known` says the same of the places the findings are about. -/
+theorem augment_places_known :
+    (citing.all fun u => u.places.all Place.augmentKnown) = true := by
+  simp only [citing, families, definitions, List.map_cons, List.map_nil, List.cons_append,
+    List.nil_append, List.all_cons, List.all_nil, Bool.and_true, Bool.and_eq_true]
+  repeat' apply And.intro
+  all_goals decide
+
+end Codicil

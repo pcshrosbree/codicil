@@ -28,12 +28,35 @@ structure Amended where
   partition : Partition
   /-- The number of the section meant. -/
   sect : List Nat
-  /-- The section number as the document prints it, where that is not the section
-  meant. -/
-  printedAs : Option String := none
-  /-- The finding that records the misprint, where there is one. -/
-  finding : Option String := none
   deriving DecidableEq, Repr
+
+/-- A reference to a section that the document prints wrongly.
+
+The test for how a misprint is recorded: read the printed reference as it stands,
+taking its letters as the partition and its numbers in order. If that names the
+partition and the numbers of the section meant, the misprint is one of
+punctuation or spacing only; nothing has to be inferred, and a note records it.
+Otherwise the printed reference names another section, or none, and which
+section is meant has to be inferred from the text; that is recorded as a finding.
+`misprints_recorded_by_the_test` checks that every entry follows the test. -/
+structure Misprint where
+  /-- The reference as printed. -/
+  printed : String
+  /-- The letters of the printed reference. -/
+  printedPartition : String
+  /-- The numbers of the printed reference, in order. -/
+  printedNumbers : List Nat
+  /-- The section meant. -/
+  partition : Partition
+  sect : List Nat
+  /-- The number of the finding that records the misprint, when it names another
+  section. -/
+  finding : Option Nat := none
+  deriving DecidableEq, Repr
+
+/-- Does the printed reference, read as it stands, name the section meant? -/
+def Misprint.namesTheSection (m : Misprint) : Bool :=
+  m.printedPartition == m.partition.numeral && m.printedNumbers == m.sect
 
 /-- One heading of the augments document. -/
 structure Augment where
@@ -47,6 +70,9 @@ structure Augment where
   heading : String
   /-- The sections amended by the text directly under this heading. -/
   amends : List Amended
+  /-- The references to sections that the heading, or the text directly under it,
+  prints wrongly. -/
+  misprints : List Misprint := []
   /-- What a reader checking the entry should know. -/
   note : String := ""
   deriving Repr
@@ -63,6 +89,13 @@ private def sig1 : String := "1. `(CLASS | VALUETYPE)` cannot be followed by Typ
 private def sig2 : String := "2. `(CMOD_OPT | CMOD_REQ) <TypeSpec>` is invalid"
 private def sig3 : String := "3. Custom modifiers can go in more places than specified"
 private def sig4 : String := "4. BYREF can come before custom modifiers"
+private def sig5 : String := "5. TypeSpecs can encode more than specified"
+
+/-- Items 3 and 5 under "Signatures" both print II.23.21.12 for the grammar of
+Type, which is §II.23.2.12. -/
+private def typeGrammar : Misprint :=
+  { printed := "II.23.21.12", printedPartition := "II", printedNumbers := [23, 21, 12]
+    partition := .II, sect := [23, 2, 12], finding := some 16 }
 
 /-- Every heading of the augments document, in the order of the document. -/
 def augments : List Augment :=
@@ -85,6 +118,7 @@ def augments : List Augment :=
   , { line := 167, area := "Signatures", under := [sig2], heading := psc
       amends := [s .II [23, 2, 7]] }
   , { line := 182, area := "Signatures", heading := sig3, amends := []
+      misprints := [typeGrammar]
       note := "States the issue. The change is under the next heading. The text prints \
         II.23.21.12 for II.23.2.12." }
   , { line := 192, area := "Signatures", under := [sig3], heading := psc
@@ -96,8 +130,9 @@ def augments : List Augment :=
   , { line := 287, area := "Signatures", under := [sig4], heading := psc, amends := []
       note := "Says the change is already made under item 3." }
   , { line := 291, area := "Signatures"
-      heading := "5. TypeSpecs can encode more than specified"
+      heading := sig5
       amends := [s .II [23, 2, 14]]
+      misprints := [typeGrammar]
       note := "Proposes no change of text: it says the grammar of II.23.2.14 is narrower \
         than what is used. The text prints II.23.21.12 for II.23.2.12." }
   -- Heap sizes
@@ -188,9 +223,10 @@ def augments : List Augment :=
       note := "States the issue. The change is under the next heading." }
   , { line := 979, area := "Unsigned data conversion with overflow detection"
       heading := "III.3.19, conv.ovf.to type.un (page 354)"
-      amends :=
-        [ { partition := .III, sect := [3, 29], printedAs := some "III.3.19"
-            finding := some "F-015" } ]
+      amends := [s .III [3, 29]]
+      misprints :=
+        [ { printed := "III.3.19", printedPartition := "III", printedNumbers := [3, 19]
+            partition := .III, sect := [3, 29], finding := some 15 } ]
       note := "The heading prints III.3.19, which is call. The instruction named, and page \
         354, are those of III.3.29." }
   -- Ref Fields
@@ -203,6 +239,9 @@ def augments : List Augment :=
   , { line := 1011, area := "Ref Fields", heading := "I.8.6.1.2", amends := [s .I [8, 6, 1, 2]] }
   , { line := 1015, area := "Ref Fields", heading := "I.8.6.1.3", amends := [s .I [8, 6, 1, 3]] }
   , { line := 1019, area := "Ref Fields", heading := "I.8.7", amends := [s .I [8, 7]]
+      misprints :=
+        [ { printed := "I8.6.1.2", printedPartition := "I", printedNumbers := [8, 6, 1, 2]
+            partition := .I, sect := [8, 6, 1, 2] } ]
       note := "The text prints I8.6.1.2 for I.8.6.1.2." }
   , { line := 1022, area := "Ref Fields", heading := "I.8.9.2", amends := [s .I [8, 9, 2]] }
   , { line := 1025, area := "Ref Fields", heading := "II.14.4.2", amends := [s .II [14, 4, 2]] }
@@ -240,9 +279,10 @@ def augments : List Augment :=
       amends := [s .I [12, 6, 6]] }
   , { line := 1159, area := "Backward branch constraints"
       heading := "Backward branch constraints"
-      amends :=
-        [ { partition := .III, sect := [1, 7, 5], printedAs := some "II.1.7.5"
-            finding := some "F-014" } ]
+      amends := [s .III [1, 7, 5]]
+      misprints :=
+        [ { printed := "II.1.7.5", printedPartition := "II", printedNumbers := [1, 7, 5]
+            partition := .III, sect := [1, 7, 5], finding := some 14 } ]
       note := "The text prints II.1.7.5. The section titled \"Backward branch constraints\" \
         is III.1.7.5." }
   , { line := 1163, area := "Transient pointers", heading := "Transient pointers"
@@ -279,19 +319,122 @@ def Amended.touches (x : Amended) (partition : Partition) (sect : List Nat) : Bo
 def augmentsOf (partition : Partition) (sect : List Nat) : List Augment :=
   augments.filter fun a => a.amends.any fun x => x.touches partition sect
 
-/-- Whether a source, if it cites the augments document, cites a heading that is in
+/-- Whether a place, if it is in the augments document, names a heading that is in
 the table, under its area, for a section that heading amends. -/
-def Source.augmentKnown : Source → Bool
+def Place.augmentKnown : Place → Bool
   | .augment area heading partition sect =>
     augments.any fun a =>
       a.area == area && a.title == heading
         && a.amends.any fun x => x.partition == partition && x.sect == sect
-  | _ => true
+  | .augmentHeading area heading => augments.any fun a => a.area == area && a.title == heading
+  | .standard _ _ _ => true
 
-/-- The table has one entry for each of the document's 76 headings. -/
+/-- The table has 76 entries. That each entry is a heading of the document, and
+that the sections listed for it are the ones the text under it amends, is checked
+by reading the table beside the document, not by Lean. -/
 theorem augments_count : augments.length = 76 := by decide
 
 /-- The entries are in the order of the document. -/
 theorem augments_in_order : (augments.map (·.line)).Pairwise (· < ·) := by decide
+
+/-! ## Misprints
+
+Three references in the document name another section than the one meant. Each
+is a finding. No clause cites them yet; each finding says why. -/
+
+namespace Augments
+
+private def std (p : Partition) (sect : List Nat) (para : String) : Place :=
+  .standard p sect para
+
+inductive FindingId where
+  | branchSection | convSection | typeGrammar
+  deriving DecidableEq, Repr
+
+def FindingId.info : FindingId → Finding
+  | .branchSection =>
+    { number := 14
+      kind := .conflict
+      about :=
+        [ .augment "Backward branch constraints" "Backward branch constraints" .III [1, 7, 5]
+        , std .III [1, 7, 5] "whole section" ]
+      summary := "The augments document says that “Section \"II.1.7.5 Backward branch \
+        constraints\" is deleted”. The section with that title is §III.1.7.5, not a section \
+        of Partition II."
+      workingChoice := "Read as §III.1.7.5: that section is deleted."
+      alternatives :=
+        [ { reading := "Read as printed: the text deletes a section of Partition II that does \
+              not exist, and §III.1.7.5 stands."
+            effect := .rejectsMore } ]
+      pending := some "§III.1.7.5 bears on the verification of a method as a whole. The rule \
+        for that is not yet written, and none of the rules written so far cites the \
+        section." }
+  | .convSection =>
+    { number := 15
+      kind := .conflict
+      about :=
+        [ .augment "Unsigned data conversion with overflow detection"
+            "III.3.19, conv.ovf.to type.un (page 354)" .III [3, 29]
+        , std .III [3, 29] "whole section"
+        , std .III [3, 19] "whole section" ]
+      summary := "A heading of the augments document reads \"III.3.19, conv.ovf.to type.un \
+        (page 354)\". §III.3.19 is call. Both the instruction the heading names and the page \
+        it gives are those of §III.3.29, `conv.ovf.<to type>.un`."
+      workingChoice := "Read as §III.3.29. The text under the heading does not amend call."
+      alternatives :=
+        [ { reading := "Read as printed: the text under the heading amends §III.3.19, call. \
+              What that would change in the rule for call has not been worked out: the text \
+              is about converting a value, and call converts none. The effect recorded is \
+              the nearest of the three, and is not established."
+            effect := .verdictOnly } ]
+      pending := some "No rule for `conv.ovf.<to type>.un` is written yet." }
+  | .typeGrammar =>
+    { number := 16
+      kind := .conflict
+      about :=
+        [ .augmentHeading "Signatures" sig3
+        , .augmentHeading "Signatures" sig5
+        , std .II [23, 2, 12] "whole section" ]
+      summary := "Under \"Signatures\", items 3 and 5 of the augments document refer to \
+        \"II.23.21.12\" for the grammar of Type. The grammar of Type is §II.23.2.12."
+      workingChoice := "Read as §II.23.2.12."
+      alternatives :=
+        [ { reading := "Read as printed: the reference names no section of the standard, and \
+              the two items say nothing about §II.23.2.12. No rule reads the signature \
+              grammars, so no verdict of a rule written so far would change. The effect \
+              recorded is the nearest of the three, and is not established."
+            effect := .verdictOnly } ]
+      pending := some "The signature grammars define metadata, which the checker takes as \
+        given. No rule cites them." }
+
+instance : Findings FindingId where
+  info := FindingId.info
+  all := [.branchSection, .convSection, .typeGrammar]
+
+end Augments
+
+/-- Every misprint in the table, with the line of its heading. -/
+def misprints : List (Nat × Misprint) :=
+  augments.flatMap fun a => a.misprints.map fun m => (a.line, m)
+
+/-- **Misprints are recorded by one test.** A misprint has a finding exactly when
+its printed reference, read as it stands, does not name the section meant. -/
+theorem misprints_recorded_by_the_test :
+    (misprints.all fun lm => lm.2.finding.isSome == !lm.2.namesTheSection) = true := by
+  decide
+
+/-- Every finding a misprint names is a finding about the augments document, and
+every such finding is named by a misprint. -/
+theorem misprint_findings_exist :
+    let named := misprints.filterMap fun lm => lm.2.finding
+    let stated := (Findings.all (F := Augments.FindingId)).map fun f => (Findings.info f).number
+    (named.all stated.contains && stated.all named.contains) = true := by
+  decide
+
+/-- Every place a finding about the augments document cites is in the table. -/
+theorem misprint_findings_cite_the_table :
+    ((Findings.all (F := Augments.FindingId)).all fun f =>
+      (Findings.info f).about.all Place.augmentKnown) = true := by
+  decide
 
 end Codicil
