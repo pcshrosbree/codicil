@@ -46,6 +46,9 @@ does not see the results until the project's maintainer passes them on with a ru
 | [OR-010](requests/OR-010.md) | F-023 | Is a call to a method that returns a managed pointer verifiable? |
 | [OR-011](requests/OR-011.md) | F-021 | Is a store to a local valid when the value's type is verifier-assignable-to the local's type but is not the same type? |
 | [OR-012](requests/OR-012.md) | F-027 | Is `ldind` valid through a pointer to a type that is assignable-to the type the instruction names but is not that type? |
+| [OR-013](requests/OR-013.md) | F-060 | May a `rethrow` stand in a handler that is nested within a catch handler? |
+| [OR-014](requests/OR-014.md) | F-061 | May a `rethrow` stand in a filter that lies within a catch handler? |
+| [OR-015](requests/OR-015.md) | F-028 | When two object types meet at a join, what type does the stack slot get? |
 
 ## Findings without a request
 
@@ -61,3 +64,6 @@ does not see the results until the project's maintainer passes them on with a ru
   these findings. The index by finding says, for each, what is still to be written.
   The other readings of F-015 and F-016 have an effect that is not established; a
   request is written for such a reading once its effect has been worked out.
+- **The other findings of the shared definitions,** those numbered from F-029 on
+  apart from F-060 and F-061. No rule uses the shared definitions yet. Requests for
+  the findings whose readings differ on valid code are still to be written.
