@@ -12,7 +12,7 @@ A worked rule, written to show [the rule format](../../rule-format.md). It is no
 
 ## Clauses
 
-Each clause is one named condition or step of the rule. **Line** is how the clause appears in the rule below: a `bind` line finds a value that later lines use, a `test` line states a condition, a `note` line states something that always holds, and the `done` line gives the result. **Needs** lists the clauses that must hold before this one is checked.
+Each clause is one named condition or step of the rule. **Line** is how the clause appears in the rule below. A `bind` line finds a value that later lines use. A `test` line states a condition. A `note` line, where a rule has one, states something that always holds. The `done` line gives the result. **Needs** lists the clauses that must hold before this one is checked.
 
 | Clause | Line | Kind | Needs | Statement | Sources |
 |---|---|---|---|---|---|
@@ -27,7 +27,7 @@ Each clause is one named condition or step of the rule. **Line** is how the clau
 
 ## Rule
 
-Read from the top, one clause to a line. The names the rule uses are defined in [the definitions](../definitions.md).
+Read the rule from the top, one clause to a line. The names the rule uses are defined in [the definitions](../definitions.md).
 
 ```lean
 def callRule (token : Nat) (s : State Ty) : Rule (Succ Ty) callShape :=
@@ -57,7 +57,7 @@ This table is derived from the rule, not written separately. A condition is repo
 
 ## Open choices
 
-A finding is an open question about how to read the sources, and its working choice is the answer the rules use until the question is ruled on. An accepted instruction of this family rests on the working choices of these findings, through the clauses listed:
+A finding is an open question about how to read the sources. Its working choice is the answer the rules use until the question is ruled on. An accepted instruction of this family rests on the working choices of these findings. Each entry lists the clauses that carry the choice:
 
 - [F-001](../by-finding.md#f-001), through `call_this`, `call_args`
 - [F-009](../by-finding.md#f-009), through `call_token`

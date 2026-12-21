@@ -152,10 +152,10 @@ run_cmd do
     md := md ++ s!"| Described in | {f.describedIn.cite} |\n\n"
     md := md ++ "## Clauses\n\n"
     md := md ++ "Each clause is one named condition or step of the rule. **Line** is how the \
-      clause appears in the rule below: a `bind` line finds a value that later lines use, a \
-      `test` line states a condition, a `note` line states something that always holds, and \
-      the `done` line gives the result. **Needs** lists the clauses that must hold before \
-      this one is checked.\n\n"
+      clause appears in the rule below. A `bind` line finds a value that later lines use. A \
+      `test` line states a condition. A `note` line, where a rule has one, states something \
+      that always holds. The `done` line gives the result. **Needs** lists the clauses that \
+      must hold before this one is checked.\n\n"
     md := md ++ "| Clause | Line | Kind | Needs | Statement | Sources |\n|---|---|---|---|---|---|\n"
     for (c, line) in ownClauses f do
       let info := c.info
@@ -169,8 +169,8 @@ run_cmd do
       md := md ++ s!"| `{clauseName c}` | {line} | {kindText info.kind} | {needs} | \
         {statement} | {sources} |\n"
     md := md ++ "\n## Rule\n\n"
-    md := md ++ "Read from the top, one clause to a line. The names the rule uses are defined \
-      in [the definitions](../definitions.md).\n\n"
+    md := md ++ "Read the rule from the top, one clause to a line. The names the rule uses are \
+      defined in [the definitions](../definitions.md).\n\n"
     match ← sourceOf (ruleDecl f) with
     | some (_, _, _, text) => md := md ++ s!"```lean\n{text}\n```\n\n"
     | none => problems := problems.push s!"no source position for {ruleDecl f}"
@@ -198,10 +198,10 @@ run_cmd do
     if open?.isEmpty then
       md := md ++ "An accepted instruction of this family rests on no open choice.\n"
     else
-      md := md ++ "A finding is an open question about how to read the sources, and its \
-        working choice is the answer the rules use until the question is ruled on. An \
-        accepted instruction of this family rests on the working choices of these findings, \
-        through the clauses listed:\n\n"
+      md := md ++ "A finding is an open question about how to read the sources. Its working \
+        choice is the answer the rules use until the question is ruled on. An accepted \
+        instruction of this family rests on the working choices of these findings. Each entry \
+        lists the clauses that carry the choice:\n\n"
       for fi in open? do
         let cs := fi.clauses.filter fun c => (ownClauses f).any fun (d, _) => d == c
         md := md ++ s!"- [{fi.id}](../by-finding.md#{findingAnchor fi.id}), through "
@@ -231,25 +231,27 @@ run_cmd do
   idx := idx ++ s!"{families.length} families of instructions and prefixes, \
     {ClauseId.all.length} clauses and {findings.length} findings. A clause is one named \
     condition or step of a rule.\n\n"
-  idx := idx ++ "Proved as theorems whenever the library is built. They check the form of \
-    the rules and of their records, not whether a rule reads the standard correctly:\n\n"
+  idx := idx ++ "The following are proved as theorems whenever the library is built. They check \
+    the form of the rules and of their records, not whether a rule reads the standard \
+    correctly:\n\n"
   idx := idx ++ "- Every clause belongs to exactly one rule.\n"
   idx := idx ++ "- Each line of a rule carries a clause of the kind the line requires: a \
     condition on a `bind` or `test` line, a clause that cannot fail on a `note` line, and \
     the definition of the result on the last line.\n"
-  idx := idx ++ "- Every place where a validity clause needs a verifiability clause is \
-    listed with the reason. [The rule format](../rule-format.md), section 5, prints the \
-    list.\n"
+  idx := idx ++ "- Every place where a validity clause needs a verifiability clause to hold \
+    before it is checked is listed with the reason. Section 5 of \
+    [the rule format](../rule-format.md) gives the list.\n"
   idx := idx ++ "- Every clause that rests on a convention, a choice the sources do not \
     make, is listed under a finding.\n"
   idx := idx ++ "- Every finding names at least one clause, or says why it names none yet.\n"
   idx := idx ++ "- Every citation of the augments document names a heading in \
     [the table of headings](augments.md) and a section that heading amends.\n"
-  idx := idx ++ "- Where the augments document amends a section that a family cites, or a \
-    section within it or containing it, a clause of the family cites the amendment, or a \
-    note in [the index by section](by-section.md) says why not.\n\n"
-  idx := idx ++ "Checked by Lean's type checker: every rule has exactly the shape declared \
-    for it, that is, the clauses it uses, in order, each on the kind of line declared.\n"
+  idx := idx ++ "- Where the augments document amends a section that a family cites, a clause \
+    of the family cites the amendment, or a note in [the index by section](by-section.md) \
+    says why not. The same holds for a section within a cited section or containing it.\n\n"
+  idx := idx ++ "Lean's type checker checks that every rule has exactly the shape declared \
+    for it. The shape gives the clauses the rule uses, in order, each on the kind of line \
+    declared.\n"
   IO.FS.writeFile (out / "README.md") idx
 
   -- The index by section of the standard.
@@ -265,14 +267,16 @@ run_cmd do
   cited := cited.qsort fun (p1, s1) (p2, s2) =>
     partitionOrder p1 < partitionOrder p2 || (partitionOrder p1 == partitionOrder p2 && sectLt s1 s2)
   let mut bySec := "# Index by section of the standard\n\n" ++ header
-  bySec := bySec ++ "For each section of ECMA-335 that a clause or a finding cites, this index \
-    lists the clauses that cite it, with the place cited, and the findings about it. A clause \
-    is one named condition or step of a rule. A finding is an open question where the \
-    sources are silent, ambiguous or in conflict; see [the index by finding](by-finding.md). \
-    Where a heading of the augments document amends the section, or a section within it or \
-    containing it, the entry names the heading and its line in \
-    [the table of headings](augments.md). An indented note under it says why a family whose \
-    clauses cite the section does not cite that heading.\n\n"
+  bySec := bySec ++ "This index lists each section of ECMA-335 that a clause or a finding \
+    cites. Under each section it lists the clauses that cite it, with the place cited, and \
+    the findings about it. A clause is one named condition or step of a rule. A finding is \
+    an open question where the sources are silent, ambiguous or in conflict; see \
+    [the index by finding](by-finding.md).\n\n"
+  bySec := bySec ++ "Each entry also lists the headings of the augments document, the .NET \
+    runtime's addendum to ECMA-335, that amend the section, a section within it or a section \
+    containing it, each with its line in [the table of headings](augments.md). An indented \
+    note under a heading says why a family whose clauses cite the section does not cite \
+    that heading.\n\n"
   for (p, sect) in cited do
     bySec := bySec ++ s!"## {sectionName p sect}\n\n"
     for c in ClauseId.all do
@@ -342,8 +346,9 @@ run_cmd do
   byF := byF ++ "A finding is an open question: a place where the sources the project admits \
     are silent, ambiguous or in conflict. Its working choice is the answer the rules use until \
     the question is ruled on. A clause is one named condition or step of a rule; the clauses \
-    listed for a finding are those that carry its working choice. The About line gives the \
-    passages the finding is about.\n\n"
+    listed for a finding are those that carry its working choice. Where the Clauses cell is \
+    empty, no clause carries it yet, and the finding's entry says why. The About line gives \
+    the passages the finding is about.\n\n"
   byF := byF ++ "| Finding | Kind | Clauses |\n|---|---|---|\n"
   let kindOf (fi : Finding ClauseId) : String := match fi.kind with
     | .silent => "silent"

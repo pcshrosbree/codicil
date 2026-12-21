@@ -108,8 +108,8 @@ def ClauseId.info : ClauseId → ClauseInfo
       sources :=
         [ std .III [1, 5] "paragraph 1"
         , .convention "Table III.2 has no row or column for a value type or a typed \
-            reference on the stack. This reading treats such an operand as invalid, \
-            like a cell marked ✗. Is that right?" ] }
+            reference on the stack. This reading treats an instruction with such an \
+            operand as invalid, like a cell marked ✗. Is that right?" ] }
   | .add_valid =>
     { kind := requires invalid
       text := "the cell of Table III.2 for the two operand types is not marked ✗, \
@@ -184,7 +184,7 @@ def ClauseId.info : ClauseId → ClauseInfo
       text := "target is the first byte of an instruction of the method"
       sources :=
         [ std .III [3, 46] "Correctness"
-        , std .III [1, 7, 6] "whole subclause"
+        , std .III [1, 7, 6] "whole section"
         , std .III [1, 7, 2] "paragraph 1" ] }
   | .leave_src_handler =>
     { kind := requires invalid
@@ -306,10 +306,10 @@ def ClauseId.info : ClauseId → ClauseInfo
         , .augment "Static Interface Methods"
             "III.2.1, constrained. - (prefix) invoke a member on a value of a variable type \
               (page 316)" .III [2, 1] ]
-      leftOut := some "This clause accepts only callvirt. Under the heading cited, the augments \
-        document replaces both sentences of the standard cited here, and also permits the \
-        prefix on call and ldftn. Those two forms apply to a virtual static method of an \
-        interface. They need the rules for call and ldftn as the augments document amends \
+      leftOut := some "This clause accepts only callvirt. Under the Static Interface Methods \
+        heading cited, the augments document replaces the two sentences of §III.2.1 cited \
+        here, and permits the prefix on call and ldftn as well as on callvirt. The call and \
+        ldftn forms apply to a virtual static method of an interface. They need the rules for call and ldftn as the augments document amends \
         them, and those rules are not written yet. Until they are, constrained. call and \
         constrained. ldftn are rejected here as invalid, and that is not what the sources say." }
   | .constrained_type_token =>
@@ -341,8 +341,8 @@ def ClauseId.info : ClauseId → ClauseInfo
             returning a managed pointer, but calls upon such methods are not verifiable.\")" ] }
   | .constrained_stack =>
     { kind := requires invalid
-      text := "the stack holds ptr, in the place of the this pointer, and one item for each \
-               parameter"
+      text := "the stack holds ptr, in the position of the this pointer, and one item for \
+               each parameter"
       sources :=
         [ std .III [2, 1] "Stack Transition"
         , std .III [4, 2] "Stack Transition" ] }

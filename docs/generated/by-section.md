@@ -2,7 +2,9 @@
 
 > Generated from the Lean source by `scripts/docs.sh`. Do not edit.
 
-For each section of ECMA-335 that a clause or a finding cites, this index lists the clauses that cite it, with the place cited, and the findings about it. A clause is one named condition or step of a rule. A finding is an open question where the sources are silent, ambiguous or in conflict; see [the index by finding](by-finding.md). Where a heading of the augments document amends the section, or a section within it or containing it, the entry names the heading and its line in [the table of headings](augments.md). An indented note under it says why a family whose clauses cite the section does not cite that heading.
+This index lists each section of ECMA-335 that a clause or a finding cites. Under each section it lists the clauses that cite it, with the place cited, and the findings about it. A clause is one named condition or step of a rule. A finding is an open question where the sources are silent, ambiguous or in conflict; see [the index by finding](by-finding.md).
+
+Each entry also lists the headings of the augments document, the .NET runtime's addendum to ECMA-335, that amend the section, a section within it or a section containing it, each with its line in [the table of headings](augments.md). An indented note under a heading says why a family whose clauses cite the section does not cite that heading.
 
 ## §I.12.4.2.8.1
 
@@ -58,7 +60,7 @@ For each section of ECMA-335 that a clause or a finding cites, this index lists 
 
 ## §III.1.7.6
 
-- [`leave_target`](rules/leave.md): whole subclause
+- [`leave_target`](rules/leave.md): whole section
 
 ## §III.1.8
 
@@ -66,7 +68,7 @@ For each section of ECMA-335 that a clause or a finding cites, this index lists 
 - [`add_stack`](rules/add.md): paragraph 5 ("The verifiability section of each operation description…")
 - [`ldind_stack`](rules/ldind.md): paragraph 5 ("The verifiability section of each operation description…")
 - Finding [F-001](by-finding.md#f-001): paragraph 5
-- Finding [F-004](by-finding.md#f-004): whole clause
+- Finding [F-004](by-finding.md#f-004): whole section
 
 ## §III.1.8.1.1
 
@@ -85,7 +87,7 @@ For each section of ECMA-335 that a clause or a finding cites, this index lists 
 
 ## §III.1.8.1.2.3
 
-- Finding [F-008](by-finding.md#f-008): whole subclause
+- Finding [F-008](by-finding.md#f-008): whole section
 - Finding [F-013](by-finding.md#f-013): rules 6 and 7
 
 ## §III.1.8.1.3
@@ -98,11 +100,11 @@ For each section of ECMA-335 that a clause or a finding cites, this index lists 
 - Finding [F-002](by-finding.md#f-002): paragraph 1
 - Finding [F-003](by-finding.md#f-003): paragraph 1
 - **Augments document**, Default Interface Methods, “Proposed specification change” ([line 434](augments.md)), which amends §III.2.1.
-  - Not cited by [volatile](rules/volatile.md): The volatile family cites §III.2, the introduction to prefixes. This heading amends §III.2.1, which describes constrained., and says nothing about volatile.
+  - Not cited by [volatile](rules/volatile.md): The volatile family cites §III.2, the introduction to prefixes. This heading amends §III.2.1, which describes the `constrained.` prefix. It says nothing about the `volatile.` prefix.
 - **Augments document**, Static Interface Methods, “III.2.1, constrained. - (prefix) invoke a member on a value of a variable type (page 316)” ([line 802](augments.md)), which amends §III.2.1. Cited by [`constrained_follows`](rules/constrained.md).
-  - Not cited by [volatile](rules/volatile.md): The volatile family cites §III.2, the introduction to prefixes. This heading amends §III.2.1, which describes constrained., and says nothing about volatile.
+  - Not cited by [volatile](rules/volatile.md): The volatile family cites §III.2, the introduction to prefixes. This heading amends §III.2.1, which describes the `constrained.` prefix. It says nothing about the `volatile.` prefix.
 - **Augments document**, ByRefLike types in generics, “III.2.1” ([line 1078](augments.md)), which amends §III.2.1.
-  - Not cited by [volatile](rules/volatile.md): The volatile family cites §III.2, the introduction to prefixes. This heading amends §III.2.1, which describes constrained., and says nothing about volatile.
+  - Not cited by [volatile](rules/volatile.md): The volatile family cites §III.2, the introduction to prefixes. This heading amends §III.2.1, which describes the `constrained.` prefix. It says nothing about the `volatile.` prefix.
 
 ## §III.2.1
 
@@ -120,10 +122,10 @@ For each section of ECMA-335 that a clause or a finding cites, this index lists 
 - [`constrained_result`](rules/constrained.md): Stack Transition
 - Finding [F-013](by-finding.md#f-013): Verifiability, sentences 2 and 3
 - **Augments document**, Default Interface Methods, “Proposed specification change” ([line 434](augments.md)), which amends §III.2.1.
-  - Not cited by [constrained](rules/constrained.md): In §III.2.1 the text extends the paragraph on the case where ptr is boxed. In §III.4.2 it adds two exceptions that the call may throw when it runs. It changes no condition under Correctness or Verifiability.
+  - Not cited by [constrained](rules/constrained.md): In §III.2.1 the text extends the paragraph on the case where ptr, the managed pointer operand, is boxed. In §III.4.2 it adds two exceptions that the call may throw when it runs. It changes no condition under Correctness or Verifiability.
 - **Augments document**, Static Interface Methods, “III.2.1, constrained. - (prefix) invoke a member on a value of a variable type (page 316)” ([line 802](augments.md)), which amends §III.2.1. Cited by [`constrained_follows`](rules/constrained.md).
 - **Augments document**, ByRefLike types in generics, “III.2.1” ([line 1078](augments.md)), which amends §III.2.1.
-  - Not cited by [constrained](rules/constrained.md): The text adds a case to what the prefixed call does when it runs: it throws an exception at the call site when thisType is ByRefLike and does not implement the method. It states no condition of verification. The rule requires boxed thisType to be verifier-assignable-to the method's type. Whether the text bears on that condition when thisType is a type that cannot be boxed is to be considered when the type definitions are written.
+  - Not cited by [constrained](rules/constrained.md): The text adds a case to what the prefixed call does when it runs: it throws an exception at the call site when thisType, the type the prefix names, is ByRefLike and does not implement the method. It states no condition of verification. The rule requires boxed thisType to be verifier-assignable-to the type the method belongs to. Whether the text bears on that condition when thisType cannot be boxed is left to be considered when the type definitions are written.
 
 ## §III.2.5
 
@@ -165,7 +167,7 @@ For each section of ECMA-335 that a clause or a finding cites, this index lists 
 - Finding [F-009](by-finding.md#f-009): Description, paragraph 1
 - Finding [F-015](by-finding.md#f-015): whole section
 - **Augments document**, Static Interface Methods, “III.3.19, call - call a method (page 342)” ([line 846](augments.md)), which amends §III.3.19.
-  - Not cited by [call](rules/call.md): This heading changes the Description of call to include calls to virtual static methods. The worked rule covers only the typical use of call and treats no virtual static method. The amended form is to be written with the rules for the project's first slice of instructions.
+  - Not cited by [call](rules/call.md): This heading changes the Description of call to include calls to virtual static methods. The worked rule covers only the typical use of call and treats no virtual static method. The amended form is to be written with the rules for the first slice, the first group of instructions the project covers.
 
 ## §III.3.29
 
@@ -236,5 +238,5 @@ For each section of ECMA-335 that a clause or a finding cites, this index lists 
 - Finding [F-009](by-finding.md#f-009): Correctness, sentence 1
 - **Augments document**, Default Interface Methods, “Proposed specification change” ([line 434](augments.md)), which amends §III.4.2.
   - Not cited by [callvirt](rules/callvirt.md): For §III.4.2 the text adds two exceptions that callvirt may throw when it runs. It changes no condition under Correctness or Verifiability.
-  - Not cited by [constrained](rules/constrained.md): In §III.2.1 the text extends the paragraph on the case where ptr is boxed. In §III.4.2 it adds two exceptions that the call may throw when it runs. It changes no condition under Correctness or Verifiability.
+  - Not cited by [constrained](rules/constrained.md): In §III.2.1 the text extends the paragraph on the case where ptr, the managed pointer operand, is boxed. In §III.4.2 it adds two exceptions that the call may throw when it runs. It changes no condition under Correctness or Verifiability.
 

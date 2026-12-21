@@ -2,8 +2,8 @@
 
 ## What counts as a security problem here
 
-Codicil is a specification and a reference checker. It is not a security boundary,
-and nothing should rely on it to decide whether code is safe to run.
+Codicil is a specification of CIL verification and a reference checker. It is not a
+security boundary, and nothing should rely on it to decide whether code is safe to run.
 
 Report these two kinds of problem privately:
 

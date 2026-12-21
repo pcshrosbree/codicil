@@ -3,7 +3,8 @@
 This repository is a commentary on ECMA-335, *Common Language Infrastructure (CLI)*,
 6th edition, June 2012. It quotes sentences, list items and table entries of that
 standard, in order to say exactly which text each rule and each finding rests on. A
-finding is a place where the standard is silent, ambiguous or in conflict with itself.
+finding records a place where the standard is silent, ambiguous or in conflict with
+itself.
 
 **Where the quotations are.** They are in the source citations and findings under
 `Codicil/`, in the pages generated from them under `docs/generated/`, and in the
@@ -69,9 +70,9 @@ The following is reproduced from page i of ECMA-335, 6th edition, June 2012.
 Headings and sentences are also quoted from `Ecma-335-Augments.md`, the ECMA-335
 augments document of the .NET runtime project (dotnet/runtime), at commit
 `1da9846aeb987b062282a73d195742c2b7ce1cbd`. At that commit the .NET runtime project is
-under the MIT License, and the quotations are reproduced under that licence. Its
-notice follows, as the licence requires. The licences of this repository do not cover
-the quoted text.
+under the MIT License, and the quotations are reproduced under that licence. The
+licence's notice follows, as the licence requires. The licences of this repository do
+not cover the quoted text.
 
 > The MIT License (MIT)
 >

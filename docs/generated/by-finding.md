@@ -2,7 +2,7 @@
 
 > Generated from the Lean source by `scripts/docs.sh`. Do not edit.
 
-A finding is an open question: a place where the sources the project admits are silent, ambiguous or in conflict. Its working choice is the answer the rules use until the question is ruled on. A clause is one named condition or step of a rule; the clauses listed for a finding are those that carry its working choice. The About line gives the passages the finding is about.
+A finding is an open question: a place where the sources the project admits are silent, ambiguous or in conflict. Its working choice is the answer the rules use until the question is ruled on. A clause is one named condition or step of a rule; the clauses listed for a finding are those that carry its working choice. Where the Clauses cell is empty, no clause carries it yet, and the finding's entry says why. The About line gives the passages the finding is about.
 
 | Finding | Kind | Clauses |
 |---|---|---|
@@ -27,7 +27,7 @@ A finding is an open question: a place where the sources the project admits are 
 
 *ambiguous*
 
-The standard does not say, in general, when a wrong operand type makes an instruction invalid and when it makes it only unverifiable. Paragraph 5 of §III.1.8 requires the stack to "correspond to the types shown in the stack transition diagram". But most diagrams name items without giving types. The description of stloc says the type of value "shall match" the local's type. The description of call asks for "the correct number and type of arguments". Table III.9 would settle the matter for call, but it is informative. The augments document casts doubt on that section as a whole: "Implicit argument coercion as defined in section III.1.6 does not match with existing practice in CLR runtimes." It then gives one example, introduced by "Notably", and no replacement wording. So it gives nothing that can be applied, and it does not make the table normative.
+The standard does not say, in general, when a wrong operand type makes an instruction invalid and when it makes it only unverifiable. Paragraph 5 of §III.1.8 requires the stack to "correspond to the types shown in the stack transition diagram". But most diagrams name items without giving types. The description of stloc says the type of value "shall match" the local's type. The description of call asks for "the correct number and type of arguments". Table III.9, in §III.1.6, would settle the matter for call, but it is informative. The augments document casts doubt on that section as a whole: "Implicit argument coercion as defined in section III.1.6 does not match with existing practice in CLR runtimes." It then gives one example, introduced by "Notably", and no replacement wording. So it gives nothing that can be applied, and it does not make the table normative.
 
 **Working choice.** An instruction that fails a verifier-assignable-to condition is unverifiable. An instruction is invalid if a stack item it needs is missing, if an operand has a type that an operand type table marks ✗, or if an operand is not of the kind the Description names.
 
@@ -39,7 +39,7 @@ The standard does not say, in general, when a wrong operand type makes an instru
 
 *conflict*
 
-For volatile., the Description says the prefix "shall" immediately precede one of the listed instructions, while the Correctness and Verifiability paragraph says it "should" be followed by one. The same paragraph for unaligned. says "shall".
+For volatile., the Description says the prefix "shall" immediately precede one of the listed instructions, while the Correctness and Verifiability paragraph says it "should" be followed by one. The corresponding paragraph for unaligned. says "shall".
 
 **Working choice.** Read "should" as "shall": volatile. before an instruction that is not in the list is invalid, as §III.2, paragraph 1, says of every prefix.
 
@@ -69,13 +69,13 @@ The Verifiability paragraph of leave says only "See §III.1.8 for details", and 
 
 **Clauses.** [`leave_target`](rules/leave.md), [`leave_src_handler`](rules/leave.md), [`leave_src_protected`](rules/leave.md), [`leave_src_catch`](rules/leave.md), [`leave_tgt_handler`](rules/leave.md), [`leave_tgt_protected`](rules/leave.md)
 
-**About.** §III.3.46, Verifiability; §III.1.8, whole clause
+**About.** §III.3.46, Verifiability; §III.1.8, whole section
 
 ## F-005
 
 *ambiguous*
 
-"The first instruction of a disjoint protected block" does not say what the block is disjoint from. In rule 2 it is presumably the protected block that contains the source, the leave instruction. In rule 3 the source is in a handler, and the candidates are that handler, its associated protected block, or the whole exception entry. §I.12.4.2.7 defines "disjoint" for pairs of exception entries, not for pairs of blocks.
+"The first instruction of a disjoint protected block" does not say what the block is disjoint from. In source rule 2 of §I.12.4.2.8.2.8, the block is presumably disjoint from the protected block that contains the source, the leave instruction. In source rule 3 the source is in a handler, and the candidates are that handler, its associated protected block, or the whole exception entry. §I.12.4.2.7 defines "disjoint" for pairs of exception entries, not for pairs of blocks.
 
 **Working choice.** The block is disjoint from the block the rule is applied to: the protected block that contains the source in rule 2, and the handler that contains it in rule 3. Two blocks are disjoint when they share no address.
 
@@ -115,15 +115,15 @@ The merge rules, and the introduction to the verification type system, cite §II
 
 **Working choice.** Read both citations as §III.1.8.1.2.3.
 
-**Clauses.** None yet. The merge of stack states is not yet written, and no worked rule uses it.
+**Clauses.** None yet. The merge of stack states where control-flow paths meet is not yet written, and no worked rule uses it.
 
-**About.** §III.1.8.1.3, paragraph 2 ("the compatibility function defined in §III.1.8.1.2.2"); §III.1.8.1.2.3, whole subclause; §III.1.8.1.2, paragraph 1
+**About.** §III.1.8.1.3, paragraph 2 ("the compatibility function defined in §III.1.8.1.2.2"); §III.1.8.1.2.3, whole section; §III.1.8.1.2, paragraph 1
 
 ## F-009
 
 *ambiguous*
 
-Under Verifiability, call lists "method refers to a valid methodref, methoddef, or methodspec token" among the things verification checks. Read alone, that makes a bad token only unverifiable. But the Description defines call only for a token that names a method, so a call whose token names no method is not an instruction the Description defines. For callvirt the standard differs. Its Correctness paragraph says that correct CIL "ensures that the destination method exists", so for callvirt a bad token is plainly invalid, and callvirt carries no finding.
+Under Verifiability, call lists "method refers to a valid methodref, methoddef, or methodspec token" among the things verification checks. Read alone, that makes a bad token only unverifiable. But the Description defines call only for a token that names a method, so a call whose token names no method is not an instruction the Description defines. For callvirt the standard differs. Its Correctness paragraph says that correct CIL "ensures that the destination method exists", so for callvirt a bad token is plainly invalid, and the callvirt token raises no finding.
 
 **Working choice.** A token that does not refer to a method makes the call invalid.
 
@@ -147,7 +147,7 @@ According to its description, leave "can be used to exit a try, filter, or catch
 
 *ambiguous*
 
-The description of ldind gives addr as "an unmanaged pointer, native int, or managed pointer, &", as if an unmanaged pointer and a native int were different stack types. The description of stind gives it as "an unmanaged pointer, type native int, or managed pointer, type &".
+The description of ldind gives addr as "an unmanaged pointer, native int, or managed pointer, &", as if an unmanaged pointer and a native int were different stack types. The description of stind gives its address as "an unmanaged pointer, type native int, or managed pointer, type &".
 
 **Working choice.** An unmanaged pointer on the stack has type native int, as stind says. ldind accepts as an address a managed pointer or a native int.
 
@@ -171,7 +171,7 @@ The stack transition of volatile. is "…, addr → …, addr". The Description 
 
 *ambiguous*
 
-For constrained. callvirt the standard says the rules of callvirt "apply after the ptr transformation", and that this "is equivalent to requiring that a boxed thisType must be a subclass of the class which method belongs to". "Subclass" is not one of the standard's type relations, and read literally it leaves out a method that belongs to an interface thisType implements.
+For constrained. callvirt the standard says the rules of callvirt "apply after the ptr transformation". It adds that this "is equivalent to requiring that a boxed thisType must be a subclass of the class which method belongs to". "Subclass" is not one of the standard's type relations, and read literally it leaves out a method that belongs to an interface thisType implements.
 
 **Working choice.** "Subclass of" is read as verifier-assignable-to. Under that relation a boxed type is verifier-assignable-to its base class and to the interfaces it implements.
 
@@ -187,7 +187,7 @@ The augments document says that “Section "II.1.7.5 Backward branch constraints
 
 **Working choice.** Read as §III.1.7.5: that section is deleted.
 
-**Clauses.** None yet. §III.1.7.5 bears on the verification of a method as a whole, which is not yet written. No worked rule cites it.
+**Clauses.** None yet. §III.1.7.5 bears on the verification of a method as a whole. The rule for that is not yet written, and no worked rule cites the section.
 
 **About.** Augments, Backward branch constraints, “Backward branch constraints”, amending §III.1.7.5; §III.1.7.5, whole section
 
@@ -220,6 +220,6 @@ Under "Signatures", items 3 and 5 of the augments document refer to "II.23.21.12
 These clauses rest on a convention: a choice the sources do not make. Each is also listed under a finding above. Each entry gives the convention and the question it raises.
 
 - [`ldloc_init`](rules/ldloc.md): The standard lets a CLI accept a method without localsinit if it performs definite-assignment analysis, and does not define that analysis. This reading performs none. Should it?
-- [`add_tracked`](rules/add.md): Table III.2 has no row or column for a value type or a typed reference on the stack. This reading treats such an operand as invalid, like a cell marked ✗. Is that right?
+- [`add_tracked`](rules/add.md): Table III.2 has no row or column for a value type or a typed reference on the stack. This reading treats an instruction with such an operand as invalid, like a cell marked ✗. Is that right?
 - [`call_token`](rules/call.md): Item (a) is listed among the things verification checks, which read alone would make a bad token unverifiable. This reading makes it invalid, because the Description defines call only for a token that names a method. Which is it?
 - [`volatile_repeat`](rules/volatile.md): Convention C-2 is applied: the sources do not say what a prefix that appears twice on one instruction means, so it is invalid. Finding F-003. Should a repeated prefix be accepted?

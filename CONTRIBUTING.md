@@ -12,7 +12,7 @@ specification was shaped by one of them.
 So, for anything you contribute to the rules, the definitions or their documentation:
 
 - argue from the text of ECMA-335 and of the augments document, the .NET runtime
-  project's addendum to it (see [`SOURCES.md`](SOURCES.md)), quoting the clause;
+  project's addendum to ECMA-335 (see [`SOURCES.md`](SOURCES.md)), quoting the clause;
 - do not argue from what ILVerify, the .NET runtime, Mono or any other implementation
   does;
 - do not contribute anything derived from reading an implementation's source code.
@@ -42,7 +42,7 @@ verification, open an issue with the **Finding** form.
 Rules and shared definitions are written by two authors working independently, whose
 drafts are then reconciled (see the [charter](CHARTER.md), section 5). A pull request
 that changes a rule or a shared definition directly would bypass that. Please open an
-issue first; the change is then made through the same process.
+issue instead; the change is then made through the same process.
 
 ## Other changes
 

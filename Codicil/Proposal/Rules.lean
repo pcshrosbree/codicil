@@ -475,7 +475,7 @@ def augmentNotes : List AugmentNote :=
       reason := "This heading changes the Description of call to include calls to virtual \
         static methods. The worked rule covers only the typical use of call and treats no \
         virtual static method. The amended form is to be written with the rules for the \
-        project's first slice of instructions." }
+        first slice, the first group of instructions the project covers." }
   , { family := "call", line := 1224
       reason := "The text under this heading says that implicit argument coercion as \
         defined in §III.1.6 does not match existing practice. It gives one example and no \
@@ -489,28 +489,28 @@ def augmentNotes : List AugmentNote :=
       reason := "For §III.4.2 the text adds two exceptions that callvirt may throw when it \
         runs. It changes no condition under Correctness or Verifiability." }
   , { family := "constrained", line := 434
-      reason := "In §III.2.1 the text extends the paragraph on the case where ptr is boxed. \
-        In §III.4.2 it adds two exceptions that the call may throw when it runs. It changes \
-        no condition under Correctness or Verifiability." }
+      reason := "In §III.2.1 the text extends the paragraph on the case where ptr, the \
+        managed pointer operand, is boxed. In §III.4.2 it adds two exceptions that the call \
+        may throw when it runs. It changes no condition under Correctness or Verifiability." }
   , { family := "constrained", line := 1078
       reason := "The text adds a case to what the prefixed call does when it runs: it throws \
-        an exception at the call site when thisType is ByRefLike and does not implement the \
-        method. It states no condition of verification. The rule requires boxed thisType to \
-        be verifier-assignable-to the method's type. Whether the text bears on that \
-        condition when thisType is a type that cannot be boxed is to be considered when the \
-        type definitions are written." }
+        an exception at the call site when thisType, the type the prefix names, is \
+        ByRefLike and does not implement the method. It states no condition of verification. \
+        The rule requires boxed thisType to be verifier-assignable-to the type the method \
+        belongs to. Whether the text bears on that condition when thisType cannot be boxed is \
+        left to be considered when the type definitions are written." }
   , { family := "volatile", line := 434
       reason := "The volatile family cites §III.2, the introduction to prefixes. This \
-        heading amends §III.2.1, which describes constrained., and says nothing about \
-        volatile." }
+        heading amends §III.2.1, which describes the `constrained.` prefix. It says nothing \
+        about the `volatile.` prefix." }
   , { family := "volatile", line := 802
       reason := "The volatile family cites §III.2, the introduction to prefixes. This \
-        heading amends §III.2.1, which describes constrained., and says nothing about \
-        volatile." }
+        heading amends §III.2.1, which describes the `constrained.` prefix. It says nothing \
+        about the `volatile.` prefix." }
   , { family := "volatile", line := 1078
       reason := "The volatile family cites §III.2, the introduction to prefixes. This \
-        heading amends §III.2.1, which describes constrained., and says nothing about \
-        volatile." } ]
+        heading amends §III.2.1, which describes the `constrained.` prefix. It says nothing \
+        about the `volatile.` prefix." } ]
 
 /-- The headings of the augments document that touch a section the family cites,
 and that the family neither cites nor has a note for. By line. -/

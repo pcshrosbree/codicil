@@ -37,9 +37,9 @@ def findings : List (Finding ClauseId) :=
         requires the stack to \"correspond to the types shown in the stack transition \
         diagram\". But most diagrams name items without giving types. The description of \
         stloc says the type of value \"shall match\" the local's type. The description of \
-        call asks for \"the correct number and type of arguments\". Table III.9 would settle \
-        the matter for call, but it is informative. The augments document casts doubt on \
-        that section as a whole: \"Implicit argument coercion as defined in section III.1.6 \
+        call asks for \"the correct number and type of arguments\". Table III.9, in §III.1.6, \
+        would settle the matter for call, but it is informative. The augments document \
+        casts doubt on that section as a whole: \"Implicit argument coercion as defined in section III.1.6 \
         does not match with existing practice in CLR runtimes.\" It then gives one example, \
         introduced by \"Notably\", and no replacement wording. So it gives nothing that can \
         be applied, and it does not make the table normative."
@@ -60,7 +60,8 @@ def findings : List (Finding ClauseId) :=
         , std .III [2] "paragraph 1" ]
       summary := "For volatile., the Description says the prefix \"shall\" immediately precede \
         one of the listed instructions, while the Correctness and Verifiability paragraph says \
-        it \"should\" be followed by one. The same paragraph for unaligned. says \"shall\"."
+        it \"should\" be followed by one. The corresponding paragraph for unaligned. says \
+        \"shall\"."
       workingChoice := "Read \"should\" as \"shall\": volatile. before an instruction that is \
         not in the list is invalid, as §III.2, paragraph 1, says of every prefix."
       clauses := [.volatile_follows] }
@@ -82,7 +83,7 @@ def findings : List (Finding ClauseId) :=
       clauses := [.volatile_repeat] }
   , { id := "F-004"
       kind := .silent
-      about := [ std .III [3, 46] "Verifiability", std .III [1, 8] "whole clause" ]
+      about := [ std .III [3, 46] "Verifiability", std .III [1, 8] "whole section" ]
       summary := "The Verifiability paragraph of leave says only \"See §III.1.8 for details\", \
         and §III.1.8 does not mention leave. The conditions on leave are in §I.12.4.2.8.2.8, \
         which states them as conditions of validity."
@@ -95,11 +96,11 @@ def findings : List (Finding ClauseId) :=
       kind := .ambiguous
       about := [ std .I [12, 4, 2, 8, 2, 8] "source, rules 2 and 3" ]
       summary := "\"The first instruction of a disjoint protected block\" does not say what the \
-        block is disjoint from. In rule 2 it is presumably the protected block that contains \
-        the source, the leave instruction. In rule 3 the source is in a handler, and the \
-        candidates are that handler, its associated protected block, or the whole exception \
-        entry. §I.12.4.2.7 defines \"disjoint\" for pairs of exception entries, not for pairs \
-        of blocks."
+        block is disjoint from. In source rule 2 of §I.12.4.2.8.2.8, the block is presumably \
+        disjoint from the protected block that contains the source, the leave instruction. In \
+        source rule 3 the source is in a handler, and the candidates are that handler, its \
+        associated protected block, or the whole exception entry. §I.12.4.2.7 defines \
+        \"disjoint\" for pairs of exception entries, not for pairs of blocks."
       workingChoice := "The block is disjoint from the block the rule is applied to: the \
         protected block that contains the source in rule 2, and the handler that contains it \
         in rule 3. Two blocks are disjoint when they share no address."
@@ -129,15 +130,15 @@ def findings : List (Finding ClauseId) :=
       about :=
         [ std .III [1, 8, 1, 3] "paragraph 2 (\"the compatibility function defined in \
             §III.1.8.1.2.2\")"
-        , std .III [1, 8, 1, 2, 3] "whole subclause"
+        , std .III [1, 8, 1, 2, 3] "whole section"
         , std .III [1, 8, 1, 2] "paragraph 1" ]
       summary := "The merge rules, and the introduction to the verification type system, cite \
         §III.1.8.1.2.2 for the type compatibility rules. That subclause is about \
         controlled-mutability managed pointers; the relation is defined in §III.1.8.1.2.3."
       workingChoice := "Read both citations as §III.1.8.1.2.3."
       clauses := []
-      pending := some "The merge of stack states is not yet written, and no worked rule uses \
-        it." }
+      pending := some "The merge of stack states where control-flow paths meet is not yet \
+        written, and no worked rule uses it." }
   , { id := "F-009"
       kind := .ambiguous
       about :=
@@ -150,8 +151,8 @@ def findings : List (Finding ClauseId) :=
         token that names a method, so a call whose token names no method is not an \
         instruction the Description defines. For callvirt the standard differs. Its \
         Correctness paragraph says that correct CIL \"ensures that the destination method \
-        exists\", so for callvirt a bad token is plainly invalid, and callvirt carries no \
-        finding."
+        exists\", so for callvirt a bad token is plainly invalid, and the callvirt token \
+        raises no finding."
       workingChoice := "A token that does not refer to a method makes the call invalid."
       clauses := [.call_token] }
   , { id := "F-010"
@@ -174,8 +175,8 @@ def findings : List (Finding ClauseId) :=
         , std .III [3, 62] "Description, paragraph 1" ]
       summary := "The description of ldind gives addr as \"an unmanaged pointer, native int, or \
         managed pointer, &\", as if an unmanaged pointer and a native int were different stack \
-        types. The description of stind gives it as \"an unmanaged pointer, type native int, or \
-        managed pointer, type &\"."
+        types. The description of stind gives its address as \"an unmanaged pointer, type \
+        native int, or managed pointer, type &\"."
       workingChoice := "An unmanaged pointer on the stack has type native int, as stind says. \
         ldind accepts as an address a managed pointer or a native int."
       clauses := [.ldind_address] }
@@ -195,8 +196,8 @@ def findings : List (Finding ClauseId) :=
         [ std .III [2, 1] "Verifiability, sentences 2 and 3"
         , std .III [1, 8, 1, 2, 3] "rules 6 and 7" ]
       summary := "For constrained. callvirt the standard says the rules of callvirt \"apply \
-        after the ptr transformation\", and that this \"is equivalent to requiring that a boxed \
-        thisType must be a subclass of the class which method belongs to\". \"Subclass\" is \
+        after the ptr transformation\". It adds that this \"is equivalent to requiring that \
+        a boxed thisType must be a subclass of the class which method belongs to\". \"Subclass\" is \
         not one of the standard's type relations, and read literally it leaves out a method \
         that belongs to an interface thisType implements."
       workingChoice := "\"Subclass of\" is read as verifier-assignable-to. Under that relation \
@@ -213,8 +214,8 @@ def findings : List (Finding ClauseId) :=
         of Partition II."
       workingChoice := "Read as §III.1.7.5: that section is deleted."
       clauses := []
-      pending := some "§III.1.7.5 bears on the verification of a method as a whole, which is \
-        not yet written. No worked rule cites it." }
+      pending := some "§III.1.7.5 bears on the verification of a method as a whole. The rule \
+        for that is not yet written, and no worked rule cites the section." }
   , { id := "F-015"
       kind := .conflict
       about :=

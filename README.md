@@ -7,7 +7,8 @@ ambiguous, that is recorded as a finding. A reference to test verifiers against.
 ## Status: work in progress
 
 This is early work. **Nothing here is yet a reference for any instruction.** What
-exists is the charter and a format for rules, shown on a few worked rules.
+exists is the charter, a format for rules shown on a few worked rules, and a checker
+for rules in that format, with a proof that it computes what a rule means.
 
 | Part | State |
 |---|---|
@@ -20,9 +21,9 @@ exists is the charter and a format for rules, shown on a few worked rules.
 | Comparison with implementations | **Not yet made.** Once the rules concerned are committed, they will be compared with implementations in a separate step, by observing what the implementations do; see the [charter](CHARTER.md), section 3. |
 | Examples that run the checker on the worked rules | **Tested** only. Passing examples show that the checker is consistent with what their author expected. They are not evidence that a rule reads the standard correctly. |
 | Shared definitions: verification types, the three type relations, the merge of stack states, the exception-handling rules | **Not yet written** |
-| Laws of the type relations and of the merge | **Not yet written** |
+| Laws of the type relations (reflexivity, transitivity) and of the merge (that it is a least upper bound) | **Not yet written** |
 | Rules for the first slice of instructions | **Not yet written** |
-| Certificate checker and solver for whole methods | **Not yet written** |
+| For whole methods: the certificate checker, which checks a supplied map from blocks to stack states, and the solver, which computes such a map | **Not yet written** |
 
 "Proved" means stated as a Lean theorem, checked by Lean's kernel, and covered by the
 axiom audit. A proof that the rules and the checker agree shows that they say the
@@ -35,7 +36,7 @@ ECMA-335 uses prose, tables and a sketch of an algorithm to say which CIL progra
 *verifiable*. Codicil sets out to write one reading of that text down formally, in
 the parts below. The status table above says which of them exist so far.
 
-- **Rules**, one for each instruction: its conditions, clause by clause, and its
+- **Rules**, one for each instruction: its conditions, each called a clause, and its
   result.
 - **An executable checker** that computes what the rules say, and reports every
   clause that fails.
@@ -48,21 +49,24 @@ the parts below. The status table above says which of them exist so far.
 A rejected instruction is either **invalid** (not correct CIL) or **unverifiable**
 (correct CIL outside the verifiable subset). The two verdicts are never merged.
 
-The reading is made from the text of the standard alone. The source code of CIL
-verifiers and CLR implementations is deliberately not consulted, so that the
-specification can later be compared with them. See the [charter](CHARTER.md).
+The reading is made only from the sources that [`SOURCES.md`](SOURCES.md) admits as
+authority: the standard, the augments document and the maintainer's rulings. The
+source code of CIL verifiers and CLR implementations is deliberately not consulted, so
+that the specification can later be compared with them. See the [charter](CHARTER.md).
 
 ## Reading the rules
 
 - [`docs/rule-format.md`](docs/rule-format.md) explains the format.
 - [`docs/generated/`](docs/generated/README.md) has one page for each family of
-  instructions, with its clauses, their sources and its rule. It also has an index by
-  section of the standard, an index by finding, and every definition the rules use.
-  All of it is generated from the Lean source.
+  instructions that one rule covers (such as `ldloc`, `ldloc.s` and `ldloc.0`), with
+  the rule, its clauses and their sources. It also has an index by section of the
+  standard, an index by finding, and every definition the rules use. All of it is
+  generated from the Lean source.
 - The Lean source is in [`Codicil/`](Codicil/). The worked rules are in
   `Codicil/Proposal/`: `Clauses.lean` (the clauses and their sources), `Rules.lean`
   (the rules), `Predicates.lean` (the tables and predicates the rules use) and
-  `Tree.lean` (how any rule is read and checked, with the proofs).
+  `Tree.lean` (what any rule means, the checker that computes it, and the proofs that
+  they agree).
 
 ## Building and checking
 

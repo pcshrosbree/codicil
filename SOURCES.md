@@ -29,7 +29,7 @@ No ruling has been made yet, so `RULINGS.md` does not exist yet.
 
 | File | Made from | SHA-256 |
 |---|---|---|
-| Plain-text copy of the ECMA-335 PDF, with layout preserved | the PDF above | `a1b789e9851d38300fd52b68c0261f57d8cec17a9cc597a8b6ffcfeb2da032da` |
+| Plain-text copy of the ECMA-335 PDF, with text layout preserved | the PDF above | `a1b789e9851d38300fd52b68c0261f57d8cec17a9cc597a8b6ffcfeb2da032da` |
 
 The text copy is used for searching. It loses the marks and shading of the standard's
 tables, so every table is read from the PDF, and every citation of the standard is to
@@ -53,8 +53,8 @@ augments document is checked against that table when the library is built.
   implementation does is not evidence for what the standard says.
 - **Observations of implementations.** What an implementation is observed to do,
   when small CIL cases are run on it, is recorded separately from the rules and is
-  not a source for any rule. The observations are made by others than those
-  who write the rules, after the rules concerned are committed. A ruling may cite an
+  not a source for any rule. The observations are made by people other than those who
+  write the rules, after the rules concerned are committed. A ruling may cite an
   observation, and a difference between an implementation and a rule is listed as a
   divergence. No observation has been made yet.
 - **Published formal models** of CIL and its verification are background reading
@@ -93,16 +93,16 @@ kept in the repository.
 **How the papers are handled.**
 
 - Papers 1 to 8 are read only by the project's advisor, who reviews each proposal and
-  deliverable before it is published. The authors of the rules and
-  whoever reconciles their drafts do not read them: several describe what an
-  implementation did, and not only what the standard says.
+  deliverable before it is published. The authors of the rules and whoever reconciles
+  their drafts do not read them: several describe what an implementation did, and not
+  only what the standard says.
 - The advisor reads the part of a paper that covers a topic only after the rules on
   that topic are committed and the advisor has given its own reading of them.
-- They are used to find places in the standard that were missed or read too quickly.
-  Whatever the advisor raises from a paper is put as a question about the text, citing
-  the section of ECMA-335 or of the augments document. What a paper says an
-  implementation does is not passed on.
-- Papers 1 to 8 date from 2001 to 2008, and so model earlier editions and subsets of the
-  standard. Where a paper and the sources above differ, the sources govern.
+- The papers are used to find places in the standard that were missed or read too
+  quickly. Whatever the advisor raises from a paper is put as a question about the
+  text, citing the section of ECMA-335 or of the augments document. What a paper says
+  an implementation does is not passed on.
+- Papers 1 to 8 date from 2001 to 2008, and so model earlier editions and subsets of
+  the standard. Where a paper and the sources above differ, the sources govern.
 - Paper 9 is about the Java virtual machine and about proof method. It may be read by
   those who write the whole-method proofs.

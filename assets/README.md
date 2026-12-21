@@ -1,8 +1,8 @@
 # Codicil brand assets
 
-> **TL;DR:** The Codicil logo, icons and banners. Pick a file from the table below,
-> use it exactly as it is, and use the `-dark` version on dark backgrounds where there
-> is one. The name, the logo and the files in this folder are under the repository's
+> **TL;DR:** The Codicil logo, icons and banners. Pick a file from the table below and
+> use it exactly as it is. On dark backgrounds, use the `-dark` version if there is
+> one. The name, the logo and the files in this folder are under the repository's
 > licence, MIT OR Apache-2.0.
 
 Every image comes as SVG and PNG unless noted.
@@ -57,7 +57,7 @@ The tagline reads "A formal reading of CIL verification".
 - Use the files as they are. Do not redraw, recolour, stretch or re-export them.
 - Clear space, from the brand sheet: half the height of the symbol, measured on the
   visible mark, not its frame. Leave that space around the stacked lockup, and between
-  the symbol and the top of the tallest letter.
+  the symbol and the tallest ascender.
 - Small sizes, from the brand sheet: use the full symbol at 48 px and above, and the
   reduced drawing at 16 and 32 px. The sheet also says: "Below 32 px, use the symbol
   on its own."

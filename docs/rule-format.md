@@ -5,11 +5,12 @@
 > kind and its verdict as data. When a rule accepts, which clauses fail, the verdict,
 > the executable checker, and the proofs that these agree are all defined **once**,
 > for every rule. An author writes a clause table, a rule of about seven lines and its
-> shape, and no proofs. Nine worked rule families show the format, one of them a
-> prefix that changes what its instruction requires. **Status: the design was approved
-> by the maintainer on 2026-12-20, with changes required before the rules for the
-> first slice of instructions are written.** Section 14 gives the decisions and lists
-> those changes. Until they are made, the library is as this document describes it.
+> *shape* (the rule's lines with the conditions and the result left out), and no
+> proofs. Nine worked rule families show the format, one of them a prefix that changes
+> what its instruction requires. **Status: the design was approved by the maintainer
+> on 2026-12-20, with changes required before the rules for the first slice of
+> instructions are written.** Section 14 gives the decisions and lists those changes.
+> Until they are made, the library is as this document describes it.
 
 This document says how per-instruction rules are written. The worked rules test
 the form on real clauses of the standard; they are not yet the project's reading of
@@ -46,8 +47,9 @@ structure ClauseInfo where
 | `allows` | records that something is accepted where the sources are silent; cannot fail |
 
 A source is a place in the standard (partition, section, locator), a heading of the
-augments document, a *ruling* (a decision of the maintainer), or a *convention*, which
-carries the question it raises and stays open until ruled on.
+augments document, a *ruling* (a decision of the maintainer), or a *convention*
+([`conventions.md`](conventions.md)), which carries the question it raises and stays
+open until ruled on.
 
 The function from clause identifiers to this data is total, so Lean rejects the
 library if a clause has no data, and a theorem states that no clause has an empty
@@ -80,8 +82,8 @@ the instruction falls through with the stack `rest`.
 
 **What a clause needs is declared, and checked by Lean.** A clause *needs* every
 `bind` clause above it: it is checked only when all of them hold, because it may be
-stated in terms of what they found. The declaration
-is the rule's *shape*: the same lines with the conditions left out.
+stated in terms of what they found. The declaration is the rule's *shape*: the same
+lines with the conditions and the result left out.
 
 ```lean
 def stlocShape : Shape :=
@@ -97,10 +99,10 @@ lines differ from its declared shape does not compile. The generated documentati
 prints, for each clause, the clauses it needs.
 
 Two `bind` lines are always ordered, so the later is recorded as needing the earlier
-even when the two are independent, as `stloc_index` and `stloc_stack` are. The only
-effect is on which failures are reported: on an empty stack, a bad index is not
-reported as well. It cannot change a verdict without the case being listed
-(section 5).
+even when the two are independent, as `stloc_index` and `stloc_stack` are. Here the
+only effect is on which failures are reported: on an empty stack, a missing local is
+not reported as well. In general, such a need cannot change a verdict without the
+case being listed (section 5).
 
 **Successors.** The result gives the state on falling through, if the instruction can
 fall through, and the state carried to each branch target. `leave` ends
@@ -118,7 +120,7 @@ stack. Merging states at a target belongs to the whole-method judgment.
 - `r.run`: the executable checker, which returns the result or **every** failed
   clause, in the sense of `r.Fails`.
 
-and proves, once:
+It also proves, once for every rule:
 
 | Theorem | Statement |
 |---|---|
@@ -172,11 +174,11 @@ A *finding* is a place where the sources are silent, ambiguous or in conflict. I
 data in the library, with a *working choice*: the reading the rules use until the
 question is ruled on.
 
-**Every working choice is a clause.** A choice to reject is a `requires` clause with a
-convention among its sources: `volatile_repeat` makes a repeated `volatile.` prefix
-invalid, by convention C-2. A choice to accept is an `allows` clause, which always
-holds; no worked rule has one at present. Each finding names the clauses that carry
-its choice.
+**Every working choice is carried by clauses.** A choice to reject is a `requires`
+clause with a convention among its sources: `volatile_repeat` makes a repeated
+`volatile.` prefix invalid, by convention C-2. A choice to accept is an `allows`
+clause, which always holds; no worked rule has one at present. Each finding names the
+clauses that carry its choice.
 
 **An accepted instruction reports the open choices it rests on.** `Instr.restsOn`
 gives the clauses of its rule that rest on a convention or carry a finding's working
@@ -236,9 +238,9 @@ instruction has a rule of its own, with its own clauses. It is not the rule for
   .test .constrained_ptr_type (pointee = thisType) <|
 ```
 
-Each condition stands below only the lines whose values it reads. The condition on
-boxed thisType reads neither the stack nor ptr, so it comes first, and its failure is
-reported whatever the stack holds.
+Each condition stands below only the `bind` lines whose values it reads. The condition
+on boxed thisType reads neither the stack nor ptr, so it comes first in this excerpt,
+and its failure is reported whatever the stack holds.
 
 With one method and one stack, a managed pointer to a value type under an `int32`,
 the examples show `callvirt` rejected as unverifiable by `callvirt_this`, and
@@ -310,11 +312,11 @@ shows only that the checker agrees with what the example's author expected.
 | Written once | — | about 290 lines, proofs included |
 | A clause's needs | repeated by hand in each failure rule | declared once, in the shape |
 
-**A blind author**, one of the two who draft the rules independently without seeing
-each other's drafts ([`CHARTER.md`](../CHARTER.md), section 5), **writes**, for each
-instruction: the clause table entries (kind, verdict, statement, sources), the shape,
-and the rule; and, where a condition needs one, a new predicate or table. No failure
-rules and no proofs.
+Two *blind authors* draft the rules independently, without seeing each other's drafts
+([`CHARTER.md`](../CHARTER.md), section 5). **Each writes**, for each instruction: the
+clause table entries (kind, verdict, statement, sources), the shape, and the rule;
+and, where a condition needs one, a new predicate or table. No failure rules and no
+proofs.
 
 ## 13. Limits of the worked rules
 

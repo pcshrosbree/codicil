@@ -12,11 +12,11 @@ A worked rule, written to show [the rule format](../../rule-format.md). It is no
 
 ## Clauses
 
-Each clause is one named condition or step of the rule. **Line** is how the clause appears in the rule below: a `bind` line finds a value that later lines use, a `test` line states a condition, a `note` line states something that always holds, and the `done` line gives the result. **Needs** lists the clauses that must hold before this one is checked.
+Each clause is one named condition or step of the rule. **Line** is how the clause appears in the rule below. A `bind` line finds a value that later lines use. A `test` line states a condition. A `note` line, where a rule has one, states something that always holds. The `done` line gives the result. **Needs** lists the clauses that must hold before this one is checked.
 
 | Clause | Line | Kind | Needs | Statement | Sources |
 |---|---|---|---|---|---|
-| `leave_target` | test | condition; **invalid** if it fails |  | target is the first byte of an instruction of the method | §III.3.46, Correctness<br>§III.1.7.6, whole subclause<br>§III.1.7.2, paragraph 1 |
+| `leave_target` | test | condition; **invalid** if it fails |  | target is the first byte of an instruction of the method | §III.3.46, Correctness<br>§III.1.7.6, whole section<br>§III.1.7.2, paragraph 1 |
 | `leave_src_handler` | test | condition; **invalid** if it fails |  | if the source is within a filter, fault handler or finally handler, the target is within the same one | §I.12.4.2.8.2.8, source, rule 1 |
 | `leave_src_protected` | test | condition; **invalid** if it fails |  | if the source is within a protected block, the target is within the same protected block, within an enclosing protected block, the first instruction of a disjoint protected block, or not within any protected block | §I.12.4.2.8.2.8, source, rule 2 |
 | `leave_src_catch` | test | condition; **invalid** if it fails |  | if the source is within a catch handler or filtered handler, the target is within the same handler, within the associated protected block, within a protected block that encloses the handler, the first instruction of a disjoint protected block, or not within any protected block | §I.12.4.2.8.2.8, source, rule 3 |
@@ -26,7 +26,7 @@ Each clause is one named condition or step of the rule. **Line** is how the clau
 
 ## Rule
 
-Read from the top, one clause to a line. The names the rule uses are defined in [the definitions](../definitions.md).
+Read the rule from the top, one clause to a line. The names the rule uses are defined in [the definitions](../definitions.md).
 
 ```lean
 def leaveRule (pc target : Nat) : Rule (Succ Ty) leaveShape :=
@@ -54,7 +54,7 @@ This table is derived from the rule, not written separately. A condition is repo
 
 ## Open choices
 
-A finding is an open question about how to read the sources, and its working choice is the answer the rules use until the question is ruled on. An accepted instruction of this family rests on the working choices of these findings, through the clauses listed:
+A finding is an open question about how to read the sources. Its working choice is the answer the rules use until the question is ruled on. An accepted instruction of this family rests on the working choices of these findings. Each entry lists the clauses that carry the choice:
 
 - [F-004](../by-finding.md#f-004), through `leave_target`, `leave_src_handler`, `leave_src_protected`, `leave_src_catch`, `leave_tgt_handler`, `leave_tgt_protected`
 - [F-005](../by-finding.md#f-005), through `leave_src_protected`, `leave_src_catch`

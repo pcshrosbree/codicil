@@ -1,7 +1,8 @@
 # Charter
 
 > **TL;DR:** Codicil is a formal reading of CIL verification as ECMA-335 specifies it,
-> written and proved in Lean 4 from the text of the standard alone. It is meant to be
+> written and proved in Lean 4 from the sources admitted in section 3, and from no
+> implementation. It is meant to be
 > read, cited and shown wrong, and later used as a reference to test verifiers
 > against. This charter says what is in scope, which sources count, how the work is
 > done and what "done" means for each part. The README says which parts are proved,
@@ -109,14 +110,15 @@ standard's own conditions and as an executable function:
   over all blocks, edges and exception regions.
 
 The *solver*, which computes such a map, is a total function. Where it needs a bound
-the bound is an explicit argument. It is proved sound, and complete when the bound is
-sufficient.
+the bound is an explicit argument. It is to be proved sound, and complete when the
+bound is sufficient.
 
-**Shared definitions are written once and used by every rule that needs them:** the
-verification types; the standard's three
-type relations, *compatible-with* (§I.8.7.1, extended to location types in §I.8.7.2),
-*assignable-to* (§I.8.7.3) and *verifier-assignable-to* (§III.1.8.1.2.3); the merge of
-stack states (§III.1.8.1.3); and the exception-handling rules (§I.12.4.2).
+**Shared definitions are written in one place and used by every rule that needs
+them:** the
+verification types; the standard's three type relations, *compatible-with* (§I.8.7.1,
+extended to location types in §I.8.7.2), *assignable-to* (§I.8.7.3) and
+*verifier-assignable-to* (§III.1.8.1.2.3); the merge of stack states (§III.1.8.1.3);
+and the exception-handling rules (§I.12.4.2).
 
 **Laws.** The laws to be proved are reflexivity and transitivity for each type
 relation, and that the merge is a least upper bound. A definition follows the
