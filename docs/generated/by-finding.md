@@ -27,7 +27,7 @@ A finding is a place where the admitted sources are silent, ambiguous or in conf
 
 *ambiguous*
 
-The standard does not say, in general, when a wrong operand type makes an instruction invalid and when it makes it only unverifiable. §III.1.8 requires the stack to "correspond to the types shown in the stack transition diagram", but most diagrams name items without giving types. stloc says the type of value "shall match" the local's type; call asks for "the correct number and type of arguments"; the table that would settle it for call, Table III.9, is informative. The augments document says of §III.1.6 only that one of its conversions does not match practice; it does not make the table normative.
+The standard does not say, in general, when a wrong operand type makes an instruction invalid and when it makes it only unverifiable. Paragraph 5 of §III.1.8 requires the stack to "correspond to the types shown in the stack transition diagram". But most diagrams name items without giving types. The description of stloc says the type of value "shall match" the local's type. The description of call asks for "the correct number and type of arguments". Table III.9, which would settle the matter for call, is informative. The augments document says of §III.1.6 only that one of its conversions does not match practice; it does not make the table normative.
 
 **Working choice.** A failed verifier-assignable-to condition is unverifiable. A missing stack item, an operand type that an operand type table marks ✗, or an operand that is not of the kind the Description names, is invalid.
 
@@ -123,7 +123,7 @@ The merge rules, and the introduction to the verification type system, cite §II
 
 *ambiguous*
 
-call lists "method refers to a valid methodref, methoddef, or methodspec token" among the things verification checks. Read alone, a bad token would make the call unverifiable; but an instruction whose token names no method is not an instruction the Description defines. callvirt differs: its Correctness paragraph says that correct CIL "ensures that the destination method exists", so there a bad token is plainly invalid, and callvirt carries no finding.
+call lists "method refers to a valid methodref, methoddef, or methodspec token" among the things verification checks. Read alone, that makes a bad token only unverifiable. But an instruction whose token names no method is not an instruction the Description defines. For callvirt the standard differs. Its Correctness paragraph says that correct CIL "ensures that the destination method exists", so there a bad token is plainly invalid, and callvirt carries no finding.
 
 **Working choice.** A token that does not refer to a method makes the call invalid.
 
@@ -135,7 +135,7 @@ call lists "method refers to a valid methodref, methoddef, or methodspec token" 
 
 *conflict*
 
-The description of leave says it "can be used to exit a try, filter, or catch block". §I.12.4.2.8.2.8 says that if the source is within a filter the target shall be within the same filter, and its note says control "cannot be transferred out of a filter, fault handler, or finally handler via the leave(.s) instruction".
+According to its description, leave "can be used to exit a try, filter, or catch block". Partition I disagrees. Its §I.12.4.2.8.2.8 says that if the source is within a filter the target shall be within the same filter. The note that follows says control "cannot be transferred out of a filter, fault handler, or finally handler via the leave(.s) instruction".
 
 **Working choice.** Follow §I.12.4.2.8.2.8, which states the rule: leave cannot exit a filter.
 

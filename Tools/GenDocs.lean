@@ -221,14 +221,19 @@ run_cmd do
   idx := idx ++ "- [the axiom audit](axiom-audit.txt)\n\n"
   idx := idx ++ s!"{families.length} families, {ClauseId.all.length} clauses and \
     {findings.length} findings.\n\n"
-  idx := idx ++ "Checked whenever the library is built, as theorems: every clause belongs to \
-    exactly one rule; each line of a rule carries a clause of the right kind; every validity \
-    clause that needs a verifiability clause is listed with its reason; every convention is \
-    recorded by a finding; every finding names a clause or says why it names none; every \
-    citation of the augments document names a heading in the table and a section it amends; \
-    and where the augments document touches a section a family cites, a clause cites the \
-    amendment or a note says why not. Checked by \
-    Lean's type checker: every rule has exactly the shape declared for it.\n"
+  idx := idx ++ "Checked whenever the library is built, as theorems:\n\n"
+  idx := idx ++ "- Every clause belongs to exactly one rule.\n"
+  idx := idx ++ "- Each line of a rule carries a clause of the right kind.\n"
+  idx := idx ++ "- Every validity clause that needs a verifiability clause is listed with \
+    its reason.\n"
+  idx := idx ++ "- Every convention is recorded by a finding.\n"
+  idx := idx ++ "- Every finding names a clause or says why it names none.\n"
+  idx := idx ++ "- Every citation of the augments document names a heading in the table and \
+    a section that heading amends.\n"
+  idx := idx ++ "- Where the augments document touches a section a family cites, a clause \
+    cites the amendment or a note says why not.\n\n"
+  idx := idx ++ "Checked by Lean's type checker: every rule has exactly the shape declared \
+    for it.\n"
   IO.FS.writeFile (out / "README.md") idx
 
   -- The index by section of the standard.

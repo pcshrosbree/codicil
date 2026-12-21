@@ -26,4 +26,14 @@ Other views:
 
 9 families, 59 clauses and 16 findings.
 
-Checked whenever the library is built, as theorems: every clause belongs to exactly one rule; each line of a rule carries a clause of the right kind; every validity clause that needs a verifiability clause is listed with its reason; every convention is recorded by a finding; every finding names a clause or says why it names none; every citation of the augments document names a heading in the table and a section it amends; and where the augments document touches a section a family cites, a clause cites the amendment or a note says why not. Checked by Lean's type checker: every rule has exactly the shape declared for it.
+Checked whenever the library is built, as theorems:
+
+- Every clause belongs to exactly one rule.
+- Each line of a rule carries a clause of the right kind.
+- Every validity clause that needs a verifiability clause is listed with its reason.
+- Every convention is recorded by a finding.
+- Every finding names a clause or says why it names none.
+- Every citation of the augments document names a heading in the table and a section that heading amends.
+- Where the augments document touches a section a family cites, a clause cites the amendment or a note says why not.
+
+Checked by Lean's type checker: every rule has exactly the shape declared for it.
