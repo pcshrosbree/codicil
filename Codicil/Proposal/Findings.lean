@@ -31,6 +31,8 @@ def findings : List (Finding ClauseId) :=
         , std .III [3, 19] "Correctness"
         , std .III [4, 2] "Correctness"
         , std .III [3, 42] "Correctness, sentence 1"
+        , std .I [12, 4, 1, 4] "item 1"
+        , std .I [12, 3, 2, 1] "the item beginning \"When a method is called\""
         , std .III [1, 6] "Table III.9 (informative)"
         , .augment "Implict argument coercion rules" "Implict argument coercion rules"
             .III [1, 6] ]
@@ -46,7 +48,11 @@ def findings : List (Finding ClauseId) :=
         it is stated, or by what relation. The two paragraphs on calls add that correct CIL \
         \"also allows a native int to be passed as a byref (&)\", which can be read as \
         saying that correct CIL allows the argument types that verified CIL allows and that \
-        one more. Table III.9, in §III.1.6, \
+        one more. Two places in Partition I do name a kind of type: §I.12.4.1.4 says that \
+        \"For methods on objects (including boxed value types), the this pointer is of type \
+        O (object reference)\", and §I.12.3.2.1 says that an unmanaged pointer may match a \
+        parameter that requires a managed pointer, and that \"The reverse, however, is not \
+        permitted\". The worked rules state neither. Table III.9, in §III.1.6, \
         would settle the matter for call, but it is informative. The augments document \
         casts doubt on that section as a whole: \"Implicit argument coercion as defined in section III.1.6 \
         does not match with existing practice in CLR runtimes.\" It then gives one example, \
@@ -162,12 +168,16 @@ def findings : List (Finding ClauseId) :=
   , { id := "F-009"
       kind := .ambiguous
       about :=
-        [ std .III [3, 19] "Verifiability, item (a)"
+        [ std .III [1, 8] "paragraph 5, sentence 1"
+        , std .III [3, 19] "Verifiability, item (a)"
         , std .III [3, 19] "Description, paragraph 1"
         , std .III [4, 2] "Correctness, sentence 1" ]
       summary := "Under Verifiability, call lists \"method refers to a valid methodref, \
         methoddef, or methodspec token\" among the things verification checks. Read alone, \
-        that makes a bad token only unverifiable. But the Description defines call only for a \
+        that makes a bad token only unverifiable. But §III.1.8 says that \"The verifiability \
+        section of each operation description specifies requirements both for correct CIL \
+        generation and for verification\", and item (a) does not say which of the two it is. \
+        And the Description defines call only for a \
         token that names a method, so it gives no meaning to a call whose token names none. \
         For callvirt the standard differs. Its \
         Correctness paragraph says that correct CIL \"ensures that the destination method \
@@ -262,9 +272,10 @@ def findings : List (Finding ClauseId) :=
       pending := some "The signature grammars define metadata, which the checker takes as \
         given. No rule cites them." }
   , { id := "F-017"
-      kind := .conflict
+      kind := .ambiguous
       about :=
-        [ std .II [15, 2] "the sentence beginning \"Abstract virtual methods\""
+        [ std .III [1, 8] "paragraph 5, sentence 1"
+        , std .II [15, 2] "the sentence beginning \"Abstract virtual methods\""
         , std .II [3] "the sentence beginning \"Note that even if a program follows the \
             syntax\""
         , std .III [3, 19] "Verifiability, item (e)" ]
@@ -272,9 +283,11 @@ def findings : List (Finding ClauseId) :=
         defined in abstract classes or interfaces) shall be called only with a callvirt \
         instruction\", and that \"valid code shall adhere to restrictions presented in this \
         Partition and in Partition III\". Read together, a call instruction whose method is \
-        abstract is not valid CIL. Yet §III.3.19 lists \"the method is not abstract\" among \
-        the things verification checks, which read alone makes such a call only \
-        unverifiable. The augments document amends the first paragraph of §II.15.2 for \
+        abstract is not valid CIL. §III.3.19 lists \"the method is not abstract\" among \
+        the things verification checks. That does not settle the verdict by itself: §III.1.8 \
+        says that \"The verifiability section of each operation description specifies \
+        requirements both for correct CIL generation and for verification\", and item (e) \
+        does not say which of the two it is. The augments document amends the first paragraph of §II.15.2 for \
         static methods of interfaces; the rule written so far covers no such method."
       workingChoice := "A call instruction whose method is abstract is invalid."
       clauses := [.call_not_abstract] }
@@ -282,17 +295,22 @@ def findings : List (Finding ClauseId) :=
       kind := .conflict
       about :=
         [ std .II [13, 3] "paragraph 1, last sentence"
+        , std .II [13, 3] "Table II.2, the row for callvirt"
         , std .III [2, 1] "Description, the sentence \"Normally the callvirt instruction is \
             not valid on value types.\""
-        , std .III [4, 2] "Description, the note on calls to methods on value types" ]
+        , std .III [4, 2] "Description, the note on calls to methods on value types"
+        , std .I [4, 2] "the sentence \"Unless text is identified as being informative, it is \
+            normative.\"" ]
       summary := "§II.13.3 says that \"The callvirt instruction shall not be used with \
         unboxed value types (see Partition I), but it can be used on boxed value types.\" \
         §III.2.1 says that \"Normally the callvirt instruction is not valid on value \
         types.\" Yet the description of callvirt itself has the note \"For calls to methods \
         on value types, the this pointer may be a managed pointer, not an instance \
-        reference\". The standard does not say which governs, nor what it is for callvirt \
-        to be used with an unboxed value type: that the method belongs to a value type, or \
-        that obj is a managed pointer to one."
+        reference\". That passage is a note, and so informative. But Table II.2, in \
+        §II.13.3 itself, gives \"managed pointer to value type\" as the type of this for \
+        callvirt on an instance method of a value type, boxed or unboxed. So Partition II \
+        does not say plainly what it is for callvirt to be used with an unboxed value type: \
+        that the method belongs to a value type, or that obj is a managed pointer to one."
       workingChoice := "The rule for callvirt has no condition about value types. It accepts \
         a call whose obj is verifier-assignable-to the this type of the method's signature, \
         and for a method of a value type that this type is a managed pointer to the value \
@@ -313,6 +331,26 @@ def findings : List (Finding ClauseId) :=
         belongs to a type the first argument's type derives from or implements is left to \
         the condition on the type of obj."
       clauses := [.callvirt_token, .constrained_method] }
+  , { id := "F-020"
+      kind := .conflict
+      about :=
+        [ std .III [3, 34] "Description, the sentence beginning \"In particular\""
+        , std .III [3, 35] "Description, the sentence beginning \"In particular\""
+        , std .I [12, 4, 2, 8, 2, 8] "source, rule 1"
+        , std .I [12, 4, 2, 8, 2] "the sentence in parentheses beginning \"Obviously\"" ]
+      summary := "The description of endfilter says that \"it is not valid to execute a ret or \
+        leave instruction within a filter block\", and that of endfinally that it is not \
+        valid \"to execute a ret or leave instruction within a finally (or fault) block\". \
+        Yet source rule 1 of §I.12.4.2.8.2.8 allows a leave whose source is within a filter, \
+        fault handler or finally handler, if its target is within the same one. \
+        §I.12.4.2.8.2 says that an instruction its rules allow \"shall still follow all other \
+        validity rules\". Read together, no leave within such a region is valid, and source \
+        rule 1 never allows one."
+      workingChoice := "The rule written so far follows source rule 1 alone: it accepts a \
+        leave within a filter, fault handler or finally handler whose target is within the \
+        same one. That accepts what the descriptions of endfilter and endfinally call not \
+        valid, and it is listed as an open point against the rule."
+      clauses := [.leave_src_handler] }
   ]
 
 /-- The open choices an instruction rests on when it is accepted: the clauses of

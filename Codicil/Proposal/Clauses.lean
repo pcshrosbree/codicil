@@ -138,9 +138,11 @@ def ClauseId.info : ClauseId → ClauseInfo
       sources :=
         [ std .III [3, 19] "Description, paragraph 1"
         , std .III [3, 19] "Verifiability, item (a)"
-        , .convention "Item (a) is listed among the things verification checks, which read \
-            alone would make a bad token unverifiable. This reading makes it invalid, because \
-            the Description defines call only for a token that names a method. Which is it?" ] }
+        , .convention "Item (a) stands in the Verifiability paragraph, which states \
+            requirements of correct CIL as well as conditions of verification, and does not \
+            say which this is. This reading makes it a requirement of correct CIL, because \
+            the Description defines call only for a token that names a method. Finding \
+            F-009. Is that right?" ] }
   | .call_stack =>
     { kind := requires invalid
       text := "the stack holds the this pointer, if the method requires one, and one item \
@@ -176,10 +178,11 @@ def ClauseId.info : ClauseId → ClauseInfo
         , std .II [3] "the sentence beginning \"Note that even if a program follows the \
             syntax\""
         , std .III [3, 19] "Verifiability, item (e)"
-        , .convention "Item (e) is listed among the things verification checks, which read \
-            alone would make a call to an abstract method only unverifiable. This reading \
-            makes it invalid, because §II.15.2 says that an abstract virtual method shall be \
-            called only with callvirt. Finding F-017. Which is it?" ] }
+        , .convention "Item (e) stands in the Verifiability paragraph, which states \
+            requirements of correct CIL as well as conditions of verification, and does not \
+            say which this is. This reading makes it a requirement of correct CIL, because \
+            §II.15.2 says that an abstract virtual method shall be called only with \
+            callvirt. Finding F-017. Is that right?" ] }
   | .call_no_byref_return =>
     { kind := requires unverifiable
       text := "the method does not return a managed pointer"

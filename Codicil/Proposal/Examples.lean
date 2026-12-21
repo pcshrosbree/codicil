@@ -475,7 +475,8 @@ example : (⟨[], .add⟩ : Instr).openFindings = ["F-001", "F-007"] := by decid
 example : (⟨[], .call 1⟩ : Instr).openFindings = ["F-001", "F-009", "F-017"] := by decide
 example :
     (⟨[], .callvirt 2⟩ : Instr).openFindings = ["F-001", "F-018", "F-019"] := by decide
-example : (⟨[], .leave 0⟩ : Instr).openFindings = ["F-004", "F-005", "F-010"] := by decide
+example :
+    (⟨[], .leave 0⟩ : Instr).openFindings = ["F-004", "F-005", "F-010", "F-020"] := by decide
 example : (⟨[], .ldind .i4⟩ : Instr).openFindings = ["F-001", "F-011"] := by decide
 example :
     (⟨[.constrained 10], .callvirt 2⟩ : Instr).openFindings
@@ -501,6 +502,6 @@ example :
     findings.map (·.id)
       = [ "F-001", "F-002", "F-003", "F-004", "F-005", "F-006", "F-007", "F-008", "F-009"
         , "F-010", "F-011", "F-012", "F-013", "F-014", "F-015", "F-016", "F-017", "F-018"
-        , "F-019" ] := by decide
+        , "F-019", "F-020" ] := by decide
 
 end Codicil.Proposal.Examples

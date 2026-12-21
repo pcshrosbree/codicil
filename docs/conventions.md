@@ -31,7 +31,9 @@ the code *invalid*, or correct CIL that is *unverifiable*?
 
 **What the standard says.**
 
-- §III.1.8, paragraph 5: "Correct CIL generation always requires guaranteeing that
+- §III.1.8, paragraph 5: "The verifiability section of each operation description
+  specifies requirements both for correct CIL generation and for verification. Correct
+  CIL generation always requires guaranteeing that
   the top items on the stack correspond to the types shown in the stack transition
   diagram. The verifiability section specifies only requirements for correct CIL
   generation that are not captured in that diagram. Verification tests both the

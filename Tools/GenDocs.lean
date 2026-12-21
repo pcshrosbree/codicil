@@ -397,8 +397,9 @@ run_cmd do
   byF := byF ++ "## Open choices recorded on clauses\n\n"
   byF := byF ++ "Each of these clauses makes a choice the sources do not make, and records \
     it on the clause with the question it raises. Each is also listed under a finding above. \
-    A clause that applies one of the adopted conventions, C-1 or C-2 \
-    ([conventions](../conventions.md)), says so; the others are single choices.\n\n"
+    A clause that applies the adopted convention C-2 says so. The clauses that apply C-1 \
+    are those listed under finding F-001, and do not yet name it; see \
+    [conventions](../conventions.md). The others are single choices.\n\n"
   for c in conventions do
     for s in c.info.sources do
       if let .convention q := s then

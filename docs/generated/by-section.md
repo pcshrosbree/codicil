@@ -6,18 +6,35 @@ This index lists each section of ECMA-335 that a clause or a finding cites. Unde
 
 Where headings of the augments document, the .NET runtime's addendum to ECMA-335, amend the section, a section within it or a section containing it, the entry also lists them, each with its line in [the table of headings](augments.md). A family is the set of forms of an instruction or prefix that one rule covers. An indented note under a heading says why a family whose clauses cite the section does not cite that heading.
 
+## §I.4.2
+
+- Finding [F-018](by-finding.md#f-018): the sentence "Unless text is identified as being informative, it is normative."
+
 ## §I.12.1
 
 - [`add_tracked`](rules/add.md): the sentence beginning "User-defined value types can appear"
 - Finding [F-007](by-finding.md#f-007): the sentence beginning "User-defined value types can appear"
 
+## §I.12.3.2.1
+
+- Finding [F-001](by-finding.md#f-001): the item beginning "When a method is called"
+- **Augments document**, Transient pointers, “Transient pointers” ([line 1163](augments.md)), which amends §I.12.3.2.1.
+
 ## §I.12.4.1.3
 
 - Finding [F-019](by-finding.md#f-019): paragraph 1, sentence 3
 
+## §I.12.4.1.4
+
+- Finding [F-001](by-finding.md#f-001): item 1
+
 ## §I.12.4.2.8.1
 
 - [`leave_result`](rules/leave.md): the note beginning "Most instructions can allow control to fall through"
+
+## §I.12.4.2.8.2
+
+- Finding [F-020](by-finding.md#f-020): the sentence in parentheses beginning "Obviously"
 
 ## §I.12.4.2.8.2.8
 
@@ -28,6 +45,7 @@ Where headings of the augments document, the .NET runtime's addendum to ECMA-335
 - [`leave_tgt_protected`](rules/leave.md): target, rule 2
 - Finding [F-005](by-finding.md#f-005): source, rules 2 and 3
 - Finding [F-010](by-finding.md#f-010): source, rule 1, and the note after it
+- Finding [F-020](by-finding.md#f-020): source, rule 1
 
 ## §II.3
 
@@ -37,6 +55,7 @@ Where headings of the augments document, the .NET runtime's addendum to ECMA-335
 ## §II.13.3
 
 - Finding [F-018](by-finding.md#f-018): paragraph 1, last sentence
+- Finding [F-018](by-finding.md#f-018): Table II.2, the row for callvirt
 
 ## §II.15.2
 
@@ -94,6 +113,8 @@ Where headings of the augments document, the .NET runtime's addendum to ECMA-335
 - [`ldind_stack`](rules/ldind.md): paragraph 5 ("The verifiability section of each operation description…")
 - Finding [F-001](by-finding.md#f-001): paragraph 5
 - Finding [F-004](by-finding.md#f-004): whole section
+- Finding [F-009](by-finding.md#f-009): paragraph 5, sentence 1
+- Finding [F-017](by-finding.md#f-017): paragraph 5, sentence 1
 
 ## §III.1.8.1.1
 
@@ -200,6 +221,14 @@ Where headings of the augments document, the .NET runtime's addendum to ECMA-335
 
 - Finding [F-015](by-finding.md#f-015): whole section
 - **Augments document**, Unsigned data conversion with overflow detection, “III.3.19, conv.ovf.to type.un (page 354)” ([line 979](augments.md)), which amends §III.3.29. Cited by finding [F-015](by-finding.md#f-015).
+
+## §III.3.34
+
+- Finding [F-020](by-finding.md#f-020): Description, the sentence beginning "In particular"
+
+## §III.3.35
+
+- Finding [F-020](by-finding.md#f-020): Description, the sentence beginning "In particular"
 
 ## §III.3.42
 

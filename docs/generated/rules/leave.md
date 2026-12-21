@@ -53,6 +53,12 @@ This table is derived from the rule, not written separately. A condition is repo
 | `leave_tgt_handler` | invalid | always |
 | `leave_tgt_protected` | invalid | always |
 
+## Open points
+
+Points raised against this rule that are not settled. The rule is a demonstration of the format and is to be replaced; each point is to be taken up when the rule is drafted again.
+
+- The descriptions of endfilter and endfinally say that it is not valid to execute a leave within a filter, a fault handler or a finally handler. The rule follows §I.12.4.2.8.2.8 alone and accepts such a leave when its target is within the same region. Finding F-020.
+
 ## Open choices
 
 A finding is an open question about how to read the sources. Its working choice is the answer the rules use until the question is ruled on. Clauses of this family's rule carry the working choices of the findings below. The list is made from the rule's lines and not from an outcome, so it can name a finding that a given accepted instruction does not depend on; section 14 of [the rule format](../../rule-format.md) lists the change that will mend this. Each entry lists the clauses that carry the choice:
@@ -60,3 +66,4 @@ A finding is an open question about how to read the sources. Its working choice 
 - [F-004](../by-finding.md#f-004), through `leave_target`, `leave_src_handler`, `leave_src_protected`, `leave_src_catch`, `leave_tgt_handler`, `leave_tgt_protected`
 - [F-005](../by-finding.md#f-005), through `leave_src_protected`, `leave_src_catch`
 - [F-010](../by-finding.md#f-010), through `leave_src_handler`
+- [F-020](../by-finding.md#f-020), through `leave_src_handler`

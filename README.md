@@ -85,8 +85,9 @@ that the specification can later be compared with them. See the [charter](CHARTE
 - [`docs/generated/`](docs/generated/README.md) has one page for each family of
   instructions that one rule covers (such as `ldloc`, `ldloc.s` and `ldloc.0`), with
   the rule, its clauses and their sources. It also has an index by section of the
-  standard, an index by finding, and every definition the rules use. All of it is
-  generated from the Lean source.
+  standard, an index by finding, and every definition the rules' conditions use. (The
+  definitions that decide which rule applies to an instruction with prefixes are in
+  `Codicil/Proposal/Rules.lean`.) All of it is generated from the Lean source.
 - The Lean source is in [`Codicil/`](Codicil/). The worked rules are in
   `Codicil/Proposal/`: `Clauses.lean` (the clauses and their sources), `Rules.lean`
   (the rules), `Predicates.lean` (the tables and predicates the rules use) and

@@ -19,7 +19,8 @@ those instructions. They are in `Codicil/Proposal/`. The generated documentation
 starting at [`generated/README.md`](generated/README.md), has one page for each
 family of instructions, an index by section of the standard, an index by finding (a
 place where the sources are silent, ambiguous or in conflict; section 6), and every
-definition the rules use.
+definition the rules' conditions use. The definitions that decide which rule applies
+to an instruction with prefixes are in `Codicil/Proposal/Rules.lean`.
 
 The first version of this proposal wrote every failure rule and every agreement proof
 by hand. It is kept in the repository's history and compared in section 12.
@@ -40,6 +41,7 @@ structure ClauseInfo where
   kind : ClauseKind        -- requires v | defines | allows
   text : String            -- one line of English, for the reader
   sources : List Source    -- where the clause comes from; never empty
+  leftOut : Option String  -- if the clause states less than its sources do: what, and why
 ```
 
 | Kind | Meaning |
@@ -245,8 +247,8 @@ In this excerpt, each condition stands below only the `bind` lines whose values 
 reads. The condition on boxed thisType reads neither the stack nor ptr, so it comes
 first in this excerpt, and its failure is reported whatever the stack holds.
 
-The examples use one method and one stack: a managed pointer to a value type, under
-an `int32`. On it, `callvirt` is rejected as unverifiable by `callvirt_this`, and
+The examples use one method, with the same two items on top of the stack: a managed
+pointer to a value type, under an `int32`. There, `callvirt` is rejected as unverifiable by `callvirt_this`, and
 `constrained. callvirt` is accepted.
 
 The first line of the prefixed rule reads the whole instruction, prefixes and

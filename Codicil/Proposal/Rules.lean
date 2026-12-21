@@ -424,7 +424,20 @@ be taken up when the rule is drafted again. Each is printed on the family's page
 
 /-- The open points against each family's rule, by the family's name. -/
 def openPoints : List (String × List String) :=
-  [ ("call",
+  [ ("stloc", [ "§III.1.8.1.2.2 allows a controlled-mutability managed pointer only in certain \
+         operand positions and calls every other use invalid. The placeholder types do \
+         not tell such a pointer from another managed pointer, so the rule states no \
+         such condition." ])
+  , ("add", [ "§III.1.8.1.2.2 allows a controlled-mutability managed pointer only in certain \
+         operand positions and calls every other use invalid. The placeholder types do \
+         not tell such a pointer from another managed pointer, so the rule states no \
+         such condition." ])
+  , ("leave",
+      [ "The descriptions of endfilter and endfinally say that it is not valid to execute a \
+         leave within a filter, a fault handler or a finally handler. The rule follows \
+         §I.12.4.2.8.2.8 alone and accepts such a leave when its target is within the same \
+         region. Finding F-020." ])
+  , ("call",
       [ "The Correctness paragraph of §III.3.19 asks for arguments of the correct type. The \
          rule states no condition of validity on the type of an argument. Finding F-001 \
          says why, and gives the reading under which a wrong argument type is invalid."
@@ -434,7 +447,16 @@ def openPoints : List (String × List String) :=
          the restriction on calling a non-final virtual method are not covered."
       , "Whether the method is accessible is read as one fact about the method. For family \
          access, §I.8.5.3.2 adds a requirement for verifiable code on the item the member \
-         is accessed through, and the rule does not state it." ])
+         is accessed through, and the rule does not state it."
+      , "§I.12.4.1.4 says that for a method on an object the this pointer is an object \
+         reference, and §I.12.3.2.1 that a managed pointer may not be passed where an \
+         unmanaged pointer is required. Table II.2 marks a call to an instance method of an \
+         interface invalid. The rule states none of these as a condition of validity. \
+         Finding F-001 records the first two."
+      , "§III.1.8.1.2.2 allows a controlled-mutability managed pointer only in certain \
+         operand positions and calls every other use invalid. The placeholder types do \
+         not tell such a pointer from another managed pointer, so the rule states no \
+         such condition." ])
   , ("callvirt",
       [ "Partition II says that callvirt shall not be used with unboxed value types. The \
          rule has no condition about value types. Finding F-018."
@@ -444,7 +466,12 @@ def openPoints : List (String × List String) :=
       , "The Correctness paragraph of §III.4.2 asks that the values on the stack correspond \
          to the types of the parameters. The rule states no condition of validity on the \
          type of an argument. Finding F-001."
-      , "Family access: as for call." ])
+      , "Family access, the kind of the this pointer and the direction of pointer \
+         arguments: as for call."
+      , "§III.1.8.1.2.2 allows a controlled-mutability managed pointer only in certain \
+         operand positions and calls every other use invalid. The placeholder types do \
+         not tell such a pointer from another managed pointer, so the rule states no \
+         such condition." ])
   , ("ldind",
       [ "The Correctness paragraph of §III.3.42 asks that ldind be used in a manner \
          consistent with the type of the pointer. The rule states no such condition of \
@@ -457,7 +484,15 @@ def openPoints : List (String × List String) :=
          constrained. call, which is wrong for such a method, and constrained. ldftn cannot \
          be written, since ldftn is not among the instructions written so far."
       , "The points against callvirt about a virtual method (finding F-019) and about \
-         family access apply here too." ]) ]
+         family access apply here too."
+      , "The rule asks that the type ptr points to be the same type as thisType. Whether \
+         §III.2.1 means identity of types, identity of verification types or the standard's \
+         pointer-element-compatible-with relation is to be settled, and recorded as a \
+         finding, when the type definitions are written."
+      , "§III.1.8.1.2.2 allows a controlled-mutability managed pointer only in certain \
+         operand positions and calls every other use invalid. The placeholder types do \
+         not tell such a pointer from another managed pointer, so the rule states no \
+         such condition." ]) ]
 
 /-- Every list of open points is for a family that exists. -/
 theorem open_points_name_families :

@@ -1,0 +1,27 @@
+name: Repository problem
+description: A build or script failure, a broken link, a problem with a file in assets/, or anything else that is not about a rule or the standard.
+title: "[repository] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Use this form for problems with the repository itself: the build, the scripts,
+        the generated pages, the documents or the files in assets/.
+
+        Do not use it if a rule accepts as verifiable an instruction sequence that the
+        standard, read correctly, rejects. Report that privately instead, as
+        [SECURITY.md](https://github.com/pcshrosbree/codicil/blob/main/SECURITY.md) explains.
+  - type: textarea
+    id: what
+    attributes:
+      label: What is wrong
+      description: What you did, what you expected, and what happened. Include the output of a failing command.
+    validations:
+      required: true
+  - type: input
+    id: where
+    attributes:
+      label: The file or command it is about
+    validations:
+      required: false

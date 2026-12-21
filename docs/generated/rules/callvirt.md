@@ -63,7 +63,8 @@ Points raised against this rule that are not settled. The rule is a demonstratio
 - Partition II says that callvirt shall not be used with unboxed value types. The rule has no condition about value types. Finding F-018.
 - §I.12.4.1.3 says that the method token shall refer to a virtual method on a class that is a direct ancestor of the class of the first argument. The rule does not require the method to be virtual. Finding F-019.
 - The Correctness paragraph of §III.4.2 asks that the values on the stack correspond to the types of the parameters. The rule states no condition of validity on the type of an argument. Finding F-001.
-- Family access: as for call.
+- Family access, the kind of the this pointer and the direction of pointer arguments: as for call.
+- §III.1.8.1.2.2 allows a controlled-mutability managed pointer only in certain operand positions and calls every other use invalid. The placeholder types do not tell such a pointer from another managed pointer, so the rule states no such condition.
 
 ## Open choices
 

@@ -24,7 +24,7 @@ Other indexes and reference pages:
 - [the definitions the rules use](definitions.md)
 - [the axiom audit](axiom-audit.txt): the axioms the proofs depend on
 
-9 families of instructions and prefixes, 59 clauses and 19 findings. A clause is one named condition or step of a rule.
+9 families of instructions and prefixes, 59 clauses and 20 findings. A clause is one named condition or step of a rule.
 
 The following are proved as theorems whenever the library is built. They check the form of the rules and of their records, not whether a rule reads the standard correctly:
 

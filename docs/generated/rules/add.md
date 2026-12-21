@@ -47,6 +47,12 @@ This table is derived from the rule, not written separately. A condition is repo
 | `add_valid` | invalid | `add_stack`, `add_tracked` |
 | `add_verifiable` | unverifiable | `add_stack`, `add_tracked`, `add_valid` |
 
+## Open points
+
+Points raised against this rule that are not settled. The rule is a demonstration of the format and is to be replaced; each point is to be taken up when the rule is drafted again.
+
+- §III.1.8.1.2.2 allows a controlled-mutability managed pointer only in certain operand positions and calls every other use invalid. The placeholder types do not tell such a pointer from another managed pointer, so the rule states no such condition.
+
 ## Open choices
 
 A finding is an open question about how to read the sources. Its working choice is the answer the rules use until the question is ruled on. Clauses of this family's rule carry the working choices of the findings below. The list is made from the rule's lines and not from an outcome, so it can name a finding that a given accepted instruction does not depend on; section 14 of [the rule format](../../rule-format.md) lists the change that will mend this. Each entry lists the clauses that carry the choice:
