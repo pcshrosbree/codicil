@@ -27,15 +27,15 @@ its working choice until its cases have been observed.
 |---|---|---|
 | 1 | F-028 | No ruling. The working choice stands until the cases of request OR-015 have been observed. |
 | 2 | F-029 | No ruling. The working choice stands. The question waits on question 1. |
-| 3 | F-030 | **Ruled, on the text (R-001): option 1.** Rule 6 does not cover vectors. A request is to be written all the same: a ruling on the text does not end observation. |
+| 3 | F-030 | **Ruled, on the text (R-001): option 1.** Rule 6 does not cover vectors. Request OR-017 is written all the same: a ruling on the text does not end observation. |
 | 4 | F-031 | No ruling. The working choice stands. Its effect is to be worked out when a rule first needs the finding. |
 | 5 | F-032 | No ruling. The working choice stands. Its effect is to be worked out when a rule first needs the finding. |
 | 6 | F-033 | **Ruled, on the text (R-002): option 1.** A reference type has no boxed form. Under the same ruling a typed reference has none either, and the definitions were changed. |
-| 7 | F-011 | No ruling. The working choice stands. Its effect on arithmetic has been worked out, and a request is to be written with a case that adds an integer to an unmanaged pointer. |
+| 7 | F-011 | No ruling. The working choice stands. Its effect on arithmetic has been worked out, and request OR-016 has a case that adds an integer to an unmanaged pointer. |
 | 8 | F-020 | No ruling. The working choice stands until the cases of request OR-001 have been observed. |
 | 9 | F-060 | No ruling. The working choice stands until the cases of request OR-013 have been observed. The maintainer noted that the normative sentence favours option 2, and holds the ruling because the request is ready and nothing waits on it. |
 | 10 | F-061 | No ruling. The working choice stands until the case of request OR-014 has been observed. |
-| 11 | F-044 | No ruling. The working choice stands. A request is to be written once a method that separates the readings can be written with instructions that have rules. |
+| 11 | F-044 | No ruling. The working choice stands. A request is to be written once a method that separates the readings can be written with instructions that have rules. One can: request OR-018. |
 | Convention C-3 | F-061 | **Adopted** as a working convention. It applies only where the advisor has read the passages independently and agrees that the text gives no ground. Each application names C-3 and stays open for a ruling of its own. |
 | The wording of C-2 | F-065 | The second sentence of C-2 now covers a shared definition as well as a clause ([`docs/conventions.md`](docs/conventions.md)). |
 | Parts 2 and 3 | | Accepted as proposed, with two additions, which are made below. |
@@ -266,7 +266,7 @@ option a vector is never compatible-with a general array
 (`vector_not_compatible_general`).
 
 **Decision (2026-12-20).** Ruled, on the text: option 1 (ruling R-001). Rule 6 does
-not cover vectors. A request is to be written all the same.
+not cover vectors. A request is written all the same (OR-017).
 
 #### Question 4. Is a boxed generic parameter assignable-to its constraints, or only verifier-assignable-to them?
 
@@ -514,7 +514,7 @@ pointer type is a `native int`, and adding an `int32` to it is verifiable. Under
 other reading the value keeps its pointer type (`unmanaged_loaded_as`), and the
 addition is the arithmetic on a pointer that §III.1.1.5 excludes from verifiable code.
 So the other reading makes unverifiable an `add` that the working choice accepts. No
-rule for `add` under the other reading is written.
+rule for `add` under the other reading is written. Request OR-016 has the case.
 
 #### Question 11. Which parts of a calling convention must match between two method signatures?
 
@@ -568,7 +568,9 @@ library. Options 2 and 3 are recorded in the finding's text only.
 
 **Decision (2026-12-20).** No ruling. The working choice stands. A request is to be
 written once a method that separates the readings can be written with instructions that
-have rules.
+have rules. Such a method can be written already: `ldloc` and `stloc` have rules, and a
+store of a method pointer of one type to a local of another compares the two types.
+Request OR-018 has two cases.
 
 ### Batch `definitions-2`: exception handling
 

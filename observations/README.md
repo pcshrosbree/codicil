@@ -30,6 +30,10 @@ A request does not say which verdict is expected of an implementation, and its a
 does not see the results until the project's maintainer passes them on with a ruling
 (the maintainer's decision on the finding).
 
+A request may be about a finding that is already ruled, since a ruling on the text does
+not end observation. The request then gives the ruling. A result that differs from a
+ruling is recorded as a divergence; it does not change the ruling by itself.
+
 ## Index
 
 | Request | Finding | Question |
@@ -49,6 +53,9 @@ does not see the results until the project's maintainer passes them on with a ru
 | [OR-013](requests/OR-013.md) | F-060 | May a `rethrow` stand in a handler that is nested within a catch handler? |
 | [OR-014](requests/OR-014.md) | F-061 | May a `rethrow` stand in a filter that lies within a catch handler? |
 | [OR-015](requests/OR-015.md) | F-028 | When two object types meet at a join, what type does the stack slot get? |
+| [OR-016](requests/OR-016.md) | F-011 | Is adding an integer to a value loaded from a location of unmanaged pointer type verifiable? |
+| [OR-017](requests/OR-017.md) | F-030 (ruled, R-001) | Is a vector verifier-assignable-to a general array of rank 1, or the reverse? |
+| [OR-018](requests/OR-018.md) | F-044 | Which parts of the calling convention are compared between two method pointer types? |
 
 ## Findings without a request
 
@@ -56,7 +63,7 @@ does not see the results until the project's maintainer passes them on with a ru
   §I.12.4.2.7 allows, so no valid method separates them.
 - **F-026.** No instruction written so far may carry two different prefixes under
   either reading.
-- **F-001, F-004, F-007, F-009, F-011, F-017, F-022 and F-025.** The readings of each
+- **F-001, F-004, F-007, F-009, F-017, F-022 and F-025.** The readings of each
   differ only in the kind of rejection, invalid or unverifiable. Requests for them are
   still to be written; they can tell the readings apart only on an implementation that
   distinguishes the two kinds.
@@ -65,5 +72,5 @@ does not see the results until the project's maintainer passes them on with a ru
   The other readings of F-015 and F-016 have an effect that is not established; a
   request is written for such a reading once its effect has been worked out.
 - **The other findings of the shared definitions,** those numbered from F-029 on
-  apart from F-060 and F-061. No rule uses the shared definitions yet. Requests for
-  the findings whose readings differ on valid code are still to be written.
+  apart from F-030, F-044, F-060 and F-061. No rule uses the shared definitions yet. Requests
+  for the findings whose readings differ on valid code are still to be written.
