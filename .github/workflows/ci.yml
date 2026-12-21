@@ -22,10 +22,19 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Install elan (the Lean version comes from lean-toolchain)
+      # elan is pinned to one release and checked against its SHA-256 before it runs.
+      # The Lean version comes from lean-toolchain.
+      - name: Install elan, pinned
+        env:
+          ELAN_VERSION: v4.5.0
+          ELAN_SHA256: 797beeb1244d07a6887942f85b32b5c03339c5a69adbb24ffa6ca747eb6bd5e4
         run: |
-          curl -sSfL https://elan.lean-lang.org/elan-init.sh -o elan-init.sh
-          sh elan-init.sh -y --default-toolchain none
+          cd "$RUNNER_TEMP"
+          curl -sSfL -o elan.tar.gz \
+            "https://github.com/leanprover/elan/releases/download/${ELAN_VERSION}/elan-x86_64-unknown-linux-gnu.tar.gz"
+          echo "${ELAN_SHA256}  elan.tar.gz" | sha256sum --check --strict
+          tar -xzf elan.tar.gz
+          ./elan-init -y --default-toolchain none
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
 
       - name: Build the library and check every proof
@@ -36,6 +45,19 @@ jobs:
 
       - name: Rule-form checks and rule documentation
         run: scripts/docs.sh
+
+      # The two steps above rewrite docs/generated/. What is committed must be what
+      # the source regenerates.
+      - name: Generated pages and audit report are up to date
+        run: |
+          changed="$(git status --porcelain -- docs/generated)"
+          if [ -n "$changed" ]; then
+            echo "$changed"
+            git diff -- docs/generated | head -n 200
+            echo "docs/generated/ is not what the source regenerates."
+            echo "Run scripts/audit.sh and scripts/docs.sh, and commit the result."
+            exit 1
+          fi
 
       - name: Brand assets match their manifest
         run: python3 scripts/check_manifest.py assets
