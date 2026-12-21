@@ -5,6 +5,10 @@
   </picture>
 </p>
 
+<p align="center">
+  <a href="https://github.com/pcshrosbree/codicil/actions/workflows/ci.yml"><img src="https://github.com/pcshrosbree/codicil/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI status of the main branch"></a>
+</p>
+
 # codicil
 
 A formal reading of CIL verification under ECMA-335, written and proved in Lean 4.
@@ -12,31 +16,8 @@ Every rule cites the standard clause by clause; where the standard is silent or
 ambiguous, that is recorded as a finding. It is being built as a reference to test
 verifiers against.
 
-## Status: work in progress
-
-This is early work. **Nothing here is yet a reference for any instruction.** What
-exists is the charter, a format for rules shown on a few worked rules, and a checker
-for rules in that format, with a proof that it computes what a rule means.
-
-| Part | State |
-|---|---|
-| Charter and list of sources | Written: [`CHARTER.md`](CHARTER.md), [`SOURCES.md`](SOURCES.md) |
-| Rule format | Design **approved**, with changes required before the rules of the first slice (the first group of instructions to be covered) are written: [`docs/rule-format.md`](docs/rule-format.md), section 14 |
-| What any rule means (when it accepts, which of its conditions fail, its verdict) and the checker that computes it, each defined once for all rules | **Proved** once, for all rules: the checker agrees exactly with the rules |
-| Worked rules (`ldloc`, `stloc`, `add`, `call`, `callvirt`, `leave`, `ldind`, and the prefixes `volatile.` and `constrained.`) | A demonstration of the format. They rest on placeholder type definitions and are not yet the project's reading of these instructions. Each had one author, and its page says so and lists the open points against it. Some helper definitions they use are written once, where the charter asks for two forms proved to agree: [`docs/rule-format.md`](docs/rule-format.md), section 14. |
-| Conventions: a working rule for a whole class of findings | Two **adopted as working conventions**, in force; they are not rulings: [`docs/conventions.md`](docs/conventions.md) |
-| Rulings: the maintainer's recorded decisions on open questions | **None yet** |
-| Comparison with implementations | **Not yet made.** Once the rules concerned are committed, they will be compared with implementations in a separate step, by observing what the implementations do; see the [charter](CHARTER.md), section 3. |
-| Examples that run the checker on the worked rules | **Tested** only. Passing examples show that the checker is consistent with what their author expected. They are not evidence that a rule reads the standard correctly. |
-| Shared definitions: verification types, the three type relations, the merge of stack states, the exception-handling rules | **Not yet written** |
-| Laws of the type relations (reflexivity, transitivity) and of the merge (that it is a least upper bound) | **Not yet written** |
-| Rules for the first slice of instructions | **Not yet written** |
-| For whole methods: the certificate checker, which checks a supplied map from blocks to stack states, and the solver, which computes such a map | **Not yet written** |
-
-"Proved" means stated as a Lean theorem, checked by Lean's kernel, and covered by the
-axiom audit. A proof that the rules and the checker agree shows that they say the
-same thing. It does not show that either reads the standard correctly; for that, read
-each clause of the rule beside the passage it cites.
+This is early work: nothing here is yet a reference for any instruction. See
+[Status](#status-work-in-progress).
 
 ## Why this exists
 
@@ -66,7 +47,8 @@ You are asked to read a rule beside the passage it cites and say where it is wro
 
 ECMA-335 uses prose, tables and a sketch of an algorithm to say which CIL programs are
 *verifiable*. Codicil sets out to write one reading of that text down formally, in
-the parts below. The status table above says which of them exist so far.
+the parts below. The [status table](#status-work-in-progress) says which of them exist
+so far.
 
 - **Rules**, one for each instruction or family of instructions: its conditions, each
   called a clause, and its result.
@@ -85,6 +67,32 @@ The reading is made only from the sources that [`SOURCES.md`](SOURCES.md) admits
 authority: the standard, the augments document and the maintainer's rulings. The
 source code of CIL verifiers and CLR implementations is deliberately not consulted, so
 that the specification can later be compared with them. See the [charter](CHARTER.md).
+
+## Status: work in progress
+
+This is early work. **Nothing here is yet a reference for any instruction.** What
+exists is the charter, a format for rules shown on a few worked rules, and a checker
+for rules in that format, with a proof that it computes what a rule means.
+
+| Part | State |
+|---|---|
+| Charter and list of sources | Written: [`CHARTER.md`](CHARTER.md), [`SOURCES.md`](SOURCES.md) |
+| Rule format | Design **approved**, with changes required before the rules of the first slice (the first group of instructions to be covered) are written: [`docs/rule-format.md`](docs/rule-format.md), section 14 |
+| What any rule means (when it accepts, which of its conditions fail, its verdict) and the checker that computes it, each defined once for all rules | **Proved** once, for all rules: the checker agrees exactly with the rules |
+| Worked rules (`ldloc`, `stloc`, `add`, `call`, `callvirt`, `leave`, `ldind`, and the prefixes `volatile.` and `constrained.`) | A demonstration of the format. They rest on placeholder type definitions and are not yet the project's reading of these instructions. Each had one author, and its page says so and lists the open points against it. Some helper definitions they use are written once, where the charter asks for two forms proved to agree: [`docs/rule-format.md`](docs/rule-format.md), section 14. |
+| Conventions: a working rule for a whole class of findings | Two **adopted as working conventions**, in force; they are not rulings: [`docs/conventions.md`](docs/conventions.md) |
+| Rulings: the maintainer's recorded decisions on open questions | **None yet** |
+| Comparison with implementations | **Not yet made.** Once the rules concerned are committed, they will be compared with implementations in a separate step, by observing what the implementations do; see the [charter](CHARTER.md), section 3. |
+| Examples that run the checker on the worked rules | **Tested** only. Passing examples show that the checker is consistent with what their author expected. They are not evidence that a rule reads the standard correctly. |
+| Shared definitions: verification types, the three type relations, the merge of stack states, the exception-handling rules | **Not yet written** |
+| Laws of the type relations (reflexivity, transitivity) and of the merge (that it is a least upper bound) | **Not yet written** |
+| Rules for the first slice of instructions | **Not yet written** |
+| For whole methods: the certificate checker, which checks a supplied map from blocks to stack states, and the solver, which computes such a map | **Not yet written** |
+
+"Proved" means stated as a Lean theorem, checked by Lean's kernel, and covered by the
+axiom audit. A proof that the rules and the checker agree shows that they say the
+same thing. It does not show that either reads the standard correctly; for that, read
+each clause of the rule beside the passage it cites.
 
 ## Reading the rules
 
