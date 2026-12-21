@@ -5,11 +5,11 @@
 Codicil is a specification and a reference checker. It is not a security boundary,
 and nothing should rely on it to decide whether code is safe to run.
 
-Two kinds of problem are still worth reporting privately:
+Report these two kinds of problem privately:
 
 - **A rule that accepts unsafe code:** an instruction sequence that the rules accept as
-  verifiable although the standard, read correctly, rejects it. If a verifier were
-  tested against this reference and inherited the mistake, that could matter.
+  verifiable although the standard, read correctly, rejects it. A verifier tested
+  against this reference could inherit the mistake and accept the same unsafe code.
 - **A problem in the repository's tooling or build**, such as a script or workflow
   that could run untrusted input.
 
@@ -23,8 +23,9 @@ Use GitHub's private vulnerability reporting for this repository: open the
 to codicil@rydra.dev. Please do not open a public issue for a problem of the two
 kinds above.
 
-Include the rule or file concerned, the instruction sequence or input, and the clause
-of the standard you rely on.
+For a rule, include the rule concerned, the instruction sequence and the clause of the
+standard you rely on. For a tooling or build problem, include the file concerned and
+the input that triggers the problem.
 
 ## What to expect
 

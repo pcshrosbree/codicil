@@ -1,20 +1,20 @@
 # Codicil brand assets
 
-> **TL;DR:** The Codicil logo, icons and banners, ready to use. Pick a file from the
-> table below, use it exactly as it is, and use the `-dark` version on dark backgrounds.
-> The name and logo are under the repository's licence, MIT OR Apache-2.0.
+> **TL;DR:** The Codicil logo, icons and banners. Pick a file from the table below,
+> use it exactly as it is, and use the `-dark` version on dark backgrounds where there
+> is one. The name, the logo and the files in this folder are under the repository's
+> licence, MIT OR Apache-2.0.
 
-Every image comes as SVG and PNG unless noted. A name with no suffix is the version for
-light backgrounds; `-dark` is the version for dark backgrounds.
+Every image comes as SVG and PNG unless noted.
 
 ## Which file to use where
 
 | Use | File |
 |---|---|
-| Documentation site header | `logo/codicil-lockup-horizontal.svg` (`-dark` on dark headers) |
+| Documentation site header | `logo/codicil-lockup-horizontal.svg` (`logo/codicil-lockup-horizontal-dark.svg` on dark headers) |
 | Documentation site favicon | `icon/favicon.ico` (`icon/favicon-dark.ico` for dark browser themes) |
 | Home-screen icon (iOS) | `icon/apple-touch-icon-180.png` |
-| Maskable icon (full bleed) | `icon/codicil-maskable-512.png` |
+| Maskable icon (artwork runs to the edges) | `icon/codicil-maskable-512.png` |
 | NuGet package icon | `icon/codicil-icon-128.png` |
 | Rust documentation | `icon/codicil-icon-128.png` as the logo, `icon/codicil-icon-32.png` as the favicon |
 | GitHub social preview (repository settings) | `social/codicil-github-social-preview-1280x640.png` |
@@ -23,9 +23,9 @@ light backgrounds; `-dark` is the version for dark backgrounds.
 | Link previews | `social/codicil-docs-open-graph-1200x630.png`, `social/codicil-link-card-1200x630.png` |
 | LinkedIn cover, social header | `social/codicil-linkedin-cover-1128x191.png`, `social/codicil-social-header-1500x500.png` |
 | Talks | `slides/codicil-slide-title-background-1920x1080.png`, `slides/codicil-slide-content-background-1920x1080.png` |
-| The logo in other places | `logo/`: the symbol, the wordmark, and the horizontal, stacked and tagline lockups |
+| The logo in other places | `logo/`: the symbol, the wordmark (the name as lettering), and the lockups that combine them: horizontal, stacked, and horizontal with the tagline |
 | One colour only | `logo/*-mono-ink` (dark ink) and `logo/*-mono-white` |
-| 32 px and below | `logo/codicil-symbol-simple-16.png`, `-32.png`: the reduced drawing |
+| 32 px and below | `logo/codicil-symbol-simple-16.png` and `logo/codicil-symbol-simple-32.png`: the reduced drawing of the symbol |
 | Master drawings | `source/`: SVG on a 512 px square canvas |
 | The brand sheet | `brand/codicil-brand-sheet` (SVG, PNG, PDF) |
 
@@ -48,25 +48,26 @@ As printed on the brand sheet:
 ## Type
 
 The brand sheet names the typeface as Newsreader: Medium, with Medium Italic for "cil",
-and Regular for the tagline, under the SIL Open Font License 1.1. In these files all
-lettering is converted to outlines, so no font is needed to use them. The tagline reads
-"A formal reading of CIL verification".
+and Regular for the tagline. Newsreader is under the SIL Open Font License 1.1. In
+these files all lettering is converted to outlines, so no font is needed to use them.
+The tagline reads "A formal reading of CIL verification".
 
 ## Usage in brief
 
 - Use the files as they are. Do not redraw, recolour, stretch or re-export them.
-- Use the light version on light grounds and the `-dark` version on dark grounds.
-- Clear space, from the brand sheet: half the symbol height, measured on the visible
-  mark, not its frame. Keep it around the stacked lockup and between the symbol and the
-  tallest ascender.
-- Small sizes, from the brand sheet: the full symbol at 48 px and above; the reduced
-  drawing at 16 and 32 px. The sheet also says: "Below 32 px, use the symbol on its own."
+- Clear space, from the brand sheet: half the height of the symbol, measured on the
+  visible mark, not its frame. Leave that space around the stacked lockup, and between
+  the symbol and the top of the tallest letter.
+- Small sizes, from the brand sheet: use the full symbol at 48 px and above, and the
+  reduced drawing at 16 and 32 px. The sheet also says: "Below 32 px, use the symbol
+  on its own."
 
 ## Names
 
 - Lower case words joined by hyphens, starting with `codicil-`. Two exceptions keep the
   names tools expect: `favicon…` and `apple-touch-icon-…`.
-- No suffix: for light backgrounds. `-dark`: for dark backgrounds.
+- No colour suffix (no `-dark`, `-mono-ink` or `-mono-white`): for light backgrounds.
+  `-dark`: for dark backgrounds.
 - `-mono-ink` and `-mono-white`: one colour.
 - A size in a name is the PNG's pixel size, such as `-512` or `-1280x640`.
 - `@2x`: a PNG at twice the size of its SVG.

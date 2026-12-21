@@ -37,13 +37,16 @@ def findings : List (Finding ClauseId) :=
         requires the stack to \"correspond to the types shown in the stack transition \
         diagram\". But most diagrams name items without giving types. The description of \
         stloc says the type of value \"shall match\" the local's type. The description of \
-        call asks for \"the correct number and type of arguments\". Table III.9, which would \
-        settle the matter for call, is informative. The augments document \
-        says of §III.1.6 only that one of its conversions does not match practice; it does \
-        not make the table normative."
-      workingChoice := "A failed verifier-assignable-to condition is unverifiable. A missing \
-        stack item, an operand type that an operand type table marks ✗, or an operand that is \
-        not of the kind the Description names, is invalid."
+        call asks for \"the correct number and type of arguments\". Table III.9 would settle \
+        the matter for call, but it is informative. The augments document casts doubt on \
+        that section as a whole: \"Implicit argument coercion as defined in section III.1.6 \
+        does not match with existing practice in CLR runtimes.\" It then gives one example, \
+        introduced by \"Notably\", and no replacement wording. So it gives nothing that can \
+        be applied, and it does not make the table normative."
+      workingChoice := "An instruction that fails a verifier-assignable-to condition is \
+        unverifiable. An instruction is invalid if a stack item it needs is missing, if an \
+        operand has a type that an operand type table marks ✗, or if an operand is not of \
+        the kind the Description names."
       clauses :=
         [ .stloc_assignable, .add_valid, .call_this, .call_args, .callvirt_this, .callvirt_args
         , .ldind_address, .ldind_assignable, .constrained_ptr_byref, .constrained_ptr_type
@@ -58,8 +61,8 @@ def findings : List (Finding ClauseId) :=
       summary := "For volatile., the Description says the prefix \"shall\" immediately precede \
         one of the listed instructions, while the Correctness and Verifiability paragraph says \
         it \"should\" be followed by one. The same paragraph for unaligned. says \"shall\"."
-      workingChoice := "Read as \"shall\": volatile. before any other instruction is invalid, \
-        as §III.2 paragraph 1 says of every prefix."
+      workingChoice := "Read \"should\" as \"shall\": volatile. before an instruction that is \
+        not in the list is invalid, as §III.2, paragraph 1, says of every prefix."
       clauses := [.volatile_follows] }
   , { id := "F-003"
       kind := .ambiguous
@@ -71,9 +74,11 @@ def findings : List (Finding ClauseId) :=
         instruction (volatile. volatile. ldind.i4). Two places lean towards forbidding it: \
         §III.2 says a prefix must be immediately followed \"by one of the instructions it is \
         permitted to precede\", and §III.2.6 names only unaligned. as a prefix that volatile. \
-        may be combined with. One leaves room for it: §III.1.7.1 treats an instruction with its \
-        prefixes as one instruction, and nothing forbids the repetition in so many words."
-      workingChoice := "Convention C-2 is applied: a repeated volatile. prefix is invalid."
+        may be combined with. One place leaves room for it: §III.1.7.1 treats an instruction \
+        and its prefixes as one instruction. Nothing forbids the repetition in so many words."
+      workingChoice := "A repeated volatile. prefix is invalid, by convention C-2 of \
+        [the conventions](../conventions.md): where the admitted sources do not say what a \
+        use means or whether it is allowed, it is invalid."
       clauses := [.volatile_repeat] }
   , { id := "F-004"
       kind := .silent
@@ -90,13 +95,14 @@ def findings : List (Finding ClauseId) :=
       kind := .ambiguous
       about := [ std .I [12, 4, 2, 8, 2, 8] "source, rules 2 and 3" ]
       summary := "\"The first instruction of a disjoint protected block\" does not say what the \
-        block is disjoint from. In rule 2 it is presumably the source's protected block. In \
-        rule 3 the source is in a handler, and the candidates are the handler, its associated \
-        protected block, or the whole exception entry. §I.12.4.2.7 defines \"disjoint\" for \
-        pairs of exception entries, not for pairs of blocks."
-      workingChoice := "Disjoint from the block the rule is being applied to: the source's \
-        protected block in rule 2, the source's handler in rule 3. Two blocks are disjoint when \
-        they share no address."
+        block is disjoint from. In rule 2 it is presumably the protected block that contains \
+        the source, the leave instruction. In rule 3 the source is in a handler, and the \
+        candidates are that handler, its associated protected block, or the whole exception \
+        entry. §I.12.4.2.7 defines \"disjoint\" for pairs of exception entries, not for pairs \
+        of blocks."
+      workingChoice := "The block is disjoint from the block the rule is applied to: the \
+        protected block that contains the source in rule 2, and the handler that contains it \
+        in rule 3. Two blocks are disjoint when they share no address."
       clauses := [.leave_src_protected, .leave_src_catch] }
   , { id := "F-006"
       kind := .ambiguous
@@ -104,8 +110,8 @@ def findings : List (Finding ClauseId) :=
         [ std .III [3, 43] "Verifiability, sentence 1"
         , std .III [1, 8, 1, 1] "paragraph 2 and the rationale after it" ]
       summary := "A verifiable method \"shall have the localsinit bit set\", yet a CLI may \
-        accept a method without it by definite-assignment analysis, which the standard does \
-        not define. Whether a load from a local in a method without localsinit is verifiable \
+        accept a method without the bit by performing definite-assignment analysis, which the \
+        standard does not define. Whether a load from a local in a method without localsinit is verifiable \
         therefore depends on an analysis left to the implementation."
       workingChoice := "No definite-assignment analysis: without localsinit, ldloc is \
         unverifiable."
@@ -113,10 +119,10 @@ def findings : List (Finding ClauseId) :=
   , { id := "F-007"
       kind := .silent
       about := [ std .III [1, 5] "paragraph 1 and Table III.2" ]
-      summary := "The operand type tables have rows and columns for six types. A value type or \
-        a typed reference on the stack has none, and the standard does not say what an \
-        arithmetic instruction applied to one is."
-      workingChoice := "Invalid, like a cell marked ✗."
+      summary := "The operand type tables have rows and columns for six types. Neither a value \
+        type nor a typed reference on the stack has a row or column, and the standard does \
+        not say how to classify an arithmetic instruction applied to one."
+      workingChoice := "Such an instruction is invalid, as if its cell were marked ✗."
       clauses := [.add_tracked] }
   , { id := "F-008"
       kind := .conflict
@@ -130,20 +136,22 @@ def findings : List (Finding ClauseId) :=
         controlled-mutability managed pointers; the relation is defined in §III.1.8.1.2.3."
       workingChoice := "Read both citations as §III.1.8.1.2.3."
       clauses := []
-      pending := some "The merge of stack states is not written yet. None of the worked rules \
-        uses it." }
+      pending := some "The merge of stack states is not yet written, and no worked rule uses \
+        it." }
   , { id := "F-009"
       kind := .ambiguous
       about :=
         [ std .III [3, 19] "Verifiability, item (a)"
         , std .III [3, 19] "Description, paragraph 1"
         , std .III [4, 2] "Correctness, sentence 1" ]
-      summary := "call lists \"method refers to a valid methodref, methoddef, or methodspec \
-        token\" among the things verification checks. Read alone, that makes a bad token only \
-        unverifiable. But an instruction whose token names no method is not an instruction \
-        the Description defines. For callvirt the standard differs. Its Correctness paragraph \
-        says that correct CIL \"ensures that the destination method exists\", so there a bad \
-        token is plainly invalid, and callvirt carries no finding."
+      summary := "Under Verifiability, call lists \"method refers to a valid methodref, \
+        methoddef, or methodspec token\" among the things verification checks. Read alone, \
+        that makes a bad token only unverifiable. But the Description defines call only for a \
+        token that names a method, so a call whose token names no method is not an \
+        instruction the Description defines. For callvirt the standard differs. Its \
+        Correctness paragraph says that correct CIL \"ensures that the destination method \
+        exists\", so for callvirt a bad token is plainly invalid, and callvirt carries no \
+        finding."
       workingChoice := "A token that does not refer to a method makes the call invalid."
       clauses := [.call_token] }
   , { id := "F-010"
@@ -178,8 +186,8 @@ def findings : List (Finding ClauseId) :=
         , std .III [2, 6] "Description, paragraph 2, last sentence" ]
       summary := "The stack transition of volatile. is \"…, addr → …, addr\". The Description \
         also allows the prefix on ldsfld and stsfld, which take no address from the stack."
-      workingChoice := "The diagram is read as saying that the prefix leaves the stack as it \
-        is, whatever the instruction that follows takes from it."
+      workingChoice := "The diagram is read as saying that the prefix itself leaves the stack \
+        unchanged, whatever the instruction that follows takes from it."
       clauses := [.volatile_transparent] }
   , { id := "F-013"
       kind := .ambiguous
@@ -191,21 +199,22 @@ def findings : List (Finding ClauseId) :=
         thisType must be a subclass of the class which method belongs to\". \"Subclass\" is \
         not one of the standard's type relations, and read literally it leaves out a method \
         that belongs to an interface thisType implements."
-      workingChoice := "\"Subclass of\" is read as verifier-assignable-to, which takes a boxed \
-        type to its base class and to the interfaces it implements."
+      workingChoice := "\"Subclass of\" is read as verifier-assignable-to. Under that relation \
+        a boxed type is verifier-assignable-to its base class and to the interfaces it \
+        implements."
       clauses := [.constrained_this] }
   , { id := "F-014"
       kind := .conflict
       about :=
         [ .augment "Backward branch constraints" "Backward branch constraints" .III [1, 7, 5]
         , std .III [1, 7, 5] "whole section" ]
-      summary := "The augments document says that \"Section \"II.1.7.5 Backward branch \
-        constraints\" is deleted\". The section with that title is §III.1.7.5, not a section \
+      summary := "The augments document says that “Section \"II.1.7.5 Backward branch \
+        constraints\" is deleted”. The section with that title is §III.1.7.5, not a section \
         of Partition II."
       workingChoice := "Read as §III.1.7.5: that section is deleted."
       clauses := []
-      pending := some "§III.1.7.5 bears on the whole-method judgment, which is not written \
-        yet. No worked rule cites it." }
+      pending := some "§III.1.7.5 bears on the verification of a method as a whole, which is \
+        not yet written. No worked rule cites it." }
   , { id := "F-015"
       kind := .conflict
       about :=
@@ -214,11 +223,11 @@ def findings : List (Finding ClauseId) :=
         , std .III [3, 29] "whole section"
         , std .III [3, 19] "whole section" ]
       summary := "A heading of the augments document reads \"III.3.19, conv.ovf.to type.un \
-        (page 354)\". §III.3.19 is call. The instruction the heading names, and the page it \
-        gives, are those of §III.3.29, conv.ovf.<to type>.un."
+        (page 354)\". §III.3.19 is call. Both the instruction the heading names and the page \
+        it gives are those of §III.3.29, `conv.ovf.<to type>.un`."
       workingChoice := "Read as §III.3.29. The text under the heading does not amend call."
       clauses := []
-      pending := some "No rule for conv.ovf.<to type>.un is written yet." }
+      pending := some "No rule for `conv.ovf.<to type>.un` is written yet." }
   , { id := "F-016"
       kind := .conflict
       about :=
@@ -228,8 +237,8 @@ def findings : List (Finding ClauseId) :=
         \"II.23.21.12\" for the grammar of Type. The grammar of Type is §II.23.2.12."
       workingChoice := "Read as §II.23.2.12."
       clauses := []
-      pending := some "Signature grammars are metadata, which the checker takes as given. \
-        No rule cites them." }
+      pending := some "The signature grammars define metadata, which the checker takes as \
+        given. No rule cites them." }
   ]
 
 /-- The open choices an instruction rests on when it is accepted: the clauses of

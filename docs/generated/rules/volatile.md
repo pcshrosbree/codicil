@@ -2,7 +2,7 @@
 
 > Generated from the Lean source by `scripts/docs.sh`. Do not edit.
 
-A worked rule of the format proposal. It shows the format; it is not yet the project's reading of this instruction.
+A worked rule, written to show [the rule format](../../rule-format.md). It is not yet the project's reading of this instruction.
 
 | | |
 |---|---|
@@ -12,6 +12,8 @@ A worked rule of the format proposal. It shows the format; it is not yet the pro
 
 ## Clauses
 
+Each clause is one named condition or step of the rule. **Line** is how the clause appears in the rule below: a `bind` line finds a value that later lines use, a `test` line states a condition, a `note` line states something that always holds, and the `done` line gives the result. **Needs** lists the clauses that must hold before this one is checked.
+
 | Clause | Line | Kind | Needs | Statement | Sources |
 |---|---|---|---|---|---|
 | `volatile_follows` | test | condition; **invalid** if it fails |  | the instruction that follows the prefix is one that volatile. may precede | §III.2.6, Description, paragraph 2<br>§III.2.6, Correctness and Verifiability<br>§III.2, paragraph 1 ("It is not valid CIL to have a prefix without immediately following it by one of the instructions it is permitted to precede.") |
@@ -20,7 +22,7 @@ A worked rule of the format proposal. It shows the format; it is not yet the pro
 
 ## Rule
 
-Read from the top, one clause to a line. A `bind` line finds a value that later lines use; a `test` line states a condition; a `note` line always holds; the `done` line gives the result. The names it mentions are defined in [the definitions](../definitions.md).
+Read from the top, one clause to a line. The names the rule uses are defined in [the definitions](../definitions.md).
 
 ```lean
 def volatileRule {σ : Type} (op : Op) (repeated : Bool) :
@@ -33,9 +35,9 @@ def volatileRule {σ : Type} (op : Op) (repeated : Bool) :
     r
 ```
 
-## When it is rejected
+## When the instruction is rejected
 
-Derived from the rule; not written separately. A condition is reported as failed when it does not hold although every clause it needs does. The verdict is *invalid* if any reported condition is a validity condition, and *unverifiable* otherwise.
+This table is derived from the rule, not written separately. A condition is reported as failed when it does not hold and every clause it needs does hold. If any reported condition is marked *invalid* below, the verdict is *invalid*; if every reported condition is marked *unverifiable*, the verdict is *unverifiable*.
 
 | Condition | If it fails | Reported only when these hold |
 |---|---|---|
@@ -44,7 +46,7 @@ Derived from the rule; not written separately. A condition is reported as failed
 
 ## Open choices
 
-An accepted instruction of this family rests on these findings' working choices:
+A finding is an open question about how to read the sources, and its working choice is the answer the rules use until the question is ruled on. An accepted instruction of this family rests on the working choices of these findings, through the clauses listed:
 
 - [F-002](../by-finding.md#f-002), through `volatile_follows`
 - [F-003](../by-finding.md#f-003), through `volatile_repeat`

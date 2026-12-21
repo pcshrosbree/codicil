@@ -1,14 +1,16 @@
 ## What this changes
 
-<!-- One or two sentences. Link the issue it answers. -->
+<!-- Describe the change in one or two sentences. Link the issue this pull request
+answers. -->
 
 ## Checks
 
+- [ ] This does not change what any rule or shared definition says. (To change one,
+      open an issue instead of a pull request: each rule is drafted by two authors
+      independently, and their drafts are then reconciled. See CONTRIBUTING.md.)
 - [ ] `lake build`, `scripts/audit.sh` and `scripts/docs.sh` all succeed.
 - [ ] `docs/generated/` is up to date.
-- [ ] This does not change what any rule or shared definition says. (If it does, please
-      open an issue instead: rules are written by two independent authors and then
-      reconciled. See CONTRIBUTING.md.)
-- [ ] Nothing here is derived from the source code or the behaviour of a CIL verifier
-      or CLR implementation. Any claim about the standard quotes the standard.
+- [ ] Nothing in this pull request is derived from the source code or the behaviour
+      of a CIL verifier or CLR implementation. Any claim it makes about the standard
+      quotes the standard.
 - [ ] No file under `assets/` is altered.

@@ -2,9 +2,9 @@
 
 > Generated from the Lean source by `scripts/docs.sh`. Do not edit.
 
-These are the worked rules of the format proposal. They show the format; they are not yet the project's reading of these instructions.
+These are worked rules, written to show [the rule format](../rule-format.md). They are not yet the project's reading of these instructions.
 
-| Family | Forms covered | Described in |
+| Family | Forms covered | Section of ECMA-335 |
 |---|---|---|
 | [ldloc](rules/ldloc.md) | `ldloc indx`, `ldloc.s indx`, `ldloc.0`, `ldloc.1`, `ldloc.2`, `ldloc.3` | §III.3.43 |
 | [stloc](rules/stloc.md) | `stloc indx`, `stloc.s indx`, `stloc.0`, `stloc.1`, `stloc.2`, `stloc.3` | §III.3.63 |
@@ -16,24 +16,24 @@ These are the worked rules of the format proposal. They show the format; they ar
 | [constrained](rules/constrained.md) | `constrained. thisType callvirt method` | §III.2.1 |
 | [volatile](rules/volatile.md) | `volatile. followed by an instruction` | §III.2.6 |
 
-Other views:
+Other indexes and reference pages:
 
 - [by section of the standard](by-section.md)
-- [by finding](by-finding.md)
-- [the headings of the augments document](augments.md), with the sections they amend
+- [by finding](by-finding.md): the open questions met in writing the rules, and the working choices made for them
+- [the headings of the augments document](augments.md), the .NET runtime's addendum to ECMA-335, with the sections each heading amends
 - [the definitions the rules use](definitions.md)
-- [the axiom audit](axiom-audit.txt)
+- [the axiom audit](axiom-audit.txt): the axioms the proofs depend on
 
-9 families, 59 clauses and 16 findings.
+9 families of instructions and prefixes, 59 clauses and 16 findings. A clause is one named condition or step of a rule.
 
-Checked whenever the library is built, as theorems:
+Proved as theorems whenever the library is built. They check the form of the rules and of their records, not whether a rule reads the standard correctly:
 
 - Every clause belongs to exactly one rule.
-- Each line of a rule carries a clause of the right kind.
-- Every validity clause that needs a verifiability clause is listed with its reason.
-- Every convention is recorded by a finding.
-- Every finding names a clause or says why it names none.
-- Every citation of the augments document names a heading in the table and a section that heading amends.
-- Where the augments document touches a section a family cites, a clause cites the amendment or a note says why not.
+- Each line of a rule carries a clause of the kind the line requires: a condition on a `bind` or `test` line, a clause that cannot fail on a `note` line, and the definition of the result on the last line.
+- Every place where a validity clause needs a verifiability clause is listed with the reason. [The rule format](../rule-format.md), section 5, prints the list.
+- Every clause that rests on a convention, a choice the sources do not make, is listed under a finding.
+- Every finding names at least one clause, or says why it names none yet.
+- Every citation of the augments document names a heading in [the table of headings](augments.md) and a section that heading amends.
+- Where the augments document amends a section that a family cites, or a section within it or containing it, a clause of the family cites the amendment, or a note in [the index by section](by-section.md) says why not.
 
-Checked by Lean's type checker: every rule has exactly the shape declared for it.
+Checked by Lean's type checker: every rule has exactly the shape declared for it, that is, the clauses it uses, in order, each on the kind of line declared.

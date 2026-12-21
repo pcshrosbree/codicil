@@ -472,40 +472,45 @@ def Family.citesAugment (f : Family) (a : Augment) : Bool :=
 
 def augmentNotes : List AugmentNote :=
   [ { family := "call", line := 846
-      reason := "Under this heading the Description of call is changed to include calls to \
-        virtual static methods. The worked rule covers the typical use of call only and \
-        treats no virtual static method. The amended form is to be written with the rules \
-        of the first slice." }
+      reason := "This heading changes the Description of call to include calls to virtual \
+        static methods. The worked rule covers only the typical use of call and treats no \
+        virtual static method. The amended form is to be written with the rules for the \
+        project's first slice of instructions." }
   , { family := "call", line := 1224
-      reason := "The text says that §III.1.6 does not match practice in how an int32 is \
-        converted to a native unsigned int when an argument is coerced. That is about the \
-        value produced when the call runs, not about which argument types are accepted, and \
-        it gives no replacement wording." }
+      reason := "The text under this heading says that implicit argument coercion as \
+        defined in §III.1.6 does not match existing practice. It gives one example and no \
+        replacement wording, so there is nothing to apply. The doubt it casts on §III.1.6 \
+        is recorded in finding F-001." }
   , { family := "callvirt", line := 1224
-      reason := "As for call: the text is about the value an argument coercion produces \
-        when the call runs, and gives no replacement wording." }
+      reason := "As for call: the text gives one example and no replacement wording, so \
+        there is nothing to apply. The doubt it casts on §III.1.6 is recorded in finding \
+        F-001." }
   , { family := "callvirt", line := 434
       reason := "For §III.4.2 the text adds two exceptions that callvirt may throw when it \
         runs. It changes no condition under Correctness or Verifiability." }
   , { family := "constrained", line := 434
-      reason := "For §III.2.1 the text extends the paragraph on the case where ptr is boxed, \
-        and for §III.4.2 it adds two exceptions thrown when the call runs. It changes no \
-        condition under Correctness or Verifiability." }
+      reason := "In §III.2.1 the text extends the paragraph on the case where ptr is boxed. \
+        In §III.4.2 it adds two exceptions that the call may throw when it runs. It changes \
+        no condition under Correctness or Verifiability." }
   , { family := "constrained", line := 1078
-      reason := "The text adds a case to what the prefixed call does when it runs: an \
-        exception at the call site when thisType is ByRefLike and does not implement the \
-        method. It states no condition of verification. Whether it bears on the condition \
-        that boxed thisType be verifier-assignable-to the method's type, for a type that \
-        cannot be boxed, is to be considered when the type definitions are written." }
+      reason := "The text adds a case to what the prefixed call does when it runs: it throws \
+        an exception at the call site when thisType is ByRefLike and does not implement the \
+        method. It states no condition of verification. The rule requires boxed thisType to \
+        be verifier-assignable-to the method's type. Whether the text bears on that \
+        condition when thisType is a type that cannot be boxed is to be considered when the \
+        type definitions are written." }
   , { family := "volatile", line := 434
-      reason := "The family cites §III.2, the introduction to prefixes. This heading \
-        amends §III.2.1, constrained., and says nothing of volatile." }
+      reason := "The volatile family cites §III.2, the introduction to prefixes. This \
+        heading amends §III.2.1, which describes constrained., and says nothing about \
+        volatile." }
   , { family := "volatile", line := 802
-      reason := "The family cites §III.2, the introduction to prefixes. This heading \
-        amends §III.2.1, constrained., and says nothing of volatile." }
+      reason := "The volatile family cites §III.2, the introduction to prefixes. This \
+        heading amends §III.2.1, which describes constrained., and says nothing about \
+        volatile." }
   , { family := "volatile", line := 1078
-      reason := "The family cites §III.2, the introduction to prefixes. This heading \
-        amends §III.2.1, constrained., and says nothing of volatile." } ]
+      reason := "The volatile family cites §III.2, the introduction to prefixes. This \
+        heading amends §III.2.1, which describes constrained., and says nothing about \
+        volatile." } ]
 
 /-- The headings of the augments document that touch a section the family cites,
 and that the family neither cites nor has a note for. By line. -/

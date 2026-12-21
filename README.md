@@ -12,12 +12,12 @@ exists is the charter and a format for rules, shown on a few worked rules.
 | Part | State |
 |---|---|
 | Charter and list of sources | Written: [`CHARTER.md`](CHARTER.md), [`SOURCES.md`](SOURCES.md) |
-| Rule format | Design **approved**, with changes required before the rules of the first slice are written: [`docs/rule-format.md`](docs/rule-format.md), section 14 |
-| How a rule is read: when it accepts, which clauses fail, the verdict, and the checker | **Proved**, once for every rule: the checker agrees exactly with the rules |
+| Rule format | Design **approved**, with changes required before the rules of the first slice (the first group of instructions to be covered) are written: [`docs/rule-format.md`](docs/rule-format.md), section 14 |
+| What any rule means (when it accepts, which clauses fail, its verdict) and the checker that computes it, each defined once for all rules | **Proved** once, for all rules: the checker agrees exactly with the rules |
 | Worked rules (`ldloc`, `stloc`, `add`, `call`, `callvirt`, `leave`, `ldind`, and the prefixes `volatile.` and `constrained.`) | A demonstration of the format. They rest on placeholder type definitions and are not yet the project's reading of these instructions. |
-| Conventions for classes of finding | Two **adopted as working conventions**, in force; they are not rulings: [`docs/conventions.md`](docs/conventions.md) |
-| Rulings | **None yet** |
-| Comparison with implementations | **Not yet made.** It is made separately, by observation, after the rules concerned are committed; see the [charter](CHARTER.md), section 3. |
+| Conventions: a working rule for a whole class of findings | Two **adopted as working conventions**, in force; they are not rulings: [`docs/conventions.md`](docs/conventions.md) |
+| Rulings: the maintainer's recorded decisions on open questions | **None yet** |
+| Comparison with implementations | **Not yet made.** Once the rules concerned are committed, they will be compared with implementations in a separate step, by observing what the implementations do; see the [charter](CHARTER.md), section 3. |
 | Examples that run the checker on the worked rules | **Tested** only. Passing examples show that the checker is consistent with what their author expected. They are not evidence that a rule reads the standard correctly. |
 | Shared definitions: verification types, the three type relations, the merge of stack states, the exception-handling rules | **Not yet written** |
 | Laws of the type relations and of the merge | **Not yet written** |
@@ -31,8 +31,9 @@ the rule beside the clause it cites.
 
 ## What it is
 
-ECMA-335 says which CIL programs are *verifiable* in prose, tables and a sketch of an
-algorithm. Codicil writes one reading of that text down formally:
+ECMA-335 uses prose, tables and a sketch of an algorithm to say which CIL programs are
+*verifiable*. Codicil sets out to write one reading of that text down formally, in
+the parts below. The status table above says which of them exist so far.
 
 - **Rules**, one for each instruction: its conditions, clause by clause, and its
   result.
@@ -40,7 +41,8 @@ algorithm. Codicil writes one reading of that text down formally:
   clause that fails.
 - **Proofs** that the rules and the checker agree exactly.
 - **A source for every clause**, held as data beside the rule: the partition, section
-  and paragraph of the standard, or a heading of the augments document.
+  and paragraph of the standard, or a heading of the augments document (the .NET
+  runtime project's addendum to ECMA-335; see [`SOURCES.md`](SOURCES.md)).
 - **Findings**, wherever the standard is silent, ambiguous or in conflict with itself.
 
 A rejected instruction is either **invalid** (not correct CIL) or **unverifiable**
@@ -54,9 +56,9 @@ specification can later be compared with them. See the [charter](CHARTER.md).
 
 - [`docs/rule-format.md`](docs/rule-format.md) explains the format.
 - [`docs/generated/`](docs/generated/README.md) has one page for each family of
-  instructions, with its clauses, their sources and its rule; an index by section of
-  the standard; an index by finding; and every definition the rules use. It is
-  generated from the Lean source.
+  instructions, with its clauses, their sources and its rule. It also has an index by
+  section of the standard, an index by finding, and every definition the rules use.
+  All of it is generated from the Lean source.
 - The Lean source is in [`Codicil/`](Codicil/). The worked rules are in
   `Codicil/Proposal/`: `Clauses.lean` (the clauses and their sources), `Rules.lean`
   (the rules), `Predicates.lean` (the tables and predicates the rules use) and
@@ -74,8 +76,8 @@ scripts/docs.sh     # regenerate the rule documentation under docs/generated/
 ```
 
 The audit confirms that no theorem depends on any axiom other than `propext`,
-`Classical.choice` and `Quot.sound`, and that the library uses none of the constructs
-listed in [`ALLOWED.md`](ALLOWED.md) beyond the exceptions given there. Its last
+`Classical.choice` and `Quot.sound`, and that the library uses the constructs listed
+in [`ALLOWED.md`](ALLOWED.md) only where that file allows them. Its last
 report is [`docs/generated/axiom-audit.txt`](docs/generated/axiom-audit.txt).
 
 ## Sources
@@ -87,9 +89,9 @@ its text; [`NOTICE.md`](NOTICE.md) carries the copyright notice and licence of e
 
 ## Showing it wrong
 
-That is what this repository is for. If a rule misreads the clause it cites, cites the
-wrong clause, or misses a condition the standard states, please open an issue. See
-[`CONTRIBUTING.md`](CONTRIBUTING.md).
+This repository is meant to be checked and, where it is wrong, shown wrong. Open an
+issue if a rule misreads the clause it cites, cites the wrong clause, or
+misses a condition the standard states. See [`CONTRIBUTING.md`](CONTRIBUTING.md).
 
 ## Licence
 
@@ -113,6 +115,7 @@ These licences cover the work of this project. They do not cover quoted text:
 The codicil name and logo are covered by the same licence as the project's work; see
 [`assets/README.md`](assets/README.md).
 
-[`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md) is the exception: it is adapted from the
+[`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md) is the exception to the MIT and Apache-2.0
+licences: it is adapted from the
 [Contributor Covenant](https://www.contributor-covenant.org/version/3/0/), version
 3.0, and is licensed under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).

@@ -4,12 +4,12 @@
 > giving the clause and the condition it states. Each clause carries its source, its
 > kind and its verdict as data. When a rule accepts, which clauses fail, the verdict,
 > the executable checker, and the proofs that these agree are all defined **once**,
-> for every rule. An author writes a clause table and a rule of about seven lines,
-> and no proofs. Nine worked rule families show the format, one of them a prefix that
-> changes what its instruction requires. **Status: the design was approved by the
-> maintainer on 2026-12-20, with changes required before the rules of the first slice
-> are written.** Section 14 gives the decisions and lists those changes. Until they
-> are made, the library is as this document describes it.
+> for every rule. An author writes a clause table, a rule of about seven lines and its
+> shape, and no proofs. Nine worked rule families show the format, one of them a
+> prefix that changes what its instruction requires. **Status: the design was approved
+> by the maintainer on 2026-12-20, with changes required before the rules for the
+> first slice of instructions are written.** Section 14 gives the decisions and lists
+> those changes. Until they are made, the library is as this document describes it.
 
 This document says how per-instruction rules are written. The worked rules test
 the form on real clauses of the standard; they are not yet the project's reading of
@@ -46,12 +46,12 @@ structure ClauseInfo where
 | `allows` | records that something is accepted where the sources are silent; cannot fail |
 
 A source is a place in the standard (partition, section, locator), a heading of the
-augments document, a ruling, or a *convention*, which carries the question it raises
-and stays open until ruled on.
+augments document, a *ruling* (a decision of the maintainer), or a *convention*, which
+carries the question it raises and stays open until ruled on.
 
 The function from clause identifiers to this data is total, so Lean rejects the
 library if a clause has no data, and a theorem states that no clause has an empty
-list of sources. This table is the one place where the reading classifies each
+list of sources. This clause table is the one place where the reading classifies each
 condition as a matter of validity or of verifiability.
 
 ## 3. A rule is a clause tree
@@ -78,8 +78,9 @@ So the rule above says: the index is at most 65534; the stack has a top item `v`
 over `rest`; local `n` exists, with type `t`; `v` is verifier-assignable-to `t`; and
 the instruction falls through with the stack `rest`.
 
-**What a clause needs is declared, and checked by Lean.** A clause *needs* the `bind`
-clauses above it, because it is stated in terms of what they found. The declaration
+**What a clause needs is declared, and checked by Lean.** A clause *needs* every
+`bind` clause above it: it is checked only when all of them hold, because it may be
+stated in terms of what they found. The declaration
 is the rule's *shape*: the same lines with the conditions left out.
 
 ```lean
@@ -98,7 +99,8 @@ prints, for each clause, the clauses it needs.
 Two `bind` lines are always ordered, so the later is recorded as needing the earlier
 even when the two are independent, as `stloc_index` and `stloc_stack` are. The only
 effect is on which failures are reported: on an empty stack, a bad index is not
-reported as well. It cannot change a verdict unseen (section 5).
+reported as well. It cannot change a verdict without the case being listed
+(section 5).
 
 **Successors.** The result gives the state on falling through, if the instruction can
 fall through, and the state carried to each branch target. `leave` ends
@@ -114,7 +116,7 @@ stack. Merging states at a target belongs to the whole-method judgment.
   `bind` clause above it does;
 - `r.Rejects v`: the rule rejects with verdict `v`;
 - `r.run`: the executable checker, which returns the result or **every** failed
-  clause.
+  clause, in the sense of `r.Fails`.
 
 and proves, once:
 
@@ -167,7 +169,8 @@ been *invalid*. Every such pair is therefore listed with its reason, and the the
 ## 6. Conventions and findings
 
 A *finding* is a place where the sources are silent, ambiguous or in conflict. It is
-data in the library, with a working choice.
+data in the library, with a *working choice*: the reading the rules use until the
+question is ruled on.
 
 **Every working choice is a clause.** A choice to reject is a `requires` clause with a
 convention among its sources: `volatile_repeat` makes a repeated `volatile.` prefix
@@ -186,7 +189,8 @@ These lists are computed from the clauses of the instruction's rule, which repor
 too much: an accepted `volatile. ldind.i4` lists F-002 and F-003, though no reading
 of either finding would reject it. Section 14 lists the change required.
 
-Findings are handled by class. [`conventions.md`](conventions.md) gives the
+Findings are grouped into classes by the kind of question they raise, and are handled
+by class. [`conventions.md`](conventions.md) gives the
 conventions for the first two classes. They are working conventions, in force, and
 not rulings.
 
@@ -233,8 +237,8 @@ instruction has a rule of its own, with its own clauses. It is not the rule for
 ```
 
 Each condition stands below only the lines whose values it reads. The condition on
-boxed thisType reads neither the stack nor ptr, so it comes first and is reported
-whatever the stack holds.
+boxed thisType reads neither the stack nor ptr, so it comes first, and its failure is
+reported whatever the stack holds.
 
 With one method and one stack, a managed pointer to a value type under an `int32`,
 the examples show `callvirt` rejected as unverifiable by `callvirt_this`, and
@@ -246,10 +250,13 @@ operation together, so where a prefix may stand is an ordinary clause:
 for `constrained. add`, for a doubled prefix, and for `constrained. volatile.
 callvirt`.
 
-Still to be written in the same two ways: `readonly.` and `tail.`, which change what
-the instruction produces or where control goes, and `unaligned.` and `no.`; and the
-joint restrictions, such as §III.2.6 allowing `volatile.` on `ldsfld` and `stsfld`
-but not `unaligned.`, which are clauses over the whole list of prefixes.
+Still to be written in the same two ways:
+
+- the prefixes `readonly.` and `tail.`, which change what the instruction produces or
+  where control goes;
+- the prefixes `unaligned.` and `no.`;
+- the joint restrictions, which are clauses over the whole list of prefixes, such as
+  §III.2.6 allowing `volatile.` on `ldsfld` and `stsfld` but not `unaligned.`.
 
 ## 9. Instruction variants and encodings
 
@@ -273,7 +280,7 @@ As theorems, checked whenever the library is built:
   last line carry clauses that cannot fail, and the last line defines the result;
 - `crossVerdict_all_justified`: section 5's table is complete;
 - `every_convention_has_a_finding` and `every_finding_has_a_clause` (section 6);
-- the six agreement theorems of section 4.
+- the six theorems listed in section 4.
 
 By Lean's type checker: every rule has exactly its declared shape.
 
@@ -303,9 +310,11 @@ shows only that the checker agrees with what the example's author expected.
 | Written once | — | about 290 lines, proofs included |
 | A clause's needs | repeated by hand in each failure rule | declared once, in the shape |
 
-**A blind author writes**, for each instruction: the clause table entries (kind,
-verdict, statement, sources), the shape, and the rule; and, where a condition needs
-one, a new predicate or table. No failure rules and no proofs.
+**A blind author**, one of the two who draft the rules independently without seeing
+each other's drafts ([`CHARTER.md`](../CHARTER.md), section 5), **writes**, for each
+instruction: the clause table entries (kind, verdict, statement, sources), the shape,
+and the rule; and, where a condition needs one, a new predicate or table. No failure
+rules and no proofs.
 
 ## 13. Limits of the worked rules
 
@@ -317,7 +326,8 @@ one, a new predicate or table. No failure rules and no proofs.
 - **The state is only the stack.** Constructors need to know whether `this` is
   initialised; the virtual-call restriction needs to know that a stack item is the
   `this` argument.
-- **`maxstack`** is proposed for the whole-method judgment (§III.1.7.4).
+- **`maxstack`** is to be checked in the whole-method judgment (§III.1.7.4), as
+  approved in section 14.
 - **Two prefixes only**, `volatile.` and `constrained.` (section 8).
 - **`constrained.` covers the `callvirt` form only.** The augments document also
   allows the prefix on `call` and `ldftn`, for a virtual static method of an
@@ -331,12 +341,13 @@ one, a new predicate or table. No failure rules and no proofs.
   verification types, or the standard's pointer-element-compatible-with relation is
   to be settled when the type definitions are written.
 - **The blind authors see one worked family, `ldloc`.** Every worked instruction is in
-  the first slice. The two authors are given this format, the conventions in force and
-  the `ldloc` family, which is marked as not blind-authored. They are not given the
-  other eight worked families, the predicates those use, the examples or the list of
-  findings. For those eight families the worked rule is a third draft when the two
-  authors' drafts are reconciled, with the caveat that its author is also the
-  reconciler; a difference from it is recorded like any other.
+  the first slice of instructions to be drafted. The two authors are given this
+  format, the conventions in force and the `ldloc` family, which is marked as not
+  blind-authored. They are not given the other eight worked families, the predicates
+  those use, the examples or the list of findings. For those eight families the
+  worked rule is a third draft when the two authors' drafts are reconciled, with the
+  caveat that its author is also the reconciler; a difference from it is recorded
+  like any other.
 
 ## 14. Decisions, and changes required
 

@@ -1,20 +1,21 @@
 # Conventions, by class of finding
 
-> **TL;DR:** Findings are handled by class. This page gives a convention for each of
-> the first two classes, with the text of the standard each rests on. **Status: both
-> were adopted by the maintainer on 2026-12-20 as working conventions, and are in
-> force. They are not rulings.** Each application of a convention is a clause that
-> cites it and stays an open finding. Applications are ruled on one at a time, and a
-> ruling may reverse one.
+> **TL;DR:** A *finding* is a place where the admitted sources are silent, ambiguous
+> or in conflict. Findings are handled by class. This page gives a convention for each
+> of the first two classes, with the text of the standard each rests on. **Status:
+> both were adopted by the maintainer on 2026-12-20 as working conventions, and are in
+> force. They are not rulings.** Each application of a convention is a *clause* (one
+> line of a rule) that cites it and stays an open finding. Applications are ruled on
+> by the maintainer one at a time, and a ruling may reverse one.
 
-A finding is a place where the admitted sources are silent, ambiguous or in conflict.
+The admitted sources are those listed as authority in [`SOURCES.md`](../SOURCES.md).
 The findings so far are listed in [`generated/by-finding.md`](generated/by-finding.md).
 
 ## Class 1. A wrong operand type: invalid, or only unverifiable?
 
-**Findings in the class:** F-001. F-007 is an operand type the tables do not list, and
-is settled by class 2. F-009 is about a metadata token, not an operand, and is not in
-this class; it belongs with the conflicts listed at the end.
+**Findings in the class:** F-001. F-007 is about an operand type the tables do not
+list, so class 2 covers it. F-009 is about a metadata token, not an operand, and is
+not in this class; it belongs with the conflicts listed at the end.
 
 **The question.** When the type of an operand is not what an instruction asks for, is
 the code *invalid*, or correct CIL that is *unverifiable*?
@@ -47,17 +48,18 @@ transition diagrams name the operands without typing them.
 > every one stated with *verifier-assignable-to* or *assignable-to* in a Verifiability
 > paragraph, makes it **unverifiable**.
 
-**What it settles.**
+**How it applies.**
 
-- `add` on `int32` and `int64` is invalid: Table III.2 marks the cell ✗.
+- `add` with one `int32` operand and one `int64` operand is invalid: Table III.2 marks
+  the cell ✗.
 - `ldind` on an object reference is invalid: its Description gives addr as "an
   unmanaged pointer, native int, or managed pointer".
 - `ldind.ref` through a pointer to a generic parameter is invalid: the Correctness
   paragraph says so, although a generic parameter is not one of the tracked types.
 - `stloc` of a value that is not verifier-assignable-to the local's type is
   unverifiable. The Description's "the type of value shall match the type of the
-  local variable" does not say at which level, so it creates no separate validity
-  condition.
+  local variable" does not say at which level of type, so it creates no separate
+  validity condition.
 - `call` with an argument of the wrong type is unverifiable. Table III.9, which
   would mark some such calls invalid, is informative, and informative text is not
   used to make code invalid.
@@ -70,8 +72,9 @@ kinds of rejection.
 ## Class 2. The standard is silent: accept, or reject?
 
 **Findings in the class:** F-003 (a prefix repeated on one instruction) and F-007 (an
-arithmetic operand of a type the operand tables do not list). Before the convention
-the working choices disagreed: F-003 accepted, F-007 rejected.
+arithmetic operand of a type the operand tables do not list). Before convention C-2
+the working choices disagreed: F-003 accepted the repeated prefix, and F-007 rejected
+the unlisted operand type.
 
 **The question.** When the standard neither permits nor forbids a use, does the
 reading accept it?
@@ -90,9 +93,9 @@ reading accept it?
   is not type-safe."
 
 A use the standard does not define has no behaviour "as specified in this standard",
-so it is not correct CIL in the standard's own sense. And a reference that accepted
-it would be asserting that every compliant implementation must accept it, which the
-standard does not support.
+so it is not correct CIL in the standard's own sense. And if this reading accepted
+such a use, it would be asserting that every compliant implementation must accept it,
+which the standard does not support.
 
 **Convention C-2.**
 
@@ -105,19 +108,20 @@ not apply where the standard defines a use and is silent only about some further
 condition. F-004 is such a case: §III.3.46 says what `leave` does, and only its
 Verifiability paragraph is empty. C-2 gives no ground for rejecting `leave`.
 
-**What it settles.**
+**How it applies.**
 
-- F-007 stands: `add` on a value type is invalid.
-- F-003 changed: a repeated prefix is invalid. The clause `volatile_repeat` was one
-  that recorded an acceptance and is now a condition. The text already leans this
-  way: §III.2.6 says the prefix "shall immediately precede" one of the listed
-  instructions, and names only `unaligned.` as a prefix it may be combined with.
+- F-007 is unchanged: `add` on a value type is invalid.
+- F-003 changed: a repeated prefix is invalid. The clause `volatile_repeat` used to
+  record that a repeated `volatile.` prefix is accepted. It is now a condition that
+  the prefix appears only once. The text already leans this way: §III.2.6 says the
+  prefix "shall immediately precede" one of the listed instructions, and names only
+  `unaligned.` as a prefix it may be combined with.
   Because the text leans one way, F-003 is recorded as ambiguous, not as silent.
 
 **What it costs.** The reading may reject, as invalid, code that every implementation
-runs. That is the direction the standard itself chooses for verification, and each
-such rejection is visible as a clause that names the convention, so it can be found
-and ruled on singly.
+runs. That is the direction the standard itself chooses for verification. Each such
+rejection is visible as a clause that names the convention, so it can be found and
+ruled on singly.
 
 ## Classes with no convention yet
 

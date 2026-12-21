@@ -306,11 +306,11 @@ def ClauseId.info : ClauseId → ClauseInfo
         , .augment "Static Interface Methods"
             "III.2.1, constrained. - (prefix) invoke a member on a value of a variable type \
               (page 316)" .III [2, 1] ]
-      leftOut := some "Under the heading cited, the augments document replaces both sentences \
-        of the standard cited here, and permits the prefix on call and ldftn as well as on \
-        callvirt. This clause accepts only callvirt. The call and ldftn forms apply to a \
-        virtual static method of an interface, and need the rules for call and ldftn as that \
-        document amends them, which are not written yet. Until they are, constrained. call and \
+      leftOut := some "This clause accepts only callvirt. Under the heading cited, the augments \
+        document replaces both sentences of the standard cited here, and also permits the \
+        prefix on call and ldftn. Those two forms apply to a virtual static method of an \
+        interface. They need the rules for call and ldftn as the augments document amends \
+        them, and those rules are not written yet. Until they are, constrained. call and \
         constrained. ldftn are rejected here as invalid, and that is not what the sources say." }
   | .constrained_type_token =>
     { kind := requires invalid
@@ -341,7 +341,8 @@ def ClauseId.info : ClauseId → ClauseInfo
             returning a managed pointer, but calls upon such methods are not verifiable.\")" ] }
   | .constrained_stack =>
     { kind := requires invalid
-      text := "the stack holds ptr and one item for each parameter"
+      text := "the stack holds ptr, in the place of the this pointer, and one item for each \
+               parameter"
       sources :=
         [ std .III [2, 1] "Stack Transition"
         , std .III [4, 2] "Stack Transition" ] }

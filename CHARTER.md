@@ -4,7 +4,8 @@
 > written and proved in Lean 4 from the text of the standard alone. It is meant to be
 > read, cited and shown wrong, and later used as a reference to test verifiers
 > against. This charter says what is in scope, which sources count, how the work is
-> done and what "done" means for each part.
+> done and what "done" means for each part. The README says which parts are proved,
+> which are tested and which are not yet written.
 
 ## 1. Purpose
 
@@ -14,13 +15,14 @@ text, and the text is in places silent or ambiguous.
 
 Codicil writes down one reading of the text, formally:
 
-- as **rules** that read like the standard's own conditions, each tied to the clause
-  it comes from;
+- as **rules** that read like the standard's own conditions, each tied to the passage
+  of the standard or other source it comes from;
 - as an **executable checker** that computes what the rules say;
 - with **proofs** that the two agree.
 
 Where the standard does not settle a question, Codicil does not settle it quietly. It
-records a **finding**, makes a working choice, and marks the choice as open.
+records the question as a **finding**, makes a **working choice** (the reading the
+rules use until the question is decided), and marks the choice as open.
 
 The result is a reference: something a verifier can be compared with, where each
 difference can be traced to a clause of the standard or to a recorded finding.
@@ -31,7 +33,8 @@ difference can be traced to a clause of the standard or to a recorded finding.
   .NET runtime, Mono or any other system does, and no rule rests on an
   implementation. What implementations are observed to do is recorded separately from
   the rules. An observation may be cited by a ruling, and where an implementation
-  differs from a rule the difference is listed as a divergence.
+  differs from a rule the difference is listed as a divergence. Section 3 describes
+  how observations are made.
 - It is not a proof that verified programs are memory safe. It formalises the
   verification rules, not the execution of CIL.
 - It is not a metadata validator or a file parser. It starts from decoded
@@ -42,13 +45,15 @@ difference can be traced to a clause of the standard or to a recorded finding.
 `SOURCES.md` lists the sources with their editions and digests. In short:
 
 - **Authority:** ECMA-335, 6th edition, Partitions I to III; the ECMA-335 augments
-  document from dotnet/runtime, at a pinned commit; and rulings made for this project,
-  recorded in `RULINGS.md` as they are made.
+  document from dotnet/runtime, at a pinned commit; and rulings, the maintainer's
+  decisions on open questions for this project, recorded in `RULINGS.md` as they are
+  made.
 - **Background only:** published formal models of CLR verification. They may suggest
   where to look. No rule rests on one.
 - **Excluded:** the source code of every CIL verifier and CLR implementation. Nobody
-  writing this specification reads it, and no argument here appeals to what an
-  implementation does.
+  writing this specification reads it. No rule appeals to what an implementation
+  does, and nor does any argument for a reading made by those who write, reconcile or
+  review the rules.
 
 The exclusion is what makes the later comparison meaningful. A specification written
 with one eye on an implementation would agree with it for the wrong reason.
@@ -58,10 +63,13 @@ cases are run on named implementations, with their versions recorded, and the
 verdicts are noted. Those who write, reconcile and review the rules do not make the
 observations and do not run an implementation. An observation is not a source for
 any rule: no rule rests on an implementation. Observations are recorded separately
-from the rules. A ruling may cite one, and each difference between an implementation
-and a rule is listed as a divergence.
+from the rules. A ruling may cite an observation, and each difference between an
+implementation and a rule is listed as a **divergence**.
 
 ## 4. The artifact
+
+This section says what each part must be and what must be proved of it. The README
+says which parts are proved, which are tested and which are not yet written.
 
 **Language.** Lean 4, at the version pinned in `lean-toolchain`. The specification
 library imports only Lean's core library (`Init` and `Std`).
@@ -104,15 +112,17 @@ The *solver*, which computes such a map, is a total function. Where it needs a b
 the bound is an explicit argument. It is proved sound, and complete when the bound is
 sufficient.
 
-**Shared definitions are written once:** the verification types; the standard's three
+**Shared definitions are written once and used by every rule that needs them:** the
+verification types; the standard's three
 type relations, *compatible-with* (§I.8.7.1, extended to location types in §I.8.7.2),
 *assignable-to* (§I.8.7.3) and *verifier-assignable-to* (§III.1.8.1.2.3); the merge of
 stack states (§III.1.8.1.3); and the exception-handling rules (§I.12.4.2).
 
-**Laws.** For each type relation, reflexivity and transitivity are proved; the merge
-is proved to be a least upper bound. A definition follows the standard's text and is
-never bent to make a law provable. If a law fails, that is a finding: a counterexample
-is proved where possible, and the clause responsible is recorded.
+**Laws.** The laws to be proved are reflexivity and transitivity for each type
+relation, and that the merge is a least upper bound. A definition follows the
+standard's text and is never bent to make a law provable. If a law fails, that is a
+finding: a counterexample is proved where possible, and the clause responsible is
+recorded.
 
 **Sources are data.** Every clause of every rule carries its source as data: a place
 in the standard (partition, section, paragraph), a heading of the augments document, a
@@ -128,9 +138,9 @@ beyond `propext`, `Classical.choice` and `Quot.sound` appears.
 
 ## 5. How the work is done
 
-**Two blind authors.** Each batch of definitions or rules is written twice, by two
-authors working independently from the sources and from the definitions already
-agreed. Neither sees the other's draft. The two drafts are then reconciled.
+**Two blind authors.** Two authors draft each batch of definitions or rules
+independently, each working from the sources and from the definitions already agreed.
+Neither sees the other's draft. The two drafts are then reconciled.
 
 **Every difference is recorded.** Where the two authors read the standard differently,
 the difference goes into `DIFFERENCES.md` as a question. Two careful readers
@@ -184,13 +194,14 @@ why the citation is attached to the rule.
 - Partitions IV to VI of the standard.
 
 Comparing the specification with implementations is in scope, but it is not done by
-those who write the rules. It is made separately, from this repository as published,
-as section 3 describes.
+those who write the rules. The comparison is made separately, using this repository
+as published, as section 3 describes.
 
 ## 9. Amendments
 
 - **2026-12-20.** Section 4: a per-instruction rule is written once, as a clause
   tree, where the charter first said that every judgment is written twice. Sections
-  2, 3 and 5: observations of implementations are recorded separately, may be cited
-  only by a ruling, and are listed as divergences. Section 8: comparison with
+  2, 3 and 5: observations of implementations are recorded separately and may be
+  cited only by a ruling, and each difference between an implementation and a rule is
+  listed as a divergence. Section 8: comparison with
   implementations is no longer out of scope; it is made separately.
