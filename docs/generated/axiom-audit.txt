@@ -1,11 +1,11 @@
 Codicil audit
 Lean 4.37.1
 
-Declarations checked: 6803 (2924 theorems, compiler-generated ones included).
+Declarations checked: 6801 (2922 theorems, compiler-generated ones included).
 Source files scanned: 32.
 Allowed axioms: [propext, Classical.choice, Quot.sound].
 
-#print axioms, for each of the 314 theorems written in the source:
+#print axioms, for each of the 312 theorems written in the source:
 
 'Codicil.Add.crossVerdict' does not depend on any axioms
 'Codicil.Add.eachClauseOnce' does not depend on any axioms
@@ -205,7 +205,6 @@ Allowed axioms: [propext, Classical.choice, Quot.sound].
 'Codicil.Types.Vectors.closest_is_array' depends on axioms: [propext, Classical.choice]
 'Codicil.Types.allStated_cite' does not depend on any axioms
 'Codicil.Types.allStated_declare' does not depend on any axioms
-'Codicil.Types.allStated_places_known' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Codicil.Types.args_nil' depends on axioms: [propext, Classical.choice]
 'Codicil.Types.arityOk_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Codicil.Types.assignable_refl' depends on axioms: [propext, Classical.choice]
@@ -228,7 +227,6 @@ Allowed axioms: [propext, Classical.choice, Quot.sound].
 'Codicil.Types.eq_of_verification_controlled' depends on axioms: [propext, Classical.choice]
 'Codicil.Types.eq_of_verification_named' depends on axioms: [propext, Classical.choice]
 'Codicil.Types.failure_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Codicil.Types.finding_places_known' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Codicil.Types.findings_have_readings' does not depend on any axioms
 'Codicil.Types.findings_numbered' does not depend on any axioms
 'Codicil.Types.findings_pending' does not depend on any axioms

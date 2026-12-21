@@ -1,5 +1,4 @@
 import Codicil.Types.Findings
-import Codicil.Augments
 
 /-!
 # Types, and what a program declares

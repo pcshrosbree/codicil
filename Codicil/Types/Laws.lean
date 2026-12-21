@@ -937,21 +937,13 @@ def lawsStated : List (Stated FindingId) :=
 def allStated : List (Stated FindingId) :=
   typesStated ++ functionsStated ++ relationsStated ++ mergeStated ++ lawsStated
 
-/-- Every place in the augments document that a finding is about names a heading in the
-table, for a section that heading amends. -/
-theorem finding_places_known :
-    (FindingId.all.all fun f => (FindingId.info f).about.all Place.augmentKnown) = true := by
-  decide
-
-/-- Every record cites at least one place. -/
+/-- Every record cites at least one place. That every place in the augments document
+which a record cites, or which a finding is about, names a heading of that document is
+checked in `Codicil/Registry.lean` (`augment_places_known`, `finding_places_known`), for
+these records and findings with all the others. -/
 theorem allStated_cite : (allStated.all fun s => !s.cites.isEmpty) = true := by decide
 
 /-- Every record names at least one declaration. -/
 theorem allStated_declare : (allStated.all fun s => !s.declarations.isEmpty) = true := by decide
-
-/-- Every place in the augments document that a record cites names a heading in the
-table, for a section that heading amends. -/
-theorem allStated_places_known :
-    (allStated.all fun s => s.cites.all Place.augmentKnown) = true := by decide
 
 end Codicil.Types
