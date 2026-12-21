@@ -9,6 +9,7 @@ A worked rule, written to show [the rule format](../../rule-format.md). It is no
 | Forms covered | `callvirt method` |
 | Parameterised by | the method token |
 | Described in | §III.4.2, whole section |
+| Written by | One author. It is a third draft: when two authors have each drafted this rule without seeing it, it is to be compared with their drafts. |
 
 ## Clauses
 
@@ -55,8 +56,19 @@ This table is derived from the rule, not written separately. A condition is repo
 | `callvirt_this` | unverifiable | `callvirt_token`, `callvirt_has_this`, `callvirt_stack` |
 | `callvirt_args` | unverifiable | `callvirt_token`, `callvirt_has_this`, `callvirt_stack` |
 
+## Open points
+
+Points raised against this rule that are not settled. The rule is a demonstration of the format and is to be replaced; each point is to be taken up when the rule is drafted again.
+
+- Partition II says that callvirt shall not be used with unboxed value types. The rule has no condition about value types. Finding F-018.
+- §I.12.4.1.3 says that the method token shall refer to a virtual method on a class that is a direct ancestor of the class of the first argument. The rule does not require the method to be virtual. Finding F-019.
+- The Correctness paragraph of §III.4.2 asks that the values on the stack correspond to the types of the parameters. The rule states no condition of validity on the type of an argument. Finding F-001.
+- Family access: as for call.
+
 ## Open choices
 
-A finding is an open question about how to read the sources. Its working choice is the answer the rules use until the question is ruled on. An accepted instruction of this family rests on the working choices of these findings. Each entry lists the clauses that carry the choice:
+A finding is an open question about how to read the sources. Its working choice is the answer the rules use until the question is ruled on. Clauses of this family's rule carry the working choices of the findings below. The list is made from the rule's lines and not from an outcome, so it can name a finding that a given accepted instruction does not depend on; section 14 of [the rule format](../../rule-format.md) lists the change that will mend this. Each entry lists the clauses that carry the choice:
 
 - [F-001](../by-finding.md#f-001), through `callvirt_this`, `callvirt_args`
+- [F-018](../by-finding.md#f-018), through `callvirt_this`
+- [F-019](../by-finding.md#f-019), through `callvirt_token`

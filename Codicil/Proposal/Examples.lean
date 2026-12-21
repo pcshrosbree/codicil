@@ -108,6 +108,19 @@ def MString : Method Toy :=
             accessible := true, abstract := false }
       | t => M.callee t }
 
+/-- The same method, with token 4 added: an abstract instance method on `object`
+taking no argument, and token 5: the same method, not accessible. -/
+def MAbstract : Method Toy :=
+  { M with
+    callee := fun
+      | 4 => some
+          { owner := .object, this := some .object, params := [], ret := none
+            accessible := true, abstract := true }
+      | 5 => some
+          { owner := .object, this := some .object, params := [], ret := none
+            accessible := false, abstract := true }
+      | t => M.callee t }
+
 /-- **Mutually protecting:** two catch handlers on one try block. Two entries
 share the protected block 4–8, with handlers at 8–12 and 12–16. -/
 def MMutual : Method Toy :=
@@ -201,13 +214,17 @@ example :
 example : stackAfter (step T M 0 ⟨[], .add⟩ ⟨[.nativeInt, .int32]⟩) = some [.nativeInt] := by
   decide
 
--- int32 + int64 is a cell marked ✗: not valid, and so not verifiable either.
+-- int32 + int64 is a cell marked ✗: not valid. Whether the cell is shaded is asked only
+-- of a cell that admits the instruction, so `add_verifiable` is not reported.
 example :
-    (step T M 0 ⟨[], .add⟩ ⟨[.int64, .int32]⟩).failed = [.add_valid, .add_verifiable] := by
+    (step T M 0 ⟨[], .add⟩ ⟨[.int64, .int32]⟩).failed = [.add_valid] := by
   decide
 example : (step T M 0 ⟨[], .add⟩ ⟨[.int64, .int32]⟩).verdict? = some .invalid := by decide
 
 -- A managed pointer plus an int32 is a shaded cell: valid, not verifiable.
+example :
+    (step T M 0 ⟨[], .add⟩ ⟨[.int32, .byref .int32]⟩).failed = [.add_verifiable] := by
+  decide
 example :
     (step T M 0 ⟨[], .add⟩ ⟨[.int32, .byref .int32]⟩).verdict? = some .unverifiable := by
   decide
@@ -233,6 +250,18 @@ example : (step T M 0 ⟨[], .call 7⟩ ⟨[]⟩).failed = [.call_token] := by d
 example : (step T M 0 ⟨[], .call 1⟩ ⟨[.string]⟩).failed = [.call_stack] := by decide
 example : stackAfter (step T M 0 ⟨[], .call 1⟩ ⟨[.string, .int32]⟩) = some [.int32] := by
   decide
+
+-- A call to an abstract method is invalid (finding F-017); a call to a method that is
+-- only inaccessible is unverifiable. Both together: both clauses, and invalid wins.
+example :
+    (step T MAbstract 0 ⟨[], .call 4⟩ ⟨[.object]⟩).failed = [.call_not_abstract] := by decide
+example :
+    (step T MAbstract 0 ⟨[], .call 4⟩ ⟨[.object]⟩).verdict? = some .invalid := by decide
+example :
+    (step T MAbstract 0 ⟨[], .call 5⟩ ⟨[.object]⟩).failed
+      = [.call_accessible, .call_not_abstract] := by decide
+example :
+    (step T MAbstract 0 ⟨[], .call 5⟩ ⟨[.object]⟩).verdict? = some .invalid := by decide
 
 /-! ## leave: one protected block with a finally handler -/
 
@@ -443,11 +472,14 @@ example : (⟨[], .ldloc 0⟩ : Instr).openFindings = ["F-006"] := by decide
 example : (⟨[], .stloc 0⟩ : Instr).restsOn = [.stloc_assignable] := by decide
 example : (⟨[], .stloc 0⟩ : Instr).openFindings = ["F-001"] := by decide
 example : (⟨[], .add⟩ : Instr).openFindings = ["F-001", "F-007"] := by decide
-example : (⟨[], .call 1⟩ : Instr).openFindings = ["F-001", "F-009"] := by decide
+example : (⟨[], .call 1⟩ : Instr).openFindings = ["F-001", "F-009", "F-017"] := by decide
+example :
+    (⟨[], .callvirt 2⟩ : Instr).openFindings = ["F-001", "F-018", "F-019"] := by decide
 example : (⟨[], .leave 0⟩ : Instr).openFindings = ["F-004", "F-005", "F-010"] := by decide
 example : (⟨[], .ldind .i4⟩ : Instr).openFindings = ["F-001", "F-011"] := by decide
 example :
-    (⟨[.constrained 10], .callvirt 2⟩ : Instr).openFindings = ["F-001", "F-013"] := by decide
+    (⟨[.constrained 10], .callvirt 2⟩ : Instr).openFindings
+      = ["F-001", "F-013", "F-019"] := by decide
 
 -- These lists are computed from the clauses of the instruction's rule. So a single
 -- volatile. prefix lists F-003, the finding about a repeated prefix, although no
@@ -468,6 +500,7 @@ example : ClauseId.call_token.isConvention = true := by decide
 example :
     findings.map (·.id)
       = [ "F-001", "F-002", "F-003", "F-004", "F-005", "F-006", "F-007", "F-008", "F-009"
-        , "F-010", "F-011", "F-012", "F-013", "F-014", "F-015", "F-016" ] := by decide
+        , "F-010", "F-011", "F-012", "F-013", "F-014", "F-015", "F-016", "F-017", "F-018"
+        , "F-019" ] := by decide
 
 end Codicil.Proposal.Examples

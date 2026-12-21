@@ -8,6 +8,10 @@ body:
       value: |
         Thank you. Please argue from the text of ECMA-335 or the augments document.
         What an implementation does is not evidence here; see CONTRIBUTING.md.
+
+        Do not use this form if a rule accepts as verifiable an instruction sequence
+        that the standard, read correctly, rejects. Report that privately instead, as
+        [SECURITY.md](https://github.com/pcshrosbree/codicil/blob/main/SECURITY.md) explains.
   - type: input
     id: rule
     attributes:

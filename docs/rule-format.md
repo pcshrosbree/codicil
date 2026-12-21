@@ -280,7 +280,8 @@ found to depend on the encoding, the operation will gain a field for it.
 
 As theorems, checked whenever the library is built:
 
-- `every_clause_in_one_rule`: every clause belongs to exactly one rule;
+- `every_clause_in_one_rule`: every clause stands on exactly one line of the rules,
+  where the lines for `volatile.` are counted once, in front of the rule for `ldind`;
 - `shapes_wellKinded`: `bind` and `test` lines carry conditions, `note` lines and the
   last line carry clauses that cannot fail, and the last line defines the result;
 - `crossVerdict_all_justified`: section 5's table is complete;
@@ -327,7 +328,24 @@ proofs.
   written yet. The worked rules take them as a parameter.
 - **`call` is partial.** It covers the "typical use" of §III.3.19, items (a) to (e).
   Constructors, `tail.`, and the restriction on calling a non-final virtual method
-  are not covered.
+  are not covered. Nor is the sentence "If the target method is global (defined
+  outside of any type), then the method shall be static": the description of a method
+  that the rules read does not say whether it is global.
+- **`call` and `callvirt` state no type condition of validity.** Their Correctness
+  paragraphs ask for arguments of the correct type in general words. The rules state
+  only the verifiability conditions; finding F-001 records why, and the other reading.
+  The same holds for `ldind` and "in a manner consistent with the type of the
+  pointer". `ldind` also has no clause for the alignment of the address, which the
+  state does not record.
+- **`callvirt` has no condition about value types, and none that the method be
+  virtual.** Partition II says that `callvirt` "shall not be used with unboxed value
+  types" (finding F-018), and §I.12.4.1.3 says that the method token "shall refer to a
+  virtual method on a class that is a direct ancestor of the class of the first
+  argument" (finding F-019). The worked rule follows §III.4.2 in both cases.
+- **Accessibility is one fact about the method.** The rules read whether the method is
+  accessible from the call site as given. For family access, §I.8.5.3.2 adds a
+  requirement for verifiable code on the item the member is accessed through, and
+  the rules do not pass that item on.
 - **The state is only the stack.** Constructors need to know whether `this` is
   initialised; the virtual-call restriction needs to know that a stack item is the
   `this` argument.
@@ -336,8 +354,10 @@ proofs.
 - **Two prefixes only**, `volatile.` and `constrained.` (section 8).
 - **`constrained.` covers the `callvirt` form only.** The augments document also
   allows the prefix on `call` and `ldftn`, for a virtual static method of an
-  interface. Those forms are not written, and until they are, the worked rule rejects
-  them, which is wrong for such a method. The clause `constrained_follows` cites the
+  interface. Those forms are not written. Until they are, the worked rule rejects
+  `constrained. call`, which is wrong for such a method, and `constrained. ldftn`
+  cannot be written at all, since `ldftn` is not among the worked instructions. The
+  clause `constrained_follows` cites the
   augment and records, as data, what it leaves out and why; the generated page prints
   it beside the clause.
 - **"A managed pointer to thisType" is tested as equality of types.** With the
@@ -410,3 +430,9 @@ is.
   so that the verification state can gain fields without every rule being edited.
 - *Family pages* are to show each clause on one row: the citation, the English line
   and the Lean line.
+- *Helper definitions in two forms.* Decision 1 keeps "written twice and proved to
+  agree" for every named predicate, table or function that a rule's condition uses.
+  Among the worked rules the predicates over the exception table are written so. The
+  table `addCell` and the functions `popN`, `popCall`, `volatileAllowed` and
+  `constrainedCallvirt?` are each written once so far, and are to be given their
+  second form and its proof.

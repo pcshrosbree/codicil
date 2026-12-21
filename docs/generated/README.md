@@ -24,11 +24,11 @@ Other indexes and reference pages:
 - [the definitions the rules use](definitions.md)
 - [the axiom audit](axiom-audit.txt): the axioms the proofs depend on
 
-9 families of instructions and prefixes, 59 clauses and 16 findings. A clause is one named condition or step of a rule.
+9 families of instructions and prefixes, 59 clauses and 19 findings. A clause is one named condition or step of a rule.
 
 The following are proved as theorems whenever the library is built. They check the form of the rules and of their records, not whether a rule reads the standard correctly:
 
-- Every clause belongs to exactly one rule.
+- Every clause stands on exactly one line of the rules, where the lines for `volatile.` are counted once, in front of the rule for `ldind`.
 - Each line of a rule carries a clause of the kind the line requires: a condition on a `bind` or `test` line, a clause that cannot fail on a `note` line, and the definition of the result on the last line.
 - Wherever a verifiability clause must hold before a validity clause is checked, the dependency is listed with the reason. Section 5 of [the rule format](../rule-format.md) gives the list.
 - Every clause that rests on a convention, a choice the sources do not make, is listed under a finding.

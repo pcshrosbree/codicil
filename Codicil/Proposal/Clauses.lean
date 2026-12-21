@@ -107,9 +107,12 @@ def ClauseId.info : ClauseId → ClauseInfo
       text := "each operand has one of the six types tracked by the CLI"
       sources :=
         [ std .III [1, 5] "paragraph 1"
-        , .convention "Table III.2 has no row or column for a value type or a typed \
-            reference on the stack. This reading treats an instruction with such an \
-            operand as invalid, like a cell marked ✗. Is that right?" ] }
+        , std .I [12, 1] "the sentence beginning \"User-defined value types can appear\""
+        , .convention "Convention C-2 is applied: Table III.2 has no row or column for a \
+            user-defined value type or a typed reference on the stack, and the sources do \
+            not say whether an arithmetic instruction with such an operand is invalid or \
+            only unverifiable. This reading treats it as invalid, like a cell marked ✗. \
+            Finding F-007. Is that right?" ] }
   | .add_valid =>
     { kind := requires invalid
       text := "the cell of Table III.2 for the two operand types is not marked ✗, \
@@ -156,15 +159,27 @@ def ClauseId.info : ClauseId → ClauseInfo
                of the corresponding parameter"
       sources :=
         [ std .III [3, 19] "Verifiability, item (c)"
-        , std .III [1, 6] "paragraph 2" ] }
+        , std .III [1, 6] "paragraph 2" ]
+      leftOut := some "The Correctness paragraph of §III.3.19 also asks for \"the correct \
+        number and type of arguments\". The number is the clause call_stack. No clause \
+        states what the correct type is as a condition of validity: finding F-001 says \
+        why." }
   | .call_accessible =>
     { kind := requires unverifiable
       text := "the method is accessible from the call site"
       sources := [std .III [3, 19] "Verifiability, item (d)"] }
   | .call_not_abstract =>
-    { kind := requires unverifiable
+    { kind := requires invalid
       text := "the method is not abstract"
-      sources := [std .III [3, 19] "Verifiability, item (e)"] }
+      sources :=
+        [ std .II [15, 2] "the sentence beginning \"Abstract virtual methods\""
+        , std .II [3] "the sentence beginning \"Note that even if a program follows the \
+            syntax\""
+        , std .III [3, 19] "Verifiability, item (e)"
+        , .convention "Item (e) is listed among the things verification checks, which read \
+            alone would make a call to an abstract method only unverifiable. This reading \
+            makes it invalid, because §II.15.2 says that an abstract virtual method shall be \
+            called only with callvirt. Finding F-017. Which is it?" ] }
   | .call_no_byref_return =>
     { kind := requires unverifiable
       text := "the method does not return a managed pointer"
@@ -243,7 +258,12 @@ def ClauseId.info : ClauseId → ClauseInfo
   | .ldind_assignable =>
     { kind := requires unverifiable
       text := "for the other variants, T is assignable-to the type named by the instruction"
-      sources := [std .III [3, 42] "Verifiability, paragraph 2"] }
+      sources := [std .III [3, 42] "Verifiability, paragraph 2"]
+      leftOut := some "The Correctness paragraph of §III.3.42 asks that ldind be used \"in a \
+        manner consistent with the type of the pointer\". No clause states that as a \
+        condition of validity: finding F-001 says why. The Description also asks that the \
+        address be aligned for the type; the state these rules read records no alignment, \
+        so no clause states that either." }
   | .ldind_result =>
     { kind := defines
       text := "addr is popped; ldind.ref pushes the verification type of T, and the other \
@@ -311,8 +331,9 @@ def ClauseId.info : ClauseId → ClauseInfo
         here, and permits the prefix on call and ldftn as well as on callvirt. The call and \
         ldftn forms apply to a virtual static method of an interface. Covering them needs the \
         rules for call and ldftn as the augments document amends them, and the project has not \
-        written those rules yet. Until it has, constrained. call and constrained. ldftn are \
-        rejected here as invalid, and that is not what the sources say." }
+        written those rules yet. Until it has, constrained. call is rejected here as invalid, \
+        and that is not what the sources say. A constrained. ldftn cannot be written at all: \
+        ldftn is not among the instructions written so far." }
   | .constrained_type_token =>
     { kind := requires invalid
       text := "thisType is a typedef, typeref or typespec token that refers to a type"
@@ -377,6 +398,8 @@ def ClauseId.info : ClauseId → ClauseInfo
                intermediate type of its return type is pushed"
       sources :=
         [ std .III [2, 1] "Stack Transition"
+        , std .III [4, 2] "Stack Transition"
+        , std .III [4, 2] "Description, paragraph beginning \"callvirt pops the object\""
         , std .III [4, 2] "Verifiability, paragraph after item (d)" ] }
   | .volatile_follows =>
     { kind := requires invalid

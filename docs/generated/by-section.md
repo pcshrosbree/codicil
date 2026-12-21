@@ -6,6 +6,15 @@ This index lists each section of ECMA-335 that a clause or a finding cites. Unde
 
 Where headings of the augments document, the .NET runtime's addendum to ECMA-335, amend the section, a section within it or a section containing it, the entry also lists them, each with its line in [the table of headings](augments.md). A family is the set of forms of an instruction or prefix that one rule covers. An indented note under a heading says why a family whose clauses cite the section does not cite that heading.
 
+## §I.12.1
+
+- [`add_tracked`](rules/add.md): the sentence beginning "User-defined value types can appear"
+- Finding [F-007](by-finding.md#f-007): the sentence beginning "User-defined value types can appear"
+
+## §I.12.4.1.3
+
+- Finding [F-019](by-finding.md#f-019): paragraph 1, sentence 3
+
 ## §I.12.4.2.8.1
 
 - [`leave_result`](rules/leave.md): the note beginning "Most instructions can allow control to fall through"
@@ -19,6 +28,22 @@ Where headings of the augments document, the .NET runtime's addendum to ECMA-335
 - [`leave_tgt_protected`](rules/leave.md): target, rule 2
 - Finding [F-005](by-finding.md#f-005): source, rules 2 and 3
 - Finding [F-010](by-finding.md#f-010): source, rule 1, and the note after it
+
+## §II.3
+
+- [`call_not_abstract`](rules/call.md): the sentence beginning "Note that even if a program follows the syntax"
+- Finding [F-017](by-finding.md#f-017): the sentence beginning "Note that even if a program follows the syntax"
+
+## §II.13.3
+
+- Finding [F-018](by-finding.md#f-018): paragraph 1, last sentence
+
+## §II.15.2
+
+- [`call_not_abstract`](rules/call.md): the sentence beginning "Abstract virtual methods"
+- Finding [F-017](by-finding.md#f-017): the sentence beginning "Abstract virtual methods"
+- **Augments document**, Static Interface Methods, “II.15.2 Static, Instance and Virtual Methods (page 177)” ([line 771](augments.md)), which amends §II.15.2.
+  - Not cited by [call](rules/call.md): The text under this heading replaces the first paragraph of §II.15.2, on static methods, to cover static virtual methods. The call rule cites a later sentence of §II.15.2, on abstract virtual methods, which the text leaves as it is. The call rule written so far treats no static virtual method; finding F-017 says so.
 
 ## §II.23.2.12
 
@@ -121,6 +146,7 @@ Where headings of the augments document, the .NET runtime's addendum to ECMA-335
 - [`constrained_args`](rules/constrained.md): Verifiability, sentence 2
 - [`constrained_result`](rules/constrained.md): Stack Transition
 - Finding [F-013](by-finding.md#f-013): Verifiability, sentences 2 and 3
+- Finding [F-018](by-finding.md#f-018): Description, the sentence "Normally the callvirt instruction is not valid on value types."
 - **Augments document**, Default Interface Methods, “Proposed specification change” ([line 434](augments.md)), which amends §III.2.1.
   - Not cited by [constrained](rules/constrained.md): In §III.2.1 the text extends the paragraph on the case where ptr, the managed pointer operand, is boxed. In §III.4.2 it adds two exceptions that the call may throw when it runs. It changes no condition under Correctness or Verifiability.
 - **Augments document**, Static Interface Methods, “III.2.1, constrained. - (prefix) invoke a member on a value of a variable type (page 316)” ([line 802](augments.md)), which amends §III.2.1. Cited by [`constrained_follows`](rules/constrained.md).
@@ -162,10 +188,11 @@ Where headings of the augments document, the .NET runtime's addendum to ECMA-335
 - [`call_result`](rules/call.md): Stack Transition
 - [`call_result`](rules/call.md): Description, last paragraph
 - [`call_result`](rules/call.md): Verifiability, paragraph after item (e)
-- Finding [F-001](by-finding.md#f-001): Correctness, sentence 1
+- Finding [F-001](by-finding.md#f-001): Correctness
 - Finding [F-009](by-finding.md#f-009): Verifiability, item (a)
 - Finding [F-009](by-finding.md#f-009): Description, paragraph 1
 - Finding [F-015](by-finding.md#f-015): whole section
+- Finding [F-017](by-finding.md#f-017): Verifiability, item (e)
 - **Augments document**, Static Interface Methods, “III.3.19, call - call a method (page 342)” ([line 846](augments.md)), which amends §III.3.19.
   - Not cited by [call](rules/call.md): This heading changes the Description of call to include calls to virtual static methods. The call rule written so far covers only the typical use of call and treats no virtual static method. The rule for the amended call is to be written with the rules for the first slice, the first group of instructions the project covers.
 
@@ -184,6 +211,7 @@ Where headings of the augments document, the .NET runtime's addendum to ECMA-335
 - [`ldind_assignable`](rules/ldind.md): Verifiability, paragraph 2
 - [`ldind_result`](rules/ldind.md): Stack Transition
 - [`ldind_result`](rules/ldind.md): Verifiability, both paragraphs
+- Finding [F-001](by-finding.md#f-001): Correctness, sentence 1
 - Finding [F-011](by-finding.md#f-011): Description, paragraph 1
 
 ## §III.3.43
@@ -234,8 +262,13 @@ Where headings of the augments document, the .NET runtime's addendum to ECMA-335
 - [`constrained_accessible`](rules/constrained.md): Verifiability, item (d)
 - [`constrained_stack`](rules/constrained.md): Stack Transition
 - [`constrained_args`](rules/constrained.md): Verifiability, item (c)
+- [`constrained_result`](rules/constrained.md): Stack Transition
+- [`constrained_result`](rules/constrained.md): Description, paragraph beginning "callvirt pops the object"
 - [`constrained_result`](rules/constrained.md): Verifiability, paragraph after item (d)
+- Finding [F-001](by-finding.md#f-001): Correctness
 - Finding [F-009](by-finding.md#f-009): Correctness, sentence 1
+- Finding [F-018](by-finding.md#f-018): Description, the note on calls to methods on value types
+- Finding [F-019](by-finding.md#f-019): Description, paragraph 1, sentence 3
 - **Augments document**, Default Interface Methods, “Proposed specification change” ([line 434](augments.md)), which amends §III.4.2.
   - Not cited by [callvirt](rules/callvirt.md): For §III.4.2 the text adds two exceptions that callvirt may throw when it runs. It changes no condition under Correctness or Verifiability.
   - Not cited by [constrained](rules/constrained.md): In §III.2.1 the text extends the paragraph on the case where ptr, the managed pointer operand, is boxed. In §III.4.2 it adds two exceptions that the call may throw when it runs. It changes no condition under Correctness or Verifiability.

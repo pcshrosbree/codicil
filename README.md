@@ -2,7 +2,8 @@
 
 A formal reading of CIL verification under ECMA-335, written and proved in Lean 4.
 Every rule cites the standard clause by clause; where the standard is silent or
-ambiguous, that is recorded as a finding. A reference to test verifiers against.
+ambiguous, that is recorded as a finding. It is being built as a reference to test
+verifiers against.
 
 ## Status: work in progress
 
@@ -15,7 +16,7 @@ for rules in that format, with a proof that it computes what a rule means.
 | Charter and list of sources | Written: [`CHARTER.md`](CHARTER.md), [`SOURCES.md`](SOURCES.md) |
 | Rule format | Design **approved**, with changes required before the rules of the first slice (the first group of instructions to be covered) are written: [`docs/rule-format.md`](docs/rule-format.md), section 14 |
 | What any rule means (when it accepts, which of its conditions fail, its verdict) and the checker that computes it, each defined once for all rules | **Proved** once, for all rules: the checker agrees exactly with the rules |
-| Worked rules (`ldloc`, `stloc`, `add`, `call`, `callvirt`, `leave`, `ldind`, and the prefixes `volatile.` and `constrained.`) | A demonstration of the format. They rest on placeholder type definitions and are not yet the project's reading of these instructions. |
+| Worked rules (`ldloc`, `stloc`, `add`, `call`, `callvirt`, `leave`, `ldind`, and the prefixes `volatile.` and `constrained.`) | A demonstration of the format. They rest on placeholder type definitions and are not yet the project's reading of these instructions. Each had one author, and its page says so and lists the open points against it. Some helper definitions they use are written once, where the charter asks for two forms proved to agree: [`docs/rule-format.md`](docs/rule-format.md), section 14. |
 | Conventions: a working rule for a whole class of findings | Two **adopted as working conventions**, in force; they are not rulings: [`docs/conventions.md`](docs/conventions.md) |
 | Rulings: the maintainer's recorded decisions on open questions | **None yet** |
 | Comparison with implementations | **Not yet made.** Once the rules concerned are committed, they will be compared with implementations in a separate step, by observing what the implementations do; see the [charter](CHARTER.md), section 3. |
@@ -42,16 +43,17 @@ can be checked against it, whoever or whatever wrote the program.
 
 CIL verification is a good place to start. It is the standard's test of whether a
 piece of intermediate code is type-safe and memory-safe. A tool that generates or
-rewrites CIL needs it to check its own output. And its only statement is prose that
-implementations read differently. Codicil writes that statement down so that it can be
-checked.
+rewrites CIL needs it to check its own output. And it is stated only in prose, tables
+and a sketch of an algorithm, which implementations read differently. Codicil writes
+that statement down so that it can be checked.
 
 Codicil is itself written by AI agents, under a human maintainer who makes every
 ruling. That is why it is built the way it is. Every proof is checked by Lean's kernel.
 Every clause cites the text it rests on, or the recorded finding where the text runs
-out. Each batch is written twice, independently, and every disagreement between the two
-is recorded. You are not asked to trust the authors. You are asked to read a rule
-beside its clause and say where it is wrong.
+out. Each batch of the specification will be written twice, independently, with every
+disagreement between the two recorded. The worked rules that show the format are the
+exception: each had one author, and says so. You are not asked to trust the authors.
+You are asked to read a rule beside the passage it cites and say where it is wrong.
 
 ## What it is
 
@@ -118,7 +120,10 @@ its text; [`NOTICE.md`](NOTICE.md) carries the copyright notice and licence of e
 
 This repository is meant to be checked and, where it is wrong, shown wrong. Open an
 issue if a rule misreads the passage it cites, cites the wrong passage, or
-misses a condition the standard states. See [`CONTRIBUTING.md`](CONTRIBUTING.md).
+misses a condition the standard states. There is one exception: if a rule accepts as
+verifiable an instruction sequence that the standard, read correctly, rejects, report
+it privately, as [`SECURITY.md`](SECURITY.md) explains. See
+[`CONTRIBUTING.md`](CONTRIBUTING.md).
 
 ## Licence
 

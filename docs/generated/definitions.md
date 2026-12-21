@@ -185,7 +185,7 @@ inductive Op where
 ```
 
 ```lean
-/-- An instruction with its prefixes. "An instruction having one or more prefixes
+/-- An instruction with its prefixes. "an instruction having one or more prefixes
 introduces only one instruction that begins at the first byte of the first
 instruction prefix" (§III.1.7.1). -/
 structure Instr where
@@ -236,10 +236,13 @@ inductive Cell where
 ```
 
 ```lean
-/-- The result type of a cell that is not shaded and not marked ✗. -/
-def Cell.result? : Cell → Option Num
-  | .verifiable r => some r
-  | _ => none
+/-- What a cell gives an instruction it admits: its result type, or nothing if the
+cell is shaded. `none` for a cell that is marked ✗ or does not admit the
+instruction. -/
+def Cell.valid? : Cell → Option (Option Num)
+  | .verifiable r => some (some r)
+  | .unverifiable => some none
+  | .invalid => none
 ```
 
 ```lean

@@ -62,15 +62,15 @@ def stlocRule (n : Nat) (s : State Ty) : Rule (Succ Ty) stlocShape :=
 def addShape : Shape :=
   .bind .add_stack <|
   .bind .add_tracked <|
-  .test .add_valid <|
+  .bind .add_valid <|
   .bind .add_verifiable <|
   .done .add_result
 
 def addRule (s : State Ty) : Rule (Succ Ty) addShape :=
   .bind .add_stack (top2 s.stack) fun (v2, v1, rest) =>
   .bind .add_tracked (kinds2 T v1 v2) fun (k1, k2) =>
-  .test .add_valid (addCell k1 k2 ≠ .invalid) <|
-  .bind .add_verifiable (addCell k1 k2).result? fun r =>
+  .bind .add_valid (addCell k1 k2).valid? fun cell =>
+  .bind .add_verifiable cell fun r =>
   .done .add_result ⟨some ⟨T.ofNum r :: rest⟩, []⟩
 
 /-! ## call — call a method (§III.3.19), "typical use" only -/
@@ -344,6 +344,19 @@ end
 A rule covers a family of instructions: every encoding of one operation, and
 every value of its parameter. -/
 
+/-- How a family's rule came to be written. -/
+inductive Authorship where
+  /-- Reconciled from the drafts of two authors, each of whom worked from the
+  sources without seeing the other's draft. -/
+  | blind
+  /-- Written by one author and shown to the authors of the other rules as an
+  example of the format. It is not the product of two independent readings. -/
+  | example
+  /-- Written by one author before the two authors' drafts, and not shown to
+  them. It is to be compared with their drafts as a third draft. -/
+  | thirdDraft
+  deriving DecidableEq, Repr
+
 /-- One family of instructions, for the documentation. -/
 structure Family where
   /-- The family's name, which is also the name of its page. -/
@@ -358,9 +371,12 @@ structure Family where
   shape : Shape
   /-- An instruction of the family. -/
   sample : Instr
+  /-- Who wrote the rule. Every worked rule had one author. -/
+  authorship : Authorship := .thirdDraft
 
 def families : List Family :=
   [ { name := "ldloc", parameters := "the index of the local variable"
+      authorship := .example
       forms := ["ldloc indx", "ldloc.s indx", "ldloc.0", "ldloc.1", "ldloc.2", "ldloc.3"]
       describedIn := .standard .III [3, 43] "whole section"
       shape := ldlocShape, sample := ⟨[], .ldloc 0⟩ }
@@ -400,6 +416,54 @@ def families : List Family :=
       shape := volatileShape true (.done .ldind_result)
       sample := ⟨[.volatile, .volatile], .ldind .i4⟩ } ]
 
+/-! ## Open points
+
+Points raised against a worked rule that are not settled. The worked rules are
+demonstrations of the format and are to be replaced; a point listed here is to
+be taken up when the rule is drafted again. Each is printed on the family's page. -/
+
+/-- The open points against each family's rule, by the family's name. -/
+def openPoints : List (String × List String) :=
+  [ ("call",
+      [ "The Correctness paragraph of §III.3.19 asks for arguments of the correct type. The \
+         rule states no condition of validity on the type of an argument. Finding F-001 \
+         says why, and gives the reading under which a wrong argument type is invalid."
+      , "§III.3.19 says that a global method shall be static. The rule does not read whether \
+         the method is global."
+      , "The rule covers the typical use of call only. Constructors, the tail. prefix and \
+         the restriction on calling a non-final virtual method are not covered."
+      , "Whether the method is accessible is read as one fact about the method. For family \
+         access, §I.8.5.3.2 adds a requirement for verifiable code on the item the member \
+         is accessed through, and the rule does not state it." ])
+  , ("callvirt",
+      [ "Partition II says that callvirt shall not be used with unboxed value types. The \
+         rule has no condition about value types. Finding F-018."
+      , "§I.12.4.1.3 says that the method token shall refer to a virtual method on a class \
+         that is a direct ancestor of the class of the first argument. The rule does not \
+         require the method to be virtual. Finding F-019."
+      , "The Correctness paragraph of §III.4.2 asks that the values on the stack correspond \
+         to the types of the parameters. The rule states no condition of validity on the \
+         type of an argument. Finding F-001."
+      , "Family access: as for call." ])
+  , ("ldind",
+      [ "The Correctness paragraph of §III.3.42 asks that ldind be used in a manner \
+         consistent with the type of the pointer. The rule states no such condition of \
+         validity. Finding F-001."
+      , "The Description asks that the address be aligned for the type. The state the rule \
+         reads records no alignment, and no clause states the requirement." ])
+  , ("constrained",
+      [ "The augments document also permits the prefix on call and ldftn, for a virtual \
+         static method of an interface. The rule covers the callvirt form only: it rejects \
+         constrained. call, which is wrong for such a method, and constrained. ldftn cannot \
+         be written, since ldftn is not among the instructions written so far."
+      , "The points against callvirt about a virtual method (finding F-019) and about \
+         family access apply here too." ]) ]
+
+/-- Every list of open points is for a family that exists. -/
+theorem open_points_name_families :
+    (openPoints.all fun (n, _) => families.any fun f => f.name == n) = true := by
+  decide
+
 /-! ## Checks on the form of the rules, as theorems -/
 
 /-- The shape of every worked rule, with the `volatile.` lines once. -/
@@ -407,7 +471,8 @@ def allShapes : List Shape :=
   [ ldlocShape, stlocShape, addShape, callShape, callvirtShape, leaveShape
   , constrainedShape, volatileShape true ldindShape ]
 
-/-- Every clause belongs to exactly one rule. -/
+/-- Every clause stands on exactly one line of the shapes in `allShapes`, where
+the `volatile.` lines are counted once, in front of the shape of `ldind`. -/
 theorem every_clause_in_one_rule :
     ∀ c ∈ ClauseId.all, ((allShapes.flatMap Shape.clauses).filter (· == c)).length = 1 := by
   decide
@@ -476,6 +541,12 @@ def augmentNotes : List AugmentNote :=
         static methods. The call rule written so far covers only the typical use of call and \
         treats no virtual static method. The rule for the amended call is to be written with \
         the rules for the first slice, the first group of instructions the project covers." }
+  , { family := "call", line := 771
+      reason := "The text under this heading replaces the first paragraph of §II.15.2, on \
+        static methods, to cover static virtual methods. The call rule cites a later \
+        sentence of §II.15.2, on abstract virtual methods, which the text leaves as it is. \
+        The call rule written so far treats no static virtual method; finding F-017 says \
+        so." }
   , { family := "call", line := 1224
       reason := "The text under this heading says that implicit argument coercion as \
         defined in §III.1.6 does not match existing practice. It gives one example and no \

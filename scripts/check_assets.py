@@ -1,12 +1,18 @@
 #!/usr/bin/env python3
-"""Check a folder of brand assets against the project's brand-asset standard.
+"""Check a folder of brand assets against the maintainer's brand-asset standard.
 
 Usage (paths relative to the repository root):
 
     python3 scripts/check_assets.py FOLDER [--name codicil] [--no-list]
         [--installed] [--census] [--json OUT.json] [--palette HEX,HEX,...]
 
-The checks are those of the standard's section 6:
+The checks follow the maintainer's brand-asset standard, which is not published in
+this repository. For this repository, the checks in this script are the operative
+list: where a comment or message says "the brand standard", this script is what
+applies. The folders, names and palette the checks rely on are described in
+assets/README.md.
+
+The checks on each file are:
 
   SVG  no <text>, no font family, no embedded or linked image, no script, no
        outside link, no editor metadata, no file path; colours only from the
@@ -16,12 +22,13 @@ The checks are those of the standard's section 6:
   Pairs  no file missing from a light and dark pair; no two files that should
        differ are byte-identical.
 
-It also checks the folder's file list against the expected set (the standard's
-core set plus the "Any documentation site" pack), the naming rules of section 5,
-the canvas sizes section 1 gives, and that no file carries a link into Figma.
+It also checks the folder's file list against the expected set (the brand
+standard's core set plus its "Any documentation site" pack, as expected_set lists
+them), the naming rules (check_name), the canvas sizes, and that no file carries a
+link into Figma.
 
-Every failure prints one line starting "FAIL"; questions the standard does not
-settle print "DOUBT"; facts print "INFO". The exit status is 1 if anything
+Every failure prints one line starting "FAIL"; questions the brand standard does
+not settle print "DOUBT"; facts print "INFO". The exit status is 1 if anything
 failed, 2 on a usage error, 0 otherwise.
 
 Standard library only. PNG files are decoded in full (zlib and the five PNG
@@ -42,7 +49,8 @@ import zlib
 # Paper, Ink, Wax red, Warm red, Board, White.
 DEFAULT_PALETTE = ["#FAF4E9", "#261E1A", "#92352D", "#F09B88", "#EDE5D8", "#FFFFFF"]
 
-# Base heights "as first used" (section 1). Reported, never failed.
+# Base heights "as first used", as the brand standard gives them. Reported, never
+# failed.
 BASE_HEIGHTS = {
     "symbol": 98,
     "wordmark": 72,
@@ -80,7 +88,7 @@ class Results:
 
 
 # --------------------------------------------------------------------------
-# Expected set (sections 1, 2 and 5)
+# Expected set
 
 
 def expected_set(name):
@@ -88,8 +96,8 @@ def expected_set(name):
 
     required: list of (alternatives, note); a requirement is met when exactly
     one of its alternative relative paths exists.
-    doubtful: dict relpath -> reason; such a file is allowed but the standard
-    does not settle whether it is expected.
+    doubtful: dict relpath -> reason; such a file is allowed but the brand
+    standard does not settle whether it is expected.
     """
     n = name
     req = []
@@ -104,8 +112,8 @@ def expected_set(name):
         one("source/%s-%s.svg" % (n, stem))
     for stem in ["symbol-dark", "symbol-tight-dark"]:
         doubt["source/%s-%s.svg" % (n, stem)] = (
-            "section 1 says every image has a -dark version unless the row says "
-            "otherwise, but the source/ row lists its files by name and names "
+            "the brand standard says every image has a -dark version unless the row "
+            "says otherwise, but the source/ row lists its files by name and names "
             "-dark only for the icon")
 
     # logo/: colour logos, light and dark; SVG, PNG, @2x PNG.
@@ -123,11 +131,12 @@ def expected_set(name):
     for v in VARIANTS:
         one("logo/%s-symbol-simple%s.svg" % (n, v))
         for size in [16, 32, 48, 96]:
-            # The standard does not fix whether the size or the variant comes first.
+            # The brand standard does not fix whether the size or the variant comes
+            # first.
             req.append(([
                 "logo/%s-symbol-simple%s-%d.png" % (n, v, size),
                 "logo/%s-symbol-simple-%d%s.png" % (n, size, v),
-            ], "order of size and variant not fixed by the standard"))
+            ], "order of size and variant not fixed by the brand standard"))
 
     # icon/: the tile at exact sizes, light and dark (PNG).
     def icon_pair(stem_light, size, prefix):
@@ -138,7 +147,8 @@ def expected_set(name):
             else:
                 alts = ["icon/%s-%d%s.png" % (stem_light, size, v),
                         "icon/%s%s-%d.png" % (stem_light, v, size)]
-            req.append((alts, "order of size and variant not fixed by the standard"))
+            req.append((alts, "order of size and variant not fixed by the brand "
+                              "standard"))
 
     for size in [16, 32, 64, 128, 192, 256, 512]:
         icon_pair("icon", size, True)
@@ -178,7 +188,7 @@ INSTALLED_EXTRA = ["README.md", "MANIFEST.tsv", "icon/favicon.ico", "icon/favico
 
 
 # --------------------------------------------------------------------------
-# Names (section 5)
+# Names
 
 STEM_RE = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*(@2x)?$")
 SIZE_RE = re.compile(r"^(\d+)(?:x(\d+))?$")
@@ -188,7 +198,8 @@ def check_name(rel, name, res):
     parts = rel.split("/")
     base = parts[-1]
     if len(parts) != 2 or parts[0] not in FOLDERS:
-        res.fail("name.folder", rel, "not in one of the standard's folders (%s)"
+        res.fail("name.folder", rel, "not in one of the brand standard's folders "
+                 "(%s)"
                  % ", ".join(FOLDERS))
     if "." not in base:
         res.fail("name.rule", rel, "no file extension")
@@ -455,11 +466,12 @@ def corner_class(rel, name):
             return "opaque", ""  # "the symbol on its tile"
         if base.startswith(name + "-maskable-"):
             return "opaque", ""  # "full bleed"
-        return None, ("the standard does not say whether favicon-48, "
+        return None, ("the brand standard does not say whether favicon-48, "
                       "apple-touch-icon-180 and the profile picture are tiles "
                       "(opaque) or symbols (transparent)")
     if folder == "brand":
-        return None, "the standard gives no transparency rule for the brand sheet"
+        return None, ("the brand standard gives no transparency rule for the brand "
+                      "sheet")
     return None, "no transparency rule for this folder"
 
 
@@ -841,21 +853,21 @@ def run(folder, name, palette, do_list, installed, census_out):
             if not data.startswith(b"%PDF-"):
                 res.fail("pdf.header", rel, "does not start with %PDF-")
             check_figma_link(rel, data, [], res)
-            res.doubt("pdf.none", rel, "section 6 has no check for PDF files; only "
-                      "the header and links into Figma were checked")
+            res.doubt("pdf.none", rel, "the brand standard has no check for PDF "
+                      "files; only the header and links into Figma were checked")
 
-    # --- canvas sizes from section 1
+    # --- canvas sizes
     for rel, (w, h) in sorted(svg_sizes.items()):
         if rel.startswith("source/"):
             if (w, h) != (512, 512):
-                res.fail("svg.canvas", rel, "canvas is %sx%s, the standard says 512 "
-                         "px square" % (w, h))
+                res.fail("svg.canvas", rel, "canvas is %sx%s, the brand standard "
+                         "says 512 px square" % (w, h))
         if rel.startswith("logo/%s-symbol-simple" % name):
             if (w, h) != (48, 48):
-                res.fail("svg.canvas", rel, "canvas is %sx%s, the standard says a "
-                         "48 px canvas" % (w, h))
+                res.fail("svg.canvas", rel, "canvas is %sx%s, the brand standard "
+                         "says a 48 px canvas" % (w, h))
 
-    # --- PNG at base size and @2x against the SVG (section 1 and 5)
+    # --- PNG at base size and @2x against the SVG
     for rel, (w, h) in sorted(png_sizes.items()):
         if not rel.startswith("logo/") or name_size(rel):
             continue
@@ -874,8 +886,8 @@ def run(folder, name, palette, do_list, installed, census_out):
             key, variant = variant_of(rel)
             stem = key.rsplit("/", 1)[-1][len(name) + 1:-4]
             if stem in BASE_HEIGHTS and h != BASE_HEIGHTS[stem]:
-                res.info("png.base-height", rel, "height %d; the standard's base "
-                         "height as first used is %d" % (h, BASE_HEIGHTS[stem]))
+                res.info("png.base-height", rel, "height %d; the brand standard's "
+                         "base height as first used is %d" % (h, BASE_HEIGHTS[stem]))
 
     # --- pairs
     present = set(asset_files)
@@ -897,7 +909,8 @@ def run(folder, name, palette, do_list, installed, census_out):
                     pair = {va, vb}
                     if pair in ({"", "mono-ink"}, {"dark", "mono-white"}):
                         res.doubt("pair.identical", fa, "byte-identical to %s; the "
-                                  "standard does not say whether these must differ" % fb)
+                                  "brand standard does not say whether these must "
+                                  "differ" % fb)
                     else:
                         msg = "byte-identical to %s, which should differ" % fb
                         res.fail("pair.identical", fa, msg)
@@ -919,7 +932,7 @@ def run(folder, name, palette, do_list, installed, census_out):
 
 
 def rel_light_only(key, name):
-    """Files that have no -dark twin by the standard's rows."""
+    """Files that have no -dark twin by the brand standard's rows."""
     folder = key.split("/", 1)[0]
     base = key.rsplit("/", 1)[-1]
     if folder == "brand":

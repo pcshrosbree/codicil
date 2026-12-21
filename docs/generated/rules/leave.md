@@ -9,6 +9,7 @@ A worked rule, written to show [the rule format](../../rule-format.md). It is no
 | Forms covered | `leave target`, `leave.s target` |
 | Parameterised by | the target address |
 | Described in | §III.3.46, whole section |
+| Written by | One author. It is a third draft: when two authors have each drafted this rule without seeing it, it is to be compared with their drafts. |
 
 ## Clauses
 
@@ -54,7 +55,7 @@ This table is derived from the rule, not written separately. A condition is repo
 
 ## Open choices
 
-A finding is an open question about how to read the sources. Its working choice is the answer the rules use until the question is ruled on. An accepted instruction of this family rests on the working choices of these findings. Each entry lists the clauses that carry the choice:
+A finding is an open question about how to read the sources. Its working choice is the answer the rules use until the question is ruled on. Clauses of this family's rule carry the working choices of the findings below. The list is made from the rule's lines and not from an outcome, so it can name a finding that a given accepted instruction does not depend on; section 14 of [the rule format](../../rule-format.md) lists the change that will mend this. Each entry lists the clauses that carry the choice:
 
 - [F-004](../by-finding.md#f-004), through `leave_target`, `leave_src_handler`, `leave_src_protected`, `leave_src_catch`, `leave_tgt_handler`, `leave_tgt_protected`
 - [F-005](../by-finding.md#f-005), through `leave_src_protected`, `leave_src_catch`

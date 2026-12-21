@@ -169,7 +169,7 @@ inductive Op where
   | ldind (type : IndType)
   deriving DecidableEq, Repr
 
-/-- An instruction with its prefixes. "An instruction having one or more prefixes
+/-- An instruction with its prefixes. "an instruction having one or more prefixes
 introduces only one instruction that begins at the first byte of the first
 instruction prefix" (§III.1.7.1). -/
 structure Instr where

@@ -6,10 +6,18 @@
 > undefined), with the text of the standard each rests on. **Status: both were
 > adopted by the maintainer on 2026-12-20 as working conventions, and are in force.
 > They are not rulings.** Each application of a convention is a *clause* (one line
-> of a rule) that cites it and stays an open finding. Applications are ruled on by the
+> of a rule) that stays under an open finding. Applications are ruled on by the
 > maintainer one at a time, and a ruling may reverse one.
 
 The admitted sources are those listed as authority in [`SOURCES.md`](../SOURCES.md).
+
+**Two uses of one word.** On this page a convention is one of the two adopted rules
+below, C-1 and C-2, each for a whole class of findings. In the Lean source, a clause's
+source of kind `convention` is something else: any single choice the sources do not
+make, recorded on the clause with the question it raises. The index by finding lists
+every such clause. A clause that applies C-2 names it there. The clauses that apply
+C-1 are those listed under finding F-001; they do not yet name C-1. Section 14 of
+[the rule format](rule-format.md) lists the change that will make these one mechanism.
 The findings so far are listed in [`generated/by-finding.md`](generated/by-finding.md).
 
 ## Class 1. A wrong operand type: invalid, or only unverifiable?
@@ -61,9 +69,15 @@ transition diagrams name the operands without typing them.
   unverifiable. The Description's "the type of value shall match the type of the
   local variable" does not say at which level of type, so it creates no separate
   validity condition.
-- `call` with an argument of the wrong type is unverifiable. Table III.9, which
-  would mark some such calls invalid, is informative, and informative text is not
-  used to make code invalid.
+- `call` with an argument that is not verifier-assignable-to its parameter is
+  unverifiable. The Correctness paragraph of `call` asks for "the correct number and
+  type of arguments", but, like "shall match" for `stloc`, it does not say at which
+  level of type or by what relation, so no validity condition can be stated from it.
+  Table III.9, which would mark some such calls invalid, is informative, and
+  informative text is not used to make code invalid. This is a place where the rules
+  state less than the first limb of C-1 would allow: finding F-001 records the
+  requirement that is left unstated, for `call`, `callvirt` and `ldind`, and the
+  reading under which such a call would be invalid.
 
 **What it costs.** Some code that a reader might call plainly wrong, such as storing a
 float into an `int32` local, is classed as unverifiable. No code is accepted
@@ -111,7 +125,7 @@ Verifiability paragraph is empty. C-2 gives no ground for rejecting `leave`.
 
 **How it applies.**
 
-- F-007 is unchanged: `add` on a value type is invalid.
+- F-007 is unchanged: `add` on a user-defined value type is invalid.
 - F-003 changed: a repeated prefix is invalid. The clause `volatile_repeat` used to
   record that a repeated `volatile.` prefix is accepted. It is now a condition that
   the prefix appears only once. The text already leans this way: §III.2.6 says the

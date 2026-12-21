@@ -23,7 +23,14 @@ is not evidence about what the clause says.
 ## Reporting a problem with a rule
 
 If a rule misreads the clause it cites, cites the wrong clause or misses a condition,
-open an issue with the **Rule or citation problem** form. The best reports give:
+open an issue with the **Rule or citation problem** form.
+
+There is one exception. If a rule accepts as verifiable an instruction sequence that
+the standard, read correctly, rejects, do not open a public issue: a verifier tested
+against this reference could inherit the mistake. Report it privately, as
+[`SECURITY.md`](SECURITY.md) explains.
+
+The best reports give:
 
 - the name of the rule or clause as it appears in the pages under `docs/generated/`;
 - the passage of the standard, quoted, with its section number;
@@ -69,8 +76,11 @@ open an issue.
 
 ## Licence
 
-By contributing you agree that your contribution is licensed under MIT OR Apache-2.0,
-as the rest of the repository is, without additional terms.
+Unless you state otherwise, any contribution you submit for inclusion in this work is
+licensed in the same way as the project's own work, under MIT OR Apache-2.0, without
+additional terms. Some material in the repository is licensed separately, such as
+quoted text and the code of conduct; the README's [Licence](README.md#licence) section
+lists it.
 
 ## Conduct
 

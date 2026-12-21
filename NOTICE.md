@@ -10,7 +10,8 @@ itself.
 `Codicil/`, in the pages generated from them under `docs/generated/`, and in the
 documents under `docs/`. Each quotation is set in quotation marks and is given with
 its partition and section of ECMA-335. Quoted text is reproduced as it stands in the
-standard. Where part of a sentence is left out, an ellipsis marks the place.
+standard. A quotation may be a continuous part of a sentence, given without ellipses;
+where words inside a quotation are left out, an ellipsis marks the place.
 
 **Copyright and licence of the quoted standard.** The quoted text is © 2012 Ecma
 International. It is reproduced under the Copyright License and Disclaimer printed in

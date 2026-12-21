@@ -22,18 +22,21 @@ A finding is an open question: a place where the sources the project admits are 
 | [F-014](#f-014) | conflict |  |
 | [F-015](#f-015) | conflict |  |
 | [F-016](#f-016) | conflict |  |
+| [F-017](#f-017) | conflict | [`call_not_abstract`](rules/call.md) |
+| [F-018](#f-018) | conflict | [`callvirt_this`](rules/callvirt.md) |
+| [F-019](#f-019) | conflict | [`callvirt_token`](rules/callvirt.md), [`constrained_method`](rules/constrained.md) |
 
 ## F-001
 
 *ambiguous*
 
-The standard does not say, in general, when a wrong operand type makes an instruction invalid and when it makes it only unverifiable. Paragraph 5 of §III.1.8 requires the stack to "correspond to the types shown in the stack transition diagram". But most diagrams name items without giving types. The description of stloc says the type of value "shall match" the local's type. The description of call asks for "the correct number and type of arguments". Table III.9, in §III.1.6, would settle the matter for call, but it is informative. The augments document casts doubt on that section as a whole: "Implicit argument coercion as defined in section III.1.6 does not match with existing practice in CLR runtimes." It then gives one example, introduced by "Notably", and no replacement wording. So it gives nothing that can be applied, and it does not make the table normative.
+The standard does not say, in general, when a wrong operand type makes an instruction invalid and when it makes it only unverifiable. Paragraph 5 of §III.1.8 requires the stack to "correspond to the types shown in the stack transition diagram". But most diagrams name items without giving types. The description of stloc says the type of value "shall match" the local's type. The Correctness paragraph of call asks for "the correct number and type of arguments", that of callvirt that "the values on the stack correspond to the types of the parameters of the method being called", and that of ldind that the instruction be used "in a manner consistent with the type of the pointer". None says at which level of type it is stated, or by what relation. The two paragraphs on calls add that correct CIL "also allows a native int to be passed as a byref (&)", which can be read as saying that correct CIL allows the argument types that verified CIL allows and that one more. Table III.9, in §III.1.6, would settle the matter for call, but it is informative. The augments document casts doubt on that section as a whole: "Implicit argument coercion as defined in section III.1.6 does not match with existing practice in CLR runtimes." It then gives one example, introduced by "Notably", and no replacement wording. So it gives nothing that can be applied, and it does not make the table normative.
 
-**Working choice.** An instruction that fails a verifier-assignable-to condition is unverifiable. An instruction is invalid if a stack item it needs is missing, if an operand has a type that an operand type table marks ✗, or if an operand is not of the kind the Description names.
+**Working choice.** An instruction that fails a verifier-assignable-to condition is unverifiable. An instruction is invalid if a stack item it needs is missing, if an operand has a type that an operand type table marks ✗, or if an operand is not of the kind the Description names. The requirements on type that the Correctness paragraphs of call, callvirt and ldind state in general words have no clause of their own. So an argument that is not verifier-assignable-to its parameter is reported as unverifiable, also where the other reading of those paragraphs would make it invalid.
 
 **Clauses.** [`stloc_assignable`](rules/stloc.md), [`add_valid`](rules/add.md), [`call_this`](rules/call.md), [`call_args`](rules/call.md), [`callvirt_this`](rules/callvirt.md), [`callvirt_args`](rules/callvirt.md), [`ldind_address`](rules/ldind.md), [`ldind_assignable`](rules/ldind.md), [`constrained_ptr_byref`](rules/constrained.md), [`constrained_ptr_type`](rules/constrained.md), [`constrained_args`](rules/constrained.md)
 
-**About.** §III.1.8, paragraph 5; §III.3.63, Description, sentence 2; §III.3.19, Correctness, sentence 1; §III.1.6, Table III.9 (informative); Augments, Implict argument coercion rules, “Implict argument coercion rules”, amending §III.1.6
+**About.** §III.1.8, paragraph 5; §III.3.63, Description, sentence 2; §III.3.19, Correctness; §III.4.2, Correctness; §III.3.42, Correctness, sentence 1; §III.1.6, Table III.9 (informative); Augments, Implict argument coercion rules, “Implict argument coercion rules”, amending §III.1.6
 
 ## F-002
 
@@ -75,7 +78,7 @@ The Verifiability paragraph of leave says only "See §III.1.8 for details", and 
 
 *ambiguous*
 
-"The first instruction of a disjoint protected block" does not say what the block is disjoint from. In source rule 2 of §I.12.4.2.8.2.8, the block is presumably disjoint from the protected block that contains the source, the leave instruction. In source rule 3 the source is in a handler, and the candidates are that handler, its associated protected block, or the whole exception entry. §I.12.4.2.7 defines "disjoint" for pairs of exception entries, not for pairs of blocks.
+The phrase "the first instruction of a disjoint protected block" does not say what the block is disjoint from. In source rule 2 of §I.12.4.2.8.2.8, the block is presumably disjoint from the protected block that contains the source, the leave instruction. In source rule 3 the source is in a handler, and the candidates are that handler, its associated protected block, or the whole exception entry. §I.12.4.2.7 defines "disjoint" for pairs of exception entries, not for pairs of blocks.
 
 **Working choice.** The protected block in that phrase is disjoint from the block that contains the source: in rule 2 the protected block that contains it, and in rule 3 the handler that contains it. Two blocks are disjoint when they share no address.
 
@@ -99,13 +102,13 @@ A verifiable method "shall have the localsinit bit set", yet a CLI may accept a 
 
 *silent*
 
-The operand type tables have rows and columns for six types. Neither a value type nor a typed reference on the stack has a row or column, and the standard does not say how to classify an arithmetic instruction applied to one.
+The operand type tables have rows and columns for six types. Neither a user-defined value type nor a typed reference on the stack has a row or column. §I.12.1 says of user-defined value types that "the only built-in operations on them are those that compute their address and copy them between the stack and memory", which leaves arithmetic out. But no place says whether an arithmetic instruction applied to such an operand is invalid or only unverifiable, and for a typed reference the standard says nothing.
 
 **Working choice.** Such an instruction is invalid, as if its cell were marked ✗.
 
 **Clauses.** [`add_tracked`](rules/add.md)
 
-**About.** §III.1.5, paragraph 1 and Table III.2
+**About.** §III.1.5, paragraph 1 and Table III.2; §I.12.1, the sentence beginning "User-defined value types can appear"
 
 ## F-008
 
@@ -215,11 +218,48 @@ Under "Signatures", items 3 and 5 of the augments document refer to "II.23.21.12
 
 **About.** Augments, Signatures, “5. TypeSpecs can encode more than specified”, amending §II.23.2.14; §II.23.2.12, whole section
 
-## Conventions
+## F-017
 
-These clauses rest on a convention: a choice the sources do not make. Each is also listed under a finding above. Each entry gives the convention and the question it raises.
+*conflict*
+
+Partition II says that "Abstract virtual methods (which shall only be defined in abstract classes or interfaces) shall be called only with a callvirt instruction", and that "valid code shall adhere to restrictions presented in this Partition and in Partition III". Read together, a call instruction whose method is abstract is not valid CIL. Yet §III.3.19 lists "the method is not abstract" among the things verification checks, which read alone makes such a call only unverifiable. The augments document amends the first paragraph of §II.15.2 for static methods of interfaces; the rule written so far covers no such method.
+
+**Working choice.** A call instruction whose method is abstract is invalid.
+
+**Clauses.** [`call_not_abstract`](rules/call.md)
+
+**About.** §II.15.2, the sentence beginning "Abstract virtual methods"; §II.3, the sentence beginning "Note that even if a program follows the syntax"; §III.3.19, Verifiability, item (e)
+
+## F-018
+
+*conflict*
+
+§II.13.3 says that "The callvirt instruction shall not be used with unboxed value types (see Partition I), but it can be used on boxed value types." §III.2.1 says that "Normally the callvirt instruction is not valid on value types." Yet the description of callvirt itself has the note "For calls to methods on value types, the this pointer may be a managed pointer, not an instance reference". The standard does not say which governs, nor what it is for callvirt to be used with an unboxed value type: that the method belongs to a value type, or that obj is a managed pointer to one.
+
+**Working choice.** The rule for callvirt has no condition about value types. It accepts a call whose obj is verifier-assignable-to the this type of the method's signature, and for a method of a value type that this type is a managed pointer to the value type.
+
+**Clauses.** [`callvirt_this`](rules/callvirt.md)
+
+**About.** §II.13.3, paragraph 1, last sentence; §III.2.1, Description, the sentence "Normally the callvirt instruction is not valid on value types."; §III.4.2, Description, the note on calls to methods on value types
+
+## F-019
+
+*conflict*
+
+The description of callvirt says that "callvirt can be used to call both virtual and instance methods", and sends the reader to §I.12.4.1.3 for how the method is found. That section says: "The method token shall refer to a virtual method on a class that is a direct ancestor of the class of the first argument." Read alone, it forbids callvirt on a method that is not virtual, and on a method of an interface, which is no ancestor of a class.
+
+**Working choice.** §III.4.2 is followed: the method need not be virtual. That the method belongs to a type the first argument's type derives from or implements is left to the condition on the type of obj.
+
+**Clauses.** [`callvirt_token`](rules/callvirt.md), [`constrained_method`](rules/constrained.md)
+
+**About.** §I.12.4.1.3, paragraph 1, sentence 3; §III.4.2, Description, paragraph 1, sentence 3
+
+## Open choices recorded on clauses
+
+Each of these clauses makes a choice the sources do not make, and records it on the clause with the question it raises. Each is also listed under a finding above. A clause that applies one of the adopted conventions, C-1 or C-2 ([conventions](../conventions.md)), says so; the others are single choices.
 
 - [`ldloc_init`](rules/ldloc.md): The standard lets a CLI accept a method without localsinit if it performs definite-assignment analysis, and does not define that analysis. This reading performs none. Should it?
-- [`add_tracked`](rules/add.md): Table III.2 has no row or column for a value type or a typed reference on the stack. This reading treats an instruction with such an operand as invalid, like a cell marked ✗. Is that right?
+- [`add_tracked`](rules/add.md): Convention C-2 is applied: Table III.2 has no row or column for a user-defined value type or a typed reference on the stack, and the sources do not say whether an arithmetic instruction with such an operand is invalid or only unverifiable. This reading treats it as invalid, like a cell marked ✗. Finding F-007. Is that right?
 - [`call_token`](rules/call.md): Item (a) is listed among the things verification checks, which read alone would make a bad token unverifiable. This reading makes it invalid, because the Description defines call only for a token that names a method. Which is it?
+- [`call_not_abstract`](rules/call.md): Item (e) is listed among the things verification checks, which read alone would make a call to an abstract method only unverifiable. This reading makes it invalid, because §II.15.2 says that an abstract virtual method shall be called only with callvirt. Finding F-017. Which is it?
 - [`volatile_repeat`](rules/volatile.md): Convention C-2 is applied: the sources do not say what a prefix that appears twice on one instruction means, so it is invalid. Finding F-003. Should a repeated prefix be accepted?

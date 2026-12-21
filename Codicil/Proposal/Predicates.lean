@@ -55,6 +55,14 @@ def Cell.result? : Cell → Option Num
   | .verifiable r => some r
   | _ => none
 
+/-- What a cell gives an instruction it admits: its result type, or nothing if the
+cell is shaded. `none` for a cell that is marked ✗ or does not admit the
+instruction. -/
+def Cell.valid? : Cell → Option (Option Num)
+  | .verifiable r => some (some r)
+  | .unverifiable => some none
+  | .invalid => none
+
 /-- Table III.2 (Binary Numeric Operations), read for `add`: the cell for
 `A add B`, where `A` is the type of value1 and `B` the type of value2.
 Transcribed from the PDF, printed page 302. -/

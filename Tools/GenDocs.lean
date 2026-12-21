@@ -149,7 +149,15 @@ run_cmd do
     md := md ++ "| | |\n|---|---|\n"
     md := md ++ "| Forms covered | " ++ ", ".intercalate (f.forms.map fun x => s!"`{x}`") ++ " |\n"
     md := md ++ s!"| Parameterised by | {f.parameters} |\n"
-    md := md ++ s!"| Described in | {f.describedIn.cite} |\n\n"
+    md := md ++ s!"| Described in | {f.describedIn.cite} |\n"
+    let author := match f.authorship with
+      | .blind => "Two blind authors: each drafted the rule from the sources without seeing \
+          the other's draft, and the two drafts were reconciled."
+      | .example => "One author, as an example of the format. It is shown to the authors of \
+          the other rules, and is not the product of two independent readings."
+      | .thirdDraft => "One author. It is a third draft: when two authors have each drafted \
+          this rule without seeing it, it is to be compared with their drafts."
+    md := md ++ s!"| Written by | {author} |\n\n"
     md := md ++ "## Clauses\n\n"
     md := md ++ "Each clause is one named condition or step of the rule. **Line** is how the \
       clause appears in the rule below. A `bind` line finds a value that later lines use. A \
@@ -192,16 +200,28 @@ run_cmd do
           | .unverifiable => "unverifiable"
         md := md ++ s!"| `{clauseName c}` | {verdict} | {needs} |\n"
       | _ => pure ()
+    match openPoints.find? (fun (n, _) => n == f.name) with
+    | some (_, points) =>
+      md := md ++ "\n## Open points\n\n"
+      md := md ++ "Points raised against this rule that are not settled. The rule is a \
+        demonstration of the format and is to be replaced; each point is to be taken up when \
+        the rule is drafted again.\n\n"
+      for pt in points do
+        md := md ++ s!"- {pt}\n"
+    | none => pure ()
     md := md ++ "\n## Open choices\n\n"
     let open? := findings.filter fun fi =>
       fi.clauses.any fun c => (ownClauses f).any fun (d, _) => d == c
     if open?.isEmpty then
-      md := md ++ "An accepted instruction of this family rests on no open choice.\n"
+      md := md ++ "No clause of this family's rule carries the working choice of a finding.\n"
     else
       md := md ++ "A finding is an open question about how to read the sources. Its working \
-        choice is the answer the rules use until the question is ruled on. An accepted \
-        instruction of this family rests on the working choices of these findings. Each entry \
-        lists the clauses that carry the choice:\n\n"
+        choice is the answer the rules use until the question is ruled on. Clauses of this \
+        family's rule carry the working choices of the findings below. The list is made from \
+        the rule's lines and not from an outcome, so it can name a finding that a given \
+        accepted instruction does not depend on; section 14 of \
+        [the rule format](../../rule-format.md) lists the change that will mend this. Each \
+        entry lists the clauses that carry the choice:\n\n"
       for fi in open? do
         let cs := fi.clauses.filter fun c => (ownClauses f).any fun (d, _) => d == c
         md := md ++ s!"- [{fi.id}](../by-finding.md#{findingAnchor fi.id}), through "
@@ -234,7 +254,8 @@ run_cmd do
   idx := idx ++ "The following are proved as theorems whenever the library is built. They check \
     the form of the rules and of their records, not whether a rule reads the standard \
     correctly:\n\n"
-  idx := idx ++ "- Every clause belongs to exactly one rule.\n"
+  idx := idx ++ "- Every clause stands on exactly one line of the rules, where the lines \
+    for `volatile.` are counted once, in front of the rule for `ldind`.\n"
   idx := idx ++ "- Each line of a rule carries a clause of the kind the line requires: a \
     condition on a `bind` or `test` line, a clause that cannot fail on a `note` line, and \
     the definition of the result on the last line.\n"
@@ -326,8 +347,11 @@ run_cmd do
     line is the line of the heading in the pinned copy; `SOURCES.md` gives its commit and \
     SHA-256.\n\n"
   aug := aug ++ "A heading amends a section when the text under it, down to the next heading, \
-    changes the section's text or says the section is wrong. A section the document adds is \
-    listed under its new number. A section that is only referred to is not listed.\n\n"
+    changes the section's text or says the section is wrong. Where a heading states a \
+    problem and a heading under it, “Proposed specification change”, gives the change, the \
+    sections are listed once, under the heading that gives the change. A section the \
+    document adds is listed under its new number. A section that is only referred to is not \
+    listed.\n\n"
   aug := aug ++ "| Line | Feature area | Heading | Amends | Note |\n|---|---|---|---|---|\n"
   for a in augments do
     let amends := "<br>".intercalate (a.amends.map fun x =>
@@ -370,10 +394,11 @@ run_cmd do
       byF := byF ++ "**Clauses.** " ++ ", ".intercalate (cs.map (clauseLink true)) ++ "\n\n"
     byF := byF ++ "**About.** " ++ "; ".intercalate (fi.about.map fun s => s.cite) ++ "\n\n"
   let conventions := ClauseId.all.filter ClauseId.isConvention
-  byF := byF ++ "## Conventions\n\n"
-  byF := byF ++ "These clauses rest on a convention: a choice the sources do not make. Each is \
-    also listed under a finding above. Each entry gives the convention and the question it \
-    raises.\n\n"
+  byF := byF ++ "## Open choices recorded on clauses\n\n"
+  byF := byF ++ "Each of these clauses makes a choice the sources do not make, and records \
+    it on the clause with the question it raises. Each is also listed under a finding above. \
+    A clause that applies one of the adopted conventions, C-1 or C-2 \
+    ([conventions](../conventions.md)), says so; the others are single choices.\n\n"
   for c in conventions do
     for s in c.info.sources do
       if let .convention q := s then

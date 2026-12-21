@@ -4,7 +4,6 @@ inputs/
 
 # Local working files: drafts, scratch and notes that are not part of the project.
 .local/
-.remember/
 
 # Lean build output.
 .lake/

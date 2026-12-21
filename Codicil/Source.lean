@@ -42,7 +42,7 @@ def Source.cite : Source → String
     "Augments, " ++ area ++ ", “" ++ heading ++ "”, amending §" ++ p.numeral
       ++ String.join (sect.map fun n => "." ++ toString n)
   | .ruling id => "Ruling " ++ id
-  | .convention question => "Convention, not in the sources. Open question: " ++ question
+  | .convention question => "A choice the sources do not make. Open question: " ++ question
 
 /-- The two ways an instruction can be rejected. They are never merged.
 

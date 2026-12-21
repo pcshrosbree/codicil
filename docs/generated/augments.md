@@ -4,7 +4,7 @@
 
 Every heading of the pinned copy of the augments document, with the sections of the standard that the text directly under it amends. It is transcribed once, in `Codicil/Augments.lean`, and every citation of the document is checked against it. The line is the line of the heading in the pinned copy; `SOURCES.md` gives its commit and SHA-256.
 
-A heading amends a section when the text under it, down to the next heading, changes the section's text or says the section is wrong. A section the document adds is listed under its new number. A section that is only referred to is not listed.
+A heading amends a section when the text under it, down to the next heading, changes the section's text or says the section is wrong. Where a heading states a problem and a heading under it, “Proposed specification change”, gives the change, the sections are listed once, under the heading that gives the change. A section the document adds is listed under its new number. A section that is only referred to is not listed.
 
 | Line | Feature area | Heading | Amends | Note |
 |---|---|---|---|---|

@@ -14,8 +14,11 @@ can be checked against it.
 
 A heading *amends* a section when the text directly under that heading, down to
 the next heading, changes the section's text or says that the section is wrong.
-A section the document adds is listed under its own new number. A section that
-is only referred to is not listed.
+Where a heading states a problem and a heading under it, "Proposed specification
+change", gives the change, the sections are listed once, under the heading that
+gives the change, and the heading that states the problem lists none. A section
+the document adds is listed under its own new number. A section that is only
+referred to is not listed.
 -/
 
 namespace Codicil
