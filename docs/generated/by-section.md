@@ -81,12 +81,12 @@ Cited by: Codicil.Types.Reading, Codicil.Types.Location, Codicil.Types.certifica
 
 ## §I.8.7.3
 
-Cited by: Codicil.Types.Assignable, Codicil.Types.certificate_iff, Codicil.Types.assignable_refl, Codicil.Types.int32_native_both, Codicil.Types.controlled_assignable_differs, Codicil.Types.region_list.
+Cited by: Codicil.Types.Assignable, Codicil.Types.certificate_iff, Codicil.Types.assignable_refl, Codicil.Types.int32_native_both, Codicil.Types.unmanaged_native_both, Codicil.Types.controlled_assignable_differs, Codicil.Types.region_list.
 
 - Augments, line 955, Function Pointer Type Identity, “I.8.7 Assignment compatibility”.
-  - Codicil.Types.Assignable, Codicil.Types.certificate_iff, Codicil.Types.assignable_refl, Codicil.Types.int32_native_both, Codicil.Types.controlled_assignable_differs, Codicil.Types.region_list: The text under this heading changes item iv of the list on determining a type from a signature: only whether a calling convention is managed or unmanaged is part of a function pointer type. The model of method signature types (`Codicil.Types.Ty`) and the rules of compatible-with (`Codicil.Types.Compatible`, finding F-044) cite it. This definition takes method signature types as that model gives them, and the text changes nothing else that §I.8.7 defines.
+  - Codicil.Types.Assignable, Codicil.Types.certificate_iff, Codicil.Types.assignable_refl, Codicil.Types.int32_native_both, Codicil.Types.unmanaged_native_both, Codicil.Types.controlled_assignable_differs, Codicil.Types.region_list: The text under this heading changes item iv of the list on determining a type from a signature: only whether a calling convention is managed or unmanaged is part of a function pointer type. The model of method signature types (`Codicil.Types.Ty`) and the rules of compatible-with (`Codicil.Types.Compatible`, finding F-044) cite it. This definition takes method signature types as that model gives them, and the text changes nothing else that §I.8.7 defines.
 - Augments, line 1019, Ref Fields, “I.8.7”.
-  - Codicil.Types.Assignable, Codicil.Types.certificate_iff, Codicil.Types.assignable_refl, Codicil.Types.int32_native_both, Codicil.Types.controlled_assignable_differs, Codicil.Types.region_list: The text under this heading changes only the section from which the byref constraint is referenced, in the list on determining a type from a signature. It changes no definition of §I.8.7.
+  - Codicil.Types.Assignable, Codicil.Types.certificate_iff, Codicil.Types.assignable_refl, Codicil.Types.int32_native_both, Codicil.Types.unmanaged_native_both, Codicil.Types.controlled_assignable_differs, Codicil.Types.region_list: The text under this heading changes only the section from which the byref constraint is referenced, in the list on determining a type from a signature. It changes no definition of §I.8.7.
 
 <a id="I.8.9"></a>
 
@@ -153,7 +153,7 @@ Cited by: add.
 
 ## §I.12.1.1.1
 
-Cited by: Codicil.Types.Reading, Codicil.Types.Verification, Codicil.Types.Intermediate.
+Cited by: Codicil.Types.Reading, Codicil.Types.Verification, Codicil.Types.Intermediate, Codicil.Types.unmanaged_native_both.
 
 
 <a id="I.12.3.2.1"></a>
@@ -482,7 +482,7 @@ Cited by: constrained, prefixes.
 - Augments, line 802, Static Interface Methods, “III.2.1, constrained. - (prefix) invoke a member on a value of a variable type (page 316)”.
   - constrained: The text under this heading permits the prefix on call and ldftn as well as on callvirt. The clause that says which instruction the prefix may precede is one of the prefix clauses, `prefixes.permitted.constrained`. That clause cites this heading and says what it leaves out. The rest of this rule is for the callvirt form only.
 - Augments, line 1078, ByRefLike types in generics, “III.2.1”.
-  - constrained: The text adds a case to what the prefixed call does when it runs: it throws an exception at the call site when thisType, the type the prefix names, is ByRefLike and does not implement the method. It states no condition of verification. The rule requires boxed thisType to be verifier-assignable-to the type the method belongs to. Whether the text bears on that condition when thisType cannot be boxed is left to be considered when the type definitions are written.
+  - constrained: The text adds a case to what the prefixed call does when it runs: it throws an exception at the call site when thisType, the type the prefix names, is ByRefLike and does not implement the method. It states no condition of verification. The rule requires boxed thisType to be verifier-assignable-to the type the method belongs to. Whether the text bears on that condition when thisType cannot be boxed is left to be considered when the rule is written over the type definitions.
   - prefixes: The text adds a case to what a call with the constrained. prefix does when it runs. It changes nothing about which instruction a prefix may precede, or about how prefixes combine.
 
 <a id="III.2.4"></a>

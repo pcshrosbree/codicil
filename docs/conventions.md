@@ -156,9 +156,10 @@ for `leave`. C-2 gives no ground for rejecting `leave`.
   one instruction means.
 - F-026: two different prefixes on one instruction are invalid unless the standard
   says that they can be combined. The clause is `prefixes.together`.
-- F-065: a protected block or a handler region of length 0 is invalid. The condition is
-  the shared definition `Exceptions.NonEmpty`. No rule uses that definition yet, so no
-  clause cites the finding.
+- F-065: a protected block or a handler region of length 0 is invalid. This is the
+  first application that is not yet a clause: the condition is the shared definition
+  `Exceptions.NonEmpty`, which no rule uses yet. The clause of the first rule that
+  uses it will cite the finding.
 
 **What it costs.** The reading may reject, as invalid, code that every implementation
 runs. That is the direction the standard itself chooses for verification. Each such
@@ -184,8 +185,8 @@ record laws that fail. [The index by finding](generated/by-finding.md) gives eac
 
 Two of those findings, F-029 and F-061, are questions on which the lead finds no
 ground in the text for preferring one reading. For such findings a third convention
-has been proposed to the maintainer: the working choice is the reading that accepts
-less. It is set out, with the other options, in
+has been proposed to the maintainer: where one reading accepts everything the other
+accepts and more, the working choice is the one that accepts less. It is set out, with the other options, in
 [`DIFFERENCES.md`](../DIFFERENCES.md), after question 10. The two findings take that
 working choice meanwhile, and each says that the convention it rests on is not
 approved.

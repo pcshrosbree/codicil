@@ -60,7 +60,7 @@ Points raised against this rule that are not settled. Each is to be taken up whe
 
 - The augments document also permits the prefix on call and ldftn, for a virtual static method of an interface. The rule covers the callvirt form only: it rejects constrained. call, and that rejection is wrong for such a method; constrained. ldftn cannot be written, since ldftn is not among the instructions written so far.
 - The points against callvirt about a virtual method (finding F-019) and about family access apply here too.
-- The rule asks that the type ptr points to be the same type as thisType. Whether §III.2.1 means identity of types, identity of verification types or the standard's pointer-element-compatible-with relation is finding F-024. Its working choice is to be looked at again when the type definitions are written.
+- The rule asks that the type ptr points to be the same type as thisType. Whether §III.2.1 means identity of types, identity of verification types or the standard's pointer-element-compatible-with relation is finding F-024. Its working choice is to be looked at again when the rule is written over the type definitions, which now exist under `Codicil/Types/`.
 - §III.1.8.1.2.2 allows a controlled-mutability managed pointer only in certain operand positions and calls every other use invalid. The placeholder types do not tell such a pointer from another managed pointer, so the rule states no such condition.
 
 ## Findings

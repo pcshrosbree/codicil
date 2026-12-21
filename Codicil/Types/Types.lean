@@ -117,7 +117,7 @@ inductive Ty where
   /-- A controlled-mutability managed pointer to `elem` (§III.1.8.1.2.2). -/
   | controlled (elem : Ty)
   /-- The boxed form of `elem` (§I.8.2.4, §III.1.8.1.1). It is defined for a value
-  type and a generic parameter only (`Boxable`, finding F-033). -/
+  type and a generic parameter only (`HasBoxedForm`, finding F-033). -/
   | boxed (elem : Ty)
   /-- The null type (§III.1.8.1.2.1). -/
   | null
@@ -200,17 +200,22 @@ theorem valueType_iff (t : Ty) : ValueType t ↔ valueType t = true := by
 corresponding reference type called the boxed type" (§I.8.2.4, paragraph 1), and
 "This notion of boxed type is extended to generic parameters" (§III.1.8.1.1). Under
 the working choice of finding F-033 the relations say nothing of the boxed form of any
-other type. -/
-def Boxable (t : Ty) : Prop := ValueType t ∨ ∃ x, t = .param x
+other type.
 
-/-- The executable form of `Boxable`. -/
-def boxable (t : Ty) : Bool :=
+This is not the standard's notion of a *boxable* type, the types the box instruction
+can be applied to (§I.8.2.4): that includes the reference types, whose boxing gives
+the same type (§III.4.1), and excludes typed references, which are value types.
+Whether a typed reference has a boxed form is part of finding F-033. -/
+def HasBoxedForm (t : Ty) : Prop := ValueType t ∨ ∃ x, t = .param x
+
+/-- The executable form of `HasBoxedForm`. -/
+def hasBoxedForm (t : Ty) : Bool :=
   valueType t || match t with
     | .param _ => true
     | _ => false
 
-theorem boxable_iff (t : Ty) : Boxable t ↔ boxable t = true := by
-  cases t <;> simp [Boxable, boxable, ValueType, valueType]
+theorem hasBoxedForm_iff (t : Ty) : HasBoxedForm t ↔ hasBoxedForm t = true := by
+  cases t <;> simp [HasBoxedForm, hasBoxedForm, ValueType, valueType]
 
 /-! ## Readings
 
@@ -312,7 +317,7 @@ def typesStated : List (Stated FindingId) :=
         , .standard .III [1, 8, 1, 2, 2] "paragraph 1 (controlled-mutability managed pointers)" ]
       findings := [ .callingConvention, .explicitReceiver, .voidResult, .builtinEnumeration ]
       leftOut := some "Custom modifiers (ignored by §I.8.7, item iii); array bounds; whether a type may occur where it is used; the instantiation of a generic declaration, which is taken as input, already applied, and is not checked." }
-  , { declarations := [ "Codicil.Types.ValueType", "Codicil.Types.valueType", "Codicil.Types.valueType_iff", "Codicil.Types.Boxable", "Codicil.Types.boxable", "Codicil.Types.boxable_iff" ]
+  , { declarations := [ "Codicil.Types.ValueType", "Codicil.Types.valueType", "Codicil.Types.valueType_iff", "Codicil.Types.HasBoxedForm", "Codicil.Types.hasBoxedForm", "Codicil.Types.hasBoxedForm_iff" ]
       defines := "the value types, and the types whose boxed form is defined"
       cites :=
         [ .standard .I [8, 2, 4] "paragraph 1, sentence 1 (\"For every value type, the CTS defines a corresponding reference type called the boxed type.\")"

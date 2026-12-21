@@ -41,8 +41,9 @@ def FindingId.info : FindingId → Finding
               The merges the text defines would be that one and rule 3, which merges two \
               object types to their closest common supertype."
             effect := .rejectsMore } ]
-      pending := some "The merge of stack states where control-flow paths meet is not yet \
-        written, and none of the rules written so far uses it." }
+      pending := some "The merge of stack states is now defined, in \
+        `Codicil/Types/Merge.lean`, and reads the citation as this working choice does. No \
+        rule written so far uses the merge, so no clause cites this finding." }
 
 instance : Findings FindingId where
   info := FindingId.info

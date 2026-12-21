@@ -440,7 +440,8 @@ def openPoints : List (String × List String) :=
       , "The rule asks that the type ptr points to be the same type as thisType. Whether \
          §III.2.1 means identity of types, identity of verification types or the standard's \
          pointer-element-compatible-with relation is finding F-024. Its working choice is to \
-         be looked at again when the type definitions are written."
+         be looked at again when the rule is written over the type definitions, which now \
+         exist under `Codicil/Types/`."
       , "§III.1.8.1.2.2 allows a controlled-mutability managed pointer only in certain \
          operand positions and calls every other use invalid. The placeholder types do \
          not tell such a pointer from another managed pointer, so the rule states no \
@@ -606,7 +607,7 @@ def ruleAugmentNotes : List AugmentNote :=
         ByRefLike and does not implement the method. It states no condition of verification. \
         The rule requires boxed thisType to be verifier-assignable-to the type the method \
         belongs to. Whether the text bears on that condition when thisType cannot be boxed is \
-        left to be considered when the type definitions are written." }
+        left to be considered when the rule is written over the type definitions." }
   , { name := "prefixes", line := 434
       reason := "In §III.2.1 the text extends the paragraph on the case where ptr, the \
         managed pointer operand, is boxed. It changes nothing about which instruction a \
@@ -678,6 +679,7 @@ def typeAugmentNotes : List (List AugmentNote) :=
       , "Codicil.Types.assignable_refl"
       , "Codicil.Types.verifier_refl"
       , "Codicil.Types.int32_native_both"
+      , "Codicil.Types.unmanaged_native_both"
       , "Codicil.Types.vector_not_compatible_general"
       , "Codicil.Types.controlled_assignable_differs"
       , "Codicil.Types.Vectors.array_not_least"
@@ -707,6 +709,7 @@ def typeAugmentNotes : List (List AugmentNote) :=
       , "Codicil.Types.assignable_refl"
       , "Codicil.Types.verifier_refl"
       , "Codicil.Types.int32_native_both"
+      , "Codicil.Types.unmanaged_native_both"
       , "Codicil.Types.vector_not_compatible_general"
       , "Codicil.Types.controlled_assignable_differs"
       , "Codicil.Types.Vectors.array_not_least"
@@ -742,7 +745,9 @@ theorem citing_names_distinct : distinct (citing.map (·.name)) = true := by dec
 
 /-- **No amendment is overlooked.** Where the augments document touches a section
 that a family, a group of shared clauses or a shared definition cites, it cites
-the amendment or has a note for that heading. `augment_note_reasons_given` checks
+the heading, as an amendment of a section or for what the text under it says, or
+has a note for that heading. The check is by heading: it does not show that the
+citation is of the amended section itself. `augment_note_reasons_given` checks
 that the note gives a reason; whether the reason is a good one is for a reader. -/
 theorem no_augment_overlooked : (citing.all fun u => u.overlooked.isEmpty) = true := by
   refine citing_all_of _ ?_ fun part h => ?_

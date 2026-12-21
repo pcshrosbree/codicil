@@ -5,9 +5,10 @@ import Codicil.Family
 
 Every place where the sources do not settle something that the definitions under
 `Codicil/Types/` need: the questions on which the two authors of the definitions read
-the standard differently (F-028 to F-033), the laws that fail (F-034, F-035), the
-questions both authors raised and answered alike (F-036 to F-044), and further
-questions one author raised, whose working choice the text applies (F-045 to F-050).
+the standard differently (F-028 to F-033, and F-044), the laws that fail (F-034,
+F-035), the questions both authors raised and answered alike (F-036 to F-043, and
+F-045), and further questions one author raised, whose working choice the text applies
+(F-046 to F-050).
 
 Three questions are already findings of the library, and are not repeated here:
 
@@ -102,11 +103,13 @@ def FindingId.info : FindingId → Finding
         [ std .III [1, 8, 1, 3] "paragraph 2, rule 3 (\"if S and T are both object types\")"
         , std .I [8, 9] "the note after the list of explicit type definers (\"Array types, explicitly defined object types, and boxed types are object types\")"
         , std .I [8, 2, 4] "paragraph 1, sentence 4 (\"A boxed type is an object type and a boxed value is an object\")"
-        , std .III [1, 8, 1, 1] "the paragraph \"In the verification semantics\" (\"This notion of boxed type is extended to generic parameters\")" ]
+        , std .III [1, 8, 1, 1] "the paragraph \"In the verification semantics\" (\"This notion of boxed type is extended to generic parameters\")"
+        , std .II [9, 11] "the paragraph after the first note (\"if none is specified, the CLI defaults to inheriting from System.Object\")" ]
       summary := "Is the boxed form of a generic parameter an object type for rule 3 of the \
         merge? The sentence that calls boxed types object types is a note, and §I.8.2.4 says \
-        it of the boxed form of a value type; nothing says what the supertypes of a boxed \
-        generic parameter are, apart from its constraints."
+        it of the boxed form of a value type. Of the supertypes of a boxed generic parameter \
+        the relations name only its declared constraints (rule 8 of verifier-assignable-to); \
+        whether the default of §II.9.11, System.Object, is one of them is finding F-041."
       workingChoice := "No (`ObjectType`): only the boxed forms of value types are object \
         types. The merge of a boxed generic parameter with a type it is not already related \
         to fails. This is taken under a convention that has been proposed to the maintainer \
@@ -117,8 +120,10 @@ def FindingId.info : FindingId → Finding
               generic parameter included (`ObjectTypeWithBoxedParams`). Under author 1's \
               reading of finding F-028, a boxed X constrained to an interface I merges with a \
               class D that implements I, to I. Under the working choice of F-028 a boxed \
-              generic parameter has no base class, so the merge fails either way."
-            effect := .acceptsMore } ]
+              generic parameter has no base class, so the merge fails either way. The reading \
+              accepts more only together with that reading of F-028, so its own effect is \
+              recorded as not established."
+            effect := .notEstablished } ]
       pending := unused }
   | .vectorsInRule6 =>
     { number := 30
@@ -148,23 +153,35 @@ def FindingId.info : FindingId → Finding
       about :=
         [ std .III [1, 8, 1, 1] "\"To accommodate generics\", the bullets on generic parameters and boxed generic parameters"
         , std .I [8, 7, 3] "paragraph 2 (\"A location type T is assignable-to a location type U if one of the following holds\")"
-        , std .III [1, 8, 1, 2, 3] "rules 3 and 8, and the note after them"
-        , std .I [8, 7] "Informative text, \"transient types\"" ]
+        , std .III [1, 8, 1, 2, 3] "rules 3, 8 and 9, and the note after them"
+        , std .I [8, 7] "Informative text, \"transient types\""
+        , std .III [3, 45] "Verifiability (\"produces a value of the null type (§III.1.8.1.2) that is assignable-to (§I.8.7.3)any other reference type\")"
+        , std .II [9, 11] "paragraph 1 (\"assignable-to (§I.8.7.3) (when boxed) each of the declared constraints\")" ]
       summary := "§III.1.8.1.1 says \"boxed generic parameters: a boxed generic parameter is \
         assignable-to (§I.8.7.3)the constraint types declared on the generic parameter.\" Rule \
         8 of verifier-assignable-to says the same of verifier-assignable-to. Is it a rule of \
-        assignable-to?"
+        assignable-to? Two more passages use assignable-to of a type that occurs only on the \
+        stack: §III.3.45 says that the null type is assignable-to any other reference type, \
+        which rule 9 of verifier-assignable-to says of verifier-assignable-to, and §II.9.11 \
+        asks that a generic argument be assignable-to, when boxed, each declared constraint."
       workingChoice := "No: a boxed generic parameter is verifier-assignable-to its constraints \
-        by rule 8, and assignable-to only itself (`boxed_param_not_assignable`). §I.8.7.3 \
-        defines assignable-to on location types, and a boxed type occurs only on the stack. \
-        If assignable-to already held, rule 8 would add nothing to rule 3 of \
-        verifier-assignable-to. The bullet before it, \"a generic parameter is only \
-        assignable-to (§I.8.7.3) itself\", restates a consequence of §I.8.7.3 and adds no \
-        rule. Against this reading, the sentence names assignable-to and its section."
+        by rule 8, and assignable-to only itself (`boxed_param_not_assignable`, proved for a \
+        constraint that is its own verification type). §I.8.7.3 defines assignable-to on \
+        location types, and a boxed type occurs only on the stack. If assignable-to already \
+        held, rule 8 would add nothing to rule 3 of verifier-assignable-to; the same is true \
+        of rule 9 and the sentence of §III.3.45 on the null type, so the three sentences are \
+        read alike, as saying in prose what rules 8 and 9 state. The bullet before it, \"a \
+        generic parameter is only assignable-to (§I.8.7.3) itself\", restates a consequence \
+        of §I.8.7.3 and adds no rule. Against this reading, three normative sentences name \
+        assignable-to and its section."
       alternatives :=
         [ { reading := "Author 2's: the sentence adds a rule to assignable-to \
-              (`BoxedConstraintRule`). Verifier-assignable-to is the same under both readings. \
-              No rule written so far tests assignable-to on a boxed type."
+              (`BoxedConstraintRule`). On the example both readings make boxed X \
+              verifier-assignable-to its constraint. That the two give the same answers of \
+              verifier-assignable-to everywhere is not proved: the rule for method signatures \
+              compares parameters by assignable-to, so a change to assignable-to can reach \
+              verifier-assignable-to through method signature types. No rule written so far \
+              tests assignable-to on a boxed type."
             effect := .notEstablished } ]
       pending := unused }
   | .controlledPointers =>
@@ -189,8 +206,18 @@ def FindingId.info : FindingId → Finding
               controlled-mutability pointer is reduced as rule 2 says, and the pointer counts \
               as a managed pointer type for §I.8.7.2. A controlled pointer to unsigned int32 is \
               then assignable-to one to int32, and no rule relates a controlled pointer to \
-              itself as a location type (`location_not_refl_controlledAsOrdinary`). \
-              Verifier-assignable-to gives the same answers, by its rules 4 and 5."
+              itself as a location type (`location_not_refl_controlledAsOrdinary`): author \
+              2's rule for two managed pointers is written for ordinary ones only. On these \
+              examples verifier-assignable-to gives the same answers, by its rules 4 and 5; \
+              that it does everywhere is not proved, since the rule for method signatures \
+              compares parameters by assignable-to."
+            effect := .notEstablished }
+        , { reading := "The rules of §I.8.7 apply to both kinds of managed pointer, each kind \
+              kept apart: the element is reduced as rule 2 says, and two controlled-mutability \
+              pointers are compatible-with each other as location types when their \
+              verification types are identical. A controlled pointer is then compatible-with \
+              itself, and never with an ordinary pointer. Neither author took this reading, \
+              and the library does not define it."
             effect := .notEstablished } ]
       pending := unused }
   | .boxedForm =>
@@ -207,7 +234,7 @@ def FindingId.info : FindingId → Finding
         C, and what is it verifier-assignable-to? §III.2.1 speaks of \"a boxed thisType\" where \
         thisType may be a reference type."
       workingChoice := "The boxed form is defined for value types and generic parameters only \
-        (`Boxable`), and the relations say nothing of any other: rules 6 and 7 apply only \
+        (`HasBoxedForm`), and the relations say nothing of any other: rules 6 and 7 apply only \
         when the boxed content is a value type, and boxed C has no base class and no \
         interfaces. The text: §I.8.2.4 defines the boxed type \"For every value type\"; \
         §III.1.8.1.1 extends the notion to generic parameters and to nothing else; and of \
@@ -217,12 +244,20 @@ def FindingId.info : FindingId → Finding
         typeTok.\""
       alternatives :=
         [ { reading := "Author 1's: rule 6 takes the base class of whatever V is, so boxed C, \
-              for a class C extending B, is verifier-assignable-to B."
-            effect := .acceptsMore }
+              for a class C extending B, is verifier-assignable-to B. No instruction produces \
+              the boxed form of a class, so whether a verdict changes depends on how a rule \
+              forms \"a boxed thisType\" for a reference type (finding F-013); no rule uses \
+              these definitions yet."
+            effect := .notEstablished }
         , { reading := "Author 2's: every boxed type other than a boxed enumeration or generic \
               parameter has System.ValueType as its base, so boxed C is verifier-assignable-to \
-              System.ValueType and not to B."
-            effect := .acceptsMore } ]
+              System.ValueType and not to B. The same holds of its effect."
+            effect := .notEstablished }
+        , { reading := "A typed reference has no boxed form either: §I.8.2.4 defines a boxed \
+              type \"For every value type\", but excludes typed references from the boxable \
+              types, so no box instruction produces one. The definitions give a typed \
+              reference a boxed form with the base System.ValueType."
+            effect := .notEstablished } ]
       pending := unused }
   | .mergeNotLeast =>
     { number := 34
@@ -286,7 +321,10 @@ def FindingId.info : FindingId → Finding
         type are not reference types."
       alternatives :=
         [ { reading := "Pointer types and boxed types are reference types too. Rule 9 then makes \
-              the null type verifier-assignable-to them."
+              the null type verifier-assignable-to those of them that are their own \
+              verification type, such as a boxed type or a managed pointer to a class. Under \
+              the working choice of finding F-011 the verification type of an unmanaged \
+              pointer type is native int, which no reading counts as a reference type."
             effect := .acceptsMore } ]
       pending := unused }
   | .reducedItself =>
@@ -369,18 +407,23 @@ def FindingId.info : FindingId → Finding
       about :=
         [ std .III [1, 8, 1, 2, 3] "rules 6-8"
         , std .I [8, 7] "Definitions, the note after \"The direct base class\" rule 4 (\"generic parameters have no direct base class\")"
-        , std .II [9, 11] "paragraph 1 (type constraints and special constraints)" ]
+        , std .II [9, 11] "paragraph 1 (type constraints and special constraints)"
+        , std .II [9, 11] "the paragraph after the first note (\"to inherit from at most one base class (if none is specified, the CLI defaults to inheriting from System.Object)\")" ]
       summary := "A generic parameter has no direct base class and no directly implemented \
-        interfaces, so boxed X is verifier-assignable-to only what rule 8 names. Is boxed X \
-        verifier-assignable-to System.Object when no constraint says so, or to \
-        System.ValueType under a value-type special constraint? Both authors raised this and \
-        answered alike."
+        interfaces, so boxed X is verifier-assignable-to only what rule 8 names, the \
+        constraints \"declared on\" X. Is boxed X verifier-assignable-to System.Object when \
+        no constraint says so, or to System.ValueType under a value-type special constraint? \
+        §II.9.11 says that where no base class is specified as a constraint \"the CLI \
+        defaults to inheriting from System.Object\"; it does not say that this default is a \
+        declared constraint. Both authors raised the question and answered alike; neither \
+        cited that sentence."
       workingChoice := "No: boxed X is verifier-assignable-to its declared type constraints, \
         and to what they are verifier-assignable-to, only. The special constraints name no \
-        target."
+        target, and the default of §II.9.11 is not read as a declared constraint. What a \
+        program gives as the constraints of a parameter is input (`Program.constraints`)."
       alternatives :=
-        [ { reading := "Boxed X is always verifier-assignable-to System.Object, and to \
-              System.ValueType under a value-type constraint."
+        [ { reading := "Boxed X is always verifier-assignable-to System.Object, as the default \
+              of §II.9.11 suggests, and to System.ValueType under a value-type constraint."
             effect := .acceptsMore } ]
       pending := unused }
   | .floatStackType =>
@@ -388,10 +431,13 @@ def FindingId.info : FindingId → Finding
       kind := .conflict
       about :=
         [ std .I [8, 7] "Definitions, \"The intermediate type of a type T\", rule 2"
-        , std .III [1, 8, 1, 2, 1] "the informative table, column \"Verification Type (in stack state)\", rows float32 and float64" ]
+        , std .III [1, 8, 1, 2, 1] "the informative table, column \"Verification Type (in stack state)\", rows float32 and float64"
+        , std .I [8, 7] "Definitions, the note after \"The intermediate type of a type T\" (\"differing only for floating-point types\")" ]
       summary := "The intermediate type of float32 and float64 is F (§I.8.7); the informative \
-        table of §III.1.8.1.2.1 gives float64 for both in the stack state. Both authors raised \
-        this and answered alike."
+        table of §III.1.8.1.2.1 gives float64 for both in the stack state. The note after the \
+        definition says that the two differ \"only for floating-point types\", so the standard \
+        knows of the difference; it does not say which of the two a stack state holds. Both \
+        authors raised this and answered alike."
       workingChoice := "F, by the numbered definition of §I.8.7; the table is informative."
       alternatives :=
         [ { reading := "float64 is the stack type of both. Both readings map float32 and \
@@ -528,10 +574,14 @@ def FindingId.info : FindingId → Finding
       about :=
         [ std .I [8, 7] "Informative text, \"storage types\" and \"transient types\""
         , std .I [8, 7, 1] "rule 9"
-        , std .III [1, 8, 1, 2, 1] "the informative table, row \"Method pointer\"" ]
+        , std .III [1, 8, 1, 2, 1] "the informative table, row \"Method pointer\""
+        , std .II [14, 5] "paragraph 2, sentence 1 (\"a method whose signature is method-signature-compatible-with (§I.8.7.1) the type of the method pointer\")" ]
       summary := "The informative text says that method signatures are not storage types. How \
         does a method pointer take part in compatible-with on location types and \
-        assignable-to? Author 2 raised this; author 1 takes the same side."
+        assignable-to? §II.14.5 says that a variable of method pointer type holds the address \
+        of a method whose signature is method-signature-compatible-with the type of the \
+        pointer, which speaks for the working choice. Author 2 raised this; author 1 takes the \
+        same side."
       workingChoice := "A method signature types a method pointer, and rule 9 of \
         compatible-with applies to it through rule 1 of §I.8.7.2."
       alternatives :=

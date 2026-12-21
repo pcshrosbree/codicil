@@ -339,7 +339,7 @@ The description of ldind gives addr as "an unmanaged pointer, native int, or man
 
 **Clauses.** [`ldind.address`](rules/ldind.md#ldind.address)
 
-**Shared definitions.** [`Types.Reading`](definitions.md#Codicil.Types.Reading), [`Types.Verification`](definitions.md#Codicil.Types.Verification), [`Types.Intermediate`](definitions.md#Codicil.Types.Intermediate)
+**Shared definitions.** [`Types.Reading`](definitions.md#Codicil.Types.Reading), [`Types.Verification`](definitions.md#Codicil.Types.Verification), [`Types.Intermediate`](definitions.md#Codicil.Types.Intermediate), [`Types.unmanaged_native_both`](definitions.md#Codicil.Types.unmanaged_native_both)
 
 ## F-022
 
@@ -502,7 +502,7 @@ The merge rules, and the introduction to the verification type system, cite §II
 
 **Ruling.** None yet.
 
-**Clauses.** None yet. The merge of stack states where control-flow paths meet is not yet written, and none of the rules written so far uses it.
+**Clauses.** None yet. The merge of stack states is now defined, in `Codicil/Types/Merge.lean`, and reads the citation as this working choice does. No rule written so far uses the merge, so no clause cites this finding.
 
 **Shared definitions.** [`Types.Merge`](definitions.md#Codicil.Types.Merge)
 
@@ -631,11 +631,11 @@ The texts describe a protected region and a handler region by their first and la
 
 **Kind.** ambiguous
 
-**About.** §I.12.4.2.7, paragraph 1 (the tryend and handlerend follow the last instruction) and paragraph 6, bullet 1 (“within a single region of the other entry”); §I.12.4.2.8.2, paragraph 2, sentence 3 (“An instruction is considered to be within a block even if the source of the instruction is at the very start of that block.”); §I.12.4.2.8.2.9, Example 1 (two protected blocks that start at the same instruction)
+**About.** §I.12.4.2.7, paragraph 1 (the tryend and handlerend follow the last instruction) and paragraph 6, bullet 1 (“within a single region of the other entry”); §I.12.4.2.8.2, paragraph 2, sentence 3 (“An instruction is considered to be within a block even if the source of the instruction is at the very start of that block.”); §I.12.4.2.8.2.9, Example 1 (two protected blocks that start at the same instruction, and a handler that ends where the protected block around it ends)
 
 The standard uses “within” and “encloses” without defining them. Is an address at the end of a region within it, and may a region within another share its start or its end? Author 2 raised this; author 1 answered alike in its text without a finding.
 
-**Working choice.** An address is within a region from the region's start, inclusive, up to its end, exclusive. A region is within another when every address within the first is within the second, so the two may share their start and their end, as the protected blocks of Example 1 do.
+**Working choice.** An address is within a region from the region's start, inclusive, up to its end, exclusive. A region is within another when every address within the first is within the second, so the two may share their start, as the two protected blocks of Example 1 do, or their end, as the inner handler and the outer protected block of that example do.
 
 **Other readings.**
 
@@ -673,9 +673,9 @@ Two entries nest when “all three regions” of one are within a single region 
 
 **About.** §I.12.4.2.7, paragraphs 3 to 6; §I.12.4.2.5, the bullet list after “Some things to notice are”, bullet 1; §II.19, paragraph 2, sentence 1; §III.1.8.1, the last paragraph (“Validity conditions are specified on a per-CIL instruction basis (see §III.3), and on the overall file format in Partition II.”)
 
-The conditions on an exception table in §I.12.4.2.7, §I.12.4.2.5, §II.19 and §III.3.34 say “must”, “shall”, “can” and “hence there can only be”; except for §III.1.7.3 (“It is invalid …”), no text says whether a table that breaks them makes the method invalid or only unverifiable. Both authors raised this and answered alike.
+The conditions on an exception table in §I.12.4.2.7, §I.12.4.2.5, §II.19 and §III.3.34 say “must”, “shall”, “can” and “hence there can only be”. For some a text names the consequence: §III.1.7.3 says “It is invalid …”, §III.3.34 says “It is not valid to embed a try block within a filter block”, and its Correctness paragraph says that “Correct CIL guarantees the control transfer restrictions specified above”. For the conditions stated only in §I.12.4.2.7, §I.12.4.2.5 and §II.19, no text says whether a table that breaks them makes the method invalid or only unverifiable. Both authors raised this and answered alike.
 
-**Working choice.** Invalid: they are conditions on the form of the method, and the one of them for which a text names the consequence (§III.1.7.3) makes it invalid.
+**Working choice.** Invalid: they are conditions on the form of the method, and those of them for which a text names the consequence (§III.1.7.3, §III.3.34) are conditions of validity.
 
 **Other readings.**
 
@@ -736,7 +736,7 @@ Which pairs of entries does the ordering condition bind, and is it a condition a
 
 **About.** §I.12.4.2.8.1, the paragraph “Entry to protected blocks can be accomplished by fall-through, at which time the evaluation stack shall be empty.”; §I.12.4.2.8.1, the paragraph “Exit from protected blocks, filters, or handlers cannot be accomplished via fall through.”
 
-Of the restrictions on fall through, only the one on entering a filter or handler says what breaking it makes the code (“it is not valid”). Is code that enters a protected block by fall through with a non-empty stack, or leaves a block by fall through, invalid or only unverifiable? Author 1 raised this; author 2 made both invalid without a finding.
+Of the restrictions on fall through in §I.12.4.2.8.1, only the one on entering a filter or handler says what breaking it makes the code (“it is not valid”). Partition III says the same of one more case: §III.3.35 says that “it is not valid to “fall out” of a finally (or fault) block”. Is code that enters a protected block by fall through with a non-empty stack, or leaves a protected block, a filter or a catch handler by fall through, invalid or only unverifiable? Author 1 raised this; author 2 made both invalid without a finding.
 
 **Working choice.** Invalid, like the restriction beside them, and like every rule of §I.12.4.2.8.2 (“valid with respect to exception-handling”).
 
@@ -957,15 +957,15 @@ Rule 3 of the merge reads "Otherwise, if S and T are both object types, then let
 
 **Kind.** ambiguous
 
-**About.** §III.1.8.1.3, paragraph 2, rule 3 ("if S and T are both object types"); §I.8.9, the note after the list of explicit type definers ("Array types, explicitly defined object types, and boxed types are object types"); §I.8.2.4, paragraph 1, sentence 4 ("A boxed type is an object type and a boxed value is an object"); §III.1.8.1.1, the paragraph "In the verification semantics" ("This notion of boxed type is extended to generic parameters")
+**About.** §III.1.8.1.3, paragraph 2, rule 3 ("if S and T are both object types"); §I.8.9, the note after the list of explicit type definers ("Array types, explicitly defined object types, and boxed types are object types"); §I.8.2.4, paragraph 1, sentence 4 ("A boxed type is an object type and a boxed value is an object"); §III.1.8.1.1, the paragraph "In the verification semantics" ("This notion of boxed type is extended to generic parameters"); §II.9.11, the paragraph after the first note ("if none is specified, the CLI defaults to inheriting from System.Object")
 
-Is the boxed form of a generic parameter an object type for rule 3 of the merge? The sentence that calls boxed types object types is a note, and §I.8.2.4 says it of the boxed form of a value type; nothing says what the supertypes of a boxed generic parameter are, apart from its constraints.
+Is the boxed form of a generic parameter an object type for rule 3 of the merge? The sentence that calls boxed types object types is a note, and §I.8.2.4 says it of the boxed form of a value type. Of the supertypes of a boxed generic parameter the relations name only its declared constraints (rule 8 of verifier-assignable-to); whether the default of §II.9.11, System.Object, is one of them is finding F-041.
 
 **Working choice.** No (`ObjectType`): only the boxed forms of value types are object types. The merge of a boxed generic parameter with a type it is not already related to fails. This is taken under a convention that has been proposed to the maintainer and is not yet approved: where the text gives no ground to choose between readings, the reading that accepts less.
 
 **Other readings.**
 
-- Author 1's: every boxed type is an object type, the boxed form of a generic parameter included (`ObjectTypeWithBoxedParams`). Under author 1's reading of finding F-028, a boxed X constrained to an interface I merges with a class D that implements I, to I. Under the working choice of F-028 a boxed generic parameter has no base class, so the merge fails either way. *Effect: it accepts something the working choice rejects.*
+- Author 1's: every boxed type is an object type, the boxed form of a generic parameter included (`ObjectTypeWithBoxedParams`). Under author 1's reading of finding F-028, a boxed X constrained to an interface I merges with a class D that implements I, to I. Under the working choice of F-028 a boxed generic parameter has no base class, so the merge fails either way. The reading accepts more only together with that reading of F-028, so its own effect is recorded as not established. *Effect: it has no established effect on a verdict.*
 
 **Ruling.** None yet.
 
@@ -997,15 +997,15 @@ Rule 6 of compatible-with reads "T is an array with rank r and element type V, a
 
 **Kind.** conflict
 
-**About.** §III.1.8.1.1, "To accommodate generics", the bullets on generic parameters and boxed generic parameters; §I.8.7.3, paragraph 2 ("A location type T is assignable-to a location type U if one of the following holds"); §III.1.8.1.2.3, rules 3 and 8, and the note after them; §I.8.7, Informative text, "transient types"
+**About.** §III.1.8.1.1, "To accommodate generics", the bullets on generic parameters and boxed generic parameters; §I.8.7.3, paragraph 2 ("A location type T is assignable-to a location type U if one of the following holds"); §III.1.8.1.2.3, rules 3, 8 and 9, and the note after them; §I.8.7, Informative text, "transient types"; §III.3.45, Verifiability ("produces a value of the null type (§III.1.8.1.2) that is assignable-to (§I.8.7.3)any other reference type"); §II.9.11, paragraph 1 ("assignable-to (§I.8.7.3) (when boxed) each of the declared constraints")
 
-§III.1.8.1.1 says "boxed generic parameters: a boxed generic parameter is assignable-to (§I.8.7.3)the constraint types declared on the generic parameter." Rule 8 of verifier-assignable-to says the same of verifier-assignable-to. Is it a rule of assignable-to?
+§III.1.8.1.1 says "boxed generic parameters: a boxed generic parameter is assignable-to (§I.8.7.3)the constraint types declared on the generic parameter." Rule 8 of verifier-assignable-to says the same of verifier-assignable-to. Is it a rule of assignable-to? Two more passages use assignable-to of a type that occurs only on the stack: §III.3.45 says that the null type is assignable-to any other reference type, which rule 9 of verifier-assignable-to says of verifier-assignable-to, and §II.9.11 asks that a generic argument be assignable-to, when boxed, each declared constraint.
 
-**Working choice.** No: a boxed generic parameter is verifier-assignable-to its constraints by rule 8, and assignable-to only itself (`boxed_param_not_assignable`). §I.8.7.3 defines assignable-to on location types, and a boxed type occurs only on the stack. If assignable-to already held, rule 8 would add nothing to rule 3 of verifier-assignable-to. The bullet before it, "a generic parameter is only assignable-to (§I.8.7.3) itself", restates a consequence of §I.8.7.3 and adds no rule. Against this reading, the sentence names assignable-to and its section.
+**Working choice.** No: a boxed generic parameter is verifier-assignable-to its constraints by rule 8, and assignable-to only itself (`boxed_param_not_assignable`, proved for a constraint that is its own verification type). §I.8.7.3 defines assignable-to on location types, and a boxed type occurs only on the stack. If assignable-to already held, rule 8 would add nothing to rule 3 of verifier-assignable-to; the same is true of rule 9 and the sentence of §III.3.45 on the null type, so the three sentences are read alike, as saying in prose what rules 8 and 9 state. The bullet before it, "a generic parameter is only assignable-to (§I.8.7.3) itself", restates a consequence of §I.8.7.3 and adds no rule. Against this reading, three normative sentences name assignable-to and its section.
 
 **Other readings.**
 
-- Author 2's: the sentence adds a rule to assignable-to (`BoxedConstraintRule`). Verifier-assignable-to is the same under both readings. No rule written so far tests assignable-to on a boxed type. *Effect: it has no established effect on a verdict.*
+- Author 2's: the sentence adds a rule to assignable-to (`BoxedConstraintRule`). On the example both readings make boxed X verifier-assignable-to its constraint. That the two give the same answers of verifier-assignable-to everywhere is not proved: the rule for method signatures compares parameters by assignable-to, so a change to assignable-to can reach verifier-assignable-to through method signature types. No rule written so far tests assignable-to on a boxed type. *Effect: it has no established effect on a verdict.*
 
 **Ruling.** None yet.
 
@@ -1025,7 +1025,8 @@ Do the rules of §I.8.7 for managed pointer types, rule 2 of the verification ty
 
 **Other readings.**
 
-- Author 2's (`Reading.controlledAsOrdinary`): the element of a controlled-mutability pointer is reduced as rule 2 says, and the pointer counts as a managed pointer type for §I.8.7.2. A controlled pointer to unsigned int32 is then assignable-to one to int32, and no rule relates a controlled pointer to itself as a location type (`location_not_refl_controlledAsOrdinary`). Verifier-assignable-to gives the same answers, by its rules 4 and 5. *Effect: it has no established effect on a verdict.*
+- Author 2's (`Reading.controlledAsOrdinary`): the element of a controlled-mutability pointer is reduced as rule 2 says, and the pointer counts as a managed pointer type for §I.8.7.2. A controlled pointer to unsigned int32 is then assignable-to one to int32, and no rule relates a controlled pointer to itself as a location type (`location_not_refl_controlledAsOrdinary`): author 2's rule for two managed pointers is written for ordinary ones only. On these examples verifier-assignable-to gives the same answers, by its rules 4 and 5; that it does everywhere is not proved, since the rule for method signatures compares parameters by assignable-to. *Effect: it has no established effect on a verdict.*
+- The rules of §I.8.7 apply to both kinds of managed pointer, each kind kept apart: the element is reduced as rule 2 says, and two controlled-mutability pointers are compatible-with each other as location types when their verification types are identical. A controlled pointer is then compatible-with itself, and never with an ordinary pointer. Neither author took this reading, and the library does not define it. *Effect: it has no established effect on a verdict.*
 
 **Ruling.** None yet.
 
@@ -1041,12 +1042,13 @@ Do the rules of §I.8.7 for managed pointer types, rule 2 of the verification ty
 
 Rules 6 and 7 of verifier-assignable-to speak of "boxed V". What is the boxed form of a type that is neither a value type nor a generic parameter, such as a class C, and what is it verifier-assignable-to? §III.2.1 speaks of "a boxed thisType" where thisType may be a reference type.
 
-**Working choice.** The boxed form is defined for value types and generic parameters only (`Boxable`), and the relations say nothing of any other: rules 6 and 7 apply only when the boxed content is a value type, and boxed C has no base class and no interfaces. The text: §I.8.2.4 defines the boxed type "For every value type"; §III.1.8.1.1 extends the notion to generic parameters and to nothing else; and of box, §III.4.1 says "When typeTok represents a non-nullable value type or a generic parameter, the resulting type is “boxed” typeTok; when typeTok is Nullable<T>, the resulting type is “boxed” T." and, of a reference type, "the resulting type is typeTok."
+**Working choice.** The boxed form is defined for value types and generic parameters only (`HasBoxedForm`), and the relations say nothing of any other: rules 6 and 7 apply only when the boxed content is a value type, and boxed C has no base class and no interfaces. The text: §I.8.2.4 defines the boxed type "For every value type"; §III.1.8.1.1 extends the notion to generic parameters and to nothing else; and of box, §III.4.1 says "When typeTok represents a non-nullable value type or a generic parameter, the resulting type is “boxed” typeTok; when typeTok is Nullable<T>, the resulting type is “boxed” T." and, of a reference type, "the resulting type is typeTok."
 
 **Other readings.**
 
-- Author 1's: rule 6 takes the base class of whatever V is, so boxed C, for a class C extending B, is verifier-assignable-to B. *Effect: it accepts something the working choice rejects.*
-- Author 2's: every boxed type other than a boxed enumeration or generic parameter has System.ValueType as its base, so boxed C is verifier-assignable-to System.ValueType and not to B. *Effect: it accepts something the working choice rejects.*
+- Author 1's: rule 6 takes the base class of whatever V is, so boxed C, for a class C extending B, is verifier-assignable-to B. No instruction produces the boxed form of a class, so whether a verdict changes depends on how a rule forms "a boxed thisType" for a reference type (finding F-013); no rule uses these definitions yet. *Effect: it has no established effect on a verdict.*
+- Author 2's: every boxed type other than a boxed enumeration or generic parameter has System.ValueType as its base, so boxed C is verifier-assignable-to System.ValueType and not to B. The same holds of its effect. *Effect: it has no established effect on a verdict.*
+- A typed reference has no boxed form either: §I.8.2.4 defines a boxed type "For every value type", but excludes typed references from the boxable types, so no box instruction produces one. The definitions give a typed reference a boxed form with the base System.ValueType. *Effect: it has no established effect on a verdict.*
 
 **Ruling.** None yet.
 
@@ -1106,7 +1108,7 @@ Do two types that have a least upper bound under verifier-assignable-to always m
 
 **Other readings.**
 
-- Pointer types and boxed types are reference types too. Rule 9 then makes the null type verifier-assignable-to them. *Effect: it accepts something the working choice rejects.*
+- Pointer types and boxed types are reference types too. Rule 9 then makes the null type verifier-assignable-to those of them that are their own verification type, such as a boxed type or a managed pointer to a class. Under the working choice of finding F-011 the verification type of an unmanaged pointer type is native int, which no reading counts as a reference type. *Effect: it accepts something the working choice rejects.*
 
 **Ruling.** None yet.
 
@@ -1200,15 +1202,15 @@ Rule 8 of verifier-assignable-to reads "T is boxed X for a generic parameter X a
 
 **Kind.** silent
 
-**About.** §III.1.8.1.2.3, rules 6-8; §I.8.7, Definitions, the note after "The direct base class" rule 4 ("generic parameters have no direct base class"); §II.9.11, paragraph 1 (type constraints and special constraints)
+**About.** §III.1.8.1.2.3, rules 6-8; §I.8.7, Definitions, the note after "The direct base class" rule 4 ("generic parameters have no direct base class"); §II.9.11, paragraph 1 (type constraints and special constraints); §II.9.11, the paragraph after the first note ("to inherit from at most one base class (if none is specified, the CLI defaults to inheriting from System.Object)")
 
-A generic parameter has no direct base class and no directly implemented interfaces, so boxed X is verifier-assignable-to only what rule 8 names. Is boxed X verifier-assignable-to System.Object when no constraint says so, or to System.ValueType under a value-type special constraint? Both authors raised this and answered alike.
+A generic parameter has no direct base class and no directly implemented interfaces, so boxed X is verifier-assignable-to only what rule 8 names, the constraints "declared on" X. Is boxed X verifier-assignable-to System.Object when no constraint says so, or to System.ValueType under a value-type special constraint? §II.9.11 says that where no base class is specified as a constraint "the CLI defaults to inheriting from System.Object"; it does not say that this default is a declared constraint. Both authors raised the question and answered alike; neither cited that sentence.
 
-**Working choice.** No: boxed X is verifier-assignable-to its declared type constraints, and to what they are verifier-assignable-to, only. The special constraints name no target.
+**Working choice.** No: boxed X is verifier-assignable-to its declared type constraints, and to what they are verifier-assignable-to, only. The special constraints name no target, and the default of §II.9.11 is not read as a declared constraint. What a program gives as the constraints of a parameter is input (`Program.constraints`).
 
 **Other readings.**
 
-- Boxed X is always verifier-assignable-to System.Object, and to System.ValueType under a value-type constraint. *Effect: it accepts something the working choice rejects.*
+- Boxed X is always verifier-assignable-to System.Object, as the default of §II.9.11 suggests, and to System.ValueType under a value-type constraint. *Effect: it accepts something the working choice rejects.*
 
 **Ruling.** None yet.
 
@@ -1220,9 +1222,9 @@ A generic parameter has no direct base class and no directly implemented interfa
 
 **Kind.** conflict
 
-**About.** §I.8.7, Definitions, "The intermediate type of a type T", rule 2; §III.1.8.1.2.1, the informative table, column "Verification Type (in stack state)", rows float32 and float64
+**About.** §I.8.7, Definitions, "The intermediate type of a type T", rule 2; §III.1.8.1.2.1, the informative table, column "Verification Type (in stack state)", rows float32 and float64; §I.8.7, Definitions, the note after "The intermediate type of a type T" ("differing only for floating-point types")
 
-The intermediate type of float32 and float64 is F (§I.8.7); the informative table of §III.1.8.1.2.1 gives float64 for both in the stack state. Both authors raised this and answered alike.
+The intermediate type of float32 and float64 is F (§I.8.7); the informative table of §III.1.8.1.2.1 gives float64 for both in the stack state. The note after the definition says that the two differ "only for floating-point types", so the standard knows of the difference; it does not say which of the two a stack state holds. Both authors raised this and answered alike.
 
 **Working choice.** F, by the numbered definition of §I.8.7; the table is informative.
 
@@ -1362,9 +1364,9 @@ Compatible-with is defined on signature types and assignable-to on location type
 
 **Kind.** ambiguous
 
-**About.** §I.8.7, Informative text, "storage types" and "transient types"; §I.8.7.1, rule 9; §III.1.8.1.2.1, the informative table, row "Method pointer"
+**About.** §I.8.7, Informative text, "storage types" and "transient types"; §I.8.7.1, rule 9; §III.1.8.1.2.1, the informative table, row "Method pointer"; §II.14.5, paragraph 2, sentence 1 ("a method whose signature is method-signature-compatible-with (§I.8.7.1) the type of the method pointer")
 
-The informative text says that method signatures are not storage types. How does a method pointer take part in compatible-with on location types and assignable-to? Author 2 raised this; author 1 takes the same side.
+The informative text says that method signatures are not storage types. How does a method pointer take part in compatible-with on location types and assignable-to? §II.14.5 says that a variable of method pointer type holds the address of a method whose signature is method-signature-compatible-with the type of the pointer, which speaks for the working choice. Author 2 raised this; author 1 takes the same side.
 
 **Working choice.** A method signature types a method pointer, and rule 9 of compatible-with applies to it through rule 1 of §I.8.7.2.
 

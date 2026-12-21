@@ -64,17 +64,17 @@ theorem objectType_iff (t : Ty) : ObjectType t ↔ objectType t = true := by
 form of a generic parameter included. §I.8.2.4 says of the boxed form of a value type
 that "A boxed type is an object type and a boxed value is an object". -/
 def ObjectTypeWithBoxedParams : Ty → Prop
-  | .boxed v => Boxable v
+  | .boxed v => HasBoxedForm v
   | t => ObjectType t
 
 def objectTypeWithBoxedParams : Ty → Bool
-  | .boxed v => boxable v
+  | .boxed v => hasBoxedForm v
   | t => objectType t
 
 theorem objectTypeWithBoxedParams_iff (t : Ty) :
     ObjectTypeWithBoxedParams t ↔ objectTypeWithBoxedParams t = true := by
   cases t <;> simp only [ObjectTypeWithBoxedParams, objectTypeWithBoxedParams] <;>
-    first | exact boxable_iff _ | exact objectType_iff _
+    first | exact hasBoxedForm_iff _ | exact objectType_iff _
 
 /-! ## The closest common supertype -/
 

@@ -377,7 +377,7 @@ def failedConditions (c : Code) (isEndfilter : Nat → Bool) (t : Table Tok) : L
 /-! ## Sources -/
 
 def wellFormedStated : List (Stated FindingId) :=
-  [ { declarations := ["Codicil.Exceptions.BeginsOnInstruction"]
+  [ { declarations := ["Codicil.Exceptions.BeginsOnInstruction", "Codicil.Exceptions.Entry.regionsPresent"]
       defines := "each region begins at the address of an instruction"
       cites :=
         [ std .I [12, 4, 2, 7] "paragraph 5 (“Each region must begin and end on an instruction \
@@ -426,7 +426,7 @@ def wellFormedStated : List (Stated FindingId) :=
             filter block”); Correctness" ]
       findings := [.tableVerdict]
       onFail := some .invalid }
-  , { declarations := ["Codicil.Exceptions.RegionsOfEntryDisjoint"]
+  , { declarations := ["Codicil.Exceptions.RegionsOfEntryDisjoint", "Codicil.Exceptions.PairwiseDisjoint"]
       defines := "no two regions of one entry overlap"
       cites := [std .I [12, 4, 2, 7] "paragraph 4"]
       findings := [.tableVerdict]
@@ -456,7 +456,11 @@ def wellFormedStated : List (Stated FindingId) :=
       cites := [std .II [19] "paragraph 2, sentence 1"]
       findings := [.handlerStarts, .tableVerdict]
       onFail := some .invalid }
-  , { declarations := ["Codicil.Exceptions.WellFormed"]
+  , { declarations :=
+        [ "Codicil.Exceptions.WellFormed"
+        , "Codicil.Exceptions.EntryWellFormed"
+        , "Codicil.Exceptions.EveryPairAllowed"
+        , "Codicil.Exceptions.pairs" ]
       defines := "all the conditions on the exception table"
       cites :=
         [ std .I [12, 4, 2, 7] "paragraphs 3 to 6"

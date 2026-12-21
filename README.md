@@ -74,7 +74,7 @@ them. See the [charter](CHARTER.md).
 This is early work. **Nothing here is yet a reference for any instruction.** What
 exists is the charter, a format for rules shown on a few worked rules, a checker for
 rules in that format, with a proof that it computes what a rule means, and the shared
-definitions, which await the maintainer's rulings on ten questions.
+definitions, which await the maintainer's rulings on eleven questions.
 
 | Part | State |
 |---|---|
@@ -87,7 +87,7 @@ definitions, which await the maintainer's rulings on ten questions.
 | Rulings: the maintainer's recorded decisions on open questions | **None yet**: [`RULINGS.md`](RULINGS.md) |
 | Comparison with implementations | **Not yet made.** Once the rules concerned are committed, they will be compared with implementations in a separate step, by observing what the implementations do; see the [charter](CHARTER.md), section 3. The requests for observations are in [`observations/`](observations/README.md); fifteen have been written, and none has been observed. |
 | Examples that run the checker on the worked rules | **Tested** only. Passing examples show that the checker is consistent with what their author expected. They are not evidence that a rule reads the standard correctly. |
-| Shared definitions: verification types, the three type relations, the merge of stack states, the exception-handling rules | **Written; not yet ruled on.** Two authors drafted them without seeing each other's draft, and the drafts were reconciled: `Codicil/Types/` and `Codicil/Exceptions/`, listed with their sources in [`docs/generated/definitions.md`](docs/generated/definitions.md). The drafts differ in reading at ten places, set out as questions for the maintainer in [`DIFFERENCES.md`](DIFFERENCES.md). Until each is ruled on, the library uses a working choice and states the other readings beside it. No rule uses these definitions yet. |
+| Shared definitions: verification types, the three type relations, the merge of stack states, the exception-handling rules | **Written; not yet ruled on.** Two authors drafted them without seeing each other's draft, and the drafts were reconciled: `Codicil/Types/` and `Codicil/Exceptions/`, listed with their sources in [`docs/generated/definitions.md`](docs/generated/definitions.md). The drafts differ in reading at eleven places, set out as questions for the maintainer in [`DIFFERENCES.md`](DIFFERENCES.md). Until each is ruled on, the library uses a working choice and states the other readings beside it. No rule uses these definitions yet. |
 | Laws of the type relations (reflexivity, transitivity) and of the merge (that it is a least upper bound) | Reflexivity and transitivity: **proved** for each of the three relations. That a merge gives a least upper bound: **refuted** under the working choice for "the closest common supertype", by a proved counterexample, and **proved** under the other reading; see [`DIFFERENCES.md`](DIFFERENCES.md), question 1. |
 | Rules for the first slice of instructions | **Not yet written** |
 | For whole methods: the certificate checker, which checks a supplied map from blocks to stack states, and the solver, which computes such a map | **Not yet written** |

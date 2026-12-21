@@ -1,11 +1,11 @@
 Codicil audit
 Lean 4.37.1
 
-Declarations checked: 6765 (2903 theorems, compiler-generated ones included).
+Declarations checked: 6766 (2904 theorems, compiler-generated ones included).
 Source files scanned: 32.
 Allowed axioms: [propext, Classical.choice, Quot.sound].
 
-#print axioms, for each of the 309 theorems written in the source:
+#print axioms, for each of the 310 theorems written in the source:
 
 'Codicil.Add.crossVerdict' does not depend on any axioms
 'Codicil.Add.eachClauseOnce' does not depend on any axioms
@@ -209,7 +209,6 @@ Allowed axioms: [propext, Classical.choice, Quot.sound].
 'Codicil.Types.arityOk_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Codicil.Types.assignable_refl' depends on axioms: [propext, Classical.choice]
 'Codicil.Types.assignable_trans' depends on axioms: [propext, Classical.choice]
-'Codicil.Types.boxable_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Codicil.Types.boxed_param_not_assignable' depends on axioms: [propext, Classical.choice]
 'Codicil.Types.byref_verifier_controlled' depends on axioms: [propext, Classical.choice]
 'Codicil.Types.certificate_iff' depends on axioms: [propext, Classical.choice]
@@ -233,6 +232,7 @@ Allowed axioms: [propext, Classical.choice, Quot.sound].
 'Codicil.Types.findings_pending' does not depend on any axioms
 'Codicil.Types.firstCommon_iff' depends on axioms: [propext]
 'Codicil.Types.general_only_from_general' depends on axioms: [propext, Classical.choice]
+'Codicil.Types.hasBoxedForm_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Codicil.Types.int32_native_both' depends on axioms: [propext, Classical.choice]
 'Codicil.Types.interfaces_iff' depends on axioms: [propext, Classical.choice]
 'Codicil.Types.intermediate_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -261,6 +261,7 @@ Allowed axioms: [propext, Classical.choice, Quot.sound].
 'Codicil.Types.store_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Codicil.Types.stuck_only_itself' depends on axioms: [propext, Classical.choice]
 'Codicil.Types.underlying_iff' depends on axioms: [propext, Classical.choice]
+'Codicil.Types.unmanaged_native_both' depends on axioms: [propext, Classical.choice]
 'Codicil.Types.valueType_iff' depends on axioms: [propext, Classical.choice]
 'Codicil.Types.vector_compatible_general_vectorsInRule6' depends on axioms: [propext, Classical.choice]
 'Codicil.Types.vector_not_compatible_general' depends on axioms: [propext, Classical.choice]

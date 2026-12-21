@@ -101,6 +101,24 @@ theorem int32_native_both (p : Program) :
     Verifier p (.integer .native false) (.integer .w32 false) :=
   ⟨.assignment (.toNative rfl rfl), .assignment (.native32 rfl rfl)⟩
 
+/-- The library's finding F-011 asks where an unmanaged pointer type becomes native
+int. Whether that is at the verification type (the working choice) or only at the
+intermediate type, an unmanaged pointer type and native int are each
+verifier-assignable-to the other, and every unmanaged pointer type is
+verifier-assignable-to every other. Under the second reading that is rule 3 of
+assignable-to, since the intermediate types are the same. So the two readings differ
+in the type a stack state records for such a value, and not in these answers. -/
+theorem unmanaged_native_both (p : Program) (s t : Ty) :
+    (Verifier p (.unmanaged s) (.integer .native false) ∧
+      Verifier p (.integer .native false) (.unmanaged s) ∧
+      Verifier p (.unmanaged s) (.unmanaged t)) ∧
+    (VerifierIn p Reading.unmanagedNativeAtIntermediate (.unmanaged s) (.integer .native false) ∧
+      VerifierIn p Reading.unmanagedNativeAtIntermediate (.integer .native false) (.unmanaged s) ∧
+      VerifierIn p Reading.unmanagedNativeAtIntermediate (.unmanaged s) (.unmanaged t)) :=
+  ⟨⟨.equal, .equal, .equal⟩,
+   ⟨.assignment (.representation rfl), .assignment (.representation rfl),
+    .assignment (.representation rfl)⟩⟩
+
 /-! ## Lemmas on the functions of §I.8.7 -/
 
 /-- The direct base class of a reference type is a named type, or what the program
@@ -614,7 +632,7 @@ theorem mergedLeast : MergeLeast program left right shared :=
 
 end Siblings
 
-/-! ### The second counterexample: interfaces that require one another (finding F-035) -/
+/-! ### The second counterexample: two interfaces that both require a third (finding F-035) -/
 
 namespace Interfaces
 
@@ -794,6 +812,12 @@ def lawsStated : List (Stated FindingId) :=
       defines := "verifier-assignable-to is not antisymmetric: int32 and native int are each verifier-assignable-to the other"
       cites :=
         [ .standard .I [8, 7, 3] "rule 4" ] }
+  , { declarations := [ "Codicil.Types.unmanaged_native_both" ]
+      defines := "an unmanaged pointer type and native int are each verifier-assignable-to the other, whether the pointer type becomes native int at the verification type or only at the intermediate type"
+      cites :=
+        [ .standard .I [8, 7, 3] "rule 3"
+        , .standard .I [12, 1, 1, 1] "last paragraph" ]
+      elsewhere := [11] }
   , { declarations := [ "Codicil.Types.vector_not_compatible_general", "Codicil.Types.general_only_from_general", "Codicil.Types.vector_compatible_general_vectorsInRule6" ]
       defines := "under the working choice of finding F-030 a vector is not compatible-with a general array; under author 2's reading it is"
       cites :=

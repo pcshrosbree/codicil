@@ -346,6 +346,8 @@ def regionsStated : List (Stated FindingId) :=
         [ "Codicil.Exceptions.BlockKind"
         , "Codicil.Exceptions.Block"
         , "Codicil.Exceptions.Table.blocks"
+        , "Codicil.Exceptions.Block.region"
+        , "Codicil.Exceptions.blocksFrom"
         , "Codicil.Exceptions.Block.IsProtected"
         , "Codicil.Exceptions.Block.IsFilter"
         , "Codicil.Exceptions.Block.IsHandler"

@@ -195,7 +195,8 @@ implementation, and observations are kept apart from the rules. The procedure is
    follows the text, and the difference is listed as a *divergence* with the
    observation's identifier.
 
-One request has been written so far. No observation has been made.
+The requests written so far are listed in
+[`observations/README.md`](../observations/README.md). No observation has been made.
 
 ## 6. The generated pages
 

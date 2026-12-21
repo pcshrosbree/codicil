@@ -516,8 +516,8 @@ restrictions of Partition I, mostly more briefly. Where they agree, nothing is
 added here. One page adds a restriction on an instruction that §I.12.4.2.8.2.1 puts
 under no restriction: tail. (§III.2.4). §II.19.5 and §II.19.6 add one on how a
 finally or fault handler ends. Where a page forbids more than Partition I, the
-sentence is stated as its own predicate, below, and is not part of the working
-choice. -/
+sentence is stated as its own predicate, below. The two on rethrow are part of the
+working choice; the one on leave and the one on branches are not. -/
 
 /-- tail. call, calli or callvirt: "The tail. call (or calli or callvirt) instruction
 cannot be used to transfer control out of a try, filter, catch, or finally block.

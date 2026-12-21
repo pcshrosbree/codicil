@@ -6,9 +6,10 @@ import Codicil.Family
 The places where the texts do not settle what the definitions of
 `Codicil/Exceptions/` say. These definitions were reconciled from the drafts of two
 authors, each of whom worked from the sources without seeing the other's draft.
-Each finding below was raised by one author or both; where only one raised it,
-the finding says so, and the other author's draft took the same side without a
-finding unless the finding says otherwise.
+Each finding below was raised by one author or both, except F-080, which was
+raised when the drafts were reconciled; where only one author raised a finding, it
+says so, and the other author's draft took the same side without a finding unless
+the finding says otherwise.
 
 No rule written so far uses these definitions, so no clause cites these findings
 yet; each says so in `pending`.
@@ -239,15 +240,16 @@ def FindingId.info : FindingId → Finding
             within a block even if the source of the instruction is at the very start of that \
             block.”)"
         , std .I [12, 4, 2, 8, 2, 9] "Example 1 (two protected blocks that start at the same \
-            instruction)" ]
+            instruction, and a handler that ends where the protected block around it ends)" ]
       summary := "The standard uses “within” and “encloses” without defining them. Is an \
         address at the end of a region within it, and may a region within another share its \
         start or its end? Author 2 raised this; author 1 answered alike in its text without a \
         finding."
       workingChoice := "An address is within a region from the region's start, inclusive, up to \
         its end, exclusive. A region is within another when every address within the first is \
-        within the second, so the two may share their start and their end, as the protected \
-        blocks of Example 1 do."
+        within the second, so the two may share their start, as the two protected blocks of \
+        Example 1 do, or their end, as the inner handler and the outer protected block of \
+        that example do."
       alternatives :=
         [ { reading := "A region within another shall leave a margin at both ends, which makes \
               the table of Example 1 not well formed."
@@ -283,11 +285,16 @@ def FindingId.info : FindingId → Finding
             per-CIL instruction basis (see §III.3), and on the overall file format in Partition \
             II.”)" ]
       summary := "The conditions on an exception table in §I.12.4.2.7, §I.12.4.2.5, §II.19 and \
-        §III.3.34 say “must”, “shall”, “can” and “hence there can only be”; except for \
-        §III.1.7.3 (“It is invalid …”), no text says whether a table that breaks them makes the \
-        method invalid or only unverifiable. Both authors raised this and answered alike."
-      workingChoice := "Invalid: they are conditions on the form of the method, and the one of \
-        them for which a text names the consequence (§III.1.7.3) makes it invalid."
+        §III.3.34 say “must”, “shall”, “can” and “hence there can only be”. For some a text \
+        names the consequence: §III.1.7.3 says “It is invalid …”, §III.3.34 says “It is not \
+        valid to embed a try block within a filter block”, and its Correctness paragraph says \
+        that “Correct CIL guarantees the control transfer restrictions specified above”. For \
+        the conditions stated only in §I.12.4.2.7, §I.12.4.2.5 and §II.19, no text says \
+        whether a table that breaks them makes the method invalid or only unverifiable. Both authors raised this and \
+        answered alike."
+      workingChoice := "Invalid: they are conditions on the form of the method, and those of \
+        them for which a text names the consequence (§III.1.7.3, §III.3.34) are conditions of \
+        validity."
       alternatives :=
         [ { reading := "Unverifiable: the method is correct CIL outside the verifiable subset."
             effect := .verdictOnly } ]
@@ -350,11 +357,13 @@ def FindingId.info : FindingId → Finding
             by fall-through, at which time the evaluation stack shall be empty.”"
         , std .I [12, 4, 2, 8, 1] "the paragraph “Exit from protected blocks, filters, or \
             handlers cannot be accomplished via fall through.”" ]
-      summary := "Of the restrictions on fall through, only the one on entering a filter or \
-        handler says what breaking it makes the code (“it is not valid”). Is code that enters a \
-        protected block by fall through with a non-empty stack, or leaves a block by fall \
-        through, invalid or only unverifiable? Author 1 raised this; author 2 made both \
-        invalid without a finding."
+      summary := "Of the restrictions on fall through in §I.12.4.2.8.1, only the one on \
+        entering a filter or handler says what breaking it makes the code (“it is not valid”). \
+        Partition III says the same of one more case: §III.3.35 says that “it is not valid to \
+        “fall out” of a finally (or fault) block”. Is code that enters a protected block by \
+        fall through with a non-empty stack, or leaves a protected block, a filter or a catch \
+        handler by fall through, invalid or only unverifiable? Author 1 raised this; author 2 \
+        made both invalid without a finding."
       workingChoice := "Invalid, like the restriction beside them, and like every rule of \
         §I.12.4.2.8.2 (“valid with respect to exception-handling”)."
       alternatives :=

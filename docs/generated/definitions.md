@@ -88,7 +88,7 @@ inductive Ty where
   /-- A controlled-mutability managed pointer to `elem` (§III.1.8.1.2.2). -/
   | controlled (elem : Ty)
   /-- The boxed form of `elem` (§I.8.2.4, §III.1.8.1.1). It is defined for a value
-  type and a generic parameter only (`Boxable`, finding F-033). -/
+  type and a generic parameter only (`HasBoxedForm`, finding F-033). -/
   | boxed (elem : Ty)
   /-- The null type (§III.1.8.1.2.1). -/
   | null
@@ -179,7 +179,7 @@ def Args.length : Args → Nat
 
 #### `Types.ValueType`
 
-**With.** `Types.valueType`, `Types.valueType_iff`, `Types.Boxable`, `Types.boxable`, `Types.boxable_iff`.
+**With.** `Types.valueType`, `Types.valueType_iff`, `Types.HasBoxedForm`, `Types.hasBoxedForm`, `Types.hasBoxedForm_iff`.
 
 **Defines.** the value types, and the types whose boxed form is defined.
 
@@ -219,16 +219,21 @@ theorem valueType_iff (t : Ty) : ValueType t ↔ valueType t = true
 corresponding reference type called the boxed type" (§I.8.2.4, paragraph 1), and
 "This notion of boxed type is extended to generic parameters" (§III.1.8.1.1). Under
 the working choice of finding F-033 the relations say nothing of the boxed form of any
-other type. -/
-def Boxable (t : Ty) : Prop := ValueType t ∨ ∃ x, t = .param x
+other type.
 
-/-- The executable form of `Boxable`. -/
-def boxable (t : Ty) : Bool :=
+This is not the standard's notion of a *boxable* type, the types the box instruction
+can be applied to (§I.8.2.4): that includes the reference types, whose boxing gives
+the same type (§III.4.1), and excludes typed references, which are value types.
+Whether a typed reference has a boxed form is part of finding F-033. -/
+def HasBoxedForm (t : Ty) : Prop := ValueType t ∨ ∃ x, t = .param x
+
+/-- The executable form of `HasBoxedForm`. -/
+def hasBoxedForm (t : Ty) : Bool :=
   valueType t || match t with
     | .param _ => true
     | _ => false
 
-theorem boxable_iff (t : Ty) : Boxable t ↔ boxable t = true
+theorem hasBoxedForm_iff (t : Ty) : HasBoxedForm t ↔ hasBoxedForm t = true
   -- proved in the file
 ```
 
@@ -1268,11 +1273,11 @@ theorem objectType_iff (t : Ty) : ObjectType t ↔ objectType t = true
 form of a generic parameter included. §I.8.2.4 says of the boxed form of a value type
 that "A boxed type is an object type and a boxed value is an object". -/
 def ObjectTypeWithBoxedParams : Ty → Prop
-  | .boxed v => Boxable v
+  | .boxed v => HasBoxedForm v
   | t => ObjectType t
 
 def objectTypeWithBoxedParams : Ty → Bool
-  | .boxed v => boxable v
+  | .boxed v => hasBoxedForm v
   | t => objectType t
 
 theorem objectTypeWithBoxedParams_iff (t : Ty) :
@@ -1633,6 +1638,39 @@ verifier-assignable-to the other (assignable-to rule 4). -/
 theorem int32_native_both (p : Program) :
     Verifier p (.integer .w32 false) (.integer .native false) ∧
     Verifier p (.integer .native false) (.integer .w32 false)
+  -- proved in the file
+```
+
+<a id="Codicil.Types.unmanaged_native_both"></a>
+
+#### `Types.unmanaged_native_both`
+
+**Defines.** an unmanaged pointer type and native int are each verifier-assignable-to the other, whether the pointer type becomes native int at the verification type or only at the intermediate type.
+
+**Written from.**
+
+- §I.8.7.3, rule 3 ([§I.8.7.3](by-section.md#I.8.7.3))
+- §I.12.1.1.1, last paragraph ([§I.12.1.1.1](by-section.md#I.12.1.1.1))
+
+**Depends on.** [F-011](by-finding.md#f-011).
+
+**Written by.** Two blind authors: each drafted the definition from the sources without seeing the other's draft, and the two drafts were reconciled.
+
+```lean
+/-- The library's finding F-011 asks where an unmanaged pointer type becomes native
+int. Whether that is at the verification type (the working choice) or only at the
+intermediate type, an unmanaged pointer type and native int are each
+verifier-assignable-to the other, and every unmanaged pointer type is
+verifier-assignable-to every other. Under the second reading that is rule 3 of
+assignable-to, since the intermediate types are the same. So the two readings differ
+in the type a stack state records for such a value, and not in these answers. -/
+theorem unmanaged_native_both (p : Program) (s t : Ty) :
+    (Verifier p (.unmanaged s) (.integer .native false) ∧
+      Verifier p (.integer .native false) (.unmanaged s) ∧
+      Verifier p (.unmanaged s) (.unmanaged t)) ∧
+    (VerifierIn p Reading.unmanagedNativeAtIntermediate (.unmanaged s) (.integer .native false) ∧
+      VerifierIn p Reading.unmanagedNativeAtIntermediate (.integer .native false) (.unmanaged s) ∧
+      VerifierIn p Reading.unmanagedNativeAtIntermediate (.unmanaged s) (.unmanaged t))
   -- proved in the file
 ```
 
@@ -2334,7 +2372,7 @@ def Entry.regions (e : Entry Tok) : List Region := [e.tryRegion, e.filterRegion,
 
 #### `Exceptions.BlockKind`
 
-**With.** `Exceptions.Block`, `Exceptions.Table.blocks`, `Exceptions.Block.IsProtected`, `Exceptions.Block.IsFilter`, `Exceptions.Block.IsHandler`, `Exceptions.Block.IsHandlerOf`, `Exceptions.Block.IsFilterOrHandler`, `Exceptions.Block.IsCatchOrFiltered`.
+**With.** `Exceptions.Block`, `Exceptions.Table.blocks`, `Exceptions.Block.region`, `Exceptions.blocksFrom`, `Exceptions.Block.IsProtected`, `Exceptions.Block.IsFilter`, `Exceptions.Block.IsHandler`, `Exceptions.Block.IsHandlerOf`, `Exceptions.Block.IsFilterOrHandler`, `Exceptions.Block.IsCatchOrFiltered`.
 
 **Defines.** the exception-handling blocks of a table, and their kinds.
 
@@ -2361,6 +2399,21 @@ structure Block (Tok : Type) where
 
 /-- Every exception-handling block of a table. -/
 def Table.blocks (t : Table Tok) : List (Block Tok) := blocksFrom 0 t
+
+/-- The region of a block. -/
+def Block.region (b : Block Tok) : Region :=
+  match b.kind with
+  | .protectedBlock => b.entry.tryRegion
+  | .filter => b.entry.filterRegion
+  | .handler => b.entry.handlerRegion
+
+/-- The blocks of the entries from the `i`-th on: for each entry, its protected
+block, its filter if it has one, and its handler. -/
+def blocksFrom : Nat → List (Entry Tok) → List (Block Tok)
+  | _, [] => []
+  | i, e :: es =>
+    ⟨i, e, .protectedBlock⟩ ::
+      ((if e.hasFilter then [⟨i, e, .filter⟩] else []) ++ ⟨i, e, .handler⟩ :: blocksFrom (i + 1) es)
 
 def Block.IsProtected (b : Block Tok) : Prop := b.kind = .protectedBlock
 
@@ -2535,6 +2588,8 @@ def IsFirstInstruction (a : Nat) (q : Block Tok) : Prop := a = q.region.start
 
 #### `Exceptions.BeginsOnInstruction`
 
+**With.** `Exceptions.Entry.regionsPresent`.
+
 **Defines.** each region begins at the address of an instruction.
 
 **Written from.**
@@ -2555,6 +2610,11 @@ def IsFirstInstruction (a : Nat) (q : Block Tok) : Prop := a = q.region.start
 or handler shall be a valid branch target as specified in §III.1.7.2."). -/
 def BeginsOnInstruction (c : Code) (e : Entry Tok) : Prop :=
   ∀ r ∈ e.regionsPresent, r.start ∈ c.starts
+
+/-- The regions an entry has: its protected block, its filter if it has a
+filterstart, and its handler region. -/
+def Entry.regionsPresent (e : Entry Tok) : List Region :=
+  e.tryRegion :: ((if e.hasFilter then [e.filterRegion] else []) ++ [e.handlerRegion])
 ```
 
 <a id="Codicil.Exceptions.EndsOnBoundary"></a>
@@ -2690,6 +2750,8 @@ def SingleEndfilter (c : Code) (isEndfilter : Nat → Bool) (e : Entry Tok) : Pr
 
 #### `Exceptions.RegionsOfEntryDisjoint`
 
+**With.** `Exceptions.PairwiseDisjoint`.
+
 **Defines.** no two regions of one entry overlap.
 
 **Written from.**
@@ -2706,6 +2768,11 @@ def SingleEndfilter (c : Code) (isEndfilter : Nat → Bool) (e : Entry Tok) : Pr
 /-- "No two regions (protected block, filter, handler region) of a single exception
 entry may overlap with one another." (§I.12.4.2.7, paragraph 4.) -/
 def RegionsOfEntryDisjoint (e : Entry Tok) : Prop := PairwiseDisjoint e.regions
+
+/-- The regions of the list are pairwise disjoint. -/
+def PairwiseDisjoint : List Region → Prop
+  | [] => True
+  | r :: rs => (∀ s ∈ rs, Disjoint r s) ∧ PairwiseDisjoint rs
 ```
 
 <a id="Codicil.Exceptions.NestsWithin"></a>
@@ -2808,6 +2875,8 @@ def HandlerStartsDistinct (t : Table Tok) : Prop :=
 
 #### `Exceptions.WellFormed`
 
+**With.** `Exceptions.EntryWellFormed`, `Exceptions.EveryPairAllowed`, `Exceptions.pairs`.
+
 **Defines.** all the conditions on the exception table.
 
 **Written from.**
@@ -2831,6 +2900,21 @@ conditions on order and on handler starts. -/
 def WellFormed (c : Code) (isEndfilter : Nat → Bool) (t : Table Tok) : Prop :=
   (∀ e ∈ t, EntryWellFormed c isEndfilter e) ∧ EveryPairAllowed t ∧ InnerTryBlocksFirst t ∧
     HandlerStartsDistinct t
+
+/-- The conditions on one entry. -/
+def EntryWellFormed (c : Code) (isEndfilter : Nat → Bool) (e : Entry Tok) : Prop :=
+  BeginsOnInstruction c e ∧ EndsOnBoundary c e ∧ NonEmpty e ∧ FilterPrecedesHandler e ∧
+    FilterEndsWithEndfilter c isEndfilter e ∧ SingleEndfilter c isEndfilter e ∧
+    RegionsOfEntryDisjoint e
+
+/-- Every pair of entries nests, is disjoint, or mutually protects. -/
+def EveryPairAllowed (t : Table Tok) : Prop := ∀ p ∈ pairs t, PairAllowed p.1 p.2
+
+/-- The pairs of a list, each pair once, the earlier element first. "Every pair of
+exception entries" is read over pairs of distinct positions in the table. -/
+def pairs {α : Type} : List α → List (α × α)
+  | [] => []
+  | x :: xs => xs.map (fun y => (x, y)) ++ pairs xs
 ```
 
 ### Shared definitions in `Codicil/Exceptions/Flow.lean`
