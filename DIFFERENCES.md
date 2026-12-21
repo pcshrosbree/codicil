@@ -241,8 +241,8 @@ assignable-to (§I.8.7.3)any other reference type". Rule 9 of verifier-assignabl
 says the same of that relation. §II.9.11 says that generic
 parameters can be instantiated only with generic arguments that are "assignable-to
 (§I.8.7.3) (when boxed) each of the declared constraints". That sentence is about
-the generic arguments an instantiation supplies, which are mostly not generic
-parameters; it is not confined to a boxed generic parameter.
+the generic arguments an instantiation supplies; it is not confined to a boxed
+generic parameter.
 The augments document amends that paragraph of §II.9.11 and keeps "assignable-to".
 
 **Author 1.** Only rule 8 applies; assignable-to is not extended. Author 1 recorded no
@@ -261,9 +261,10 @@ and so do the sentences of §III.3.45 and §II.9.11.
 **For option 2.** §I.8.7.3 defines assignable-to on location types ("A location type T
 is assignable-to a location type U"), and a boxed type occurs only on the stack. If
 assignable-to already held, rule 8 of verifier-assignable-to would add nothing to its
-rule 3 ("T is assignable-to U according to the rules in §I.8.7.3"). The first half of
-the sentence of §III.1.8.1.1, "a generic parameter is only assignable-to (§I.8.7.3) itself",
-restates what §I.8.7.3 already gives and adds no rule. The sentence of §III.3.45
+rule 3 ("T is assignable-to U according to the rules in §I.8.7.3"). In
+§III.1.8.1.1 the bullet before the one on boxed generic parameters, "a generic
+parameter is only assignable-to (§I.8.7.3) itself", restates what §I.8.7.3 already
+gives and adds no rule. The sentence of §III.3.45
 stands to rule 9 in the same way: if it added a rule for the null type to
 assignable-to, rule 9 would add nothing to rule 3. Option 1 as the library states it
 (`BoxedConstraintRule`) adds only the rule for a boxed generic parameter.
