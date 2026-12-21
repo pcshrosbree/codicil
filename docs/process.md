@@ -71,17 +71,21 @@ folder for the draft:
   the form of a *family* (the instructions that one rule covers), and one worked rule,
   `ldloc`, with the one finding it cites (F-006), as an example of the format;
 - the shared definitions that the batch builds on, once they are reconciled. From the
-  first batch of rules, `relations-decide`, on, these are the definitions on types
-  (`Codicil/Types/`), with the module they import, which lists the headings of the
-  augments document.
+  first batch after the reconciliation, `relations-decide`, on, these are the
+  definitions on types (`Codicil/Types/`).
 
 An author is not given the other worked rules, the other author's draft, or the history
 of the repository. Nor is an author given the findings recorded with those rules or
-elsewhere in the library, with two exceptions that come with the shared definitions. The module that lists the headings
-of the augments document records three misprints in that document as findings (F-014 to
-F-016). And the definitions on types name three findings where they bear on a definition
-(F-008, F-011 and F-013), because the two authors of those definitions met the same
-questions.
+elsewhere in the library, with one exception that comes with the shared definitions:
+the definitions on types name three findings where they bear on a definition (F-008,
+F-011 and F-013), because the two authors of those definitions met the same questions.
+
+The authors of one batch, `relations-decide`, were given one more module, the table of
+the headings of the augments document, which the definitions on types then imported.
+That table records three misprints in the document, with the section each is taken to
+mean (findings F-014 to F-016). None bears on what that batch writes. The definitions
+on types no longer import the table, and from the batch `loads-stores` on an author is
+not given it.
 [`scripts/author_copy.py`](../scripts/author_copy.py) builds the folder from the
 manifest and writes a record of every file in it with its SHA-256.
 

@@ -3,11 +3,12 @@
 # for a source document its SHA-256 as given in SOURCES.md.
 # The copy holds these files, the batch's brief as BRIEF.md, and an empty Draft
 # folder. It holds nothing else.
-# This is the list for the batch relations-decide, the first batch after the shared
-# definitions were reconciled. To the list of the first two batches it adds the shared
-# definitions on types (Codicil/Types/) and the one module they import that the copy
-# lacked (Codicil/Augments.lean). The shared definitions on exception handling are not
-# in it: that batch does not use them.
+# This is the list for the batch loads-stores. To the list of the first two batches
+# it adds the shared definitions on types (Codicil/Types/). The shared definitions on
+# exception handling are not in it: that batch does not use them.
+# The batch before it, relations-decide, had this list and Codicil/Augments.lean as
+# well, which the definitions on types then imported; its list is this file at commit
+# 1bb2b15.
 # from	to	sha256
 lean-toolchain	lean-toolchain
 authoring/lakefile.toml	lakefile.toml
@@ -18,7 +19,6 @@ Codicil/Tree.lean	Codicil/Tree.lean
 Codicil/State.lean	Codicil/State.lean
 Codicil/Family.lean	Codicil/Family.lean
 Codicil/Families/Ldloc.lean	Codicil/Families/Ldloc.lean
-Codicil/Augments.lean	Codicil/Augments.lean
 Codicil/Types/Findings.lean	Codicil/Types/Findings.lean
 Codicil/Types/Types.lean	Codicil/Types/Types.lean
 Codicil/Types/Functions.lean	Codicil/Types/Functions.lean
