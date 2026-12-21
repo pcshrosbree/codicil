@@ -371,7 +371,7 @@ def collect : CommandElabM Json := do
       [ ("id", r.id), ("date", r.date), ("finding", fi.id), ("chosen", chosen)
       , ("basis", (Basis.ruling r.basis).describe), ("observation", opt r.observation)
       , ("note", r.note) ]
-  let conventions := [Convention.C1, Convention.C2].map fun c =>
+  let conventions := [Convention.C1, Convention.C2, Convention.C3].map fun c =>
     Json.mkObj [("id", c.name), ("statement", c.statement),
       ("restsOn", Json.arr (c.restsOn.map placeJson).toArray)]
   let augmentsJ := augments.map fun a =>

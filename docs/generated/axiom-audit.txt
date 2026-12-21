@@ -1,11 +1,11 @@
 Codicil audit
 Lean 4.37.1
 
-Declarations checked: 6766 (2904 theorems, compiler-generated ones included).
+Declarations checked: 6789 (2920 theorems, compiler-generated ones included).
 Source files scanned: 32.
 Allowed axioms: [propext, Classical.choice, Quot.sound].
 
-#print axioms, for each of the 310 theorems written in the source:
+#print axioms, for each of the 314 theorems written in the source:
 
 'Codicil.Add.crossVerdict' does not depend on any axioms
 'Codicil.Add.eachClauseOnce' does not depend on any axioms
@@ -178,6 +178,7 @@ Allowed axioms: [propext, Classical.choice, Quot.sound].
 'Codicil.Stloc.rulingsChooseAReading' does not depend on any axioms
 'Codicil.Stloc.sourced' does not depend on any axioms
 'Codicil.Stloc.wellKinded' depends on axioms: [propext, Classical.choice]
+'Codicil.Types.BoxableValue.valueType' depends on axioms: [propext, Classical.choice]
 'Codicil.Types.Certificate.sound' depends on axioms: [propext, Classical.choice]
 'Codicil.Types.Height.decreases' depends on axioms: [propext, Classical.choice]
 'Codicil.Types.Interfaces.closedI1' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -209,6 +210,7 @@ Allowed axioms: [propext, Classical.choice, Quot.sound].
 'Codicil.Types.arityOk_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Codicil.Types.assignable_refl' depends on axioms: [propext, Classical.choice]
 'Codicil.Types.assignable_trans' depends on axioms: [propext, Classical.choice]
+'Codicil.Types.boxableValue_iff' depends on axioms: [propext, Classical.choice]
 'Codicil.Types.boxed_param_not_assignable' depends on axioms: [propext, Classical.choice]
 'Codicil.Types.byref_verifier_controlled' depends on axioms: [propext, Classical.choice]
 'Codicil.Types.certificate_iff' depends on axioms: [propext, Classical.choice]
@@ -260,7 +262,9 @@ Allowed axioms: [propext, Classical.choice, Quot.sound].
 'Codicil.Types.stackMerge_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Codicil.Types.store_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Codicil.Types.stuck_only_itself' depends on axioms: [propext, Classical.choice]
+'Codicil.Types.typedref_no_boxed_form' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Codicil.Types.underlying_iff' depends on axioms: [propext, Classical.choice]
+'Codicil.Types.unmanaged_loaded_as' depends on axioms: [propext, Classical.choice]
 'Codicil.Types.unmanaged_native_both' depends on axioms: [propext, Classical.choice]
 'Codicil.Types.valueType_iff' depends on axioms: [propext, Classical.choice]
 'Codicil.Types.vector_compatible_general_vectorsInRule6' depends on axioms: [propext, Classical.choice]

@@ -3,17 +3,47 @@
 > **TL;DR:** Two authors independently drafted the shared definitions for CIL types,
 > the merge of stack states and exception handling, from the text of ECMA-335.
 > Comparing the drafts with each other, and with what the lead had already written,
-> raised eleven questions about the standard. They are set out below for the
-> maintainer, with one proposed convention. The biggest question is what type a stack
-> slot gets when two object types merge. Under one reading the library proves that
-> every successful merge gives a least upper bound. Under the other it proves a
-> counterexample. Until the maintainer rules, the library uses a provisional answer to
-> each question, called its working choice.
+> raised eleven questions about the standard. They are set out below as they were put
+> to the maintainer, with one proposed convention, and with the maintainer's decision
+> on each. Two questions are ruled, and the convention is adopted. Nine questions stay
+> open: for each the library uses a provisional answer, called its working choice. The
+> biggest open question is what type a stack slot gets when two object types merge.
+> Under one reading the library proves that every successful merge gives a least upper
+> bound. Under the other it proves a counterexample.
 
 This page records how the lead compared and reconciled the drafts of the shared
 definitions (step 3 of the project), by the procedure in
 [`docs/process.md`](docs/process.md), section 3. The maintainer decides
 which readings to adopt.
+
+## The maintainer's decisions
+
+The maintainer decided on 2026-12-20. A decision that chooses a reading is a *ruling*
+and is recorded in [`RULINGS.md`](RULINGS.md). The maintainer rules at once where the
+text decides. Where the text is ambiguous or in conflict, the finding stays open under
+its working choice until its cases have been observed.
+
+| Question | Finding | Decision |
+|---|---|---|
+| 1 | F-028 | No ruling. The working choice stands until the cases of request OR-015 have been observed. |
+| 2 | F-029 | No ruling. The working choice stands. The question waits on question 1. |
+| 3 | F-030 | **Ruled, on the text (R-001): option 1.** Rule 6 does not cover vectors. A request is to be written all the same: a ruling on the text does not end observation. |
+| 4 | F-031 | No ruling. The working choice stands. Its effect is to be worked out when a rule first needs the finding. |
+| 5 | F-032 | No ruling. The working choice stands. Its effect is to be worked out when a rule first needs the finding. |
+| 6 | F-033 | **Ruled, on the text (R-002): option 1.** A reference type has no boxed form. Under the same ruling a typed reference has none either, and the definitions were changed. |
+| 7 | F-011 | No ruling. The working choice stands. Its effect on arithmetic has been worked out, and a request is to be written with a case that adds an integer to an unmanaged pointer. |
+| 8 | F-020 | No ruling. The working choice stands until the cases of request OR-001 have been observed. |
+| 9 | F-060 | No ruling. The working choice stands until the cases of request OR-013 have been observed. The maintainer noted that the normative sentence favours option 2, and holds the ruling because the request is ready and nothing waits on it. |
+| 10 | F-061 | No ruling. The working choice stands until the case of request OR-014 has been observed. |
+| 11 | F-044 | No ruling. The working choice stands. A request is to be written once a method that separates the readings can be written with instructions that have rules. |
+| Convention C-3 | F-061 | **Adopted** as a working convention. It applies only where the advisor has read the passages independently and agrees that the text gives no ground. Each application names C-3 and stays open for a ruling of its own. |
+| The wording of C-2 | F-065 | The second sentence of C-2 now covers a shared definition as well as a clause ([`docs/conventions.md`](docs/conventions.md)). |
+| Parts 2 and 3 | | Accepted as proposed, with two additions, which are made below. |
+
+Part 1 is kept as it was put to the maintainer. A paragraph headed "Decision" at the
+end of each question gives the outcome, and says what has changed in the library since.
+A result of an observation that differs from a ruling is recorded as a divergence; it
+does not change the ruling by itself.
 
 ## How to read this page
 
@@ -57,7 +87,7 @@ which readings to adopt.
   convention for such cases, where one reading accepts more than the other: take the
   reading that accepts less. Question 10 follows it meanwhile. Question 2 would come
   under it only if question 1 were not ruled for its working choice. The convention
-  itself is not in force; the maintainer decides.
+  was not in force when the questions were put; the maintainer has since adopted it.
 - **Observation requests** (OR-001 and so on, in
   [`observations/`](observations/README.md)) each give small methods on which a
   finding's readings give different verdicts. Observers, who take no part in writing
@@ -156,6 +186,8 @@ library. For the third row, the library proves that the two chains of base class
 meet at `System.Array` and that `B[]` is a smaller upper bound
 (`Vectors.closest_is_array`, `Vectors.array_not_least`). Observation request OR-015 is about this question.
 
+**Decision (2026-12-20).** No ruling. The working choice stands until the cases of request OR-015 have been observed.
+
 #### Question 2. Is a boxed generic parameter an object type for merge rule 3?
 
 **The text.** §I.8.2.4, of value types: "A boxed type is an object type and a boxed
@@ -200,6 +232,10 @@ under the working choice of question 1. Option 2 here changes a merge only if
 question 1 is also answered with its option 2 or its option 3. The finding therefore
 records the effect of this question alone as not established.
 
+**Decision (2026-12-20).** No ruling. The working choice stands, and the question
+waits on question 1. Convention C-3 is now adopted, and still does not apply here while
+the two options accept the same code.
+
 #### Question 3. Does rule 6 of compatible-with cover vectors?
 
 **The text.** §I.8.7.1: "5. T is a zero-based rank-1 array V[], and U is a zero-based
@@ -228,6 +264,9 @@ different types: Table I.2 in §I.8.9.1 calls `int32[]` a "vector of int32" and
 no general array as a base type or an interface, the library proves that under this
 option a vector is never compatible-with a general array
 (`vector_not_compatible_general`).
+
+**Decision (2026-12-20).** Ruled, on the text: option 1 (ruling R-001). Rule 6 does
+not cover vectors. A request is to be written all the same.
 
 #### Question 4. Is a boxed generic parameter assignable-to its constraints, or only verifier-assignable-to them?
 
@@ -288,6 +327,9 @@ the sentence of §II.9.11 too.
 boxed `X` is not assignable-to `C` in the example, and is verifier-assignable-to it
 (`boxed_param_not_assignable`, for a constraint that is its own verification type).
 
+**Decision (2026-12-20).** No ruling. The working choice stands. The effect of the
+other reading is to be worked out when a rule first needs the finding.
+
 #### Question 5. Do the rules of §I.8.7 for managed pointers apply to controlled-mutability managed pointers?
 
 **The text.** §I.8.7, verification type, rule 2: "If T is a managed pointer type S&
@@ -337,6 +379,9 @@ never have identical verification types.
 location types is reflexive on every type (`location_refl`); under option 2 it is not
 (`location_not_refl_controlledAsOrdinary`).
 
+**Decision (2026-12-20).** No ruling. The working choice stands. The effect of the
+other readings is to be worked out when a rule first needs the finding.
+
 #### Question 6. What is the boxed form of a reference type?
 
 **The text.** §III.1.8.1.2.3: "6. T is boxed V and U is the immediate base class of
@@ -374,6 +419,16 @@ not established. No instruction produces the boxed form of a class, so the effec
 depends on how a rule forms "a boxed thisType" (finding F-013). The finding also records that
 §I.8.2.4 excludes typed references from the types `box` applies to, while the
 definitions give a typed reference a boxed form.
+
+**Decision (2026-12-20).** Ruled, on the text: option 1 (ruling R-002). A reference
+type has no boxed form; boxing it gives the type itself (§III.4.1). The ruling also
+settles the typed reference: §I.8.2.4 lists among the boxable types "A value type
+(including instantiations of generic value types) excluding typed references", and
+§I.8.6.1.3 says of the typed reference type that "It shall not be boxed", words the
+augments document keeps where it moves the sentence. The
+definitions were changed so that a typed reference has no boxed form (`BoxableValue`;
+`typedref_no_boxed_form`). The reading under which it has one is kept in the finding as
+another reading.
 
 #### Question 7. Is an unmanaged pointer on the stack a `native int`?
 
@@ -451,6 +506,16 @@ is its consequence for pointer arithmetic, given above.
 readings `Reading.working`, `Reading.unmanagedNativeAtIntermediate` and
 `Reading.unmanagedAsOwnType` in the library.
 
+**Decision (2026-12-20).** No ruling. The working choice stands. The maintainer asked
+for the effect on arithmetic to be worked out, since `add` has a rule, and for a
+request with a case that adds an integer to an unmanaged pointer. The effect is now
+recorded in F-011. Under the working choice a value loaded from a location of unmanaged
+pointer type is a `native int`, and adding an `int32` to it is verifiable. Under the
+other reading the value keeps its pointer type (`unmanaged_loaded_as`), and the
+addition is the arithmetic on a pointer that §III.1.1.5 excludes from verifiable code.
+So the other reading makes unverifiable an `add` that the working choice accepts. No
+rule for `add` under the other reading is written.
+
 #### Question 11. Which parts of a calling convention must match between two method signatures?
 
 This question is numbered 11 because an earlier version of this page listed it in
@@ -500,6 +565,10 @@ is whether the calling convention is managed or unmanaged", read alone, is optio
 
 **Working choice until ruled.** Option 1 (finding F-044): `ConventionKey` in the
 library. Options 2 and 3 are recorded in the finding's text only.
+
+**Decision (2026-12-20).** No ruling. The working choice stands. A request is to be
+written once a method that separates the readings can be written with instructions that
+have rules.
 
 ### Batch `definitions-2`: exception handling
 
@@ -566,6 +635,8 @@ library, with option 2 as `LeaveAllowedWithIII`. The input above and the nested 
 are checked under both (`q8_partitionI`, `q8_withIII`, `q8_nested_partitionI`,
 `q8_nested_withIII`).
 
+**Decision (2026-12-20).** No ruling. The working choice stands until the cases of request OR-001 have been observed.
+
 #### Question 9. May a `rethrow` stand in a handler that is nested within a catch handler?
 
 **The text.** §I.12.4.2.8.2.2: "Shall be enclosed in a catch handler", with the note
@@ -600,6 +671,11 @@ library, with option 1 as `RethrowAllowedPartitionI`; the input above is checked
 both (`q9_working`, `q9_partitionI`). Observation request OR-013 is about this
 question.
 
+**Decision (2026-12-20).** No ruling. The working choice stands until the cases of
+request OR-013 have been observed. The maintainer noted that the normative sentence
+favours option 2, and holds the ruling because the request is ready and nothing waits
+on it.
+
 #### Question 10. May a `rethrow` stand in a filter that lies within a catch handler?
 
 **The text.** The passages of question 9, and §III.3.34: "Control cannot be
@@ -631,6 +707,11 @@ decisive answer.
 resting on a convention that is not yet approved. The input above is checked under
 both (`q10_working`, `q10_noEmbedded`). Observation request OR-014 is about this
 question.
+
+**Decision (2026-12-20).** No ruling. The working choice stands until the case of
+request OR-014 has been observed. It now rests on convention C-3, which the maintainer
+adopted; the advisor had read the passages independently and agrees that the text
+gives no ground.
 
 ### A convention proposed: where the text gives no ground
 
@@ -667,7 +748,17 @@ this is an extension of them, not an application. Options 2 and 3 rest on no tex
 a working convention: each finding that applies it stays open until the maintainer
 rules on that finding.
 
+**Decision (2026-12-20).** Option 1: C-3 is adopted as a working convention. The
+maintainer added two conditions. It applies only where the advisor has read the
+passages independently and agrees that the text gives no ground. Each application
+names C-3 and stays open for a ruling of its own. [`docs/conventions.md`](docs/conventions.md)
+now states it with the other two. Its one application so far is F-061 (question 10).
+
 ## Part 2. Differences of scope, with the resolution proposed
+
+The maintainer accepted the resolutions of Parts 2 and 3 as proposed, with two
+additions. Both are made: one in the row on the executable form of the relations
+below, the other under "Types in `definitions-1`" in Part 3.
 
 The maintainer may overrule any of these. None changes an answer on an input that both
 drafts cover. The difference over calling conventions was first listed here. It does
@@ -677,7 +768,7 @@ change an answer, and is now question 11.
 |---|---|---|
 | 1 | Author 1 also refutes the converse law: two types can have a least upper bound and still not merge (two interfaces that both require a third) | Recorded as a second failed law (finding F-035), refuted under both readings of question 1 (`merge_not_complete`). |
 | 1 | Author 2 states what happens when there is no stored state: the new state is stored | Take it; §III.1.8.1.3 says so. |
-| 1 | Author 2 gives an executable form of the relations: a checker that takes a certificate, with a proof that a pair is in a relation exactly when some certificate for it passes the checker. Author 1 gives none. Neither gives a procedure that decides the relations. | Take author 2's checker as the second form. The worked rules assume a procedure that decides the relations; neither draft supplies one, and it is a matter for step 4. |
+| 1 | Author 2 gives an executable form of the relations: a checker that takes a certificate, with a proof that a pair is in a relation exactly when some certificate for it passes the checker. Author 1 gives none. Neither gives a procedure that decides the relations. | Take author 2's checker as the second form. The worked rules assume a procedure that decides the relations; neither draft supplies one, and it is a matter for step 4. *Added on the maintainer's decision:* the rules and the command-line driver both need that procedure. It is to be written in the first batch of step 4, `relations-decide`, before any batch of rules ([`docs/process.md`](docs/process.md), section 7). |
 | 1 | Author 1 checks that a generic type is used with as many arguments as it declares | Taken as a separate definition (`ArityOk`); no other definition uses it yet. |
 | 2 | Author 2 states the requirement of §II.19.5 and §II.19.6 on how a finally or fault handler ends, as a predicate over two facts supplied to it. Author 1 records the question and writes no predicate. Both allow a handler that ends by `throw`. | Take author 2's predicate, under the finding both raised. |
 | 2 | Author 2 makes "there can only be one endfilter for any single filter block" (§III.3.34) a condition on the table; author 1 reaches it through the rule for `endfilter` | State it as a condition on the table. |
@@ -700,7 +791,9 @@ eye.
   starts from author 2's shape, because author 2's draft has the executable form of
   the relations; rank 0 cannot be written. The base class and the interfaces of a
   generic type are then supplied with the generic arguments already substituted, and
-  the library does not check the substitution.
+  the library does not check the substitution. *Added on the maintainer's decision:*
+  this is now listed with the conditions on the input
+  ([`docs/shared-conditions.md`](docs/shared-conditions.md), section 2.3).
 
 ## Part 4. The laws
 
@@ -794,7 +887,12 @@ may share its start or its end (F-066). Author 1's text reads it the same way.
 
 Both authors also copied the rules for method signatures in §I.8.7.1 as printed: "P
 is assignable-to Q" for each parameter and "Q is assignable-to P" for the return type.
-The direction is the standard's own, and the reconciled text keeps it.
+The direction is the standard's own, and the reconciled text keeps it. A reader asked
+whether the rules for delegate signatures give the opposite directions. They do not:
+rules 3 and 4 of delegate-assignable-to (§II.14.6.1) read "U is assignable-to
+(§I.8.7.3) V" for each parameter type U of the target and V of the delegate, and "V is
+assignable-to U" for the return types, the same directions as §I.8.7.1. No finding is
+recorded.
 
 ## Part 6. Readings that at least one draft took without recording a finding
 

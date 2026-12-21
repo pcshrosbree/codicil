@@ -40,24 +40,23 @@ open Codicil
 /-- An object type, for rule 3 of the merge: "Array types, explicitly defined object
 types, and boxed types are object types" (§I.8.9, note); "object types (including
 delegates)" (§I.8.9). Interface types and the null type are not. Under the working
-choice of finding F-029 a boxed generic parameter is not either; and the boxed form of
-a type that is not a value type is outside what the relations speak of (finding
-F-033). -/
+choice of finding F-029 a boxed generic parameter is not either; and no type other
+than a boxable value type has a boxed form (finding F-033, ruled). -/
 def ObjectType : Ty → Prop
   | .named k _ _ => k = .classType ∨ k = .delegate
   | .array .. => True
-  | .boxed v => ValueType v
+  | .boxed v => BoxableValue v
   | _ => False
 
 def objectType : Ty → Bool
   | .named .classType .. | .named .delegate .. | .array .. => true
-  | .boxed v => valueType v
+  | .boxed v => boxableValue v
   | _ => false
 
 theorem objectType_iff (t : Ty) : ObjectType t ↔ objectType t = true := by
   cases t with
   | named k n a => cases k <;> simp [ObjectType, objectType]
-  | boxed v => exact valueType_iff v
+  | boxed v => exact boxableValue_iff v
   | _ => simp [ObjectType, objectType]
 
 /-- Author 1's reading of finding F-029: every boxed type is an object type, the boxed

@@ -66,6 +66,6 @@ Points raised against this rule that are not settled. Each is to be taken up whe
 
 A finding is an open question about how to read the sources. The clauses of this rule cite these findings. A rejection rests on the findings of the clauses that failed. An acceptance rests on those marked, which have a reading that would reject more.
 
-- [F-011](../by-finding.md#f-011): An unmanaged pointer on the stack has type native int, as stind says and as §I.12.1.1.1 and §I.8.7 together imply. ldind accepts as an address a managed pointer or a native int.
+- [F-011](../by-finding.md#f-011) (an acceptance rests on it): An unmanaged pointer on the stack has type native int, as stind says and as §I.12.1.1.1 and §I.8.7 together imply. ldind accepts as an address a managed pointer or a native int.
 - [F-022](../by-finding.md#f-022): An addr that is neither a managed pointer nor a native int makes the instruction invalid: the Description names the types, among those tracked by the CLI, that the operand must have.
 - [F-027](../by-finding.md#f-027) (an acceptance rests on it): A pointer to a type that is not assignable-to the type the instruction names makes ldind unverifiable. The requirement of the Correctness paragraph has no clause of its own, so such an ldind is reported as unverifiable even where another reading would call it invalid.

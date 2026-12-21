@@ -70,10 +70,13 @@ inductive Convention where
   | C1
   /-- The sources are silent: accept, or reject? -/
   | C2
+  /-- The text gives no ground to choose between two readings, and one accepts
+  more than the other: which is the working choice? -/
+  | C3
   deriving DecidableEq, Repr
 
 def Convention.name : Convention → String
-  | .C1 => "C-1" | .C2 => "C-2"
+  | .C1 => "C-1" | .C2 => "C-2" | .C3 => "C-3"
 
 /-- The convention's text. -/
 def Convention.statement : Convention → String
@@ -88,6 +91,13 @@ def Convention.statement : Convention → String
     "Where the admitted sources do not say what a use means or whether it is allowed, it is \
      invalid. This is about uses the standard leaves undefined. It does not apply where the \
      standard defines a use and is silent only about some further condition."
+  | .C3 =>
+    "Where the text gives no ground to choose between two readings of a finding, and one \
+     reading accepts everything the other accepts and more, the working choice is the one \
+     that accepts less. It does not apply where each reading accepts something the other \
+     rejects, or where both readings reject the same code and differ only in how they \
+     class the rejection. It applies only where the project's advisor has read the \
+     passages independently and agrees that the text gives no ground."
 
 /-- The text of the standard a convention rests on. -/
 def Convention.restsOn : Convention → List Place
@@ -97,6 +107,9 @@ def Convention.restsOn : Convention → List Place
   | .C2 =>
     [ .standard .III [1, 8] "paragraph 2"
     , .standard .III [1, 8, 1] "paragraph 2"
+    , .standard .I [8, 8] "\"Verification is necessarily conservative\"" ]
+  | .C3 =>
+    [ .standard .III [1, 8] "paragraph 2"
     , .standard .I [8, 8] "\"Verification is necessarily conservative\"" ]
 
 /-! ## Findings and rulings -/

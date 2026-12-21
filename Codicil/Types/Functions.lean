@@ -242,8 +242,8 @@ type, and generic parameters have no direct base class". An unboxed value type i
 given none. The boxed form of a value type has the base that §I.8.9.10 gives it:
 "Boxed value types shall inherit directly from System.ValueType unless they are
 enumerations, in which case, they shall inherit from System.Enum" (finding F-045). A
-boxed generic parameter has none. The boxed form of any other type is outside what the
-relations speak of, and is given none (finding F-033). -/
+boxed generic parameter has none. No other type has a boxed form, a typed reference
+included, and `boxed` of such a type is given none (finding F-033, ruled). -/
 def DirectBase (p : Program) (t : Ty) (u : Option Ty) : Prop :=
   match t with
   | .array .. => u = some (.named .classType p.arrayName .nil)
@@ -251,7 +251,8 @@ def DirectBase (p : Program) (t : Ty) (u : Option Ty) : Prop :=
   | .named .classType n a | .named .delegate n a => u = p.extendsAt n a
   | .boxed (.enumeration ..) | .boxed (.boolEnum _) | .boxed (.charEnum _) =>
     u = some (.named .classType p.enumName .nil)
-  | .boxed v => ValueType v ∧ u = some (.named .classType p.valueName .nil) ∨ ¬ ValueType v ∧ u = none
+  | .boxed v =>
+    BoxableValue v ∧ u = some (.named .classType p.valueName .nil) ∨ ¬ BoxableValue v ∧ u = none
   | _ => u = none
 
 def directBase (p : Program) (t : Ty) : Option Ty :=
@@ -261,7 +262,7 @@ def directBase (p : Program) (t : Ty) : Option Ty :=
   | .named .classType n a | .named .delegate n a => p.extendsAt n a
   | .boxed (.enumeration ..) | .boxed (.boolEnum _) | .boxed (.charEnum _) =>
     some (.named .classType p.enumName .nil)
-  | .boxed v => if valueType v then some (.named .classType p.valueName .nil) else none
+  | .boxed v => if boxableValue v then some (.named .classType p.valueName .nil) else none
   | _ => none
 
 theorem directBase_iff (p : Program) (t : Ty) (u : Option Ty) :
@@ -269,7 +270,7 @@ theorem directBase_iff (p : Program) (t : Ty) (u : Option Ty) :
   cases t with
   | named k n a => cases k <;> rfl
   | boxed v =>
-    cases v <;> simp [DirectBase, directBase, ValueType, valueType] <;>
+    cases v <;> simp [DirectBase, directBase, BoxableValue, boxableValue, ValueType, valueType] <;>
       (try (rename_i k _ _; cases k <;> simp))
   | _ => rfl
 

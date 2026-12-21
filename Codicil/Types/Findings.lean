@@ -115,9 +115,8 @@ def FindingId.info : FindingId → Finding
         to fails. The text gives no ground to choose between the readings. Under the working \
         choice of finding F-028 the other reading gives the same merges. Together with \
         either other reading of F-028 it accepts more, and this choice would then fall \
-        under a \
-        convention that has been proposed to the maintainer and is not yet approved: the \
-        reading that accepts less."
+        under convention C-3: the reading that accepts less. The convention is not applied \
+        while the two readings accept the same."
       alternatives :=
         [ { reading := "Author 1's: every boxed type is an object type, the boxed form of a \
               generic parameter included (`ObjectTypeWithBoxedParams`). Under author 1's \
@@ -150,6 +149,14 @@ def FindingId.info : FindingId → Finding
               compatible-with the other, and through rule 7 such a general array is \
               compatible-with IList<int32>."
             effect := .acceptsMore } ]
+      ruling := some
+        { number := 1
+          date := "2026-12-20"
+          chosen := 0
+          basis := .text
+          note := "The maintainer's words: \"Rule 6 does not cover vectors.\" A ruling on \
+            the text does not end observation; a result that differs from it is recorded as a \
+            divergence and does not by itself change the ruling." }
       pending := unused }
   | .boxedParamAssignable =>
     { number := 31
@@ -239,15 +246,27 @@ def FindingId.info : FindingId → Finding
         , std .I [8, 2, 4] "paragraph 1, sentence 1 (\"For every value type, the CTS defines a corresponding reference type called the boxed type.\")"
         , std .III [4, 1] "Description (\"If typeTok is a reference type, the box instruction does returns val unchanged as obj.\")"
         , std .III [4, 1] "Verifiability, sentences 2-3"
-        , std .III [1, 8, 1, 1] "the paragraph \"In the verification semantics\"" ]
+        , std .III [1, 8, 1, 1] "the paragraph \"In the verification semantics\""
+        , std .I [8, 2, 4] "the list of boxable types, item 1 (\"A value type (including instantiations of generic value types) excluding typed references\")"
+        , std .I [8, 6, 1, 3] "paragraph 4 (\"It shall not be boxed\")"
+        , .augment "Ref Fields" "I.8.6.1.3" .I [8, 6, 1, 3]
+        , std .I [8, 6, 1, 1] "paragraph 1, to which the augments document adds the paragraphs on the typed reference"
+        , .augment "Ref Fields" "I.8.6.1.1" .I [8, 6, 1, 1] ]
       summary := "Rules 6 and 7 of verifier-assignable-to speak of \"boxed V\". What is the boxed \
         form of a type that is neither a value type nor a generic parameter, such as a class \
         C, and what is it verifier-assignable-to? §III.2.1 speaks of \"a boxed thisType\" where \
-        thisType may be a reference type."
-      workingChoice := "The boxed form is defined for value types and generic parameters only \
-        (`HasBoxedForm`), and the relations say nothing of any other: rules 6 and 7 apply only \
-        when the boxed content is a value type, and boxed C has no base class and no \
-        interfaces. The text: §I.8.2.4 defines the boxed type \"For every value type\"; \
+        thisType may be a reference type. And has a typed reference, which is a value type, a \
+        boxed form? §I.8.2.4 defines a boxed type \"For every value type\", but excludes typed \
+        references from the boxable types, and §I.8.6.1.3 says of the typed reference type \
+        that \"It shall not be boxed\", words the augments document keeps where it moves \
+        the sentence."
+      workingChoice := "The boxed form is defined for value types other than a typed reference, \
+        and for generic parameters, only \
+        (`HasBoxedForm`, `BoxableValue`), and the relations say nothing of any other: rules 6 \
+        and 7 apply only \
+        when the boxed content is a value type that can be boxed, and boxed C has no base class \
+        and no \
+        interfaces. A typed reference has no boxed form (`typedref_no_boxed_form`). The text: §I.8.2.4 defines the boxed type \"For every value type\"; \
         §III.1.8.1.1 extends the notion to generic parameters and to nothing else; and of \
         box, §III.4.1 says \"When typeTok represents a non-nullable value type or a generic \
         parameter, the resulting type is “boxed” typeTok; when typeTok is Nullable<T>, the \
@@ -264,11 +283,21 @@ def FindingId.info : FindingId → Finding
               parameter has System.ValueType as its base, so boxed C is verifier-assignable-to \
               System.ValueType and not to B. The same holds of its effect."
             effect := .notEstablished }
-        , { reading := "A typed reference has no boxed form either: §I.8.2.4 defines a boxed \
-              type \"For every value type\", but excludes typed references from the boxable \
-              types, so no box instruction produces one. The definitions give a typed \
-              reference a boxed form with the base System.ValueType."
+        , { reading := "A typed reference has a boxed form like any other value type, with the \
+              base System.ValueType, as \"For every value type\" in §I.8.2.4 says when read \
+              alone. The definitions were written so before the ruling. No box instruction \
+              may be applied to a typed reference, so whether a verdict changes is not \
+              established."
             effect := .notEstablished } ]
+      ruling := some
+        { number := 2
+          date := "2026-12-20"
+          chosen := 0
+          basis := .text
+          note := "The maintainer's words: \"A reference type has no boxed form; boxing it \
+            gives the type itself (§III.4.1).\" The ruling also asked that a typed reference \
+            have no boxed form if §I.8.2.4 excludes typed references from the boxable types. \
+            It does, and the definitions were changed (`BoxableValue`)." }
       pending := unused }
   | .mergeNotLeast =>
     { number := 34

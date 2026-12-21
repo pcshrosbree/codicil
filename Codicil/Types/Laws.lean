@@ -121,6 +121,35 @@ theorem unmanaged_native_both (p : Program) (s t : Ty) :
    ⟨.assignment (.representation rfl), .assignment (.representation rfl),
     .assignment (.representation rfl)⟩⟩
 
+/-- The library's finding F-011 and arithmetic. A load from an argument or a local
+puts the intermediate type of the declared type on the stack (§III.3.38 and §III.3.43,
+Verifiability). For an unmanaged pointer type that is native int under the working
+choice, and under the reading that translates at the intermediate type; it is the
+pointer type itself under the reading that keeps an unmanaged pointer apart. So under
+the working choice an `add` whose operand was loaded from such a location is judged as
+an `add` on a native int, which Table III.2 admits as verifiable with an int32 or a
+native int; under the reading that keeps the pointer apart, a rule can tell that it is
+the arithmetic on a pointer of which §III.1.1.5 says "None of these operations is
+allowed in verifiable code". -/
+theorem unmanaged_loaded_as (s : Ty) :
+    intermediateIn Reading.working (.unmanaged s) = .integer .native false ∧
+    intermediateIn Reading.unmanagedNativeAtIntermediate (.unmanaged s) = .integer .native false ∧
+    intermediateIn Reading.unmanagedAsOwnType (.unmanaged s) = .unmanaged s :=
+  ⟨rfl, rfl, rfl⟩
+
+/-- The maintainer's ruling on finding F-033 (R-002): a typed reference has no boxed
+form. It is a value type and not a boxable one (§I.8.2.4); `boxed` of it has no base
+class and is not an object type; and rule 7 of verifier-assignable-to does not apply to
+it, whatever interfaces the class library declares for it. -/
+theorem typedref_no_boxed_form (p : Program) :
+    ValueType .typedref ∧ ¬ HasBoxedForm .typedref ∧ directBase p (.boxed .typedref) = none ∧
+    ¬ ObjectType (.boxed .typedref) ∧
+    ∀ rd u, (Certificate.boxInterface .typedref u).check p rd = none := by
+  refine ⟨trivial, ?_, rfl, ?_, fun rd u => ?_⟩
+  · simp [HasBoxedForm, BoxableValue]
+  · simp [ObjectType, BoxableValue]
+  · simp [Certificate.check, boxableValue]
+
 /-! ## Lemmas on the functions of §I.8.7 -/
 
 /-- The direct base class of a reference type is a named type, or what the program
@@ -820,6 +849,23 @@ def lawsStated : List (Stated FindingId) :=
         [ .standard .I [8, 7, 3] "rule 3"
         , .standard .I [12, 1, 1, 1] "last paragraph" ]
       elsewhere := [11] }
+  , { declarations := [ "Codicil.Types.unmanaged_loaded_as" ]
+      defines := "what a load puts on the stack for an unmanaged pointer type: native int under the working choice of finding F-011 and under the reading that translates at the intermediate type, the pointer type itself under the reading that keeps it apart"
+      cites :=
+        [ .standard .I [8, 7] "Definitions, \"The intermediate type of a type T\""
+        , .standard .I [12, 1, 1, 1] "last paragraph"
+        , .standard .III [1, 1, 5] "the sentence after the list of operations (\"None of these operations is allowed in verifiable code.\")" ]
+      elsewhere := [11] }
+  , { declarations := [ "Codicil.Types.typedref_no_boxed_form" ]
+      defines := "a typed reference has no boxed form: it is a value type that is not boxable, its `boxed` has no base class and is not an object type, and rule 7 of verifier-assignable-to does not apply to it"
+      cites :=
+        [ .standard .I [8, 2, 4] "the list of boxable types, item 1 (\"A value type (including instantiations of generic value types) excluding typed references\")"
+        , .standard .I [8, 6, 1, 3] "paragraph 4 (\"It shall not be boxed\")"
+        , .augment "Ref Fields" "I.8.6.1.3" .I [8, 6, 1, 3]
+        , .standard .I [8, 6, 1, 1] "paragraph 1, to which the augments document adds the paragraphs on the typed reference"
+        , .augment "Ref Fields" "I.8.6.1.1" .I [8, 6, 1, 1]
+        , .standard .III [1, 8, 1, 2, 3] "rules 6 and 7" ]
+      findings := [ .boxedForm ] }
   , { declarations := [ "Codicil.Types.vector_not_compatible_general", "Codicil.Types.general_only_from_general", "Codicil.Types.vector_compatible_general_vectorsInRule6" ]
       defines := "under the working choice of finding F-030 a vector is not compatible-with a general array; under author 2's reading it is"
       cites :=

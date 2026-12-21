@@ -60,7 +60,9 @@ def FindingId.info : FindingId → Finding
         [ std .III [3, 42] "Description, paragraph 1"
         , std .III [3, 62] "Description, paragraph 1"
         , std .I [12, 1, 1, 1] "last paragraph"
-        , std .I [8, 7] "the definitions of reduced type and verification type" ]
+        , std .I [8, 7] "the definitions of reduced type and verification type"
+        , std .III [1, 1, 5] "paragraph 1 and the sentence after its list (\"None of these operations is allowed in verifiable code.\")"
+        , std .III [1, 8] "the paragraph beginning \"It is perfectly acceptable to generate correct CIL code that is not verifiable\"" ]
       summary := "The description of ldind gives addr as \"an unmanaged pointer, native int, \
         or managed pointer, &\", as if an unmanaged pointer and a native int were different \
         stack types. The description of stind gives it as \"an unmanaged pointer, type native \
@@ -75,8 +77,16 @@ def FindingId.info : FindingId → Finding
         [ { reading := "An unmanaged pointer is a stack type of its own, distinct from native \
               int, and ldind accepts an address of that type as correct CIL. This reading has \
               only the punctuation of the description of ldind for it; §I.12.1.1.1 and \
-              §I.8.7 are against it."
-            effect := .verdictOnly } ] }
+              §I.8.7 are against it. Its effect on arithmetic: under the working choice a \
+              value loaded from a location of unmanaged pointer type is a native int, and \
+              adding an int32 or a native int to it is verifiable (Table III.2). Under this \
+              reading a rule can tell that the operand is a pointer, and §III.1.1.5 says of \
+              adding an integer to a pointer that \"None of these operations is allowed in \
+              verifiable code\"; §III.1.8 names \"the pointer arithmetic versions of add\" \
+              among the uses that are not verifiable. So this reading makes unverifiable an \
+              add that the working choice accepts. No rule for add under this reading is \
+              written."
+            effect := .rejectsMore } ] }
   | .addressKind =>
     { number := 22
       kind := .ambiguous
@@ -342,7 +352,12 @@ example : (run .i4 [.nativeInt]).restsOn shape = [] := by decide
 
 -- An accepted load rests on the finding about "consistent with the type of the
 -- pointer": under one of its readings that relation is narrower than assignable-to.
-example : (run .i4 [.byref .int32]).restsOn shape = [.consistentUse] := by decide
+-- It also rests on the finding about unmanaged pointers, which the clause on the kind
+-- of address cites. What an acceptance rests on is computed clause by clause: the
+-- other reading of that finding rejects some code that the working choice accepts
+-- (arithmetic on an unmanaged pointer), though not this load.
+example : (run .i4 [.byref .int32]).restsOn shape = [.unmanagedPointer, .consistentUse] := by
+  decide
 
 end Examples
 

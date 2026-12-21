@@ -470,12 +470,14 @@ def shapeOf (prefixes : List Prefix) (op : Op) : Shape Clause := Instr.shape ⟨
 example : run [.volatile] (.ldind .i4) [.byref .int32] = .ok (.fallThrough ⟨[.int32]⟩) := by
   decide
 
--- That acceptance rests on one finding, the one about ldind's "consistent with the
--- type of the pointer", which has a reading that would reject. The other findings
--- its clauses cite have readings that would accept more, or change only a verdict.
+-- That acceptance rests on two findings whose other readings reject something the
+-- working choice accepts: the one about unmanaged pointers, cited by ldind's clause
+-- on the kind of address, and the one about ldind's "consistent with the type of the
+-- pointer". The other findings its clauses cite have readings that would accept more,
+-- or change only a verdict.
 example :
     (run [.volatile] (.ldind .i4) [.byref .int32]).restsOn (shapeOf [.volatile] (.ldind .i4))
-      = [.ldind .consistentUse] := by decide
+      = [.ldind .unmanagedPointer, .ldind .consistentUse] := by decide
 example :
     (run [.volatile] (.ldind .i4) [.byref .int32]).basis (shapeOf [.volatile] (.ldind .i4))
       = .workingChoice := by decide

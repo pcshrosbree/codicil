@@ -251,11 +251,11 @@ inductive Holds (p : Program) (rd : Reading) : Fact → Prop where
       Holds p rd (.ver (.byref v) (.controlled w))
   /-- "6. T is boxed V and U is the immediate base class of V." The immediate base
   class of V is the base class of its boxed form (finding F-045), which exists only
-  when V is a value type (finding F-033). -/
+  when V is a value type that can be boxed (finding F-033, ruled). -/
   | boxParent {v u : Ty} : directBase p (.boxed v) = some u → Holds p rd (.ver (.boxed v) u)
   /-- "7. T is boxed V and U is an interface directly implemented by V." Only when V is
-  a value type (finding F-033). -/
-  | boxInterface {v u : Ty} : valueType v = true → u ∈ interfaces p v →
+  a value type that can be boxed (finding F-033, ruled). -/
+  | boxInterface {v u : Ty} : boxableValue v = true → u ∈ interfaces p v →
       Holds p rd (.ver (.boxed v) u)
   /-- "8. T is boxed X for a generic parameter X and V is a generic constraint declared
   on parameter X." V is read as U (finding F-040). -/
@@ -398,7 +398,7 @@ def Certificate.check (p : Program) (rd : Reading) : Certificate → Option Fact
   | .boxParent v u =>
       if (directBase p (.boxed v) = some u) then some (.ver (.boxed v) u) else none
   | .boxInterface v u =>
-      if (valueType v = true) ∧ (u ∈ interfaces p v) then some (.ver (.boxed v) u) else none
+      if (boxableValue v = true) ∧ (u ∈ interfaces p v) then some (.ver (.boxed v) u) else none
   | .constraintType n u =>
       if (u ∈ p.constraints n) then some (.ver (.boxed (.param n)) u) else none
   | .nullRef u =>

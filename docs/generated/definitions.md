@@ -88,7 +88,8 @@ inductive Ty where
   /-- A controlled-mutability managed pointer to `elem` (§III.1.8.1.2.2). -/
   | controlled (elem : Ty)
   /-- The boxed form of `elem` (§I.8.2.4, §III.1.8.1.1). It is defined for a value
-  type and a generic parameter only (`HasBoxedForm`, finding F-033). -/
+  type other than a typed reference, and for a generic parameter, only (`HasBoxedForm`,
+  finding F-033). -/
   | boxed (elem : Ty)
   /-- The null type (§III.1.8.1.2.1). -/
   | null
@@ -179,13 +180,18 @@ def Args.length : Args → Nat
 
 #### `Types.ValueType`
 
-**With.** `Types.valueType`, `Types.valueType_iff`, `Types.HasBoxedForm`, `Types.hasBoxedForm`, `Types.hasBoxedForm_iff`.
+**With.** `Types.valueType`, `Types.valueType_iff`, `Types.BoxableValue`, `Types.boxableValue`, `Types.boxableValue_iff`, `Types.BoxableValue.valueType`, `Types.HasBoxedForm`, `Types.hasBoxedForm`, `Types.hasBoxedForm_iff`.
 
-**Defines.** the value types, and the types whose boxed form is defined.
+**Defines.** the value types, the value types that can be boxed, and the types whose boxed form is defined.
 
 **Written from.**
 
 - §I.8.2.4, paragraph 1, sentence 1 ("For every value type, the CTS defines a corresponding reference type called the boxed type.") ([§I.8.2.4](by-section.md#I.8.2.4))
+- §I.8.2.4, the list of boxable types, item 1 ("A value type (including instantiations of generic value types) excluding typed references") ([§I.8.2.4](by-section.md#I.8.2.4))
+- §I.8.6.1.3, paragraph 4 ("It shall not be boxed") ([§I.8.6.1.3](by-section.md#I.8.6.1.3))
+- Augments, Ref Fields, “I.8.6.1.3”, amending §I.8.6.1.3 ([§I.8.6.1.3](by-section.md#I.8.6.1.3))
+- §I.8.6.1.1, paragraph 1, to which the augments document adds the paragraphs on the typed reference ([§I.8.6.1.1](by-section.md#I.8.6.1.1))
+- Augments, Ref Fields, “I.8.6.1.1”, amending §I.8.6.1.1 ([§I.8.6.1.1](by-section.md#I.8.6.1.1))
 - §III.1.8.1.1, the paragraph "In the verification semantics" ("This notion of boxed type is extended to generic parameters") ([§III.1.8.1.1](by-section.md#III.1.8.1.1))
 - §III.4.1, Description and Verifiability (the result of box for a value type, a generic parameter and a reference type) ([§III.4.1](by-section.md#III.4.1))
 - §I.8.9, the list of explicit type definers ([§I.8.9](by-section.md#I.8.9))
@@ -215,22 +221,42 @@ def valueType : Ty → Bool
 theorem valueType_iff (t : Ty) : ValueType t ↔ valueType t = true
   -- proved in the file
 
+/-- The value types that can be boxed: every value type except a typed reference.
+§I.8.2.4 lists the boxable types, and the first is "A value type (including
+instantiations of generic value types) excluding typed references". §I.8.6.1.3 says of
+the typed reference type that "It shall not be boxed", and the augments document,
+under "Ref Fields", moves that sentence to §I.8.6.1.1 and keeps those words. The
+maintainer ruled on finding F-033 that a typed reference has no boxed form (R-002). -/
+def BoxableValue : Ty → Prop
+  | .typedref => False
+  | t => ValueType t
+
+/-- The executable form of `BoxableValue`. -/
+def boxableValue : Ty → Bool
+  | .typedref => false
+  | t => valueType t
+
+theorem boxableValue_iff (t : Ty) : BoxableValue t ↔ boxableValue t = true
+  -- proved in the file
+
+/-- A boxable value type is a value type. -/
+theorem BoxableValue.valueType {t : Ty} (h : BoxableValue t) : ValueType t
+  -- proved in the file
+
 /-- The types whose boxed form is defined: "For every value type, the CTS defines a
 corresponding reference type called the boxed type" (§I.8.2.4, paragraph 1), and
-"This notion of boxed type is extended to generic parameters" (§III.1.8.1.1). Under
-the working choice of finding F-033 the relations say nothing of the boxed form of any
-other type.
+"This notion of boxed type is extended to generic parameters" (§III.1.8.1.1). By the
+ruling on finding F-033 (R-002) no other type has a boxed form, and a typed reference,
+although it is a value type, has none either (`BoxableValue`).
 
 This is not the standard's notion of a *boxable* type, the types the box instruction
 can be applied to (§I.8.2.4): that includes the reference types other than managed
-pointers, whose boxing gives the same type (§III.4.1), and excludes typed references,
-which are value types.
-Whether a typed reference has a boxed form is part of finding F-033. -/
-def HasBoxedForm (t : Ty) : Prop := ValueType t ∨ ∃ x, t = .param x
+pointers, whose boxing gives the same type (§III.4.1). -/
+def HasBoxedForm (t : Ty) : Prop := BoxableValue t ∨ ∃ x, t = .param x
 
 /-- The executable form of `HasBoxedForm`. -/
 def hasBoxedForm (t : Ty) : Bool :=
-  valueType t || match t with
+  boxableValue t || match t with
     | .param _ => true
     | _ => false
 
@@ -647,8 +673,8 @@ type, and generic parameters have no direct base class". An unboxed value type i
 given none. The boxed form of a value type has the base that §I.8.9.10 gives it:
 "Boxed value types shall inherit directly from System.ValueType unless they are
 enumerations, in which case, they shall inherit from System.Enum" (finding F-045). A
-boxed generic parameter has none. The boxed form of any other type is outside what the
-relations speak of, and is given none (finding F-033). -/
+boxed generic parameter has none. No other type has a boxed form, a typed reference
+included, and `boxed` of such a type is given none (finding F-033, ruled). -/
 def DirectBase (p : Program) (t : Ty) (u : Option Ty) : Prop :=
   match t with
   | .array .. => u = some (.named .classType p.arrayName .nil)
@@ -656,7 +682,8 @@ def DirectBase (p : Program) (t : Ty) (u : Option Ty) : Prop :=
   | .named .classType n a | .named .delegate n a => u = p.extendsAt n a
   | .boxed (.enumeration ..) | .boxed (.boolEnum _) | .boxed (.charEnum _) =>
     u = some (.named .classType p.enumName .nil)
-  | .boxed v => ValueType v ∧ u = some (.named .classType p.valueName .nil) ∨ ¬ ValueType v ∧ u = none
+  | .boxed v =>
+    BoxableValue v ∧ u = some (.named .classType p.valueName .nil) ∨ ¬ BoxableValue v ∧ u = none
   | _ => u = none
 
 def directBase (p : Program) (t : Ty) : Option Ty :=
@@ -666,7 +693,7 @@ def directBase (p : Program) (t : Ty) : Option Ty :=
   | .named .classType n a | .named .delegate n a => p.extendsAt n a
   | .boxed (.enumeration ..) | .boxed (.boolEnum _) | .boxed (.charEnum _) =>
     some (.named .classType p.enumName .nil)
-  | .boxed v => if valueType v then some (.named .classType p.valueName .nil) else none
+  | .boxed v => if boxableValue v then some (.named .classType p.valueName .nil) else none
   | _ => none
 
 theorem directBase_iff (p : Program) (t : Ty) (u : Option Ty) :
@@ -913,11 +940,11 @@ inductive Holds (p : Program) (rd : Reading) : Fact → Prop where
       Holds p rd (.ver (.byref v) (.controlled w))
   /-- "6. T is boxed V and U is the immediate base class of V." The immediate base
   class of V is the base class of its boxed form (finding F-045), which exists only
-  when V is a value type (finding F-033). -/
+  when V is a value type that can be boxed (finding F-033, ruled). -/
   | boxParent {v u : Ty} : directBase p (.boxed v) = some u → Holds p rd (.ver (.boxed v) u)
   /-- "7. T is boxed V and U is an interface directly implemented by V." Only when V is
-  a value type (finding F-033). -/
-  | boxInterface {v u : Ty} : valueType v = true → u ∈ interfaces p v →
+  a value type that can be boxed (finding F-033, ruled). -/
+  | boxInterface {v u : Ty} : boxableValue v = true → u ∈ interfaces p v →
       Holds p rd (.ver (.boxed v) u)
   /-- "8. T is boxed X for a generic parameter X and V is a generic constraint declared
   on parameter X." V is read as U (finding F-040). -/
@@ -1214,7 +1241,7 @@ def Certificate.check (p : Program) (rd : Reading) : Certificate → Option Fact
   | .boxParent v u =>
       if (directBase p (.boxed v) = some u) then some (.ver (.boxed v) u) else none
   | .boxInterface v u =>
-      if (valueType v = true) ∧ (u ∈ interfaces p v) then some (.ver (.boxed v) u) else none
+      if (boxableValue v = true) ∧ (u ∈ interfaces p v) then some (.ver (.boxed v) u) else none
   | .constraintType n u =>
       if (u ∈ p.constraints n) then some (.ver (.boxed (.param n)) u) else none
   | .nullRef u =>
@@ -1253,18 +1280,17 @@ theorem Certificate.sound {p : Program} {rd : Reading} {d : Certificate} {f : Fa
 /-- An object type, for rule 3 of the merge: "Array types, explicitly defined object
 types, and boxed types are object types" (§I.8.9, note); "object types (including
 delegates)" (§I.8.9). Interface types and the null type are not. Under the working
-choice of finding F-029 a boxed generic parameter is not either; and the boxed form of
-a type that is not a value type is outside what the relations speak of (finding
-F-033). -/
+choice of finding F-029 a boxed generic parameter is not either; and no type other
+than a boxable value type has a boxed form (finding F-033, ruled). -/
 def ObjectType : Ty → Prop
   | .named k _ _ => k = .classType ∨ k = .delegate
   | .array .. => True
-  | .boxed v => ValueType v
+  | .boxed v => BoxableValue v
   | _ => False
 
 def objectType : Ty → Bool
   | .named .classType .. | .named .delegate .. | .array .. => true
-  | .boxed v => valueType v
+  | .boxed v => boxableValue v
   | _ => false
 
 theorem objectType_iff (t : Ty) : ObjectType t ↔ objectType t = true
@@ -1674,6 +1700,71 @@ theorem unmanaged_native_both (p : Program) (s t : Ty) :
     (VerifierIn p Reading.unmanagedNativeAtIntermediate (.unmanaged s) (.integer .native false) ∧
       VerifierIn p Reading.unmanagedNativeAtIntermediate (.integer .native false) (.unmanaged s) ∧
       VerifierIn p Reading.unmanagedNativeAtIntermediate (.unmanaged s) (.unmanaged t))
+  -- proved in the file
+```
+
+<a id="Codicil.Types.unmanaged_loaded_as"></a>
+
+#### `Types.unmanaged_loaded_as`
+
+**Defines.** what a load puts on the stack for an unmanaged pointer type: native int under the working choice of finding F-011 and under the reading that translates at the intermediate type, the pointer type itself under the reading that keeps it apart.
+
+**Written from.**
+
+- §I.8.7, Definitions, "The intermediate type of a type T" ([§I.8.7](by-section.md#I.8.7))
+- §I.12.1.1.1, last paragraph ([§I.12.1.1.1](by-section.md#I.12.1.1.1))
+- §III.1.1.5, the sentence after the list of operations ("None of these operations is allowed in verifiable code.") ([§III.1.1.5](by-section.md#III.1.1.5))
+
+**Depends on.** [F-011](by-finding.md#f-011).
+
+**Written by.** Two blind authors: each drafted the definition from the sources without seeing the other's draft, and the two drafts were reconciled.
+
+```lean
+/-- The library's finding F-011 and arithmetic. A load from an argument or a local
+puts the intermediate type of the declared type on the stack (§III.3.38 and §III.3.43,
+Verifiability). For an unmanaged pointer type that is native int under the working
+choice, and under the reading that translates at the intermediate type; it is the
+pointer type itself under the reading that keeps an unmanaged pointer apart. So under
+the working choice an `add` whose operand was loaded from such a location is judged as
+an `add` on a native int, which Table III.2 admits as verifiable with an int32 or a
+native int; under the reading that keeps the pointer apart, a rule can tell that it is
+the arithmetic on a pointer of which §III.1.1.5 says "None of these operations is
+allowed in verifiable code". -/
+theorem unmanaged_loaded_as (s : Ty) :
+    intermediateIn Reading.working (.unmanaged s) = .integer .native false ∧
+    intermediateIn Reading.unmanagedNativeAtIntermediate (.unmanaged s) = .integer .native false ∧
+    intermediateIn Reading.unmanagedAsOwnType (.unmanaged s) = .unmanaged s
+  -- proved in the file
+```
+
+<a id="Codicil.Types.typedref_no_boxed_form"></a>
+
+#### `Types.typedref_no_boxed_form`
+
+**Defines.** a typed reference has no boxed form: it is a value type that is not boxable, its `boxed` has no base class and is not an object type, and rule 7 of verifier-assignable-to does not apply to it.
+
+**Written from.**
+
+- §I.8.2.4, the list of boxable types, item 1 ("A value type (including instantiations of generic value types) excluding typed references") ([§I.8.2.4](by-section.md#I.8.2.4))
+- §I.8.6.1.3, paragraph 4 ("It shall not be boxed") ([§I.8.6.1.3](by-section.md#I.8.6.1.3))
+- Augments, Ref Fields, “I.8.6.1.3”, amending §I.8.6.1.3 ([§I.8.6.1.3](by-section.md#I.8.6.1.3))
+- §I.8.6.1.1, paragraph 1, to which the augments document adds the paragraphs on the typed reference ([§I.8.6.1.1](by-section.md#I.8.6.1.1))
+- Augments, Ref Fields, “I.8.6.1.1”, amending §I.8.6.1.1 ([§I.8.6.1.1](by-section.md#I.8.6.1.1))
+- §III.1.8.1.2.3, rules 6 and 7 ([§III.1.8.1.2.3](by-section.md#III.1.8.1.2.3))
+
+**Depends on.** [F-033](by-finding.md#f-033).
+
+**Written by.** Two blind authors: each drafted the definition from the sources without seeing the other's draft, and the two drafts were reconciled.
+
+```lean
+/-- The maintainer's ruling on finding F-033 (R-002): a typed reference has no boxed
+form. It is a value type and not a boxable one (§I.8.2.4); `boxed` of it has no base
+class and is not an object type; and rule 7 of verifier-assignable-to does not apply to
+it, whatever interfaces the class library declares for it. -/
+theorem typedref_no_boxed_form (p : Program) :
+    ValueType .typedref ∧ ¬ HasBoxedForm .typedref ∧ directBase p (.boxed .typedref) = none ∧
+    ¬ ObjectType (.boxed .typedref) ∧
+    ∀ rd u, (Certificate.boxInterface .typedref u).check p rd = none
   -- proved in the file
 ```
 
@@ -3679,8 +3770,7 @@ catch handler that encloses the source, no filter whose region lies within that
 catch handler's region encloses the source. A filter is not the body of the catch
 handler, and §III.3.34 names only throw and endfilter as the ways out of a filter.
 Part of the working choice of F-061, which rests on no decisive text and is taken
-under a convention proposed to the maintainer and not yet approved (the reading that
-accepts less). From author 2's draft, where it was part of a combined predicate. -/
+under convention C-3 (the reading that accepts less). From author 2's draft, where it was part of a combined predicate. -/
 def RethrowNotInFilterWithinCatch (t : Table Tok) (src : Nat) : Prop :=
   ∀ c ∈ t.blocks, c.IsHandlerOf .catch → Encloses c src →
     ∀ f ∈ t.blocks, f.IsFilter → RegionWithin f.region c.region → ¬ Encloses f src

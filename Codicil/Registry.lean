@@ -647,6 +647,7 @@ def typeAugmentNotes : List (List AugmentNote) :=
       , "Codicil.Types.Closest"
       , "Codicil.Types.compatible_refl"
       , "Codicil.Types.verifier_refl"
+      , "Codicil.Types.unmanaged_loaded_as"
       , "Codicil.Types.vector_not_compatible_general"
       , "Codicil.Types.controlled_assignable_differs"
       , "Codicil.Types.Vectors.array_not_least"
@@ -680,6 +681,7 @@ def typeAugmentNotes : List (List AugmentNote) :=
       , "Codicil.Types.verifier_refl"
       , "Codicil.Types.int32_native_both"
       , "Codicil.Types.unmanaged_native_both"
+      , "Codicil.Types.unmanaged_loaded_as"
       , "Codicil.Types.vector_not_compatible_general"
       , "Codicil.Types.controlled_assignable_differs"
       , "Codicil.Types.Vectors.array_not_least"
@@ -710,6 +712,7 @@ def typeAugmentNotes : List (List AugmentNote) :=
       , "Codicil.Types.verifier_refl"
       , "Codicil.Types.int32_native_both"
       , "Codicil.Types.unmanaged_native_both"
+      , "Codicil.Types.unmanaged_loaded_as"
       , "Codicil.Types.vector_not_compatible_general"
       , "Codicil.Types.controlled_assignable_differs"
       , "Codicil.Types.Vectors.array_not_least"
@@ -726,9 +729,11 @@ def typeAugmentNotes : List (List AugmentNote) :=
       , "Codicil.Types.ObjectType" ]
   , notesFor 1039
       "The text under this heading changes what a managed pointer may point to, and \
-        permits a null managed pointer. It does not bear on the verification type of any \
-        type."
-      [ "Codicil.Types.Verification" ] ]
+        permits a null managed pointer. It does not bear on the verification type or the \
+        intermediate type of any type, or on the arithmetic on pointers that §III.1.1.5 \
+        lists."
+      [ "Codicil.Types.Verification"
+      , "Codicil.Types.unmanaged_loaded_as" ] ]
 
 /-- Every note. -/
 def augmentNotes : List AugmentNote := ruleAugmentNotes ++ typeAugmentNotes.flatten

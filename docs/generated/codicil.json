@@ -15,8 +15,17 @@
    ["Codicil.Types.ValueType",
     "Codicil.Types.DirectBase",
     "Codicil.Types.Verifier",
-    "Codicil.Types.ObjectType"],
+    "Codicil.Types.ObjectType",
+    "Codicil.Types.typedref_no_boxed_form"],
    "augments": []},
+  {"notes": [],
+   "id": "I.8.6.1.1",
+   "citedBy": ["Codicil.Types.ValueType", "Codicil.Types.typedref_no_boxed_form"],
+   "augments": [1006]},
+  {"notes": [],
+   "id": "I.8.6.1.3",
+   "citedBy": ["Codicil.Types.ValueType", "Codicil.Types.typedref_no_boxed_form"],
+   "augments": [1015]},
   {"notes":
    [{"reason":
      "The text under this heading adds a relation, covariant-return-compatible-with, that governs the overriding of methods. It changes no rule of the relations of §I.8.7.1, and no definition under `Codicil/Types/` uses the new relation, which the library does not define.",
@@ -77,6 +86,10 @@
     {"reason":
      "The text under this heading adds a relation, covariant-return-compatible-with, that governs the overriding of methods. It changes no rule of the relations of §I.8.7.1, and no definition under `Codicil/Types/` uses the new relation, which the library does not define.",
      "line": 892,
+     "by": "Codicil.Types.unmanaged_loaded_as"},
+    {"reason":
+     "The text under this heading adds a relation, covariant-return-compatible-with, that governs the overriding of methods. It changes no rule of the relations of §I.8.7.1, and no definition under `Codicil/Types/` uses the new relation, which the library does not define.",
+     "line": 892,
      "by": "Codicil.Types.controlled_assignable_differs"},
     {"reason":
      "The text under this heading adds a relation, covariant-return-compatible-with, that governs the overriding of methods. It changes no rule of the relations of §I.8.7.1, and no definition under `Codicil/Types/` uses the new relation, which the library does not define.",
@@ -134,6 +147,10 @@
      "The text under this heading changes item iv of the list on determining a type from a signature: only whether a calling convention is managed or unmanaged is part of a function pointer type. The model of method signature types (`Codicil.Types.Ty`) and the rules of compatible-with (`Codicil.Types.Compatible`, finding F-044) cite it. This definition takes method signature types as that model gives them, and the text changes nothing else that §I.8.7 defines.",
      "line": 955,
      "by": "Codicil.Types.verifier_refl"},
+    {"reason":
+     "The text under this heading changes item iv of the list on determining a type from a signature: only whether a calling convention is managed or unmanaged is part of a function pointer type. The model of method signature types (`Codicil.Types.Ty`) and the rules of compatible-with (`Codicil.Types.Compatible`, finding F-044) cite it. This definition takes method signature types as that model gives them, and the text changes nothing else that §I.8.7 defines.",
+     "line": 955,
+     "by": "Codicil.Types.unmanaged_loaded_as"},
     {"reason":
      "The text under this heading changes item iv of the list on determining a type from a signature: only whether a calling convention is managed or unmanaged is part of a function pointer type. The model of method signature types (`Codicil.Types.Ty`) and the rules of compatible-with (`Codicil.Types.Compatible`, finding F-044) cite it. This definition takes method signature types as that model gives them, and the text changes nothing else that §I.8.7 defines.",
      "line": 955,
@@ -201,6 +218,10 @@
     {"reason":
      "The text under this heading changes only the section from which the byref constraint is referenced, in the list on determining a type from a signature. It changes no definition of §I.8.7.",
      "line": 1019,
+     "by": "Codicil.Types.unmanaged_loaded_as"},
+    {"reason":
+     "The text under this heading changes only the section from which the byref constraint is referenced, in the list on determining a type from a signature. It changes no definition of §I.8.7.",
+     "line": 1019,
      "by": "Codicil.Types.controlled_assignable_differs"},
     {"reason":
      "The text under this heading changes only the section from which the byref constraint is referenced, in the list on determining a type from a signature. It changes no definition of §I.8.7.",
@@ -223,6 +244,7 @@
     "Codicil.Types.Verifier",
     "Codicil.Types.Closest",
     "Codicil.Types.verifier_refl",
+    "Codicil.Types.unmanaged_loaded_as",
     "Codicil.Types.controlled_assignable_differs",
     "Codicil.Types.Vectors.array_not_least"],
    "augments": [892, 955, 1019]},
@@ -466,7 +488,8 @@
    ["Codicil.Types.Reading",
     "Codicil.Types.Verification",
     "Codicil.Types.Intermediate",
-    "Codicil.Types.unmanaged_native_both"],
+    "Codicil.Types.unmanaged_native_both",
+    "Codicil.Types.unmanaged_loaded_as"],
    "augments": []},
   {"notes": [], "id": "I.12.3.2.1", "citedBy": ["Codicil.Types.Verification"], "augments": [1163]},
   {"notes": [],
@@ -647,11 +670,19 @@
    "augments": []},
   {"notes":
    [{"reason":
-     "The text under this heading changes what a managed pointer may point to, and permits a null managed pointer. It does not bear on the verification type of any type.",
+     "The text under this heading changes what a managed pointer may point to, and permits a null managed pointer. It does not bear on the verification type or the intermediate type of any type, or on the arithmetic on pointers that §III.1.1.5 lists.",
      "line": 1039,
      "by": "Codicil.Types.Verification"}],
    "id": "III.1.1",
    "citedBy": ["Codicil.Types.Verification"],
+   "augments": [1039]},
+  {"notes":
+   [{"reason":
+     "The text under this heading changes what a managed pointer may point to, and permits a null managed pointer. It does not bear on the verification type or the intermediate type of any type, or on the arithmetic on pointers that §III.1.1.5 lists.",
+     "line": 1039,
+     "by": "Codicil.Types.unmanaged_loaded_as"}],
+   "id": "III.1.1.5",
+   "citedBy": ["Codicil.Types.unmanaged_loaded_as"],
    "augments": [1039]},
   {"notes": [], "id": "III.1.1.5.1", "citedBy": ["Codicil.Types.Verification"], "augments": []},
   {"notes": [], "id": "III.1.5", "citedBy": ["add", "Codicil.addCell"], "augments": []},
@@ -723,6 +754,7 @@
     "Codicil.Types.certificate_iff",
     "Codicil.Types.Merge",
     "Codicil.Types.verifier_refl",
+    "Codicil.Types.typedref_no_boxed_form",
     "Codicil.Types.boxed_param_not_assignable",
     "Codicil.Types.controlled_merge",
     "Codicil.Types.region_list"],
@@ -865,7 +897,25 @@
     "Codicil.Exceptions.RethrowNotInFilterWithinCatch",
     "Codicil.Exceptions.RethrowAllowed"],
    "augments": []}],
- "rulings": [],
+ "rulings":
+ [{"observation": null,
+   "note":
+   "The maintainer's words: \"Rule 6 does not cover vectors.\" A ruling on the text does not end observation; a result that differs from it is recorded as a divergence and does not by itself change the ruling.",
+   "id": "R-001",
+   "finding": "F-030",
+   "date": "2026-12-20",
+   "chosen":
+   "No (`Rule6Shapes` under `Reading.working`): rule 6 relates general arrays of the same rank. A vector reaches a general array by no rule (`vector_not_compatible_general`). Under the other reading rule 5 would say nothing that rule 6 does not, and the standard treats a vector and a general array of rank 1 as different types.",
+   "basis": "a ruling that follows the text"},
+  {"observation": null,
+   "note":
+   "The maintainer's words: \"A reference type has no boxed form; boxing it gives the type itself (§III.4.1).\" The ruling also asked that a typed reference have no boxed form if §I.8.2.4 excludes typed references from the boxable types. It does, and the definitions were changed (`BoxableValue`).",
+   "id": "R-002",
+   "finding": "F-033",
+   "date": "2026-12-20",
+   "chosen":
+   "The boxed form is defined for value types other than a typed reference, and for generic parameters, only (`HasBoxedForm`, `BoxableValue`), and the relations say nothing of any other: rules 6 and 7 apply only when the boxed content is a value type that can be boxed, and boxed C has no base class and no interfaces. A typed reference has no boxed form (`typedref_no_boxed_form`). The text: §I.8.2.4 defines the boxed type \"For every value type\"; §III.1.8.1.1 extends the notion to generic parameters and to nothing else; and of box, §III.4.1 says \"When typeTok represents a non-nullable value type or a generic parameter, the resulting type is “boxed” typeTok; when typeTok is Nullable<T>, the resulting type is “boxed” T.\" and, of a reference type, \"the resulting type is typeTok.\"",
+   "basis": "a ruling that follows the text"}],
  "groups":
  [{"what": "The lines that the list of prefixes on an instruction adds to its rule.",
    "id": "prefixes",
@@ -1417,13 +1467,13 @@
    "ruling": null,
    "readings":
    [{"reading":
-     "An unmanaged pointer is a stack type of its own, distinct from native int, and ldind accepts an address of that type as correct CIL. This reading has only the punctuation of the description of ldind for it; §I.12.1.1.1 and §I.8.7 are against it.",
-     "effect": "verdictOnly"}],
+     "An unmanaged pointer is a stack type of its own, distinct from native int, and ldind accepts an address of that type as correct CIL. This reading has only the punctuation of the description of ldind for it; §I.12.1.1.1 and §I.8.7 are against it. Its effect on arithmetic: under the working choice a value loaded from a location of unmanaged pointer type is a native int, and adding an int32 or a native int to it is verifiable (Table III.2). Under this reading a rule can tell that the operand is a pointer, and §III.1.1.5 says of adding an integer to a pointer that \"None of these operations is allowed in verifiable code\"; §III.1.8 names \"the pointer arithmetic versions of add\" among the uses that are not verifiable. So this reading makes unverifiable an add that the working choice accepts. No rule for add under this reading is written.",
+     "effect": "rejectsMore"}],
    "pending": null,
    "number": 11,
    "kind": "ambiguous",
    "id": "F-011",
-   "couldReject": false,
+   "couldReject": true,
    "convention": null,
    "clauses": ["ldind.address"],
    "about":
@@ -1442,7 +1492,19 @@
     {"section": "I.8.7",
      "locator": "the definitions of reduced type and verification type",
      "kind": "standard",
-     "cite": "§I.8.7, the definitions of reduced type and verification type"}]},
+     "cite": "§I.8.7, the definitions of reduced type and verification type"},
+    {"section": "III.1.1.5",
+     "locator":
+     "paragraph 1 and the sentence after its list (\"None of these operations is allowed in verifiable code.\")",
+     "kind": "standard",
+     "cite":
+     "§III.1.1.5, paragraph 1 and the sentence after its list (\"None of these operations is allowed in verifiable code.\")"},
+    {"section": "III.1.8",
+     "locator":
+     "the paragraph beginning \"It is perfectly acceptable to generate correct CIL code that is not verifiable\"",
+     "kind": "standard",
+     "cite":
+     "§III.1.8, the paragraph beginning \"It is perfectly acceptable to generate correct CIL code that is not verifiable\""}]},
   {"workingChoice":
    "An addr that is neither a managed pointer nor a native int makes the instruction invalid: the Description names the types, among those tracked by the CLI, that the operand must have.",
    "summary":
@@ -1743,7 +1805,7 @@
      "cite":
      "§I.4.2, the list of markers of informative text (“[Note: … end note]”) and the last sentence (“Unless text is identified as being informative, it is normative.”)"}]},
   {"workingChoice":
-   "Not allowed: the rethrow is not within a filter that lies within the catch handler (`RethrowNotInFilterWithinCatch`, part of `RethrowAllowed`). This is taken under a convention that has been proposed to the maintainer and is not yet approved: where the text gives no ground to choose between readings, the reading that accepts less.",
+   "Not allowed: the rethrow is not within a filter that lies within the catch handler (`RethrowNotInFilterWithinCatch`, part of `RethrowAllowed`). This is taken under convention C-3: the text gives no ground to choose between the readings, the other reading accepts everything this one accepts and more, and the project's advisor, reading the passages independently, agrees that the text gives no ground.",
    "summary":
    "An exception entry may nest within the handler of another, so a filter may lie within a catch handler. A rethrow in that filter is enclosed in the catch handler, as the rule of Partition I asks. May it stand there? No text decides it, and the question has two layers. First: is a filter one of the “exception handlers embedded within that catch handler” of §III.4.24? §II.19 lists “handlers (fault, filter, catch, or finally)”, while §I.12.4.2.7 distinguishes a filter from a handler region. Second: is rethrow among the exits §III.3.34 allows from a filter, “except through the use of a throw instruction or executing the final endfilter instruction”? Its later sentence speaks of an exception “thrown inside the filter block” being intercepted. Author 2 raised this; author 1 allowed it without a finding.",
    "ruling": null,
@@ -1756,7 +1818,7 @@
    "kind": "conflict",
    "id": "F-061",
    "couldReject": false,
-   "convention": null,
+   "convention": "C-3",
    "clauses": [],
    "about":
    [{"section": "I.12.4.2.8.2.2",
@@ -2442,7 +2504,7 @@
      "cite":
      "§I.8.9.11, paragraph 1 (\"Object types form a single inheritance tree; interface types do not\")"}]},
   {"workingChoice":
-   "No (`ObjectType`): only the boxed forms of value types are object types. The merge of a boxed generic parameter with a type it is not already related to fails. The text gives no ground to choose between the readings. Under the working choice of finding F-028 the other reading gives the same merges. Together with either other reading of F-028 it accepts more, and this choice would then fall under a convention that has been proposed to the maintainer and is not yet approved: the reading that accepts less.",
+   "No (`ObjectType`): only the boxed forms of value types are object types. The merge of a boxed generic parameter with a type it is not already related to fails. The text gives no ground to choose between the readings. Under the working choice of finding F-028 the other reading gives the same merges. Together with either other reading of F-028 it accepts more, and this choice would then fall under convention C-3: the reading that accepts less. The convention is not applied while the two readings accept the same.",
    "summary":
    "Is the boxed form of a generic parameter an object type for rule 3 of the merge? The sentence that calls boxed types object types is a note, and §I.8.2.4 says it of the boxed form of a value type. Of the supertypes of a boxed generic parameter the relations name only its declared constraints (rule 8 of verifier-assignable-to); whether the default of §II.9.11, System.Object, is one of them is finding F-041.",
    "ruling": null,
@@ -2490,7 +2552,7 @@
    "No (`Rule6Shapes` under `Reading.working`): rule 6 relates general arrays of the same rank. A vector reaches a general array by no rule (`vector_not_compatible_general`). Under the other reading rule 5 would say nothing that rule 6 does not, and the standard treats a vector and a general array of rank 1 as different types.",
    "summary":
    "Rule 6 of compatible-with reads \"T is an array with rank r and element type V, and U is an array with the same rank r and element type W, and V is array-element-compatible-with W.\" Does it relate vectors, which rule 5 already covers, to general arrays of rank 1?",
-   "ruling": null,
+   "ruling": "R-001",
    "readings":
    [{"reading":
      "Author 2's (`Reading.vectorsInRule6`): rule 6 relates any two arrays of the same rank. int32[] and a general array of rank 1 of int32 are each compatible-with the other, and through rule 7 such a general array is compatible-with IList<int32>.",
@@ -2607,10 +2669,10 @@
      "kind": "standard",
      "cite": "§III.1.8.1.2.3, rules 4 and 5, and the note after them"}]},
   {"workingChoice":
-   "The boxed form is defined for value types and generic parameters only (`HasBoxedForm`), and the relations say nothing of any other: rules 6 and 7 apply only when the boxed content is a value type, and boxed C has no base class and no interfaces. The text: §I.8.2.4 defines the boxed type \"For every value type\"; §III.1.8.1.1 extends the notion to generic parameters and to nothing else; and of box, §III.4.1 says \"When typeTok represents a non-nullable value type or a generic parameter, the resulting type is “boxed” typeTok; when typeTok is Nullable<T>, the resulting type is “boxed” T.\" and, of a reference type, \"the resulting type is typeTok.\"",
+   "The boxed form is defined for value types other than a typed reference, and for generic parameters, only (`HasBoxedForm`, `BoxableValue`), and the relations say nothing of any other: rules 6 and 7 apply only when the boxed content is a value type that can be boxed, and boxed C has no base class and no interfaces. A typed reference has no boxed form (`typedref_no_boxed_form`). The text: §I.8.2.4 defines the boxed type \"For every value type\"; §III.1.8.1.1 extends the notion to generic parameters and to nothing else; and of box, §III.4.1 says \"When typeTok represents a non-nullable value type or a generic parameter, the resulting type is “boxed” typeTok; when typeTok is Nullable<T>, the resulting type is “boxed” T.\" and, of a reference type, \"the resulting type is typeTok.\"",
    "summary":
-   "Rules 6 and 7 of verifier-assignable-to speak of \"boxed V\". What is the boxed form of a type that is neither a value type nor a generic parameter, such as a class C, and what is it verifier-assignable-to? §III.2.1 speaks of \"a boxed thisType\" where thisType may be a reference type.",
-   "ruling": null,
+   "Rules 6 and 7 of verifier-assignable-to speak of \"boxed V\". What is the boxed form of a type that is neither a value type nor a generic parameter, such as a class C, and what is it verifier-assignable-to? §III.2.1 speaks of \"a boxed thisType\" where thisType may be a reference type. And has a typed reference, which is a value type, a boxed form? §I.8.2.4 defines a boxed type \"For every value type\", but excludes typed references from the boxable types, and §I.8.6.1.3 says of the typed reference type that \"It shall not be boxed\", words the augments document keeps where it moves the sentence.",
+   "ruling": "R-002",
    "readings":
    [{"reading":
      "Author 1's: rule 6 takes the base class of whatever V is, so boxed C, for a class C extending B, is verifier-assignable-to B. No instruction produces the boxed form of a class, so whether a verdict changes depends on how a rule forms \"a boxed thisType\" for a reference type (finding F-013); no rule uses these definitions yet.",
@@ -2619,7 +2681,7 @@
      "Author 2's: every boxed type other than a boxed enumeration or generic parameter has System.ValueType as its base, so boxed C is verifier-assignable-to System.ValueType and not to B. The same holds of its effect.",
      "effect": "notEstablished"},
     {"reading":
-     "A typed reference has no boxed form either: §I.8.2.4 defines a boxed type \"For every value type\", but excludes typed references from the boxable types, so no box instruction produces one. The definitions give a typed reference a boxed form with the base System.ValueType.",
+     "A typed reference has a boxed form like any other value type, with the base System.ValueType, as \"For every value type\" in §I.8.2.4 says when read alone. The definitions were written so before the ruling. No box instruction may be applied to a typed reference, so whether a verdict changes is not established.",
      "effect": "notEstablished"}],
    "pending": "No rule written so far uses this definition.",
    "number": 33,
@@ -2652,7 +2714,33 @@
     {"section": "III.1.8.1.1",
      "locator": "the paragraph \"In the verification semantics\"",
      "kind": "standard",
-     "cite": "§III.1.8.1.1, the paragraph \"In the verification semantics\""}]},
+     "cite": "§III.1.8.1.1, the paragraph \"In the verification semantics\""},
+    {"section": "I.8.2.4",
+     "locator":
+     "the list of boxable types, item 1 (\"A value type (including instantiations of generic value types) excluding typed references\")",
+     "kind": "standard",
+     "cite":
+     "§I.8.2.4, the list of boxable types, item 1 (\"A value type (including instantiations of generic value types) excluding typed references\")"},
+    {"section": "I.8.6.1.3",
+     "locator": "paragraph 4 (\"It shall not be boxed\")",
+     "kind": "standard",
+     "cite": "§I.8.6.1.3, paragraph 4 (\"It shall not be boxed\")"},
+    {"section": "I.8.6.1.3",
+     "kind": "augment",
+     "heading": "I.8.6.1.3",
+     "cite": "Augments, Ref Fields, “I.8.6.1.3”, amending §I.8.6.1.3",
+     "area": "Ref Fields"},
+    {"section": "I.8.6.1.1",
+     "locator":
+     "paragraph 1, to which the augments document adds the paragraphs on the typed reference",
+     "kind": "standard",
+     "cite":
+     "§I.8.6.1.1, paragraph 1, to which the augments document adds the paragraphs on the typed reference"},
+    {"section": "I.8.6.1.1",
+     "kind": "augment",
+     "heading": "I.8.6.1.1",
+     "cite": "Augments, Ref Fields, “I.8.6.1.1”, amending §I.8.6.1.1",
+     "area": "Ref Fields"}]},
   {"workingChoice":
    "The merge is defined as the working choice of finding F-028 reads the text, and the law is recorded as failing. Where rule 1 or rule 2 applies the result is a least upper bound (`comparable_least`).",
    "summary":
@@ -3436,7 +3524,7 @@
    "leftOut":
    "Custom modifiers (ignored by §I.8.7, item iii); array bounds; whether a type may occur where it is used; the instantiation of a generic declaration, which is taken as input, already applied, and is not checked.",
    "lean":
-   "/-- The types. Names are resolved: a declared type is identified by a number. A\nbuilt-in type and its name in the class library (Table I.1) are written the same way.\n`void` marks a method that returns no value; no location or value has it (§I.8.7,\nparagraph 1). -/\ninductive Ty where\n  /-- A built-in integer type; `unsigned` for the unsigned ones. -/\n  | integer (width : Width) (unsigned : Bool)\n  /-- An enumeration over an integer type (§II.14.3). -/\n  | enumeration (name : Nat) (width : Width) (unsigned : Bool)\n  /-- An enumeration over `bool` (§II.14.3). -/\n  | boolEnum (name : Nat)\n  /-- An enumeration over `char` (§II.14.3). -/\n  | charEnum (name : Nat)\n  | boolean | character | f32 | f64\n  /-- The floating-point type F (§I.8.7, \"Treatment of floating-point types\"). It is\n  an intermediate type and not a storage type. -/\n  | floating\n  | typedref\n  /-- A possibly instantiated class, delegate, interface or value type. -/\n  | named (kind : TypeKind) (name : Nat) (args : Args)\n  /-- A generic parameter. The number identifies the parameter with its binder. -/\n  | param (id : Nat)\n  | array (shape : ArrayShape) (elem : Ty)\n  /-- An unmanaged pointer type `T*` (§I.8.9.2). -/\n  | unmanaged (elem : Ty)\n  /-- A managed pointer type `T&` (§I.8.2.1.1). -/\n  | byref (elem : Ty)\n  /-- A controlled-mutability managed pointer to `elem` (§III.1.8.1.2.2). -/\n  | controlled (elem : Ty)\n  /-- The boxed form of `elem` (§I.8.2.4, §III.1.8.1.1). It is defined for a value\n  type and a generic parameter only (`HasBoxedForm`, finding F-033). -/\n  | boxed (elem : Ty)\n  /-- The null type (§III.1.8.1.2.1). -/\n  | null\n  | void\n  /-- A method signature type: the type of a method pointer. -/\n  | method (key : ConventionKey) (receiver : Receiver) (params : Args) (result : Ty)\n  deriving DecidableEq\n\n/-- A list of types. -/\ninductive Args where\n  | nil\n  | cons (head : Ty) (tail : Args)\n  deriving DecidableEq\n\n/-- The width of a built-in integer type (Table I.1, §I.8.2.2). -/\ninductive Width where\n  | w8 | w16 | w32 | w64 | native\n  deriving DecidableEq, Repr\n\n/-- The kind of a declared type that is named: a class, a delegate, an interface,\nor a value type (§I.8.9). Enumerations have their own constructors of `Ty`. -/\ninductive TypeKind where\n  | classType | delegate | iface | value\n  deriving DecidableEq, Repr\n\n/-- An array type is a vector, one of the \"single dimensional, zero-based arrays\n(also known as vectors)\", or a general array of some rank (§I.8.9.1). The rank of a\ngeneral array is `rankMinusOne + 1`: \"Zero-dimensional arrays are not supported\"\n(§I.8.9.1). -/\ninductive ArrayShape where\n  | vector\n  | general (rankMinusOne : Nat)\n  deriving DecidableEq, Repr\n\n/-- What a method signature type records of its calling convention: whether it is\nmanaged (the augments document, \"Function Pointer Type Identity\": \"the only important\nbit is whether the calling convention is managed or unmanaged\"), the number of generic\nparameters, and where a variable argument list starts, if it has one. Author 2 kept\nthe last two as parts of the signature (finding F-044). -/\nstructure ConventionKey where\n  managed : Bool\n  genericArity : Nat\n  varargAfter : Option Nat\n  deriving DecidableEq, Repr\n\n/-- How a method signature carries `this` (§I.8.7.1, method-signature\ncompatible-with, rule 1 and its note). `included`: the signature is for an instance\nmethod and its first parameter is the type of `this`. `explicitVariable`: a variable\nwhose signature has HASTHIS with EXPLICITTHIS, which the note says is \"unsupported by\nmethod-signature compatible-with\" (finding F-046). `missing`: the type of `this` is not\nknown. -/\ninductive Receiver where\n  | staticMethod | included | missing | explicitVariable\n  deriving DecidableEq, Repr\n\n/-- The variance declared on a generic parameter (§I.8.7.1, rule 8; §II.9.5). -/\ninductive Variance where\n  | invariant | covariant | contravariant\n  deriving DecidableEq, Repr\n\n/-- What a program declares. The base type and the interfaces are given already\ninstantiated: `extendsAt n a` is the type that `n` applied to the arguments `a`\nextends, \"with any occurrence of X1,...,Xn in S1,...,Sm replaced by the corresponding\nT1,...,Tn\" (§I.8.7, direct base class, rule 3), and `implementsAt t` the interfaces\nthat `t` is declared to implement, or to require if it is an interface, likewise\ninstantiated (§I.8.7, interfaces directly implemented, rule 1). `implementsAt` also\ngives the interfaces of the built-in value types, from their declarations in the class\nlibrary. `variance n` lists the declared generic parameters of `n` with their variance,\nand `constraints x` the type constraints declared on the generic parameter `x`. -/\nstructure Program where\n  objectName : Nat\n  arrayName : Nat\n  valueName : Nat\n  enumName : Nat\n  listName : Nat\n  extendsAt : Nat → Args → Option Ty\n  implementsAt : Ty → List Ty\n  variance : Nat → List Variance\n  constraints : Nat → List Ty\n\n/-- The number of types in a list. -/\ndef Args.length : Args → Nat\n  | .nil => 0\n  | .cons _ a => a.length + 1",
+   "/-- The types. Names are resolved: a declared type is identified by a number. A\nbuilt-in type and its name in the class library (Table I.1) are written the same way.\n`void` marks a method that returns no value; no location or value has it (§I.8.7,\nparagraph 1). -/\ninductive Ty where\n  /-- A built-in integer type; `unsigned` for the unsigned ones. -/\n  | integer (width : Width) (unsigned : Bool)\n  /-- An enumeration over an integer type (§II.14.3). -/\n  | enumeration (name : Nat) (width : Width) (unsigned : Bool)\n  /-- An enumeration over `bool` (§II.14.3). -/\n  | boolEnum (name : Nat)\n  /-- An enumeration over `char` (§II.14.3). -/\n  | charEnum (name : Nat)\n  | boolean | character | f32 | f64\n  /-- The floating-point type F (§I.8.7, \"Treatment of floating-point types\"). It is\n  an intermediate type and not a storage type. -/\n  | floating\n  | typedref\n  /-- A possibly instantiated class, delegate, interface or value type. -/\n  | named (kind : TypeKind) (name : Nat) (args : Args)\n  /-- A generic parameter. The number identifies the parameter with its binder. -/\n  | param (id : Nat)\n  | array (shape : ArrayShape) (elem : Ty)\n  /-- An unmanaged pointer type `T*` (§I.8.9.2). -/\n  | unmanaged (elem : Ty)\n  /-- A managed pointer type `T&` (§I.8.2.1.1). -/\n  | byref (elem : Ty)\n  /-- A controlled-mutability managed pointer to `elem` (§III.1.8.1.2.2). -/\n  | controlled (elem : Ty)\n  /-- The boxed form of `elem` (§I.8.2.4, §III.1.8.1.1). It is defined for a value\n  type other than a typed reference, and for a generic parameter, only (`HasBoxedForm`,\n  finding F-033). -/\n  | boxed (elem : Ty)\n  /-- The null type (§III.1.8.1.2.1). -/\n  | null\n  | void\n  /-- A method signature type: the type of a method pointer. -/\n  | method (key : ConventionKey) (receiver : Receiver) (params : Args) (result : Ty)\n  deriving DecidableEq\n\n/-- A list of types. -/\ninductive Args where\n  | nil\n  | cons (head : Ty) (tail : Args)\n  deriving DecidableEq\n\n/-- The width of a built-in integer type (Table I.1, §I.8.2.2). -/\ninductive Width where\n  | w8 | w16 | w32 | w64 | native\n  deriving DecidableEq, Repr\n\n/-- The kind of a declared type that is named: a class, a delegate, an interface,\nor a value type (§I.8.9). Enumerations have their own constructors of `Ty`. -/\ninductive TypeKind where\n  | classType | delegate | iface | value\n  deriving DecidableEq, Repr\n\n/-- An array type is a vector, one of the \"single dimensional, zero-based arrays\n(also known as vectors)\", or a general array of some rank (§I.8.9.1). The rank of a\ngeneral array is `rankMinusOne + 1`: \"Zero-dimensional arrays are not supported\"\n(§I.8.9.1). -/\ninductive ArrayShape where\n  | vector\n  | general (rankMinusOne : Nat)\n  deriving DecidableEq, Repr\n\n/-- What a method signature type records of its calling convention: whether it is\nmanaged (the augments document, \"Function Pointer Type Identity\": \"the only important\nbit is whether the calling convention is managed or unmanaged\"), the number of generic\nparameters, and where a variable argument list starts, if it has one. Author 2 kept\nthe last two as parts of the signature (finding F-044). -/\nstructure ConventionKey where\n  managed : Bool\n  genericArity : Nat\n  varargAfter : Option Nat\n  deriving DecidableEq, Repr\n\n/-- How a method signature carries `this` (§I.8.7.1, method-signature\ncompatible-with, rule 1 and its note). `included`: the signature is for an instance\nmethod and its first parameter is the type of `this`. `explicitVariable`: a variable\nwhose signature has HASTHIS with EXPLICITTHIS, which the note says is \"unsupported by\nmethod-signature compatible-with\" (finding F-046). `missing`: the type of `this` is not\nknown. -/\ninductive Receiver where\n  | staticMethod | included | missing | explicitVariable\n  deriving DecidableEq, Repr\n\n/-- The variance declared on a generic parameter (§I.8.7.1, rule 8; §II.9.5). -/\ninductive Variance where\n  | invariant | covariant | contravariant\n  deriving DecidableEq, Repr\n\n/-- What a program declares. The base type and the interfaces are given already\ninstantiated: `extendsAt n a` is the type that `n` applied to the arguments `a`\nextends, \"with any occurrence of X1,...,Xn in S1,...,Sm replaced by the corresponding\nT1,...,Tn\" (§I.8.7, direct base class, rule 3), and `implementsAt t` the interfaces\nthat `t` is declared to implement, or to require if it is an interface, likewise\ninstantiated (§I.8.7, interfaces directly implemented, rule 1). `implementsAt` also\ngives the interfaces of the built-in value types, from their declarations in the class\nlibrary. `variance n` lists the declared generic parameters of `n` with their variance,\nand `constraints x` the type constraints declared on the generic parameter `x`. -/\nstructure Program where\n  objectName : Nat\n  arrayName : Nat\n  valueName : Nat\n  enumName : Nat\n  listName : Nat\n  extendsAt : Nat → Args → Option Ty\n  implementsAt : Ty → List Ty\n  variance : Nat → List Variance\n  constraints : Nat → List Ty\n\n/-- The number of types in a list. -/\ndef Args.length : Args → Nat\n  | .nil => 0\n  | .cons _ a => a.length + 1",
    "id": "Codicil.Types.Ty",
    "findings": ["F-044", "F-046", "F-047", "F-050"],
    "file": "Codicil/Types/Types.lean",
@@ -3532,17 +3620,22 @@
    "others":
    ["Codicil.Types.valueType",
     "Codicil.Types.valueType_iff",
+    "Codicil.Types.BoxableValue",
+    "Codicil.Types.boxableValue",
+    "Codicil.Types.boxableValue_iff",
+    "Codicil.Types.BoxableValue.valueType",
     "Codicil.Types.HasBoxedForm",
     "Codicil.Types.hasBoxedForm",
     "Codicil.Types.hasBoxedForm_iff"],
    "onFail": null,
    "leftOut": null,
    "lean":
-   "/-- Is the type a value type? The built-in value types of Table I.1, the\nenumerations, and the declared value types. F is not: it is not a storage type\n(§I.8.7, informative text, \"intermediate types\"). -/\ndef ValueType : Ty → Prop\n  | .integer .. | .enumeration .. | .boolEnum _ | .charEnum _ | .boolean | .character\n  | .f32 | .f64 | .typedref => True\n  | .named k _ _ => k = .value\n  | _ => False\n\n/-- The executable form of `ValueType`. -/\ndef valueType : Ty → Bool\n  | .integer .. | .enumeration .. | .boolEnum _ | .charEnum _ | .boolean | .character\n  | .f32 | .f64 | .typedref => true\n  | .named k _ _ => k == .value\n  | _ => false\n\ntheorem valueType_iff (t : Ty) : ValueType t ↔ valueType t = true\n  -- proved in the file\n\n/-- The types whose boxed form is defined: \"For every value type, the CTS defines a\ncorresponding reference type called the boxed type\" (§I.8.2.4, paragraph 1), and\n\"This notion of boxed type is extended to generic parameters\" (§III.1.8.1.1). Under\nthe working choice of finding F-033 the relations say nothing of the boxed form of any\nother type.\n\nThis is not the standard's notion of a *boxable* type, the types the box instruction\ncan be applied to (§I.8.2.4): that includes the reference types other than managed\npointers, whose boxing gives the same type (§III.4.1), and excludes typed references,\nwhich are value types.\nWhether a typed reference has a boxed form is part of finding F-033. -/\ndef HasBoxedForm (t : Ty) : Prop := ValueType t ∨ ∃ x, t = .param x\n\n/-- The executable form of `HasBoxedForm`. -/\ndef hasBoxedForm (t : Ty) : Bool :=\n  valueType t || match t with\n    | .param _ => true\n    | _ => false\n\ntheorem hasBoxedForm_iff (t : Ty) : HasBoxedForm t ↔ hasBoxedForm t = true\n  -- proved in the file",
+   "/-- Is the type a value type? The built-in value types of Table I.1, the\nenumerations, and the declared value types. F is not: it is not a storage type\n(§I.8.7, informative text, \"intermediate types\"). -/\ndef ValueType : Ty → Prop\n  | .integer .. | .enumeration .. | .boolEnum _ | .charEnum _ | .boolean | .character\n  | .f32 | .f64 | .typedref => True\n  | .named k _ _ => k = .value\n  | _ => False\n\n/-- The executable form of `ValueType`. -/\ndef valueType : Ty → Bool\n  | .integer .. | .enumeration .. | .boolEnum _ | .charEnum _ | .boolean | .character\n  | .f32 | .f64 | .typedref => true\n  | .named k _ _ => k == .value\n  | _ => false\n\ntheorem valueType_iff (t : Ty) : ValueType t ↔ valueType t = true\n  -- proved in the file\n\n/-- The value types that can be boxed: every value type except a typed reference.\n§I.8.2.4 lists the boxable types, and the first is \"A value type (including\ninstantiations of generic value types) excluding typed references\". §I.8.6.1.3 says of\nthe typed reference type that \"It shall not be boxed\", and the augments document,\nunder \"Ref Fields\", moves that sentence to §I.8.6.1.1 and keeps those words. The\nmaintainer ruled on finding F-033 that a typed reference has no boxed form (R-002). -/\ndef BoxableValue : Ty → Prop\n  | .typedref => False\n  | t => ValueType t\n\n/-- The executable form of `BoxableValue`. -/\ndef boxableValue : Ty → Bool\n  | .typedref => false\n  | t => valueType t\n\ntheorem boxableValue_iff (t : Ty) : BoxableValue t ↔ boxableValue t = true\n  -- proved in the file\n\n/-- A boxable value type is a value type. -/\ntheorem BoxableValue.valueType {t : Ty} (h : BoxableValue t) : ValueType t\n  -- proved in the file\n\n/-- The types whose boxed form is defined: \"For every value type, the CTS defines a\ncorresponding reference type called the boxed type\" (§I.8.2.4, paragraph 1), and\n\"This notion of boxed type is extended to generic parameters\" (§III.1.8.1.1). By the\nruling on finding F-033 (R-002) no other type has a boxed form, and a typed reference,\nalthough it is a value type, has none either (`BoxableValue`).\n\nThis is not the standard's notion of a *boxable* type, the types the box instruction\ncan be applied to (§I.8.2.4): that includes the reference types other than managed\npointers, whose boxing gives the same type (§III.4.1). -/\ndef HasBoxedForm (t : Ty) : Prop := BoxableValue t ∨ ∃ x, t = .param x\n\n/-- The executable form of `HasBoxedForm`. -/\ndef hasBoxedForm (t : Ty) : Bool :=\n  boxableValue t || match t with\n    | .param _ => true\n    | _ => false\n\ntheorem hasBoxedForm_iff (t : Ty) : HasBoxedForm t ↔ hasBoxedForm t = true\n  -- proved in the file",
    "id": "Codicil.Types.ValueType",
    "findings": ["F-033"],
    "file": "Codicil/Types/Types.lean",
-   "defines": "the value types, and the types whose boxed form is defined",
+   "defines":
+   "the value types, the value types that can be boxed, and the types whose boxed form is defined",
    "cites":
    [{"section": "I.8.2.4",
      "locator":
@@ -3550,6 +3643,32 @@
      "kind": "standard",
      "cite":
      "§I.8.2.4, paragraph 1, sentence 1 (\"For every value type, the CTS defines a corresponding reference type called the boxed type.\")"},
+    {"section": "I.8.2.4",
+     "locator":
+     "the list of boxable types, item 1 (\"A value type (including instantiations of generic value types) excluding typed references\")",
+     "kind": "standard",
+     "cite":
+     "§I.8.2.4, the list of boxable types, item 1 (\"A value type (including instantiations of generic value types) excluding typed references\")"},
+    {"section": "I.8.6.1.3",
+     "locator": "paragraph 4 (\"It shall not be boxed\")",
+     "kind": "standard",
+     "cite": "§I.8.6.1.3, paragraph 4 (\"It shall not be boxed\")"},
+    {"section": "I.8.6.1.3",
+     "kind": "augment",
+     "heading": "I.8.6.1.3",
+     "cite": "Augments, Ref Fields, “I.8.6.1.3”, amending §I.8.6.1.3",
+     "area": "Ref Fields"},
+    {"section": "I.8.6.1.1",
+     "locator":
+     "paragraph 1, to which the augments document adds the paragraphs on the typed reference",
+     "kind": "standard",
+     "cite":
+     "§I.8.6.1.1, paragraph 1, to which the augments document adds the paragraphs on the typed reference"},
+    {"section": "I.8.6.1.1",
+     "kind": "augment",
+     "heading": "I.8.6.1.1",
+     "cite": "Augments, Ref Fields, “I.8.6.1.1”, amending §I.8.6.1.1",
+     "area": "Ref Fields"},
     {"section": "III.1.8.1.1",
      "locator":
      "the paragraph \"In the verification semantics\" (\"This notion of boxed type is extended to generic parameters\")",
@@ -3768,7 +3887,7 @@
    "onFail": null,
    "leftOut": null,
    "lean":
-   "/-- \"The direct base class of a type T is the following:\n1. If T is an array type (zero-based single-dimensional, or general) then its direct\n   base class is System.Array.\n2. If T is an interface type, then its direct base class is System.Object.\n3. If T is of the form N<{Xi ← Ti}>, and N is declared to extend a type U of the form\n   M<{Yj ← Sj}>, then the direct base class of T is U with any occurrence of\n   X1,...,Xn in S1,...,Sm replaced by the corresponding T1,...,Tn.\n4. For any other form of type T, there is no direct base class.\" (§I.8.7,\nDefinitions)\n\nThe note after rule 4 says that \"only System.Object itself, the unboxed form of a value\ntype, and generic parameters have no direct base class\". An unboxed value type is\ngiven none. The boxed form of a value type has the base that §I.8.9.10 gives it:\n\"Boxed value types shall inherit directly from System.ValueType unless they are\nenumerations, in which case, they shall inherit from System.Enum\" (finding F-045). A\nboxed generic parameter has none. The boxed form of any other type is outside what the\nrelations speak of, and is given none (finding F-033). -/\ndef DirectBase (p : Program) (t : Ty) (u : Option Ty) : Prop :=\n  match t with\n  | .array .. => u = some (.named .classType p.arrayName .nil)\n  | .named .iface _ _ => u = some (.named .classType p.objectName .nil)\n  | .named .classType n a | .named .delegate n a => u = p.extendsAt n a\n  | .boxed (.enumeration ..) | .boxed (.boolEnum _) | .boxed (.charEnum _) =>\n    u = some (.named .classType p.enumName .nil)\n  | .boxed v => ValueType v ∧ u = some (.named .classType p.valueName .nil) ∨ ¬ ValueType v ∧ u = none\n  | _ => u = none\n\ndef directBase (p : Program) (t : Ty) : Option Ty :=\n  match t with\n  | .array .. => some (.named .classType p.arrayName .nil)\n  | .named .iface _ _ => some (.named .classType p.objectName .nil)\n  | .named .classType n a | .named .delegate n a => p.extendsAt n a\n  | .boxed (.enumeration ..) | .boxed (.boolEnum _) | .boxed (.charEnum _) =>\n    some (.named .classType p.enumName .nil)\n  | .boxed v => if valueType v then some (.named .classType p.valueName .nil) else none\n  | _ => none\n\ntheorem directBase_iff (p : Program) (t : Ty) (u : Option Ty) :\n    DirectBase p t u ↔ u = directBase p t\n  -- proved in the file",
+   "/-- \"The direct base class of a type T is the following:\n1. If T is an array type (zero-based single-dimensional, or general) then its direct\n   base class is System.Array.\n2. If T is an interface type, then its direct base class is System.Object.\n3. If T is of the form N<{Xi ← Ti}>, and N is declared to extend a type U of the form\n   M<{Yj ← Sj}>, then the direct base class of T is U with any occurrence of\n   X1,...,Xn in S1,...,Sm replaced by the corresponding T1,...,Tn.\n4. For any other form of type T, there is no direct base class.\" (§I.8.7,\nDefinitions)\n\nThe note after rule 4 says that \"only System.Object itself, the unboxed form of a value\ntype, and generic parameters have no direct base class\". An unboxed value type is\ngiven none. The boxed form of a value type has the base that §I.8.9.10 gives it:\n\"Boxed value types shall inherit directly from System.ValueType unless they are\nenumerations, in which case, they shall inherit from System.Enum\" (finding F-045). A\nboxed generic parameter has none. No other type has a boxed form, a typed reference\nincluded, and `boxed` of such a type is given none (finding F-033, ruled). -/\ndef DirectBase (p : Program) (t : Ty) (u : Option Ty) : Prop :=\n  match t with\n  | .array .. => u = some (.named .classType p.arrayName .nil)\n  | .named .iface _ _ => u = some (.named .classType p.objectName .nil)\n  | .named .classType n a | .named .delegate n a => u = p.extendsAt n a\n  | .boxed (.enumeration ..) | .boxed (.boolEnum _) | .boxed (.charEnum _) =>\n    u = some (.named .classType p.enumName .nil)\n  | .boxed v =>\n    BoxableValue v ∧ u = some (.named .classType p.valueName .nil) ∨ ¬ BoxableValue v ∧ u = none\n  | _ => u = none\n\ndef directBase (p : Program) (t : Ty) : Option Ty :=\n  match t with\n  | .array .. => some (.named .classType p.arrayName .nil)\n  | .named .iface _ _ => some (.named .classType p.objectName .nil)\n  | .named .classType n a | .named .delegate n a => p.extendsAt n a\n  | .boxed (.enumeration ..) | .boxed (.boolEnum _) | .boxed (.charEnum _) =>\n    some (.named .classType p.enumName .nil)\n  | .boxed v => if boxableValue v then some (.named .classType p.valueName .nil) else none\n  | _ => none\n\ntheorem directBase_iff (p : Program) (t : Ty) (u : Option Ty) :\n    DirectBase p t u ↔ u = directBase p t\n  -- proved in the file",
    "id": "Codicil.Types.DirectBase",
    "findings": ["F-045", "F-033"],
    "file": "Codicil/Types/Functions.lean",
@@ -3848,7 +3967,7 @@
    "leftOut":
    "Covariant-return-compatible-with, which the augments document adds under §I.8.7.1, is not defined: it governs overriding, and none of the three relations uses it.",
    "lean":
-   "/-- Compatible-with on signature types (§I.8.7.1), under the working choices. -/\nabbrev Compatible (p : Program) (t u : Ty) : Prop := Holds p Reading.working (.sig t u)\n\n/-- The relations of §I.8.7 and §III.1.8.1.2.3, rule by rule. -/\ninductive Holds (p : Program) (rd : Reading) : Fact → Prop where\n  /- §I.8.7.1: \"A signature type T is compatible-with a signature type U if and only\n  if at least one of the following holds. [Formally, the compatible-with relation is\n  the smallest relation that is closed under the following rules.]\" -/\n  /-- \"1. T is identical to U.\" -/\n  | same {t : Ty} : Holds p rd (.sig t t)\n  /-- \"2. There exists some V such that T is compatible-with V and V is\n  compatible-with U.\" -/\n  | through {t v u : Ty} : Holds p rd (.sig t v) → Holds p rd (.sig v u) → Holds p rd (.sig t u)\n  /-- \"3. T is a reference type, and U is the direct base class of T.\" -/\n  | parent {t u : Ty} : reference t = true → directBase p t = some u → Holds p rd (.sig t u)\n  /-- \"4. T is a reference type, and U is an interface directly implemented by T.\" -/\n  | implements {t u : Ty} : reference t = true → u ∈ interfaces p t → Holds p rd (.sig t u)\n  /-- \"5. T is a zero-based rank-1 array V[], and U is a zero-based rank-1 array W[],\n  and V is array-element-compatible-with W.\" -/\n  | vectors {v w : Ty} : Holds p rd (.elem v w) →\n      Holds p rd (.sig (.array .vector v) (.array .vector w))\n  /-- \"6. T is an array with rank r and element type V, and U is an array with the\n  same rank r and element type W, and V is array-element-compatible-with W.\"\n  (finding F-030) -/\n  | arrays {s z : ArrayShape} {v w : Ty} : Rule6Shapes rd s z → Holds p rd (.elem v w) →\n      Holds p rd (.sig (.array s v) (.array z w))\n  /-- \"7. T is a zero-based rank-1 array V[], and U is IList<W>, and V is\n  array-element-compatible-with W.\" -/\n  | list {v w : Ty} : Holds p rd (.elem v w) →\n      Holds p rd (.sig (.array .vector v) (.named .iface p.listName (.cons w .nil)))\n  /-- \"8. T is D<T1,…,Tn> and U is D<U1,…,Un> for some interface or delegate type D\n  with variance declarations var_1 to var_n, and for each i from 1 to n, one of the\n  following holds: …\" -/\n  | variant {k : TypeKind} {n : Nat} {a b : Args} : (k = .iface ∨ k = .delegate) →\n      Holds p rd (.args (p.variance n) a b) → Holds p rd (.sig (.named k n a) (.named k n b))\n  /-- Rule 8, when no parameter is left. -/\n  | empty : Holds p rd (.args [] .nil .nil)\n  /-- \"a. var_i = none (no variance), and Ti is identical to Ui\" -/\n  | invariant {ds : List Variance} {t : Ty} {a b : Args} : Holds p rd (.args ds a b) →\n      Holds p rd (.args (.invariant :: ds) (.cons t a) (.cons t b))\n  /-- \"b. var_i = + (covariance), and Ti is compatible-with Ui\" -/\n  | covariant {ds : List Variance} {t u : Ty} {a b : Args} : Holds p rd (.sig t u) →\n      Holds p rd (.args ds a b) → Holds p rd (.args (.covariant :: ds) (.cons t a) (.cons u b))\n  /-- \"c. var_i = - (contravariance), and Ui is compatible-with Ti\" -/\n  | contravariant {ds : List Variance} {t u : Ty} {a b : Args} : Holds p rd (.sig u t) →\n      Holds p rd (.args ds a b) → Holds p rd (.args (.contravariant :: ds) (.cons t a) (.cons u b))\n  /-- \"9. T and U are method signatures and T is method-signature compatible-with U.\" -/\n  | methods {t u : Ty} : Holds p rd (.method t u) → Holds p rd (.sig t u)\n  /- §I.8.7.1: \"A signature type T is array-element-compatible-with a signature type U\n  if and only if T has underlying type V and U has underlying type W and either:\" -/\n  /-- \"1. V is compatible-with W; or\" -/\n  | elements {t u : Ty} : Holds p rd (.sig (underlying t) (underlying u)) → Holds p rd (.elem t u)\n  /-- \"2. V and W have the same reduced type.\" -/\n  | bits {t u : Ty} : reduced (underlying t) = reduced (underlying u) → Holds p rd (.elem t u)\n  /-- §I.8.7.1: \"A method signature type T is method-signature compatible-with a method\n  signature type U if and only if: 1. For each signature, independently, if the\n  signature is for an instance method it carries the type of this. […] 2. The calling\n  conventions of T and U shall match exactly, ignoring the distinction between static\n  and instance methods … 3. For each parameter type of P of T, and corresponding type Q\n  of U, P is assignable-to Q. 4. For the return type P of T, and return type Q of U, Q\n  is assignable-to P.\"\n\n  Rule 1: each receiver is static or carried as the first parameter (finding F-046).\n  Rule 2: the two share one convention key (finding F-044). Rule 3: the parameter lists\n  are paired off to the end of both, so they have the same length (finding F-043). The\n  directions of rules 3 and 4 are the standard's, as printed. -/\n  | signature {c : ConventionKey} {i j : Receiver} {a b : Args} {t u : Ty} :\n      (i = .staticMethod ∨ i = .included) → (j = .staticMethod ∨ j = .included) →\n      Holds p rd (.params a b) → Holds p rd (.assign u t) →\n      Holds p rd (.method (.method c i a t) (.method c j b u))\n  /-- Rule 3 of method-signature compatible-with, when no parameter is left. -/\n  | noParams : Holds p rd (.params .nil .nil)\n  /-- Rule 3, for one pair of corresponding parameters. -/\n  | nextParam {t u : Ty} {a b : Args} : Holds p rd (.assign t u) → Holds p rd (.params a b) →\n      Holds p rd (.params (.cons t a) (.cons u b))\n  /- §I.8.7.2: \"A location type T is compatible-with a location type U if and only if\n  one of the following holds.\" -/\n  /-- \"1. T and U are not managed pointer types and T is compatible-with U according to\n  the definition in §I.8.7.1.\" -/\n  | ordinary {t u : Ty} : managed rd t = false → managed rd u = false → Holds p rd (.sig t u) →\n      Holds p rd (.loc t u)\n  /-- \"2. T and U are both managed pointer types and T is pointer-element-compatible-with\n  U.\" -/\n  | pointers {v w : Ty} : Holds p rd (.pointer (.byref v) (.byref w)) →\n      Holds p rd (.loc (.byref v) (.byref w))\n  /-- \"A managed pointer type T is pointer-element-compatible-with a managed pointer type\n  U if and only if T has verification type V and U has verification type W and V is\n  identical to W.\" (§I.8.7.2) -/\n  | pointerEq {v w : Ty} : verificationIn rd (.byref v) = verificationIn rd (.byref w) →\n      Holds p rd (.pointer (.byref v) (.byref w))\n  /- §I.8.7.3: \"A location type T is assignable-to a location type U if one of the\n  following holds:\" -/\n  /-- \"1. T is identical to U.\" -/\n  | identity {t : Ty} : Holds p rd (.assign t t)\n  /-- \"2. There exists some V such that T is assignable-to V and V is assignable-to U.\" -/\n  | chain {t v u : Ty} : Holds p rd (.assign t v) → Holds p rd (.assign v u) →\n      Holds p rd (.assign t u)\n  /-- \"3. T has intermediate type V, U has intermediate type W, and V is identical to W.\" -/\n  | representation {t u : Ty} : intermediateIn rd t = intermediateIn rd u → Holds p rd (.assign t u)\n  /-- \"4. T has intermediate type native int and U has intermediate type int32, or\n  vice-versa.\" The first half. -/\n  | native32 {t u : Ty} : intermediateIn rd t = .integer .native false →\n      intermediateIn rd u = .integer .w32 false → Holds p rd (.assign t u)\n  /-- Rule 4, \"or vice-versa\". -/\n  | toNative {t u : Ty} : intermediateIn rd t = .integer .w32 false →\n      intermediateIn rd u = .integer .native false → Holds p rd (.assign t u)\n  /-- \"5. T is compatible-with U.\" Compatible-with on location types (§I.8.7.2). -/\n  | compatible {t u : Ty} : Holds p rd (.loc t u) → Holds p rd (.assign t u)\n  /- §III.1.8.1.2.3: \"A type Q is verifier-assignable-to R (sometimes written R := Q)\n  if and only if T is the verification type of Q, and U is the verification type of R,\n  and at least one of the following holds:\" -/\n  /-- \"1. T is identical to U.\" -/\n  | equal {t : Ty} : Holds p rd (.ver t t)\n  /-- \"2. There exists some V such that T is verifier-assignable-to V and V is\n  verifier-assignable-to U.\" Verifier-assignable-to is the rules applied to\n  verification types, so each of the three is taken to its verification type. -/\n  | via {t v u : Ty} : Holds p rd (.ver (verificationIn rd t) (verificationIn rd v)) →\n      Holds p rd (.ver (verificationIn rd v) (verificationIn rd u)) → Holds p rd (.ver t u)\n  /-- \"3. T is assignable-to U according to the rules in §I.8.7.3.\" -/\n  | assignment {t u : Ty} : Holds p rd (.assign t u) → Holds p rd (.ver t u)\n  /-- \"4. T is a controlled-mutability managed pointer type to type V and U is a\n  controlled-mutability managed pointer type to type W and V is\n  pointer-element-assignable-to W.\" Pointer-element-assignable-to is read as\n  pointer-element-compatible-with on V& and W& (finding F-039). -/\n  | controlled {v w : Ty} : Holds p rd (.pointer (.byref v) (.byref w)) →\n      Holds p rd (.ver (.controlled v) (.controlled w))\n  /-- \"5. T is a managed pointer type V& and U is a controlled-mutability managed\n  pointer type to type W and V is pointer-element-assignable-to W.\" -/\n  | restrict {v w : Ty} : Holds p rd (.pointer (.byref v) (.byref w)) →\n      Holds p rd (.ver (.byref v) (.controlled w))\n  /-- \"6. T is boxed V and U is the immediate base class of V.\" The immediate base\n  class of V is the base class of its boxed form (finding F-045), which exists only\n  when V is a value type (finding F-033). -/\n  | boxParent {v u : Ty} : directBase p (.boxed v) = some u → Holds p rd (.ver (.boxed v) u)\n  /-- \"7. T is boxed V and U is an interface directly implemented by V.\" Only when V is\n  a value type (finding F-033). -/\n  | boxInterface {v u : Ty} : valueType v = true → u ∈ interfaces p v →\n      Holds p rd (.ver (.boxed v) u)\n  /-- \"8. T is boxed X for a generic parameter X and V is a generic constraint declared\n  on parameter X.\" V is read as U (finding F-040). -/\n  | constraintType {n : Nat} {u : Ty} : u ∈ p.constraints n → Holds p rd (.ver (.boxed (.param n)) u)\n  /-- \"9. T is the null type, and U is a reference type.\" -/\n  | nullRef {u : Ty} : reference u = true → Holds p rd (.ver .null u)\n\n/-- The judgments the relations are made of. `ver t u` is a rule of\nverifier-assignable-to applied to `t` and `u`, which are already verification types. -/\ninductive Fact where\n  /-- compatible-with on signature types, §I.8.7.1 -/\n  | sig (t u : Ty)\n  /-- rule 8 of compatible-with: the arguments `a` and `b` agree under the variances `ds` -/\n  | args (ds : List Variance) (a b : Args)\n  /-- array-element-compatible-with, §I.8.7.1 -/\n  | elem (t u : Ty)\n  /-- method-signature compatible-with, §I.8.7.1 -/\n  | method (t u : Ty)\n  /-- rule 3 of method-signature compatible-with: each parameter is assignable-to its\n  counterpart -/\n  | params (a b : Args)\n  /-- compatible-with on location types, §I.8.7.2 -/\n  | loc (t u : Ty)\n  /-- pointer-element-compatible-with, §I.8.7.2 -/\n  | pointer (t u : Ty)\n  /-- assignable-to, §I.8.7.3 -/\n  | assign (t u : Ty)\n  /-- the rules of verifier-assignable-to, §III.1.8.1.2.3, on verification types -/\n  | ver (t u : Ty)\n  deriving DecidableEq\n\n/-- The rank of an array (§II.14.2): 1 for a vector. -/\ndef rank : ArrayShape → Nat\n  | .vector => 1\n  | .general n => n + 1\n\n/-- The two array shapes that rule 6 of compatible-with relates: \"T is an array with\nrank r … and U is an array with the same rank r\". Under the working choice of finding\nF-030 rule 6 is about general arrays, and vectors are left to rules 5 and 7; under\n`Reading.vectorsInRule6` it relates any two arrays of the same rank. -/\ndef Rule6Shapes (rd : Reading) (s z : ArrayShape) : Prop :=\n  rank s = rank z ∧ (rd.rule6Vectors = true ∨ (s ≠ .vector ∧ z ≠ .vector))\n\n/-- The executable form of `Rule6Shapes`. -/\ndef rule6Shapes (rd : Reading) (s z : ArrayShape) : Bool :=\n  rank s == rank z && (rd.rule6Vectors || (s != .vector && z != .vector))\n\ntheorem rule6Shapes_iff (rd : Reading) (s z : ArrayShape) :\n    Rule6Shapes rd s z ↔ rule6Shapes rd s z = true\n  -- proved in the file",
+   "/-- Compatible-with on signature types (§I.8.7.1), under the working choices. -/\nabbrev Compatible (p : Program) (t u : Ty) : Prop := Holds p Reading.working (.sig t u)\n\n/-- The relations of §I.8.7 and §III.1.8.1.2.3, rule by rule. -/\ninductive Holds (p : Program) (rd : Reading) : Fact → Prop where\n  /- §I.8.7.1: \"A signature type T is compatible-with a signature type U if and only\n  if at least one of the following holds. [Formally, the compatible-with relation is\n  the smallest relation that is closed under the following rules.]\" -/\n  /-- \"1. T is identical to U.\" -/\n  | same {t : Ty} : Holds p rd (.sig t t)\n  /-- \"2. There exists some V such that T is compatible-with V and V is\n  compatible-with U.\" -/\n  | through {t v u : Ty} : Holds p rd (.sig t v) → Holds p rd (.sig v u) → Holds p rd (.sig t u)\n  /-- \"3. T is a reference type, and U is the direct base class of T.\" -/\n  | parent {t u : Ty} : reference t = true → directBase p t = some u → Holds p rd (.sig t u)\n  /-- \"4. T is a reference type, and U is an interface directly implemented by T.\" -/\n  | implements {t u : Ty} : reference t = true → u ∈ interfaces p t → Holds p rd (.sig t u)\n  /-- \"5. T is a zero-based rank-1 array V[], and U is a zero-based rank-1 array W[],\n  and V is array-element-compatible-with W.\" -/\n  | vectors {v w : Ty} : Holds p rd (.elem v w) →\n      Holds p rd (.sig (.array .vector v) (.array .vector w))\n  /-- \"6. T is an array with rank r and element type V, and U is an array with the\n  same rank r and element type W, and V is array-element-compatible-with W.\"\n  (finding F-030) -/\n  | arrays {s z : ArrayShape} {v w : Ty} : Rule6Shapes rd s z → Holds p rd (.elem v w) →\n      Holds p rd (.sig (.array s v) (.array z w))\n  /-- \"7. T is a zero-based rank-1 array V[], and U is IList<W>, and V is\n  array-element-compatible-with W.\" -/\n  | list {v w : Ty} : Holds p rd (.elem v w) →\n      Holds p rd (.sig (.array .vector v) (.named .iface p.listName (.cons w .nil)))\n  /-- \"8. T is D<T1,…,Tn> and U is D<U1,…,Un> for some interface or delegate type D\n  with variance declarations var_1 to var_n, and for each i from 1 to n, one of the\n  following holds: …\" -/\n  | variant {k : TypeKind} {n : Nat} {a b : Args} : (k = .iface ∨ k = .delegate) →\n      Holds p rd (.args (p.variance n) a b) → Holds p rd (.sig (.named k n a) (.named k n b))\n  /-- Rule 8, when no parameter is left. -/\n  | empty : Holds p rd (.args [] .nil .nil)\n  /-- \"a. var_i = none (no variance), and Ti is identical to Ui\" -/\n  | invariant {ds : List Variance} {t : Ty} {a b : Args} : Holds p rd (.args ds a b) →\n      Holds p rd (.args (.invariant :: ds) (.cons t a) (.cons t b))\n  /-- \"b. var_i = + (covariance), and Ti is compatible-with Ui\" -/\n  | covariant {ds : List Variance} {t u : Ty} {a b : Args} : Holds p rd (.sig t u) →\n      Holds p rd (.args ds a b) → Holds p rd (.args (.covariant :: ds) (.cons t a) (.cons u b))\n  /-- \"c. var_i = - (contravariance), and Ui is compatible-with Ti\" -/\n  | contravariant {ds : List Variance} {t u : Ty} {a b : Args} : Holds p rd (.sig u t) →\n      Holds p rd (.args ds a b) → Holds p rd (.args (.contravariant :: ds) (.cons t a) (.cons u b))\n  /-- \"9. T and U are method signatures and T is method-signature compatible-with U.\" -/\n  | methods {t u : Ty} : Holds p rd (.method t u) → Holds p rd (.sig t u)\n  /- §I.8.7.1: \"A signature type T is array-element-compatible-with a signature type U\n  if and only if T has underlying type V and U has underlying type W and either:\" -/\n  /-- \"1. V is compatible-with W; or\" -/\n  | elements {t u : Ty} : Holds p rd (.sig (underlying t) (underlying u)) → Holds p rd (.elem t u)\n  /-- \"2. V and W have the same reduced type.\" -/\n  | bits {t u : Ty} : reduced (underlying t) = reduced (underlying u) → Holds p rd (.elem t u)\n  /-- §I.8.7.1: \"A method signature type T is method-signature compatible-with a method\n  signature type U if and only if: 1. For each signature, independently, if the\n  signature is for an instance method it carries the type of this. […] 2. The calling\n  conventions of T and U shall match exactly, ignoring the distinction between static\n  and instance methods … 3. For each parameter type of P of T, and corresponding type Q\n  of U, P is assignable-to Q. 4. For the return type P of T, and return type Q of U, Q\n  is assignable-to P.\"\n\n  Rule 1: each receiver is static or carried as the first parameter (finding F-046).\n  Rule 2: the two share one convention key (finding F-044). Rule 3: the parameter lists\n  are paired off to the end of both, so they have the same length (finding F-043). The\n  directions of rules 3 and 4 are the standard's, as printed. -/\n  | signature {c : ConventionKey} {i j : Receiver} {a b : Args} {t u : Ty} :\n      (i = .staticMethod ∨ i = .included) → (j = .staticMethod ∨ j = .included) →\n      Holds p rd (.params a b) → Holds p rd (.assign u t) →\n      Holds p rd (.method (.method c i a t) (.method c j b u))\n  /-- Rule 3 of method-signature compatible-with, when no parameter is left. -/\n  | noParams : Holds p rd (.params .nil .nil)\n  /-- Rule 3, for one pair of corresponding parameters. -/\n  | nextParam {t u : Ty} {a b : Args} : Holds p rd (.assign t u) → Holds p rd (.params a b) →\n      Holds p rd (.params (.cons t a) (.cons u b))\n  /- §I.8.7.2: \"A location type T is compatible-with a location type U if and only if\n  one of the following holds.\" -/\n  /-- \"1. T and U are not managed pointer types and T is compatible-with U according to\n  the definition in §I.8.7.1.\" -/\n  | ordinary {t u : Ty} : managed rd t = false → managed rd u = false → Holds p rd (.sig t u) →\n      Holds p rd (.loc t u)\n  /-- \"2. T and U are both managed pointer types and T is pointer-element-compatible-with\n  U.\" -/\n  | pointers {v w : Ty} : Holds p rd (.pointer (.byref v) (.byref w)) →\n      Holds p rd (.loc (.byref v) (.byref w))\n  /-- \"A managed pointer type T is pointer-element-compatible-with a managed pointer type\n  U if and only if T has verification type V and U has verification type W and V is\n  identical to W.\" (§I.8.7.2) -/\n  | pointerEq {v w : Ty} : verificationIn rd (.byref v) = verificationIn rd (.byref w) →\n      Holds p rd (.pointer (.byref v) (.byref w))\n  /- §I.8.7.3: \"A location type T is assignable-to a location type U if one of the\n  following holds:\" -/\n  /-- \"1. T is identical to U.\" -/\n  | identity {t : Ty} : Holds p rd (.assign t t)\n  /-- \"2. There exists some V such that T is assignable-to V and V is assignable-to U.\" -/\n  | chain {t v u : Ty} : Holds p rd (.assign t v) → Holds p rd (.assign v u) →\n      Holds p rd (.assign t u)\n  /-- \"3. T has intermediate type V, U has intermediate type W, and V is identical to W.\" -/\n  | representation {t u : Ty} : intermediateIn rd t = intermediateIn rd u → Holds p rd (.assign t u)\n  /-- \"4. T has intermediate type native int and U has intermediate type int32, or\n  vice-versa.\" The first half. -/\n  | native32 {t u : Ty} : intermediateIn rd t = .integer .native false →\n      intermediateIn rd u = .integer .w32 false → Holds p rd (.assign t u)\n  /-- Rule 4, \"or vice-versa\". -/\n  | toNative {t u : Ty} : intermediateIn rd t = .integer .w32 false →\n      intermediateIn rd u = .integer .native false → Holds p rd (.assign t u)\n  /-- \"5. T is compatible-with U.\" Compatible-with on location types (§I.8.7.2). -/\n  | compatible {t u : Ty} : Holds p rd (.loc t u) → Holds p rd (.assign t u)\n  /- §III.1.8.1.2.3: \"A type Q is verifier-assignable-to R (sometimes written R := Q)\n  if and only if T is the verification type of Q, and U is the verification type of R,\n  and at least one of the following holds:\" -/\n  /-- \"1. T is identical to U.\" -/\n  | equal {t : Ty} : Holds p rd (.ver t t)\n  /-- \"2. There exists some V such that T is verifier-assignable-to V and V is\n  verifier-assignable-to U.\" Verifier-assignable-to is the rules applied to\n  verification types, so each of the three is taken to its verification type. -/\n  | via {t v u : Ty} : Holds p rd (.ver (verificationIn rd t) (verificationIn rd v)) →\n      Holds p rd (.ver (verificationIn rd v) (verificationIn rd u)) → Holds p rd (.ver t u)\n  /-- \"3. T is assignable-to U according to the rules in §I.8.7.3.\" -/\n  | assignment {t u : Ty} : Holds p rd (.assign t u) → Holds p rd (.ver t u)\n  /-- \"4. T is a controlled-mutability managed pointer type to type V and U is a\n  controlled-mutability managed pointer type to type W and V is\n  pointer-element-assignable-to W.\" Pointer-element-assignable-to is read as\n  pointer-element-compatible-with on V& and W& (finding F-039). -/\n  | controlled {v w : Ty} : Holds p rd (.pointer (.byref v) (.byref w)) →\n      Holds p rd (.ver (.controlled v) (.controlled w))\n  /-- \"5. T is a managed pointer type V& and U is a controlled-mutability managed\n  pointer type to type W and V is pointer-element-assignable-to W.\" -/\n  | restrict {v w : Ty} : Holds p rd (.pointer (.byref v) (.byref w)) →\n      Holds p rd (.ver (.byref v) (.controlled w))\n  /-- \"6. T is boxed V and U is the immediate base class of V.\" The immediate base\n  class of V is the base class of its boxed form (finding F-045), which exists only\n  when V is a value type that can be boxed (finding F-033, ruled). -/\n  | boxParent {v u : Ty} : directBase p (.boxed v) = some u → Holds p rd (.ver (.boxed v) u)\n  /-- \"7. T is boxed V and U is an interface directly implemented by V.\" Only when V is\n  a value type that can be boxed (finding F-033, ruled). -/\n  | boxInterface {v u : Ty} : boxableValue v = true → u ∈ interfaces p v →\n      Holds p rd (.ver (.boxed v) u)\n  /-- \"8. T is boxed X for a generic parameter X and V is a generic constraint declared\n  on parameter X.\" V is read as U (finding F-040). -/\n  | constraintType {n : Nat} {u : Ty} : u ∈ p.constraints n → Holds p rd (.ver (.boxed (.param n)) u)\n  /-- \"9. T is the null type, and U is a reference type.\" -/\n  | nullRef {u : Ty} : reference u = true → Holds p rd (.ver .null u)\n\n/-- The judgments the relations are made of. `ver t u` is a rule of\nverifier-assignable-to applied to `t` and `u`, which are already verification types. -/\ninductive Fact where\n  /-- compatible-with on signature types, §I.8.7.1 -/\n  | sig (t u : Ty)\n  /-- rule 8 of compatible-with: the arguments `a` and `b` agree under the variances `ds` -/\n  | args (ds : List Variance) (a b : Args)\n  /-- array-element-compatible-with, §I.8.7.1 -/\n  | elem (t u : Ty)\n  /-- method-signature compatible-with, §I.8.7.1 -/\n  | method (t u : Ty)\n  /-- rule 3 of method-signature compatible-with: each parameter is assignable-to its\n  counterpart -/\n  | params (a b : Args)\n  /-- compatible-with on location types, §I.8.7.2 -/\n  | loc (t u : Ty)\n  /-- pointer-element-compatible-with, §I.8.7.2 -/\n  | pointer (t u : Ty)\n  /-- assignable-to, §I.8.7.3 -/\n  | assign (t u : Ty)\n  /-- the rules of verifier-assignable-to, §III.1.8.1.2.3, on verification types -/\n  | ver (t u : Ty)\n  deriving DecidableEq\n\n/-- The rank of an array (§II.14.2): 1 for a vector. -/\ndef rank : ArrayShape → Nat\n  | .vector => 1\n  | .general n => n + 1\n\n/-- The two array shapes that rule 6 of compatible-with relates: \"T is an array with\nrank r … and U is an array with the same rank r\". Under the working choice of finding\nF-030 rule 6 is about general arrays, and vectors are left to rules 5 and 7; under\n`Reading.vectorsInRule6` it relates any two arrays of the same rank. -/\ndef Rule6Shapes (rd : Reading) (s z : ArrayShape) : Prop :=\n  rank s = rank z ∧ (rd.rule6Vectors = true ∨ (s ≠ .vector ∧ z ≠ .vector))\n\n/-- The executable form of `Rule6Shapes`. -/\ndef rule6Shapes (rd : Reading) (s z : ArrayShape) : Bool :=\n  rank s == rank z && (rd.rule6Vectors || (s != .vector && z != .vector))\n\ntheorem rule6Shapes_iff (rd : Reading) (s z : ArrayShape) :\n    Rule6Shapes rd s z ↔ rule6Shapes rd s z = true\n  -- proved in the file",
    "id": "Codicil.Types.Compatible",
    "findings": ["F-030", "F-038", "F-036", "F-043", "F-044", "F-046", "F-047"],
    "file": "Codicil/Types/Relations.lean",
@@ -3994,7 +4113,7 @@
    "leftOut":
    "No procedure that decides the relations: the rules of transitivity range over every type, and nothing here bounds the search for the intermediate type.",
    "lean":
-   "/-- The two forms agree: a judgment holds exactly when some certificate checks to it. -/\ntheorem certificate_iff (p : Program) (rd : Reading) (f : Fact) :\n    Holds p rd f ↔ ∃ d : Certificate, d.check p rd = some f\n  -- proved in the file\n\n/-- A derivation, written out: one constructor for each rule, with every type the rule\nnames. -/\ninductive Certificate where\n  | same (t : Ty)\n  | through (t v u : Ty) (h0 h1 : Certificate)\n  | parent (t u : Ty)\n  | implements (t u : Ty)\n  | vectors (v w : Ty) (h0 : Certificate)\n  | arrays (s z : ArrayShape) (v w : Ty) (h0 : Certificate)\n  | list (v w : Ty) (h0 : Certificate)\n  | variant (k : TypeKind) (n : Nat) (a b : Args) (h0 : Certificate)\n  | empty\n  | invariant (ds : List Variance) (t : Ty) (a b : Args) (h0 : Certificate)\n  | covariant (ds : List Variance) (t u : Ty) (a b : Args) (h0 h1 : Certificate)\n  | contravariant (ds : List Variance) (t u : Ty) (a b : Args) (h0 h1 : Certificate)\n  | methods (t u : Ty) (h0 : Certificate)\n  | elements (t u : Ty) (h0 : Certificate)\n  | bits (t u : Ty)\n  | signature (c : ConventionKey) (i j : Receiver) (a b : Args) (t u : Ty) (h0 h1 : Certificate)\n  | noParams\n  | nextParam (t u : Ty) (a b : Args) (h0 h1 : Certificate)\n  | ordinary (t u : Ty) (h0 : Certificate)\n  | pointers (v w : Ty) (h0 : Certificate)\n  | pointerEq (v w : Ty)\n  | identity (t : Ty)\n  | chain (t v u : Ty) (h0 h1 : Certificate)\n  | representation (t u : Ty)\n  | native32 (t u : Ty)\n  | toNative (t u : Ty)\n  | compatible (t u : Ty) (h0 : Certificate)\n  | equal (t : Ty)\n  | via (t v u : Ty) (h0 h1 : Certificate)\n  | assignment (t u : Ty) (h0 : Certificate)\n  | controlled (v w : Ty) (h0 : Certificate)\n  | restrict (v w : Ty) (h0 : Certificate)\n  | boxParent (v u : Ty)\n  | boxInterface (v u : Ty)\n  | constraintType (n : Nat) (u : Ty)\n  | nullRef (u : Ty)\n\n/-- The judgment a certificate proves, if it proves one: each case tests the\nconditions of its rule, and the judgments of the certificates under it. -/\ndef Certificate.check (p : Program) (rd : Reading) : Certificate → Option Fact\n  | .same t => some (.sig t t)\n  | .through t v u h0 h1 =>\n      if (check p rd h0 = some (.sig t v)) ∧ (check p rd h1 = some (.sig v u)) then some (.sig t u) else none\n  | .parent t u =>\n      if (reference t = true) ∧ (directBase p t = some u) then some (.sig t u) else none\n  | .implements t u =>\n      if (reference t = true) ∧ (u ∈ interfaces p t) then some (.sig t u) else none\n  | .vectors v w h0 =>\n      if (check p rd h0 = some (.elem v w)) then some (.sig (.array .vector v) (.array .vector w)) else none\n  | .arrays s z v w h0 =>\n      if (Rule6Shapes rd s z) ∧ (check p rd h0 = some (.elem v w)) then some (.sig (.array s v) (.array z w)) else none\n  | .list v w h0 =>\n      if (check p rd h0 = some (.elem v w)) then some (.sig (.array .vector v) (.named .iface p.listName (.cons w .nil))) else none\n  | .variant k n a b h0 =>\n      if (k = .iface ∨ k = .delegate) ∧ (check p rd h0 = some (.args (p.variance n) a b)) then some (.sig (.named k n a) (.named k n b)) else none\n  | .empty => some (.args [] .nil .nil)\n  | .invariant ds t a b h0 =>\n      if (check p rd h0 = some (.args ds a b)) then some (.args (.invariant :: ds) (.cons t a) (.cons t b)) else none\n  | .covariant ds t u a b h0 h1 =>\n      if (check p rd h0 = some (.sig t u)) ∧ (check p rd h1 = some (.args ds a b)) then some (.args (.covariant :: ds) (.cons t a) (.cons u b)) else none\n  | .contravariant ds t u a b h0 h1 =>\n      if (check p rd h0 = some (.sig u t)) ∧ (check p rd h1 = some (.args ds a b)) then some (.args (.contravariant :: ds) (.cons t a) (.cons u b)) else none\n  | .methods t u h0 =>\n      if (check p rd h0 = some (.method t u)) then some (.sig t u) else none\n  | .elements t u h0 =>\n      if (check p rd h0 = some (.sig (underlying t) (underlying u))) then some (.elem t u) else none\n  | .bits t u =>\n      if (reduced (underlying t) = reduced (underlying u)) then some (.elem t u) else none\n  | .signature c i j a b t u h0 h1 =>\n      if (i = .staticMethod ∨ i = .included) ∧ (j = .staticMethod ∨ j = .included) ∧ (check p rd h0 = some (.params a b)) ∧ (check p rd h1 = some (.assign u t)) then some (.method (.method c i a t) (.method c j b u)) else none\n  | .noParams => some (.params .nil .nil)\n  | .nextParam t u a b h0 h1 =>\n      if (check p rd h0 = some (.assign t u)) ∧ (check p rd h1 = some (.params a b)) then some (.params (.cons t a) (.cons u b)) else none\n  | .ordinary t u h0 =>\n      if (managed rd t = false) ∧ (managed rd u = false) ∧ (check p rd h0 = some (.sig t u)) then some (.loc t u) else none\n  | .pointers v w h0 =>\n      if (check p rd h0 = some (.pointer (.byref v) (.byref w))) then some (.loc (.byref v) (.byref w)) else none\n  | .pointerEq v w =>\n      if (verificationIn rd (.byref v) = verificationIn rd (.byref w)) then some (.pointer (.byref v) (.byref w)) else none\n  | .identity t => some (.assign t t)\n  | .chain t v u h0 h1 =>\n      if (check p rd h0 = some (.assign t v)) ∧ (check p rd h1 = some (.assign v u)) then some (.assign t u) else none\n  | .representation t u =>\n      if (intermediateIn rd t = intermediateIn rd u) then some (.assign t u) else none\n  | .native32 t u =>\n      if (intermediateIn rd t = .integer .native false) ∧ (intermediateIn rd u = .integer .w32 false) then some (.assign t u) else none\n  | .toNative t u =>\n      if (intermediateIn rd t = .integer .w32 false) ∧ (intermediateIn rd u = .integer .native false) then some (.assign t u) else none\n  | .compatible t u h0 =>\n      if (check p rd h0 = some (.loc t u)) then some (.assign t u) else none\n  | .equal t => some (.ver t t)\n  | .via t v u h0 h1 =>\n      if (check p rd h0 = some (.ver (verificationIn rd t) (verificationIn rd v))) ∧ (check p rd h1 = some (.ver (verificationIn rd v) (verificationIn rd u))) then some (.ver t u) else none\n  | .assignment t u h0 =>\n      if (check p rd h0 = some (.assign t u)) then some (.ver t u) else none\n  | .controlled v w h0 =>\n      if (check p rd h0 = some (.pointer (.byref v) (.byref w))) then some (.ver (.controlled v) (.controlled w)) else none\n  | .restrict v w h0 =>\n      if (check p rd h0 = some (.pointer (.byref v) (.byref w))) then some (.ver (.byref v) (.controlled w)) else none\n  | .boxParent v u =>\n      if (directBase p (.boxed v) = some u) then some (.ver (.boxed v) u) else none\n  | .boxInterface v u =>\n      if (valueType v = true) ∧ (u ∈ interfaces p v) then some (.ver (.boxed v) u) else none\n  | .constraintType n u =>\n      if (u ∈ p.constraints n) then some (.ver (.boxed (.param n)) u) else none\n  | .nullRef u =>\n      if (reference u = true) then some (.ver .null u) else none\n\n/-- A certificate that checks proves its judgment. -/\ntheorem Certificate.sound {p : Program} {rd : Reading} {d : Certificate} {f : Fact}\n    (h : d.check p rd = some f) : Holds p rd f\n  -- proved in the file",
+   "/-- The two forms agree: a judgment holds exactly when some certificate checks to it. -/\ntheorem certificate_iff (p : Program) (rd : Reading) (f : Fact) :\n    Holds p rd f ↔ ∃ d : Certificate, d.check p rd = some f\n  -- proved in the file\n\n/-- A derivation, written out: one constructor for each rule, with every type the rule\nnames. -/\ninductive Certificate where\n  | same (t : Ty)\n  | through (t v u : Ty) (h0 h1 : Certificate)\n  | parent (t u : Ty)\n  | implements (t u : Ty)\n  | vectors (v w : Ty) (h0 : Certificate)\n  | arrays (s z : ArrayShape) (v w : Ty) (h0 : Certificate)\n  | list (v w : Ty) (h0 : Certificate)\n  | variant (k : TypeKind) (n : Nat) (a b : Args) (h0 : Certificate)\n  | empty\n  | invariant (ds : List Variance) (t : Ty) (a b : Args) (h0 : Certificate)\n  | covariant (ds : List Variance) (t u : Ty) (a b : Args) (h0 h1 : Certificate)\n  | contravariant (ds : List Variance) (t u : Ty) (a b : Args) (h0 h1 : Certificate)\n  | methods (t u : Ty) (h0 : Certificate)\n  | elements (t u : Ty) (h0 : Certificate)\n  | bits (t u : Ty)\n  | signature (c : ConventionKey) (i j : Receiver) (a b : Args) (t u : Ty) (h0 h1 : Certificate)\n  | noParams\n  | nextParam (t u : Ty) (a b : Args) (h0 h1 : Certificate)\n  | ordinary (t u : Ty) (h0 : Certificate)\n  | pointers (v w : Ty) (h0 : Certificate)\n  | pointerEq (v w : Ty)\n  | identity (t : Ty)\n  | chain (t v u : Ty) (h0 h1 : Certificate)\n  | representation (t u : Ty)\n  | native32 (t u : Ty)\n  | toNative (t u : Ty)\n  | compatible (t u : Ty) (h0 : Certificate)\n  | equal (t : Ty)\n  | via (t v u : Ty) (h0 h1 : Certificate)\n  | assignment (t u : Ty) (h0 : Certificate)\n  | controlled (v w : Ty) (h0 : Certificate)\n  | restrict (v w : Ty) (h0 : Certificate)\n  | boxParent (v u : Ty)\n  | boxInterface (v u : Ty)\n  | constraintType (n : Nat) (u : Ty)\n  | nullRef (u : Ty)\n\n/-- The judgment a certificate proves, if it proves one: each case tests the\nconditions of its rule, and the judgments of the certificates under it. -/\ndef Certificate.check (p : Program) (rd : Reading) : Certificate → Option Fact\n  | .same t => some (.sig t t)\n  | .through t v u h0 h1 =>\n      if (check p rd h0 = some (.sig t v)) ∧ (check p rd h1 = some (.sig v u)) then some (.sig t u) else none\n  | .parent t u =>\n      if (reference t = true) ∧ (directBase p t = some u) then some (.sig t u) else none\n  | .implements t u =>\n      if (reference t = true) ∧ (u ∈ interfaces p t) then some (.sig t u) else none\n  | .vectors v w h0 =>\n      if (check p rd h0 = some (.elem v w)) then some (.sig (.array .vector v) (.array .vector w)) else none\n  | .arrays s z v w h0 =>\n      if (Rule6Shapes rd s z) ∧ (check p rd h0 = some (.elem v w)) then some (.sig (.array s v) (.array z w)) else none\n  | .list v w h0 =>\n      if (check p rd h0 = some (.elem v w)) then some (.sig (.array .vector v) (.named .iface p.listName (.cons w .nil))) else none\n  | .variant k n a b h0 =>\n      if (k = .iface ∨ k = .delegate) ∧ (check p rd h0 = some (.args (p.variance n) a b)) then some (.sig (.named k n a) (.named k n b)) else none\n  | .empty => some (.args [] .nil .nil)\n  | .invariant ds t a b h0 =>\n      if (check p rd h0 = some (.args ds a b)) then some (.args (.invariant :: ds) (.cons t a) (.cons t b)) else none\n  | .covariant ds t u a b h0 h1 =>\n      if (check p rd h0 = some (.sig t u)) ∧ (check p rd h1 = some (.args ds a b)) then some (.args (.covariant :: ds) (.cons t a) (.cons u b)) else none\n  | .contravariant ds t u a b h0 h1 =>\n      if (check p rd h0 = some (.sig u t)) ∧ (check p rd h1 = some (.args ds a b)) then some (.args (.contravariant :: ds) (.cons t a) (.cons u b)) else none\n  | .methods t u h0 =>\n      if (check p rd h0 = some (.method t u)) then some (.sig t u) else none\n  | .elements t u h0 =>\n      if (check p rd h0 = some (.sig (underlying t) (underlying u))) then some (.elem t u) else none\n  | .bits t u =>\n      if (reduced (underlying t) = reduced (underlying u)) then some (.elem t u) else none\n  | .signature c i j a b t u h0 h1 =>\n      if (i = .staticMethod ∨ i = .included) ∧ (j = .staticMethod ∨ j = .included) ∧ (check p rd h0 = some (.params a b)) ∧ (check p rd h1 = some (.assign u t)) then some (.method (.method c i a t) (.method c j b u)) else none\n  | .noParams => some (.params .nil .nil)\n  | .nextParam t u a b h0 h1 =>\n      if (check p rd h0 = some (.assign t u)) ∧ (check p rd h1 = some (.params a b)) then some (.params (.cons t a) (.cons u b)) else none\n  | .ordinary t u h0 =>\n      if (managed rd t = false) ∧ (managed rd u = false) ∧ (check p rd h0 = some (.sig t u)) then some (.loc t u) else none\n  | .pointers v w h0 =>\n      if (check p rd h0 = some (.pointer (.byref v) (.byref w))) then some (.loc (.byref v) (.byref w)) else none\n  | .pointerEq v w =>\n      if (verificationIn rd (.byref v) = verificationIn rd (.byref w)) then some (.pointer (.byref v) (.byref w)) else none\n  | .identity t => some (.assign t t)\n  | .chain t v u h0 h1 =>\n      if (check p rd h0 = some (.assign t v)) ∧ (check p rd h1 = some (.assign v u)) then some (.assign t u) else none\n  | .representation t u =>\n      if (intermediateIn rd t = intermediateIn rd u) then some (.assign t u) else none\n  | .native32 t u =>\n      if (intermediateIn rd t = .integer .native false) ∧ (intermediateIn rd u = .integer .w32 false) then some (.assign t u) else none\n  | .toNative t u =>\n      if (intermediateIn rd t = .integer .w32 false) ∧ (intermediateIn rd u = .integer .native false) then some (.assign t u) else none\n  | .compatible t u h0 =>\n      if (check p rd h0 = some (.loc t u)) then some (.assign t u) else none\n  | .equal t => some (.ver t t)\n  | .via t v u h0 h1 =>\n      if (check p rd h0 = some (.ver (verificationIn rd t) (verificationIn rd v))) ∧ (check p rd h1 = some (.ver (verificationIn rd v) (verificationIn rd u))) then some (.ver t u) else none\n  | .assignment t u h0 =>\n      if (check p rd h0 = some (.assign t u)) then some (.ver t u) else none\n  | .controlled v w h0 =>\n      if (check p rd h0 = some (.pointer (.byref v) (.byref w))) then some (.ver (.controlled v) (.controlled w)) else none\n  | .restrict v w h0 =>\n      if (check p rd h0 = some (.pointer (.byref v) (.byref w))) then some (.ver (.byref v) (.controlled w)) else none\n  | .boxParent v u =>\n      if (directBase p (.boxed v) = some u) then some (.ver (.boxed v) u) else none\n  | .boxInterface v u =>\n      if (boxableValue v = true) ∧ (u ∈ interfaces p v) then some (.ver (.boxed v) u) else none\n  | .constraintType n u =>\n      if (u ∈ p.constraints n) then some (.ver (.boxed (.param n)) u) else none\n  | .nullRef u =>\n      if (reference u = true) then some (.ver .null u) else none\n\n/-- A certificate that checks proves its judgment. -/\ntheorem Certificate.sound {p : Program} {rd : Reading} {d : Certificate} {f : Fact}\n    (h : d.check p rd = some f) : Holds p rd f\n  -- proved in the file",
    "id": "Codicil.Types.certificate_iff",
    "findings": [],
    "file": "Codicil/Types/Relations.lean",
@@ -4026,7 +4145,7 @@
    "onFail": null,
    "leftOut": null,
    "lean":
-   "/-- An object type, for rule 3 of the merge: \"Array types, explicitly defined object\ntypes, and boxed types are object types\" (§I.8.9, note); \"object types (including\ndelegates)\" (§I.8.9). Interface types and the null type are not. Under the working\nchoice of finding F-029 a boxed generic parameter is not either; and the boxed form of\na type that is not a value type is outside what the relations speak of (finding\nF-033). -/\ndef ObjectType : Ty → Prop\n  | .named k _ _ => k = .classType ∨ k = .delegate\n  | .array .. => True\n  | .boxed v => ValueType v\n  | _ => False\n\ndef objectType : Ty → Bool\n  | .named .classType .. | .named .delegate .. | .array .. => true\n  | .boxed v => valueType v\n  | _ => false\n\ntheorem objectType_iff (t : Ty) : ObjectType t ↔ objectType t = true\n  -- proved in the file\n\n/-- Author 1's reading of finding F-029: every boxed type is an object type, the boxed\nform of a generic parameter included. §I.8.2.4 says of the boxed form of a value type\nthat \"A boxed type is an object type and a boxed value is an object\". -/\ndef ObjectTypeWithBoxedParams : Ty → Prop\n  | .boxed v => HasBoxedForm v\n  | t => ObjectType t\n\ndef objectTypeWithBoxedParams : Ty → Bool\n  | .boxed v => hasBoxedForm v\n  | t => objectType t\n\ntheorem objectTypeWithBoxedParams_iff (t : Ty) :\n    ObjectTypeWithBoxedParams t ↔ objectTypeWithBoxedParams t = true\n  -- proved in the file",
+   "/-- An object type, for rule 3 of the merge: \"Array types, explicitly defined object\ntypes, and boxed types are object types\" (§I.8.9, note); \"object types (including\ndelegates)\" (§I.8.9). Interface types and the null type are not. Under the working\nchoice of finding F-029 a boxed generic parameter is not either; and no type other\nthan a boxable value type has a boxed form (finding F-033, ruled). -/\ndef ObjectType : Ty → Prop\n  | .named k _ _ => k = .classType ∨ k = .delegate\n  | .array .. => True\n  | .boxed v => BoxableValue v\n  | _ => False\n\ndef objectType : Ty → Bool\n  | .named .classType .. | .named .delegate .. | .array .. => true\n  | .boxed v => boxableValue v\n  | _ => false\n\ntheorem objectType_iff (t : Ty) : ObjectType t ↔ objectType t = true\n  -- proved in the file\n\n/-- Author 1's reading of finding F-029: every boxed type is an object type, the boxed\nform of a generic parameter included. §I.8.2.4 says of the boxed form of a value type\nthat \"A boxed type is an object type and a boxed value is an object\". -/\ndef ObjectTypeWithBoxedParams : Ty → Prop\n  | .boxed v => HasBoxedForm v\n  | t => ObjectType t\n\ndef objectTypeWithBoxedParams : Ty → Bool\n  | .boxed v => hasBoxedForm v\n  | t => objectType t\n\ntheorem objectTypeWithBoxedParams_iff (t : Ty) :\n    ObjectTypeWithBoxedParams t ↔ objectTypeWithBoxedParams t = true\n  -- proved in the file",
    "id": "Codicil.Types.ObjectType",
    "findings": ["F-029", "F-033"],
    "file": "Codicil/Types/Merge.lean",
@@ -4276,6 +4395,74 @@
      "locator": "last paragraph",
      "kind": "standard",
      "cite": "§I.12.1.1.1, last paragraph"}]},
+  {"writtenBy": "blind",
+   "others": [],
+   "onFail": null,
+   "leftOut": null,
+   "lean":
+   "/-- The library's finding F-011 and arithmetic. A load from an argument or a local\nputs the intermediate type of the declared type on the stack (§III.3.38 and §III.3.43,\nVerifiability). For an unmanaged pointer type that is native int under the working\nchoice, and under the reading that translates at the intermediate type; it is the\npointer type itself under the reading that keeps an unmanaged pointer apart. So under\nthe working choice an `add` whose operand was loaded from such a location is judged as\nan `add` on a native int, which Table III.2 admits as verifiable with an int32 or a\nnative int; under the reading that keeps the pointer apart, a rule can tell that it is\nthe arithmetic on a pointer of which §III.1.1.5 says \"None of these operations is\nallowed in verifiable code\". -/\ntheorem unmanaged_loaded_as (s : Ty) :\n    intermediateIn Reading.working (.unmanaged s) = .integer .native false ∧\n    intermediateIn Reading.unmanagedNativeAtIntermediate (.unmanaged s) = .integer .native false ∧\n    intermediateIn Reading.unmanagedAsOwnType (.unmanaged s) = .unmanaged s\n  -- proved in the file",
+   "id": "Codicil.Types.unmanaged_loaded_as",
+   "findings": ["F-011"],
+   "file": "Codicil/Types/Laws.lean",
+   "defines":
+   "what a load puts on the stack for an unmanaged pointer type: native int under the working choice of finding F-011 and under the reading that translates at the intermediate type, the pointer type itself under the reading that keeps it apart",
+   "cites":
+   [{"section": "I.8.7",
+     "locator": "Definitions, \"The intermediate type of a type T\"",
+     "kind": "standard",
+     "cite": "§I.8.7, Definitions, \"The intermediate type of a type T\""},
+    {"section": "I.12.1.1.1",
+     "locator": "last paragraph",
+     "kind": "standard",
+     "cite": "§I.12.1.1.1, last paragraph"},
+    {"section": "III.1.1.5",
+     "locator":
+     "the sentence after the list of operations (\"None of these operations is allowed in verifiable code.\")",
+     "kind": "standard",
+     "cite":
+     "§III.1.1.5, the sentence after the list of operations (\"None of these operations is allowed in verifiable code.\")"}]},
+  {"writtenBy": "blind",
+   "others": [],
+   "onFail": null,
+   "leftOut": null,
+   "lean":
+   "/-- The maintainer's ruling on finding F-033 (R-002): a typed reference has no boxed\nform. It is a value type and not a boxable one (§I.8.2.4); `boxed` of it has no base\nclass and is not an object type; and rule 7 of verifier-assignable-to does not apply to\nit, whatever interfaces the class library declares for it. -/\ntheorem typedref_no_boxed_form (p : Program) :\n    ValueType .typedref ∧ ¬ HasBoxedForm .typedref ∧ directBase p (.boxed .typedref) = none ∧\n    ¬ ObjectType (.boxed .typedref) ∧\n    ∀ rd u, (Certificate.boxInterface .typedref u).check p rd = none\n  -- proved in the file",
+   "id": "Codicil.Types.typedref_no_boxed_form",
+   "findings": ["F-033"],
+   "file": "Codicil/Types/Laws.lean",
+   "defines":
+   "a typed reference has no boxed form: it is a value type that is not boxable, its `boxed` has no base class and is not an object type, and rule 7 of verifier-assignable-to does not apply to it",
+   "cites":
+   [{"section": "I.8.2.4",
+     "locator":
+     "the list of boxable types, item 1 (\"A value type (including instantiations of generic value types) excluding typed references\")",
+     "kind": "standard",
+     "cite":
+     "§I.8.2.4, the list of boxable types, item 1 (\"A value type (including instantiations of generic value types) excluding typed references\")"},
+    {"section": "I.8.6.1.3",
+     "locator": "paragraph 4 (\"It shall not be boxed\")",
+     "kind": "standard",
+     "cite": "§I.8.6.1.3, paragraph 4 (\"It shall not be boxed\")"},
+    {"section": "I.8.6.1.3",
+     "kind": "augment",
+     "heading": "I.8.6.1.3",
+     "cite": "Augments, Ref Fields, “I.8.6.1.3”, amending §I.8.6.1.3",
+     "area": "Ref Fields"},
+    {"section": "I.8.6.1.1",
+     "locator":
+     "paragraph 1, to which the augments document adds the paragraphs on the typed reference",
+     "kind": "standard",
+     "cite":
+     "§I.8.6.1.1, paragraph 1, to which the augments document adds the paragraphs on the typed reference"},
+    {"section": "I.8.6.1.1",
+     "kind": "augment",
+     "heading": "I.8.6.1.1",
+     "cite": "Augments, Ref Fields, “I.8.6.1.1”, amending §I.8.6.1.1",
+     "area": "Ref Fields"},
+    {"section": "III.1.8.1.2.3",
+     "locator": "rules 6 and 7",
+     "kind": "standard",
+     "cite": "§III.1.8.1.2.3, rules 6 and 7"}]},
   {"writtenBy": "blind",
    "others":
    ["Codicil.Types.general_only_from_general",
@@ -5775,7 +5962,7 @@
    "onFail": "invalid",
    "leftOut": null,
    "lean":
-   "/-- A rethrow is not within a filter that lies within the catch handler: for every\ncatch handler that encloses the source, no filter whose region lies within that\ncatch handler's region encloses the source. A filter is not the body of the catch\nhandler, and §III.3.34 names only throw and endfilter as the ways out of a filter.\nPart of the working choice of F-061, which rests on no decisive text and is taken\nunder a convention proposed to the maintainer and not yet approved (the reading that\naccepts less). From author 2's draft, where it was part of a combined predicate. -/\ndef RethrowNotInFilterWithinCatch (t : Table Tok) (src : Nat) : Prop :=\n  ∀ c ∈ t.blocks, c.IsHandlerOf .catch → Encloses c src →\n    ∀ f ∈ t.blocks, f.IsFilter → RegionWithin f.region c.region → ¬ Encloses f src",
+   "/-- A rethrow is not within a filter that lies within the catch handler: for every\ncatch handler that encloses the source, no filter whose region lies within that\ncatch handler's region encloses the source. A filter is not the body of the catch\nhandler, and §III.3.34 names only throw and endfilter as the ways out of a filter.\nPart of the working choice of F-061, which rests on no decisive text and is taken\nunder convention C-3 (the reading that accepts less). From author 2's draft, where it was part of a combined predicate. -/\ndef RethrowNotInFilterWithinCatch (t : Table Tok) (src : Nat) : Prop :=\n  ∀ c ∈ t.blocks, c.IsHandlerOf .catch → Encloses c src →\n    ∀ f ∈ t.blocks, f.IsFilter → RegionWithin f.region c.region → ¬ Encloses f src",
    "id": "Codicil.Exceptions.RethrowNotInFilterWithinCatch",
    "findings": ["F-061"],
    "file": "Codicil/Exceptions/Flow.lean",
@@ -5887,23 +6074,23 @@
   {"usedBy": ["ldind"],
    "lean":
    "/-- `IsAddress R addr`: addr is a managed pointer or a native int. -/\ndef IsAddress {Ty : Type} (R : Reads Ty) (addr : Ty) : Prop :=\n  (∃ t, R.pointee addr = some t) ∨ R.isNativeInt addr = true",
-   "last": 198,
+   "last": 208,
    "id": "Codicil.Ldind.IsAddress",
-   "first": 196,
+   "first": 206,
    "file": "Codicil/Families/Ldind.lean"},
   {"usedBy": ["ldind"],
    "lean":
    "/-- The executable form of `IsAddress`. -/\ndef isAddress {Ty : Type} (R : Reads Ty) (addr : Ty) : Bool :=\n  (R.pointee addr).isSome || R.isNativeInt addr",
-   "last": 202,
+   "last": 212,
    "id": "Codicil.Ldind.isAddress",
-   "first": 200,
+   "first": 210,
    "file": "Codicil/Families/Ldind.lean"},
   {"usedBy": ["ldind"],
    "lean":
    "/-- The executable form of `Pushes`. -/\ndef pushed {Ty : Type} (R : Reads Ty) (type : IndType) (t : Ty) : Ty :=\n  match type with\n  | .ref => R.verification t\n  | ty => R.intermediate (R.ofInd ty)",
-   "last": 225,
+   "last": 235,
    "id": "Codicil.Ldind.pushed",
-   "first": 221,
+   "first": 231,
    "file": "Codicil/Families/Ldind.lean"},
   {"usedBy": ["leave"],
    "lean":
@@ -6377,7 +6564,19 @@
      "locator": "\"Verification is necessarily conservative\"",
      "kind": "standard",
      "cite": "§I.8.8, \"Verification is necessarily conservative\""}],
-   "id": "C-2"}],
+   "id": "C-2"},
+  {"statement":
+   "Where the text gives no ground to choose between two readings of a finding, and one reading accepts everything the other accepts and more, the working choice is the one that accepts less. It does not apply where each reading accepts something the other rejects, or where both readings reject the same code and differ only in how they class the rejection. It applies only where the project's advisor has read the passages independently and agrees that the text gives no ground.",
+   "restsOn":
+   [{"section": "III.1.8",
+     "locator": "paragraph 2",
+     "kind": "standard",
+     "cite": "§III.1.8, paragraph 2"},
+    {"section": "I.8.8",
+     "locator": "\"Verification is necessarily conservative\"",
+     "kind": "standard",
+     "cite": "§I.8.8, \"Verification is necessarily conservative\""}],
+   "id": "C-3"}],
  "clauses":
  [{"verdict": "invalid",
    "text": "indx is at most 65534",

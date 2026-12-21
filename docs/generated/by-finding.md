@@ -325,7 +325,7 @@ The description of endfilter says that "it is not valid to execute a ret or leav
 
 **Kind.** ambiguous
 
-**About.** §III.3.42, Description, paragraph 1; §III.3.62, Description, paragraph 1; §I.12.1.1.1, last paragraph; §I.8.7, the definitions of reduced type and verification type
+**About.** §III.3.42, Description, paragraph 1; §III.3.62, Description, paragraph 1; §I.12.1.1.1, last paragraph; §I.8.7, the definitions of reduced type and verification type; §III.1.1.5, paragraph 1 and the sentence after its list ("None of these operations is allowed in verifiable code."); §III.1.8, the paragraph beginning "It is perfectly acceptable to generate correct CIL code that is not verifiable"
 
 The description of ldind gives addr as "an unmanaged pointer, native int, or managed pointer, &", as if an unmanaged pointer and a native int were different stack types. The description of stind gives it as "an unmanaged pointer, type native int, or managed pointer, type &". §I.12.1.1.1 says of the unmanaged pointer types of the metadata that "these types are translated into type native unsigned int for use by the VES", and §I.8.7 gives native unsigned int the reduced type native int, which is also its verification type.
 
@@ -333,13 +333,13 @@ The description of ldind gives addr as "an unmanaged pointer, native int, or man
 
 **Other readings.**
 
-- An unmanaged pointer is a stack type of its own, distinct from native int, and ldind accepts an address of that type as correct CIL. This reading has only the punctuation of the description of ldind for it; §I.12.1.1.1 and §I.8.7 are against it. *Effect: it changes only the verdict of a rejection (invalid or unverifiable).*
+- An unmanaged pointer is a stack type of its own, distinct from native int, and ldind accepts an address of that type as correct CIL. This reading has only the punctuation of the description of ldind for it; §I.12.1.1.1 and §I.8.7 are against it. Its effect on arithmetic: under the working choice a value loaded from a location of unmanaged pointer type is a native int, and adding an int32 or a native int to it is verifiable (Table III.2). Under this reading a rule can tell that the operand is a pointer, and §III.1.1.5 says of adding an integer to a pointer that "None of these operations is allowed in verifiable code"; §III.1.8 names "the pointer arithmetic versions of add" among the uses that are not verifiable. So this reading makes unverifiable an add that the working choice accepts. No rule for add under this reading is written. *Effect: it rejects something the working choice accepts.*
 
 **Ruling.** None yet.
 
 **Clauses.** [`ldind.address`](rules/ldind.md#ldind.address)
 
-**Shared definitions.** [`Types.Reading`](definitions.md#Codicil.Types.Reading), [`Types.Verification`](definitions.md#Codicil.Types.Verification), [`Types.Intermediate`](definitions.md#Codicil.Types.Intermediate), [`Types.unmanaged_native_both`](definitions.md#Codicil.Types.unmanaged_native_both)
+**Shared definitions.** [`Types.Reading`](definitions.md#Codicil.Types.Reading), [`Types.Verification`](definitions.md#Codicil.Types.Verification), [`Types.Intermediate`](definitions.md#Codicil.Types.Intermediate), [`Types.unmanaged_native_both`](definitions.md#Codicil.Types.unmanaged_native_both), [`Types.unmanaged_loaded_as`](definitions.md#Codicil.Types.unmanaged_loaded_as)
 
 ## F-022
 
@@ -535,7 +535,7 @@ Partition I allows a rethrow within a finally handler that is within a catch han
 
 An exception entry may nest within the handler of another, so a filter may lie within a catch handler. A rethrow in that filter is enclosed in the catch handler, as the rule of Partition I asks. May it stand there? No text decides it, and the question has two layers. First: is a filter one of the “exception handlers embedded within that catch handler” of §III.4.24? §II.19 lists “handlers (fault, filter, catch, or finally)”, while §I.12.4.2.7 distinguishes a filter from a handler region. Second: is rethrow among the exits §III.3.34 allows from a filter, “except through the use of a throw instruction or executing the final endfilter instruction”? Its later sentence speaks of an exception “thrown inside the filter block” being intercepted. Author 2 raised this; author 1 allowed it without a finding.
 
-**Working choice.** Not allowed: the rethrow is not within a filter that lies within the catch handler (`RethrowNotInFilterWithinCatch`, part of `RethrowAllowed`). This is taken under a convention that has been proposed to the maintainer and is not yet approved: where the text gives no ground to choose between readings, the reading that accepts less.
+**Working choice.** Not allowed: the rethrow is not within a filter that lies within the catch handler (`RethrowNotInFilterWithinCatch`, part of `RethrowAllowed`). This is taken under convention C-3: the text gives no ground to choose between the readings, the other reading accepts everything this one accepts and more, and the project's advisor, reading the passages independently, agrees that the text gives no ground. This applies convention [C-3](../conventions.md).
 
 **Other readings.**
 
@@ -961,7 +961,7 @@ Rule 3 of the merge reads "Otherwise, if S and T are both object types, then let
 
 Is the boxed form of a generic parameter an object type for rule 3 of the merge? The sentence that calls boxed types object types is a note, and §I.8.2.4 says it of the boxed form of a value type. Of the supertypes of a boxed generic parameter the relations name only its declared constraints (rule 8 of verifier-assignable-to); whether the default of §II.9.11, System.Object, is one of them is finding F-041.
 
-**Working choice.** No (`ObjectType`): only the boxed forms of value types are object types. The merge of a boxed generic parameter with a type it is not already related to fails. The text gives no ground to choose between the readings. Under the working choice of finding F-028 the other reading gives the same merges. Together with either other reading of F-028 it accepts more, and this choice would then fall under a convention that has been proposed to the maintainer and is not yet approved: the reading that accepts less.
+**Working choice.** No (`ObjectType`): only the boxed forms of value types are object types. The merge of a boxed generic parameter with a type it is not already related to fails. The text gives no ground to choose between the readings. Under the working choice of finding F-028 the other reading gives the same merges. Together with either other reading of F-028 it accepts more, and this choice would then fall under convention C-3: the reading that accepts less. The convention is not applied while the two readings accept the same.
 
 **Other readings.**
 
@@ -987,7 +987,7 @@ Rule 6 of compatible-with reads "T is an array with rank r and element type V, a
 
 - Author 2's (`Reading.vectorsInRule6`): rule 6 relates any two arrays of the same rank. int32[] and a general array of rank 1 of int32 are each compatible-with the other, and through rule 7 such a general array is compatible-with IList<int32>. *Effect: it accepts something the working choice rejects.*
 
-**Ruling.** None yet.
+**Ruling.** [R-001](../../RULINGS.md#r-001).
 
 **Clauses.** None yet. No rule written so far uses this definition.
 
@@ -1038,23 +1038,23 @@ Do the rules of §I.8.7 for managed pointer types, rule 2 of the verification ty
 
 **Kind.** ambiguous
 
-**About.** §III.1.8.1.2.3, rules 6 and 7; §I.8.2.4, paragraph 1, sentence 1 ("For every value type, the CTS defines a corresponding reference type called the boxed type."); §III.4.1, Description ("If typeTok is a reference type, the box instruction does returns val unchanged as obj."); §III.4.1, Verifiability, sentences 2-3; §III.1.8.1.1, the paragraph "In the verification semantics"
+**About.** §III.1.8.1.2.3, rules 6 and 7; §I.8.2.4, paragraph 1, sentence 1 ("For every value type, the CTS defines a corresponding reference type called the boxed type."); §III.4.1, Description ("If typeTok is a reference type, the box instruction does returns val unchanged as obj."); §III.4.1, Verifiability, sentences 2-3; §III.1.8.1.1, the paragraph "In the verification semantics"; §I.8.2.4, the list of boxable types, item 1 ("A value type (including instantiations of generic value types) excluding typed references"); §I.8.6.1.3, paragraph 4 ("It shall not be boxed"); Augments, Ref Fields, “I.8.6.1.3”, amending §I.8.6.1.3; §I.8.6.1.1, paragraph 1, to which the augments document adds the paragraphs on the typed reference; Augments, Ref Fields, “I.8.6.1.1”, amending §I.8.6.1.1
 
-Rules 6 and 7 of verifier-assignable-to speak of "boxed V". What is the boxed form of a type that is neither a value type nor a generic parameter, such as a class C, and what is it verifier-assignable-to? §III.2.1 speaks of "a boxed thisType" where thisType may be a reference type.
+Rules 6 and 7 of verifier-assignable-to speak of "boxed V". What is the boxed form of a type that is neither a value type nor a generic parameter, such as a class C, and what is it verifier-assignable-to? §III.2.1 speaks of "a boxed thisType" where thisType may be a reference type. And has a typed reference, which is a value type, a boxed form? §I.8.2.4 defines a boxed type "For every value type", but excludes typed references from the boxable types, and §I.8.6.1.3 says of the typed reference type that "It shall not be boxed", words the augments document keeps where it moves the sentence.
 
-**Working choice.** The boxed form is defined for value types and generic parameters only (`HasBoxedForm`), and the relations say nothing of any other: rules 6 and 7 apply only when the boxed content is a value type, and boxed C has no base class and no interfaces. The text: §I.8.2.4 defines the boxed type "For every value type"; §III.1.8.1.1 extends the notion to generic parameters and to nothing else; and of box, §III.4.1 says "When typeTok represents a non-nullable value type or a generic parameter, the resulting type is “boxed” typeTok; when typeTok is Nullable<T>, the resulting type is “boxed” T." and, of a reference type, "the resulting type is typeTok."
+**Working choice.** The boxed form is defined for value types other than a typed reference, and for generic parameters, only (`HasBoxedForm`, `BoxableValue`), and the relations say nothing of any other: rules 6 and 7 apply only when the boxed content is a value type that can be boxed, and boxed C has no base class and no interfaces. A typed reference has no boxed form (`typedref_no_boxed_form`). The text: §I.8.2.4 defines the boxed type "For every value type"; §III.1.8.1.1 extends the notion to generic parameters and to nothing else; and of box, §III.4.1 says "When typeTok represents a non-nullable value type or a generic parameter, the resulting type is “boxed” typeTok; when typeTok is Nullable<T>, the resulting type is “boxed” T." and, of a reference type, "the resulting type is typeTok."
 
 **Other readings.**
 
 - Author 1's: rule 6 takes the base class of whatever V is, so boxed C, for a class C extending B, is verifier-assignable-to B. No instruction produces the boxed form of a class, so whether a verdict changes depends on how a rule forms "a boxed thisType" for a reference type (finding F-013); no rule uses these definitions yet. *Effect: it has no established effect on a verdict.*
 - Author 2's: every boxed type other than a boxed enumeration or generic parameter has System.ValueType as its base, so boxed C is verifier-assignable-to System.ValueType and not to B. The same holds of its effect. *Effect: it has no established effect on a verdict.*
-- A typed reference has no boxed form either: §I.8.2.4 defines a boxed type "For every value type", but excludes typed references from the boxable types, so no box instruction produces one. The definitions give a typed reference a boxed form with the base System.ValueType. *Effect: it has no established effect on a verdict.*
+- A typed reference has a boxed form like any other value type, with the base System.ValueType, as "For every value type" in §I.8.2.4 says when read alone. The definitions were written so before the ruling. No box instruction may be applied to a typed reference, so whether a verdict changes is not established. *Effect: it has no established effect on a verdict.*
 
-**Ruling.** None yet.
+**Ruling.** [R-002](../../RULINGS.md#r-002).
 
 **Clauses.** None yet. No rule written so far uses this definition.
 
-**Shared definitions.** [`Types.ValueType`](definitions.md#Codicil.Types.ValueType), [`Types.DirectBase`](definitions.md#Codicil.Types.DirectBase), [`Types.Verifier`](definitions.md#Codicil.Types.Verifier), [`Types.ObjectType`](definitions.md#Codicil.Types.ObjectType)
+**Shared definitions.** [`Types.ValueType`](definitions.md#Codicil.Types.ValueType), [`Types.DirectBase`](definitions.md#Codicil.Types.DirectBase), [`Types.Verifier`](definitions.md#Codicil.Types.Verifier), [`Types.ObjectType`](definitions.md#Codicil.Types.ObjectType), [`Types.typedref_no_boxed_form`](definitions.md#Codicil.Types.typedref_no_boxed_form)
 
 ## F-034
 

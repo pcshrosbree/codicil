@@ -122,7 +122,7 @@ A clause whose statement depends on the finding cites the finding among its sour
 A clause may not cite a finding that has a reading whose effect is not established:
 if your rule needs the finding, work the effect out.
 
-Two **conventions**, working rules for a whole class of findings, are in force. Their
+Three **conventions**, working rules for a whole class of findings, are in force. Their
 text is `Convention.statement` in `Source.lean`. Where your working choice applies one,
 the finding names it. A convention is not a ruling (the maintainer's decision on a
 finding): the finding stays open, and each clause that applies the convention still

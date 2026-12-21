@@ -95,13 +95,15 @@ list them as what the input is taken to satisfy, each with its source, so that a
 comparison with an implementation can tell a rejection by a decoder from a rejection
 by a verifier. The third row is about the method's header, not its instructions: it
 gives, for a method with a tiny header, the limit on the depth of the stack that a
-condition of section 2.1 reads.
+condition of section 2.1 reads. The fourth is about the declarations of types that the
+shared definitions read. The library takes what it says as given and does not check it.
 
 | Condition | Where the standard states it | The text's word |
 |---|---|---|
 | The code of a method is a sequence of whole instructions. | §III.1.7.1: "It is invalid for the instruction block (as" | invalid |
 | No instruction uses an experimental opcode. | §III.1.2.1: "method renders the method invalid and hence unverifiable." | invalid |
 | A method with a tiny header uses at most 8 stack entries. | §II.25.4.2: "The operand stack shall be no bigger than 8 entries" | shall. For such a method, 8 is the limit on the depth of the stack in section 2.1. |
+| The base class and the interfaces of an instantiated generic type are given with the generic arguments already substituted for the parameters of its declaration. | §I.8.7, the definitions of the direct base class (rule 3) and of the interfaces directly implemented (rule 1): "replaced by the corresponding T1,...,Tn" | a definition, not a requirement. `Program.extendsAt` and `Program.implementsAt` in `Codicil/Types/Types.lean` hold the substituted types; the library does not carry out or check the substitution. |
 
 ## 3. What a verifier must know besides the stack
 

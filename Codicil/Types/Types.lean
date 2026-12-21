@@ -117,7 +117,8 @@ inductive Ty where
   /-- A controlled-mutability managed pointer to `elem` (§III.1.8.1.2.2). -/
   | controlled (elem : Ty)
   /-- The boxed form of `elem` (§I.8.2.4, §III.1.8.1.1). It is defined for a value
-  type and a generic parameter only (`HasBoxedForm`, finding F-033). -/
+  type other than a typed reference, and for a generic parameter, only (`HasBoxedForm`,
+  finding F-033). -/
   | boxed (elem : Ty)
   /-- The null type (§III.1.8.1.2.1). -/
   | null
@@ -196,27 +197,47 @@ def valueType : Ty → Bool
 theorem valueType_iff (t : Ty) : ValueType t ↔ valueType t = true := by
   cases t <;> simp [ValueType, valueType]
 
+/-- The value types that can be boxed: every value type except a typed reference.
+§I.8.2.4 lists the boxable types, and the first is "A value type (including
+instantiations of generic value types) excluding typed references". §I.8.6.1.3 says of
+the typed reference type that "It shall not be boxed", and the augments document,
+under "Ref Fields", moves that sentence to §I.8.6.1.1 and keeps those words. The
+maintainer ruled on finding F-033 that a typed reference has no boxed form (R-002). -/
+def BoxableValue : Ty → Prop
+  | .typedref => False
+  | t => ValueType t
+
+/-- The executable form of `BoxableValue`. -/
+def boxableValue : Ty → Bool
+  | .typedref => false
+  | t => valueType t
+
+theorem boxableValue_iff (t : Ty) : BoxableValue t ↔ boxableValue t = true := by
+  cases t <;> simp [BoxableValue, boxableValue, ValueType, valueType]
+
+/-- A boxable value type is a value type. -/
+theorem BoxableValue.valueType {t : Ty} (h : BoxableValue t) : ValueType t := by
+  cases t <;> first | exact h | cases h
+
 /-- The types whose boxed form is defined: "For every value type, the CTS defines a
 corresponding reference type called the boxed type" (§I.8.2.4, paragraph 1), and
-"This notion of boxed type is extended to generic parameters" (§III.1.8.1.1). Under
-the working choice of finding F-033 the relations say nothing of the boxed form of any
-other type.
+"This notion of boxed type is extended to generic parameters" (§III.1.8.1.1). By the
+ruling on finding F-033 (R-002) no other type has a boxed form, and a typed reference,
+although it is a value type, has none either (`BoxableValue`).
 
 This is not the standard's notion of a *boxable* type, the types the box instruction
 can be applied to (§I.8.2.4): that includes the reference types other than managed
-pointers, whose boxing gives the same type (§III.4.1), and excludes typed references,
-which are value types.
-Whether a typed reference has a boxed form is part of finding F-033. -/
-def HasBoxedForm (t : Ty) : Prop := ValueType t ∨ ∃ x, t = .param x
+pointers, whose boxing gives the same type (§III.4.1). -/
+def HasBoxedForm (t : Ty) : Prop := BoxableValue t ∨ ∃ x, t = .param x
 
 /-- The executable form of `HasBoxedForm`. -/
 def hasBoxedForm (t : Ty) : Bool :=
-  valueType t || match t with
+  boxableValue t || match t with
     | .param _ => true
     | _ => false
 
 theorem hasBoxedForm_iff (t : Ty) : HasBoxedForm t ↔ hasBoxedForm t = true := by
-  cases t <;> simp [HasBoxedForm, hasBoxedForm, ValueType, valueType]
+  cases t <;> simp [HasBoxedForm, hasBoxedForm, BoxableValue, boxableValue, ValueType, valueType]
 
 /-! ## Readings
 
@@ -318,10 +339,15 @@ def typesStated : List (Stated FindingId) :=
         , .standard .III [1, 8, 1, 2, 2] "paragraph 1 (controlled-mutability managed pointers)" ]
       findings := [ .callingConvention, .explicitReceiver, .voidResult, .builtinEnumeration ]
       leftOut := some "Custom modifiers (ignored by §I.8.7, item iii); array bounds; whether a type may occur where it is used; the instantiation of a generic declaration, which is taken as input, already applied, and is not checked." }
-  , { declarations := [ "Codicil.Types.ValueType", "Codicil.Types.valueType", "Codicil.Types.valueType_iff", "Codicil.Types.HasBoxedForm", "Codicil.Types.hasBoxedForm", "Codicil.Types.hasBoxedForm_iff" ]
-      defines := "the value types, and the types whose boxed form is defined"
+  , { declarations := [ "Codicil.Types.ValueType", "Codicil.Types.valueType", "Codicil.Types.valueType_iff", "Codicil.Types.BoxableValue", "Codicil.Types.boxableValue", "Codicil.Types.boxableValue_iff", "Codicil.Types.BoxableValue.valueType", "Codicil.Types.HasBoxedForm", "Codicil.Types.hasBoxedForm", "Codicil.Types.hasBoxedForm_iff" ]
+      defines := "the value types, the value types that can be boxed, and the types whose boxed form is defined"
       cites :=
         [ .standard .I [8, 2, 4] "paragraph 1, sentence 1 (\"For every value type, the CTS defines a corresponding reference type called the boxed type.\")"
+        , .standard .I [8, 2, 4] "the list of boxable types, item 1 (\"A value type (including instantiations of generic value types) excluding typed references\")"
+        , .standard .I [8, 6, 1, 3] "paragraph 4 (\"It shall not be boxed\")"
+        , .augment "Ref Fields" "I.8.6.1.3" .I [8, 6, 1, 3]
+        , .standard .I [8, 6, 1, 1] "paragraph 1, to which the augments document adds the paragraphs on the typed reference"
+        , .augment "Ref Fields" "I.8.6.1.1" .I [8, 6, 1, 1]
         , .standard .III [1, 8, 1, 1] "the paragraph \"In the verification semantics\" (\"This notion of boxed type is extended to generic parameters\")"
         , .standard .III [4, 1] "Description and Verifiability (the result of box for a value type, a generic parameter and a reference type)"
         , .standard .I [8, 9] "the list of explicit type definers"

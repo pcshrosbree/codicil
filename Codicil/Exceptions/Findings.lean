@@ -140,9 +140,11 @@ def FindingId.info : FindingId → Finding
         “thrown inside the filter block” being intercepted. Author 2 raised this; author 1 \
         allowed it without a finding."
       workingChoice := "Not allowed: the rethrow is not within a filter that lies within the catch \
-        handler (`RethrowNotInFilterWithinCatch`, part of `RethrowAllowed`). This is taken under a \
-        convention that has been proposed to the maintainer and is not yet approved: where the \
-        text gives no ground to choose between readings, the reading that accepts less."
+        handler (`RethrowNotInFilterWithinCatch`, part of `RethrowAllowed`). This is taken under \
+        convention C-3: the text gives no ground to choose between the readings, the other \
+        reading accepts everything this one accepts and more, and the project's advisor, \
+        reading the passages independently, agrees that the text gives no ground."
+      convention := some .C3
       alternatives :=
         [ { reading := "The rethrow is allowed, since the catch handler encloses it and a filter is \
               not a handler embedded in it, and rethrow throws (`RethrowAllowedNoEmbedded`, or \

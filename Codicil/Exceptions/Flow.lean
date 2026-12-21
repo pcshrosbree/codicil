@@ -640,8 +640,7 @@ catch handler that encloses the source, no filter whose region lies within that
 catch handler's region encloses the source. A filter is not the body of the catch
 handler, and §III.3.34 names only throw and endfilter as the ways out of a filter.
 Part of the working choice of F-061, which rests on no decisive text and is taken
-under a convention proposed to the maintainer and not yet approved (the reading that
-accepts less). From author 2's draft, where it was part of a combined predicate. -/
+under convention C-3 (the reading that accepts less). From author 2's draft, where it was part of a combined predicate. -/
 def RethrowNotInFilterWithinCatch (t : Table Tok) (src : Nat) : Prop :=
   ∀ c ∈ t.blocks, c.IsHandlerOf .catch → Encloses c src →
     ∀ f ∈ t.blocks, f.IsFilter → RegionWithin f.region c.region → ¬ Encloses f src

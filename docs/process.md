@@ -13,7 +13,7 @@
 > access to each other's work, the rest of the repository or the network. The lead
 > reconciles the two drafts and records every difference. The first two batches, the
 > shared definitions, have been written this way; their differences are in
-> [`DIFFERENCES.md`](../DIFFERENCES.md) and await the maintainer's rulings. The reading
+> [`DIFFERENCES.md`](../DIFFERENCES.md), with the maintainer's decision on each. The reading
 > is committed before anyone observes what an implementation does, and those who write
 > the rules never make the observations. The worked rules in the repository today,
 > which show the format, each had one author.
@@ -25,7 +25,9 @@ procedure. Where a step has not been carried out yet, it says so.
 
 - **The maintainer** decides every open question. A decision is a *ruling*. It is
   recorded as data in the library, and [`RULINGS.md`](../RULINGS.md) is generated from
-  that data.
+  that data. The maintainer rules at once where the text decides. Where the text is
+  ambiguous or in conflict, the finding stays open under its working choice until its
+  cases have been observed (section 5).
 - **Two authors** draft each batch (a group of definitions or rules drafted together;
   section 2). They are AI models of two different families. Each
   works alone, from the sources.
@@ -63,7 +65,7 @@ folder for the draft:
 - the Lean files the draft builds on. They give the form of a rule, which is a *clause
   tree*: one line for each named condition, or *clause*. They give the form in which a
   clause's sources are recorded, and the form of a *finding*, an open question about
-  how to read the standard. They state the two working conventions in force, each a
+  how to read the standard. They state the working conventions in force, each a
   working rule for a whole class of findings ([`conventions.md`](conventions.md)).
   They hold the placeholder state (what a rule reads, which today holds only the stack),
   the form of a *family* (the instructions that one rule covers), and one worked rule,
@@ -194,6 +196,9 @@ implementation, and observations are kept apart from the rules. The procedure is
    not argue from one. Where the text is clear and an implementation differs, the rule
    follows the text, and the difference is listed as a *divergence* with the
    observation's identifier.
+6. **A ruling on the text does not end observation.** A request may be written for a
+   finding that is already ruled. A result that differs from the ruling is recorded as
+   a divergence. It does not change the ruling by itself.
 
 The requests written so far are listed in
 [`observations/README.md`](../observations/README.md). No observation has been made.
@@ -229,6 +234,34 @@ identifiers as the generated data file (section 6). It is tooling, outside the
 specification library. Work on it starts when the first batch of rules for the first
 slice has been reconciled and the maintainer says so. It ships with milestone 2.
 
+**The batches of the first slice.** The rules for the first slice are to be drafted
+in six batches, each by two authors as in section 2. None has been started. The start
+is the maintainer's decision.
+
+1. `relations-decide`: a procedure that decides the three type relations
+   (compatible-with, assignable-to and verifier-assignable-to) for a given program,
+   with a proof that it agrees with the relations as the shared definitions state
+   them. The rules need it for every condition that tests a relation, and so does the
+   command-line driver, so it comes before any batch of rules. The shared definitions
+   have only a checker of certificates today. If the relations cannot be decided for
+   every program, the batch says under what condition on a program's declarations the
+   procedure is complete, and that condition is listed with the conditions on the
+   input.
+2. `loads-stores`: `ldarg`, `ldarga`, `starg`, `ldloc`, `ldloca`, `stloc`, the `ldc`
+   instructions, `ldnull`, `ldstr`, `dup`, `pop` and `nop`.
+3. `numeric`: `add`, `sub`, `mul`, `and`, `or`, `xor`, `shl`, `ceq` and the `conv`
+   instructions.
+4. `branches`: `br`, the conditional branches, `switch`, `ret`, `leave`, `throw`,
+   `rethrow`, `endfilter` and `endfinally`.
+5. `objects`: `box`, `initobj`, `isinst`, `ldflda`, `ldsfld`, `stfld`, `ldobj`, the
+   `ldind` and `stind` instructions, `newarr`, `newobj`, `stelem.ref` and `ldtoken`.
+6. `calls-prefixes`: `call`, `callvirt` and the prefixes `constrained.`, `no.`,
+   `readonly.`, `tail.`, `unaligned.` and `volatile.`.
+
+Each batch is reconciled as the first two were (section 3), and its questions of
+reading go to the maintainer. A later batch does not wait for the answers unless it
+depends on one.
+
 **Milestone releases.** Three milestones are planned:
 
 1. Milestone 1: the shared definitions and their laws, reconciled and ruled on.
@@ -238,4 +271,7 @@ slice has been reconciled and the maintainer says so. It ships with milestone 2.
 At each milestone, after the maintainer's approval, a version tag is prepared, with
 release notes that say what is proved, what is tested and what is not yet written. The
 maintainer publishes the release. The status table in the [README](../README.md) names
-the milestone reached. No milestone has been reached yet.
+the milestone reached. No milestone has been reached yet. The first waits for the
+maintainer's rulings on four findings that stay open until their cases have been
+observed (F-020, F-028, F-060 and F-061). It may carry the other open findings, listed
+in its release notes.

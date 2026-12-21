@@ -267,9 +267,13 @@ gives the weakest ground among them: the text, a ruling, or a working choice. An
 accepted `ldloc` rests on no finding. An accepted `stloc` rests on F-021: under one
 reading of that finding, "match" is narrower than verifier-assignable-to, and some
 stores the rule accepts are invalid. An accepted `leave` rests on F-020 and F-005. An
-accepted `volatile. ldind.i4` rests on F-027, for the same kind of reason as `stloc`;
-the other findings its clauses cite, F-002, F-003, F-011 and F-022, have no reading
-that would reject it. A rejection of `ldloc` for want of `localsinit` rests on F-006.
+accepted `volatile. ldind.i4` rests on F-027, for the same kind of reason as `stloc`,
+and on F-011, whose other reading rejects some code that the working choice accepts
+(arithmetic on an unmanaged pointer). What an acceptance rests on is computed clause by
+clause, so F-011 is reported for every accepted `ldind`, although its other reading
+would not reject this one. The other findings its clauses cite, F-002, F-003 and F-022,
+have no reading that would reject anything the rule accepts. A rejection of `ldloc` for
+want of `localsinit` rests on F-006.
 The examples of each family, and those for instructions with prefixes, check such
 cases.
 
@@ -286,7 +290,7 @@ not a kind of source.
 
 Findings are grouped into classes by the kind of question they raise, and are handled
 by class. [`conventions.md`](conventions.md) gives the
-conventions for the first two classes. They are working conventions, in force, and
+conventions for three classes. They are working conventions, in force, and
 not rulings. Their text is `Convention.statement` in `Codicil/Source.lean`.
 
 ## 7. Named predicates, functions and tables
