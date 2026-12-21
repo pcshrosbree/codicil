@@ -4,13 +4,15 @@
 > the merge of stack states and exception handling, from the text of ECMA-335.
 > Comparing the drafts with each other, and with what the lead had already written,
 > raised eleven questions about the standard. They are set out below for the
-> maintainer, with one proposed convention. The biggest is what type a stack slot gets
-> when two object types merge: under one reading every successful merge provably gives
-> a least upper bound, and under the other there is a proved counterexample. The
-> library uses a working choice for each question until the maintainer rules.
+> maintainer, with one proposed convention. The biggest question is what type a stack
+> slot gets when two object types merge. Under one reading the library proves that
+> every successful merge gives a least upper bound. Under the other it proves a
+> counterexample. Until the maintainer rules, the library uses a provisional answer to
+> each question, called its working choice.
 
-This page records how the lead compared and reconciled the drafts of step 3, by the
-procedure in [`docs/process.md`](docs/process.md), section 3. The maintainer decides
+This page records how the lead compared and reconciled the drafts of the shared
+definitions (step 3 of the project), by the procedure in
+[`docs/process.md`](docs/process.md), section 3. The maintainer decides
 which readings to adopt.
 
 ## How to read this page
@@ -20,7 +22,8 @@ which readings to adopt.
   of stack states, and the laws asked of them. `definitions-2` covers the exception
   table, its regions, and the restrictions on control flow. Each batch was drafted by
   two authors, called **author 1** and **author 2** here. Each worked in a sandbox
-  with the standard, the augments document, the format notes and one worked rule, and
+  with the standard, the augments document (the .NET runtime's addendum to ECMA-335),
+  the format notes and one worked rule, and
   nothing else: no network, no other file, no history. All four drafts build, and a
   scan found no construct the project forbids.
 - **The third draft.** The page uses this name for what the lead had already written
@@ -48,12 +51,12 @@ which readings to adopt.
   written. Where a reading is recorded only in the text
   of its finding, the question says so. [The definitions
   page](docs/generated/definitions.md) lists each recorded definition with the passages it
-  rests on. No rule uses these definitions yet.
+  rests on. None of the rules written so far uses these definitions yet.
 - **A convention, proposed.** In questions 2 and 10 the lead finds no ground in the
   text for preferring a reading. After question 10 the lead proposes a third working
   convention for such cases, where one reading accepts more than the other: take the
   reading that accepts less. Question 10 follows it meanwhile. Question 2 would come
-  under it only if question 1 were ruled for the least upper bound. The convention
+  under it only if question 1 were not ruled for its working choice. The convention
   itself is not in force; the maintainer decides.
 - **Observation requests** (OR-001 and so on, in
   [`observations/`](observations/README.md)) each give small methods on which a
@@ -76,7 +79,7 @@ Section references are to ECMA-335, 6th edition.
 
 ## Part 1. Questions for the maintainer
 
-### Batch `definitions-1`: types, relations and the merge
+### Batch `definitions-1`: types, relations and the merge (questions 1 to 7 and 11)
 
 #### Question 1. What is "the closest common supertype"?
 
@@ -171,8 +174,8 @@ of value types are.
 
 **An input that separates them under author 1's reading of question 1** (by hand). A
 generic parameter `X` constrained to an interface `I`, and a class `D` that implements
-`I`. Merging boxed `X` with `D`: author
-1 gives `I`; under author 2 the merge fails.
+`I`. Take question 1 as author 1 reads it. If boxed `X` is an object type, merging it
+with `D` gives `I`. If it is not, the merge fails.
 
 **Options.** (1) Not an object type: rule 3 does not apply, so a boxed generic
 parameter merges only with a type that rule 1 or rule 2 of the merge already relates
@@ -184,16 +187,18 @@ boxed generic parameter no base class.
 **Recommendation.** Option 1. The text gives no decisive answer. Under the working
 choice of question 1 the two options give the same merges, by the argument just
 given, so nothing turns on the choice at present. If question 1 is ruled for the least
-upper bound, option 1 is the reading that accepts less, and the convention proposed
-after question 10 would then cover it. An earlier version of this page rested the
+upper bound, or for any minimal common supertype (its options 2 and 3), option 1 here
+is the reading that accepts less: under either, the example merges to `I` only if
+boxed `X` is an object type. The convention proposed after question 10 would then
+cover it. An earlier version of this page rested the
 choice on that convention outright; the independent review pointed out that the
 convention's own condition is not met while the two options accept the same.
 
 **Working choice until ruled.** Option 1 (finding F-029). The example is not proved in
 the library, and neither is the statement that the two options give the same merges
 under the working choice of question 1. Option 2 here changes a merge only if
-question 1 is also answered with the least upper bound (its option 2). The finding
-therefore records the effect of this question alone as not established.
+question 1 is also answered with its option 2 or its option 3. The finding therefore
+records the effect of this question alone as not established.
 
 #### Question 3. Does rule 6 of compatible-with cover vectors?
 
@@ -236,11 +241,12 @@ assignable-to (§I.8.7.3)any other reference type". Rule 9 of verifier-assignabl
 says the same of that relation. §II.9.11 says that generic
 parameters can be instantiated only with generic arguments that are "assignable-to
 (§I.8.7.3) (when boxed) each of the declared constraints". That sentence is about
-generic arguments, which may be of any type, and not about a boxed generic parameter.
-The augments document amends the paragraph and keeps the word.
+the generic arguments an instantiation supplies, which are mostly not generic
+parameters; it is not confined to a boxed generic parameter.
+The augments document amends that paragraph of §II.9.11 and keeps "assignable-to".
 
 **Author 1.** Only rule 8 applies; assignable-to is not extended. Author 1 recorded no
-finding. **Author 2.** The sentence adds a rule to assignable-to.
+finding. **Author 2.** The sentence of §III.1.8.1.1 adds a rule to assignable-to.
 
 **An input that separates them** (by hand). `X` constrained to a class `C`: boxed `X`
 is assignable-to `C` under author 2 and not under author 1. Both make it
@@ -256,7 +262,7 @@ and so do the sentences of §III.3.45 and §II.9.11.
 is assignable-to a location type U"), and a boxed type occurs only on the stack. If
 assignable-to already held, rule 8 of verifier-assignable-to would add nothing to its
 rule 3 ("T is assignable-to U according to the rules in §I.8.7.3"). The first half of
-the same sentence, "a generic parameter is only assignable-to (§I.8.7.3) itself",
+the sentence of §III.1.8.1.1, "a generic parameter is only assignable-to (§I.8.7.3) itself",
 restates what §I.8.7.3 already gives and adds no rule. The sentence of §III.3.45
 stands to rule 9 in the same way: if it added a rule for the null type to
 assignable-to, rule 9 would add nothing to rule 3. Option 1 as the library states it
@@ -295,8 +301,8 @@ the stack".
 and for §I.8.7.2 it is not a managed pointer type. **Author 2.** Yes for the
 verification type, which is reduced as for an ordinary pointer. For §I.8.7.2 author 2
 also counts it as a managed pointer type. But author 2's rule for two managed pointers
-is written for ordinary ones only, so no rule relates a controlled-mutability pointer
-to anything, not even to itself. Author 2 recorded no finding on that half.
+is written for ordinary ones only, so no rule of §I.8.7.2 relates a
+controlled-mutability pointer to anything, not even to itself. Author 2 recorded no finding on that half.
 
 **Inputs that separate them.** Author 2 makes a controlled-mutability pointer to
 `unsigned int32` assignable-to one to `int32`; author 1's draft proves that under its
@@ -372,7 +378,8 @@ definitions give a typed reference a boxed form.
 
 Here the two authors agree with each other and differ from the third draft. The
 passages below speak of `native unsigned int`; its verification type is `native int`
-(§I.8.7, verification type, rule 1), which is the type a verifier tracks on the stack.
+(§I.8.7, verification type, rule 1), so on the stack a verifier tracks a `native
+unsigned int` as `native int`.
 
 **The text.** §I.8.7 gives no rule for unmanaged pointer types: by "Otherwise, the
 verification type is itself" such a type is its own verification type. §I.12.1.1.1:
@@ -407,8 +414,8 @@ operand table of `add` does not decide between the options: §III.1.5 says that 
 types are "the type as tracked by the CLI rather than the more detailed types used by
 tools such as CIL verification". Under option 2 a rule can tell an unmanaged pointer
 from an integer, and so can make arithmetic on one unverifiable, as §III.1.1.5 says.
-Under option 1 it cannot: the value is a `native int`, and the table makes `native
-int` plus `int32` verifiable. This counts against option 1. F-011 records the effect
+Under option 1 it cannot. The verifier sees only a `native int`, and for `native
+int` plus `int32` the table gives a verifiable result. This counts against option 1. F-011 records the effect
 of its other reading as a change of verdict only, which fits `ldind`; for arithmetic
 the effect is not established.
 
@@ -421,15 +428,19 @@ from rule 3 of assignable-to, which relates two types with the same intermediate
 The placements differ in the verification type of an unmanaged pointer type: `native
 int` under the first, the type itself under the second. A value loaded from a local or
 an argument has the intermediate type of the declared type (§III.3.38 and §III.3.43,
-Verifiability), which is `native int` under both. The placements can still differ
-where a rule compares verification types, as the rule of §I.8.7.2 for two managed
-pointers does; the library proves no example. The reconciled text takes the first and
-records the second as another reading.
+Verifiability), which is `native int` under both. The placements differ where an
+instruction uses the verification type itself. §III.3.44 says that `ldloca` gives "a
+managed pointer to the verification type (§I.8.7) of the local variable". For a local
+declared as an unmanaged pointer to `int32`, that is a managed pointer to `native int`
+under the first placement and a managed pointer to the unmanaged pointer type under
+the second (by hand; the library has no rule for `ldloca` yet). The reconciled text
+takes the first and records the second as another reading.
 
 Earlier versions of this page made three claims here that the reviews showed to be
 wrong: that under option 2 these instructions are invalid; that the two placements
 differ on whether an unmanaged pointer type and `native int` are verifier-assignable-to
-each other; and that the placements differ in the type the stack state records.
+each other; and that the placements differ in the type the stack state records for a
+loaded value.
 
 **Recommendation.** Option 1: four passages say in terms what the stack holds. Both
 authors read §I.8.7 alone, which is what their brief pointed them to. Against option 1
@@ -524,10 +535,10 @@ filter. The library defines options 1 and 2; option 3 is recorded here only.
 
 **Against option 2.** §I.12.4.2.7 allows an exception entry to be nested within a
 finally or fault handler; only a filter may not enclose one. A protected block cannot
-be exited by falling through, by a branch or by `ret`. So the only instruction that
-can exit, without throwing, a protected block nested within a finally handler is a
-`leave` whose source is also within that finally handler and whose target is within
-it too. Under option 2 no such `leave` is valid, and no `leave` is left for source
+be exited by falling through, by a branch or by `ret`. So a protected block nested
+within a finally handler can be exited, without throwing, only by a `leave`. The
+source of that `leave` is within the finally handler, so by source rule 1 its target
+is within it too. Under option 2 no such `leave` is valid, and no `leave` is left for source
 rule 1 to allow. This is evidence, not proof: the standard does not say that a
 protected block nested within a finally handler must be able to complete without an
 exception. Also, the Partition III sentences open with "In particular," after a
@@ -539,9 +550,11 @@ conditions of correct CIL.
 
 **For option 3.** A filter can enclose no protected block (§III.3.34: "It is not valid
 to embed a try block within a filter block"). So the argument from nesting supports a
-`leave` within a finally or fault handler and does not reach filters. Finding F-010
-records a separate conflict about `leave` and filters: §III.3.46 says that `leave`
-"can be used to exit a try, filter, or catch block".
+`leave` within a finally or fault handler and does not reach filters.
+
+Finding F-010 records a separate conflict about `leave` and filters: §III.3.46 says
+that `leave` "can be used to exit a try, filter, or catch block". It is about
+leaving a filter, and supports none of the three options here.
 
 **Recommendation.** Option 1. The advisor found the argument from nesting; neither
 author made it. This is finding F-020, on which the maintainer has so far made no
@@ -621,12 +634,12 @@ question.
 ### A convention proposed: where the text gives no ground
 
 The project's two working conventions, C-1 and C-2, each cover a class of findings
-([`docs/conventions.md`](docs/conventions.md)). That page lists two classes of finding
-with no convention. In one, two places conflict or one place can be read in two ways.
+([`docs/conventions.md`](docs/conventions.md)). That page lists four classes of finding
+with no convention. Two matter here. In one, two places conflict or one place can be read in two ways.
 In the other, the standard leaves a term undefined. Questions 2 and 10 are of those
 classes, and in neither does the lead find ground in the text for preferring a
 reading. In question 10 one reading accepts more than the other. In question 2 that
-is so only if question 1 is ruled for the least upper bound.
+is so only if question 1 is not ruled for its working choice.
 
 **The question.** When a finding of those classes has readings between which the text
 gives no ground to choose, which is the working choice?
@@ -710,8 +723,10 @@ upper bound merges (finding F-035). Verifier-assignable-to is not antisymmetric:
 and `native int` are each verifier-assignable-to the other (`int32_native_both`). So
 a least upper bound, where there is one, need not be the only one.
 
-Three of the laws hold because the standard's own rules 1 and 2 state reflexivity and
-transitivity. Those proofs follow at once from the rules that define the relations.
+For three of the relations (compatible-with on signature types, assignable-to and
+verifier-assignable-to) the standard's own rules 1 and 2 state reflexivity and
+transitivity, and the proofs do little more than apply those rules. Compatible-with
+on location types has no such rules; its two laws are proved from its definition.
 
 The maintainer asked for no law of the exception-handling definitions
 (`definitions-2`). Author 1 states, and does not prove, that three
@@ -723,10 +738,12 @@ finding F-005 argues the same of "disjoint", also without proof.
 These are readings the two drafts share. The lists below give the questions both
 authors raised, each with the finding that records it. The library also records
 questions that one author raised and the other's draft answered the same way without a
-finding of its own: F-046 to F-050 in batch 1, and F-063, F-066, F-067, F-071, F-075,
+finding of its own: F-047 to F-050 in batch 1, and F-063, F-066, F-067, F-071, F-075,
 F-076 and F-078 in batch 2. Each of those findings says which author raised it. For
 F-075, on "innermost enclosing", author 2 took the same reading under its finding on
-shared ends (F-066).
+shared ends (F-066). F-046 is different: author 2 raised it, and author 1's draft
+cannot express the case (a signature whose `this` is an explicit variable), so it
+gives no answer.
 
 **Batch 1: types, relations and the merge**
 
@@ -744,7 +761,9 @@ shared ends (F-066).
   §III.1.8.1.2.2 (the lead's F-008, read the same way by all three);
 - the type `F` on the stack (F-042);
 - equal numbers of parameters in the rule for method signatures (F-043);
-- "immediate base class" in rule 6 of verifier-assignable-to (F-045).
+- "immediate base class" in rule 6 of verifier-assignable-to (F-045). Here the two
+  authors' definitions differ, and give the same answers for every declaration that
+  §I.8.9.10 allows.
 
 **Batch 2: exception handling**
 
@@ -784,9 +803,11 @@ The direction is the standard's own, and the reconciled text keeps it.
   text records a finding.
 - Batch 2, author 1: §III.3.46 says that `leave` "can be used to exit a try, filter,
   or catch block". Author 1 forbids leaving a filter and does not mention the phrase.
-  Author 2 and the lead (F-010) record the conflict; all three take the same side.
-- Batch 2, neither author: the Verifiability paragraph of `leave` says only "See
-  §III.1.8 for details" (the lead's F-004). Both authors make a failed rule invalid.
+  Author 2 and the lead (F-010) record the conflict; all three forbid a `leave` that
+  exits a filter.
+- Batch 2, both authors: neither recorded a finding on the Verifiability paragraph of
+  `leave`, which says only "See §III.1.8 for details" (the lead's F-004). Both make a
+  failed rule invalid.
 - Batch 1, author 1: question 4. Batch 1, author 2: the second half of question 5.
   Batch 1, both authors: question 7.
 

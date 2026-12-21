@@ -113,8 +113,9 @@ def FindingId.info : FindingId → Finding
       workingChoice := "No (`ObjectType`): only the boxed forms of value types are object \
         types. The merge of a boxed generic parameter with a type it is not already related \
         to fails. The text gives no ground to choose between the readings. Under the working \
-        choice of finding F-028 the other reading gives the same merges. Together with the \
-        other reading of F-028 it accepts more, and this choice would then fall under a \
+        choice of finding F-028 the other reading gives the same merges. Together with \
+        either other reading of F-028 it accepts more, and this choice would then fall \
+        under a \
         convention that has been proposed to the maintainer and is not yet approved: the \
         reading that accepts less."
       alternatives :=
@@ -123,7 +124,8 @@ def FindingId.info : FindingId → Finding
               reading of finding F-028, a boxed X constrained to an interface I merges with a \
               class D that implements I, to I. Under the working choice of F-028 a boxed \
               generic parameter has no base class, so the merge fails either way. The reading \
-              accepts more only together with that reading of F-028, so its own effect is \
+              accepts more only together with author 1's reading of F-028 or with the \
+              reading that takes any minimal common supertype, so its own effect is \
               recorded as not established."
             effect := .notEstablished } ]
       pending := unused }
@@ -167,8 +169,9 @@ def FindingId.info : FindingId → Finding
         stack: §III.3.45 says that the null type is assignable-to any other reference type, \
         which rule 9 of verifier-assignable-to says of verifier-assignable-to, and §II.9.11 \
         asks that a generic argument be assignable-to, when boxed, each declared constraint. \
-        The sentence of §II.9.11 is about generic arguments, which may be of any type; the \
-        augments document amends its paragraph and keeps the word."
+        The sentence of §II.9.11 is about the generic arguments an instantiation supplies, \
+        and is not confined to a boxed generic parameter; the augments document amends its \
+        paragraph and keeps the word."
       workingChoice := "No: a boxed generic parameter is verifier-assignable-to its constraints \
         by rule 8, and assignable-to only itself (`boxed_param_not_assignable`, proved for a \
         constraint that is its own verification type). §I.8.7.3 defines assignable-to on \

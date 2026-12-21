@@ -14,10 +14,10 @@
 > of the first two classes (a wrong operand type; a use the standard leaves
 > undefined), with the text of the standard each rests on. **Status: both were
 > adopted by the maintainer on 2026-12-20 as working conventions, and are in force.
-> They are not rulings.** Each application of a convention is a *clause* (one line
-> of a rule) that stays under an open finding; one application so far is a shared
-> definition that no rule uses yet. Applications are ruled on by the maintainer one at
-> a time, and a ruling may reverse one.
+> They are not rulings.** An application of a convention is a *clause* (one line of a
+> rule) that stays under an open finding. All the applications so far are clauses
+> except one, F-065, which is a shared definition that no rule uses yet. Applications
+> are ruled on by the maintainer one at a time, and a ruling may reverse one.
 
 The admitted sources are those listed as authority in [`SOURCES.md`](../SOURCES.md).
 
@@ -167,8 +167,9 @@ for `leave`. C-2 gives no ground for rejecting `leave`.
 
 **What it costs.** The reading may reject, as invalid, code that every implementation
 runs. That is the direction the standard itself chooses for verification. Each such
-rejection is visible as a clause that cites a finding naming the convention, so it can
-be found and ruled on singly. For F-065 it is visible meanwhile on
+rejection, except that of F-065, is visible as a clause that cites a finding naming
+the convention, so it can be found and ruled on singly. That of F-065 is visible
+meanwhile on
 [the definitions page](generated/definitions.md), where the definition lists the
 finding.
 
