@@ -74,7 +74,7 @@ The stack transition of volatile. shows an addr on the stack before and after. T
 
 **Ruling.** None yet.
 
-**Clauses.** None yet. The finding bears on ldsfld and stsfld only, and no rule for either is written yet. No reading of it changes what is accepted for an instruction that takes an address.
+**Clauses.** None yet. While volatile. may precede only the instructions the standard lists (the working choice of finding F-002), this finding bears on ldsfld and stsfld only, and no rule for either is written yet. No reading of it changes what is accepted for an instruction that takes an address.
 
 ## F-001
 

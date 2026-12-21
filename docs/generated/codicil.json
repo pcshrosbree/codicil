@@ -213,7 +213,7 @@
      "The diagram is a condition: the instruction that follows must take an address from the stack. volatile. on ldsfld or stsfld then fails that condition.",
      "effect": "rejectsMore"}],
    "pending":
-   "The finding bears on ldsfld and stsfld only, and no rule for either is written yet. No reading of it changes what is accepted for an instruction that takes an address.",
+   "While volatile. may precede only the instructions the standard lists (the working choice of finding F-002), this finding bears on ldsfld and stsfld only, and no rule for either is written yet. No reading of it changes what is accepted for an instruction that takes an address.",
    "number": 12,
    "kind": "conflict",
    "id": "F-012",
@@ -1466,23 +1466,23 @@
   {"usedBy": ["prefixes"],
    "lean":
    "/-- The two lines for one prefix that is on the instruction: it stands on an\ninstruction it may precede, and it appears only once. `permitted` says whether\nthe instruction is one the prefix may precede, and `count` how many times the\nprefix appears. -/\ndef kindLines (emb : Clause → D) (k : Kind) (permitted : Bool) (count : Nat) {rest : Shape D}\n    (next : Rule D σ rest) : Rule D σ (kindShape emb k rest) :=\n  .test (emb (.permitted k)) (permitted = true) <|\n  .test (emb (.once k)) (count ≤ 1) <|\n  next",
-   "last": 223,
+   "last": 224,
    "id": "Codicil.Prefixes.kindLines",
-   "first": 215,
+   "first": 216,
    "file": "Codicil/Groups/Prefixes.lean"},
   {"usedBy": ["prefixes"],
    "lean":
    "/-- The line for an instruction with two different prefixes. `combinable` says\nwhether the standard says the two can be combined in the order they stand in. -/\ndef togetherLine (emb : Clause → D) (combinable : Bool) {rest : Shape D}\n    (next : Rule D σ rest) : Rule D σ (.test (emb .together) rest) :=\n  .test (emb .together) (combinable = true) next",
-   "last": 229,
+   "last": 230,
    "id": "Codicil.Prefixes.togetherLine",
-   "first": 225,
+   "first": 226,
    "file": "Codicil/Groups/Prefixes.lean"},
   {"usedBy": ["prefixes"],
    "lean":
    "/-- The line for a prefix that leaves the stack transition as it is. -/\ndef transparentLine (emb : Clause → D) {rest : Shape D} (next : Rule D σ rest) :\n    Rule D σ (.note (emb .transparent) rest) :=\n  .note (emb .transparent) next",
-   "last": 234,
+   "last": 235,
    "id": "Codicil.Prefixes.transparentLine",
-   "first": 231,
+   "first": 232,
    "file": "Codicil/Groups/Prefixes.lean"},
   {"usedBy": ["prefixes"],
    "lean":

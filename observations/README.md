@@ -35,3 +35,27 @@ does not see the results until the project's maintainer passes them on with a ru
 | Request | Finding | Question |
 |---|---|---|
 | [OR-001](requests/OR-001.md) | F-020 | Is a `leave` within a filter, a fault handler or a finally handler valid when its target is within the same region? |
+| [OR-002](requests/OR-002.md) | F-010 | May a `leave` exit a filter? |
+| [OR-003](requests/OR-003.md) | F-006 | Without the localsinit bit, is a load from a local that has been assigned verifiable? |
+| [OR-004](requests/OR-004.md) | F-003 | May the same prefix appear twice on one instruction? |
+| [OR-005](requests/OR-005.md) | F-002 | Is `volatile.` before an instruction that is not in its list invalid? |
+| [OR-006](requests/OR-006.md) | F-019 | May `callvirt` call a method that is not virtual, or a method of an interface? |
+| [OR-007](requests/OR-007.md) | F-018 | May `callvirt` be used through a managed pointer to a value type? |
+| [OR-008](requests/OR-008.md) | F-013 | Does `constrained. callvirt` allow a method of an interface that thisType implements? |
+| [OR-009](requests/OR-009.md) | F-024 | Must the pointer given to `constrained.` point to thisType itself? |
+| [OR-010](requests/OR-010.md) | F-023 | Is a call to a method that returns a managed pointer verifiable? |
+| [OR-011](requests/OR-011.md) | F-021 | Is a store to a local valid when the value's type is verifier-assignable-to the local's type but is not the same type? |
+| [OR-012](requests/OR-012.md) | F-027 | Is `ldind` valid through a pointer to a type that is assignable-to the type the instruction names but is not that type? |
+
+## Findings without a request
+
+- **F-005.** Its readings give the same verdict for every method whose exception table
+  §I.12.4.2.7 allows, so no valid method separates them.
+- **F-026.** No instruction written so far may carry two different prefixes under
+  either reading.
+- **F-001, F-004, F-007, F-009, F-011, F-017, F-022 and F-025.** The readings of each
+  differ only in the kind of rejection, invalid or unverifiable. Requests for them are
+  still to be written; they can tell the readings apart only on an implementation that
+  distinguishes the two kinds.
+- **F-008, F-012, F-014, F-015 and F-016.** No clause written so far cites any of
+  these findings. The index by finding says, for each, what is still to be written.

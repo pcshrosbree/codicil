@@ -124,9 +124,10 @@ def FindingId.info : FindingId → Finding
               an address from the stack. volatile. on ldsfld or stsfld then fails that \
               condition."
             effect := .rejectsMore } ]
-      pending := some "The finding bears on ldsfld and stsfld only, and no rule for either \
-        is written yet. No reading of it changes what is accepted for an instruction that \
-        takes an address." }
+      pending := some "While volatile. may precede only the instructions the standard lists \
+        (the working choice of finding F-002), this finding bears on ldsfld and stsfld \
+        only, and no rule for either is written yet. No reading of it changes what is \
+        accepted for an instruction that takes an address." }
 
 instance : Findings FindingId where
   info := FindingId.info
