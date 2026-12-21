@@ -229,7 +229,12 @@ run_cmd do
     IO.FS.writeFile (out / "rules" / s!"{f.name}.md") md
 
   -- The index of families.
-  let mut idx := "# Rules\n\n" ++ header
+  let lockup := "<p>\n  <a href=\"../../README.md\">\n    <picture>\n      \
+    <source media=\"(prefers-color-scheme: dark)\" \
+    srcset=\"../../assets/logo/codicil-lockup-horizontal-dark.svg\">\n      \
+    <img src=\"../../assets/logo/codicil-lockup-horizontal.svg\" alt=\"Codicil\" \
+    width=\"248\">\n    </picture>\n  </a>\n</p>\n\n"
+  let mut idx := lockup ++ "# Rules\n\n" ++ header
   idx := idx ++ "These are worked rules, written to show [the rule \
     format](../rule-format.md). They are not yet the project's reading of these \
     instructions.\n\n"

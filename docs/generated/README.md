@@ -1,3 +1,12 @@
+<p>
+  <a href="../../README.md">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="../../assets/logo/codicil-lockup-horizontal-dark.svg">
+      <img src="../../assets/logo/codicil-lockup-horizontal.svg" alt="Codicil" width="248">
+    </picture>
+  </a>
+</p>
+
 # Rules
 
 > Generated from the Lean source by `scripts/docs.sh`. Do not edit.

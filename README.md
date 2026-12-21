@@ -1,3 +1,10 @@
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/readme/codicil-readme-banner-1280x640-dark.png">
+    <img src="assets/readme/codicil-readme-banner-1280x640.png" alt="Codicil: a formal reading of CIL verification. Open source. ECMA-335 and Lean 4." width="1280">
+  </picture>
+</p>
+
 # codicil
 
 A formal reading of CIL verification under ECMA-335, written and proved in Lean 4.

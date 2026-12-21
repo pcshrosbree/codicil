@@ -1,3 +1,12 @@
+<p>
+  <a href="../README.md">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="logo/codicil-lockup-horizontal-dark.svg">
+      <img src="logo/codicil-lockup-horizontal.svg" alt="Codicil" width="248">
+    </picture>
+  </a>
+</p>
+
 # Codicil brand assets
 
 > **TL;DR:** The Codicil logo, icons and banners. Pick a file from the table below and
@@ -6,6 +15,8 @@
 > licence, MIT OR Apache-2.0.
 
 Every image comes as SVG and PNG unless noted.
+
+![The Codicil brand sheet: the symbol, the lockups, the palette, the typeface and the rules of use](brand/codicil-brand-sheet.png)
 
 ## Which file to use where
 

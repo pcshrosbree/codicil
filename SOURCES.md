@@ -1,3 +1,12 @@
+<p>
+  <a href="README.md">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="assets/logo/codicil-lockup-horizontal-dark.svg">
+      <img src="assets/logo/codicil-lockup-horizontal.svg" alt="Codicil" width="248">
+    </picture>
+  </a>
+</p>
+
 # Sources
 
 Every rule in this repository cites ECMA-335, the ECMA-335 augments document, or both.
