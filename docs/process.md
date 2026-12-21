@@ -97,8 +97,9 @@ author runs in a sandbox in which:
 4. nothing can be read outside the author's folder and the Lean toolchain.
 
 Before the first batch, a test run of each author process must show all four, and the
-advisor checks the records of both test runs. **The test runs have been made. The
-advisor's check of their records is not finished.** Until it is, no batch starts.
+advisor checks the records of both test runs. **Both test runs have been made, and
+the advisor has checked their records: each showed all four.** No batch has started
+yet.
 
 Each draft records how its author was confined. If an author reaches the network, or
 reads a file in neither its folder nor the Lean toolchain, its draft is discarded, the
