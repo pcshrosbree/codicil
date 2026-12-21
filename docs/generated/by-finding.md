@@ -452,7 +452,7 @@ A heading of the augments document reads "III.3.19, conv.ovf.to type.un (page 35
 
 **Other readings.**
 
-- Read as printed: the text under the heading amends §III.3.19, call. What that would change in the rule for call has not been worked out: the text is about converting a value, and call converts none. The effect recorded is the nearest of the three, and is not established. *Effect: it changes only the verdict of a rejection (invalid or unverifiable).*
+- Read as printed: the text under the heading amends §III.3.19, call. What that would change in the rule for call has not been worked out: the text is about converting a value, and call converts none. *Effect: it has no established effect on a verdict.*
 
 **Ruling.** None yet.
 
@@ -470,7 +470,7 @@ Under "Signatures", items 3 and 5 of the augments document refer to "II.23.21.12
 
 **Other readings.**
 
-- Read as printed: the reference names no section of the standard, and the two items say nothing about §II.23.2.12. No rule reads the signature grammars, so no verdict of a rule written so far would change. The effect recorded is the nearest of the three, and is not established. *Effect: it changes only the verdict of a rejection (invalid or unverifiable).*
+- Read as printed: the reference names no section of the standard, and the two items say nothing about §II.23.2.12. No rule reads the signature grammars, so no verdict of a rule written so far would change. *Effect: it has no established effect on a verdict.*
 
 **Ruling.** None yet.
 

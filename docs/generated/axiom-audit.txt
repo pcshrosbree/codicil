@@ -1,11 +1,11 @@
 Codicil audit
 Lean 4.37.1
 
-Declarations checked: 3965 (1518 theorems, compiler-generated ones included).
+Declarations checked: 3972 (1522 theorems, compiler-generated ones included).
 Source files scanned: 21.
 Allowed axioms: [propext, Classical.choice, Quot.sound].
 
-#print axioms, for each of the 139 theorems written in the source:
+#print axioms, for each of the 140 theorems written in the source:
 
 'Codicil.Add.crossVerdict' does not depend on any axioms
 'Codicil.Add.eachClauseOnce' does not depend on any axioms
@@ -112,6 +112,7 @@ Allowed axioms: [propext, Classical.choice, Quot.sound].
 'Codicil.augment_places_known' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Codicil.augments_count' does not depend on any axioms
 'Codicil.augments_in_order' does not depend on any axioms
+'Codicil.cited_findings_have_established_effects' depends on axioms: [propext]
 'Codicil.citers_complete' depends on axioms: [propext]
 'Codicil.citing_names_distinct' depends on axioms: [propext, Classical.choice]
 'Codicil.every_clause_has_a_line' depends on axioms: [propext, Classical.choice, Quot.sound]

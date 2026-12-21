@@ -165,7 +165,7 @@ reviewed by an advisor before it is published.
 
 **Rulings.** Open questions, whether findings, conventions or differences, are decided
 by the maintainer. Each decision is recorded in `RULINGS.md` with its date and the
-question it answers, and from then on may be cited as a source.
+question it answers, and is what the finding then rests on.
 
 **Arguing from the text.** The authors, whoever reconciles their drafts, and the
 advisor defend a reading by quoting the sources. "This is what implementations do" is
@@ -223,3 +223,5 @@ as published, as section 3 describes.
   finding; a finding records its readings and any convention its working choice
   applies; and rulings are data, each with its basis. A convention and a ruling are no
   longer kinds of source of their own.
+- **2026-12-20.** Section 5, "Rulings": a decision, once recorded, is what the finding
+  then rests on, where the charter first said that it may be cited as a source.

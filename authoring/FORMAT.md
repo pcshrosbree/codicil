@@ -116,9 +116,11 @@ Where the texts are silent, can be read in more than one way, or disagree with e
 other, record a **finding** (`Finding` in `Source.lean`). State the question once.
 Give the reading your draft takes, its **working choice**, and each other reading the
 texts allow, with its effect: it accepts something the working choice rejects, it
-rejects something the working choice accepts, or it changes only the verdict of a
-rejection.
+rejects something the working choice accepts, it changes only the verdict of a
+rejection, or its effect is not established.
 A clause whose statement depends on the finding cites the finding among its sources.
+A clause may not cite a finding that has a reading whose effect is not established:
+if your rule needs the finding, work the effect out.
 
 Two **conventions**, working rules for a whole class of findings, are in force. Their
 text is `Convention.statement` in `Source.lean`. Where your working choice applies one,

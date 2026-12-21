@@ -121,6 +121,11 @@ inductive Effect where
   | rejectsMore
   /-- It changes only the verdict of a rejection. -/
   | verdictOnly
+  /-- Its effect on a verdict is not established: it has not been worked out, or
+  it is none for the rules written so far. No clause may cite a finding that has
+  such a reading (`cited_findings_have_established_effects` in
+  `Codicil/Registry.lean`). -/
+  | notEstablished
   deriving DecidableEq, Repr
 
 /-- A reading of the sources other than the working choice. -/
@@ -186,9 +191,15 @@ def Finding.id (f : Finding) : String := "F-" ++ pad3 f.number
 def Ruling.id (r : Ruling) : String := "R-" ++ pad3 r.number
 
 /-- Does some reading of the finding reject something the working choice
-accepts? Only then does an acceptance rest on the finding. -/
+accepts? Only then does an acceptance rest on the finding. A reading whose effect
+is not established counts, on the side of caution; no clause can cite a finding
+that has one, so none reaches an outcome today. -/
 def Finding.couldReject (f : Finding) : Bool :=
-  f.alternatives.any fun a => a.effect == .rejectsMore
+  f.alternatives.any fun a => a.effect == .rejectsMore || a.effect == .notEstablished
+
+/-- Is the effect of every other reading of the finding established? -/
+def Finding.effectsEstablished (f : Finding) : Bool :=
+  f.alternatives.all fun a => a.effect != .notEstablished
 
 /-- How firm the ground under a clause or an outcome is. -/
 inductive Basis where

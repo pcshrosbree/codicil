@@ -384,9 +384,8 @@ def FindingId.info : FindingId → Finding
       alternatives :=
         [ { reading := "Read as printed: the text under the heading amends §III.3.19, call. \
               What that would change in the rule for call has not been worked out: the text \
-              is about converting a value, and call converts none. The effect recorded is \
-              the nearest of the three, and is not established."
-            effect := .verdictOnly } ]
+              is about converting a value, and call converts none."
+            effect := .notEstablished } ]
       pending := some "No rule for `conv.ovf.<to type>.un` is written yet." }
   | .typeGrammar =>
     { number := 16
@@ -401,9 +400,8 @@ def FindingId.info : FindingId → Finding
       alternatives :=
         [ { reading := "Read as printed: the reference names no section of the standard, and \
               the two items say nothing about §II.23.2.12. No rule reads the signature \
-              grammars, so no verdict of a rule written so far would change. The effect \
-              recorded is the nearest of the three, and is not established."
-            effect := .verdictOnly } ]
+              grammars, so no verdict of a rule written so far would change."
+            effect := .notEstablished } ]
       pending := some "The signature grammars define metadata, which the checker takes as \
         given. No rule cites them." }
 

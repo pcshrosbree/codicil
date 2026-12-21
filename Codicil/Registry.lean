@@ -324,6 +324,17 @@ theorem findings_cited_or_pending :
   simp only [findingParts, List.mem_cons, List.not_mem_nil, or_false] at h
   rcases h with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> decide
 
+/-- No clause cites a finding one of whose readings has an effect that is not
+established. When a rule first needs such a finding, the effect is worked out in
+the same batch; until it is, the build fails here. Proved for the findings of each
+part, against the clauses that can cite them. -/
+theorem cited_findings_have_established_effects :
+    ((Findings.all (F := FindingId)).all fun x =>
+      !x.cited || (Findings.info x).effectsEstablished) = true := by
+  refine all_flatten_of findingParts _ fun part h => ?_
+  simp only [findingParts, List.mem_cons, List.not_mem_nil, or_false] at h
+  rcases h with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> decide
+
 /-! ## Rulings -/
 
 /-- Every ruling made so far, with the finding it rules on. -/

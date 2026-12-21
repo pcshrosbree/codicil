@@ -76,6 +76,7 @@ def authorshipId : Authorship → String
 
 def effectId : Effect → String
   | .acceptsMore => "acceptsMore" | .rejectsMore => "rejectsMore" | .verdictOnly => "verdictOnly"
+  | .notEstablished => "notEstablished"
 
 def findingKindId : FindingKind → String
   | .silent => "silent" | .ambiguous => "ambiguous" | .conflict => "conflict"
@@ -487,6 +488,7 @@ def authorText (what : String) : String → String
 def effectText : String → String
   | "acceptsMore" => "accepts something the working choice rejects"
   | "rejectsMore" => "rejects something the working choice accepts"
+  | "notEstablished" => "has no established effect on a verdict"
   | _ => "changes only the verdict of a rejection (invalid or unverifiable)"
 
 def findingKindText : String → String

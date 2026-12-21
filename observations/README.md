@@ -59,3 +59,5 @@ does not see the results until the project's maintainer passes them on with a ru
   distinguishes the two kinds.
 - **F-008, F-012, F-014, F-015 and F-016.** No clause written so far cites any of
   these findings. The index by finding says, for each, what is still to be written.
+  The other readings of F-015 and F-016 have an effect that is not established; a
+  request is written for such a reading once its effect has been worked out.

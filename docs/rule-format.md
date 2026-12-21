@@ -233,19 +233,20 @@ A *finding* is a place where the sources are silent, ambiguous or in conflict. I
 data in the library, with a *working choice*: the reading the rules use until the
 question is ruled on. It also gives every other reading the sources allow, each with
 its effect: the reading accepts something the working choice rejects, rejects
-something the working choice accepts, or changes only the verdict of a rejection. A
-ruling, once made, is recorded in the finding it rules on, with what it rests on: the
+something the working choice accepts, changes only the verdict of a rejection, or has
+an effect that is not established. A ruling, once made, is recorded in the finding it rules on, with what it rests on: the
 text, an observed behaviour, or a choice where the sources are silent.
 
-**The three effects do not fit every reading.** For three findings the nearest of the
-three effects says more than is known, and the reading says so in its own text. F-015
-and F-016 are about misprinted references in the augments document, in passages that
-no rule written so far reads. What following either misprint would change in a verdict
-has not been worked out; for F-016 it may be nothing, since the checker takes metadata
-as given. The other reading of F-026 would accept two different prefixes on one
-instruction, but none of the instructions written so far may carry two different
-prefixes even then. Whether a finding may record an effect that is not yet known, or
-no effect, is a question for the maintainer.
+**An effect that is not established.** The fourth effect is for a reading whose effect
+on a verdict has not been worked out, or is none for the rules written so far. F-015
+and F-016 have such a reading: they are about misprinted references in the augments
+document, in passages that no rule written so far reads. No clause may cite a finding
+that has such a reading. When a rule first needs the finding, the effect is worked
+out in the same batch, and until it is the build fails
+(`cited_findings_have_established_effects`). The other reading of F-026 keeps the
+effect "accepts more": it would accept two different prefixes on one instruction,
+although none of the instructions written so far may carry two different prefixes
+even then, and its text says so.
 
 **Working choices are carried by clauses.** A clause whose statement depends on a
 finding cites the finding among its sources. A choice to reject is a `requires`
@@ -431,6 +432,8 @@ As theorems, checked whenever the library is built:
     not empty (`pending_reasons_given`);
   - every place in the augments document that a finding is about is in the table of
     headings (`finding_places_known`);
+  - no clause cites a finding that has a reading whose effect is not established
+    (`cited_findings_have_established_effects`, section 6);
   - the rulings are well formed; no ruling has been made, so these checks hold of an
     empty list today;
   - every list of open points names a family;
@@ -598,8 +601,10 @@ they await the maintainer's approval. The sections above describe the library wi
 - *Findings: made.* A finding records its other readings as data
   (`Alternative` in `Codicil/Source.lean`), each with its effect (`Effect`): it accepts
   something the working choice rejects, rejects something the working choice accepts,
-  or changes only the verdict of a rejection. `findings_have_readings` checks that
-  every finding gives at least one.
+  changes only the verdict of a rejection, or has an effect that is not established.
+  `findings_have_readings` checks that every finding gives at least one, and
+  `cited_findings_have_established_effects` that no clause cites a finding whose
+  effect is not established.
 - *What an outcome rests on: made.* It is computed from the outcome, by
   `Result.restsOn` in `Codicil/Tree.lean` (section 6). A rejection rests on the
   findings of its failed clauses. An acceptance rests only on findings that have an
