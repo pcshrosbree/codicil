@@ -869,7 +869,7 @@ def lawsStated : List (Stated FindingId) :=
       findings := [ .boxedForm ]
       authorship := .afterDecision }
   , { declarations := [ "Codicil.Types.vector_not_compatible_general", "Codicil.Types.general_only_from_general", "Codicil.Types.vector_compatible_general_vectorsInRule6" ]
-      defines := "under the working choice of finding F-030 a vector is not compatible-with a general array; under author 2's reading it is"
+      defines := "under the working choice of finding F-030 a vector is not compatible-with a general array, in a program that declares no general array as a base type or an interface; under author 2's reading a vector is compatible-with the general array of rank 1 with the same element type"
       cites :=
         [ .standard .I [8, 7, 1] "rules 5-7" ]
       findings := [ .vectorsInRule6 ] }

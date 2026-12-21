@@ -148,9 +148,10 @@ Each family's generated page says how its rule was written: by two blind authors
 authors, neither of whom saw the other's draft), by one author as an example, or by one
 author as a third draft (a rule the lead has written before the authors draft it, as in
 the last item above). Every worked rule in the repository today had one author. The
-shared definitions under `Codicil/Types/` and `Codicil/Exceptions/` were written by two
-blind authors and reconciled; [the definitions page](generated/definitions.md) says so
-of each.
+shared definitions under `Codicil/Types/` and `Codicil/Exceptions/` were drafted by two
+blind authors and reconciled. A few declarations were added to them afterwards by one
+author, to carry out a decision of the maintainer.
+[The definitions page](generated/definitions.md) says of each definition which it is.
 
 ## 4. Checks before anything is published
 

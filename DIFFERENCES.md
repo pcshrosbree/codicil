@@ -40,8 +40,9 @@ its working choice until its cases have been observed.
 | The wording of C-2 | F-065 | The second sentence of C-2 now covers a shared definition as well as a clause ([`docs/conventions.md`](docs/conventions.md)). |
 | Parts 2 and 3 | | Accepted as proposed, with two additions, which are made below. |
 
-The maintainer also asked three further questions, about rules that both drafts
-copied as printed. They are answered in Part 5, and are findings F-051 to F-053.
+The maintainer also asked three further questions, about rules of the standard and of
+the augments document as they are printed. They are answered in Part 5, and are
+findings F-051 to F-053.
 
 Part 1 is kept as it was put to the maintainer. A paragraph headed "Decision" at the
 end of each question gives the outcome, and says what has changed in the library since.
@@ -904,13 +905,17 @@ All three are borne out by the text, and each is now a finding. The rules stay a
 printed until the maintainer rules.
 
 - **F-051.** §II.14.5 makes T the method and U the pointer type in the rules of
-  method-signature compatible-with. As printed, rules 3 and 4 then let a method be
-  reached through a pointer type that passes it an argument, and expects from it a
-  result, that the method's own signature does not allow: a method that takes a string
-  and returns an object is method-signature compatible-with a pointer type that takes
-  an object and returns a string. The finding also records that the rules use
-  assignable-to, which relates types of different widths, and that this matters where
-  nothing converts the value, as in a call through a pointer.
+  method-signature compatible-with. As printed, rules 3 and 4 then relate a method to a
+  pointer type that takes an argument, and gives a result, that the method's own
+  signature does not allow: a method that takes a string and returns an object is
+  method-signature compatible-with a pointer type that takes an object and returns a
+  string. A `calli` checked against the pointer type alone, as its Verifiability
+  paragraph checks it, would pass the method an object. Its Correctness paragraph asks
+  separately that the signatures be identical, and the finding records that conflict
+  too. The finding also records that the rules use assignable-to, which relates types
+  of different widths. That matters wherever no conversion to the method's own types
+  is made: the standard describes conversions at a call, and does not say on which side
+  of the call they happen (§I.12.1.2).
 - **F-052.** Rules 3 and 4 of delegate-assignable-to (§II.14.6.1) have the same
   directions, with the target method as T and the delegate as D, and the same
   consequence. The library does not define that relation yet.

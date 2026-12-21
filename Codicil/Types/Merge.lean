@@ -42,7 +42,7 @@ types, and boxed types are object types" (§I.8.9, note); "object types (includi
 delegates)" (§I.8.9). Interface types and the null type are not. Under the working
 choice of finding F-029 a boxed generic parameter is not either, although a generic
 parameter has a boxed form (§III.1.8.1.1). A typed reference has no boxed form (finding
-F-033, ruled), so its `boxed` is not an object type under any reading. -/
+F-033, ruled), so its `boxed` is not an object type under either reading of F-029. -/
 def ObjectType : Ty → Prop
   | .named k _ _ => k = .classType ∨ k = .delegate
   | .array .. => True

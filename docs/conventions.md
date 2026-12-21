@@ -237,7 +237,7 @@ reading accepts, with no text that requires the rejection.
 - **An undefined term** (F-005): how a word the standard uses without defining it is
   read.
 
-The findings of the shared definitions, F-028 to F-050 and F-060 to F-080, are of
+The findings of the shared definitions, F-028 to F-053 and F-060 to F-080, are of
 these classes too, with four exceptions: F-065 applies C-2, F-061 applies C-3, and
 F-034 and F-035 record laws that fail. The maintainer has ruled on two findings of the
 shared definitions, F-030 and F-033 ([`RULINGS.md`](../RULINGS.md)). [The index by

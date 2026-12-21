@@ -66,9 +66,10 @@ structure Definition where
   /-- If it states less than its sources do: what is left out, and why. -/
   leftOut : Option String := none
 
-/-- What one definition reconciled from two drafts rests on, written beside the
-definition in its own module, with the findings named in the module's own type
-of finding. -/
+/-- What one shared definition rests on, written beside the definition in its
+own module, with the findings named in the module's own type of finding. Most
+records are of definitions reconciled from two drafts; `authorship` says where
+one is not. -/
 structure Stated (F : Type) where
   /-- The full names of the Lean declarations the record covers, the main one
   first. Never empty. -/

@@ -76,6 +76,6 @@ ruling is recorded as a divergence; it does not change the ruling by itself.
 - **F-052 and F-053.** No rule written so far binds a delegate or checks an override,
   so no method that separates their readings can be written yet with instructions that
   have rules.
-- **The other findings of the shared definitions,** those numbered from F-029 to
-  F-080 apart from F-030, F-044, F-060 and F-061. No rule uses the shared definitions yet. Requests
+- **The other findings of the shared definitions,** F-029 to F-050 apart from F-030
+  and F-044, and F-062 to F-080. No rule uses the shared definitions yet. Requests
   for the findings whose readings differ on valid code are still to be written.
