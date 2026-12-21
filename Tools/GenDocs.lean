@@ -151,9 +151,12 @@ def machinery : List Name :=
   , `Codicil.Augments, `Codicil.Unowned ]
 
 /-- What the prefix lines of an instruction's rule are built from, beside the
-lines of the group: the function that puts them in front of a rule, and the one
-that says which rule they stand in front of. -/
-def prefixRoots : List Name := [`Codicil.prefixRule, `Codicil.Instr.base]
+lines of the group: the function that puts them in front of a rule, the two that
+say which prefixes an instruction has, and the one that says which rule the lines
+stand in front of. -/
+def prefixRoots : List Name :=
+  [ `Codicil.prefixRule, `Codicil.Instr.hasVolatile, `Codicil.Instr.hasConstrained
+  , `Codicil.Instr.base ]
 
 /-- The definitions, structures and inductive types that the given declarations
 use, as written. The types of clause and finding identifiers are left out: the

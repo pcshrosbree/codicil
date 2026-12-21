@@ -1,11 +1,11 @@
 Codicil audit
 Lean 4.37.1
 
-Declarations checked: 3963 (1516 theorems, compiler-generated ones included).
+Declarations checked: 3965 (1518 theorems, compiler-generated ones included).
 Source files scanned: 21.
 Allowed axioms: [propext, Classical.choice, Quot.sound].
 
-#print axioms, for each of the 137 theorems written in the source:
+#print axioms, for each of the 139 theorems written in the source:
 
 'Codicil.Add.crossVerdict' does not depend on any axioms
 'Codicil.Add.eachClauseOnce' does not depend on any axioms
@@ -107,6 +107,7 @@ Allowed axioms: [propext, Classical.choice, Quot.sound].
 'Codicil.addCell_unverifiable_iff' depends on axioms: [propext, Classical.choice]
 'Codicil.addCell_verifiable_iff' depends on axioms: [propext, Classical.choice]
 'Codicil.all_flatten_of' depends on axioms: [propext]
+'Codicil.augment_note_reasons_given' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Codicil.augment_notes_needed' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Codicil.augment_places_known' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Codicil.augments_count' does not depend on any axioms
@@ -130,6 +131,7 @@ Allowed axioms: [propext, Classical.choice, Quot.sound].
 'Codicil.misprint_findings_exist' does not depend on any axioms
 'Codicil.misprints_recorded_by_the_test' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Codicil.no_augment_overlooked' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Codicil.observation_identifiers_given' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Codicil.observed_rulings_name_the_observation' does not depend on any axioms
 'Codicil.on_lines_part' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Codicil.open_points_name_families' depends on axioms: [propext, Classical.choice, Quot.sound]

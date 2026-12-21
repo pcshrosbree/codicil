@@ -1,17 +1,17 @@
 #!/usr/bin/env python3
 """Build or check an author's working copy from authoring/MANIFEST.tsv.
 
-    scripts/author_copy.py build  DEST --brief BRIEF.md --record RECORD [--sources DIR]
-    scripts/author_copy.py verify DEST --record RECORD
+    python3 scripts/author_copy.py build  DEST --brief BRIEF.md --record RECORD [--sources DIR]
+    python3 scripts/author_copy.py verify DEST --record RECORD
 
 `build` makes DEST, which must not exist or must be empty, with exactly the files
 the manifest lists, the brief as BRIEF.md, and an empty Draft folder. It writes
 RECORD: one line for each file in the copy, its SHA-256 and its path.
 
 `verify` compares DEST with RECORD after the author has worked. A file the author
-was given must be unchanged. Anything new must be Draft.lean, under Draft/, or
-under .lake/ (Lean's build folder) or be lake-manifest.json. It prints every
-difference and exits 1 if there is one.
+was given must be unchanged. Anything new must be Draft.lean, under Draft/, the
+author's notes file NOTES.md, under .lake/ (Lean's build folder) or
+lake-manifest.json. It prints every difference and exits 1 if there is one.
 
 The source documents are not kept in the repository. `build` takes them from
 sources/ and refuses unless each has the SHA-256 the manifest gives.

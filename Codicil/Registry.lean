@@ -336,12 +336,17 @@ theorem ruling_numbers_distinct : distinct (rulings.map (·.2.number)) = true :=
 /-- Every ruling chooses a reading its finding lists. -/
 theorem rulings_choose_a_reading : rulingsChooseAReading FindingId = true := by decide
 
-/-- A ruling that follows an observed behaviour names the observation, and no
-other ruling names one. No ruling has been made yet, so this and the two theorems
-above hold of an empty list today. -/
+/-- A ruling that follows an observed behaviour gives an observation's identifier,
+and no other ruling gives one. No ruling has been made yet, so this and the two
+theorems above hold of an empty list today. -/
 theorem observed_rulings_name_the_observation :
     (rulings.all fun xr => decide (xr.2.basis = .observed) == xr.2.observation.isSome) = true := by
   decide
+
+/-- No ruling gives an empty identifier for its observation. That the identifier is
+that of a recorded observation is not checked: no observation is recorded yet. -/
+theorem observation_identifiers_given :
+    (rulings.all fun xr => xr.2.observation != some "") = true := by decide
 
 /-! ## Open points
 
@@ -566,7 +571,8 @@ theorem citing_names_distinct : distinct (citing.map (·.name)) = true := by dec
 
 /-- **No amendment is overlooked.** Where the augments document touches a section
 that a family, a group of shared clauses or a shared definition cites, it cites
-the amendment or a note says why not. -/
+the amendment or has a note for that heading. `augment_note_reasons_given` checks
+that the note gives a reason; whether the reason is a good one is for a reader. -/
 theorem no_augment_overlooked : (citing.all fun u => u.overlooked.isEmpty) = true := by
   simp only [citing, families, definitions, List.map_cons, List.map_nil, List.cons_append,
     List.nil_append, List.all_cons, List.all_nil, Bool.and_true, Bool.and_eq_true]
@@ -585,6 +591,10 @@ theorem augment_notes_needed :
   simp only [augmentNotes, List.all_cons, List.all_nil, Bool.and_true, Bool.and_eq_true]
   repeat' apply And.intro
   all_goals decide
+
+/-- Every note gives a reason. -/
+theorem augment_note_reasons_given : (augmentNotes.all fun n => n.reason != "") = true := by
+  decide
 
 /-- Every citation of the augments document by a family, a group of shared
 clauses or a shared definition names a heading that is in the table, under its

@@ -72,7 +72,8 @@ scripts/audit.sh
 scripts/docs.sh
 ```
 
-All three must succeed, and `docs/generated/` must be up to date.
+All three must succeed, and `docs/generated/` and `RULINGS.md` must be up to date:
+`scripts/docs.sh` writes both.
 
 The library may not use `sorry` (Lean's placeholder for a missing proof), new axioms,
 or the other constructs listed in [`ALLOWED.md`](ALLOWED.md). It imports only Lean's

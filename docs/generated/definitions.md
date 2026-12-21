@@ -623,6 +623,18 @@ def Instr.volatiles (i : Instr) : Nat := i.prefixes.count .volatile
 def Instr.constraineds (i : Instr) : Nat := i.prefixes.countP Prefix.isConstrained
 ```
 
+<a id="Codicil.Instr.hasVolatile"></a>
+
+```lean
+def Instr.hasVolatile (i : Instr) : Bool := decide (0 < i.volatiles)
+```
+
+<a id="Codicil.Instr.hasConstrained"></a>
+
+```lean
+def Instr.hasConstrained (i : Instr) : Bool := decide (0 < i.constraineds)
+```
+
 <a id="Codicil.prefixRule"></a>
 
 ```lean

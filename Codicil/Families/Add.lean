@@ -29,14 +29,18 @@ def FindingId.info : FindingId → Finding
       kind := .silent
       about :=
         [ std .III [1, 5] "paragraph 1 and Table III.2"
-        , std .I [12, 1] "the sentence beginning \"User-defined value types can appear\"" ]
+        , std .I [12, 1] "the sentence beginning \"User-defined value types can appear\""
+        , std .I [8, 2, 1, 1] "the paragraph on System.TypedReference, sentence 2"
+        , .augment "Ref Fields" "I.8.2.1.1 Managed pointers and related types" .I [8, 2, 1, 1] ]
       summary := "The operand type tables have rows and columns for six types. Neither a \
         user-defined value type nor a typed reference on the stack has a row or column. \
         §I.12.1 says of user-defined value types that \"the only built-in operations on them \
         are those that compute their address and copy them between the stack and memory\", \
         which leaves arithmetic out. But no place says whether an arithmetic instruction \
-        applied to such an operand is invalid or only unverifiable, and for a typed \
-        reference the standard says nothing."
+        applied to such an operand is invalid or only unverifiable. Of a typed reference \
+        §I.8.2.1.1 says that \"Typed references have the same restrictions as byrefs\", and \
+        the augments document, under \"Ref Fields\", rewords that sentence to call them \
+        byref-like types. Neither passage says what arithmetic on a typed reference is."
       workingChoice := "An operand whose type has no row or column in the table makes the \
         instruction invalid, like a cell marked ✗."
       convention := some .C2

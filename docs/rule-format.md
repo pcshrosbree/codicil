@@ -435,7 +435,10 @@ As theorems, checked whenever the library is built:
     empty list today;
   - every list of open points names a family;
   - no amendment of the augments document is overlooked (`no_augment_overlooked`,
-    with `augment_notes_needed` and `augment_places_known`; section 14).
+    with `augment_notes_needed` and `augment_places_known`; section 14). Where a note
+    stands in place of a citation, the check is that the note exists and gives a
+    reason (`augment_note_reasons_given`); whether the reason is a good one is for a
+    reader.
 
   A check about every clause is proved for each family from the theorems of the
   family's own module, and the whole follows from the parts; a check about everything

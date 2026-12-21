@@ -138,8 +138,9 @@ which the standard does not support.
 
 **What it does not cover.** C-2 is about uses the standard leaves undefined. It does
 not apply where the standard defines a use and is silent only about some further
-condition. F-004 is such a case: §III.3.46 says what `leave` does, and only its
-Verifiability paragraph is empty. C-2 gives no ground for rejecting `leave`.
+condition. F-004 is such a case: §III.3.46 says what `leave` does, and its
+Verifiability paragraph holds only a reference to §III.1.8, which states no condition
+for `leave`. C-2 gives no ground for rejecting `leave`.
 
 **How it applies.**
 
@@ -165,7 +166,7 @@ be found and ruled on singly.
 - **Two places in the standard conflict, or one place can be read two ways** (F-002,
   F-008, F-009, F-010, F-011, F-012, F-013, F-014, F-015, F-016, F-017, F-018, F-019,
   F-020, F-023, F-024): which text, or which reading, governs.
-- **A defined use with an empty Verifiability paragraph** (F-004).
+- **A defined use whose Verifiability paragraph states no condition** (F-004).
 - **An optional analysis** (F-006): whether the reading performs an analysis the
   standard permits and does not define.
 - **An undefined term** (F-005): how a word the standard uses without defining it is

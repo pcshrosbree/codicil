@@ -124,7 +124,7 @@
    "ruling": null,
    "readings":
    [{"reading":
-     "\"Should\" is a recommendation: volatile. before an instruction that is not in the list is not rejected on this ground.",
+     "\"Should\" is a recommendation: volatile. before an instruction that is not in the list is not rejected on this ground. Against this reading, the Description's \"shall immediately precede\" and §III.2, paragraph 1, still stand: the reading has to give the Correctness and Verifiability paragraph priority over both.",
      "effect": "acceptsMore"}],
    "pending": null,
    "number": 2,
@@ -156,7 +156,7 @@
    "ruling": null,
    "readings":
    [{"reading":
-     "A repeated prefix is accepted: the instruction with its prefixes is still one instruction, and repeating a prefix changes nothing.",
+     "A repeated prefix is accepted: the instruction with its prefixes is still one instruction, and repeating volatile. changes nothing. This reading does not say what two constrained. prefixes with different type tokens would mean; that part of it is left open.",
      "effect": "acceptsMore"}],
    "pending": null,
    "number": 3,
@@ -380,7 +380,7 @@
   {"workingChoice":
    "An operand whose type has no row or column in the table makes the instruction invalid, like a cell marked ✗.",
    "summary":
-   "The operand type tables have rows and columns for six types. Neither a user-defined value type nor a typed reference on the stack has a row or column. §I.12.1 says of user-defined value types that \"the only built-in operations on them are those that compute their address and copy them between the stack and memory\", which leaves arithmetic out. But no place says whether an arithmetic instruction applied to such an operand is invalid or only unverifiable, and for a typed reference the standard says nothing.",
+   "The operand type tables have rows and columns for six types. Neither a user-defined value type nor a typed reference on the stack has a row or column. §I.12.1 says of user-defined value types that \"the only built-in operations on them are those that compute their address and copy them between the stack and memory\", which leaves arithmetic out. But no place says whether an arithmetic instruction applied to such an operand is invalid or only unverifiable. Of a typed reference §I.8.2.1.1 says that \"Typed references have the same restrictions as byrefs\", and the augments document, under \"Ref Fields\", rewords that sentence to call them byref-like types. Neither passage says what arithmetic on a typed reference is.",
    "ruling": null,
    "readings":
    [{"reading":
@@ -401,7 +401,17 @@
     {"section": "I.12.1",
      "locator": "the sentence beginning \"User-defined value types can appear\"",
      "kind": "standard",
-     "cite": "§I.12.1, the sentence beginning \"User-defined value types can appear\""}]},
+     "cite": "§I.12.1, the sentence beginning \"User-defined value types can appear\""},
+    {"section": "I.8.2.1.1",
+     "locator": "the paragraph on System.TypedReference, sentence 2",
+     "kind": "standard",
+     "cite": "§I.8.2.1.1, the paragraph on System.TypedReference, sentence 2"},
+    {"section": "I.8.2.1.1",
+     "kind": "augment",
+     "heading": "I.8.2.1.1 Managed pointers and related types",
+     "cite":
+     "Augments, Ref Fields, “I.8.2.1.1 Managed pointers and related types”, amending §I.8.2.1.1",
+     "area": "Ref Fields"}]},
   {"workingChoice": "A token that does not refer to a method makes the call invalid.",
    "summary":
    "Under Verifiability, call lists \"method refers to a valid methodref, methoddef, or methodspec token\" among the things verification checks. §III.1.8 says that \"The verifiability section of each operation description specifies requirements both for correct CIL generation and for verification\", and item (a) does not say which of the two it is. The Description defines call only for a token that names a method, so it gives no meaning to a call whose token names none. For callvirt the standard differs. Its Correctness paragraph says that correct CIL \"ensures that the destination method exists\", so for callvirt a bad token is plainly invalid.",
@@ -1162,9 +1172,9 @@
  [{"usedBy": ["add"],
    "lean":
    "/-- The types tracked by the CLI for two operands, if both have one. -/\ndef kinds {Ty : Type} (kind : Ty → Option Kind) (value1 value2 : Ty) : Option (Kind × Kind) :=\n  match kind value1, kind value2 with\n  | some k1, some k2 => some (k1, k2)\n  | _, _ => none",
-   "last": 115,
+   "last": 119,
    "id": "Codicil.Add.kinds",
-   "first": 111,
+   "first": 115,
    "file": "Codicil/Families/Add.lean"},
   {"usedBy": ["call"],
    "lean":
@@ -1456,23 +1466,23 @@
   {"usedBy": ["prefixes"],
    "lean":
    "/-- The two lines for one prefix that is on the instruction: it stands on an\ninstruction it may precede, and it appears only once. `permitted` says whether\nthe instruction is one the prefix may precede, and `count` how many times the\nprefix appears. -/\ndef kindLines (emb : Clause → D) (k : Kind) (permitted : Bool) (count : Nat) {rest : Shape D}\n    (next : Rule D σ rest) : Rule D σ (kindShape emb k rest) :=\n  .test (emb (.permitted k)) (permitted = true) <|\n  .test (emb (.once k)) (count ≤ 1) <|\n  next",
-   "last": 218,
+   "last": 223,
    "id": "Codicil.Prefixes.kindLines",
-   "first": 210,
+   "first": 215,
    "file": "Codicil/Groups/Prefixes.lean"},
   {"usedBy": ["prefixes"],
    "lean":
    "/-- The line for an instruction with two different prefixes. `combinable` says\nwhether the standard says the two can be combined in the order they stand in. -/\ndef togetherLine (emb : Clause → D) (combinable : Bool) {rest : Shape D}\n    (next : Rule D σ rest) : Rule D σ (.test (emb .together) rest) :=\n  .test (emb .together) (combinable = true) next",
-   "last": 224,
+   "last": 229,
    "id": "Codicil.Prefixes.togetherLine",
-   "first": 220,
+   "first": 225,
    "file": "Codicil/Groups/Prefixes.lean"},
   {"usedBy": ["prefixes"],
    "lean":
    "/-- The line for a prefix that leaves the stack transition as it is. -/\ndef transparentLine (emb : Clause → D) {rest : Shape D} (next : Rule D σ rest) :\n    Rule D σ (.note (emb .transparent) rest) :=\n  .note (emb .transparent) next",
-   "last": 229,
+   "last": 234,
    "id": "Codicil.Prefixes.transparentLine",
-   "first": 226,
+   "first": 231,
    "file": "Codicil/Groups/Prefixes.lean"},
   {"usedBy": ["prefixes"],
    "lean":
@@ -1548,6 +1558,18 @@
    "last": 281,
    "id": "Codicil.Instr.constraineds",
    "first": 281,
+   "file": "Codicil/Instr.lean"},
+  {"usedBy": ["prefixes"],
+   "lean": "def Instr.hasVolatile (i : Instr) : Bool := decide (0 < i.volatiles)",
+   "last": 283,
+   "id": "Codicil.Instr.hasVolatile",
+   "first": 283,
+   "file": "Codicil/Instr.lean"},
+  {"usedBy": ["prefixes"],
+   "lean": "def Instr.hasConstrained (i : Instr) : Bool := decide (0 < i.constraineds)",
+   "last": 285,
+   "id": "Codicil.Instr.hasConstrained",
+   "first": 285,
    "file": "Codicil/Instr.lean"},
   {"usedBy": ["prefixes"],
    "lean":

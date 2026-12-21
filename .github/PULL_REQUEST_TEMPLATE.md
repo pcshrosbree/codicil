@@ -11,7 +11,7 @@ addresses. -->
       are then reconciled.
       See CONTRIBUTING.md.)
 - [ ] `lake build`, `scripts/audit.sh` and `scripts/docs.sh` all succeed.
-- [ ] `docs/generated/` is up to date.
+- [ ] `docs/generated/` and `RULINGS.md` are up to date.
 - [ ] Nothing in this pull request is derived from the source code or the behaviour
       of a CIL verifier or CLR implementation. Each claim it makes about the standard
       is backed by a quotation of the passage it rests on.

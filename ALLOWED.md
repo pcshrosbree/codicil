@@ -32,7 +32,8 @@ if all three of these hold:
 
 - Lean records no source position for it. Lean records one for anything written in a
   file, and none for what the compiler generates.
-- It carries exactly the marks given in its row of the table, and no other.
+- It carries no mark other than those given in its row of the table. For the two
+  declarations of the first row the audit checks that each carries exactly its mark.
 - Lean itself reports the link to the declaration it was generated for.
 
 **What this means for trust.** A theorem in this library depends on Lean's kernel and

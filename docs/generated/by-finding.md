@@ -16,7 +16,7 @@ For volatile., the Description says the prefix "shall immediately precede" one o
 
 **Other readings.**
 
-- "Should" is a recommendation: volatile. before an instruction that is not in the list is not rejected on this ground. *Effect: it accepts something the working choice rejects.*
+- "Should" is a recommendation: volatile. before an instruction that is not in the list is not rejected on this ground. Against this reading, the Description's "shall immediately precede" and §III.2, paragraph 1, still stand: the reading has to give the Correctness and Verifiability paragraph priority over both. *Effect: it accepts something the working choice rejects.*
 
 **Ruling.** None yet.
 
@@ -34,7 +34,7 @@ The standard never says whether the same prefix may appear twice on one instruct
 
 **Other readings.**
 
-- A repeated prefix is accepted: the instruction with its prefixes is still one instruction, and repeating a prefix changes nothing. *Effect: it accepts something the working choice rejects.*
+- A repeated prefix is accepted: the instruction with its prefixes is still one instruction, and repeating volatile. changes nothing. This reading does not say what two constrained. prefixes with different type tokens would mean; that part of it is left open. *Effect: it accepts something the working choice rejects.*
 
 **Ruling.** None yet.
 
@@ -171,9 +171,9 @@ The Description of stloc says that "The type of value shall match the type of th
 
 **Kind.** silent
 
-**About.** §III.1.5, paragraph 1 and Table III.2; §I.12.1, the sentence beginning "User-defined value types can appear"
+**About.** §III.1.5, paragraph 1 and Table III.2; §I.12.1, the sentence beginning "User-defined value types can appear"; §I.8.2.1.1, the paragraph on System.TypedReference, sentence 2; Augments, Ref Fields, “I.8.2.1.1 Managed pointers and related types”, amending §I.8.2.1.1
 
-The operand type tables have rows and columns for six types. Neither a user-defined value type nor a typed reference on the stack has a row or column. §I.12.1 says of user-defined value types that "the only built-in operations on them are those that compute their address and copy them between the stack and memory", which leaves arithmetic out. But no place says whether an arithmetic instruction applied to such an operand is invalid or only unverifiable, and for a typed reference the standard says nothing.
+The operand type tables have rows and columns for six types. Neither a user-defined value type nor a typed reference on the stack has a row or column. §I.12.1 says of user-defined value types that "the only built-in operations on them are those that compute their address and copy them between the stack and memory", which leaves arithmetic out. But no place says whether an arithmetic instruction applied to such an operand is invalid or only unverifiable. Of a typed reference §I.8.2.1.1 says that "Typed references have the same restrictions as byrefs", and the augments document, under "Ref Fields", rewords that sentence to call them byref-like types. Neither passage says what arithmetic on a typed reference is.
 
 **Working choice.** An operand whose type has no row or column in the table makes the instruction invalid, like a cell marked ✗. This applies convention [C-2](../conventions.md).
 

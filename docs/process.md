@@ -97,8 +97,8 @@ author runs in a sandbox in which:
 4. nothing can be read outside the author's folder and the Lean toolchain.
 
 Before the first batch, a test run of each author process must show all four, and the
-advisor checks the records of both test runs. **Those test runs have not yet been
-made.** Until they have, no batch starts.
+advisor checks the records of both test runs. **The test runs have been made. The
+advisor's check of their records is not finished.** Until it is, no batch starts.
 
 Each draft records how its author was confined. If an author reaches the network, or
 reads a file in neither its folder nor the Lean toolchain, its draft is discarded, the
@@ -107,9 +107,10 @@ Where an author process keeps a log of the files it opened, a script checks ever
 in the log against the folder and the toolchain. That is a second check; the
 confinement rests on the sandbox.
 
-After an author has finished, `scripts/author_copy.py verify` compares its folder with
-the record made when the folder was built. A file the author was given must be
-unchanged, and anything new must be part of the draft.
+After an author has finished, `python3 scripts/author_copy.py verify` compares its
+folder with the record made when the folder was built. A file the author was given
+must be unchanged. Anything new must be the draft, the author's notes file `NOTES.md`,
+or what Lean's build writes.
 
 ## 3. Reconciling two drafts
 

@@ -62,7 +62,10 @@ def FindingId.info : FindingId → Finding
         not in the list is invalid, as §III.2, paragraph 1, says of every prefix."
       alternatives :=
         [ { reading := "\"Should\" is a recommendation: volatile. before an instruction that \
-              is not in the list is not rejected on this ground."
+              is not in the list is not rejected on this ground. Against this reading, the \
+              Description's \"shall immediately precede\" and §III.2, paragraph 1, still \
+              stand: the reading has to give the Correctness and Verifiability paragraph \
+              priority over both."
             effect := .acceptsMore } ] }
   | .repeated =>
     { number := 3
@@ -81,7 +84,9 @@ def FindingId.info : FindingId → Finding
       convention := some .C2
       alternatives :=
         [ { reading := "A repeated prefix is accepted: the instruction with its prefixes is \
-              still one instruction, and repeating a prefix changes nothing."
+              still one instruction, and repeating volatile. changes nothing. This reading \
+              does not say what two constrained. prefixes with different type tokens would \
+              mean; that part of it is left open."
             effect := .acceptsMore } ] }
   | .together =>
     { number := 26
