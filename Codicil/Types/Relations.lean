@@ -709,8 +709,9 @@ def relationsStated : List (Stated FindingId) :=
         , .standard .I [8, 9, 1] "the paragraph after CLS Rule 16 (vectors)"
         , .standard .II [9, 5] "paragraphs 1-2 (variance)" ]
       findings := [ .vectorsInRule6, .leastRelation, .referenceTypes, .parameterCount
-                  , .callingConvention, .explicitReceiver, .voidResult ]
-      leftOut := some "Covariant-return-compatible-with, which the augments document adds under §I.8.7.1, is not defined: it governs overriding, and none of the three relations uses it." }
+                  , .callingConvention, .explicitReceiver, .voidResult
+                  , .signatureDirections ]
+      leftOut := some "Covariant-return-compatible-with, which the augments document adds under §I.8.7.1, is not defined: it governs overriding, and none of the three relations uses it (finding F-053 is about its rule 3). Delegate-assignable-to (§II.14.6.1) is not defined either (finding F-052)." }
   , { declarations := [ "Codicil.Types.Location", "Codicil.Types.Managed", "Codicil.Types.managed", "Codicil.Types.managed_iff" ]
       defines := "compatible-with on location types, and pointer-element-compatible-with"
       cites :=

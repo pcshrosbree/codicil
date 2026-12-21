@@ -355,8 +355,8 @@ theorem ruling_numbers_distinct : distinct (rulings.map (·.2.number)) = true :=
 theorem rulings_choose_a_reading : rulingsChooseAReading FindingId = true := by decide
 
 /-- A ruling that follows an observed behaviour gives an observation's identifier,
-and no other ruling gives one. No ruling has been made yet, so this and the two
-theorems above hold of an empty list today. -/
+and no other ruling gives one. No ruling made so far follows an observation, so
+today this checks that none gives an identifier. -/
 theorem observed_rulings_name_the_observation :
     (rulings.all fun xr => decide (xr.2.basis = .observed) == xr.2.observation.isSome) = true := by
   decide

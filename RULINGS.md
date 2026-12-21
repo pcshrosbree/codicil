@@ -6,7 +6,7 @@ A ruling is the project maintainer's decision on a [finding](docs/generated/by-f
 
 ## R-001
 
-2026-12-20. On [F-030](docs/generated/by-finding.md#f-030). Chosen: No (`Rule6Shapes` under `Reading.working`): rule 6 relates general arrays of the same rank. A vector reaches a general array by no rule (`vector_not_compatible_general`). Under the other reading rule 5 would say nothing that rule 6 does not, and the standard treats a vector and a general array of rank 1 as different types. It rests on a ruling that follows the text. The maintainer's words: "Rule 6 does not cover vectors." A ruling on the text does not end observation; a result that differs from it is recorded as a divergence and does not by itself change the ruling.
+2026-12-20. On [F-030](docs/generated/by-finding.md#f-030). Chosen: No (`Rule6Shapes` under `Reading.working`): rule 6 relates general arrays of the same rank. In a program that declares no general array as a base type or an interface, a vector is then compatible-with no general array (`vector_not_compatible_general`). Under the other reading rule 5 would say nothing that rule 6 does not, and the standard treats a vector and a general array of rank 1 as different types. It rests on a ruling that follows the text. The maintainer's words: "Rule 6 does not cover vectors." A ruling on the text does not end observation; a result that differs from it is recorded as a divergence and does not by itself change the ruling.
 
 ## R-002
 

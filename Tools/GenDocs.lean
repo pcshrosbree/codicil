@@ -73,6 +73,7 @@ def kindJson : ClauseKind → List (String × Json)
 
 def authorshipId : Authorship → String
   | .blind => "blind" | .example => "example" | .thirdDraft => "thirdDraft"
+  | .afterDecision => "afterDecision"
 
 def effectId : Effect → String
   | .acceptsMore => "acceptsMore" | .rejectsMore => "rejectsMore" | .verdictOnly => "verdictOnly"
@@ -509,6 +510,9 @@ def authorText (what : String) : String → String
       seeing the other's draft, and the two drafts were reconciled."
   | "example" => s!"One author, as an example of the format. It is shown to the authors of \
       the other {what}s, and is not the product of two independent readings."
+  | "afterDecision" => s!"One author, after a decision of the maintainer. The reader who \
+      reconciled the two blind authors' drafts wrote this {what} afterwards, to carry out \
+      the decision. It is not the product of two independent readings."
   | _ => s!"One author, so far. Two further authors are each to draft this {what} without \
       seeing it or each other's draft. This one is then compared with their two drafts, as \
       a third draft with no more weight than either."

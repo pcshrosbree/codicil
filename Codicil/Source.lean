@@ -89,15 +89,18 @@ def Convention.statement : Convention → String
      unverifiable."
   | .C2 =>
     "Where the admitted sources do not say what a use means or whether it is allowed, it is \
-     invalid. This is about uses the standard leaves undefined. It does not apply where the \
-     standard defines a use and is silent only about some further condition."
+     invalid. Each application of this convention is a clause or shared definition that \
+     cites a finding, and the finding names C-2. The convention is about uses the standard \
+     leaves undefined: it does not apply where the standard defines a use and is silent \
+     only about some further condition."
   | .C3 =>
     "Where the text gives no ground to choose between two readings of a finding, and one \
-     reading accepts everything the other accepts and more, the working choice is the one \
-     that accepts less. It does not apply where each reading accepts something the other \
-     rejects, or where both readings reject the same code and differ only in how they \
-     class the rejection. It applies only where the project's advisor has read the \
-     passages independently and agrees that the text gives no ground."
+     reading accepts everything the other accepts and more, the working choice is the \
+     reading that accepts less. The convention applies only where the project's advisor \
+     has read the passages independently and agrees that the text gives no ground. Each \
+     application names C-3, and stays open for a ruling of its own. The convention does \
+     not apply where each reading accepts something the other rejects, or where both \
+     readings reject the same code and differ only in how they class the rejection."
 
 /-- The text of the standard a convention rests on. -/
 def Convention.restsOn : Convention → List Place

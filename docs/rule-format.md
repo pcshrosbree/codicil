@@ -308,6 +308,8 @@ places. A shared definition may also record the findings its statement depends o
 what a failure of the condition makes the code, and what it leaves out. The
 definitions of the types, the type relations, the merge and exception handling, which
 two blind authors drafted, are recorded in this way; no worked rule uses them yet.
+A declaration added to them afterwards, to carry out a decision of the maintainer, is
+recorded as written by one author, and its entry on the definitions page says so.
 
 Each predicate over the exception table is written twice, as a proposition and as a
 function to `Bool`, with a proof that the two agree. So are Table III.2 for `add`
@@ -442,8 +444,10 @@ As theorems, checked whenever the library is built:
     headings (`finding_places_known`);
   - no clause cites a finding that has a reading whose effect is not established
     (`cited_findings_have_established_effects`, section 6);
-  - the rulings are well formed; no ruling has been made, so these checks hold of an
-    empty list today;
+  - the rulings are well formed: no two share a number
+    (`ruling_numbers_distinct`), each chooses a reading its finding lists
+    (`rulings_choose_a_reading`), and a ruling names an observation only if it follows
+    one (`observed_rulings_name_the_observation`);
   - every list of open points names a family;
   - no amendment of the augments document is overlooked (`no_augment_overlooked`,
     with `augment_notes_needed` and `augment_places_known`; section 14). Where a note

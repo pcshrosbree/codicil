@@ -7,8 +7,9 @@ Every place where the sources do not settle something that the definitions under
 `Codicil/Types/` need: the questions on which the two authors of the definitions read
 the standard differently (F-028 to F-033, and F-044), the laws that fail (F-034,
 F-035), the questions both authors raised and answered alike (F-036 to F-043, and
-F-045), and further questions one author raised, whose working choice the text applies
-(F-046 to F-050).
+F-045), further questions one author raised, whose working choice the text applies
+(F-046 to F-050), and three questions the maintainer asked after the definitions were
+reconciled, about rules that are kept as printed (F-051 to F-053).
 
 Three questions are already findings of the library, and are not repeated here:
 
@@ -61,6 +62,9 @@ inductive FindingId where
   | transientDomains
   | methodPointerLocations
   | builtinEnumeration
+  | signatureDirections
+  | delegateDirections
+  | covariantReturnRule
   deriving DecidableEq, Repr
 
 private def unused : Option String := some "No rule written so far uses this definition."
@@ -139,7 +143,8 @@ def FindingId.info : FindingId → Finding
         array-element-compatible-with W.\" Does it relate vectors, which rule 5 already \
         covers, to general arrays of rank 1?"
       workingChoice := "No (`Rule6Shapes` under `Reading.working`): rule 6 relates general \
-        arrays of the same rank. A vector reaches a general array by no rule \
+        arrays of the same rank. In a program that declares no general array as a base \
+        type or an interface, a vector is then compatible-with no general array \
         (`vector_not_compatible_general`). Under the other reading rule 5 would say nothing \
         that rule 6 does not, and the standard treats a vector and a general array of rank 1 \
         as different types."
@@ -651,6 +656,124 @@ def FindingId.info : FindingId → Finding
               says so. No admitted text declares one so."
             effect := .notEstablished } ]
       pending := unused }
+  | .signatureDirections =>
+    { number := 51
+      kind := .conflict
+      about :=
+        [ std .I [8, 7, 1] "method-signature compatible-with, rules 3 and 4"
+        , std .II [14, 5] "paragraph 1, sentence 1 (\"Variables of type method pointer shall store the address of the entry point to a method whose signature is method-signature-compatible-with (§I.8.7.1) the type of the method pointer.\")"
+        , std .III [3, 20] "Description (\"The arguments are passed as though by implicit starg (§III.3.61) instructions\") and Correctness (\"all other items must be identical in the two signatures\")"
+        , std .I [8, 7, 3] "rules 3 and 4, and the note after rule 5"
+        , std .III [3, 57] "Verifiability, the note (\"as the operation is stack-to-stack no representation changes occur\")" ]
+      summary := "§II.14.5 says that a variable of method pointer type holds the address of a \
+        method \"whose signature is method-signature-compatible-with (§I.8.7.1) the type of the \
+        method pointer\", so in the rules of §I.8.7.1 T is the method's signature and U the \
+        pointer type. Rule 3 then asks that each parameter type of the method be assignable-to \
+        the corresponding parameter type of the pointer type, and rule 4 that the return type \
+        of the pointer type be assignable-to the return type of the method. As printed, a \
+        method that takes a string and returns an object is method-signature compatible-with a \
+        pointer type that takes an object and returns a string. Through such a pointer the \
+        method is passed an object where its signature asks for a string, and the caller \
+        expects a string where the method returns an object. Both directions are the reverse \
+        of what a call through the pointer needs. The Correctness paragraph of calli asks for \
+        something else again: apart from the HASTHIS and EXPLICITTHIS flags, \"all other items \
+        must be identical in the two signatures\". A second question is in the same rules. \
+        They use assignable-to, which relates types of different widths: int32 and native int \
+        by its rule 4, and by its rule 3 float32 and float64, and the integers of 8, 16 and 32 \
+        bits with one another. The arguments of a calli are coerced to the parameter types of \
+        the call site's signature (\"passed as though by implicit starg\"); nothing in the \
+        text converts a value between a parameter type of the pointer type and that of the \
+        method, or between their return types, and of ret the standard notes that \"no \
+        representation changes occur\". §I.8.7.3 itself notes that an assignment by these \
+        rules \"may change the representation and meaning of the assigned value\". So \
+        whichever way rules 3 and 4 point, a method reached through a pointer may be given, \
+        or may return, a value of another width than its own signature declares. That \
+        matters where nothing converts the value. Compatible-with relates value types by \
+        identity alone and does not raise the second question."
+      workingChoice := "As printed (the rule `signature` of `Holds`): each parameter type of T \
+        is assignable-to the corresponding one of U, and the return type of U is assignable-to \
+        that of T. The maintainer asked for this finding; the rule stays as printed until it \
+        is ruled on."
+      alternatives :=
+        [ { reading := "The directions are the reverse of those printed: each parameter type of \
+              the pointer type is assignable-to the method's, and the method's return type is \
+              assignable-to the pointer type's. That is what a call through the pointer needs \
+              where the types are reference types. It relates other pairs of signatures than \
+              the working choice does: it accepts some that the working choice rejects and \
+              rejects some that it accepts. It keeps the question of width, since rules 3 and 4 \
+              of assignable-to hold in both directions."
+            effect := .rejectsMore }
+        , { reading := "The reversed directions, with compatible-with in place of \
+              assignable-to. Value types are then related by identity alone, so no value \
+              changes width. It too accepts some pairs that the working choice rejects and \
+              rejects others."
+            effect := .rejectsMore }
+        , { reading := "The two signatures are identical apart from the HASTHIS and \
+              EXPLICITTHIS flags, as the Correctness paragraph of calli says."
+            effect := .rejectsMore } ]
+      pending := unused }
+  | .delegateDirections =>
+    { number := 52
+      kind := .conflict
+      about :=
+        [ std .II [14, 6, 1] "the list \"Delegates can only be verifiably bound to target methods where\", item 1, and rules 3 and 4 of delegate-assignable-to"
+        , std .I [8, 7, 3] "rules 3 and 4, and the note after rule 5" ]
+      summary := "§II.14.6.1 defines delegate-assignable-to between \"A target method or \
+        delegate of type T\" and \"a delegate of type D\", and says that a delegate can be \
+        verifiably bound to a target method only where \"the signatures of the target method is \
+        delegate-assignable-to the signature of the delegate\". Rule 3 asks that each parameter \
+        type of the target be assignable-to the delegate's, and rule 4 that the delegate's \
+        return type be assignable-to the target's. These are the directions of rules 3 and 4 \
+        of method-signature compatible-with (finding F-051), with the same consequence: as \
+        printed, a target that takes a string and returns an object may be bound to a delegate \
+        that takes an object and returns a string, and a call of the delegate passes the \
+        target an object and expects a string back. The question of width in F-051 arises \
+        here in the same way, since these rules use assignable-to as well."
+      workingChoice := "None yet: the library does not define delegate-assignable-to. It is to \
+        be written as printed, like method-signature compatible-with, until the maintainer \
+        rules."
+      alternatives :=
+        [ { reading := "The directions are the reverse of those printed: each parameter type of \
+              the delegate is assignable-to the target's, and the target's return type is \
+              assignable-to the delegate's."
+            effect := .notEstablished }
+        , { reading := "The reversed directions, with compatible-with in place of \
+              assignable-to, so that no value changes width."
+            effect := .notEstablished } ]
+      pending := some "The library does not define delegate-assignable-to yet. The rule for \
+        newobj on a delegate type will need it." }
+  | .covariantReturnRule =>
+    { number := 53
+      kind := .conflict
+      about :=
+        [ .augment "Covariant Return Types" "I.8.7.1 Assignment compatibility for signature types" .I [8, 7, 1]
+        , .augmentHeading "Covariant Return Types" "Covariant Return Types"
+        , .augmentHeading "Covariant Return Types" "II.10.3.4 Impact of overrides on derived classes"
+        , .augmentHeading "Covariant Return Types" "II.22.27" ]
+      summary := "The augments document adds a relation, covariant-return-compatible-with, \
+        between method signature types T and U. Its rule 3 asks, \"For the return type P of T, \
+        and return type Q of U\", that Q be compatible-with P and a reference type, or that Q \
+        be identical to P. The document uses the relation with T the overriding method and U \
+        the method it overrides: under II.22.27 it is the signature of the method body that \
+        is to be covariant-return-compatible-with that of the method declaration, and the \
+        table under II.10.3.4 says that \"B::VirtualFunction would be implemented by \
+        D::VirtualFunction which is not\" covariant-return-compatible-with it. The document's \
+        own example has Base::VirtualMethod returning object and Derived::VirtualMethod, which \
+        overrides it, returning string. Rule 3 as printed then asks that object be \
+        compatible-with string, which it is not. So the rule as printed rejects the \
+        document's example, and it accepts an override that returns object where the method \
+        it overrides returns string. The introduction says that the feature \"allows an \
+        overriding method to have a return type that is different than the one on the method \
+        it overrides, but compatible with it\"."
+      workingChoice := "None: the library does not define covariant-return-compatible-with. \
+        It governs the overriding of methods, and none of the three type relations uses it. \
+        If it is defined, rule 3 is to be written as printed until the maintainer rules."
+      alternatives :=
+        [ { reading := "Rule 3 with the two return types exchanged: P is compatible-with Q and \
+              is a reference type, or P is identical to Q. This accepts the document's \
+              examples."
+            effect := .notEstablished } ]
+      pending := some "The library does not define covariant-return-compatible-with." }
 
 /-- The findings, in order. -/
 def FindingId.all : List FindingId :=
@@ -659,7 +782,8 @@ def FindingId.all : List FindingId :=
   , .reducedItself, .leastRelation, .pointerElementAssignable, .constraintVariable
   , .unconstrainedBoxedParam, .floatStackType, .parameterCount, .callingConvention
   , .immediateBaseClass, .explicitReceiver, .voidResult, .transientDomains
-  , .methodPointerLocations, .builtinEnumeration ]
+  , .methodPointerLocations, .builtinEnumeration, .signatureDirections
+  , .delegateDirections, .covariantReturnRule ]
 
 instance : Findings FindingId where
   info := FindingId.info
@@ -667,7 +791,7 @@ instance : Findings FindingId where
 
 /-- The findings are numbered in order from 28. -/
 theorem findings_numbered :
-    FindingId.all.map (fun f => (FindingId.info f).number) = (List.range 23).map (· + 28) := by
+    FindingId.all.map (fun f => (FindingId.info f).number) = (List.range 26).map (· + 28) := by
   decide
 
 /-- Every finding gives at least one other reading. -/

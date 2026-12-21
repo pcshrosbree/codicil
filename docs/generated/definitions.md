@@ -176,13 +176,57 @@ def Args.length : Args → Nat
   | .cons _ a => a.length + 1
 ```
 
+<a id="Codicil.Types.BoxableValue"></a>
+
+#### `Types.BoxableValue`
+
+**With.** `Types.boxableValue`, `Types.boxableValue_iff`, `Types.BoxableValue.valueType`.
+
+**Defines.** the value types that can be boxed: every value type but a typed reference.
+
+**Written from.**
+
+- §I.8.2.4, the list of boxable types, item 1 ("A value type (including instantiations of generic value types) excluding typed references") ([§I.8.2.4](by-section.md#I.8.2.4))
+- §I.8.6.1.3, paragraph 4 ("It shall not be boxed") ([§I.8.6.1.3](by-section.md#I.8.6.1.3))
+- Augments, Ref Fields, “I.8.6.1.3”, amending §I.8.6.1.3 ([§I.8.6.1.3](by-section.md#I.8.6.1.3))
+- §I.8.6.1.1, paragraph 1, to which the augments document adds the paragraphs on the typed reference ([§I.8.6.1.1](by-section.md#I.8.6.1.1))
+- Augments, Ref Fields, “I.8.6.1.1”, amending §I.8.6.1.1 ([§I.8.6.1.1](by-section.md#I.8.6.1.1))
+
+**Depends on.** [F-033](by-finding.md#f-033).
+
+**Written by.** One author, after a decision of the maintainer. The reader who reconciled the two blind authors' drafts wrote this definition afterwards, to carry out the decision. It is not the product of two independent readings.
+
+```lean
+/-- The value types that can be boxed: every value type except a typed reference.
+§I.8.2.4 lists the boxable types, and the first is "A value type (including
+instantiations of generic value types) excluding typed references". §I.8.6.1.3 says of
+the typed reference type that "It shall not be boxed", and the augments document,
+under "Ref Fields", moves that sentence to §I.8.6.1.1 and keeps those words. The
+maintainer ruled on finding F-033 that a typed reference has no boxed form (R-002). -/
+def BoxableValue : Ty → Prop
+  | .typedref => False
+  | t => ValueType t
+
+/-- The executable form of `BoxableValue`. -/
+def boxableValue : Ty → Bool
+  | .typedref => false
+  | t => valueType t
+
+theorem boxableValue_iff (t : Ty) : BoxableValue t ↔ boxableValue t = true
+  -- proved in the file
+
+/-- A boxable value type is a value type. -/
+theorem BoxableValue.valueType {t : Ty} (h : BoxableValue t) : ValueType t
+  -- proved in the file
+```
+
 <a id="Codicil.Types.ValueType"></a>
 
 #### `Types.ValueType`
 
-**With.** `Types.valueType`, `Types.valueType_iff`, `Types.BoxableValue`, `Types.boxableValue`, `Types.boxableValue_iff`, `Types.BoxableValue.valueType`, `Types.HasBoxedForm`, `Types.hasBoxedForm`, `Types.hasBoxedForm_iff`.
+**With.** `Types.valueType`, `Types.valueType_iff`, `Types.HasBoxedForm`, `Types.hasBoxedForm`, `Types.hasBoxedForm_iff`.
 
-**Defines.** the value types, the value types that can be boxed, and the types whose boxed form is defined.
+**Defines.** the value types, and the types whose boxed form is defined.
 
 **Written from.**
 
@@ -219,28 +263,6 @@ def valueType : Ty → Bool
   | _ => false
 
 theorem valueType_iff (t : Ty) : ValueType t ↔ valueType t = true
-  -- proved in the file
-
-/-- The value types that can be boxed: every value type except a typed reference.
-§I.8.2.4 lists the boxable types, and the first is "A value type (including
-instantiations of generic value types) excluding typed references". §I.8.6.1.3 says of
-the typed reference type that "It shall not be boxed", and the augments document,
-under "Ref Fields", moves that sentence to §I.8.6.1.1 and keeps those words. The
-maintainer ruled on finding F-033 that a typed reference has no boxed form (R-002). -/
-def BoxableValue : Ty → Prop
-  | .typedref => False
-  | t => ValueType t
-
-/-- The executable form of `BoxableValue`. -/
-def boxableValue : Ty → Bool
-  | .typedref => false
-  | t => valueType t
-
-theorem boxableValue_iff (t : Ty) : BoxableValue t ↔ boxableValue t = true
-  -- proved in the file
-
-/-- A boxable value type is a value type. -/
-theorem BoxableValue.valueType {t : Ty} (h : BoxableValue t) : ValueType t
   -- proved in the file
 
 /-- The types whose boxed form is defined: "For every value type, the CTS defines a
@@ -801,9 +823,9 @@ theorem reference_iff (t : Ty) : Reference t ↔ reference t = true
 - §I.8.9.1, the paragraph after CLS Rule 16 (vectors) ([§I.8.9.1](by-section.md#I.8.9.1))
 - §II.9.5, paragraphs 1-2 (variance) ([§II.9.5](by-section.md#II.9.5))
 
-**Depends on.** [F-030](by-finding.md#f-030), [F-038](by-finding.md#f-038), [F-036](by-finding.md#f-036), [F-043](by-finding.md#f-043), [F-044](by-finding.md#f-044), [F-046](by-finding.md#f-046), [F-047](by-finding.md#f-047).
+**Depends on.** [F-030](by-finding.md#f-030), [F-038](by-finding.md#f-038), [F-036](by-finding.md#f-036), [F-043](by-finding.md#f-043), [F-044](by-finding.md#f-044), [F-046](by-finding.md#f-046), [F-047](by-finding.md#f-047), [F-051](by-finding.md#f-051).
 
-**Left out.** Covariant-return-compatible-with, which the augments document adds under §I.8.7.1, is not defined: it governs overriding, and none of the three relations uses it.
+**Left out.** Covariant-return-compatible-with, which the augments document adds under §I.8.7.1, is not defined: it governs overriding, and none of the three relations uses it (finding F-053 is about its rule 3). Delegate-assignable-to (§II.14.6.1) is not defined either (finding F-052).
 
 **Written by.** Two blind authors: each drafted the definition from the sources without seeing the other's draft, and the two drafts were reconciled.
 
@@ -1280,8 +1302,9 @@ theorem Certificate.sound {p : Program} {rd : Reading} {d : Certificate} {f : Fa
 /-- An object type, for rule 3 of the merge: "Array types, explicitly defined object
 types, and boxed types are object types" (§I.8.9, note); "object types (including
 delegates)" (§I.8.9). Interface types and the null type are not. Under the working
-choice of finding F-029 a boxed generic parameter is not either; and no type other
-than a boxable value type has a boxed form (finding F-033, ruled). -/
+choice of finding F-029 a boxed generic parameter is not either, although a generic
+parameter has a boxed form (§III.1.8.1.1). A typed reference has no boxed form (finding
+F-033, ruled), so its `boxed` is not an object type under any reading. -/
 def ObjectType : Ty → Prop
   | .named k _ _ => k = .classType ∨ k = .delegate
   | .array .. => True
@@ -1717,7 +1740,7 @@ theorem unmanaged_native_both (p : Program) (s t : Ty) :
 
 **Depends on.** [F-011](by-finding.md#f-011).
 
-**Written by.** Two blind authors: each drafted the definition from the sources without seeing the other's draft, and the two drafts were reconciled.
+**Written by.** One author, after a decision of the maintainer. The reader who reconciled the two blind authors' drafts wrote this definition afterwards, to carry out the decision. It is not the product of two independent readings.
 
 ```lean
 /-- The library's finding F-011 and arithmetic. A load from an argument or a local
@@ -1754,7 +1777,7 @@ theorem unmanaged_loaded_as (s : Ty) :
 
 **Depends on.** [F-033](by-finding.md#f-033).
 
-**Written by.** Two blind authors: each drafted the definition from the sources without seeing the other's draft, and the two drafts were reconciled.
+**Written by.** One author, after a decision of the maintainer. The reader who reconciled the two blind authors' drafts wrote this definition afterwards, to carry out the decision. It is not the product of two independent readings.
 
 ```lean
 /-- The maintainer's ruling on finding F-033 (R-002): a typed reference has no boxed

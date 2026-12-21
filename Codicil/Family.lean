@@ -25,6 +25,10 @@ inductive Authorship where
   /-- Written by one reader before the authors' drafts, and not shown to them.
   It is compared with their drafts as a third reading. -/
   | thirdDraft
+  /-- Written by the reader who reconciled the two authors' drafts, after those
+  drafts, to carry out a decision of the maintainer. It is not the product of two
+  independent readings. -/
+  | afterDecision
   deriving DecidableEq, Repr
 
 /-- One family of instructions. -/
@@ -82,15 +86,18 @@ structure Stated (F : Type) where
   onFail : Option Verdict := none
   /-- If it states less than its sources do: what is left out, and why. -/
   leftOut : Option String := none
+  /-- How the record's declarations came to be written: by two blind authors,
+  unless the record says otherwise. -/
+  authorship : Authorship := .blind
   deriving Repr
 
-/-- The record as a shared definition of the library, written by two blind
-authors and reconciled. -/
+/-- The record as a shared definition of the library, with the authorship the
+record gives. -/
 def Stated.toDefinition {F : Type} [Findings F] (s : Stated F) : Definition :=
   { name := s.declarations.headD ""
     defines := s.defines
     cites := s.cites
-    authorship := .blind
+    authorship := s.authorship
     others := s.declarations.drop 1
     findings := s.elsewhere ++ s.findings.map fun f => (Findings.info f).number
     onFail := s.onFail

@@ -37,14 +37,14 @@ Cited by: Codicil.Types.ObjectType.
 
 ## §I.8.2.4
 
-Cited by: Codicil.Types.ValueType, Codicil.Types.DirectBase, Codicil.Types.Verifier, Codicil.Types.ObjectType, Codicil.Types.typedref_no_boxed_form.
+Cited by: Codicil.Types.BoxableValue, Codicil.Types.ValueType, Codicil.Types.DirectBase, Codicil.Types.Verifier, Codicil.Types.ObjectType, Codicil.Types.typedref_no_boxed_form.
 
 
 <a id="I.8.6.1.1"></a>
 
 ## §I.8.6.1.1
 
-Cited by: Codicil.Types.ValueType, Codicil.Types.typedref_no_boxed_form.
+Cited by: Codicil.Types.BoxableValue, Codicil.Types.ValueType, Codicil.Types.typedref_no_boxed_form.
 
 - Augments, line 1006, Ref Fields, “I.8.6.1.1”.
 
@@ -52,7 +52,7 @@ Cited by: Codicil.Types.ValueType, Codicil.Types.typedref_no_boxed_form.
 
 ## §I.8.6.1.3
 
-Cited by: Codicil.Types.ValueType, Codicil.Types.typedref_no_boxed_form.
+Cited by: Codicil.Types.BoxableValue, Codicil.Types.ValueType, Codicil.Types.typedref_no_boxed_form.
 
 - Augments, line 1015, Ref Fields, “I.8.6.1.3”.
 

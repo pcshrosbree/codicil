@@ -40,6 +40,9 @@ its working choice until its cases have been observed.
 | The wording of C-2 | F-065 | The second sentence of C-2 now covers a shared definition as well as a clause ([`docs/conventions.md`](docs/conventions.md)). |
 | Parts 2 and 3 | | Accepted as proposed, with two additions, which are made below. |
 
+The maintainer also asked three further questions, about rules that both drafts
+copied as printed. They are answered in Part 5, and are findings F-051 to F-053.
+
 Part 1 is kept as it was put to the maintainer. A paragraph headed "Decision" at the
 end of each question gives the outcome, and says what has changed in the library since.
 A result of an observation that differs from a ruling is recorded as a divergence; it
@@ -570,7 +573,11 @@ library. Options 2 and 3 are recorded in the finding's text only.
 written once a method that separates the readings can be written with instructions that
 have rules. Such a method can be written already: `ldloc` and `stloc` have rules, and a
 store of a method pointer of one type to a local of another compares the two types.
-Request OR-018 has two cases.
+Request OR-018 has two cases. Each method ends in `ret`, which has no rule yet; the
+instructions that compare the two types have rules. The second case also depends on
+whether a file can express a method pointer type with an unmanaged calling convention,
+which the standard's assembly syntax and its signature encoding answer differently;
+the request says so.
 
 ### Batch `definitions-2`: exception handling
 
@@ -889,12 +896,28 @@ may share its start or its end (F-066). Author 1's text reads it the same way.
 
 Both authors also copied the rules for method signatures in §I.8.7.1 as printed: "P
 is assignable-to Q" for each parameter and "Q is assignable-to P" for the return type.
-The direction is the standard's own, and the reconciled text keeps it. A reader asked
-whether the rules for delegate signatures give the opposite directions. They do not:
-rules 3 and 4 of delegate-assignable-to (§II.14.6.1) read "U is assignable-to
-(§I.8.7.3) V" for each parameter type U of the target and V of the delegate, and "V is
-assignable-to U" for the return types, the same directions as §I.8.7.1. No finding is
-recorded.
+The direction is the standard's own, and the reconciled text keeps it.
+
+After deciding the questions, the maintainer asked three more about rules that are
+kept as printed, each to be checked against the sources before anything was recorded.
+All three are borne out by the text, and each is now a finding. The rules stay as
+printed until the maintainer rules.
+
+- **F-051.** §II.14.5 makes T the method and U the pointer type in the rules of
+  method-signature compatible-with. As printed, rules 3 and 4 then let a method be
+  reached through a pointer type that passes it an argument, and expects from it a
+  result, that the method's own signature does not allow: a method that takes a string
+  and returns an object is method-signature compatible-with a pointer type that takes
+  an object and returns a string. The finding also records that the rules use
+  assignable-to, which relates types of different widths, and that this matters where
+  nothing converts the value, as in a call through a pointer.
+- **F-052.** Rules 3 and 4 of delegate-assignable-to (§II.14.6.1) have the same
+  directions, with the target method as T and the delegate as D, and the same
+  consequence. The library does not define that relation yet.
+- **F-053.** The augments document's rule 3 for covariant returns, as printed, rejects
+  the document's own example (an override that returns `string` where the overridden
+  method returns `object`) and accepts the reverse. The library does not define that
+  relation.
 
 ## Part 6. Readings that at least one draft took without recording a finding
 

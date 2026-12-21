@@ -71,6 +71,11 @@ ruling is recorded as a divergence; it does not change the ruling by itself.
   these findings. The index by finding says, for each, what is still to be written.
   The other readings of F-015 and F-016 have an effect that is not established; a
   request is written for such a reading once its effect has been worked out.
-- **The other findings of the shared definitions,** those numbered from F-029 on
-  apart from F-030, F-044, F-060 and F-061. No rule uses the shared definitions yet. Requests
+- **F-051.** A request is still to be written. A store of a method pointer of one
+  type to a local of another, as in OR-018, would separate its readings.
+- **F-052 and F-053.** No rule written so far binds a delegate or checks an override,
+  so no method that separates their readings can be written yet with instructions that
+  have rules.
+- **The other findings of the shared definitions,** those numbered from F-029 to
+  F-080 apart from F-030, F-044, F-060 and F-061. No rule uses the shared definitions yet. Requests
   for the findings whose readings differ on valid code are still to be written.

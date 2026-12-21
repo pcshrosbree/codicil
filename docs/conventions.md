@@ -10,22 +10,21 @@
 # Conventions, by class of finding
 
 > **TL;DR:** A *finding* is a place where the admitted sources are silent, ambiguous
-> or in conflict. Findings are handled by class. This page gives a convention for each
-> of three classes (a wrong operand type; a use the standard leaves undefined; two
-> readings between which the text gives no ground, one of which accepts more), with
-> the text of the standard each rests on. **Status: all three were adopted by the
-> maintainer on 2026-12-20 as working conventions, and are in force. They are not
-> rulings.** An application of a convention is a *clause* (one line of a rule) or a
-> shared definition, and it stays under an open finding. Applications are ruled on by
-> the maintainer one at a time, and a ruling may reverse one.
+> or in conflict. Findings are handled by class. This page gives three *conventions*,
+> each a working rule for one class of findings, with the text of the standard each
+> rests on. **Status: all three were adopted by the maintainer on 2026-12-20 as
+> working conventions, and are in force. They are not rulings.** Each application of a
+> convention stays under an open finding until the maintainer rules on that finding,
+> and a ruling may reverse it.
 
 The admitted sources are those listed as authority in [`SOURCES.md`](../SOURCES.md).
 
 **Conventions in the library.** On this page a convention is one of the three adopted
 rules below, C-1, C-2 and C-3, each for a whole class of findings. In the Lean source,
-a finding whose *working choice* (the reading the rules use until the finding is ruled
-on) applies a convention names it, and a clause or shared definition that applies the
-convention cites that finding. A convention is not a kind of source of its own. The index by finding gives,
+a finding's *working choice* is the reading the rules use until the finding is ruled
+on. A finding names the convention its working choice applies, if any. Each *clause*
+(one line of a rule) or shared definition that applies the convention cites that
+finding. A convention is not a kind of source of its own. The index by finding gives,
 for each finding, the convention it applies, if any, and the clauses that cite it.
 Section 14 of [the rule format](rule-format.md) describes this way of recording
 conventions, which the maintainer approved on 2026-12-20. The findings so far are listed in
@@ -139,8 +138,8 @@ which the standard does not support.
 > that cites a finding, and the finding names C-2.
 
 The second sentence said "is a clause that cites a finding" until 2026-12-20, when the
-maintainer widened it to cover a shared definition. The same holds of any convention
-that a shared definition applies before a clause uses it.
+maintainer widened it to cover a shared definition. Any convention may likewise be
+applied by a shared definition before a clause uses that definition.
 
 **What it does not cover.** C-2 is about uses the standard leaves undefined. It does
 not apply where the standard defines a use and is silent only about some further
@@ -174,8 +173,9 @@ and a shared definition on [the definitions page](generated/definitions.md).
 ## Class 3. The text gives no ground, and one reading accepts more
 
 **Findings in the class:** F-061 (a `rethrow` in a filter that lies within a catch
-handler). F-029 would join it if F-028 were ruled for a reading other than its working
-choice; as things stand its two readings accept the same code, and the finding says so.
+handler). F-029 is not in the class as things stand: under the working choice of F-028
+its two readings accept the same code, and the finding says so. It would join the
+class if F-028 were ruled for another reading.
 
 **The question.** A finding has two readings, and the text gives no ground to choose
 between them. One reading accepts everything the other accepts, and more. Which is the
@@ -187,7 +187,7 @@ C-2 rests on:
 - §III.1.8, paragraph 2: "Correct CIL is CIL that executes on all conforming
   implementations of the CLI, with well-defined behavior as specified in this
   standard." Code that only one of two readings accepts cannot be said to execute on
-  all of them.
+  all conforming implementations.
 - §I.8.8: "Verification is necessarily conservative".
 
 Neither passage speaks of a choice between readings, so this is an extension of them
@@ -238,7 +238,7 @@ reading accepts, with no text that requires the rejection.
   read.
 
 The findings of the shared definitions, F-028 to F-050 and F-060 to F-080, are of
-these classes too, apart from F-065, which applies C-2, F-061, which applies C-3, and
-F-034 and F-035, which record laws that fail. Two of them are ruled: F-030 and F-033
-([`RULINGS.md`](../RULINGS.md)). [The index by finding](generated/by-finding.md) gives
-each.
+these classes too, with four exceptions: F-065 applies C-2, F-061 applies C-3, and
+F-034 and F-035 record laws that fail. The maintainer has ruled on two findings of the
+shared definitions, F-030 and F-033 ([`RULINGS.md`](../RULINGS.md)). [The index by
+finding](generated/by-finding.md) gives each finding.

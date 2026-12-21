@@ -32,7 +32,7 @@ The PDF is the authority for ECMA-335. Where the standard and the augments docum
 disagree, the augments document says how the standard is to be changed, and the rule
 cites both.
 
-No ruling has been made yet, and [`RULINGS.md`](RULINGS.md) says so. It is generated
+The rulings made so far are listed in [`RULINGS.md`](RULINGS.md). It is generated
 from the rulings recorded in the project's Lean library.
 
 ## A working copy, not an authority

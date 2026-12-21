@@ -855,7 +855,8 @@ def lawsStated : List (Stated FindingId) :=
         [ .standard .I [8, 7] "Definitions, \"The intermediate type of a type T\""
         , .standard .I [12, 1, 1, 1] "last paragraph"
         , .standard .III [1, 1, 5] "the sentence after the list of operations (\"None of these operations is allowed in verifiable code.\")" ]
-      elsewhere := [11] }
+      elsewhere := [11]
+      authorship := .afterDecision }
   , { declarations := [ "Codicil.Types.typedref_no_boxed_form" ]
       defines := "a typed reference has no boxed form: it is a value type that is not boxable, its `boxed` has no base class and is not an object type, and rule 7 of verifier-assignable-to does not apply to it"
       cites :=
@@ -865,7 +866,8 @@ def lawsStated : List (Stated FindingId) :=
         , .standard .I [8, 6, 1, 1] "paragraph 1, to which the augments document adds the paragraphs on the typed reference"
         , .augment "Ref Fields" "I.8.6.1.1" .I [8, 6, 1, 1]
         , .standard .III [1, 8, 1, 2, 3] "rules 6 and 7" ]
-      findings := [ .boxedForm ] }
+      findings := [ .boxedForm ]
+      authorship := .afterDecision }
   , { declarations := [ "Codicil.Types.vector_not_compatible_general", "Codicil.Types.general_only_from_general", "Codicil.Types.vector_compatible_general_vectorsInRule6" ]
       defines := "under the working choice of finding F-030 a vector is not compatible-with a general array; under author 2's reading it is"
       cites :=

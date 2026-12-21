@@ -339,8 +339,18 @@ def typesStated : List (Stated FindingId) :=
         , .standard .III [1, 8, 1, 2, 2] "paragraph 1 (controlled-mutability managed pointers)" ]
       findings := [ .callingConvention, .explicitReceiver, .voidResult, .builtinEnumeration ]
       leftOut := some "Custom modifiers (ignored by §I.8.7, item iii); array bounds; whether a type may occur where it is used; the instantiation of a generic declaration, which is taken as input, already applied, and is not checked." }
-  , { declarations := [ "Codicil.Types.ValueType", "Codicil.Types.valueType", "Codicil.Types.valueType_iff", "Codicil.Types.BoxableValue", "Codicil.Types.boxableValue", "Codicil.Types.boxableValue_iff", "Codicil.Types.BoxableValue.valueType", "Codicil.Types.HasBoxedForm", "Codicil.Types.hasBoxedForm", "Codicil.Types.hasBoxedForm_iff" ]
-      defines := "the value types, the value types that can be boxed, and the types whose boxed form is defined"
+  , { declarations := [ "Codicil.Types.BoxableValue", "Codicil.Types.boxableValue", "Codicil.Types.boxableValue_iff", "Codicil.Types.BoxableValue.valueType" ]
+      defines := "the value types that can be boxed: every value type but a typed reference"
+      cites :=
+        [ .standard .I [8, 2, 4] "the list of boxable types, item 1 (\"A value type (including instantiations of generic value types) excluding typed references\")"
+        , .standard .I [8, 6, 1, 3] "paragraph 4 (\"It shall not be boxed\")"
+        , .augment "Ref Fields" "I.8.6.1.3" .I [8, 6, 1, 3]
+        , .standard .I [8, 6, 1, 1] "paragraph 1, to which the augments document adds the paragraphs on the typed reference"
+        , .augment "Ref Fields" "I.8.6.1.1" .I [8, 6, 1, 1] ]
+      findings := [ .boxedForm ]
+      authorship := .afterDecision }
+  , { declarations := [ "Codicil.Types.ValueType", "Codicil.Types.valueType", "Codicil.Types.valueType_iff", "Codicil.Types.HasBoxedForm", "Codicil.Types.hasBoxedForm", "Codicil.Types.hasBoxedForm_iff" ]
+      defines := "the value types, and the types whose boxed form is defined"
       cites :=
         [ .standard .I [8, 2, 4] "paragraph 1, sentence 1 (\"For every value type, the CTS defines a corresponding reference type called the boxed type.\")"
         , .standard .I [8, 2, 4] "the list of boxable types, item 1 (\"A value type (including instantiations of generic value types) excluding typed references\")"
