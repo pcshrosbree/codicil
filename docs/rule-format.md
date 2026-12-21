@@ -20,9 +20,10 @@
 > instruction requires. **Status: the design was approved by the maintainer on
 > 2026-12-20, with changes required before the rules for the first slice of
 > instructions are written.** Those changes have now been made, one of them only in
-> part, and the maintainer approved them on 2026-12-20. Whether the writing of those
-> rules starts is a separate decision, not yet made. Section 14 gives the decisions and
-> says where each change is.
+> part, and the maintainer approved them on 2026-12-20. The writing of those rules may
+> start once three conditions that the maintainer has set are met
+> ([`process.md`](process.md), section 7). Section 14 gives the decisions and says where
+> each change is.
 
 This document says how per-instruction rules are written. The worked rules test
 the form on real clauses of the standard; they are not yet the project's reading of
@@ -603,9 +604,10 @@ is not a kind of source.
 
 **Changes required before the rules of the first slice are written.** They have been
 made, except the last, *Helper definitions in two forms*, which is made in part. The
-maintainer approved them, as they stand, on 2026-12-20; whether the writing of the
-rules of the first slice starts is a separate decision of the maintainer's, not yet
-made. The sections above describe the library with them made.
+maintainer approved them, as they stand, on 2026-12-20, and decided on the same day
+that the writing of the rules of the first slice may start once three conditions are
+met ([`process.md`](process.md), section 7). The sections above describe the library
+with them made.
 
 - *Augments: made.* An augment source carries its feature area, its heading and the
   section of the standard it amends. Every heading of the augments document is

@@ -236,8 +236,16 @@ specification library. Work on it starts when the first batch of rules for the f
 slice has been reconciled and the maintainer says so. It ships with milestone 2.
 
 **The batches of the first slice.** The rules for the first slice are to be drafted
-in six batches, each by two authors as in section 2. None has been started. The start
-is the maintainer's decision.
+in six batches, each by two authors as in section 2. None has been started. The
+maintainer decided on 2026-12-20 that the batches may start once three things are
+true:
+
+- the maintainer's decisions on the shared definitions are recorded in the repository,
+  checked by the advisor and published, with the checks of section 4 passing;
+- the tool that starts an author saves the output of the test that the sandbox runs
+  when it starts (section 2, *How an author is confined*);
+- the advisor has approved the brief of each batch before that batch starts, as for the
+  first two batches.
 
 1. `relations-decide`: a procedure that decides the three type relations
    (compatible-with, assignable-to and verifier-assignable-to) for a given program,
