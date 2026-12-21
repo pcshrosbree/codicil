@@ -2071,9 +2071,12 @@
   {"workingChoice":
    "Invalid, like the restriction beside them, and like every rule of §I.12.4.2.8.2 (“valid with respect to exception-handling”).",
    "summary":
-   "Of the restrictions on fall through in §I.12.4.2.8.1, only the one on entering a filter or handler says what breaking it makes the code (“it is not valid”). Partition III says the same of one more case: §III.3.35 says that “it is not valid to “fall out” of a finally (or fault) block”. Is code that enters a protected block by fall through with a non-empty stack, or leaves a protected block, a filter or a catch handler by fall through, invalid or only unverifiable? Author 1 raised this; author 2 made both invalid without a finding.",
+   "Of the restrictions on fall through in §I.12.4.2.8.1, only the one on entering a filter or handler says what breaking it makes the code (“it is not valid”). Partition III settles two more cases. §III.3.35 says that “it is not valid to “fall out” of a finally (or fault) block”. §III.3.34 says that control cannot be transferred out of a filter except by a throw or by the final endfilter, and its Correctness paragraph makes that a condition of correct CIL. Is code that enters a protected block by fall through with a non-empty stack, or leaves a protected block, a catch handler or a filtered handler by fall through, invalid or only unverifiable? Author 1 raised this; author 2 made both invalid without a finding.",
    "ruling": null,
-   "readings": [{"reading": "Unverifiable.", "effect": "verdictOnly"}],
+   "readings":
+   [{"reading":
+     "Unverifiable, in the cases the question names; falling out of a filter, or of a finally or fault handler, is invalid under both readings.",
+     "effect": "verdictOnly"}],
    "pending": "No rule written so far uses this definition.",
    "number": 71,
    "kind": "silent",
@@ -2093,7 +2096,18 @@
      "the paragraph “Exit from protected blocks, filters, or handlers cannot be accomplished via fall through.”",
      "kind": "standard",
      "cite":
-     "§I.12.4.2.8.1, the paragraph “Exit from protected blocks, filters, or handlers cannot be accomplished via fall through.”"}]},
+     "§I.12.4.2.8.1, the paragraph “Exit from protected blocks, filters, or handlers cannot be accomplished via fall through.”"},
+    {"section": "III.3.35",
+     "locator": "Description (“it is not valid to “fall out” of a finally (or fault) block”)",
+     "kind": "standard",
+     "cite":
+     "§III.3.35, Description (“it is not valid to “fall out” of a finally (or fault) block”)"},
+    {"section": "III.3.34",
+     "locator":
+     "Description (“Control cannot be transferred out of a filter block except through the use of a throw instruction or executing the final endfilter instruction.”) and Correctness",
+     "kind": "standard",
+     "cite":
+     "§III.3.34, Description (“Control cannot be transferred out of a filter block except through the use of a throw instruction or executing the final endfilter instruction.”) and Correctness"}]},
   {"workingChoice":
    "The rules for branches put no condition on the stack; the text states the condition for fall through only. (Convention C-2 does not apply: the use is defined, and the text is silent only about a further condition.)",
    "summary":
@@ -2428,7 +2442,7 @@
      "cite":
      "§I.8.9.11, paragraph 1 (\"Object types form a single inheritance tree; interface types do not\")"}]},
   {"workingChoice":
-   "No (`ObjectType`): only the boxed forms of value types are object types. The merge of a boxed generic parameter with a type it is not already related to fails. This is taken under a convention that has been proposed to the maintainer and is not yet approved: where the text gives no ground to choose between readings, the reading that accepts less.",
+   "No (`ObjectType`): only the boxed forms of value types are object types. The merge of a boxed generic parameter with a type it is not already related to fails. The text gives no ground to choose between the readings. Under the working choice of finding F-028 the other reading gives the same merges. Together with the other reading of F-028 it accepts more, and this choice would then fall under a convention that has been proposed to the maintainer and is not yet approved: the reading that accepts less.",
    "summary":
    "Is the boxed form of a generic parameter an object type for rule 3 of the merge? The sentence that calls boxed types object types is a note, and §I.8.2.4 says it of the boxed form of a value type. Of the supertypes of a boxed generic parameter the relations name only its declared constraints (rule 8 of verifier-assignable-to); whether the default of §II.9.11, System.Object, is one of them is finding F-041.",
    "ruling": null,
@@ -2500,13 +2514,13 @@
      "cite":
      "§I.8.9.1, the paragraph after CLS Rule 16 (\"a vector is distinct from a single-dimensional array of the same element type that has a non-zero lower bound\")"}]},
   {"workingChoice":
-   "No: a boxed generic parameter is verifier-assignable-to its constraints by rule 8, and assignable-to only itself (`boxed_param_not_assignable`, proved for a constraint that is its own verification type). §I.8.7.3 defines assignable-to on location types, and a boxed type occurs only on the stack. If assignable-to already held, rule 8 would add nothing to rule 3 of verifier-assignable-to; the same is true of rule 9 and the sentence of §III.3.45 on the null type, so the three sentences are read alike, as saying in prose what rules 8 and 9 state. The bullet before it, \"a generic parameter is only assignable-to (§I.8.7.3) itself\", restates a consequence of §I.8.7.3 and adds no rule. Against this reading, three normative sentences name assignable-to and its section.",
+   "No: a boxed generic parameter is verifier-assignable-to its constraints by rule 8, and assignable-to only itself (`boxed_param_not_assignable`, proved for a constraint that is its own verification type). §I.8.7.3 defines assignable-to on location types, and a boxed type occurs only on the stack. If assignable-to already held, rule 8 would add nothing to rule 3 of verifier-assignable-to; the same is true of rule 9 and the sentence of §III.3.45 on the null type. Those two sentences are read as saying in prose what rules 8 and 9 state, and the words of §II.9.11 as meaning verifier-assignable-to, since a boxed type occurs only on the stack. The bullet before it, \"a generic parameter is only assignable-to (§I.8.7.3) itself\", restates a consequence of §I.8.7.3 and adds no rule. Against this reading, three normative sentences name assignable-to and its section.",
    "summary":
-   "§III.1.8.1.1 says \"boxed generic parameters: a boxed generic parameter is assignable-to (§I.8.7.3)the constraint types declared on the generic parameter.\" Rule 8 of verifier-assignable-to says the same of verifier-assignable-to. Is it a rule of assignable-to? Two more passages use assignable-to of a type that occurs only on the stack: §III.3.45 says that the null type is assignable-to any other reference type, which rule 9 of verifier-assignable-to says of verifier-assignable-to, and §II.9.11 asks that a generic argument be assignable-to, when boxed, each declared constraint.",
+   "§III.1.8.1.1 says \"boxed generic parameters: a boxed generic parameter is assignable-to (§I.8.7.3)the constraint types declared on the generic parameter.\" Rule 8 of verifier-assignable-to says the same of verifier-assignable-to. Is it a rule of assignable-to? Two more passages use assignable-to of a type that occurs only on the stack: §III.3.45 says that the null type is assignable-to any other reference type, which rule 9 of verifier-assignable-to says of verifier-assignable-to, and §II.9.11 asks that a generic argument be assignable-to, when boxed, each declared constraint. The sentence of §II.9.11 is about generic arguments, which may be of any type; the augments document amends its paragraph and keeps the word.",
    "ruling": null,
    "readings":
    [{"reading":
-     "Author 2's: the sentence adds a rule to assignable-to (`BoxedConstraintRule`). On the example both readings make boxed X verifier-assignable-to its constraint. That the two give the same answers of verifier-assignable-to everywhere is not proved: the rule for method signatures compares parameters by assignable-to, so a change to assignable-to can reach verifier-assignable-to through method signature types. No rule written so far tests assignable-to on a boxed type.",
+     "Author 2's: the sentence adds a rule to assignable-to (`BoxedConstraintRule`), for a boxed generic parameter only; the rule does not add the null type to assignable-to. On the example both readings make boxed X verifier-assignable-to its constraint. That the two give the same answers of verifier-assignable-to everywhere is not proved: the rule for method signatures compares parameters by assignable-to, so a change to assignable-to can reach verifier-assignable-to through method signature types. No rule written so far tests assignable-to on a boxed type.",
      "effect": "notEstablished"}],
    "pending": "No rule written so far uses this definition.",
    "number": 31,
@@ -2547,7 +2561,13 @@
      "paragraph 1 (\"assignable-to (§I.8.7.3) (when boxed) each of the declared constraints\")",
      "kind": "standard",
      "cite":
-     "§II.9.11, paragraph 1 (\"assignable-to (§I.8.7.3) (when boxed) each of the declared constraints\")"}]},
+     "§II.9.11, paragraph 1 (\"assignable-to (§I.8.7.3) (when boxed) each of the declared constraints\")"},
+    {"section": "II.9.11",
+     "kind": "augment",
+     "heading": "II.9.11, Constraints on Generic Parameters",
+     "cite":
+     "Augments, Static Interface Methods, “II.9.11, Constraints on Generic Parameters”, amending §II.9.11",
+     "area": "Static Interface Methods"}]},
   {"workingChoice":
    "No (`Reading.working`): a controlled-mutability pointer is its own verification type, and for §I.8.7.2 it is not a managed pointer type, so compatible-with on location types is reflexive on every type (`location_refl`). Only rules 4 and 5 of verifier-assignable-to, which name these pointers, relate them to others.",
    "summary":
@@ -2878,9 +2898,10 @@
      "kind": "standard",
      "cite":
      "§II.9.11, the paragraph after the first note (\"to inherit from at most one base class (if none is specified, the CLI defaults to inheriting from System.Object)\")"}]},
-  {"workingChoice": "F, by the numbered definition of §I.8.7; the table is informative.",
+  {"workingChoice":
+   "F, by the numbered definition of §I.8.7: the Verifiability paragraphs of the instructions that load an argument or a local (§III.3.38, §III.3.43) track the intermediate type. The sentence of §III.1.8.1.2.1 is read as saying that verification does not tell float32 from float64 on the stack, which F gives too; the table is informative.",
    "summary":
-   "The intermediate type of float32 and float64 is F (§I.8.7); the informative table of §III.1.8.1.2.1 gives float64 for both in the stack state. The note after the definition says that the two differ \"only for floating-point types\", so the standard knows of the difference; it does not say which of the two a stack state holds. Both authors raised this and answered alike.",
+   "The intermediate type of float32 and float64 is F (§I.8.7); the informative table of §III.1.8.1.2.1 gives float64 for both in the stack state, and the normative paragraph before it says that verification treats floating-point numbers on the stack \"as 64-bit quantities regardless of the actual representation\". The note after the definition says that the two differ \"only for floating-point types\", so the standard knows of the difference. Both authors raised this and answered alike.",
    "ruling": null,
    "readings":
    [{"reading":
@@ -2904,6 +2925,12 @@
      "kind": "standard",
      "cite":
      "§III.1.8.1.2.1, the informative table, column \"Verification Type (in stack state)\", rows float32 and float64"},
+    {"section": "III.1.8.1.2.1",
+     "locator":
+     "paragraph 1, sentence 3 (\"verification treats floating-point numbers on the stack as 64-bit quantities regardless of the actual representation\")",
+     "kind": "standard",
+     "cite":
+     "§III.1.8.1.2.1, paragraph 1, sentence 3 (\"verification treats floating-point numbers on the stack as 64-bit quantities regardless of the actual representation\")"},
     {"section": "I.8.7",
      "locator":
      "Definitions, the note after \"The intermediate type of a type T\" (\"differing only for floating-point types\")",
@@ -3511,7 +3538,7 @@
    "onFail": null,
    "leftOut": null,
    "lean":
-   "/-- Is the type a value type? The built-in value types of Table I.1, the\nenumerations, and the declared value types. F is not: it is not a storage type\n(§I.8.7, informative text, \"intermediate types\"). -/\ndef ValueType : Ty → Prop\n  | .integer .. | .enumeration .. | .boolEnum _ | .charEnum _ | .boolean | .character\n  | .f32 | .f64 | .typedref => True\n  | .named k _ _ => k = .value\n  | _ => False\n\n/-- The executable form of `ValueType`. -/\ndef valueType : Ty → Bool\n  | .integer .. | .enumeration .. | .boolEnum _ | .charEnum _ | .boolean | .character\n  | .f32 | .f64 | .typedref => true\n  | .named k _ _ => k == .value\n  | _ => false\n\ntheorem valueType_iff (t : Ty) : ValueType t ↔ valueType t = true\n  -- proved in the file\n\n/-- The types whose boxed form is defined: \"For every value type, the CTS defines a\ncorresponding reference type called the boxed type\" (§I.8.2.4, paragraph 1), and\n\"This notion of boxed type is extended to generic parameters\" (§III.1.8.1.1). Under\nthe working choice of finding F-033 the relations say nothing of the boxed form of any\nother type.\n\nThis is not the standard's notion of a *boxable* type, the types the box instruction\ncan be applied to (§I.8.2.4): that includes the reference types, whose boxing gives\nthe same type (§III.4.1), and excludes typed references, which are value types.\nWhether a typed reference has a boxed form is part of finding F-033. -/\ndef HasBoxedForm (t : Ty) : Prop := ValueType t ∨ ∃ x, t = .param x\n\n/-- The executable form of `HasBoxedForm`. -/\ndef hasBoxedForm (t : Ty) : Bool :=\n  valueType t || match t with\n    | .param _ => true\n    | _ => false\n\ntheorem hasBoxedForm_iff (t : Ty) : HasBoxedForm t ↔ hasBoxedForm t = true\n  -- proved in the file",
+   "/-- Is the type a value type? The built-in value types of Table I.1, the\nenumerations, and the declared value types. F is not: it is not a storage type\n(§I.8.7, informative text, \"intermediate types\"). -/\ndef ValueType : Ty → Prop\n  | .integer .. | .enumeration .. | .boolEnum _ | .charEnum _ | .boolean | .character\n  | .f32 | .f64 | .typedref => True\n  | .named k _ _ => k = .value\n  | _ => False\n\n/-- The executable form of `ValueType`. -/\ndef valueType : Ty → Bool\n  | .integer .. | .enumeration .. | .boolEnum _ | .charEnum _ | .boolean | .character\n  | .f32 | .f64 | .typedref => true\n  | .named k _ _ => k == .value\n  | _ => false\n\ntheorem valueType_iff (t : Ty) : ValueType t ↔ valueType t = true\n  -- proved in the file\n\n/-- The types whose boxed form is defined: \"For every value type, the CTS defines a\ncorresponding reference type called the boxed type\" (§I.8.2.4, paragraph 1), and\n\"This notion of boxed type is extended to generic parameters\" (§III.1.8.1.1). Under\nthe working choice of finding F-033 the relations say nothing of the boxed form of any\nother type.\n\nThis is not the standard's notion of a *boxable* type, the types the box instruction\ncan be applied to (§I.8.2.4): that includes the reference types other than managed\npointers, whose boxing gives the same type (§III.4.1), and excludes typed references,\nwhich are value types.\nWhether a typed reference has a boxed form is part of finding F-033. -/\ndef HasBoxedForm (t : Ty) : Prop := ValueType t ∨ ∃ x, t = .param x\n\n/-- The executable form of `HasBoxedForm`. -/\ndef hasBoxedForm (t : Ty) : Bool :=\n  valueType t || match t with\n    | .param _ => true\n    | _ => false\n\ntheorem hasBoxedForm_iff (t : Ty) : HasBoxedForm t ↔ hasBoxedForm t = true\n  -- proved in the file",
    "id": "Codicil.Types.ValueType",
    "findings": ["F-033"],
    "file": "Codicil/Types/Types.lean",
@@ -4237,7 +4264,7 @@
    "onFail": null,
    "leftOut": null,
    "lean":
-   "/-- The library's finding F-011 asks where an unmanaged pointer type becomes native\nint. Whether that is at the verification type (the working choice) or only at the\nintermediate type, an unmanaged pointer type and native int are each\nverifier-assignable-to the other, and every unmanaged pointer type is\nverifier-assignable-to every other. Under the second reading that is rule 3 of\nassignable-to, since the intermediate types are the same. So the two readings differ\nin the type a stack state records for such a value, and not in these answers. -/\ntheorem unmanaged_native_both (p : Program) (s t : Ty) :\n    (Verifier p (.unmanaged s) (.integer .native false) ∧\n      Verifier p (.integer .native false) (.unmanaged s) ∧\n      Verifier p (.unmanaged s) (.unmanaged t)) ∧\n    (VerifierIn p Reading.unmanagedNativeAtIntermediate (.unmanaged s) (.integer .native false) ∧\n      VerifierIn p Reading.unmanagedNativeAtIntermediate (.integer .native false) (.unmanaged s) ∧\n      VerifierIn p Reading.unmanagedNativeAtIntermediate (.unmanaged s) (.unmanaged t))\n  -- proved in the file",
+   "/-- The library's finding F-011 asks where an unmanaged pointer type becomes native\nint. Whether that is at the verification type (the working choice) or only at the\nintermediate type, an unmanaged pointer type and native int are each\nverifier-assignable-to the other, and every unmanaged pointer type is\nverifier-assignable-to every other. Under the second reading that is rule 3 of\nassignable-to, since the intermediate types are the same. The two readings differ in\nthe verification type of an unmanaged pointer type, and not in these answers. Under\nboth, its intermediate type is native int, and that is the type a load from an\nargument or a local puts on the stack (§III.3.38 and §III.3.43, Verifiability). -/\ntheorem unmanaged_native_both (p : Program) (s t : Ty) :\n    (Verifier p (.unmanaged s) (.integer .native false) ∧\n      Verifier p (.integer .native false) (.unmanaged s) ∧\n      Verifier p (.unmanaged s) (.unmanaged t)) ∧\n    (VerifierIn p Reading.unmanagedNativeAtIntermediate (.unmanaged s) (.integer .native false) ∧\n      VerifierIn p Reading.unmanagedNativeAtIntermediate (.integer .native false) (.unmanaged s) ∧\n      VerifierIn p Reading.unmanagedNativeAtIntermediate (.unmanaged s) (.unmanaged t))\n  -- proved in the file",
    "id": "Codicil.Types.unmanaged_native_both",
    "findings": ["F-011"],
    "file": "Codicil/Types/Laws.lean",

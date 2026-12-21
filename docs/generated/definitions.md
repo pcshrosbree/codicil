@@ -222,8 +222,9 @@ the working choice of finding F-033 the relations say nothing of the boxed form 
 other type.
 
 This is not the standard's notion of a *boxable* type, the types the box instruction
-can be applied to (§I.8.2.4): that includes the reference types, whose boxing gives
-the same type (§III.4.1), and excludes typed references, which are value types.
+can be applied to (§I.8.2.4): that includes the reference types other than managed
+pointers, whose boxing gives the same type (§III.4.1), and excludes typed references,
+which are value types.
 Whether a typed reference has a boxed form is part of finding F-033. -/
 def HasBoxedForm (t : Ty) : Prop := ValueType t ∨ ∃ x, t = .param x
 
@@ -1662,8 +1663,10 @@ int. Whether that is at the verification type (the working choice) or only at th
 intermediate type, an unmanaged pointer type and native int are each
 verifier-assignable-to the other, and every unmanaged pointer type is
 verifier-assignable-to every other. Under the second reading that is rule 3 of
-assignable-to, since the intermediate types are the same. So the two readings differ
-in the type a stack state records for such a value, and not in these answers. -/
+assignable-to, since the intermediate types are the same. The two readings differ in
+the verification type of an unmanaged pointer type, and not in these answers. Under
+both, its intermediate type is native int, and that is the type a load from an
+argument or a local puts on the stack (§III.3.38 and §III.3.43, Verifiability). -/
 theorem unmanaged_native_both (p : Program) (s t : Ty) :
     (Verifier p (.unmanaged s) (.integer .native false) ∧
       Verifier p (.integer .native false) (.unmanaged s) ∧

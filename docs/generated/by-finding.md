@@ -734,15 +734,15 @@ Which pairs of entries does the ordering condition bind, and is it a condition a
 
 **Kind.** silent
 
-**About.** §I.12.4.2.8.1, the paragraph “Entry to protected blocks can be accomplished by fall-through, at which time the evaluation stack shall be empty.”; §I.12.4.2.8.1, the paragraph “Exit from protected blocks, filters, or handlers cannot be accomplished via fall through.”
+**About.** §I.12.4.2.8.1, the paragraph “Entry to protected blocks can be accomplished by fall-through, at which time the evaluation stack shall be empty.”; §I.12.4.2.8.1, the paragraph “Exit from protected blocks, filters, or handlers cannot be accomplished via fall through.”; §III.3.35, Description (“it is not valid to “fall out” of a finally (or fault) block”); §III.3.34, Description (“Control cannot be transferred out of a filter block except through the use of a throw instruction or executing the final endfilter instruction.”) and Correctness
 
-Of the restrictions on fall through in §I.12.4.2.8.1, only the one on entering a filter or handler says what breaking it makes the code (“it is not valid”). Partition III says the same of one more case: §III.3.35 says that “it is not valid to “fall out” of a finally (or fault) block”. Is code that enters a protected block by fall through with a non-empty stack, or leaves a protected block, a filter or a catch handler by fall through, invalid or only unverifiable? Author 1 raised this; author 2 made both invalid without a finding.
+Of the restrictions on fall through in §I.12.4.2.8.1, only the one on entering a filter or handler says what breaking it makes the code (“it is not valid”). Partition III settles two more cases. §III.3.35 says that “it is not valid to “fall out” of a finally (or fault) block”. §III.3.34 says that control cannot be transferred out of a filter except by a throw or by the final endfilter, and its Correctness paragraph makes that a condition of correct CIL. Is code that enters a protected block by fall through with a non-empty stack, or leaves a protected block, a catch handler or a filtered handler by fall through, invalid or only unverifiable? Author 1 raised this; author 2 made both invalid without a finding.
 
 **Working choice.** Invalid, like the restriction beside them, and like every rule of §I.12.4.2.8.2 (“valid with respect to exception-handling”).
 
 **Other readings.**
 
-- Unverifiable. *Effect: it changes only the verdict of a rejection (invalid or unverifiable).*
+- Unverifiable, in the cases the question names; falling out of a filter, or of a finally or fault handler, is invalid under both readings. *Effect: it changes only the verdict of a rejection (invalid or unverifiable).*
 
 **Ruling.** None yet.
 
@@ -961,7 +961,7 @@ Rule 3 of the merge reads "Otherwise, if S and T are both object types, then let
 
 Is the boxed form of a generic parameter an object type for rule 3 of the merge? The sentence that calls boxed types object types is a note, and §I.8.2.4 says it of the boxed form of a value type. Of the supertypes of a boxed generic parameter the relations name only its declared constraints (rule 8 of verifier-assignable-to); whether the default of §II.9.11, System.Object, is one of them is finding F-041.
 
-**Working choice.** No (`ObjectType`): only the boxed forms of value types are object types. The merge of a boxed generic parameter with a type it is not already related to fails. This is taken under a convention that has been proposed to the maintainer and is not yet approved: where the text gives no ground to choose between readings, the reading that accepts less.
+**Working choice.** No (`ObjectType`): only the boxed forms of value types are object types. The merge of a boxed generic parameter with a type it is not already related to fails. The text gives no ground to choose between the readings. Under the working choice of finding F-028 the other reading gives the same merges. Together with the other reading of F-028 it accepts more, and this choice would then fall under a convention that has been proposed to the maintainer and is not yet approved: the reading that accepts less.
 
 **Other readings.**
 
@@ -997,15 +997,15 @@ Rule 6 of compatible-with reads "T is an array with rank r and element type V, a
 
 **Kind.** conflict
 
-**About.** §III.1.8.1.1, "To accommodate generics", the bullets on generic parameters and boxed generic parameters; §I.8.7.3, paragraph 2 ("A location type T is assignable-to a location type U if one of the following holds"); §III.1.8.1.2.3, rules 3, 8 and 9, and the note after them; §I.8.7, Informative text, "transient types"; §III.3.45, Verifiability ("produces a value of the null type (§III.1.8.1.2) that is assignable-to (§I.8.7.3)any other reference type"); §II.9.11, paragraph 1 ("assignable-to (§I.8.7.3) (when boxed) each of the declared constraints")
+**About.** §III.1.8.1.1, "To accommodate generics", the bullets on generic parameters and boxed generic parameters; §I.8.7.3, paragraph 2 ("A location type T is assignable-to a location type U if one of the following holds"); §III.1.8.1.2.3, rules 3, 8 and 9, and the note after them; §I.8.7, Informative text, "transient types"; §III.3.45, Verifiability ("produces a value of the null type (§III.1.8.1.2) that is assignable-to (§I.8.7.3)any other reference type"); §II.9.11, paragraph 1 ("assignable-to (§I.8.7.3) (when boxed) each of the declared constraints"); Augments, Static Interface Methods, “II.9.11, Constraints on Generic Parameters”, amending §II.9.11
 
-§III.1.8.1.1 says "boxed generic parameters: a boxed generic parameter is assignable-to (§I.8.7.3)the constraint types declared on the generic parameter." Rule 8 of verifier-assignable-to says the same of verifier-assignable-to. Is it a rule of assignable-to? Two more passages use assignable-to of a type that occurs only on the stack: §III.3.45 says that the null type is assignable-to any other reference type, which rule 9 of verifier-assignable-to says of verifier-assignable-to, and §II.9.11 asks that a generic argument be assignable-to, when boxed, each declared constraint.
+§III.1.8.1.1 says "boxed generic parameters: a boxed generic parameter is assignable-to (§I.8.7.3)the constraint types declared on the generic parameter." Rule 8 of verifier-assignable-to says the same of verifier-assignable-to. Is it a rule of assignable-to? Two more passages use assignable-to of a type that occurs only on the stack: §III.3.45 says that the null type is assignable-to any other reference type, which rule 9 of verifier-assignable-to says of verifier-assignable-to, and §II.9.11 asks that a generic argument be assignable-to, when boxed, each declared constraint. The sentence of §II.9.11 is about generic arguments, which may be of any type; the augments document amends its paragraph and keeps the word.
 
-**Working choice.** No: a boxed generic parameter is verifier-assignable-to its constraints by rule 8, and assignable-to only itself (`boxed_param_not_assignable`, proved for a constraint that is its own verification type). §I.8.7.3 defines assignable-to on location types, and a boxed type occurs only on the stack. If assignable-to already held, rule 8 would add nothing to rule 3 of verifier-assignable-to; the same is true of rule 9 and the sentence of §III.3.45 on the null type, so the three sentences are read alike, as saying in prose what rules 8 and 9 state. The bullet before it, "a generic parameter is only assignable-to (§I.8.7.3) itself", restates a consequence of §I.8.7.3 and adds no rule. Against this reading, three normative sentences name assignable-to and its section.
+**Working choice.** No: a boxed generic parameter is verifier-assignable-to its constraints by rule 8, and assignable-to only itself (`boxed_param_not_assignable`, proved for a constraint that is its own verification type). §I.8.7.3 defines assignable-to on location types, and a boxed type occurs only on the stack. If assignable-to already held, rule 8 would add nothing to rule 3 of verifier-assignable-to; the same is true of rule 9 and the sentence of §III.3.45 on the null type. Those two sentences are read as saying in prose what rules 8 and 9 state, and the words of §II.9.11 as meaning verifier-assignable-to, since a boxed type occurs only on the stack. The bullet before it, "a generic parameter is only assignable-to (§I.8.7.3) itself", restates a consequence of §I.8.7.3 and adds no rule. Against this reading, three normative sentences name assignable-to and its section.
 
 **Other readings.**
 
-- Author 2's: the sentence adds a rule to assignable-to (`BoxedConstraintRule`). On the example both readings make boxed X verifier-assignable-to its constraint. That the two give the same answers of verifier-assignable-to everywhere is not proved: the rule for method signatures compares parameters by assignable-to, so a change to assignable-to can reach verifier-assignable-to through method signature types. No rule written so far tests assignable-to on a boxed type. *Effect: it has no established effect on a verdict.*
+- Author 2's: the sentence adds a rule to assignable-to (`BoxedConstraintRule`), for a boxed generic parameter only; the rule does not add the null type to assignable-to. On the example both readings make boxed X verifier-assignable-to its constraint. That the two give the same answers of verifier-assignable-to everywhere is not proved: the rule for method signatures compares parameters by assignable-to, so a change to assignable-to can reach verifier-assignable-to through method signature types. No rule written so far tests assignable-to on a boxed type. *Effect: it has no established effect on a verdict.*
 
 **Ruling.** None yet.
 
@@ -1222,11 +1222,11 @@ A generic parameter has no direct base class and no directly implemented interfa
 
 **Kind.** conflict
 
-**About.** §I.8.7, Definitions, "The intermediate type of a type T", rule 2; §III.1.8.1.2.1, the informative table, column "Verification Type (in stack state)", rows float32 and float64; §I.8.7, Definitions, the note after "The intermediate type of a type T" ("differing only for floating-point types")
+**About.** §I.8.7, Definitions, "The intermediate type of a type T", rule 2; §III.1.8.1.2.1, the informative table, column "Verification Type (in stack state)", rows float32 and float64; §III.1.8.1.2.1, paragraph 1, sentence 3 ("verification treats floating-point numbers on the stack as 64-bit quantities regardless of the actual representation"); §I.8.7, Definitions, the note after "The intermediate type of a type T" ("differing only for floating-point types")
 
-The intermediate type of float32 and float64 is F (§I.8.7); the informative table of §III.1.8.1.2.1 gives float64 for both in the stack state. The note after the definition says that the two differ "only for floating-point types", so the standard knows of the difference; it does not say which of the two a stack state holds. Both authors raised this and answered alike.
+The intermediate type of float32 and float64 is F (§I.8.7); the informative table of §III.1.8.1.2.1 gives float64 for both in the stack state, and the normative paragraph before it says that verification treats floating-point numbers on the stack "as 64-bit quantities regardless of the actual representation". The note after the definition says that the two differ "only for floating-point types", so the standard knows of the difference. Both authors raised this and answered alike.
 
-**Working choice.** F, by the numbered definition of §I.8.7; the table is informative.
+**Working choice.** F, by the numbered definition of §I.8.7: the Verifiability paragraphs of the instructions that load an argument or a local (§III.3.38, §III.3.43) track the intermediate type. The sentence of §III.1.8.1.2.1 is read as saying that verification does not tell float32 from float64 on the stack, which F gives too; the table is informative.
 
 **Other readings.**
 

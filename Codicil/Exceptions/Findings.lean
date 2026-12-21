@@ -356,18 +356,26 @@ def FindingId.info : FindingId → Finding
         [ std .I [12, 4, 2, 8, 1] "the paragraph “Entry to protected blocks can be accomplished \
             by fall-through, at which time the evaluation stack shall be empty.”"
         , std .I [12, 4, 2, 8, 1] "the paragraph “Exit from protected blocks, filters, or \
-            handlers cannot be accomplished via fall through.”" ]
+            handlers cannot be accomplished via fall through.”"
+        , std .III [3, 35] "Description (“it is not valid to “fall out” of a finally (or fault) \
+            block”)"
+        , std .III [3, 34] "Description (“Control cannot be transferred out of a filter block \
+            except through the use of a throw instruction or executing the final endfilter \
+            instruction.”) and Correctness" ]
       summary := "Of the restrictions on fall through in §I.12.4.2.8.1, only the one on \
         entering a filter or handler says what breaking it makes the code (“it is not valid”). \
-        Partition III says the same of one more case: §III.3.35 says that “it is not valid to \
-        “fall out” of a finally (or fault) block”. Is code that enters a protected block by \
-        fall through with a non-empty stack, or leaves a protected block, a filter or a catch \
-        handler by fall through, invalid or only unverifiable? Author 1 raised this; author 2 \
-        made both invalid without a finding."
+        Partition III settles two more cases. §III.3.35 says that “it is not valid to “fall \
+        out” of a finally (or fault) block”. §III.3.34 says that control cannot be transferred \
+        out of a filter except by a throw or by the final endfilter, and its Correctness \
+        paragraph makes that a condition of correct CIL. Is code that enters a protected block \
+        by fall through with a non-empty stack, or leaves a protected block, a catch handler or \
+        a filtered handler by fall through, invalid or only unverifiable? Author 1 raised \
+        this; author 2 made both invalid without a finding."
       workingChoice := "Invalid, like the restriction beside them, and like every rule of \
         §I.12.4.2.8.2 (“valid with respect to exception-handling”)."
       alternatives :=
-        [ { reading := "Unverifiable."
+        [ { reading := "Unverifiable, in the cases the question names; falling out of a \
+              filter, or of a finally or fault handler, is invalid under both readings."
             effect := .verdictOnly } ]
       pending := noRule }
   | .branchToTryStartStack =>

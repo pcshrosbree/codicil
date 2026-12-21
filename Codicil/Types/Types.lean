@@ -203,8 +203,9 @@ the working choice of finding F-033 the relations say nothing of the boxed form 
 other type.
 
 This is not the standard's notion of a *boxable* type, the types the box instruction
-can be applied to (§I.8.2.4): that includes the reference types, whose boxing gives
-the same type (§III.4.1), and excludes typed references, which are value types.
+can be applied to (§I.8.2.4): that includes the reference types other than managed
+pointers, whose boxing gives the same type (§III.4.1), and excludes typed references,
+which are value types.
 Whether a typed reference has a boxed form is part of finding F-033. -/
 def HasBoxedForm (t : Ty) : Prop := ValueType t ∨ ∃ x, t = .param x
 

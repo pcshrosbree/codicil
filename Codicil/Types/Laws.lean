@@ -106,8 +106,10 @@ int. Whether that is at the verification type (the working choice) or only at th
 intermediate type, an unmanaged pointer type and native int are each
 verifier-assignable-to the other, and every unmanaged pointer type is
 verifier-assignable-to every other. Under the second reading that is rule 3 of
-assignable-to, since the intermediate types are the same. So the two readings differ
-in the type a stack state records for such a value, and not in these answers. -/
+assignable-to, since the intermediate types are the same. The two readings differ in
+the verification type of an unmanaged pointer type, and not in these answers. Under
+both, its intermediate type is native int, and that is the type a load from an
+argument or a local puts on the stack (§III.3.38 and §III.3.43, Verifiability). -/
 theorem unmanaged_native_both (p : Program) (s t : Ty) :
     (Verifier p (.unmanaged s) (.integer .native false) ∧
       Verifier p (.integer .native false) (.unmanaged s) ∧

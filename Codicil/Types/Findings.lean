@@ -112,9 +112,11 @@ def FindingId.info : FindingId → Finding
         whether the default of §II.9.11, System.Object, is one of them is finding F-041."
       workingChoice := "No (`ObjectType`): only the boxed forms of value types are object \
         types. The merge of a boxed generic parameter with a type it is not already related \
-        to fails. This is taken under a convention that has been proposed to the maintainer \
-        and is not yet approved: where the text gives no ground to choose between readings, \
-        the reading that accepts less."
+        to fails. The text gives no ground to choose between the readings. Under the working \
+        choice of finding F-028 the other reading gives the same merges. Together with the \
+        other reading of F-028 it accepts more, and this choice would then fall under a \
+        convention that has been proposed to the maintainer and is not yet approved: the \
+        reading that accepts less."
       alternatives :=
         [ { reading := "Author 1's: every boxed type is an object type, the boxed form of a \
               generic parameter included (`ObjectTypeWithBoxedParams`). Under author 1's \
@@ -156,27 +158,33 @@ def FindingId.info : FindingId → Finding
         , std .III [1, 8, 1, 2, 3] "rules 3, 8 and 9, and the note after them"
         , std .I [8, 7] "Informative text, \"transient types\""
         , std .III [3, 45] "Verifiability (\"produces a value of the null type (§III.1.8.1.2) that is assignable-to (§I.8.7.3)any other reference type\")"
-        , std .II [9, 11] "paragraph 1 (\"assignable-to (§I.8.7.3) (when boxed) each of the declared constraints\")" ]
+        , std .II [9, 11] "paragraph 1 (\"assignable-to (§I.8.7.3) (when boxed) each of the declared constraints\")"
+        , .augment "Static Interface Methods" "II.9.11, Constraints on Generic Parameters" .II [9, 11] ]
       summary := "§III.1.8.1.1 says \"boxed generic parameters: a boxed generic parameter is \
         assignable-to (§I.8.7.3)the constraint types declared on the generic parameter.\" Rule \
         8 of verifier-assignable-to says the same of verifier-assignable-to. Is it a rule of \
         assignable-to? Two more passages use assignable-to of a type that occurs only on the \
         stack: §III.3.45 says that the null type is assignable-to any other reference type, \
         which rule 9 of verifier-assignable-to says of verifier-assignable-to, and §II.9.11 \
-        asks that a generic argument be assignable-to, when boxed, each declared constraint."
+        asks that a generic argument be assignable-to, when boxed, each declared constraint. \
+        The sentence of §II.9.11 is about generic arguments, which may be of any type; the \
+        augments document amends its paragraph and keeps the word."
       workingChoice := "No: a boxed generic parameter is verifier-assignable-to its constraints \
         by rule 8, and assignable-to only itself (`boxed_param_not_assignable`, proved for a \
         constraint that is its own verification type). §I.8.7.3 defines assignable-to on \
         location types, and a boxed type occurs only on the stack. If assignable-to already \
         held, rule 8 would add nothing to rule 3 of verifier-assignable-to; the same is true \
-        of rule 9 and the sentence of §III.3.45 on the null type, so the three sentences are \
-        read alike, as saying in prose what rules 8 and 9 state. The bullet before it, \"a \
+        of rule 9 and the sentence of §III.3.45 on the null type. Those two sentences are \
+        read as saying in prose what rules 8 and 9 state, and the words of §II.9.11 as \
+        meaning verifier-assignable-to, since a boxed type occurs only on the stack. The \
+        bullet before it, \"a \
         generic parameter is only assignable-to (§I.8.7.3) itself\", restates a consequence \
         of §I.8.7.3 and adds no rule. Against this reading, three normative sentences name \
         assignable-to and its section."
       alternatives :=
         [ { reading := "Author 2's: the sentence adds a rule to assignable-to \
-              (`BoxedConstraintRule`). On the example both readings make boxed X \
+              (`BoxedConstraintRule`), for a boxed generic parameter only; the rule does not \
+              add the null type to assignable-to. On the example both readings make boxed X \
               verifier-assignable-to its constraint. That the two give the same answers of \
               verifier-assignable-to everywhere is not proved: the rule for method signatures \
               compares parameters by assignable-to, so a change to assignable-to can reach \
@@ -432,13 +440,19 @@ def FindingId.info : FindingId → Finding
       about :=
         [ std .I [8, 7] "Definitions, \"The intermediate type of a type T\", rule 2"
         , std .III [1, 8, 1, 2, 1] "the informative table, column \"Verification Type (in stack state)\", rows float32 and float64"
+        , std .III [1, 8, 1, 2, 1] "paragraph 1, sentence 3 (\"verification treats floating-point numbers on the stack as 64-bit quantities regardless of the actual representation\")"
         , std .I [8, 7] "Definitions, the note after \"The intermediate type of a type T\" (\"differing only for floating-point types\")" ]
       summary := "The intermediate type of float32 and float64 is F (§I.8.7); the informative \
-        table of §III.1.8.1.2.1 gives float64 for both in the stack state. The note after the \
+        table of §III.1.8.1.2.1 gives float64 for both in the stack state, and the normative \
+        paragraph before it says that verification treats floating-point numbers on the stack \
+        \"as 64-bit quantities regardless of the actual representation\". The note after the \
         definition says that the two differ \"only for floating-point types\", so the standard \
-        knows of the difference; it does not say which of the two a stack state holds. Both \
-        authors raised this and answered alike."
-      workingChoice := "F, by the numbered definition of §I.8.7; the table is informative."
+        knows of the difference. Both authors raised this and answered alike."
+      workingChoice := "F, by the numbered definition of §I.8.7: the Verifiability paragraphs \
+        of the instructions that load an argument or a local (§III.3.38, §III.3.43) track the \
+        intermediate type. The sentence of §III.1.8.1.2.1 is read as saying that verification \
+        does not tell float32 from float64 on the stack, which F gives too; the table is \
+        informative."
       alternatives :=
         [ { reading := "float64 is the stack type of both. Both readings map float32 and \
               float64 to one stack type, so the relations relate the same pairs; only the name \
