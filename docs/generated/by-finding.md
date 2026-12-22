@@ -146,26 +146,357 @@ A verifiable method "shall have the localsinit bit set". Yet the rationale says 
 
 **Ruling.** None yet.
 
-**Clauses.** [`ldloc.init`](rules/ldloc.md#ldloc.init)
+**Clauses.** [`ldloc.init`](rules/ldloc.md#ldloc.init), [`ldloca.init`](rules/ldloca.md#ldloca.init)
 
-## F-021
+## F-101
 
 **Kind.** ambiguous
 
-**About.** §III.3.63, Description, paragraph 1, sentence 2; §III.3.63, Verifiability; §III.1.8, paragraph 5
+**About.** §III.3.38, Correctness; §III.3.38, Description, paragraph 3; §III.3.39, Description, paragraph 2, and Correctness; §III.3.61, Description, paragraph 2, and Correctness, sentence 1; §I.12.3.2.3, last paragraph
 
-The Description of stloc says that "The type of value shall match the type of the local variable as specified in the current method’s locals signature." It does not say what it is for two types to match, or whether a mismatch makes the instruction invalid. The Verifiability paragraph states a condition of its own, with verifier-assignable-to.
+The Correctness paragraphs of ldarg and ldarga ask for "a valid argument index", and that of starg for "a valid argument slot". The Descriptions say that in a method with a variable-length argument list the instructions "can be used only for the initial fixed arguments, not those in the variable part of the signature", without saying what a use beyond them makes the code. Is an index into the variable part a valid argument index whose use is otherwise forbidden, or not a valid argument index at all? The method does not know the number of its variable arguments, so the rule cannot tell an index into the variable part from an index past every argument.
 
-**Working choice.** "Shall match" creates no condition of validity. The only condition on the type of value is the one in the Verifiability paragraph, and a value that fails it makes the instruction unverifiable. This applies convention [C-1](../conventions.md).
+**Working choice.** A valid argument index is an index into the arguments that the method's signature declares, this first for an instance method: in a method with a variable-length argument list, the fixed arguments only. Any other index makes the instruction invalid.
 
 **Other readings.**
 
-- "Shall match" is a condition of validity, and a type matches the type of the local variable at least wherever it is verifier-assignable-to it. A value whose type does not match, in a sense of match that the standard leaves undefined, makes the instruction invalid. *Effect: it changes only the verdict of a rejection (invalid or unverifiable).*
+- An index into the variable part is a valid argument index. Only the Description forbids its use, and gives no verdict, so the use is unverifiable and not invalid. The rule cannot tell such an index from one past every argument, so the reading changes the verdict for both, in methods with a variable-length argument list. *Effect: it changes only the verdict of a rejection (invalid or unverifiable).*
+
+**Ruling.** None yet.
+
+**Clauses.** [`ldarg.index`](rules/ldarg.md#ldarg.index), [`ldarga.index`](rules/ldarga.md#ldarga.index), [`starg.index`](rules/starg.md#starg.index)
+
+## F-102
+
+**Kind.** conflict
+
+**About.** §I.8.6.1.5, the item on the type of the this pointer, sub-items 2 and 3, and the note on a method that satisfies both a type's and an interface's method definition; §I.8.9.7, item 1, paragraph 2; §II.13.3, the paragraph beginning "Instance and virtual methods of classes", and the note after it; §III.2.1, Description, the case "If thisType is a value type and thisType implements method"
+
+What is the type of argument 0 inside a virtual method of a value type V? Partition I and Partition II contradict each other. §I.8.6.1.5 says that the type of the this pointer is "inferred as “boxed” T, if T is a value type and the method definition is virtual", and §I.8.9.7: "Instance methods on value types receive a this pointer that is a managed pointer to the unboxed type whereas virtual methods (including those on interfaces implemented by the value type) receive an instance of the boxed type." §II.13.3 says: "instance and virtual methods of value types shall be coded to expect a managed pointer (see Partition I) to an unboxed instance of the value type. The CLI shall convert a boxed value type into a managed pointer to the unboxed value type when a boxed value type is passed as the this pointer to a virtual method whose implementation is provided by the unboxed value type." Its note calls that conversion "the same as unboxing the instance". §III.2.1 agrees with Partition II: for a value type that implements the method, the managed pointer "is passed unmodified as the ‘this’ pointer to a call of method implemented by thisType". A note in §I.8.6.1.5 gives &T for the type's own method definition, against the sub-item it follows, and boxed T for an interface's. The rules for ldarg, ldarga and starg read the type of argument 0 from the list of argument types they are given. The choice shows most plainly in ldarga 0: with V& in the list it is invalid, since it would give a pointer to a pointer (finding F-105); with boxed V it is accepted, and pushes a managed pointer to boxed V.
+
+**Working choice.** Inside the body of a virtual method that V implements, argument 0 has type V&, a managed pointer to the unboxed value: §II.13.3 says what the method "shall be coded to expect", and that the CLI converts a boxed value to it. The judgment on a whole method is to supply the list of argument types so.
+
+**Other readings.**
+
+- Partition I governs inside the body as well: argument 0 has type boxed V. ldarga 0 is then accepted, where it is invalid with V&. *Effect: it accepts something the working choice rejects.*
+- The same reading also loses something. With V&, ldarg.0 followed by a stloc to a local variable of type V& is verifiable; with boxed V the stloc is unverifiable, since boxed V is not verifier-assignable-to V&. *Effect: it rejects something the working choice accepts.*
+
+**Ruling.** None yet.
+
+**Clauses.** None yet. The list of argument types is an input of the rules, so no clause states this choice. It belongs to the judgment on a whole method, which supplies the list and is not written yet.
+
+## F-103
+
+**Kind.** ambiguous
+
+**About.** §III.1.8.1.4, paragraph 2; §III.3.38, Description, paragraph 1; §III.3.19, Verifiability, the paragraph on calling a base class constructor; §III.4.21, Description, "From the constructor’s point of view, the uninitialized object is argument 0"
+
+§III.1.8.1.4 says that in a constructor this is uninitialized until the base class constructor has been called, and that "No operations can be performed on an uninitialized this except for storing into and loading from the object’s fields." Is loading it onto the stack with ldarg 0 already an operation on it? The uses the standard allows, a field access and the call of a base class constructor, take the value from the stack, and ldarg 0 is how it gets there.
+
+**Working choice.** No. ldarg may load an uninitialized this. The restriction falls on what is then done with the value.
+
+**Other readings.**
+
+- The load is itself an operation on an uninitialized this and is forbidden. Against this reading, a constructor could then never use its this, not even to call the base class constructor. *Effect: it rejects something the working choice accepts.*
+
+**Ruling.** None yet.
+
+**Clauses.** [`ldarg.receiver`](rules/ldarg.md#ldarg.receiver)
+
+## F-104
+
+**Kind.** ambiguous
+
+**About.** §III.1.8.1.4, paragraph 2; §III.3.39, Verifiability
+
+May ldarga 0 take the address of the argument slot that holds an uninitialized this? §III.1.8.1.4 allows no operation on an uninitialized this except storing into and loading from the object's fields. §III.3.39 states no exception for a constructor. The section does not say whether taking the address of the slot is an operation on the value the slot holds. Through the address, this could be read or replaced without any instruction that names argument 0.
+
+**Working choice.** No. Taking the address is outside the uses that §III.1.8.1.4 allows, and is unverifiable.
+
+**Other readings.**
+
+- Taking the address of the slot does not use what the slot holds, and is allowed. *Effect: it accepts something the working choice rejects.*
+
+**Ruling.** None yet.
+
+**Clauses.** [`ldarga.early`](rules/ldarga.md#ldarga.early)
+
+## F-105
+
+**Kind.** silent
+
+**About.** §III.3.39, Verifiability; §III.3.44, Verifiability, sentence 1; §III.1.1.5.2, the item beginning "A managed pointer cannot point to another managed pointer"; §I.8.6.1.2, the list of location constraints, to which the augments document adds the byref constraint; Augments, Ref Fields, “I.8.6.1.2”, amending §I.8.6.1.2; §I.12.1.6.1, Table I.8, rows Argument and Local Variable
+
+Where the type of the argument or the local variable is itself a managed pointer type S&, ldarga or ldloca would push a managed pointer to S&. "A managed pointer cannot point to another managed pointer", says §III.1.1.5.2, and the augments document says the same in the item on the byref constraint that it adds to §I.8.6.1.2. Table I.8 gives ldarga and ldloca as the way to compute the address of a by-value home, and ldarg and ldloc of a byref one. No passage says whether ldarga or ldloca on a slot of type S& is invalid, unverifiable or allowed.
+
+**Working choice.** The type the instruction would push is one the standard says cannot exist, so the standard gives the use no meaning, and the instruction is invalid. This applies convention [C-2](../conventions.md).
+
+**Other readings.**
+
+- The instruction is correct and only unverifiable: the sentence on managed pointers limits what can be verified. *Effect: it changes only the verdict of a rejection (invalid or unverifiable).*
+- The instruction is allowed, and pushes a managed pointer to a managed pointer, as the Verifiability paragraph says when read alone. *Effect: it accepts something the working choice rejects.*
+
+**Ruling.** None yet.
+
+**Clauses.** [`ldloca.notPointer`](rules/ldloca.md#ldloca.notPointer), [`ldarga.notPointer`](rules/ldarga.md#ldarga.notPointer)
+
+## F-106
+
+**Kind.** conflict
+
+**About.** §III.1.8.1.2.1, the informative table, row Method pointer, printed page 312; §III.3.39, Verifiability; §III.3.44, Verifiability, sentence 1; §II.14.5, paragraph 1, sentence 1; §II.7.1, the grammar of Type, row Type ‘&’, printed page 122; §III.1.1.5.2, the item beginning "A managed pointer cannot point to another managed pointer"
+
+May ldarga or ldloca take the address of a slot whose type is a method pointer? The informative table of §III.1.8.1.2.1 has "Not valid" for a method pointer in its column "Managed Pointer to Type". The Verifiability paragraphs of ldarga and ldloca make no exception for such a slot, §II.14.5 speaks of variables of method pointer type, and the grammar of Type excludes only managed pointer types and typedref from what a managed pointer type may point to.
+
+**Working choice.** Yes. The normative paragraphs state no exception, and a method pointer is not a managed pointer.
+
+**Other readings.**
+
+- The table states what the paragraphs leave out: the address of a slot of method pointer type cannot be taken. *Effect: it rejects something the working choice accepts.*
+
+**Ruling.** None yet.
+
+**Clauses.** [`ldloca.method`](rules/ldloca.md#ldloca.method), [`ldarga.method`](rules/ldarga.md#ldarga.method)
+
+## F-107
+
+**Kind.** conflict
+
+**About.** §II.7.1, the grammar of Type, row Type ‘&’, printed page 122; Augments, Ref Fields, “I.8.2.1.1 Managed pointers and related types”, amending §I.8.2.1.1; §I.8.6.1.2, the list of location constraints, to which the augments document adds the byref constraint; Augments, Ref Fields, “I.8.6.1.2”, amending §I.8.6.1.2; §I.8.6.1.3, paragraph 3, last sentence; Augments, Ref Fields, “I.8.6.1.3”, amending §I.8.6.1.3; Augments, Ref Fields, “II.23.2.12”, amending §II.23.2.12
+
+May ldarga or ldloca take the address of a slot of type typedref? In the grammar of Type, §II.7.1 says of the row Type ‘&’ that "Type shall not be a managed pointer type or typedref", and §I.8.6.1.3 that "it is not possible to specify a byref whose type is typed reference". The augments document says that typed references are byref-like types (§I.8.2.1.1) and that "a managed pointer can point to a byref-like type" (§I.8.6.1.2), and adds TYPEDBYREF to the forms of Type (§II.23.2.12). It removes the paragraph of §I.8.6.1.3 that holds the sentence quoted, and the text it puts in §I.8.6.1.1 instead leaves that sentence out. It does not amend the grammar of §II.7.1.
+
+**Working choice.** Yes. The amended text permits a managed pointer to a byref-like type, and a typed reference is one.
+
+**Other readings.**
+
+- The exclusion in the grammar still stands, and applies to the type an instruction pushes as well as to a type written in a signature: the address of a slot of type typedref cannot be taken. *Effect: it rejects something the working choice accepts.*
+
+**Ruling.** None yet.
+
+**Clauses.** [`ldloca.typed`](rules/ldloca.md#ldloca.typed), [`ldarga.typed`](rules/ldarga.md#ldarga.typed)
+
+## F-108
+
+**Kind.** ambiguous
+
+**About.** §III.1.8.1.4, paragraph 2; §III.3.61, Verifiability
+
+May starg 0 replace this before the base class constructor has been called? §III.1.8.1.4 allows no operation on an uninitialized this except storing into and loading from the object's fields, and the Verifiability paragraph of starg states no exception for a constructor. The text does not say whether writing to the slot is an operation on the value it held.
+
+**Working choice.** No. Replacing an uninitialized this is an operation outside those §III.1.8.1.4 allows, and is unverifiable.
+
+**Other readings.**
+
+- The store writes to the argument slot and does nothing to the uninitialized object. It is judged like any other store. *Effect: it accepts something the working choice rejects.*
+
+**Ruling.** None yet.
+
+**Clauses.** [`starg.early`](rules/starg.md#starg.early)
+
+## F-109
+
+**Kind.** ambiguous
+
+**About.** §III.3.61, Correctness, sentence 2; §III.3.61, Description, paragraph 1, sentence 2; §III.3.61, Verifiability; §I.8.3.1, sentence 1; §III.1.5, paragraph 1; §III.1.6, paragraph 2, and Table III.9 (informative), printed pages 305 and 306; Augments, Implict argument coercion rules, “Implict argument coercion rules”, amending §III.1.6
+
+The Correctness paragraph of starg says: "In addition to the stores allowed by Verified CIL, Correct CIL also allows a native int to be stored as a byref (&)". Does that close the set of correct stores, so that any other store of a value not verifier-assignable-to the argument's type is invalid? Or does it only say of one case that it is correct, and leave every other mismatch unverifiable? Table III.9, for the implicit starg of a call, marks most mismatched pairs as invalid and shades, as not verifiable, only the native int passed to a byref. The table is informative, and the augments document says that §III.1.6 does not match existing practice. Finding F-001 asks the same of the parallel sentence on call, and its working choice is the other reading: a wrong argument makes a call unverifiable. The two sentences differ in their opening words, "In addition to the stores allowed by Verified CIL" here and "Unlike Verified CIL" for call. Whether that can carry the difference is open, and the two findings should be ruled on together.
+
+**Working choice.** It closes the set. A store is correct when the value's type is verifier-assignable-to the argument's type, or the value is a native int and the argument's type is a managed pointer type. Any other store is invalid. The store of a native int to a byref is correct and unverifiable. This applies convention [C-1](../conventions.md).
+
+**Other readings.**
+
+- The sentence says that one case is correct, and sets no condition on the rest: every store whose value is not verifier-assignable-to the argument's type is unverifiable and not invalid. *Effect: it changes only the verdict of a rejection (invalid or unverifiable).*
+- Other stores that keep the representation of the value are correct too, for example an object reference stored to an argument of an unrelated class. They are unverifiable and not invalid. *Effect: it changes only the verdict of a rejection (invalid or unverifiable).*
+
+**Ruling.** None yet.
+
+**Clauses.** [`starg.correct`](rules/starg.md#starg.correct), [`starg.verifiable`](rules/starg.md#starg.verifiable)
+
+## F-110
+
+**Kind.** ambiguous
+
+**About.** §III.1.8.1.4, paragraph 2; §III.3.61, Verifiability; §III.3.63, Verifiability
+
+May an uninitialized this be stored in an argument or a local variable? §III.1.8.1.4 allows "storing into and loading from the object’s fields" and no other operation. starg and stloc of the value store the reference itself and not into a field of the object. Neither section mentions the case.
+
+**Working choice.** No. The store is outside the operations §III.1.8.1.4 allows, and is unverifiable.
+
+**Other readings.**
+
+- The store only makes a second name for the same object. It is allowed, and the argument or local variable then holds an uninitialized this too. *Effect: it accepts something the working choice rejects.*
+
+**Ruling.** None yet.
+
+**Clauses.** [`stloc.sourceThis`](rules/stloc.md#stloc.sourceThis), [`starg.sourceThis`](rules/starg.md#starg.sourceThis)
+
+## F-111
+
+**Kind.** ambiguous
+
+**About.** §I.12.4.1.5.2, last paragraph; §I.12.4.1.5.3, the paragraph beginning "Like a regular byref parameter"; §III.1.1.5.2, the item "Managed pointers can be passed as arguments and stored in local variables."; §I.12.1.6.1, Table I.8, row Argument
+
+§I.12.4.1.5.2 says that for code to be verifiable "byref parameters shall only be passed to other methods or referenced via the appropriate stind or ldind instructions", and §I.12.4.1.5.3 that verification imposes the same restrictions on typed reference parameters. Read strictly, that forbids storing such a parameter in another argument or a local variable of the same method. §III.1.1.5.2 says that managed pointers can be stored in local variables.
+
+**Working choice.** Storing a byref or a typed reference within the method's own frame is allowed. The restriction is on what is done with the pointer in the end: passing it on or using what it points to.
+
+**Other readings.**
+
+- A byref or typed reference parameter may go only to one of the uses the sentence names. Storing it in an argument or a local variable is unverifiable. *Effect: it rejects something the working choice accepts.*
+
+**Ruling.** None yet.
+
+**Clauses.** [`stloc.transport`](rules/stloc.md#stloc.transport), [`starg.transport`](rules/starg.md#starg.transport)
+
+## F-112
+
+**Kind.** conflict
+
+**About.** §III.1.6, paragraph 1, and Table III.9 (informative), row Typed Reference and note 3, printed page 306; Augments, Implict argument coercion rules, “Implict argument coercion rules”, amending §III.1.6; §III.3.61, Verifiability
+
+Table III.9 describes the implicit starg of a call. Every box of its row for a parameter of typed reference type is marked as invalid, the box for a value type on the stack included, with note 3: "There are special instructions to construct and pass a RefAny." The Verifiability paragraph of starg accepts a value that is verifier-assignable-to the argument's type, and a typed reference is verifier-assignable-to itself. May a typed reference be stored to an argument of type typedref?
+
+**Working choice.** Yes. The table is informative, and the normative paragraph of starg governs.
+
+**Other readings.**
+
+- The table governs: a store to an argument of type typedref is invalid. *Effect: it rejects something the working choice accepts.*
+
+**Ruling.** None yet.
+
+**Clauses.** [`starg.correct`](rules/starg.md#starg.correct), [`starg.verifiable`](rules/starg.md#starg.verifiable)
+
+## F-113
+
+**Kind.** ambiguous
+
+**About.** §I.12.1.3, the paragraph beginning "Storage locations for floating-point numbers"; §III.1.1.1, the item "Floating-point numbers"; §III.3.61, Description, paragraph 3; §III.3.63, Description, paragraph 2
+
+The Descriptions of starg and stloc say that "Floating-point values are rounded from their native size (type F) to the size associated with the argument", and that of stloc says "argument" too, where it must mean the local variable. §I.12.1.3 says that arguments and local variables hold floating-point numbers in an internal representation, which can have more range and precision than the nominal type. Does the store round to the nominal size?
+
+**Working choice.** The size associated with an argument or a local variable is that of its internal representation, which may be larger than the nominal size.
+
+**Other readings.**
+
+- The store rounds to float32 or float64, as the signature says. Only the value changes. *Effect: it has no established effect on a verdict.*
+
+**Ruling.** None yet.
+
+**Clauses.** None yet. The question is about values and not about types: verification computes the same stack under both readings.
+
+## F-114
+
+**Kind.** conflict
+
+**About.** §I.12.4.1, item 2; §II.13.2, the item on local variables; §I.12.3.2, the item "A local variable array"; §I.12.1.6.2.1, sentence 2; §II.15.4.1.3, the paragraph beginning "If init is specified", and the note after it; §II.25.4.4, the table of flags, row CorILMethod_InitLocals, printed page 286; §III.3.44, Verifiability, sentence 2
+
+Does the localsinit flag alone make a local variable of value type initialized, so that its address can be loaded? §I.12.4.1 says that with the flag set the local variables array is initialized to 0 for integer and floating-point types, and goes on: "Value types are not initialized by the CLI, but verified code will supply a call to an initializer as part of the method’s entry point code." §II.13.2, on value types, says: "Local variables shall be initialized to zero if the localsinit bit in the method header (§II.25.4.4) is set." §I.12.3.2 says of every local variable: "Local variables are initialized to 0 before entry if the localsinit flag for the method is set".
+
+**Working choice.** Yes. With localsinit set, ldloca of a local variable of any type loads the address of an initialized value.
+
+**Other readings.**
+
+- §I.12.4.1 governs: for a local variable of value type the flag is not enough, and ldloca is unverifiable until the method has initialized the variable. Against this reading, ldloca is itself the way to give an initializer the address. *Effect: it rejects something the working choice accepts.*
+
+**Ruling.** None yet.
+
+**Clauses.** [`ldloca.init`](rules/ldloca.md#ldloca.init)
+
+## F-115
+
+**Kind.** ambiguous
+
+**About.** §III.3.63, Description, paragraph 1, sentence 2; §III.3.63, Correctness and Verifiability; §I.12.3.2, the item "A local variable array"; §I.8.3.1, sentence 1; §III.1.5, paragraph 1; §III.1.8, paragraph 5; §III.3.61, Correctness, sentence 2
+
+The Description of stloc says that "The type of value shall match the type of the local variable as specified in the current method’s locals signature." It does not say what it is for two types to match, or whether a mismatch makes the instruction invalid. The Correctness paragraph has conditions on the index only, and, unlike that of starg, says nothing of the stores correct CIL allows. The Verifiability paragraph states a condition of its own, with verifier-assignable-to.
+
+**Working choice.** "Shall match" creates no condition of validity. The only condition on the type of the value is the one in the Verifiability paragraph, and a value that fails it makes the instruction unverifiable. This applies convention [C-1](../conventions.md).
+
+**Other readings.**
+
+- "Shall match" is a condition of validity, and a type matches the type of the local variable wherever it is verifier-assignable-to it. A value that is not makes the instruction invalid. *Effect: it changes only the verdict of a rejection (invalid or unverifiable).*
+- "Shall match" is a condition of validity on the basic types the CLI tracks. An int64 stored to an int32 local variable is invalid; a mismatch between two object types stays unverifiable. *Effect: it changes only the verdict of a rejection (invalid or unverifiable).*
 - "Shall match" is a condition of validity, and match is narrower than verifier-assignable-to: for example, the two types must be the same. A value whose type is verifier-assignable-to the type of the local variable without matching it then makes the instruction invalid, where the working choice accepts it. Against this reading, §III.1.8 says that verification tests the requirements for correct CIL as well, and the Verifiability paragraph of stloc tests only verifier-assignable-to. *Effect: it rejects something the working choice accepts.*
 
 **Ruling.** None yet.
 
-**Clauses.** [`stloc.assignable`](rules/stloc.md#stloc.assignable)
+**Clauses.** [`stloc.verifiable`](rules/stloc.md#stloc.verifiable)
+
+## F-116
+
+**Kind.** ambiguous
+
+**About.** §III.1.8.1.2.2, paragraph 2, its list, and the sentence after the list; §III.3.33, Correctness and Verifiability; §III.3.54, Correctness (the heading has no text) and Verifiability; §III.3.61, Verifiability; §III.3.63, Verifiability
+
+§III.1.8.1.2.2 says that controlled-mutability managed pointers "can only be used in the following ways", lists three, each as an operand of named instructions, and adds: "All other operations (including stobj, stind.*, initobj, and mkrefany) are invalid." Is duplicating such a pointer (dup), dropping it (pop), or storing it to an argument or a local variable (starg, stloc) one of the other operations? The sections of dup and pop say "No additional requirements."
+
+**Working choice.** Yes, as the text reads: each of the four instructions is invalid when the value on top of the stack is a controlled-mutability managed pointer.
+
+**Other readings.**
+
+- The list limits what is done through the pointer and not the moving of the pointer itself. dup and pop of one are accepted. starg and stloc of one are judged by the type of the argument or local variable alone: the pointer is not verifier-assignable-to an ordinary managed pointer type, so starg is still invalid, by the clause on correct stores, and stloc is unverifiable. *Effect: it accepts something the working choice rejects.*
+- Dropping the pointer uses it for nothing and does not pass it on: pop alone is accepted. *Effect: it accepts something the working choice rejects.*
+- A store is judged by verifier-assignable-to alone: a stloc of a controlled-mutability managed pointer is unverifiable and not invalid. This is the outcome of the third draft of the rule for stloc, which had no clause on these pointers. *Effect: it changes only the verdict of a rejection (invalid or unverifiable).*
+
+**Ruling.** None yet.
+
+**Clauses.** [`stloc.notControlled`](rules/stloc.md#stloc.notControlled), [`starg.notControlled`](rules/starg.md#starg.notControlled), [`dup.notControlled`](rules/dup.md#dup.notControlled), [`pop.notControlled`](rules/pop.md#pop.notControlled)
+
+## F-117
+
+**Kind.** ambiguous
+
+**About.** §III.1.8.1.4, paragraph 2; §III.3.33, Correctness and Verifiability; §III.3.54, Verifiability
+
+May dup copy, or pop drop, an uninitialized this? §III.1.8.1.4 says that "No operations can be performed on an uninitialized this except for storing into and loading from the object’s fields". The sections of dup and pop say "No additional requirements."
+
+**Working choice.** No. Neither is one of the operations §III.1.8.1.4 allows, and both are unverifiable.
+
+**Other readings.**
+
+- Both only move the value. They are allowed, and a copy made by dup is an uninitialized this too. *Effect: it accepts something the working choice rejects.*
+- Dropping the value makes no use of the object: pop alone is allowed. *Effect: it accepts something the working choice rejects.*
+
+**Ruling.** None yet.
+
+**Clauses.** [`dup.early`](rules/dup.md#dup.early), [`pop.early`](rules/pop.md#pop.early)
+
+## F-118
+
+**Kind.** silent
+
+**About.** §III.4.16, Description, paragraph 1; §III.4.16, Stack Transition and Verifiability; §I.8.2.2, Table I.1, row string
+
+What type does verification track for the value ldstr pushes? The section says that the instruction "pushes a new string object", and says nothing of the type in the stack state.
+
+**Working choice.** The class System.String.
+
+**Other readings.**
+
+- An object reference of no more exact type, System.Object. Every later use of the value that needs a System.String is then rejected. *Effect: it rejects something the working choice accepts.*
+
+**Ruling.** None yet.
+
+**Clauses.** [`ldstr.result`](rules/ldstr.md#ldstr.result)
+
+## F-119
+
+**Kind.** ambiguous
+
+**About.** §II.24.2.4, last two paragraphs; §III.1.9, paragraph 1; §III.4.16, Correctness
+
+Can a token with offset 0 in the user string heap name a string literal? §III.1.9 says that "offsets in the heap are numbered zero upwards". §II.24.2.4 says that the first entry of the heap "is the empty 'blob' that consists of the single byte 0x00", and that every string has "an additional terminal byte (so all byte counts are odd, not even)", which the empty blob, with a byte count of zero, has not.
+
+**Working choice.** No. The empty blob at offset 0 is not a string, and a token with offset 0 is not a valid string literal token. An empty string is a blob of one byte.
+
+**Other readings.**
+
+- The empty blob stands for the empty string, and a token with offset 0 names it. *Effect: it accepts something the working choice rejects.*
+
+**Ruling.** None yet.
+
+**Clauses.** None yet. The rule for ldstr takes as input which tokens are valid string literal tokens. This finding is about what that input must hold, and no clause states it.
 
 ## F-007
 
@@ -949,7 +1280,7 @@ Rule 3 of the merge reads "Otherwise, if S and T are both object types, then let
 
 **Ruling.** None yet.
 
-**Clauses.** None yet. No rule written so far uses this definition.
+**Clauses.** None yet. No clause cites this finding yet. The rules that use the shared definitions on types take the program and the reading as inputs; the open points of each such family name the findings that bear on its rule.
 
 **Shared definitions.** [`Types.Closest`](definitions.md#Codicil.Types.Closest), [`Types.Merge`](definitions.md#Codicil.Types.Merge), [`Types.StackMerge`](definitions.md#Codicil.Types.StackMerge), [`Types.mergeLeast_isLUB`](definitions.md#Codicil.Types.mergeLeast_isLUB), [`Types.Siblings.typeCounterexample`](definitions.md#Codicil.Types.Siblings.typeCounterexample), [`Types.Siblings.mergedLeast`](definitions.md#Codicil.Types.Siblings.mergedLeast), [`Types.Vectors.array_not_least`](definitions.md#Codicil.Types.Vectors.array_not_least)
 
@@ -969,7 +1300,7 @@ Is the boxed form of a generic parameter an object type for rule 3 of the merge?
 
 **Ruling.** None yet.
 
-**Clauses.** None yet. No rule written so far uses this definition.
+**Clauses.** None yet. No clause cites this finding yet. The rules that use the shared definitions on types take the program and the reading as inputs; the open points of each such family name the findings that bear on its rule.
 
 **Shared definitions.** [`Types.ObjectType`](definitions.md#Codicil.Types.ObjectType), [`Types.Merge`](definitions.md#Codicil.Types.Merge)
 
@@ -989,7 +1320,7 @@ Rule 6 of compatible-with reads "T is an array with rank r and element type V, a
 
 **Ruling.** [R-001](../../RULINGS.md#r-001).
 
-**Clauses.** None yet. No rule written so far uses this definition.
+**Clauses.** None yet. No clause cites this finding yet. The rules that use the shared definitions on types take the program and the reading as inputs; the open points of each such family name the findings that bear on its rule.
 
 **Shared definitions.** [`Types.Reading`](definitions.md#Codicil.Types.Reading), [`Types.Compatible`](definitions.md#Codicil.Types.Compatible), [`Types.vector_not_compatible_general`](definitions.md#Codicil.Types.vector_not_compatible_general)
 
@@ -1009,7 +1340,7 @@ Rule 6 of compatible-with reads "T is an array with rank r and element type V, a
 
 **Ruling.** None yet.
 
-**Clauses.** None yet. No rule written so far uses this definition.
+**Clauses.** None yet. No clause cites this finding yet. The rules that use the shared definitions on types take the program and the reading as inputs; the open points of each such family name the findings that bear on its rule.
 
 **Shared definitions.** [`Types.Assignable`](definitions.md#Codicil.Types.Assignable), [`Types.BoxedConstraintRule`](definitions.md#Codicil.Types.BoxedConstraintRule), [`Types.boxed_param_not_assignable`](definitions.md#Codicil.Types.boxed_param_not_assignable)
 
@@ -1030,7 +1361,7 @@ Do the rules of §I.8.7 for managed pointer types, rule 2 of the verification ty
 
 **Ruling.** None yet.
 
-**Clauses.** None yet. No rule written so far uses this definition.
+**Clauses.** None yet. No clause cites this finding yet. The rules that use the shared definitions on types take the program and the reading as inputs; the open points of each such family name the findings that bear on its rule.
 
 **Shared definitions.** [`Types.Reading`](definitions.md#Codicil.Types.Reading), [`Types.Verification`](definitions.md#Codicil.Types.Verification), [`Types.Location`](definitions.md#Codicil.Types.Location), [`Types.location_refl`](definitions.md#Codicil.Types.location_refl), [`Types.location_not_refl_controlledAsOrdinary`](definitions.md#Codicil.Types.location_not_refl_controlledAsOrdinary), [`Types.boxed_param_not_assignable`](definitions.md#Codicil.Types.boxed_param_not_assignable), [`Types.controlled_assignable_differs`](definitions.md#Codicil.Types.controlled_assignable_differs), [`Types.controlled_not_verifier_byref`](definitions.md#Codicil.Types.controlled_not_verifier_byref)
 
@@ -1052,7 +1383,7 @@ Rules 6 and 7 of verifier-assignable-to speak of "boxed V". What is the boxed fo
 
 **Ruling.** [R-002](../../RULINGS.md#r-002).
 
-**Clauses.** None yet. No rule written so far uses this definition.
+**Clauses.** None yet. No clause cites this finding yet. The rules that use the shared definitions on types take the program and the reading as inputs; the open points of each such family name the findings that bear on its rule.
 
 **Shared definitions.** [`Types.BoxableValue`](definitions.md#Codicil.Types.BoxableValue), [`Types.ValueType`](definitions.md#Codicil.Types.ValueType), [`Types.DirectBase`](definitions.md#Codicil.Types.DirectBase), [`Types.Verifier`](definitions.md#Codicil.Types.Verifier), [`Types.ObjectType`](definitions.md#Codicil.Types.ObjectType), [`Types.typedref_no_boxed_form`](definitions.md#Codicil.Types.typedref_no_boxed_form)
 
@@ -1072,7 +1403,7 @@ Is a successful merge a least upper bound, under verifier-assignable-to, of the 
 
 **Ruling.** None yet.
 
-**Clauses.** None yet. No rule written so far uses this definition.
+**Clauses.** None yet. No clause cites this finding yet. The rules that use the shared definitions on types take the program and the reading as inputs; the open points of each such family name the findings that bear on its rule.
 
 **Shared definitions.** [`Types.Siblings.typeCounterexample`](definitions.md#Codicil.Types.Siblings.typeCounterexample)
 
@@ -1092,7 +1423,7 @@ Do two types that have a least upper bound under verifier-assignable-to always m
 
 **Ruling.** None yet.
 
-**Clauses.** None yet. No rule written so far uses this definition.
+**Clauses.** None yet. No clause cites this finding yet. The rules that use the shared definitions on types take the program and the reading as inputs; the open points of each such family name the findings that bear on its rule.
 
 **Shared definitions.** [`Types.merge_not_complete`](definitions.md#Codicil.Types.merge_not_complete)
 
@@ -1112,7 +1443,7 @@ Do two types that have a least upper bound under verifier-assignable-to always m
 
 **Ruling.** None yet.
 
-**Clauses.** None yet. No rule written so far uses this definition.
+**Clauses.** None yet. No clause cites this finding yet. The rules that use the shared definitions on types take the program and the reading as inputs; the open points of each such family name the findings that bear on its rule.
 
 **Shared definitions.** [`Types.Reference`](definitions.md#Codicil.Types.Reference), [`Types.Compatible`](definitions.md#Codicil.Types.Compatible), [`Types.Verifier`](definitions.md#Codicil.Types.Verifier)
 
@@ -1132,7 +1463,7 @@ Rule 2 of the reduced type reads "Otherwise, the reduced type is itself." For an
 
 **Ruling.** None yet.
 
-**Clauses.** None yet. No rule written so far uses this definition.
+**Clauses.** None yet. No clause cites this finding yet. The rules that use the shared definitions on types take the program and the reading as inputs; the open points of each such family name the findings that bear on its rule.
 
 **Shared definitions.** [`Types.Reduced`](definitions.md#Codicil.Types.Reduced), [`Types.Verification`](definitions.md#Codicil.Types.Verification)
 
@@ -1152,9 +1483,9 @@ Only compatible-with is said to be the smallest relation closed under its rules.
 
 **Ruling.** None yet.
 
-**Clauses.** None yet. No rule written so far uses this definition.
+**Clauses.** None yet. No clause cites this finding yet. The rules that use the shared definitions on types take the program and the reading as inputs; the open points of each such family name the findings that bear on its rule.
 
-**Shared definitions.** [`Types.Compatible`](definitions.md#Codicil.Types.Compatible), [`Types.Assignable`](definitions.md#Codicil.Types.Assignable), [`Types.Verifier`](definitions.md#Codicil.Types.Verifier)
+**Shared definitions.** [`Types.Compatible`](definitions.md#Codicil.Types.Compatible), [`Types.Assignable`](definitions.md#Codicil.Types.Assignable), [`Types.Verifier`](definitions.md#Codicil.Types.Verifier), [`Types.Decide.decide`](definitions.md#Codicil.Types.Decide.decide), [`Types.Decide.Universe.judge`](definitions.md#Codicil.Types.Decide.Universe.judge), [`Types.Decide.Local.answer`](definitions.md#Codicil.Types.Decide.Local.answer), [`Types.Decide.Local.test`](definitions.md#Codicil.Types.Decide.Local.test), [`Types.Decide.Universe.UniverseCloses`](definitions.md#Codicil.Types.Decide.Universe.UniverseCloses), [`Types.Decide.Universe.Suffices`](definitions.md#Codicil.Types.Decide.Universe.Suffices), [`Types.Decide.Universe.GoalsClose`](definitions.md#Codicil.Types.Decide.Universe.GoalsClose), [`Types.Decide.Universe.UpsFlat`](definitions.md#Codicil.Types.Decide.Universe.UpsFlat), [`Types.Decide.Local.Adequate`](definitions.md#Codicil.Types.Decide.Local.Adequate), [`Types.Decide.Local.conclusive`](definitions.md#Codicil.Types.Decide.Local.conclusive)
 
 ## F-039
 
@@ -1174,7 +1505,7 @@ Rules 4 and 5 of verifier-assignable-to use "V is pointer-element-assignable-to 
 
 **Ruling.** None yet.
 
-**Clauses.** None yet. No rule written so far uses this definition.
+**Clauses.** None yet. No clause cites this finding yet. The rules that use the shared definitions on types take the program and the reading as inputs; the open points of each such family name the findings that bear on its rule.
 
 **Shared definitions.** [`Types.Verifier`](definitions.md#Codicil.Types.Verifier)
 
@@ -1194,7 +1525,7 @@ Rule 8 of verifier-assignable-to reads "T is boxed X for a generic parameter X a
 
 **Ruling.** None yet.
 
-**Clauses.** None yet. No rule written so far uses this definition.
+**Clauses.** None yet. No clause cites this finding yet. The rules that use the shared definitions on types take the program and the reading as inputs; the open points of each such family name the findings that bear on its rule.
 
 **Shared definitions.** [`Types.Verifier`](definitions.md#Codicil.Types.Verifier)
 
@@ -1214,7 +1545,7 @@ A generic parameter has no direct base class and no directly implemented interfa
 
 **Ruling.** None yet.
 
-**Clauses.** None yet. No rule written so far uses this definition.
+**Clauses.** None yet. No clause cites this finding yet. The rules that use the shared definitions on types take the program and the reading as inputs; the open points of each such family name the findings that bear on its rule.
 
 **Shared definitions.** [`Types.Verifier`](definitions.md#Codicil.Types.Verifier)
 
@@ -1234,7 +1565,7 @@ The intermediate type of float32 and float64 is F (§I.8.7); the informative tab
 
 **Ruling.** None yet.
 
-**Clauses.** None yet. No rule written so far uses this definition.
+**Clauses.** None yet. No clause cites this finding yet. The rules that use the shared definitions on types take the program and the reading as inputs; the open points of each such family name the findings that bear on its rule.
 
 **Shared definitions.** [`Types.Intermediate`](definitions.md#Codicil.Types.Intermediate)
 
@@ -1254,7 +1585,7 @@ Rule 3 of method-signature compatible-with relates "each parameter type of P of 
 
 **Ruling.** None yet.
 
-**Clauses.** None yet. No rule written so far uses this definition.
+**Clauses.** None yet. No clause cites this finding yet. The rules that use the shared definitions on types take the program and the reading as inputs; the open points of each such family name the findings that bear on its rule.
 
 **Shared definitions.** [`Types.Compatible`](definitions.md#Codicil.Types.Compatible)
 
@@ -1275,7 +1606,7 @@ The augments document changes item iv of §I.8.7 so that only whether a calling 
 
 **Ruling.** None yet.
 
-**Clauses.** None yet. No rule written so far uses this definition.
+**Clauses.** None yet. No clause cites this finding yet. The rules that use the shared definitions on types take the program and the reading as inputs; the open points of each such family name the findings that bear on its rule.
 
 **Shared definitions.** [`Types.Ty`](definitions.md#Codicil.Types.Ty), [`Types.Compatible`](definitions.md#Codicil.Types.Compatible)
 
@@ -1296,7 +1627,7 @@ Rule 6 of verifier-assignable-to reads "T is boxed V and U is the immediate base
 
 **Ruling.** None yet.
 
-**Clauses.** None yet. No rule written so far uses this definition.
+**Clauses.** None yet. No clause cites this finding yet. The rules that use the shared definitions on types take the program and the reading as inputs; the open points of each such family name the findings that bear on its rule.
 
 **Shared definitions.** [`Types.DirectBase`](definitions.md#Codicil.Types.DirectBase), [`Types.Verifier`](definitions.md#Codicil.Types.Verifier)
 
@@ -1316,7 +1647,7 @@ The note to rule 1 of method-signature compatible-with says that variables whose
 
 **Ruling.** None yet.
 
-**Clauses.** None yet. No rule written so far uses this definition.
+**Clauses.** None yet. No clause cites this finding yet. The rules that use the shared definitions on types take the program and the reading as inputs; the open points of each such family name the findings that bear on its rule.
 
 **Shared definitions.** [`Types.Ty`](definitions.md#Codicil.Types.Ty), [`Types.Compatible`](definitions.md#Codicil.Types.Compatible)
 
@@ -1336,7 +1667,7 @@ Rule 4 of method-signature compatible-with compares the return types by assignab
 
 **Ruling.** None yet.
 
-**Clauses.** None yet. No rule written so far uses this definition.
+**Clauses.** None yet. No clause cites this finding yet. The rules that use the shared definitions on types take the program and the reading as inputs; the open points of each such family name the findings that bear on its rule.
 
 **Shared definitions.** [`Types.Ty`](definitions.md#Codicil.Types.Ty), [`Types.Compatible`](definitions.md#Codicil.Types.Compatible)
 
@@ -1356,7 +1687,7 @@ Compatible-with is defined on signature types and assignable-to on location type
 
 **Ruling.** None yet.
 
-**Clauses.** None yet. No rule written so far uses this definition.
+**Clauses.** None yet. No clause cites this finding yet. The rules that use the shared definitions on types take the program and the reading as inputs; the open points of each such family name the findings that bear on its rule.
 
 **Shared definitions.** [`Types.Assignable`](definitions.md#Codicil.Types.Assignable)
 
@@ -1376,7 +1707,7 @@ The informative text says that method signatures are not storage types. How does
 
 **Ruling.** None yet.
 
-**Clauses.** None yet. No rule written so far uses this definition.
+**Clauses.** None yet. No clause cites this finding yet. The rules that use the shared definitions on types take the program and the reading as inputs; the open points of each such family name the findings that bear on its rule.
 
 **Shared definitions.** [`Types.Location`](definitions.md#Codicil.Types.Location)
 
@@ -1396,7 +1727,7 @@ The built-in value types of Table I.1 are types of the class library. The texts 
 
 **Ruling.** None yet.
 
-**Clauses.** None yet. No rule written so far uses this definition.
+**Clauses.** None yet. No clause cites this finding yet. The rules that use the shared definitions on types take the program and the reading as inputs; the open points of each such family name the findings that bear on its rule.
 
 **Shared definitions.** [`Types.Ty`](definitions.md#Codicil.Types.Ty)
 
@@ -1418,7 +1749,7 @@ The built-in value types of Table I.1 are types of the class library. The texts 
 
 **Ruling.** None yet.
 
-**Clauses.** None yet. No rule written so far uses this definition.
+**Clauses.** None yet. No clause cites this finding yet. The rules that use the shared definitions on types take the program and the reading as inputs; the open points of each such family name the findings that bear on its rule.
 
 **Shared definitions.** [`Types.Compatible`](definitions.md#Codicil.Types.Compatible)
 

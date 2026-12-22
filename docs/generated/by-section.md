@@ -23,7 +23,7 @@ Cited by: Codicil.Types.Ty.
 
 ## §I.8.2.2
 
-Cited by: Codicil.Types.Ty, Codicil.Types.ValueType.
+Cited by: ldstr, Codicil.Types.Ty, Codicil.Types.ValueType.
 
 
 <a id="I.8.2.3"></a>
@@ -40,6 +40,13 @@ Cited by: Codicil.Types.ObjectType.
 Cited by: Codicil.Types.BoxableValue, Codicil.Types.ValueType, Codicil.Types.DirectBase, Codicil.Types.Verifier, Codicil.Types.ObjectType, Codicil.Types.typedref_no_boxed_form.
 
 
+<a id="I.8.3.1"></a>
+
+## §I.8.3.1
+
+Cited by: stloc, starg.
+
+
 <a id="I.8.6.1.1"></a>
 
 ## §I.8.6.1.1
@@ -47,6 +54,14 @@ Cited by: Codicil.Types.BoxableValue, Codicil.Types.ValueType, Codicil.Types.Dir
 Cited by: Codicil.Types.BoxableValue, Codicil.Types.ValueType, Codicil.Types.typedref_no_boxed_form.
 
 - Augments, line 1006, Ref Fields, “I.8.6.1.1”.
+
+<a id="I.8.6.1.2"></a>
+
+## §I.8.6.1.2
+
+Cited by: ldloca, ldarga.
+
+- Augments, line 1011, Ref Fields, “I.8.6.1.2”.
 
 <a id="I.8.6.1.3"></a>
 
@@ -56,53 +71,63 @@ Cited by: Codicil.Types.BoxableValue, Codicil.Types.ValueType, Codicil.Types.typ
 
 - Augments, line 1015, Ref Fields, “I.8.6.1.3”.
 
+<a id="I.8.6.1.5"></a>
+
+## §I.8.6.1.5
+
+Cited by: ldarg, ldarga, starg.
+
+
 <a id="I.8.7"></a>
 
 ## §I.8.7
 
-Cited by: Codicil.Types.Ty, Codicil.Types.ArityOk, Codicil.Types.Reading, Codicil.Types.Underlying, Codicil.Types.Reduced, Codicil.Types.Verification, Codicil.Types.Intermediate, Codicil.Types.DirectBase, Codicil.Types.Interfaces, Codicil.Types.Reference, Codicil.Types.Compatible, Codicil.Types.Assignable, Codicil.Types.Verifier, Codicil.Types.Closest, Codicil.Types.verifier_refl, Codicil.Types.unmanaged_loaded_as, Codicil.Types.controlled_assignable_differs, Codicil.Types.Vectors.array_not_least.
+Cited by: ldloca, ldarg, ldarga, Codicil.Types.Ty, Codicil.Types.ArityOk, Codicil.Types.Reading, Codicil.Types.Underlying, Codicil.Types.Reduced, Codicil.Types.Verification, Codicil.Types.Intermediate, Codicil.Types.DirectBase, Codicil.Types.Interfaces, Codicil.Types.Reference, Codicil.Types.Compatible, Codicil.Types.Assignable, Codicil.Types.Verifier, Codicil.Types.Closest, Codicil.Types.verifier_refl, Codicil.Types.unmanaged_loaded_as, Codicil.Types.controlled_assignable_differs, Codicil.Types.Vectors.array_not_least.
 
 - Augments, line 892, Covariant Return Types, “I.8.7.1 Assignment compatibility for signature types”.
+  - ldloca, ldarg, ldarga: The text under this heading adds a relation, covariant-return-compatible-with, that governs the overriding of methods. The rule cites the definitions of the verification type and the intermediate type, which the text leaves as they are.
   - Codicil.Types.Ty, Codicil.Types.ArityOk, Codicil.Types.Reading, Codicil.Types.Underlying, Codicil.Types.Reduced, Codicil.Types.Verification, Codicil.Types.Intermediate, Codicil.Types.DirectBase, Codicil.Types.Interfaces, Codicil.Types.Reference, Codicil.Types.Assignable, Codicil.Types.Verifier, Codicil.Types.Closest, Codicil.Types.verifier_refl, Codicil.Types.unmanaged_loaded_as, Codicil.Types.controlled_assignable_differs, Codicil.Types.Vectors.array_not_least: The text under this heading adds a relation, covariant-return-compatible-with, that governs the overriding of methods. It changes no rule of the relations of §I.8.7.1, and no definition under `Codicil/Types/` uses the new relation, which the library does not define.
 - Augments, line 955, Function Pointer Type Identity, “I.8.7 Assignment compatibility”.
+  - ldloca, ldarg, ldarga: The text under this heading changes which part of a calling convention belongs to a function pointer type. It does not change the definitions of the verification type and the intermediate type, which the rule cites.
   - Codicil.Types.ArityOk, Codicil.Types.Reading, Codicil.Types.Underlying, Codicil.Types.Reduced, Codicil.Types.Verification, Codicil.Types.Intermediate, Codicil.Types.DirectBase, Codicil.Types.Interfaces, Codicil.Types.Reference, Codicil.Types.Assignable, Codicil.Types.Verifier, Codicil.Types.Closest, Codicil.Types.verifier_refl, Codicil.Types.unmanaged_loaded_as, Codicil.Types.controlled_assignable_differs, Codicil.Types.Vectors.array_not_least: The text under this heading changes item iv of the list on determining a type from a signature: only whether a calling convention is managed or unmanaged is part of a function pointer type. The model of method signature types (`Codicil.Types.Ty`) and the rules of compatible-with (`Codicil.Types.Compatible`, finding F-044) cite it. This definition takes method signature types as that model gives them, and the text changes nothing else that §I.8.7 defines.
 - Augments, line 1019, Ref Fields, “I.8.7”.
+  - ldloca, ldarg, ldarga: The text under this heading changes only the section from which the byref constraint is referenced. It does not change the definitions of the verification type and the intermediate type, which the rule cites.
   - Codicil.Types.ArityOk, Codicil.Types.Reading, Codicil.Types.Underlying, Codicil.Types.Reduced, Codicil.Types.Verification, Codicil.Types.Intermediate, Codicil.Types.DirectBase, Codicil.Types.Interfaces, Codicil.Types.Reference, Codicil.Types.Compatible, Codicil.Types.Assignable, Codicil.Types.Verifier, Codicil.Types.Closest, Codicil.Types.verifier_refl, Codicil.Types.unmanaged_loaded_as, Codicil.Types.controlled_assignable_differs, Codicil.Types.Vectors.array_not_least: The text under this heading changes only the section from which the byref constraint is referenced, in the list on determining a type from a signature. It changes no definition of §I.8.7.
 
 <a id="I.8.7.1"></a>
 
 ## §I.8.7.1
 
-Cited by: Codicil.Types.Ty, Codicil.Types.Reading, Codicil.Types.Compatible, Codicil.Types.certificate_iff, Codicil.Types.compatible_refl, Codicil.Types.vector_not_compatible_general, Codicil.Types.region_list.
+Cited by: Codicil.Types.Ty, Codicil.Types.Reading, Codicil.Types.Compatible, Codicil.Types.certificate_iff, Codicil.Types.compatible_refl, Codicil.Types.vector_not_compatible_general, Codicil.Types.region_list, Codicil.Types.Decide.decide, Codicil.Types.Decide.Universe.judge, Codicil.Types.Decide.Local.answer, Codicil.Types.Decide.Local.test, Codicil.Types.Decide.Universe.UniverseCloses, Codicil.Types.Decide.Universe.Suffices, Codicil.Types.Decide.Universe.GoalsClose, Codicil.Types.Decide.Universe.UpsFlat, Codicil.Types.Decide.Local.Adequate, Codicil.Types.Decide.Local.conclusive.
 
 - Augments, line 892, Covariant Return Types, “I.8.7.1 Assignment compatibility for signature types”.
-  - Codicil.Types.Ty, Codicil.Types.Reading, Codicil.Types.certificate_iff, Codicil.Types.compatible_refl, Codicil.Types.vector_not_compatible_general, Codicil.Types.region_list: The text under this heading adds a relation, covariant-return-compatible-with, that governs the overriding of methods. It changes no rule of the relations of §I.8.7.1, and no definition under `Codicil/Types/` uses the new relation, which the library does not define.
+  - Codicil.Types.Ty, Codicil.Types.Reading, Codicil.Types.certificate_iff, Codicil.Types.compatible_refl, Codicil.Types.vector_not_compatible_general, Codicil.Types.region_list, Codicil.Types.Decide.decide, Codicil.Types.Decide.Universe.judge, Codicil.Types.Decide.Local.answer, Codicil.Types.Decide.Local.test, Codicil.Types.Decide.Universe.UniverseCloses, Codicil.Types.Decide.Universe.Suffices, Codicil.Types.Decide.Universe.GoalsClose, Codicil.Types.Decide.Universe.UpsFlat, Codicil.Types.Decide.Local.Adequate, Codicil.Types.Decide.Local.conclusive: The text under this heading adds a relation, covariant-return-compatible-with, that governs the overriding of methods. It changes no rule of the relations of §I.8.7.1, and no definition under `Codicil/Types/` uses the new relation, which the library does not define.
 - Augments, line 955, Function Pointer Type Identity, “I.8.7 Assignment compatibility”.
-  - Codicil.Types.Reading, Codicil.Types.certificate_iff, Codicil.Types.compatible_refl, Codicil.Types.vector_not_compatible_general, Codicil.Types.region_list: The text under this heading changes item iv of the list on determining a type from a signature: only whether a calling convention is managed or unmanaged is part of a function pointer type. The model of method signature types (`Codicil.Types.Ty`) and the rules of compatible-with (`Codicil.Types.Compatible`, finding F-044) cite it. This definition takes method signature types as that model gives them, and the text changes nothing else that §I.8.7 defines.
+  - Codicil.Types.Reading, Codicil.Types.certificate_iff, Codicil.Types.compatible_refl, Codicil.Types.vector_not_compatible_general, Codicil.Types.region_list, Codicil.Types.Decide.decide, Codicil.Types.Decide.Universe.judge, Codicil.Types.Decide.Local.answer, Codicil.Types.Decide.Local.test, Codicil.Types.Decide.Universe.UniverseCloses, Codicil.Types.Decide.Universe.Suffices, Codicil.Types.Decide.Universe.GoalsClose, Codicil.Types.Decide.Universe.UpsFlat, Codicil.Types.Decide.Local.Adequate, Codicil.Types.Decide.Local.conclusive: The text under this heading changes item iv of the list on determining a type from a signature: only whether a calling convention is managed or unmanaged is part of a function pointer type. The model of method signature types (`Codicil.Types.Ty`) and the rules of compatible-with (`Codicil.Types.Compatible`, finding F-044) cite it. This definition takes method signature types as that model gives them, and the text changes nothing else that §I.8.7 defines.
 - Augments, line 1019, Ref Fields, “I.8.7”.
-  - Codicil.Types.Reading, Codicil.Types.Compatible, Codicil.Types.certificate_iff, Codicil.Types.compatible_refl, Codicil.Types.vector_not_compatible_general, Codicil.Types.region_list: The text under this heading changes only the section from which the byref constraint is referenced, in the list on determining a type from a signature. It changes no definition of §I.8.7.
+  - Codicil.Types.Reading, Codicil.Types.Compatible, Codicil.Types.certificate_iff, Codicil.Types.compatible_refl, Codicil.Types.vector_not_compatible_general, Codicil.Types.region_list, Codicil.Types.Decide.decide, Codicil.Types.Decide.Universe.judge, Codicil.Types.Decide.Local.answer, Codicil.Types.Decide.Local.test, Codicil.Types.Decide.Universe.UniverseCloses, Codicil.Types.Decide.Universe.Suffices, Codicil.Types.Decide.Universe.GoalsClose, Codicil.Types.Decide.Universe.UpsFlat, Codicil.Types.Decide.Local.Adequate, Codicil.Types.Decide.Local.conclusive: The text under this heading changes only the section from which the byref constraint is referenced, in the list on determining a type from a signature. It changes no definition of §I.8.7.
 
 <a id="I.8.7.2"></a>
 
 ## §I.8.7.2
 
-Cited by: Codicil.Types.Reading, Codicil.Types.Location, Codicil.Types.certificate_iff, Codicil.Types.location_refl, Codicil.Types.location_not_refl_controlledAsOrdinary.
+Cited by: Codicil.Types.Reading, Codicil.Types.Location, Codicil.Types.certificate_iff, Codicil.Types.location_refl, Codicil.Types.location_not_refl_controlledAsOrdinary, Codicil.Types.Decide.decide, Codicil.Types.Decide.Universe.judge, Codicil.Types.Decide.Local.answer, Codicil.Types.Decide.Local.test, Codicil.Types.Decide.Universe.UpsFlat, Codicil.Types.Decide.Local.conclusive.
 
 - Augments, line 955, Function Pointer Type Identity, “I.8.7 Assignment compatibility”.
-  - Codicil.Types.Reading, Codicil.Types.Location, Codicil.Types.certificate_iff, Codicil.Types.location_refl, Codicil.Types.location_not_refl_controlledAsOrdinary: The text under this heading changes item iv of the list on determining a type from a signature: only whether a calling convention is managed or unmanaged is part of a function pointer type. The model of method signature types (`Codicil.Types.Ty`) and the rules of compatible-with (`Codicil.Types.Compatible`, finding F-044) cite it. This definition takes method signature types as that model gives them, and the text changes nothing else that §I.8.7 defines.
+  - Codicil.Types.Reading, Codicil.Types.Location, Codicil.Types.certificate_iff, Codicil.Types.location_refl, Codicil.Types.location_not_refl_controlledAsOrdinary, Codicil.Types.Decide.decide, Codicil.Types.Decide.Universe.judge, Codicil.Types.Decide.Local.answer, Codicil.Types.Decide.Local.test, Codicil.Types.Decide.Universe.UpsFlat, Codicil.Types.Decide.Local.conclusive: The text under this heading changes item iv of the list on determining a type from a signature: only whether a calling convention is managed or unmanaged is part of a function pointer type. The model of method signature types (`Codicil.Types.Ty`) and the rules of compatible-with (`Codicil.Types.Compatible`, finding F-044) cite it. This definition takes method signature types as that model gives them, and the text changes nothing else that §I.8.7 defines.
 - Augments, line 1019, Ref Fields, “I.8.7”.
-  - Codicil.Types.Reading, Codicil.Types.Location, Codicil.Types.certificate_iff, Codicil.Types.location_refl, Codicil.Types.location_not_refl_controlledAsOrdinary: The text under this heading changes only the section from which the byref constraint is referenced, in the list on determining a type from a signature. It changes no definition of §I.8.7.
+  - Codicil.Types.Reading, Codicil.Types.Location, Codicil.Types.certificate_iff, Codicil.Types.location_refl, Codicil.Types.location_not_refl_controlledAsOrdinary, Codicil.Types.Decide.decide, Codicil.Types.Decide.Universe.judge, Codicil.Types.Decide.Local.answer, Codicil.Types.Decide.Local.test, Codicil.Types.Decide.Universe.UpsFlat, Codicil.Types.Decide.Local.conclusive: The text under this heading changes only the section from which the byref constraint is referenced, in the list on determining a type from a signature. It changes no definition of §I.8.7.
 
 <a id="I.8.7.3"></a>
 
 ## §I.8.7.3
 
-Cited by: Codicil.Types.Assignable, Codicil.Types.certificate_iff, Codicil.Types.assignable_refl, Codicil.Types.int32_native_both, Codicil.Types.unmanaged_native_both, Codicil.Types.controlled_assignable_differs, Codicil.Types.region_list.
+Cited by: Codicil.Types.Assignable, Codicil.Types.certificate_iff, Codicil.Types.assignable_refl, Codicil.Types.int32_native_both, Codicil.Types.unmanaged_native_both, Codicil.Types.controlled_assignable_differs, Codicil.Types.region_list, Codicil.Types.Decide.decide, Codicil.Types.Decide.Universe.judge, Codicil.Types.Decide.Local.answer, Codicil.Types.Decide.Local.test, Codicil.Types.Decide.Universe.UniverseCloses, Codicil.Types.Decide.Universe.Suffices, Codicil.Types.Decide.Universe.GoalsClose, Codicil.Types.Decide.Universe.UpsFlat, Codicil.Types.Decide.Local.Adequate, Codicil.Types.Decide.Local.conclusive.
 
 - Augments, line 955, Function Pointer Type Identity, “I.8.7 Assignment compatibility”.
-  - Codicil.Types.Assignable, Codicil.Types.certificate_iff, Codicil.Types.assignable_refl, Codicil.Types.int32_native_both, Codicil.Types.unmanaged_native_both, Codicil.Types.controlled_assignable_differs, Codicil.Types.region_list: The text under this heading changes item iv of the list on determining a type from a signature: only whether a calling convention is managed or unmanaged is part of a function pointer type. The model of method signature types (`Codicil.Types.Ty`) and the rules of compatible-with (`Codicil.Types.Compatible`, finding F-044) cite it. This definition takes method signature types as that model gives them, and the text changes nothing else that §I.8.7 defines.
+  - Codicil.Types.Assignable, Codicil.Types.certificate_iff, Codicil.Types.assignable_refl, Codicil.Types.int32_native_both, Codicil.Types.unmanaged_native_both, Codicil.Types.controlled_assignable_differs, Codicil.Types.region_list, Codicil.Types.Decide.decide, Codicil.Types.Decide.Universe.judge, Codicil.Types.Decide.Local.answer, Codicil.Types.Decide.Local.test, Codicil.Types.Decide.Universe.UniverseCloses, Codicil.Types.Decide.Universe.Suffices, Codicil.Types.Decide.Universe.GoalsClose, Codicil.Types.Decide.Universe.UpsFlat, Codicil.Types.Decide.Local.Adequate, Codicil.Types.Decide.Local.conclusive: The text under this heading changes item iv of the list on determining a type from a signature: only whether a calling convention is managed or unmanaged is part of a function pointer type. The model of method signature types (`Codicil.Types.Ty`) and the rules of compatible-with (`Codicil.Types.Compatible`, finding F-044) cite it. This definition takes method signature types as that model gives them, and the text changes nothing else that §I.8.7 defines.
 - Augments, line 1019, Ref Fields, “I.8.7”.
-  - Codicil.Types.Assignable, Codicil.Types.certificate_iff, Codicil.Types.assignable_refl, Codicil.Types.int32_native_both, Codicil.Types.unmanaged_native_both, Codicil.Types.controlled_assignable_differs, Codicil.Types.region_list: The text under this heading changes only the section from which the byref constraint is referenced, in the list on determining a type from a signature. It changes no definition of §I.8.7.
+  - Codicil.Types.Assignable, Codicil.Types.certificate_iff, Codicil.Types.assignable_refl, Codicil.Types.int32_native_both, Codicil.Types.unmanaged_native_both, Codicil.Types.controlled_assignable_differs, Codicil.Types.region_list, Codicil.Types.Decide.decide, Codicil.Types.Decide.Universe.judge, Codicil.Types.Decide.Local.answer, Codicil.Types.Decide.Local.test, Codicil.Types.Decide.Universe.UniverseCloses, Codicil.Types.Decide.Universe.Suffices, Codicil.Types.Decide.Universe.GoalsClose, Codicil.Types.Decide.Universe.UpsFlat, Codicil.Types.Decide.Local.Adequate, Codicil.Types.Decide.Local.conclusive: The text under this heading changes only the section from which the byref constraint is referenced, in the list on determining a type from a signature. It changes no definition of §I.8.7.
 
 <a id="I.8.9"></a>
 
@@ -172,6 +197,22 @@ Cited by: add.
 Cited by: Codicil.Types.Reading, Codicil.Types.Verification, Codicil.Types.Intermediate, Codicil.Types.unmanaged_native_both, Codicil.Types.unmanaged_loaded_as.
 
 
+<a id="I.12.1.6.1"></a>
+
+## §I.12.1.6.1
+
+Cited by: ldloca, ldarga.
+
+
+<a id="I.12.3.2"></a>
+
+## §I.12.3.2
+
+Cited by: stloc.
+
+- Augments, line 1163, Transient pointers, “Transient pointers”.
+  - stloc: The text deletes what §I.12.3.2.1 says of transient pointers. The rule cites §I.12.3.2 for its item on the local variable array, which the text leaves as it is.
+
 <a id="I.12.3.2.1"></a>
 
 ## §I.12.3.2.1
@@ -180,11 +221,39 @@ Cited by: Codicil.Types.Verification.
 
 - Augments, line 1163, Transient pointers, “Transient pointers”.
 
+<a id="I.12.3.2.2"></a>
+
+## §I.12.3.2.2
+
+Cited by: ldloca, stloc, ldarg, ldarga, starg.
+
+
+<a id="I.12.3.2.3"></a>
+
+## §I.12.3.2.3
+
+Cited by: ldarg, ldarga, starg.
+
+
 <a id="I.12.4"></a>
 
 ## §I.12.4
 
 Cited by: Codicil.Exceptions.NoFallThroughIntoFilterOrHandler, Codicil.Exceptions.BranchTarget2, Codicil.Exceptions.LeaveTarget1.
+
+
+<a id="I.12.4.1.5.2"></a>
+
+## §I.12.4.1.5.2
+
+Cited by: stloc, starg.
+
+
+<a id="I.12.4.1.5.3"></a>
+
+## §I.12.4.1.5.3
+
+Cited by: stloc, starg.
 
 
 <a id="I.12.4.2"></a>
@@ -364,6 +433,13 @@ Cited by: Codicil.Exceptions.HandlerEndsNormally.
 Cited by: Codicil.Exceptions.HandlerEndsNormally.
 
 
+<a id="II.24.2.4"></a>
+
+## §II.24.2.4
+
+Cited by: ldstr.
+
+
 <a id="III.1.1"></a>
 
 ## §III.1.1
@@ -389,6 +465,22 @@ Cited by: Codicil.Types.unmanaged_loaded_as.
 Cited by: Codicil.Types.Verification.
 
 
+<a id="III.1.1.5.2"></a>
+
+## §III.1.1.5.2
+
+Cited by: ldloca, stloc, ldarga, starg.
+
+- Augments, line 1039, Ref Fields, “III.1.1.5.2”.
+  - ldloca, stloc, ldarga, starg: The text under this heading changes what a managed pointer may point to by adding addresses past the end of a field, and permits a null managed pointer. It leaves the item the rule cites as it is.
+
+<a id="III.1.3"></a>
+
+## §III.1.3
+
+Cited by: stloc, starg, dup, pop.
+
+
 <a id="III.1.5"></a>
 
 ## §III.1.5
@@ -400,9 +492,10 @@ Cited by: add, Codicil.addCell.
 
 ## §III.1.6
 
-Cited by: call, calls.
+Cited by: starg, call, calls.
 
 - Augments, line 1224, Implict argument coercion rules, “Implict argument coercion rules”.
+  - starg: The text under this heading says that implicit argument coercion as defined in §III.1.6 does not match existing practice. It gives one example and no replacement wording, so there is nothing to apply. Findings F-109 and F-112 cite it.
   - call: The text under this heading says that implicit argument coercion as defined in §III.1.6 does not match existing practice. It gives one example and no replacement wording, so there is nothing to apply. The doubt it casts on §III.1.6 is recorded in finding F-001.
   - calls: As for call: the text gives one example and no replacement wording, so there is nothing to apply. The doubt it casts on §III.1.6 is recorded in finding F-001.
 
@@ -438,14 +531,14 @@ Cited by: leave.
 
 ## §III.1.8
 
-Cited by: stloc, add, ldind.
+Cited by: stloc, starg, dup, pop, add, ldind.
 
 
 <a id="III.1.8.1.1"></a>
 
 ## §III.1.8.1.1
 
-Cited by: ldloc, Codicil.Types.Ty, Codicil.Types.ValueType, Codicil.Types.BoxedConstraintRule, Codicil.Types.ObjectType, Codicil.Types.StackMerge, Codicil.Types.boxed_param_not_assignable, Codicil.Exceptions.FallThroughClass.
+Cited by: ldloc, ldloca, stloc, ldarg, ldarga, starg, ldc.i4, ldc.i8, ldnull, ldstr, dup, pop, nop, Codicil.Types.Ty, Codicil.Types.ValueType, Codicil.Types.BoxedConstraintRule, Codicil.Types.ObjectType, Codicil.Types.StackMerge, Codicil.Types.boxed_param_not_assignable, Codicil.Exceptions.FallThroughClass.
 
 
 <a id="III.1.8.1.2"></a>
@@ -459,21 +552,21 @@ Cited by: Codicil.Types.Merge.
 
 ## §III.1.8.1.2.1
 
-Cited by: calls, Codicil.Types.Ty, Codicil.Types.Verification, Codicil.Types.Intermediate.
+Cited by: ldnull, calls, Codicil.Types.Ty, Codicil.Types.Verification, Codicil.Types.Intermediate.
 
 
 <a id="III.1.8.1.2.2"></a>
 
 ## §III.1.8.1.2.2
 
-Cited by: Codicil.Types.Ty, Codicil.Types.Reading, Codicil.Types.Verification, Codicil.Types.Location, Codicil.Types.Verifier, Codicil.Types.location_refl, Codicil.Types.controlled_not_verifier_byref.
+Cited by: stloc, starg, dup, pop, Codicil.Types.Ty, Codicil.Types.Reading, Codicil.Types.Verification, Codicil.Types.Location, Codicil.Types.Verifier, Codicil.Types.location_refl, Codicil.Types.controlled_not_verifier_byref, Codicil.LoadsStores.Controlled.
 
 
 <a id="III.1.8.1.2.3"></a>
 
 ## §III.1.8.1.2.3
 
-Cited by: Codicil.Types.DirectBase, Codicil.Types.Verifier, Codicil.Types.certificate_iff, Codicil.Types.Merge, Codicil.Types.verifier_refl, Codicil.Types.typedref_no_boxed_form, Codicil.Types.boxed_param_not_assignable, Codicil.Types.controlled_merge, Codicil.Types.region_list.
+Cited by: stloc, starg, Codicil.Types.DirectBase, Codicil.Types.Verifier, Codicil.Types.certificate_iff, Codicil.Types.Merge, Codicil.Types.verifier_refl, Codicil.Types.typedref_no_boxed_form, Codicil.Types.boxed_param_not_assignable, Codicil.Types.controlled_merge, Codicil.Types.region_list, Codicil.Types.Decide.decide, Codicil.Types.Decide.Universe.judge, Codicil.Types.Decide.Local.answer, Codicil.Types.Decide.Local.test, Codicil.Types.Decide.Universe.UniverseCloses, Codicil.Types.Decide.Universe.Suffices, Codicil.Types.Decide.Universe.GoalsClose, Codicil.Types.Decide.Local.Adequate, Codicil.Types.Decide.Local.conclusive.
 
 
 <a id="III.1.8.1.3"></a>
@@ -481,6 +574,20 @@ Cited by: Codicil.Types.DirectBase, Codicil.Types.Verifier, Codicil.Types.certif
 ## §III.1.8.1.3
 
 Cited by: Codicil.Types.ObjectType, Codicil.Types.Closest, Codicil.Types.Merge, Codicil.Types.StackMerge, Codicil.Types.controlled_merge, Codicil.Types.comparable_least, Codicil.Types.mergeLeast_isLUB, Codicil.Types.Siblings.typeCounterexample, Codicil.Types.Siblings.mergedLeast, Codicil.Types.merge_not_complete, Codicil.Types.Vectors.array_not_least.
+
+
+<a id="III.1.8.1.4"></a>
+
+## §III.1.8.1.4
+
+Cited by: stloc, ldarg, ldarga, starg, dup, pop.
+
+
+<a id="III.1.9"></a>
+
+## §III.1.9
+
+Cited by: ldstr.
 
 
 <a id="III.2"></a>
@@ -542,10 +649,18 @@ Cited by: Codicil.Exceptions.BranchSource, Codicil.Exceptions.BranchTarget2, Cod
 
 ## §III.3.19
 
-Cited by: call.
+Cited by: ldarg, ldarga, starg, call.
 
 - Augments, line 846, Static Interface Methods, “III.3.19, call - call a method (page 342)”.
+  - ldarg, ldarga, starg: The text under this heading changes the second paragraph of the Description of call, and an item of its list, to cover virtual static methods. The rule cites the sentence that numbers the arguments on the callee side, which the text leaves as it is.
   - call: This heading changes the Description of call to include calls to virtual static methods. The call rule written so far covers only the typical use of call and treats no virtual static method. The rule for the amended call is to be written with the rules for the first slice, the first group of instructions the project covers.
+
+<a id="III.3.33"></a>
+
+## §III.3.33
+
+Cited by: dup.
+
 
 <a id="III.3.34"></a>
 
@@ -568,6 +683,28 @@ Cited by: Codicil.Exceptions.NoFallThroughIntoFilterOrHandler, Codicil.Exception
 Cited by: Codicil.Exceptions.JmpSource.
 
 
+<a id="III.3.38"></a>
+
+## §III.3.38
+
+Cited by: ldarg.
+
+
+<a id="III.3.39"></a>
+
+## §III.3.39
+
+Cited by: ldarga.
+
+- Augments, line 1163, Transient pointers, “Transient pointers”.
+
+<a id="III.3.40"></a>
+
+## §III.3.40
+
+Cited by: ldc.i4, ldc.i8.
+
+
 <a id="III.3.42"></a>
 
 ## §III.3.42
@@ -582,6 +719,21 @@ Cited by: ldind.
 Cited by: ldloc.
 
 
+<a id="III.3.44"></a>
+
+## §III.3.44
+
+Cited by: ldloca.
+
+- Augments, line 1163, Transient pointers, “Transient pointers”.
+
+<a id="III.3.45"></a>
+
+## §III.3.45
+
+Cited by: ldnull.
+
+
 <a id="III.3.46"></a>
 
 ## §III.3.46
@@ -589,11 +741,32 @@ Cited by: ldloc.
 Cited by: leave, Codicil.Exceptions.Block.associatedProtected, Codicil.Exceptions.LeaveSource1, Codicil.Exceptions.LeaveOutward, Codicil.Exceptions.LeaveSource3, Codicil.Exceptions.LeaveTarget2.
 
 
+<a id="III.3.51"></a>
+
+## §III.3.51
+
+Cited by: nop.
+
+
+<a id="III.3.54"></a>
+
+## §III.3.54
+
+Cited by: pop.
+
+
 <a id="III.3.57"></a>
 
 ## §III.3.57
 
 Cited by: Codicil.Exceptions.RetSource.
+
+
+<a id="III.3.61"></a>
+
+## §III.3.61
+
+Cited by: starg.
 
 
 <a id="III.3.63"></a>
@@ -627,6 +800,13 @@ Cited by: callvirt, constrained, calls.
   - callvirt: For §III.4.2 the text adds two exceptions that callvirt may throw when it runs. It changes no condition under Correctness or Verifiability.
   - constrained: In §III.2.1 the text extends the paragraph on the case where ptr, the managed pointer operand, is boxed. In §III.4.2 it adds two exceptions that the call may throw when it runs. It changes no condition under Correctness or Verifiability.
   - calls: As for callvirt: for §III.4.2 the text adds two exceptions that callvirt may throw when it runs. It changes no condition under Correctness or Verifiability.
+
+<a id="III.4.16"></a>
+
+## §III.4.16
+
+Cited by: ldstr.
+
 
 <a id="III.4.24"></a>
 

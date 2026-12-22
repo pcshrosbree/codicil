@@ -30,7 +30,9 @@ written out with every intermediate type; `Certificate.check` computes the judgm
 certificate proves, if it proves one. `certificate_iff` shows that a judgment holds
 exactly when some certificate checks to it. This is not a procedure that decides the
 relations: the rules of transitivity range over every type, and nothing here bounds
-the search for the intermediate type.
+the search for the intermediate type. `Codicil/Types/Decide.lean` has two procedures
+that search for it. Their answers are proved right, and they do not settle every
+judgment.
 
 The base draft is author 2's. Changed from it, for the working choices: rule 6 of
 compatible-with relates general arrays only (finding F-030); assignable-to has no rule
@@ -746,6 +748,6 @@ def relationsStated : List (Stated FindingId) :=
         , .standard .I [8, 7, 2] "rules 1-2"
         , .standard .I [8, 7, 3] "rules 1-5"
         , .standard .III [1, 8, 1, 2, 3] "rules 1-9" ]
-      leftOut := some "No procedure that decides the relations: the rules of transitivity range over every type, and nothing here bounds the search for the intermediate type." } ]
+      leftOut := some "No procedure that decides the relations: the rules of transitivity range over every type, and nothing here bounds the search for the intermediate type. Codicil/Types/Decide.lean has two procedures that search for it; they do not settle every judgment." } ]
 
 end Codicil.Types

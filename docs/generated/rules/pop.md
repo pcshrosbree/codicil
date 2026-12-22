@@ -1,0 +1,54 @@
+# pop
+
+> Generated from the Lean source by `scripts/docs.sh`. Do not edit.
+
+| | |
+|---|---|
+| Forms covered | `pop` |
+| Parameterised by | none |
+| Described in | §III.3.54, whole section |
+| Written by | Two blind authors: each drafted the rule from the sources without seeing the other's draft, and the two drafts were reconciled. |
+
+## Clauses
+
+One row for each clause of the rule (a clause is one named condition or step), in the order of the rule. **Line** is how the clause stands in the rule: a `bind` line finds a value that later lines use, a `test` line states a condition, a `note` line states something that always holds, and the `done` line gives the result. **Needs** lists the clauses that must hold before this one is checked. If several conditions fail, the verdict is **invalid** if any of them is marked invalid, and **unverifiable** otherwise (section 5 of [the rule format](../../rule-format.md)). **Rests on** is the weakest ground among the clause's sources; a working choice is the reading the rules use while a finding is open, and findings are explained under **Findings** below. **Lean** is the line that states the clause; a clause shared with other rules is stated in its group.
+
+| Clause | Line | Kind | Needs | Statement | Sources | Rests on | Lean |
+|---|---|---|---|---|---|---|---|
+| <a id="pop.early"></a>`pop.early` | test | condition; **unverifiable** if it fails |  | the value is not an uninitialized this<br>**Left out.** That the value is an uninitialized this is an input of the rule. The state does not carry it: a stack slot would have to be marked when ldarg loads one. | §III.1.8.1.4, paragraph 2 ("No operations can be performed on an uninitialized this except for storing into and loading from the object’s fields.") ([§III.1.8.1.4](../by-section.md#III.1.8.1.4))<br>Finding [F-117](../by-finding.md#f-117) | a working choice under an open finding | `.test Clause.early (s.stack = [] ∨ topIsUninitThis = false) <\|` |
+| <a id="pop.stack"></a>`pop.stack` | bind | condition; **invalid** if it fails |  | the stack holds a value | §III.3.54, Stack Transition ([§III.3.54](../by-section.md#III.3.54))<br>§III.1.3, "This diagram indicates that the stack shall have at least two elements on it" ([§III.1.3](../by-section.md#III.1.3))<br>§III.1.8, paragraph 5 ("Correct CIL generation always requires guaranteeing that the top items on the stack correspond to the types shown in the stack transition diagram.") ([§III.1.8](../by-section.md#III.1.8)) | the text | `.bind Clause.stack (top1 s.stack) fun (v, rest) =>` |
+| <a id="pop.notControlled"></a>`pop.notControlled` | test | condition; **invalid** if it fails | `pop.stack` | the value is not a controlled-mutability managed pointer | §III.1.8.1.2.2, paragraph 2, its list, and the sentence after the list ("All other operations (including stobj, stind.*, initobj, and mkrefany) are invalid.") ([§III.1.8.1.2.2](../by-section.md#III.1.8.1.2.2))<br>Finding [F-116](../by-finding.md#f-116) | a working choice under an open finding | `.test Clause.notControlled (controlled v = false) <\|` |
+| <a id="pop.result"></a>`pop.result` | done | defines the result | `pop.stack` | the value is removed, and control falls through<br>**Left out.** If the state recorded where a value came from, the record would be dropped with the slot. | §III.3.54, Stack Transition ([§III.3.54](../by-section.md#III.3.54))<br>§III.3.54, Description ([§III.3.54](../by-section.md#III.3.54))<br>§III.3.54, Verifiability ("No additional requirements.") ([§III.3.54](../by-section.md#III.3.54))<br>§III.1.8.1.1, the paragraph beginning "With the exception of the unconditional branch instructions", sentence 1 ([§III.1.8.1.1](../by-section.md#III.1.8.1.1)) | the text | `.done Clause.result (.fallThrough (s.withStack rest))` |
+
+The limit on the depth of the stack (§III.1.7.4) is not a clause of this rule. It belongs to the judgment on a whole method, which is not yet written.
+
+## The rule as written
+
+Each row of the table is a line of this rule. Where the rule uses a group of shared clauses, one line below may stand for several rows: the group's own lines state them.
+
+```lean
+/-- `topIsUninitThis`: the value on top of the stack is an uninitialized `this`; `s`: the
+state before the instruction. -/
+def rule (topIsUninitThis : Bool) (s : State Ty) : Rule Clause (Succ Ty) shape :=
+  .test Clause.early (s.stack = [] ∨ topIsUninitThis = false) <|
+  .bind Clause.stack (top1 s.stack) fun (v, rest) =>
+  .test Clause.notControlled (controlled v = false) <|
+  .done Clause.result (.fallThrough (s.withStack rest))
+```
+
+## Definitions the rule uses
+
+Found by following the rule's own references: [`LoadsStores.controlled`](../definitions.md#Codicil.LoadsStores.controlled), [`top1`](../definitions.md#Codicil.top1), [`State`](../definitions.md#Codicil.State), [`State.withStack`](../definitions.md#Codicil.State.withStack), [`Succ`](../definitions.md#Codicil.Succ), [`Succ.fallThrough`](../definitions.md#Codicil.Succ.fallThrough), [`Types.Width`](../definitions.md#Codicil.Types.Width), [`Types.TypeKind`](../definitions.md#Codicil.Types.TypeKind), [`Types.ArrayShape`](../definitions.md#Codicil.Types.ArrayShape), [`Types.ConventionKey`](../definitions.md#Codicil.Types.ConventionKey), [`Types.Receiver`](../definitions.md#Codicil.Types.Receiver), [`Types.Ty`](../definitions.md#Codicil.Types.Ty), [`Types.Args`](../definitions.md#Codicil.Types.Args).
+
+## Open points
+
+Points raised against this rule that are not settled. Each is to be taken up when the rule is drafted again.
+
+- Whether an uninitialized this may be used here is not settled (finding F-117). The working choice follows the words "No operations can be performed" of §III.1.8.1.4. The state carries no mark for such a value: the rule takes the mark as an input, which the judgment on a whole method, not written yet, is to supply.
+
+## Findings
+
+A finding is an open question about how to read the sources. The clauses of this rule cite these findings. A rejection rests on the findings of the clauses that failed. An acceptance rests on those marked, which have a reading that would reject more.
+
+- [F-117](../by-finding.md#f-117): No. Neither is one of the operations §III.1.8.1.4 allows, and both are unverifiable.
+- [F-116](../by-finding.md#f-116): Yes, as the text reads: each of the four instructions is invalid when the value on top of the stack is a controlled-mutability managed pointer.

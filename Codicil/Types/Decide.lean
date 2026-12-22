@@ -489,18 +489,19 @@ that the searches apply. No condition is asked by the standard, and each record 
 so. That each heading of the augments document which amends a section cited here has been
 looked at is recorded in `Codicil/Registry.lean`. -/
 def decideStated : List (Stated FindingId) :=
-  [ { declarations := [ "Codicil.Types.Decide.decide", "Codicil.Types.Decide.Outcome", "Codicil.Types.Decide.decide_holds", "Codicil.Types.Decide.decide_doesNotHold", "Codicil.Types.Decide.decide_of_answer", "Codicil.Types.Decide.decide_of_judge", "Codicil.Types.Decide.decide_of_answer_false", "Codicil.Types.Decide.decide_complete_of_adequate", "Codicil.Types.Decide.decide_complete_of_universe", "Codicil.Types.Decide.compatible", "Codicil.Types.Decide.location", "Codicil.Types.Decide.assignable", "Codicil.Types.Decide.verifierIn", "Codicil.Types.Decide.verifier" ]
-      defines := "the combined answer to whether a judgment of the relations holds: holds, does not hold, or undecided"
+  [ { declarations := [ "Codicil.Types.Decide.decide", "Codicil.Types.Decide.Outcome", "Codicil.Types.Decide.decide_holds", "Codicil.Types.Decide.decide_doesNotHold", "Codicil.Types.Decide.decide_of_answer", "Codicil.Types.Decide.decide_of_judge", "Codicil.Types.Decide.decide_of_answer_false", "Codicil.Types.Decide.decide_complete_of_adequate", "Codicil.Types.Decide.decide_complete_of_universe", "Codicil.Types.Decide.compatible", "Codicil.Types.Decide.location", "Codicil.Types.Decide.assignable", "Codicil.Types.Decide.verifierIn", "Codicil.Types.Decide.verifier", "Codicil.Types.Decide.flatChecked", "Codicil.Types.Decide.not_holds_of_flatChecked" ]
+      defines := "the combined answer to whether a judgment of the relations holds: holds, does not hold, or undecided. It asks the two procedures below, and its answers are proved from their theorems"
       cites := ruleSources
+      authorship := .joined
       findings := [ .leastRelation ]
       leftOut := some "It does not decide every judgment. The answer undecided says nothing about the judgment, which may hold." }
   , { declarations := [ "Codicil.Types.Decide.Universe.judge", "Codicil.Types.Decide.Universe.Answer", "Codicil.Types.Decide.Universe.judgeIn", "Codicil.Types.Decide.Universe.universeOf", "Codicil.Types.Decide.Universe.stepInst", "Codicil.Types.Decide.Universe.chainInst", "Codicil.Types.Decide.Universe.HoldsIn", "Codicil.Types.Decide.Universe.judge_sound", "Codicil.Types.Decide.Universe.judge_noDerivation", "Codicil.Types.Decide.Universe.judge_complete", "Codicil.Types.Decide.Universe.judge_noDerivation_iff", "Codicil.Types.Decide.Universe.judge_not_complete" ]
-      defines := "the procedure that searches for a derivation whose intermediate types lie in a finite list of types computed from the judgment"
+      defines := "the procedure that searches for a derivation whose intermediate types lie in a finite list of types computed from the judgment. It is one author's draft; the other author drafted the search from the goal"
       cites := ruleSources
       findings := [ .leastRelation ]
       leftOut := some "It is not complete for every program. Its answer noDerivation says that no derivation has its intermediate types in the computed list, not that the judgment does not hold." }
   , { declarations := [ "Codicil.Types.Decide.Local.answer", "Codicil.Types.Decide.Local.answer_sound", "Codicil.Types.Decide.Local.answer_false", "Codicil.Types.Decide.Local.answer_complete" ]
-      defines := "the search from the goal with three answers: yes and no, each right for every program, and none, which leaves the judgment open"
+      defines := "the search from the goal with three answers: yes and no, each right for every program, and none, which leaves the judgment open. It is one author's draft; the other author drafted the search of a computed list"
       cites := ruleSources
       findings := [ .leastRelation ]
       leftOut := some "It does not decide every judgment: it answers none where the search fails and its finite negative check does not apply." }
@@ -521,7 +522,7 @@ def decideStated : List (Stated FindingId) :=
       defines := "a condition on a judgment, for the search of a universe: the goals the search can reach are finitely many. The standard does not ask it"
       cites := transitivitySources
       findings := [ .leastRelation ] }
-  , { declarations := [ "Codicil.Types.Decide.flatChecked", "Codicil.Types.Decide.not_holds_of_flatChecked", "Codicil.Types.Decide.Universe.UpsFlat", "Codicil.Types.Decide.Universe.upsFlat", "Codicil.Types.Decide.Universe.upsFlat_sound", "Codicil.Types.Decide.Universe.Flat", "Codicil.Types.Decide.Universe.flat", "Codicil.Types.Decide.Universe.flat_iff", "Codicil.Types.Decide.Universe.flat_sig_suffices", "Codicil.Types.Decide.Universe.flat_loc_suffices", "Codicil.Types.Decide.Universe.flat_assign_suffices" ]
+  , { declarations := [ "Codicil.Types.Decide.Universe.UpsFlat", "Codicil.Types.Decide.Universe.upsFlat", "Codicil.Types.Decide.Universe.upsFlat_sound", "Codicil.Types.Decide.Universe.Flat", "Codicil.Types.Decide.Universe.flat", "Codicil.Types.Decide.Universe.flat_iff", "Codicil.Types.Decide.Universe.flat_sig_suffices", "Codicil.Types.Decide.Universe.flat_loc_suffices", "Codicil.Types.Decide.Universe.flat_assign_suffices" ]
       defines := "a condition that can be checked by evaluation and that implies Suffices, for compatible-with, compatible-with on location types and assignable-to: the first type is flat (not an array or a method signature type, and without generic arguments), and the base classes and interfaces of the flat types of the computed list are non-generic. The standard does not ask it"
       cites :=
         [ .standard .I [8, 7, 1] "rules 1-9 and the definitions after them"

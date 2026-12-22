@@ -73,7 +73,7 @@ def kindJson : ClauseKind → List (String × Json)
 
 def authorshipId : Authorship → String
   | .blind => "blind" | .example => "example" | .thirdDraft => "thirdDraft"
-  | .afterDecision => "afterDecision"
+  | .afterDecision => "afterDecision" | .joined => "joined"
 
 def effectId : Effect → String
   | .acceptsMore => "acceptsMore" | .rejectsMore => "rejectsMore" | .verdictOnly => "verdictOnly"
@@ -489,15 +489,19 @@ def missingSections (data : Json) : List String :=
     (A d "cites").filterMap fun p => O p "section"
   (fromClauses ++ fromDefinitions).eraseDups.filter fun id => !known.contains id
 
-/-- The page a clause is printed on, from its identifier. -/
-def clausePage (id : String) : String :=
+/-- The page a clause is printed on, from its identifier. The identifier begins with
+the name of the family's module, with a small first letter (`ldcI4.result`); the page
+has the family's name (`rules/ldc.i4.md`). `families` holds the names of the families. -/
+def clausePage (families : List String) (id : String) : String :=
   match id.splitOn "." with
   | "prefixes" :: _ => "groups/prefixes.md"
-  | family :: _ => s!"rules/{family}.md"
+  | word :: _ =>
+    let family := (families.find? fun f => (moduleOfFamily f).decapitalize == word).getD word
+    s!"rules/{family}.md"
   | [] => ""
 
-def clauseLink (depth : Nat) (id : String) : String :=
-  s!"[`{id}`]({up depth}{clausePage id}#{id})"
+def clauseLink (families : List String) (depth : Nat) (id : String) : String :=
+  s!"[`{id}`]({up depth}{clausePage families id}#{id})"
 
 /-- A link to a definition on the definitions page. -/
 def declLink (depth : Nat) (id : String) : String :=
@@ -533,6 +537,10 @@ def authorText (what : String) : String → String
   | "afterDecision" => s!"One author, after a decision of the maintainer. The reader who \
       reconciled the two blind authors' drafts wrote this {what} afterwards, to carry out \
       the decision. It is not the product of two independent readings."
+  | "joined" => s!"One author, joining the two drafts. The reader who reconciled the two \
+      blind authors' drafts wrote this {what} to put together what the drafts state. It \
+      adds no reading of the sources: what it states is proved from the drafts. It is not \
+      the product of two independent readings."
   | _ => s!"One author, so far. Two further authors are each to draft this {what} without \
       seeing it or each other's draft. This one is then compared with their two drafts, as \
       a third draft with no more weight than either."
@@ -665,7 +673,9 @@ def findingsPage (data : Json) : String := Id.run do
     | none => md := md ++ "**Ruling.** None yet.\n\n"
     match SS fi "clauses", O fi "pending" with
     | [], some why => md := md ++ s!"**Clauses.** None yet. {why}\n\n"
-    | cs, _ => md := md ++ "**Clauses.** " ++ ", ".intercalate (cs.map (clauseLink 0)) ++ "\n\n"
+    | cs, _ =>
+      let families := (A data "families").map fun f => S f "id"
+      md := md ++ "**Clauses.** " ++ ", ".intercalate (cs.map (clauseLink families 0)) ++ "\n\n"
     let deps := (A data "definitions").filter fun d => (SS d "findings").contains (S fi "id")
     if !deps.isEmpty then
       md := md ++ "**Shared definitions.** "

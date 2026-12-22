@@ -22,9 +22,7 @@ A shared definition is a table, predicate or function that rules use, or will us
 
 ### Shared definitions in `Codicil/Types/Types.lean`
 
-<a id="Codicil.Types.Ty"></a>
-
-#### `Types.Ty`
+#### [`Types.Ty`](definitions.md#Codicil.Types.Ty)
 
 **With.** `Types.Args`, `Types.Width`, `Types.TypeKind`, `Types.ArrayShape`, `Types.ConventionKey`, `Types.Receiver`, `Types.Variance`, `Types.Program`, `Types.Args.length`.
 
@@ -57,128 +55,7 @@ A shared definition is a table, predicate or function that rules use, or will us
 
 **Written by.** Two blind authors: each drafted the definition from the sources without seeing the other's draft, and the two drafts were reconciled.
 
-```lean
-/-- The types. Names are resolved: a declared type is identified by a number. A
-built-in type and its name in the class library (Table I.1) are written the same way.
-`void` marks a method that returns no value; no location or value has it (§I.8.7,
-paragraph 1). -/
-inductive Ty where
-  /-- A built-in integer type; `unsigned` for the unsigned ones. -/
-  | integer (width : Width) (unsigned : Bool)
-  /-- An enumeration over an integer type (§II.14.3). -/
-  | enumeration (name : Nat) (width : Width) (unsigned : Bool)
-  /-- An enumeration over `bool` (§II.14.3). -/
-  | boolEnum (name : Nat)
-  /-- An enumeration over `char` (§II.14.3). -/
-  | charEnum (name : Nat)
-  | boolean | character | f32 | f64
-  /-- The floating-point type F (§I.8.7, "Treatment of floating-point types"). It is
-  an intermediate type and not a storage type. -/
-  | floating
-  | typedref
-  /-- A possibly instantiated class, delegate, interface or value type. -/
-  | named (kind : TypeKind) (name : Nat) (args : Args)
-  /-- A generic parameter. The number identifies the parameter with its binder. -/
-  | param (id : Nat)
-  | array (shape : ArrayShape) (elem : Ty)
-  /-- An unmanaged pointer type `T*` (§I.8.9.2). -/
-  | unmanaged (elem : Ty)
-  /-- A managed pointer type `T&` (§I.8.2.1.1). -/
-  | byref (elem : Ty)
-  /-- A controlled-mutability managed pointer to `elem` (§III.1.8.1.2.2). -/
-  | controlled (elem : Ty)
-  /-- The boxed form of `elem` (§I.8.2.4, §III.1.8.1.1). It is defined for a value
-  type other than a typed reference, and for a generic parameter, only (`HasBoxedForm`,
-  finding F-033). -/
-  | boxed (elem : Ty)
-  /-- The null type (§III.1.8.1.2.1). -/
-  | null
-  | void
-  /-- A method signature type: the type of a method pointer. -/
-  | method (key : ConventionKey) (receiver : Receiver) (params : Args) (result : Ty)
-  deriving DecidableEq
-
-/-- A list of types. -/
-inductive Args where
-  | nil
-  | cons (head : Ty) (tail : Args)
-  deriving DecidableEq
-
-/-- The width of a built-in integer type (Table I.1, §I.8.2.2). -/
-inductive Width where
-  | w8 | w16 | w32 | w64 | native
-  deriving DecidableEq, Repr
-
-/-- The kind of a declared type that is named: a class, a delegate, an interface,
-or a value type (§I.8.9). Enumerations have their own constructors of `Ty`. -/
-inductive TypeKind where
-  | classType | delegate | iface | value
-  deriving DecidableEq, Repr
-
-/-- An array type is a vector, one of the "single dimensional, zero-based arrays
-(also known as vectors)", or a general array of some rank (§I.8.9.1). The rank of a
-general array is `rankMinusOne + 1`: "Zero-dimensional arrays are not supported"
-(§I.8.9.1). -/
-inductive ArrayShape where
-  | vector
-  | general (rankMinusOne : Nat)
-  deriving DecidableEq, Repr
-
-/-- What a method signature type records of its calling convention: whether it is
-managed (the augments document, "Function Pointer Type Identity": "the only important
-bit is whether the calling convention is managed or unmanaged"), the number of generic
-parameters, and where a variable argument list starts, if it has one. Author 2 kept
-the last two as parts of the signature (finding F-044). -/
-structure ConventionKey where
-  managed : Bool
-  genericArity : Nat
-  varargAfter : Option Nat
-  deriving DecidableEq, Repr
-
-/-- How a method signature carries `this` (§I.8.7.1, method-signature
-compatible-with, rule 1 and its note). `included`: the signature is for an instance
-method and its first parameter is the type of `this`. `explicitVariable`: a variable
-whose signature has HASTHIS with EXPLICITTHIS, which the note says is "unsupported by
-method-signature compatible-with" (finding F-046). `missing`: the type of `this` is not
-known. -/
-inductive Receiver where
-  | staticMethod | included | missing | explicitVariable
-  deriving DecidableEq, Repr
-
-/-- The variance declared on a generic parameter (§I.8.7.1, rule 8; §II.9.5). -/
-inductive Variance where
-  | invariant | covariant | contravariant
-  deriving DecidableEq, Repr
-
-/-- What a program declares. The base type and the interfaces are given already
-instantiated: `extendsAt n a` is the type that `n` applied to the arguments `a`
-extends, "with any occurrence of X1,...,Xn in S1,...,Sm replaced by the corresponding
-T1,...,Tn" (§I.8.7, direct base class, rule 3), and `implementsAt t` the interfaces
-that `t` is declared to implement, or to require if it is an interface, likewise
-instantiated (§I.8.7, interfaces directly implemented, rule 1). `implementsAt` also
-gives the interfaces of the built-in value types, from their declarations in the class
-library. `variance n` lists the declared generic parameters of `n` with their variance,
-and `constraints x` the type constraints declared on the generic parameter `x`. -/
-structure Program where
-  objectName : Nat
-  arrayName : Nat
-  valueName : Nat
-  enumName : Nat
-  listName : Nat
-  extendsAt : Nat → Args → Option Ty
-  implementsAt : Ty → List Ty
-  variance : Nat → List Variance
-  constraints : Nat → List Ty
-
-/-- The number of types in a list. -/
-def Args.length : Args → Nat
-  | .nil => 0
-  | .cons _ a => a.length + 1
-```
-
-<a id="Codicil.Types.BoxableValue"></a>
-
-#### `Types.BoxableValue`
+#### [`Types.BoxableValue`](definitions.md#Codicil.Types.BoxableValue)
 
 **With.** `Types.boxableValue`, `Types.boxableValue_iff`, `Types.BoxableValue.valueType`.
 
@@ -196,33 +73,7 @@ def Args.length : Args → Nat
 
 **Written by.** One author, after a decision of the maintainer. The reader who reconciled the two blind authors' drafts wrote this definition afterwards, to carry out the decision. It is not the product of two independent readings.
 
-```lean
-/-- The value types that can be boxed: every value type except a typed reference.
-§I.8.2.4 lists the boxable types, and the first is "A value type (including
-instantiations of generic value types) excluding typed references". §I.8.6.1.3 says of
-the typed reference type that "It shall not be boxed", and the augments document,
-under "Ref Fields", moves that sentence to §I.8.6.1.1 and keeps those words. The
-maintainer ruled on finding F-033 that a typed reference has no boxed form (R-002). -/
-def BoxableValue : Ty → Prop
-  | .typedref => False
-  | t => ValueType t
-
-/-- The executable form of `BoxableValue`. -/
-def boxableValue : Ty → Bool
-  | .typedref => false
-  | t => valueType t
-
-theorem boxableValue_iff (t : Ty) : BoxableValue t ↔ boxableValue t = true
-  -- proved in the file
-
-/-- A boxable value type is a value type. -/
-theorem BoxableValue.valueType {t : Ty} (h : BoxableValue t) : ValueType t
-  -- proved in the file
-```
-
-<a id="Codicil.Types.ValueType"></a>
-
-#### `Types.ValueType`
+#### [`Types.ValueType`](definitions.md#Codicil.Types.ValueType)
 
 **With.** `Types.valueType`, `Types.valueType_iff`, `Types.HasBoxedForm`, `Types.hasBoxedForm`, `Types.hasBoxedForm_iff`.
 
@@ -244,47 +95,6 @@ theorem BoxableValue.valueType {t : Ty} (h : BoxableValue t) : ValueType t
 **Depends on.** [F-033](by-finding.md#f-033).
 
 **Written by.** Two blind authors: each drafted the definition from the sources without seeing the other's draft, and the two drafts were reconciled.
-
-```lean
-/-- Is the type a value type? The built-in value types of Table I.1, the
-enumerations, and the declared value types. F is not: it is not a storage type
-(§I.8.7, informative text, "intermediate types"). -/
-def ValueType : Ty → Prop
-  | .integer .. | .enumeration .. | .boolEnum _ | .charEnum _ | .boolean | .character
-  | .f32 | .f64 | .typedref => True
-  | .named k _ _ => k = .value
-  | _ => False
-
-/-- The executable form of `ValueType`. -/
-def valueType : Ty → Bool
-  | .integer .. | .enumeration .. | .boolEnum _ | .charEnum _ | .boolean | .character
-  | .f32 | .f64 | .typedref => true
-  | .named k _ _ => k == .value
-  | _ => false
-
-theorem valueType_iff (t : Ty) : ValueType t ↔ valueType t = true
-  -- proved in the file
-
-/-- The types whose boxed form is defined: "For every value type, the CTS defines a
-corresponding reference type called the boxed type" (§I.8.2.4, paragraph 1), and
-"This notion of boxed type is extended to generic parameters" (§III.1.8.1.1). By the
-ruling on finding F-033 (R-002) no other type has a boxed form, and a typed reference,
-although it is a value type, has none either (`BoxableValue`).
-
-This is not the standard's notion of a *boxable* type, the types the box instruction
-can be applied to (§I.8.2.4): that includes the reference types other than managed
-pointers, whose boxing gives the same type (§III.4.1). -/
-def HasBoxedForm (t : Ty) : Prop := BoxableValue t ∨ ∃ x, t = .param x
-
-/-- The executable form of `HasBoxedForm`. -/
-def hasBoxedForm (t : Ty) : Bool :=
-  boxableValue t || match t with
-    | .param _ => true
-    | _ => false
-
-theorem hasBoxedForm_iff (t : Ty) : HasBoxedForm t ↔ hasBoxedForm t = true
-  -- proved in the file
-```
 
 <a id="Codicil.Types.ArityOk"></a>
 
@@ -317,9 +127,7 @@ theorem arityOk_iff (p : Program) (t : Ty) : ArityOk p t ↔ arityOk p t = true
   -- proved in the file
 ```
 
-<a id="Codicil.Types.Reading"></a>
-
-#### `Types.Reading`
+#### [`Types.Reading`](definitions.md#Codicil.Types.Reading)
 
 **With.** `Types.UnmanagedReading`, `Types.Reading.working`, `Types.Reading.vectorsInRule6`, `Types.Reading.controlledAsOrdinary`, `Types.Reading.unmanagedNativeAtIntermediate`, `Types.Reading.unmanagedAsOwnType`.
 
@@ -337,72 +145,9 @@ theorem arityOk_iff (p : Program) (t : Ty) : ArityOk p t ↔ arityOk p t = true
 
 **Written by.** Two blind authors: each drafted the definition from the sources without seeing the other's draft, and the two drafts were reconciled.
 
-```lean
-/-- The answers to the questions that change the relations.
-
-* `rule6Vectors`: does rule 6 of compatible-with relate vectors as well as general
-  arrays (finding F-030)?
-* `controlledAsManaged`: do the rules of §I.8.7 for managed pointers apply to
-  controlled-mutability managed pointers (finding F-032)?
-* `unmanaged`: where does an unmanaged pointer type become native int (the library's
-  finding F-011)?
-
-Finding F-031 (is a boxed generic parameter assignable-to its constraints?) does not
-appear here: its other reading is stated as a separate rule, `BoxedConstraintRule`, in
-`Codicil/Types/Relations.lean`. -/
-structure Reading where
-  rule6Vectors : Bool
-  controlledAsManaged : Bool
-  unmanaged : UnmanagedReading
-  deriving DecidableEq, Repr
-
-/-- Where an unmanaged pointer type becomes native int, if it does (the library's
-finding F-011). §I.12.1.1.1 says that unmanaged pointer types "are translated into type
-native unsigned int for use by the VES"; the standard does not say whether that happens
-at the verification type or only at the intermediate type.
-
-* `atVerification`: the verification type of an unmanaged pointer type is native int,
-  and so its intermediate type is too (the working choice).
-* `atIntermediate`: the verification type is the pointer type itself, by rule 3 of the
-  verification type, and only the intermediate type is native int.
-* `never`: the pointer type is its own verification and intermediate type (the reading
-  of both authors). -/
-inductive UnmanagedReading where
-  | atVerification | atIntermediate | never
-  deriving DecidableEq, Repr
-
-/-- The working choices: rule 6 does not relate vectors; the rules of §I.8.7 for
-managed pointers do not apply to controlled-mutability pointers; an unmanaged pointer
-type has the verification type native int. -/
-def Reading.working : Reading :=
-  { rule6Vectors := false, controlledAsManaged := false, unmanaged := .atVerification }
-
-/-- Author 2's reading of finding F-030: rule 6 relates every two arrays of the same
-rank, vectors included. -/
-def Reading.vectorsInRule6 : Reading := { Reading.working with rule6Vectors := true }
-
-/-- Author 2's reading of finding F-032: a controlled-mutability pointer has its
-element reduced as for an ordinary managed pointer, and counts as a managed pointer
-type for §I.8.7.2. -/
-def Reading.controlledAsOrdinary : Reading :=
-  { Reading.working with controlledAsManaged := true }
-
-/-- A reading of the question of finding F-011: an unmanaged pointer type is its own
-verification type, and only its intermediate type is native int. -/
-def Reading.unmanagedNativeAtIntermediate : Reading :=
-  { Reading.working with unmanaged := .atIntermediate }
-
-/-- The reading of both authors on the question of finding F-011: an unmanaged pointer
-type is a type of its own on the stack. -/
-def Reading.unmanagedAsOwnType : Reading :=
-  { Reading.working with unmanaged := .never }
-```
-
 ### Shared definitions in `Codicil/Types/Functions.lean`
 
-<a id="Codicil.Types.Underlying"></a>
-
-#### `Types.Underlying`
+#### [`Types.Underlying`](definitions.md#Codicil.Types.Underlying)
 
 **With.** `Types.underlying`, `Types.underlying_iff`.
 
@@ -415,32 +160,7 @@ def Reading.unmanagedAsOwnType : Reading :=
 
 **Written by.** Two blind authors: each drafted the definition from the sources without seeing the other's draft, and the two drafts were reconciled.
 
-```lean
-/-- "The underlying type of a type T is the following:
-1. If T is an enumeration type, then its underlying type is the underlying type
-   declared in the enumeration's definition.
-2. Otherwise, the underlying type is itself." (§I.8.7, Definitions) -/
-def Underlying (t u : Ty) : Prop :=
-  match t with
-  | .boolEnum _ => u = .boolean
-  | .charEnum _ => u = .character
-  | .enumeration _ w s => u = .integer w s
-  | _ => u = t
-
-def underlying (t : Ty) : Ty :=
-  match t with
-  | .boolEnum _ => .boolean
-  | .charEnum _ => .character
-  | .enumeration _ w s => .integer w s
-  | _ => t
-
-theorem underlying_iff (t u : Ty) : Underlying t u ↔ u = underlying t
-  -- proved in the file
-```
-
-<a id="Codicil.Types.Reduced"></a>
-
-#### `Types.Reduced`
+#### [`Types.Reduced`](definitions.md#Codicil.Types.Reduced)
 
 **With.** `Types.reduced`, `Types.reduced_iff`.
 
@@ -455,31 +175,7 @@ theorem underlying_iff (t u : Ty) : Underlying t u ↔ u = underlying t
 
 **Written by.** Two blind authors: each drafted the definition from the sources without seeing the other's draft, and the two drafts were reconciled.
 
-```lean
-/-- "The reduced type of a type T is the following:
-1. If the underlying type of T is: a. int8, or unsigned int8, then its reduced type is
-   int8. […] e. native int, or unsigned native int, then its reduced type is native int.
-2. Otherwise, the reduced type is itself." (§I.8.7, Definitions)
-
-"Itself" in rule 2 is the underlying type of T (finding F-037), so that an
-enumeration over `bool` or `char` reduces to `bool` or `char`. -/
-def Reduced (t u : Ty) : Prop :=
-  ∃ v, Underlying t v ∧ match v with
-    | .integer w _ => u = .integer w false
-    | _ => u = v
-
-def reduced (t : Ty) : Ty :=
-  match underlying t with
-  | .integer w _ => .integer w false
-  | v => v
-
-theorem reduced_iff (t u : Ty) : Reduced t u ↔ u = reduced t
-  -- proved in the file
-```
-
-<a id="Codicil.Types.Verification"></a>
-
-#### `Types.Verification`
+#### [`Types.Verification`](definitions.md#Codicil.Types.Verification)
 
 **With.** `Types.verificationIn`, `Types.verification_iff`, `Types.Scalar`, `Types.scalar`, `Types.scalar_iff`, `Types.verification`, `Types.verificationControlledReduced`, `Types.verificationUnmanagedOwn`, `Types.verification_fixed`.
 
@@ -500,103 +196,7 @@ theorem reduced_iff (t u : Ty) : Reduced t u ↔ u = reduced t
 
 **Written by.** Two blind authors: each drafted the definition from the sources without seeing the other's draft, and the two drafts were reconciled.
 
-```lean
-/-- "The verification type (§III.1.8.1.2.1) of a type T is the following:
-1. If the reduced type of T is: a. int8 or bool, then its verification type is int8.
-   […] e. native int, then its verification type is native int.
-2. If T is a managed pointer type S& and the reduced type of S is: a. int8 or bool,
-   then its verification type is int8&. […] e. native int, then its verification type
-   is native int&.
-3. Otherwise, the verification type is itself." (§I.8.7, Definitions)
-
-Two further cases depend on the reading in force.
-
-* A controlled-mutability managed pointer: under the working choice of finding F-032
-  rule 2 is for ordinary managed pointers only, so by rule 3 the verification type is
-  the pointer itself. Under `Reading.controlledAsOrdinary` its element is reduced as
-  rule 2 says, and the pointer stays controlled.
-* An unmanaged pointer type (the library's finding F-011, in
-  `Codicil/Families/Ldind.lean`). §I.12.1.1.1, last paragraph: "The metadata allows
-  unmanaged pointers to be represented in a strongly typed manner, but these types are
-  translated into type native unsigned int for use by the VES." §III.1.1 lists among
-  the basic CLI types "Pointer types ( native unsigned int and &) without distinction
-  as to the type pointed to", and §III.1.1.5.1 says that marking locations that hold
-  unmanaged pointers as unsigned integers "is, in fact, how they are treated by the
-  CLI", and that unmanaged pointers "can be used in any way that an integer can be
-  used". §I.12.3.2.1 lists what the evaluation stack holds, and names no unmanaged
-  pointer type other than the transient pointer, which the augments document deletes.
-  The verification type of native unsigned int is native int, by rule 1. Under the
-  working choice that is the verification type of an unmanaged pointer type. The
-  standard does not say whether the translation happens at the verification type or
-  only at the intermediate type: under `Reading.unmanagedNativeAtIntermediate` the
-  pointer type is its own verification type, by rule 3, and only its intermediate type
-  is native int; under `Reading.unmanagedAsOwnType` it is its own verification and
-  intermediate type. -/
-def Verification (rd : Reading) (t u : Ty) : Prop :=
-  match t with
-  | .byref s => ∃ r v, Reduced s r ∧ Scalar r v ∧ u = .byref v
-  | .controlled s =>
-    if rd.controlledAsManaged = true then ∃ r v, Reduced s r ∧ Scalar r v ∧ u = .controlled v
-    else u = .controlled s
-  | .unmanaged s =>
-    if rd.unmanaged = .atVerification then u = .integer .native false else u = .unmanaged s
-  | _ => ∃ r, Reduced t r ∧ Scalar r u
-
-/-- The executable form of the verification type, under a reading. -/
-def verificationIn (rd : Reading) (t : Ty) : Ty :=
-  match t, rd.controlledAsManaged, rd.unmanaged with
-  | .byref s, _, _ => .byref (scalar (reduced s))
-  | .controlled s, true, _ => .controlled (scalar (reduced s))
-  | .controlled s, false, _ => .controlled s
-  | .unmanaged _, _, .atVerification => .integer .native false
-  | .unmanaged s, _, _ => .unmanaged s
-  | t, _, _ => scalar (reduced t)
-
-theorem verification_iff (rd : Reading) (t u : Ty) :
-    Verification rd t u ↔ u = verificationIn rd t
-  -- proved in the file
-
-/-- The table that rules 1 and 2 of the verification type share: "a. int8 or bool,
-then … int8. b. int16 or character, then … int16. c. int32 … d. int64 … e. native
-int". It is applied to a reduced type, so the integer types here are signed. -/
-def Scalar (t u : Ty) : Prop :=
-  match t with
-  | .boolean => u = .integer .w8 false
-  | .character => u = .integer .w16 false
-  | .integer w _ => u = .integer w false
-  | _ => u = t
-
-def scalar (t : Ty) : Ty :=
-  match t with
-  | .boolean => .integer .w8 false
-  | .character => .integer .w16 false
-  | .integer w _ => .integer w false
-  | _ => t
-
-theorem scalar_iff (t u : Ty) : Scalar t u ↔ u = scalar t
-  -- proved in the file
-
-/-- The verification type under the working choices. -/
-abbrev verification : Ty → Ty := verificationIn Reading.working
-
-/-- Author 2's reading of the verification type (finding F-032): a
-controlled-mutability pointer has its element reduced. -/
-abbrev verificationControlledReduced : Ty → Ty := verificationIn Reading.controlledAsOrdinary
-
-/-- A reading on the question of finding F-011 in which an unmanaged pointer type is
-its own verification type (and only its intermediate type is native int, or, under
-`Reading.unmanagedAsOwnType`, neither is). -/
-abbrev verificationUnmanagedOwn : Ty → Ty := verificationIn Reading.unmanagedNativeAtIntermediate
-
-/-- The verification type of a verification type is itself, under every reading. -/
-theorem verification_fixed (rd : Reading) (t : Ty) :
-    verificationIn rd (verificationIn rd t) = verificationIn rd t
-  -- proved in the file
-```
-
-<a id="Codicil.Types.Intermediate"></a>
-
-#### `Types.Intermediate`
+#### [`Types.Intermediate`](definitions.md#Codicil.Types.Intermediate)
 
 **With.** `Types.intermediateIn`, `Types.intermediate_iff`, `Types.intermediate`, `Types.intermediateUnmanagedAtIntermediate`, `Types.intermediateUnmanagedOwn`.
 
@@ -613,55 +213,7 @@ theorem verification_fixed (rd : Reading) (t : Ty) :
 
 **Written by.** Two blind authors: each drafted the definition from the sources without seeing the other's draft, and the two drafts were reconciled.
 
-```lean
-/-- "The intermediate type of a type T is the following:
-1. If the verification type of T is int8, int16, or int32, then its intermediate type
-   is int32.
-2. If the verification type of T is a floating-point type then its intermediate type
-   is F (§III.1.1.1).
-3. Otherwise, the intermediate type is the verification type of T." (§I.8.7,
-Definitions)
-
-The informative table of §III.1.8.1.2.1 gives float64 as the stack type of float32
-and float64; the numbered definition gives F, which is followed (finding F-042). Under
-`Reading.unmanagedNativeAtIntermediate` an unmanaged pointer type, which is then its
-own verification type, has the intermediate type native int (finding F-011). -/
-def Intermediate (rd : Reading) (t u : Ty) : Prop :=
-  ∃ v, Verification rd t v ∧ match v with
-    | .integer .w8 _ | .integer .w16 _ | .integer .w32 _ => u = .integer .w32 false
-    | .f32 | .f64 | .floating => u = .floating
-    | .unmanaged _ =>
-      if rd.unmanaged = .atIntermediate then u = .integer .native false else u = v
-    | _ => u = v
-
-/-- The executable form of the intermediate type, under a reading. -/
-def intermediateIn (rd : Reading) (t : Ty) : Ty :=
-  match verificationIn rd t with
-  | .integer .w8 _ | .integer .w16 _ | .integer .w32 _ => .integer .w32 false
-  | .f32 | .f64 | .floating => .floating
-  | .unmanaged s => if rd.unmanaged = .atIntermediate then .integer .native false else .unmanaged s
-  | v => v
-
-theorem intermediate_iff (rd : Reading) (t u : Ty) :
-    Intermediate rd t u ↔ u = intermediateIn rd t
-  -- proved in the file
-
-/-- The intermediate type under the working choices. -/
-abbrev intermediate : Ty → Ty := intermediateIn Reading.working
-
-/-- A reading on the question of finding F-011: an unmanaged pointer type is its own
-verification type, and only its intermediate type is native int. -/
-abbrev intermediateUnmanagedAtIntermediate : Ty → Ty :=
-  intermediateIn Reading.unmanagedNativeAtIntermediate
-
-/-- The reading of both authors on the question of finding F-011: an unmanaged pointer
-type is its own intermediate type. -/
-abbrev intermediateUnmanagedOwn : Ty → Ty := intermediateIn Reading.unmanagedAsOwnType
-```
-
-<a id="Codicil.Types.DirectBase"></a>
-
-#### `Types.DirectBase`
+#### [`Types.DirectBase`](definitions.md#Codicil.Types.DirectBase)
 
 **With.** `Types.directBase`, `Types.directBase_iff`.
 
@@ -679,53 +231,7 @@ abbrev intermediateUnmanagedOwn : Ty → Ty := intermediateIn Reading.unmanagedA
 
 **Written by.** Two blind authors: each drafted the definition from the sources without seeing the other's draft, and the two drafts were reconciled.
 
-```lean
-/-- "The direct base class of a type T is the following:
-1. If T is an array type (zero-based single-dimensional, or general) then its direct
-   base class is System.Array.
-2. If T is an interface type, then its direct base class is System.Object.
-3. If T is of the form N<{Xi ← Ti}>, and N is declared to extend a type U of the form
-   M<{Yj ← Sj}>, then the direct base class of T is U with any occurrence of
-   X1,...,Xn in S1,...,Sm replaced by the corresponding T1,...,Tn.
-4. For any other form of type T, there is no direct base class." (§I.8.7,
-Definitions)
-
-The note after rule 4 says that "only System.Object itself, the unboxed form of a value
-type, and generic parameters have no direct base class". An unboxed value type is
-given none. The boxed form of a value type has the base that §I.8.9.10 gives it:
-"Boxed value types shall inherit directly from System.ValueType unless they are
-enumerations, in which case, they shall inherit from System.Enum" (finding F-045). A
-boxed generic parameter has none. No other type has a boxed form, a typed reference
-included, and `boxed` of such a type is given none (finding F-033, ruled). -/
-def DirectBase (p : Program) (t : Ty) (u : Option Ty) : Prop :=
-  match t with
-  | .array .. => u = some (.named .classType p.arrayName .nil)
-  | .named .iface _ _ => u = some (.named .classType p.objectName .nil)
-  | .named .classType n a | .named .delegate n a => u = p.extendsAt n a
-  | .boxed (.enumeration ..) | .boxed (.boolEnum _) | .boxed (.charEnum _) =>
-    u = some (.named .classType p.enumName .nil)
-  | .boxed v =>
-    BoxableValue v ∧ u = some (.named .classType p.valueName .nil) ∨ ¬ BoxableValue v ∧ u = none
-  | _ => u = none
-
-def directBase (p : Program) (t : Ty) : Option Ty :=
-  match t with
-  | .array .. => some (.named .classType p.arrayName .nil)
-  | .named .iface _ _ => some (.named .classType p.objectName .nil)
-  | .named .classType n a | .named .delegate n a => p.extendsAt n a
-  | .boxed (.enumeration ..) | .boxed (.boolEnum _) | .boxed (.charEnum _) =>
-    some (.named .classType p.enumName .nil)
-  | .boxed v => if boxableValue v then some (.named .classType p.valueName .nil) else none
-  | _ => none
-
-theorem directBase_iff (p : Program) (t : Ty) (u : Option Ty) :
-    DirectBase p t u ↔ u = directBase p t
-  -- proved in the file
-```
-
-<a id="Codicil.Types.Interfaces"></a>
-
-#### `Types.Interfaces`
+#### [`Types.Interfaces`](definitions.md#Codicil.Types.Interfaces)
 
 **With.** `Types.interfaces`, `Types.interfaces_iff`.
 
@@ -738,34 +244,7 @@ theorem directBase_iff (p : Program) (t : Ty) (u : Option Ty) :
 
 **Written by.** Two blind authors: each drafted the definition from the sources without seeing the other's draft, and the two drafts were reconciled.
 
-```lean
-/-- "The interfaces directly implemented by a type T are the following:
-1. If T is of the form N<{Xi ← Ti}> and is declared to implement (or require
-   implementation of, if N is an interface) interfaces U1,…,Um of the form
-   Mj<{Yj,k ← Sj.k}>, then the interfaces directly implemented by T are U1, …,Um with
-   any occurrence of Xi in Sj,k replaced by the corresponding Ti.
-2. For any other form of type T, there are no directly implemented interfaces."
-(§I.8.7, Definitions)
-
-An enumeration has none: enums "shall not implement any interfaces" (§II.14.3). -/
-def Interfaces (p : Program) (t : Ty) (u : List Ty) : Prop :=
-  match t with
-  | .named .. | .integer .. | .boolean | .character | .typedref | .f32 | .f64 => u = p.implementsAt t
-  | _ => u = []
-
-def interfaces (p : Program) (t : Ty) : List Ty :=
-  match t with
-  | .named .. | .integer .. | .boolean | .character | .typedref | .f32 | .f64 => p.implementsAt t
-  | _ => []
-
-theorem interfaces_iff (p : Program) (t : Ty) (u : List Ty) :
-    Interfaces p t u ↔ u = interfaces p t
-  -- proved in the file
-```
-
-<a id="Codicil.Types.Reference"></a>
-
-#### `Types.Reference`
+#### [`Types.Reference`](definitions.md#Codicil.Types.Reference)
 
 **With.** `Types.reference`, `Types.reference_iff`.
 
@@ -778,28 +257,6 @@ theorem interfaces_iff (p : Program) (t : Ty) (u : List Ty) :
 **Depends on.** [F-036](by-finding.md#f-036).
 
 **Written by.** Two blind authors: each drafted the definition from the sources without seeing the other's draft, and the two drafts were reconciled.
-
-```lean
-/-- "A type T is a reference type if and only if one of the following holds.
-1. T is a possibly-instantiated object, delegate or interface of the form N<T1,…,Tn>
-   (n ≥ 0)
-2. T is an array type" (§I.8.7, Definitions)
-
-Pointer types, boxed types, generic parameters and the null type are not reference
-types in this sense (finding F-036). -/
-def Reference : Ty → Prop
-  | .named k _ _ => k ≠ .value
-  | .array .. => True
-  | _ => False
-
-def reference : Ty → Bool
-  | .named k _ _ => decide (k ≠ .value)
-  | .array .. => true
-  | _ => false
-
-theorem reference_iff (t : Ty) : Reference t ↔ reference t = true
-  -- proved in the file
-```
 
 ### Shared definitions in `Codicil/Types/Relations.lean`
 
@@ -1148,7 +605,7 @@ abbrev VerifierIn (p : Program) (rd : Reading) (q r : Ty) : Prop :=
 - §I.8.7.3, rules 1-5 ([§I.8.7.3](by-section.md#I.8.7.3))
 - §III.1.8.1.2.3, rules 1-9 ([§III.1.8.1.2.3](by-section.md#III.1.8.1.2.3))
 
-**Left out.** No procedure that decides the relations: the rules of transitivity range over every type, and nothing here bounds the search for the intermediate type.
+**Left out.** No procedure that decides the relations: the rules of transitivity range over every type, and nothing here bounds the search for the intermediate type. Codicil/Types/Decide.lean has two procedures that search for it; they do not settle every judgment.
 
 **Written by.** Two blind authors: each drafted the definition from the sources without seeing the other's draft, and the two drafts were reconciled.
 
@@ -2235,6 +1692,668 @@ theorem region_closed (p : Program) (reg : Ty → Prop)
     match f with
     | .sig a b | .method a b | .loc a b | .assign a b | .ver a b => reg a → reg b
     | _ => True
+  -- proved in the file
+```
+
+### Shared definitions in `Codicil/Types/Decide.lean`
+
+<a id="Codicil.Types.Decide.decide"></a>
+
+#### `Types.Decide.decide`
+
+**With.** `Types.Decide.Outcome`, `Types.Decide.decide_holds`, `Types.Decide.decide_doesNotHold`, `Types.Decide.decide_of_answer`, `Types.Decide.decide_of_judge`, `Types.Decide.decide_of_answer_false`, `Types.Decide.decide_complete_of_adequate`, `Types.Decide.decide_complete_of_universe`, `Types.Decide.compatible`, `Types.Decide.location`, `Types.Decide.assignable`, `Types.Decide.verifierIn`, `Types.Decide.verifier`, `Types.Decide.flatChecked`, `Types.Decide.not_holds_of_flatChecked`.
+
+**Defines.** the combined answer to whether a judgment of the relations holds: holds, does not hold, or undecided. It asks the two procedures below, and its answers are proved from their theorems.
+
+**Written from.**
+
+- §I.8.7.1, rules 1-9 and the definitions after them ([§I.8.7.1](by-section.md#I.8.7.1))
+- §I.8.7.2, rules 1-2 ([§I.8.7.2](by-section.md#I.8.7.2))
+- §I.8.7.3, rules 1-5 ([§I.8.7.3](by-section.md#I.8.7.3))
+- §III.1.8.1.2.3, rules 1-9 ([§III.1.8.1.2.3](by-section.md#III.1.8.1.2.3))
+
+**Depends on.** [F-038](by-finding.md#f-038).
+
+**Left out.** It does not decide every judgment. The answer undecided says nothing about the judgment, which may hold.
+
+**Written by.** One author, joining the two drafts. The reader who reconciled the two blind authors' drafts wrote this definition to put together what the drafts state. It adds no reading of the sources: what it states is proved from the drafts. It is not the product of two independent readings.
+
+```lean
+/-- Does the judgment hold? The search from the goal is asked first. Where it does not know,
+the search of a universe is asked, with the fuel given. Its answer `holds` is used, and its
+answer `noDerivation` where the universe is checked to suffice. -/
+def decide (p : Program) (rd : Reading) (fuel : Nat) (f : Fact) : Outcome :=
+  match Local.answer p rd f with
+  | some true => .holds
+  | some false => .doesNotHold
+  | none =>
+    match Universe.judge p rd fuel f with
+    | .holds => .holds
+    | .noDerivation => if flatChecked p rd fuel f = true then .doesNotHold else .undecided
+    | .outOfFuel | .noUniverse => .undecided
+
+/-- The combined answer. -/
+inductive Outcome where
+  /-- The judgment holds. -/
+  | holds
+  /-- The judgment does not hold. -/
+  | doesNotHold
+  /-- Neither procedure settled the judgment. It may hold and it may not. -/
+  | undecided
+  deriving DecidableEq, Repr
+
+/-- **Soundness of `holds`**, for every program, reading, fuel and judgment. -/
+theorem decide_holds (h : decide p rd fuel f = .holds) : Holds p rd f
+  -- proved in the file
+
+/-- **Soundness of `doesNotHold`**, for every program, reading, fuel and judgment. -/
+theorem decide_doesNotHold (h : decide p rd fuel f = .doesNotHold) : ¬ Holds p rd f
+  -- proved in the file
+
+/-- Where the search from the goal answers `some true`, `decide` answers `holds`. -/
+theorem decide_of_answer (h : Local.answer p rd f = some true) :
+    decide p rd fuel f = .holds
+  -- proved in the file
+
+/-- Where the search of a universe answers `holds`, `decide` does too. -/
+theorem decide_of_judge (h : Universe.judge p rd fuel f = .holds) :
+    decide p rd fuel f = .holds
+  -- proved in the file
+
+/-- Where the search from the goal answers `some false`, `decide` answers `doesNotHold`. -/
+theorem decide_of_answer_false (h : Local.answer p rd f = some false) :
+    decide p rd fuel f = .doesNotHold
+  -- proved in the file
+
+/-- Completeness where the search from the goal is complete: at any fuel. -/
+theorem decide_complete_of_adequate (ok : Local.Adequate p rd) (h : Holds p rd f) :
+    decide p rd fuel f = .holds
+  -- proved in the file
+
+/-- Completeness where the search of a universe is complete: with enough fuel, and with any
+more. -/
+theorem decide_complete_of_universe (closes : Universe.UniverseCloses p rd f)
+    (suff : Universe.Suffices p rd f) (h : Holds p rd f) :
+    ∃ n, ∀ m, n ≤ m → decide p rd m f = .holds
+  -- proved in the file
+
+/-- Compatible-with on signature types (§I.8.7.1), under the working choices. -/
+def compatible (p : Program) (fuel : Nat) (t u : Ty) : Outcome :=
+  decide p Reading.working fuel (.sig t u)
+
+/-- Compatible-with on location types (§I.8.7.2), under the working choices. -/
+def location (p : Program) (fuel : Nat) (t u : Ty) : Outcome :=
+  decide p Reading.working fuel (.loc t u)
+
+/-- Assignable-to (§I.8.7.3), under the working choices. -/
+def assignable (p : Program) (fuel : Nat) (t u : Ty) : Outcome :=
+  decide p Reading.working fuel (.assign t u)
+
+/-- Verifier-assignable-to (§III.1.8.1.2.3) under a reading: the rules applied to the
+verification types of the two types. -/
+def verifierIn (p : Program) (rd : Reading) (fuel : Nat) (q r : Ty) : Outcome :=
+  decide p rd fuel (.ver (verificationIn rd q) (verificationIn rd r))
+
+/-- Verifier-assignable-to under the working choices. -/
+def verifier (p : Program) (fuel : Nat) (q r : Ty) : Outcome :=
+  verifierIn p Reading.working fuel q r
+
+/-- A check, by evaluation, that the universe of a judgment suffices: the universe closes
+within the fuel, the first type of the judgment is flat, and so are the base classes and
+interfaces of the flat types of the universe (`Codicil/Types/Decide/Universe/Fragment.lean`).
+It covers compatible-with on signature types and on location types, and assignable-to; for
+every other kind of judgment it is `false`. -/
+def flatChecked (p : Program) (rd : Reading) (fuel : Nat) (f : Fact) : Bool :=
+  match f with
+  | .sig t _ | .loc t _ | .assign t _ =>
+    Universe.flat t && (Universe.universeOf p rd fuel f).any (Universe.upsFlat p)
+  | _ => false
+
+/-- Where the check succeeds, the answer `noDerivation` of the search of a universe means
+that the judgment does not hold. That the goals of the search are finitely many is not
+needed: that bears on whether the search ends with an answer, not on the answer. -/
+theorem not_holds_of_flatChecked (c : flatChecked p rd fuel f = true)
+    (h : Universe.judge p rd fuel f = .noDerivation) : ¬ Holds p rd f
+  -- proved in the file
+```
+
+### Shared definitions in `Codicil/Types/Decide/Universe/Decide.lean`
+
+<a id="Codicil.Types.Decide.Universe.judge"></a>
+
+#### `Types.Decide.Universe.judge`
+
+**With.** `Types.Decide.Universe.Answer`, `Types.Decide.Universe.judgeIn`, `Types.Decide.Universe.universeOf`, `Types.Decide.Universe.stepInst`, `Types.Decide.Universe.chainInst`, `Types.Decide.Universe.HoldsIn`, `Types.Decide.Universe.judge_sound`, `Types.Decide.Universe.judge_noDerivation`, `Types.Decide.Universe.judge_complete`, `Types.Decide.Universe.judge_noDerivation_iff`, `Types.Decide.Universe.judge_not_complete`.
+
+**Defines.** the procedure that searches for a derivation whose intermediate types lie in a finite list of types computed from the judgment. It is one author's draft; the other author drafted the search from the goal.
+
+**Written from.**
+
+- §I.8.7.1, rules 1-9 and the definitions after them ([§I.8.7.1](by-section.md#I.8.7.1))
+- §I.8.7.2, rules 1-2 ([§I.8.7.2](by-section.md#I.8.7.2))
+- §I.8.7.3, rules 1-5 ([§I.8.7.3](by-section.md#I.8.7.3))
+- §III.1.8.1.2.3, rules 1-9 ([§III.1.8.1.2.3](by-section.md#III.1.8.1.2.3))
+
+**Depends on.** [F-038](by-finding.md#f-038).
+
+**Left out.** It is not complete for every program. Its answer noDerivation says that no derivation has its intermediate types in the computed list, not that the judgment does not hold.
+
+**Written by.** Two blind authors: each drafted the definition from the sources without seeing the other's draft, and the two drafts were reconciled.
+
+```lean
+/-- The procedure: compute the universe of the judgment, and search. -/
+def judge (p : Program) (rd : Reading) (fuel : Nat) (f : Fact) : Answer :=
+  match universeOf p rd fuel f with
+  | none => .noUniverse
+  | some U => judgeIn p rd U fuel f
+
+/-- What the procedure answers. -/
+inductive Answer where
+  /-- A derivation was found: the judgment holds. -/
+  | holds
+  /-- No derivation exists whose intermediate types lie in the universe. -/
+  | noDerivation
+  /-- The search ran out of fuel. -/
+  | outOfFuel
+  /-- The universe did not close within the fuel. -/
+  | noUniverse
+  deriving DecidableEq, Repr
+
+/-- The search with a universe given. -/
+def judgeIn (p : Program) (rd : Reading) (U : List Ty) (fuel : Nat) (f : Fact) : Answer :=
+  .ofTri (search (instances p rd U) fuel [] (.fact f))
+
+/-- The universe for a judgment: the closure of its types; then, if a vector was found,
+the closure again with `IList<W>` for every type W found. -/
+def universeOf (p : Program) (rd : Reading) (fuel : Nat) (f : Fact) : Option (List Ty) :=
+  match closure p rd fuel (addNew [] (factTypes f)) with
+  | none => none
+  | some B =>
+    if B.any isVector then
+      closure p rd fuel (addNew B (B.map fun w => .named .iface p.listName (.cons w .nil)))
+    else some B
+
+/-- The ways to conclude a judgment by one rule that is not a rule of transitivity,
+each with the goals it needs. The rules are those of `Holds`, in its order. -/
+def stepInst (p : Program) (rd : Reading) : Fact → List (List Goal)
+  | .sig t u =>
+    (if t = u then [[]] else [])
+    ++ (if reference t = true ∧ directBase p t = some u then [[]] else [])
+    ++ (if reference t = true ∧ u ∈ interfaces p t then [[]] else [])
+    ++ vectorsInst t u ++ arraysInst rd t u ++ listInst p t u ++ variantInst p t u
+    ++ [[.fact (.method t u)]]
+  | .args ds a b => argsInst ds a b
+  | .elem t u =>
+    [[.fact (.sig (underlying t) (underlying u))]]
+    ++ (if reduced (underlying t) = reduced (underlying u) then [[]] else [])
+  | .method t u => methodInst t u
+  | .params a b => paramsInst a b
+  | .loc t u =>
+    (if managed rd t = false ∧ managed rd u = false then [[.fact (.sig t u)]] else [])
+    ++ pointersInst t u
+  | .pointer t u => pointerInst rd t u
+  | .assign t u =>
+    (if t = u then [[]] else [])
+    ++ (if intermediateIn rd t = intermediateIn rd u then [[]] else [])
+    ++ (if intermediateIn rd t = .integer .native false ∧ intermediateIn rd u = .integer .w32 false
+        then [[]] else [])
+    ++ (if intermediateIn rd t = .integer .w32 false ∧ intermediateIn rd u = .integer .native false
+        then [[]] else [])
+    ++ [[.fact (.loc t u)]]
+  | .ver t u =>
+    (if t = u then [[]] else [])
+    ++ [[.fact (.assign t u)]]
+    ++ mutabilityInst t u ++ boxInst p t u ++ nullInst t u
+
+/-- The rules of transitivity, with the intermediate type taken from the universe `U`.
+The first premise is a single step; the chain goes on from the intermediate type. -/
+def chainInst (rd : Reading) (U : List Ty) : Fact → List (List Goal)
+  | .sig t u => U.map fun v => [.step (.sig t v), .fact (.sig v u)]
+  | .assign t u => U.map fun v => [.step (.assign t v), .fact (.assign v u)]
+  | .ver t u => U.map fun v =>
+      [.step (.ver (verificationIn rd t) (verificationIn rd v)),
+       .fact (.ver (verificationIn rd v) (verificationIn rd u))]
+  | _ => []
+
+/-- The judgments that have a derivation whose intermediate types lie in `U`. -/
+def HoldsIn (p : Program) (rd : Reading) (U : List Ty) (f : Fact) : Prop :=
+  Derives (instances p rd U) (.fact f)
+
+/-- **Soundness.** Whenever the procedure answers that a judgment holds,
+it holds: for every program, every reading and every fuel. -/
+theorem judge_sound {n : Nat} {f : Fact} (h : judge p rd n f = .holds) : Holds p rd f
+  -- proved in the file
+
+/-- What `noDerivation` means, for every program and reading: no derivation has its
+intermediate types in the universe the procedure computed. -/
+theorem judge_noDerivation {n : Nat} {f : Fact} (h : judge p rd n f = .noDerivation) :
+    ∃ U, universeOf p rd n f = some U ∧ ¬ HoldsIn p rd U f
+  -- proved in the file
+
+/-- **Completeness, under conditions.** If the universe
+of the judgment closes and suffices, a judgment that holds is answered `holds`, with
+enough fuel and with any more. -/
+theorem judge_complete {f : Fact} (closes : UniverseCloses p rd f) (suff : Suffices p rd f)
+    (h : Holds p rd f) : ∃ n, ∀ m, n ≤ m → judge p rd m f = .holds
+  -- proved in the file
+
+/-- Under the three conditions the procedure decides the judgment: with enough
+fuel it answers `holds` or `noDerivation`, and `holds` exactly when the judgment
+holds. -/
+theorem judge_noDerivation_iff {f : Fact} (closes : UniverseCloses p rd f)
+    (suff : Suffices p rd f) (goals : GoalsClose p rd f) :
+    ∃ n, (judge p rd n f = .holds ∨ judge p rd n f = .noDerivation) ∧
+      (judge p rd n f = .holds ↔ Holds p rd f)
+  -- proved in the file
+
+/-- **Completeness fails**: there are a program, a reading and a
+judgment that holds for which the procedure never answers `holds`. -/
+theorem judge_not_complete :
+    ¬ ∀ (p : Program) (rd : Reading) (f : Fact), Holds p rd f → ∃ n, judge p rd n f = .holds
+  -- proved in the file
+```
+
+### Shared definitions in `Codicil/Types/Decide/Local/Agreement.lean`
+
+<a id="Codicil.Types.Decide.Local.answer"></a>
+
+#### `Types.Decide.Local.answer`
+
+**With.** `Types.Decide.Local.answer_sound`, `Types.Decide.Local.answer_false`, `Types.Decide.Local.answer_complete`.
+
+**Defines.** the search from the goal with three answers: yes and no, each right for every program, and none, which leaves the judgment open. It is one author's draft; the other author drafted the search of a computed list.
+
+**Written from.**
+
+- §I.8.7.1, rules 1-9 and the definitions after them ([§I.8.7.1](by-section.md#I.8.7.1))
+- §I.8.7.2, rules 1-2 ([§I.8.7.2](by-section.md#I.8.7.2))
+- §I.8.7.3, rules 1-5 ([§I.8.7.3](by-section.md#I.8.7.3))
+- §III.1.8.1.2.3, rules 1-9 ([§III.1.8.1.2.3](by-section.md#III.1.8.1.2.3))
+
+**Depends on.** [F-038](by-finding.md#f-038).
+
+**Left out.** It does not decide every judgment: it answers none where the search fails and its finite negative check does not apply.
+
+**Written by.** Two blind authors: each drafted the definition from the sources without seeing the other's draft, and the two drafts were reconciled.
+
+```lean
+/-- Both Boolean answers here are unconditional. -/
+def answer (p : Program) (r : Reading) (f : Fact) : Option Bool :=
+  if conclusive p r f then some (test p r f) else none
+
+theorem answer_sound (h : answer p r f = some true) : Holds p r f
+  -- proved in the file
+
+theorem answer_false (h : answer p r f = some false) : ¬ Holds p r f
+  -- proved in the file
+
+theorem answer_complete (ok : Adequate p r) (h : Holds p r f) :
+    answer p r f = some true
+  -- proved in the file
+```
+
+### Shared definitions in `Codicil/Types/Decide/Local/Decide.lean`
+
+<a id="Codicil.Types.Decide.Local.test"></a>
+
+#### `Types.Decide.Local.test`
+
+**With.** `Types.Decide.Local.run`, `Types.Decide.Local.plans`, `Types.Decide.Local.bridges`, `Types.Decide.Local.budget`, `Types.Decide.Local.run_sound`, `Types.Decide.Local.sound`, `Types.Decide.Local.eventual`, `Types.Decide.Local.complete`, `Types.Decide.Local.adequate_iff`, `Types.Decide.Local.Miss.incomplete_each`, `Types.Decide.Local.Chain.depthMiss`.
+
+**Defines.** the search from the goal, to a depth computed from the judgment, that answers true or false.
+
+**Written from.**
+
+- §I.8.7.1, rules 1-9 and the definitions after them ([§I.8.7.1](by-section.md#I.8.7.1))
+- §I.8.7.2, rules 1-2 ([§I.8.7.2](by-section.md#I.8.7.2))
+- §I.8.7.3, rules 1-5 ([§I.8.7.3](by-section.md#I.8.7.3))
+- §III.1.8.1.2.3, rules 1-9 ([§III.1.8.1.2.3](by-section.md#III.1.8.1.2.3))
+
+**Depends on.** [F-038](by-finding.md#f-038).
+
+**Left out.** It is not complete for every program. A bare false reports an exhausted search and can miss a true judgment.
+
+**Written by.** Two blind authors: each drafted the definition from the sources without seeing the other's draft, and the two drafts were reconciled.
+
+```lean
+def test (p : Program) (r : Reading) (f : Fact) : Bool :=
+  run p r [] (budget f) f
+
+/-- A positive answer witnesses a proof of height at most the fuel.
+A negative answer reports exhaustion of these alternatives at this height. -/
+def run (p : Program) (r : Reading) (extra : List Ty) : Nat → Fact → Bool
+  | 0, _ => false
+  | n+1, f => (plans p r f ++ bridges p r extra f).any fun gs =>
+      gs.all (run p r extra n)
+
+/-- All last rules except the three that introduce an arbitrary middle type. -/
+def plans (p : Program) (r : Reading) : Fact → Plans
+  | .sig t u =>
+    whenTrue (t == u || (reference t &&
+      (directBase p t == some u || decide (u ∈ interfaces p t)))) ++
+    arrayPlan r t u ++ listPlan p t u ++ variancePlan p t u ++ [[.method t u]]
+  | .args ds a b => argPlan ds a b
+  | .elem t u => whenTrue (reduced (underlying t) == reduced (underlying u)) ++
+    [[.sig (underlying t) (underlying u)]]
+  | .method t u => methodPlan t u
+  | .params a b => paramPlan a b
+  | .loc t u => whenTrue (!managed r t && !managed r u) [.sig t u] ++ locPlan t u
+  | .pointer t u => pointerPlan r t u
+  | .assign t u =>
+    let a := intermediateIn r t
+    let b := intermediateIn r u
+    whenTrue (t == u || a == b ||
+      (a == .integer .native false && b == .integer .w32 false) ||
+      (a == .integer .w32 false && b == .integer .native false)) ++ [[.loc t u]]
+  | .ver t u => whenTrue (t == u || (t == .null && reference u)) ++
+    controlPlan t u ++ boxPlan p t u ++ constraintPlan p t u ++ [[.assign t u]]
+
+/-- Extra pivots are tried at every node, after likely local witnesses. -/
+def bridges (p : Program) (r : Reading) (extra : List Ty) : Fact → Plans
+  | .sig t u => (nextTypes p t ++ extra).map fun v => [.sig t v, .sig v u]
+  | .assign t u => extra.map fun v => [.assign t v, .assign v u]
+  | .ver t u => (boxedTargets p t ++ extra).map fun v =>
+    [.ver (verificationIn r t) (verificationIn r v),
+     .ver (verificationIn r v) (verificationIn r u)]
+  | _ => []
+
+/-- Reserve a round per structural step, with slack for intervening bridges. -/
+def budget : Fact → Nat
+  | .sig t u => weight t + weight u + 6
+  | .args _ a b => argsWeight a + argsWeight b + 8
+  | .elem t u => weight t + weight u + 7
+  | .method t u => weight t + weight u + 5
+  | .params a b => argsWeight a + argsWeight b + 9
+  | .loc t u => weight t + weight u + 7
+  | .pointer .. => 1
+  | .assign t u => weight t + weight u + 8
+  | .ver t u => weight t + weight u + 9
+
+theorem run_sound (h : run p r xs n f = true) : Holds p r f
+  -- proved in the file
+
+theorem sound (h : test p r f = true) : Holds p r f
+  -- proved in the file
+
+theorem eventual : Holds p r f ↔ Found p r f
+  -- proved in the file
+
+theorem complete (ok : Adequate p r) (h : Holds p r f) : test p r f = true
+  -- proved in the file
+
+theorem adequate_iff :
+    Adequate p r ↔ ∀ f, Holds p r f ↔ test p r f = true
+  -- proved in the file
+
+theorem incomplete_each (r : Reading) :
+    Holds prog r (.sig (inst 1) target) ∧
+    test prog r (.sig (inst 1) target) = false
+  -- proved in the file
+
+theorem depthMiss :
+    let b
+  -- proved in the file
+```
+
+### Shared definitions in `Codicil/Types/Decide/Universe/Conditions.lean`
+
+<a id="Codicil.Types.Decide.Universe.UniverseCloses"></a>
+
+#### `Types.Decide.Universe.UniverseCloses`
+
+**With.** `Types.Decide.Universe.universeCloses`, `Types.Decide.Universe.universeCloses_sound`.
+
+**Defines.** a condition on a judgment, for the search of a universe: the list of types computed from it is finite. The standard does not ask it; the passages that come nearest are quoted in Universe.conditionSources.
+
+**Written from.**
+
+- §I.8.7.1, rule 2 ([§I.8.7.1](by-section.md#I.8.7.1))
+- §I.8.7.3, rule 2 ([§I.8.7.3](by-section.md#I.8.7.3))
+- §III.1.8.1.2.3, rule 2 ([§III.1.8.1.2.3](by-section.md#III.1.8.1.2.3))
+
+**Depends on.** [F-038](by-finding.md#f-038).
+
+**Written by.** Two blind authors: each drafted the definition from the sources without seeing the other's draft, and the two drafts were reconciled.
+
+```lean
+/-- The universe of the judgment closes, for some fuel. -/
+def UniverseCloses (p : Program) (rd : Reading) (f : Fact) : Prop :=
+  ∃ n U, universeOf p rd n f = some U
+
+/-- The executable form, at a given fuel. -/
+def universeCloses (p : Program) (rd : Reading) (n : Nat) (f : Fact) : Bool :=
+  (universeOf p rd n f).isSome
+
+theorem universeCloses_sound {n : Nat} {f : Fact} (h : universeCloses p rd n f = true) :
+    UniverseCloses p rd f
+  -- proved in the file
+```
+
+<a id="Codicil.Types.Decide.Universe.Suffices"></a>
+
+#### `Types.Decide.Universe.Suffices`
+
+**Defines.** a condition on a judgment, for the search of a universe: if it holds, some derivation of it has its intermediate types in the computed list. The standard does not ask it.
+
+**Written from.**
+
+- §I.8.7.1, rule 2 ([§I.8.7.1](by-section.md#I.8.7.1))
+- §I.8.7.3, rule 2 ([§I.8.7.3](by-section.md#I.8.7.3))
+- §III.1.8.1.2.3, rule 2 ([§III.1.8.1.2.3](by-section.md#III.1.8.1.2.3))
+
+**Depends on.** [F-038](by-finding.md#f-038).
+
+**Written by.** Two blind authors: each drafted the definition from the sources without seeing the other's draft, and the two drafts were reconciled.
+
+```lean
+/-- The universe of the judgment suffices: if the judgment holds, it has a derivation
+whose intermediate types are in the universe. -/
+def Suffices (p : Program) (rd : Reading) (f : Fact) : Prop :=
+  ∀ n U, universeOf p rd n f = some U → Holds p rd f → HoldsIn p rd U f
+```
+
+<a id="Codicil.Types.Decide.Universe.GoalsClose"></a>
+
+#### `Types.Decide.Universe.GoalsClose`
+
+**With.** `Types.Decide.Universe.goalsOf`.
+
+**Defines.** a condition on a judgment, for the search of a universe: the goals the search can reach are finitely many. The standard does not ask it.
+
+**Written from.**
+
+- §I.8.7.1, rule 2 ([§I.8.7.1](by-section.md#I.8.7.1))
+- §I.8.7.3, rule 2 ([§I.8.7.3](by-section.md#I.8.7.3))
+- §III.1.8.1.2.3, rule 2 ([§III.1.8.1.2.3](by-section.md#III.1.8.1.2.3))
+
+**Depends on.** [F-038](by-finding.md#f-038).
+
+**Written by.** Two blind authors: each drafted the definition from the sources without seeing the other's draft, and the two drafts were reconciled.
+
+```lean
+/-- For the universe of the judgment, the goals the search can reach form a finite
+list. -/
+def GoalsClose (p : Program) (rd : Reading) (f : Fact) : Prop :=
+  ∀ n U, universeOf p rd n f = some U → ∃ k G, goalsOf p rd U k f = some G
+
+/-- The goals the search can reach from a judgment, with a universe: the closure of the
+judgment's goal under the instances, with at most `fuel` rounds. -/
+def goalsOf (p : Program) (rd : Reading) (U : List Ty) (fuel : Nat) (f : Fact) :
+    Option (List Goal) :=
+  closeBy (premises (instances p rd U)) fuel [.fact f]
+```
+
+### Shared definitions in `Codicil/Types/Decide/Universe/Fragment.lean`
+
+<a id="Codicil.Types.Decide.Universe.UpsFlat"></a>
+
+#### `Types.Decide.Universe.UpsFlat`
+
+**With.** `Types.Decide.Universe.upsFlat`, `Types.Decide.Universe.upsFlat_sound`, `Types.Decide.Universe.Flat`, `Types.Decide.Universe.flat`, `Types.Decide.Universe.flat_iff`, `Types.Decide.Universe.flat_sig_suffices`, `Types.Decide.Universe.flat_loc_suffices`, `Types.Decide.Universe.flat_assign_suffices`.
+
+**Defines.** a condition that can be checked by evaluation and that implies Suffices, for compatible-with, compatible-with on location types and assignable-to: the first type is flat (not an array or a method signature type, and without generic arguments), and the base classes and interfaces of the flat types of the computed list are non-generic. The standard does not ask it.
+
+**Written from.**
+
+- §I.8.7.1, rules 1-9 and the definitions after them ([§I.8.7.1](by-section.md#I.8.7.1))
+- §I.8.7.2, rules 1-2 ([§I.8.7.2](by-section.md#I.8.7.2))
+- §I.8.7.3, rules 1-5 ([§I.8.7.3](by-section.md#I.8.7.3))
+
+**Depends on.** [F-038](by-finding.md#f-038).
+
+**Written by.** Two blind authors: each drafted the definition from the sources without seeing the other's draft, and the two drafts were reconciled.
+
+```lean
+/-- The direct base classes and interfaces of the flat types of the universe are
+non-generic classes and interfaces. -/
+def UpsFlat (p : Program) (U : List Ty) : Prop :=
+  ∀ x ∈ U, Flat x → ∀ y ∈ ups p x, FlatRef y
+
+/-- The executable form of `UpsFlat`. -/
+def upsFlat (p : Program) (U : List Ty) : Bool :=
+  U.all fun x => !flat x || (ups p x).all flatRef
+
+theorem upsFlat_sound {p : Program} {U : List Ty} (h : upsFlat p U = true) : UpsFlat p U
+  -- proved in the file
+
+/-- Not an array, not a method signature type, and without generic arguments if named. -/
+def Flat : Ty → Prop
+  | .named _ _ a => a = .nil
+  | .array .. | .method .. => False
+  | _ => True
+
+/-- The executable form of `Flat`. -/
+def flat : Ty → Bool
+  | .named _ _ .nil => true
+  | .named _ _ (.cons ..) | .array .. | .method .. => false
+  | _ => true
+
+theorem flat_iff (t : Ty) : Flat t ↔ flat t = true
+  -- proved in the file
+
+/-- Compatible-with from a flat type: the universe suffices. -/
+theorem flat_sig_suffices {t u : Ty} (ft : Flat t) :
+    ∀ n U, universeOf p rd n (.sig t u) = some U → UpsFlat p U →
+      Holds p rd (.sig t u) → HoldsIn p rd U (.sig t u)
+  -- proved in the file
+
+/-- Compatible-with on location types from a flat type: the universe suffices. -/
+theorem flat_loc_suffices {t u : Ty} (ft : Flat t) :
+    ∀ n U, universeOf p rd n (.loc t u) = some U → UpsFlat p U →
+      Holds p rd (.loc t u) → HoldsIn p rd U (.loc t u)
+  -- proved in the file
+
+/-- Assignable-to from a flat type: the universe suffices. -/
+theorem flat_assign_suffices {t u : Ty} (ft : Flat t) :
+    ∀ n U, universeOf p rd n (.assign t u) = some U → UpsFlat p U →
+      Holds p rd (.assign t u) → HoldsIn p rd U (.assign t u)
+  -- proved in the file
+```
+
+### Shared definitions in `Codicil/Types/Decide/Local/Conditions.lean`
+
+<a id="Codicil.Types.Decide.Local.Adequate"></a>
+
+#### `Types.Decide.Local.Adequate`
+
+**With.** `Types.Decide.Local.ComposesAt`, `Types.Decide.Local.composes`, `Types.Decide.Local.composes_iff`.
+
+**Defines.** a condition on a program and a reading, for the search from the goal: its answers compose as the three rules of transitivity ask. It can be checked at one triple of types, not at all of them. The standard does not ask it.
+
+**Written from.**
+
+- §I.8.7.1, rule 2 ([§I.8.7.1](by-section.md#I.8.7.1))
+- §I.8.7.3, rule 2 ([§I.8.7.3](by-section.md#I.8.7.3))
+- §III.1.8.1.2.3, rule 2 ([§III.1.8.1.2.3](by-section.md#III.1.8.1.2.3))
+
+**Depends on.** [F-038](by-finding.md#f-038).
+
+**Written by.** Two blind authors: each drafted the definition from the sources without seeing the other's draft, and the two drafts were reconciled.
+
+```lean
+def Adequate (p : Program) (r : Reading) : Prop := ∀ t v u, ComposesAt p r t v u
+
+/-- A property of the program at a reading, expressed entirely in terms of
+finite computations. Quantification over arbitrary types remains external. -/
+structure ComposesAt (p : Program) (r : Reading) (t v u : Ty) : Prop where
+  sig : test p r (.sig t v) = true → test p r (.sig v u) = true → test p r (.sig t u) = true
+  assign : test p r (.assign t v) = true → test p r (.assign v u) = true →
+    test p r (.assign t u) = true
+  ver : test p r (.ver (verificationIn r t) (verificationIn r v)) = true →
+    test p r (.ver (verificationIn r v) (verificationIn r u)) = true →
+    test p r (.ver t u) = true
+
+/-- A finite check of the three composition obligations at one triple.
+The verifier obligation uses normalized premises and a raw conclusion. -/
+def composes (p : Program) (r : Reading) (t v u : Ty) : Bool :=
+  let yes := test p r
+  let norm := verificationIn r
+  (!(yes (.sig t v) && yes (.sig v u)) || yes (.sig t u)) &&
+  (!(yes (.assign t v) && yes (.assign v u)) || yes (.assign t u)) &&
+  (!(yes (.ver (norm t) (norm v)) && yes (.ver (norm v) (norm u))) || yes (.ver t u))
+
+theorem composes_iff (p : Program) (r : Reading) (t v u : Ty) :
+    ComposesAt p r t v u ↔ composes p r t v u = true
+  -- proved in the file
+```
+
+<a id="Codicil.Types.Decide.Local.conclusive"></a>
+
+#### `Types.Decide.Local.conclusive`
+
+**With.** `Types.Decide.Local.ruledOut`, `Types.Decide.Local.covered`, `Types.Decide.Local.Separates`, `Types.Decide.Local.separates`, `Types.Decide.Local.separates_iff`, `Types.Decide.Local.separated`, `Types.Decide.Local.local_iff`.
+
+**Defines.** a condition on one judgment that can be checked by evaluation, under which the search from the goal is right both ways. The standard does not ask it.
+
+**Written from.**
+
+- §I.8.7.1, rules 1-9 and the definitions after them ([§I.8.7.1](by-section.md#I.8.7.1))
+- §I.8.7.2, rules 1-2 ([§I.8.7.2](by-section.md#I.8.7.2))
+- §I.8.7.3, rules 1-5 ([§I.8.7.3](by-section.md#I.8.7.3))
+- §III.1.8.1.2.3, rules 1-9 ([§III.1.8.1.2.3](by-section.md#III.1.8.1.2.3))
+
+**Depends on.** [F-038](by-finding.md#f-038).
+
+**Written by.** Two blind authors: each drafted the definition from the sources without seeing the other's draft, and the two drafts were reconciled.
+
+```lean
+/-- A finite sufficient check for a conclusive answer on a single query. -/
+def conclusive (p : Program) (r : Reading) (f : Fact) : Bool :=
+  test p r f || ruledOut p r f || match f with
+  | .pointer .. => true
+  | _ => false
+
+def ruledOut (p : Program) (r : Reading) (f : Fact) : Bool :=
+  r == Reading.working && match f with
+  | .sig t u | .loc t u | .assign t u | .ver t u => covered p t u
+  | _ => false
+
+def covered (p : Program) (t u : Ty) : Bool :=
+  separates p (t :: nextTypes p t) t u
+
+def Separates (p : Program) (l : List Ty) (t u : Ty) : Prop :=
+  t ∈ l ∧ u ∉ l ∧ isNamed u = true ∧
+  ∀ x ∈ l, isNamed x = true ∧
+    (∀ y, directBase p x = some y → y ∈ l) ∧
+    (∀ y ∈ interfaces p x, y ∈ l) ∧ variantClosed p x = true
+
+def separates (p : Program) (l : List Ty) (t u : Ty) : Bool :=
+  decide (t ∈ l) && decide (u ∉ l) && isNamed u && l.all isNamed &&
+  l.all (fun x => (directBase p x).all (fun y => decide (y ∈ l))) &&
+  l.all (fun x => (interfaces p x).all (fun y => decide (y ∈ l))) &&
+  l.all (variantClosed p)
+
+theorem separates_iff (p : Program) (l : List Ty) (t u : Ty) :
+    Separates p l t u ↔ separates p l t u = true
+  -- proved in the file
+
+theorem separated {t u : Ty} {l : List Ty} (sep : separates p l t u = true) :
+    ¬ Compatible p t u ∧ ¬ Location p t u ∧ ¬ Assignable p t u ∧
+    ¬ Holds p .working (.ver t u)
+  -- proved in the file
+
+theorem local_iff (h : conclusive p r f = true) :
+    Holds p r f ↔ test p r f = true
   -- proved in the file
 ```
 
@@ -3863,6 +3982,36 @@ def BranchNoEntryIII (t : Table Tok) (src tgt : Nat) : Prop :=
   ∀ b ∈ t.blocks, Encloses b tgt → Encloses b src
 ```
 
+### Shared definitions in `Codicil/Families/LoadsStores.lean`
+
+<a id="Codicil.LoadsStores.Controlled"></a>
+
+#### `LoadsStores.Controlled`
+
+**With.** `LoadsStores.controlled`, `LoadsStores.controlled_iff`.
+
+**Defines.** whether a type on the stack is a controlled-mutability managed pointer.
+
+**Written from.**
+
+- §III.1.8.1.2.2, paragraph 1, sentence 1 ([§III.1.8.1.2.2](by-section.md#III.1.8.1.2.2))
+
+**Written by.** Two blind authors: each drafted the definition from the sources without seeing the other's draft, and the two drafts were reconciled.
+
+```lean
+/-- "The readonly. prefix and unbox instructions can produce what is called a
+controlled-mutability managed pointer." (§III.1.8.1.2.2, paragraph 1) -/
+def Controlled (t : Ty) : Prop := ∃ v, t = .controlled v
+
+/-- The executable form of `Controlled`. -/
+def controlled : Ty → Bool
+  | .controlled _ => true
+  | _ => false
+
+theorem controlled_iff (t : Ty) : Controlled t ↔ controlled t = true
+  -- proved in the file
+```
+
 ## Every definition the rules use
 
 A clause is one named condition or step of a rule, and a rule's shape gives the clauses it uses, in order, and the kind of line each stands on (`bind`, `test`, `note` or `done`). Below is every predicate, function, table and structure that a rule or a group of shared clauses mentions, as it is written in the library, found by following the rules' own references. How a rule is read (when it accepts, which clauses fail, the verdict) is defined once, for every rule, in `Codicil/Tree.lean`.
@@ -4214,6 +4363,26 @@ def tgtProtected (entries : List Entry) (src tgt : Nat) : Bool :=
     || entries.any (fun h => h.associatedWith e.protected && h.handler.has src)
 ```
 
+### `Codicil/Families/LoadsStores.lean`
+
+<a id="Codicil.LoadsStores.controlled"></a>
+
+```lean
+/-- The executable form of `Controlled`. -/
+def controlled : Ty → Bool
+  | .controlled _ => true
+  | _ => false
+```
+
+<a id="Codicil.LoadsStores.Decision"></a>
+
+```lean
+/-- A decision of verifier-assignable-to for the value `src` and the slot type `dst` that a
+store finds, if it finds both. No other pair needs one. -/
+abbrev Decision (p : Program) (rd : Reading) (src dst : Option Ty) :=
+  ∀ (x : {t // t ∈ src}) (y : {t // t ∈ dst}), Decidable (VerifierIn p rd x.val y.val)
+```
+
 ### `Codicil/Groups/Calls.lean`
 
 <a id="Codicil.Calls.Callee"></a>
@@ -4376,7 +4545,6 @@ inductive Prefix where
 the same value: `ldloc.0`, `ldloc.s 0` and `ldloc 0` are all `ldloc 0`. -/
 inductive Op where
   | ldloc (index : Nat)
-  | stloc (index : Nat)
   | add
   | call (token : Nat)
   | callvirt (token : Nat)
@@ -4659,5 +4827,729 @@ def addCell : Kind → Kind → Cell
   | .byref,          .num .int32     => .unverifiable
   | .byref,          .num .nativeInt => .unverifiable
   | _,               _               => .invalid
+```
+
+### `Codicil/Types/Functions.lean`
+
+<a id="Codicil.Types.Underlying"></a>
+
+```lean
+/-- "The underlying type of a type T is the following:
+1. If T is an enumeration type, then its underlying type is the underlying type
+   declared in the enumeration's definition.
+2. Otherwise, the underlying type is itself." (§I.8.7, Definitions) -/
+def Underlying (t u : Ty) : Prop :=
+  match t with
+  | .boolEnum _ => u = .boolean
+  | .charEnum _ => u = .character
+  | .enumeration _ w s => u = .integer w s
+  | _ => u = t
+```
+
+<a id="Codicil.Types.underlying"></a>
+
+```lean
+def underlying (t : Ty) : Ty :=
+  match t with
+  | .boolEnum _ => .boolean
+  | .charEnum _ => .character
+  | .enumeration _ w s => .integer w s
+  | _ => t
+```
+
+<a id="Codicil.Types.Reduced"></a>
+
+```lean
+/-- "The reduced type of a type T is the following:
+1. If the underlying type of T is: a. int8, or unsigned int8, then its reduced type is
+   int8. […] e. native int, or unsigned native int, then its reduced type is native int.
+2. Otherwise, the reduced type is itself." (§I.8.7, Definitions)
+
+"Itself" in rule 2 is the underlying type of T (finding F-037), so that an
+enumeration over `bool` or `char` reduces to `bool` or `char`. -/
+def Reduced (t u : Ty) : Prop :=
+  ∃ v, Underlying t v ∧ match v with
+    | .integer w _ => u = .integer w false
+    | _ => u = v
+```
+
+<a id="Codicil.Types.reduced"></a>
+
+```lean
+def reduced (t : Ty) : Ty :=
+  match underlying t with
+  | .integer w _ => .integer w false
+  | v => v
+```
+
+<a id="Codicil.Types.Scalar"></a>
+
+```lean
+/-- The table that rules 1 and 2 of the verification type share: "a. int8 or bool,
+then … int8. b. int16 or character, then … int16. c. int32 … d. int64 … e. native
+int". It is applied to a reduced type, so the integer types here are signed. -/
+def Scalar (t u : Ty) : Prop :=
+  match t with
+  | .boolean => u = .integer .w8 false
+  | .character => u = .integer .w16 false
+  | .integer w _ => u = .integer w false
+  | _ => u = t
+```
+
+<a id="Codicil.Types.scalar"></a>
+
+```lean
+def scalar (t : Ty) : Ty :=
+  match t with
+  | .boolean => .integer .w8 false
+  | .character => .integer .w16 false
+  | .integer w _ => .integer w false
+  | _ => t
+```
+
+<a id="Codicil.Types.Verification"></a>
+
+```lean
+/-- "The verification type (§III.1.8.1.2.1) of a type T is the following:
+1. If the reduced type of T is: a. int8 or bool, then its verification type is int8.
+   […] e. native int, then its verification type is native int.
+2. If T is a managed pointer type S& and the reduced type of S is: a. int8 or bool,
+   then its verification type is int8&. […] e. native int, then its verification type
+   is native int&.
+3. Otherwise, the verification type is itself." (§I.8.7, Definitions)
+
+Two further cases depend on the reading in force.
+
+* A controlled-mutability managed pointer: under the working choice of finding F-032
+  rule 2 is for ordinary managed pointers only, so by rule 3 the verification type is
+  the pointer itself. Under `Reading.controlledAsOrdinary` its element is reduced as
+  rule 2 says, and the pointer stays controlled.
+* An unmanaged pointer type (the library's finding F-011, in
+  `Codicil/Families/Ldind.lean`). §I.12.1.1.1, last paragraph: "The metadata allows
+  unmanaged pointers to be represented in a strongly typed manner, but these types are
+  translated into type native unsigned int for use by the VES." §III.1.1 lists among
+  the basic CLI types "Pointer types ( native unsigned int and &) without distinction
+  as to the type pointed to", and §III.1.1.5.1 says that marking locations that hold
+  unmanaged pointers as unsigned integers "is, in fact, how they are treated by the
+  CLI", and that unmanaged pointers "can be used in any way that an integer can be
+  used". §I.12.3.2.1 lists what the evaluation stack holds, and names no unmanaged
+  pointer type other than the transient pointer, which the augments document deletes.
+  The verification type of native unsigned int is native int, by rule 1. Under the
+  working choice that is the verification type of an unmanaged pointer type. The
+  standard does not say whether the translation happens at the verification type or
+  only at the intermediate type: under `Reading.unmanagedNativeAtIntermediate` the
+  pointer type is its own verification type, by rule 3, and only its intermediate type
+  is native int; under `Reading.unmanagedAsOwnType` it is its own verification and
+  intermediate type. -/
+def Verification (rd : Reading) (t u : Ty) : Prop :=
+  match t with
+  | .byref s => ∃ r v, Reduced s r ∧ Scalar r v ∧ u = .byref v
+  | .controlled s =>
+    if rd.controlledAsManaged = true then ∃ r v, Reduced s r ∧ Scalar r v ∧ u = .controlled v
+    else u = .controlled s
+  | .unmanaged s =>
+    if rd.unmanaged = .atVerification then u = .integer .native false else u = .unmanaged s
+  | _ => ∃ r, Reduced t r ∧ Scalar r u
+```
+
+<a id="Codicil.Types.verificationIn"></a>
+
+```lean
+/-- The executable form of the verification type, under a reading. -/
+def verificationIn (rd : Reading) (t : Ty) : Ty :=
+  match t, rd.controlledAsManaged, rd.unmanaged with
+  | .byref s, _, _ => .byref (scalar (reduced s))
+  | .controlled s, true, _ => .controlled (scalar (reduced s))
+  | .controlled s, false, _ => .controlled s
+  | .unmanaged _, _, .atVerification => .integer .native false
+  | .unmanaged s, _, _ => .unmanaged s
+  | t, _, _ => scalar (reduced t)
+```
+
+<a id="Codicil.Types.Intermediate"></a>
+
+```lean
+/-- "The intermediate type of a type T is the following:
+1. If the verification type of T is int8, int16, or int32, then its intermediate type
+   is int32.
+2. If the verification type of T is a floating-point type then its intermediate type
+   is F (§III.1.1.1).
+3. Otherwise, the intermediate type is the verification type of T." (§I.8.7,
+Definitions)
+
+The informative table of §III.1.8.1.2.1 gives float64 as the stack type of float32
+and float64; the numbered definition gives F, which is followed (finding F-042). Under
+`Reading.unmanagedNativeAtIntermediate` an unmanaged pointer type, which is then its
+own verification type, has the intermediate type native int (finding F-011). -/
+def Intermediate (rd : Reading) (t u : Ty) : Prop :=
+  ∃ v, Verification rd t v ∧ match v with
+    | .integer .w8 _ | .integer .w16 _ | .integer .w32 _ => u = .integer .w32 false
+    | .f32 | .f64 | .floating => u = .floating
+    | .unmanaged _ =>
+      if rd.unmanaged = .atIntermediate then u = .integer .native false else u = v
+    | _ => u = v
+```
+
+<a id="Codicil.Types.intermediateIn"></a>
+
+```lean
+/-- The executable form of the intermediate type, under a reading. -/
+def intermediateIn (rd : Reading) (t : Ty) : Ty :=
+  match verificationIn rd t with
+  | .integer .w8 _ | .integer .w16 _ | .integer .w32 _ => .integer .w32 false
+  | .f32 | .f64 | .floating => .floating
+  | .unmanaged s => if rd.unmanaged = .atIntermediate then .integer .native false else .unmanaged s
+  | v => v
+```
+
+<a id="Codicil.Types.DirectBase"></a>
+
+```lean
+/-- "The direct base class of a type T is the following:
+1. If T is an array type (zero-based single-dimensional, or general) then its direct
+   base class is System.Array.
+2. If T is an interface type, then its direct base class is System.Object.
+3. If T is of the form N<{Xi ← Ti}>, and N is declared to extend a type U of the form
+   M<{Yj ← Sj}>, then the direct base class of T is U with any occurrence of
+   X1,...,Xn in S1,...,Sm replaced by the corresponding T1,...,Tn.
+4. For any other form of type T, there is no direct base class." (§I.8.7,
+Definitions)
+
+The note after rule 4 says that "only System.Object itself, the unboxed form of a value
+type, and generic parameters have no direct base class". An unboxed value type is
+given none. The boxed form of a value type has the base that §I.8.9.10 gives it:
+"Boxed value types shall inherit directly from System.ValueType unless they are
+enumerations, in which case, they shall inherit from System.Enum" (finding F-045). A
+boxed generic parameter has none. No other type has a boxed form, a typed reference
+included, and `boxed` of such a type is given none (finding F-033, ruled). -/
+def DirectBase (p : Program) (t : Ty) (u : Option Ty) : Prop :=
+  match t with
+  | .array .. => u = some (.named .classType p.arrayName .nil)
+  | .named .iface _ _ => u = some (.named .classType p.objectName .nil)
+  | .named .classType n a | .named .delegate n a => u = p.extendsAt n a
+  | .boxed (.enumeration ..) | .boxed (.boolEnum _) | .boxed (.charEnum _) =>
+    u = some (.named .classType p.enumName .nil)
+  | .boxed v =>
+    BoxableValue v ∧ u = some (.named .classType p.valueName .nil) ∨ ¬ BoxableValue v ∧ u = none
+  | _ => u = none
+```
+
+<a id="Codicil.Types.directBase"></a>
+
+```lean
+def directBase (p : Program) (t : Ty) : Option Ty :=
+  match t with
+  | .array .. => some (.named .classType p.arrayName .nil)
+  | .named .iface _ _ => some (.named .classType p.objectName .nil)
+  | .named .classType n a | .named .delegate n a => p.extendsAt n a
+  | .boxed (.enumeration ..) | .boxed (.boolEnum _) | .boxed (.charEnum _) =>
+    some (.named .classType p.enumName .nil)
+  | .boxed v => if boxableValue v then some (.named .classType p.valueName .nil) else none
+  | _ => none
+```
+
+<a id="Codicil.Types.Interfaces"></a>
+
+```lean
+/-- "The interfaces directly implemented by a type T are the following:
+1. If T is of the form N<{Xi ← Ti}> and is declared to implement (or require
+   implementation of, if N is an interface) interfaces U1,…,Um of the form
+   Mj<{Yj,k ← Sj.k}>, then the interfaces directly implemented by T are U1, …,Um with
+   any occurrence of Xi in Sj,k replaced by the corresponding Ti.
+2. For any other form of type T, there are no directly implemented interfaces."
+(§I.8.7, Definitions)
+
+An enumeration has none: enums "shall not implement any interfaces" (§II.14.3). -/
+def Interfaces (p : Program) (t : Ty) (u : List Ty) : Prop :=
+  match t with
+  | .named .. | .integer .. | .boolean | .character | .typedref | .f32 | .f64 => u = p.implementsAt t
+  | _ => u = []
+```
+
+<a id="Codicil.Types.interfaces"></a>
+
+```lean
+def interfaces (p : Program) (t : Ty) : List Ty :=
+  match t with
+  | .named .. | .integer .. | .boolean | .character | .typedref | .f32 | .f64 => p.implementsAt t
+  | _ => []
+```
+
+<a id="Codicil.Types.Reference"></a>
+
+```lean
+/-- "A type T is a reference type if and only if one of the following holds.
+1. T is a possibly-instantiated object, delegate or interface of the form N<T1,…,Tn>
+   (n ≥ 0)
+2. T is an array type" (§I.8.7, Definitions)
+
+Pointer types, boxed types, generic parameters and the null type are not reference
+types in this sense (finding F-036). -/
+def Reference : Ty → Prop
+  | .named k _ _ => k ≠ .value
+  | .array .. => True
+  | _ => False
+```
+
+<a id="Codicil.Types.reference"></a>
+
+```lean
+def reference : Ty → Bool
+  | .named k _ _ => decide (k ≠ .value)
+  | .array .. => true
+  | _ => false
+```
+
+### `Codicil/Types/Relations.lean`
+
+<a id="Codicil.Types.rank"></a>
+
+```lean
+/-- The rank of an array (§II.14.2): 1 for a vector. -/
+def rank : ArrayShape → Nat
+  | .vector => 1
+  | .general n => n + 1
+```
+
+<a id="Codicil.Types.Rule6Shapes"></a>
+
+```lean
+/-- The two array shapes that rule 6 of compatible-with relates: "T is an array with
+rank r … and U is an array with the same rank r". Under the working choice of finding
+F-030 rule 6 is about general arrays, and vectors are left to rules 5 and 7; under
+`Reading.vectorsInRule6` it relates any two arrays of the same rank. -/
+def Rule6Shapes (rd : Reading) (s z : ArrayShape) : Prop :=
+  rank s = rank z ∧ (rd.rule6Vectors = true ∨ (s ≠ .vector ∧ z ≠ .vector))
+```
+
+<a id="Codicil.Types.managed"></a>
+
+```lean
+/-- The executable form of `Managed`. -/
+def managed (rd : Reading) : Ty → Bool
+  | .byref _ => true
+  | .controlled _ => rd.controlledAsManaged
+  | _ => false
+```
+
+<a id="Codicil.Types.Fact"></a>
+
+```lean
+/-- The judgments the relations are made of. `ver t u` is a rule of
+verifier-assignable-to applied to `t` and `u`, which are already verification types. -/
+inductive Fact where
+  /-- compatible-with on signature types, §I.8.7.1 -/
+  | sig (t u : Ty)
+  /-- rule 8 of compatible-with: the arguments `a` and `b` agree under the variances `ds` -/
+  | args (ds : List Variance) (a b : Args)
+  /-- array-element-compatible-with, §I.8.7.1 -/
+  | elem (t u : Ty)
+  /-- method-signature compatible-with, §I.8.7.1 -/
+  | method (t u : Ty)
+  /-- rule 3 of method-signature compatible-with: each parameter is assignable-to its
+  counterpart -/
+  | params (a b : Args)
+  /-- compatible-with on location types, §I.8.7.2 -/
+  | loc (t u : Ty)
+  /-- pointer-element-compatible-with, §I.8.7.2 -/
+  | pointer (t u : Ty)
+  /-- assignable-to, §I.8.7.3 -/
+  | assign (t u : Ty)
+  /-- the rules of verifier-assignable-to, §III.1.8.1.2.3, on verification types -/
+  | ver (t u : Ty)
+  deriving DecidableEq
+```
+
+<a id="Codicil.Types.Holds"></a>
+
+```lean
+/-- The relations of §I.8.7 and §III.1.8.1.2.3, rule by rule. -/
+inductive Holds (p : Program) (rd : Reading) : Fact → Prop where
+  /- §I.8.7.1: "A signature type T is compatible-with a signature type U if and only
+  if at least one of the following holds. [Formally, the compatible-with relation is
+  the smallest relation that is closed under the following rules.]" -/
+  /-- "1. T is identical to U." -/
+  | same {t : Ty} : Holds p rd (.sig t t)
+  /-- "2. There exists some V such that T is compatible-with V and V is
+  compatible-with U." -/
+  | through {t v u : Ty} : Holds p rd (.sig t v) → Holds p rd (.sig v u) → Holds p rd (.sig t u)
+  /-- "3. T is a reference type, and U is the direct base class of T." -/
+  | parent {t u : Ty} : reference t = true → directBase p t = some u → Holds p rd (.sig t u)
+  /-- "4. T is a reference type, and U is an interface directly implemented by T." -/
+  | implements {t u : Ty} : reference t = true → u ∈ interfaces p t → Holds p rd (.sig t u)
+  /-- "5. T is a zero-based rank-1 array V[], and U is a zero-based rank-1 array W[],
+  and V is array-element-compatible-with W." -/
+  | vectors {v w : Ty} : Holds p rd (.elem v w) →
+      Holds p rd (.sig (.array .vector v) (.array .vector w))
+  /-- "6. T is an array with rank r and element type V, and U is an array with the
+  same rank r and element type W, and V is array-element-compatible-with W."
+  (finding F-030) -/
+  | arrays {s z : ArrayShape} {v w : Ty} : Rule6Shapes rd s z → Holds p rd (.elem v w) →
+      Holds p rd (.sig (.array s v) (.array z w))
+  /-- "7. T is a zero-based rank-1 array V[], and U is IList<W>, and V is
+  array-element-compatible-with W." -/
+  | list {v w : Ty} : Holds p rd (.elem v w) →
+      Holds p rd (.sig (.array .vector v) (.named .iface p.listName (.cons w .nil)))
+  /-- "8. T is D<T1,…,Tn> and U is D<U1,…,Un> for some interface or delegate type D
+  with variance declarations var_1 to var_n, and for each i from 1 to n, one of the
+  following holds: …" -/
+  | variant {k : TypeKind} {n : Nat} {a b : Args} : (k = .iface ∨ k = .delegate) →
+      Holds p rd (.args (p.variance n) a b) → Holds p rd (.sig (.named k n a) (.named k n b))
+  /-- Rule 8, when no parameter is left. -/
+  | empty : Holds p rd (.args [] .nil .nil)
+  /-- "a. var_i = none (no variance), and Ti is identical to Ui" -/
+  | invariant {ds : List Variance} {t : Ty} {a b : Args} : Holds p rd (.args ds a b) →
+      Holds p rd (.args (.invariant :: ds) (.cons t a) (.cons t b))
+  /-- "b. var_i = + (covariance), and Ti is compatible-with Ui" -/
+  | covariant {ds : List Variance} {t u : Ty} {a b : Args} : Holds p rd (.sig t u) →
+      Holds p rd (.args ds a b) → Holds p rd (.args (.covariant :: ds) (.cons t a) (.cons u b))
+  /-- "c. var_i = - (contravariance), and Ui is compatible-with Ti" -/
+  | contravariant {ds : List Variance} {t u : Ty} {a b : Args} : Holds p rd (.sig u t) →
+      Holds p rd (.args ds a b) → Holds p rd (.args (.contravariant :: ds) (.cons t a) (.cons u b))
+  /-- "9. T and U are method signatures and T is method-signature compatible-with U." -/
+  | methods {t u : Ty} : Holds p rd (.method t u) → Holds p rd (.sig t u)
+  /- §I.8.7.1: "A signature type T is array-element-compatible-with a signature type U
+  if and only if T has underlying type V and U has underlying type W and either:" -/
+  /-- "1. V is compatible-with W; or" -/
+  | elements {t u : Ty} : Holds p rd (.sig (underlying t) (underlying u)) → Holds p rd (.elem t u)
+  /-- "2. V and W have the same reduced type." -/
+  | bits {t u : Ty} : reduced (underlying t) = reduced (underlying u) → Holds p rd (.elem t u)
+  /-- §I.8.7.1: "A method signature type T is method-signature compatible-with a method
+  signature type U if and only if: 1. For each signature, independently, if the
+  signature is for an instance method it carries the type of this. […] 2. The calling
+  conventions of T and U shall match exactly, ignoring the distinction between static
+  and instance methods … 3. For each parameter type of P of T, and corresponding type Q
+  of U, P is assignable-to Q. 4. For the return type P of T, and return type Q of U, Q
+  is assignable-to P."
+
+  Rule 1: each receiver is static or carried as the first parameter (finding F-046).
+  Rule 2: the two share one convention key (finding F-044). Rule 3: the parameter lists
+  are paired off to the end of both, so they have the same length (finding F-043). The
+  directions of rules 3 and 4 are the standard's, as printed. -/
+  | signature {c : ConventionKey} {i j : Receiver} {a b : Args} {t u : Ty} :
+      (i = .staticMethod ∨ i = .included) → (j = .staticMethod ∨ j = .included) →
+      Holds p rd (.params a b) → Holds p rd (.assign u t) →
+      Holds p rd (.method (.method c i a t) (.method c j b u))
+  /-- Rule 3 of method-signature compatible-with, when no parameter is left. -/
+  | noParams : Holds p rd (.params .nil .nil)
+  /-- Rule 3, for one pair of corresponding parameters. -/
+  | nextParam {t u : Ty} {a b : Args} : Holds p rd (.assign t u) → Holds p rd (.params a b) →
+      Holds p rd (.params (.cons t a) (.cons u b))
+  /- §I.8.7.2: "A location type T is compatible-with a location type U if and only if
+  one of the following holds." -/
+  /-- "1. T and U are not managed pointer types and T is compatible-with U according to
+  the definition in §I.8.7.1." -/
+  | ordinary {t u : Ty} : managed rd t = false → managed rd u = false → Holds p rd (.sig t u) →
+      Holds p rd (.loc t u)
+  /-- "2. T and U are both managed pointer types and T is pointer-element-compatible-with
+  U." -/
+  | pointers {v w : Ty} : Holds p rd (.pointer (.byref v) (.byref w)) →
+      Holds p rd (.loc (.byref v) (.byref w))
+  /-- "A managed pointer type T is pointer-element-compatible-with a managed pointer type
+  U if and only if T has verification type V and U has verification type W and V is
+  identical to W." (§I.8.7.2) -/
+  | pointerEq {v w : Ty} : verificationIn rd (.byref v) = verificationIn rd (.byref w) →
+      Holds p rd (.pointer (.byref v) (.byref w))
+  /- §I.8.7.3: "A location type T is assignable-to a location type U if one of the
+  following holds:" -/
+  /-- "1. T is identical to U." -/
+  | identity {t : Ty} : Holds p rd (.assign t t)
+  /-- "2. There exists some V such that T is assignable-to V and V is assignable-to U." -/
+  | chain {t v u : Ty} : Holds p rd (.assign t v) → Holds p rd (.assign v u) →
+      Holds p rd (.assign t u)
+  /-- "3. T has intermediate type V, U has intermediate type W, and V is identical to W." -/
+  | representation {t u : Ty} : intermediateIn rd t = intermediateIn rd u → Holds p rd (.assign t u)
+  /-- "4. T has intermediate type native int and U has intermediate type int32, or
+  vice-versa." The first half. -/
+  | native32 {t u : Ty} : intermediateIn rd t = .integer .native false →
+      intermediateIn rd u = .integer .w32 false → Holds p rd (.assign t u)
+  /-- Rule 4, "or vice-versa". -/
+  | toNative {t u : Ty} : intermediateIn rd t = .integer .w32 false →
+      intermediateIn rd u = .integer .native false → Holds p rd (.assign t u)
+  /-- "5. T is compatible-with U." Compatible-with on location types (§I.8.7.2). -/
+  | compatible {t u : Ty} : Holds p rd (.loc t u) → Holds p rd (.assign t u)
+  /- §III.1.8.1.2.3: "A type Q is verifier-assignable-to R (sometimes written R := Q)
+  if and only if T is the verification type of Q, and U is the verification type of R,
+  and at least one of the following holds:" -/
+  /-- "1. T is identical to U." -/
+  | equal {t : Ty} : Holds p rd (.ver t t)
+  /-- "2. There exists some V such that T is verifier-assignable-to V and V is
+  verifier-assignable-to U." Verifier-assignable-to is the rules applied to
+  verification types, so each of the three is taken to its verification type. -/
+  | via {t v u : Ty} : Holds p rd (.ver (verificationIn rd t) (verificationIn rd v)) →
+      Holds p rd (.ver (verificationIn rd v) (verificationIn rd u)) → Holds p rd (.ver t u)
+  /-- "3. T is assignable-to U according to the rules in §I.8.7.3." -/
+  | assignment {t u : Ty} : Holds p rd (.assign t u) → Holds p rd (.ver t u)
+  /-- "4. T is a controlled-mutability managed pointer type to type V and U is a
+  controlled-mutability managed pointer type to type W and V is
+  pointer-element-assignable-to W." Pointer-element-assignable-to is read as
+  pointer-element-compatible-with on V& and W& (finding F-039). -/
+  | controlled {v w : Ty} : Holds p rd (.pointer (.byref v) (.byref w)) →
+      Holds p rd (.ver (.controlled v) (.controlled w))
+  /-- "5. T is a managed pointer type V& and U is a controlled-mutability managed
+  pointer type to type W and V is pointer-element-assignable-to W." -/
+  | restrict {v w : Ty} : Holds p rd (.pointer (.byref v) (.byref w)) →
+      Holds p rd (.ver (.byref v) (.controlled w))
+  /-- "6. T is boxed V and U is the immediate base class of V." The immediate base
+  class of V is the base class of its boxed form (finding F-045), which exists only
+  when V is a value type that can be boxed (finding F-033, ruled). -/
+  | boxParent {v u : Ty} : directBase p (.boxed v) = some u → Holds p rd (.ver (.boxed v) u)
+  /-- "7. T is boxed V and U is an interface directly implemented by V." Only when V is
+  a value type that can be boxed (finding F-033, ruled). -/
+  | boxInterface {v u : Ty} : boxableValue v = true → u ∈ interfaces p v →
+      Holds p rd (.ver (.boxed v) u)
+  /-- "8. T is boxed X for a generic parameter X and V is a generic constraint declared
+  on parameter X." V is read as U (finding F-040). -/
+  | constraintType {n : Nat} {u : Ty} : u ∈ p.constraints n → Holds p rd (.ver (.boxed (.param n)) u)
+  /-- "9. T is the null type, and U is a reference type." -/
+  | nullRef {u : Ty} : reference u = true → Holds p rd (.ver .null u)
+```
+
+<a id="Codicil.Types.VerifierIn"></a>
+
+```lean
+/-- Verifier-assignable-to under a reading: "Q is verifier-assignable-to R … if and
+only if T is the verification type of Q, and U is the verification type of R, and" one
+of the rules holds of T and U (§III.1.8.1.2.3). -/
+abbrev VerifierIn (p : Program) (rd : Reading) (q r : Ty) : Prop :=
+  Holds p rd (.ver (verificationIn rd q) (verificationIn rd r))
+```
+
+### `Codicil/Types/Types.lean`
+
+<a id="Codicil.Types.Width"></a>
+
+```lean
+/-- The width of a built-in integer type (Table I.1, §I.8.2.2). -/
+inductive Width where
+  | w8 | w16 | w32 | w64 | native
+  deriving DecidableEq, Repr
+```
+
+<a id="Codicil.Types.TypeKind"></a>
+
+```lean
+/-- The kind of a declared type that is named: a class, a delegate, an interface,
+or a value type (§I.8.9). Enumerations have their own constructors of `Ty`. -/
+inductive TypeKind where
+  | classType | delegate | iface | value
+  deriving DecidableEq, Repr
+```
+
+<a id="Codicil.Types.ArrayShape"></a>
+
+```lean
+/-- An array type is a vector, one of the "single dimensional, zero-based arrays
+(also known as vectors)", or a general array of some rank (§I.8.9.1). The rank of a
+general array is `rankMinusOne + 1`: "Zero-dimensional arrays are not supported"
+(§I.8.9.1). -/
+inductive ArrayShape where
+  | vector
+  | general (rankMinusOne : Nat)
+  deriving DecidableEq, Repr
+```
+
+<a id="Codicil.Types.ConventionKey"></a>
+
+```lean
+/-- What a method signature type records of its calling convention: whether it is
+managed (the augments document, "Function Pointer Type Identity": "the only important
+bit is whether the calling convention is managed or unmanaged"), the number of generic
+parameters, and where a variable argument list starts, if it has one. Author 2 kept
+the last two as parts of the signature (finding F-044). -/
+structure ConventionKey where
+  managed : Bool
+  genericArity : Nat
+  varargAfter : Option Nat
+  deriving DecidableEq, Repr
+```
+
+<a id="Codicil.Types.Receiver"></a>
+
+```lean
+/-- How a method signature carries `this` (§I.8.7.1, method-signature
+compatible-with, rule 1 and its note). `included`: the signature is for an instance
+method and its first parameter is the type of `this`. `explicitVariable`: a variable
+whose signature has HASTHIS with EXPLICITTHIS, which the note says is "unsupported by
+method-signature compatible-with" (finding F-046). `missing`: the type of `this` is not
+known. -/
+inductive Receiver where
+  | staticMethod | included | missing | explicitVariable
+  deriving DecidableEq, Repr
+```
+
+<a id="Codicil.Types.Ty"></a>
+
+```lean
+/-- The types. Names are resolved: a declared type is identified by a number. A
+built-in type and its name in the class library (Table I.1) are written the same way.
+`void` marks a method that returns no value; no location or value has it (§I.8.7,
+paragraph 1). -/
+inductive Ty where
+  /-- A built-in integer type; `unsigned` for the unsigned ones. -/
+  | integer (width : Width) (unsigned : Bool)
+  /-- An enumeration over an integer type (§II.14.3). -/
+  | enumeration (name : Nat) (width : Width) (unsigned : Bool)
+  /-- An enumeration over `bool` (§II.14.3). -/
+  | boolEnum (name : Nat)
+  /-- An enumeration over `char` (§II.14.3). -/
+  | charEnum (name : Nat)
+  | boolean | character | f32 | f64
+  /-- The floating-point type F (§I.8.7, "Treatment of floating-point types"). It is
+  an intermediate type and not a storage type. -/
+  | floating
+  | typedref
+  /-- A possibly instantiated class, delegate, interface or value type. -/
+  | named (kind : TypeKind) (name : Nat) (args : Args)
+  /-- A generic parameter. The number identifies the parameter with its binder. -/
+  | param (id : Nat)
+  | array (shape : ArrayShape) (elem : Ty)
+  /-- An unmanaged pointer type `T*` (§I.8.9.2). -/
+  | unmanaged (elem : Ty)
+  /-- A managed pointer type `T&` (§I.8.2.1.1). -/
+  | byref (elem : Ty)
+  /-- A controlled-mutability managed pointer to `elem` (§III.1.8.1.2.2). -/
+  | controlled (elem : Ty)
+  /-- The boxed form of `elem` (§I.8.2.4, §III.1.8.1.1). It is defined for a value
+  type other than a typed reference, and for a generic parameter, only (`HasBoxedForm`,
+  finding F-033). -/
+  | boxed (elem : Ty)
+  /-- The null type (§III.1.8.1.2.1). -/
+  | null
+  | void
+  /-- A method signature type: the type of a method pointer. -/
+  | method (key : ConventionKey) (receiver : Receiver) (params : Args) (result : Ty)
+  deriving DecidableEq
+```
+
+<a id="Codicil.Types.Args"></a>
+
+```lean
+/-- A list of types. -/
+inductive Args where
+  | nil
+  | cons (head : Ty) (tail : Args)
+  deriving DecidableEq
+```
+
+<a id="Codicil.Types.Variance"></a>
+
+```lean
+/-- The variance declared on a generic parameter (§I.8.7.1, rule 8; §II.9.5). -/
+inductive Variance where
+  | invariant | covariant | contravariant
+  deriving DecidableEq, Repr
+```
+
+<a id="Codicil.Types.Program"></a>
+
+```lean
+/-- What a program declares. The base type and the interfaces are given already
+instantiated: `extendsAt n a` is the type that `n` applied to the arguments `a`
+extends, "with any occurrence of X1,...,Xn in S1,...,Sm replaced by the corresponding
+T1,...,Tn" (§I.8.7, direct base class, rule 3), and `implementsAt t` the interfaces
+that `t` is declared to implement, or to require if it is an interface, likewise
+instantiated (§I.8.7, interfaces directly implemented, rule 1). `implementsAt` also
+gives the interfaces of the built-in value types, from their declarations in the class
+library. `variance n` lists the declared generic parameters of `n` with their variance,
+and `constraints x` the type constraints declared on the generic parameter `x`. -/
+structure Program where
+  objectName : Nat
+  arrayName : Nat
+  valueName : Nat
+  enumName : Nat
+  listName : Nat
+  extendsAt : Nat → Args → Option Ty
+  implementsAt : Ty → List Ty
+  variance : Nat → List Variance
+  constraints : Nat → List Ty
+```
+
+<a id="Codicil.Types.ValueType"></a>
+
+```lean
+/-- Is the type a value type? The built-in value types of Table I.1, the
+enumerations, and the declared value types. F is not: it is not a storage type
+(§I.8.7, informative text, "intermediate types"). -/
+def ValueType : Ty → Prop
+  | .integer .. | .enumeration .. | .boolEnum _ | .charEnum _ | .boolean | .character
+  | .f32 | .f64 | .typedref => True
+  | .named k _ _ => k = .value
+  | _ => False
+```
+
+<a id="Codicil.Types.valueType"></a>
+
+```lean
+/-- The executable form of `ValueType`. -/
+def valueType : Ty → Bool
+  | .integer .. | .enumeration .. | .boolEnum _ | .charEnum _ | .boolean | .character
+  | .f32 | .f64 | .typedref => true
+  | .named k _ _ => k == .value
+  | _ => false
+```
+
+<a id="Codicil.Types.BoxableValue"></a>
+
+```lean
+/-- The value types that can be boxed: every value type except a typed reference.
+§I.8.2.4 lists the boxable types, and the first is "A value type (including
+instantiations of generic value types) excluding typed references". §I.8.6.1.3 says of
+the typed reference type that "It shall not be boxed", and the augments document,
+under "Ref Fields", moves that sentence to §I.8.6.1.1 and keeps those words. The
+maintainer ruled on finding F-033 that a typed reference has no boxed form (R-002). -/
+def BoxableValue : Ty → Prop
+  | .typedref => False
+  | t => ValueType t
+```
+
+<a id="Codicil.Types.boxableValue"></a>
+
+```lean
+/-- The executable form of `BoxableValue`. -/
+def boxableValue : Ty → Bool
+  | .typedref => false
+  | t => valueType t
+```
+
+<a id="Codicil.Types.UnmanagedReading"></a>
+
+```lean
+/-- Where an unmanaged pointer type becomes native int, if it does (the library's
+finding F-011). §I.12.1.1.1 says that unmanaged pointer types "are translated into type
+native unsigned int for use by the VES"; the standard does not say whether that happens
+at the verification type or only at the intermediate type.
+
+* `atVerification`: the verification type of an unmanaged pointer type is native int,
+  and so its intermediate type is too (the working choice).
+* `atIntermediate`: the verification type is the pointer type itself, by rule 3 of the
+  verification type, and only the intermediate type is native int.
+* `never`: the pointer type is its own verification and intermediate type (the reading
+  of both authors). -/
+inductive UnmanagedReading where
+  | atVerification | atIntermediate | never
+  deriving DecidableEq, Repr
+```
+
+<a id="Codicil.Types.Reading"></a>
+
+```lean
+/-- The answers to the questions that change the relations.
+
+* `rule6Vectors`: does rule 6 of compatible-with relate vectors as well as general
+  arrays (finding F-030)?
+* `controlledAsManaged`: do the rules of §I.8.7 for managed pointers apply to
+  controlled-mutability managed pointers (finding F-032)?
+* `unmanaged`: where does an unmanaged pointer type become native int (the library's
+  finding F-011)?
+
+Finding F-031 (is a boxed generic parameter assignable-to its constraints?) does not
+appear here: its other reading is stated as a separate rule, `BoxedConstraintRule`, in
+`Codicil/Types/Relations.lean`. -/
+structure Reading where
+  rule6Vectors : Bool
+  controlledAsManaged : Bool
+  unmanaged : UnmanagedReading
+  deriving DecidableEq, Repr
 ```
 

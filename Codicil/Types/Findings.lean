@@ -24,7 +24,11 @@ Three questions are already findings of the library, and are not repeated here:
 * F-013 (`Codicil/Families/Constrained.lean`): "subclass" in the rule for
   `constrained.` read as verifier-assignable-to; it bears on finding F-033 here.
 
-No clause cites these findings yet: no rule written so far uses the definitions.
+No clause cites these findings yet. The rules for the loads and stores
+(`Codicil/Families/LoadsStores.lean`) use the definitions: they take the program and the
+reading as inputs, and the open points of each such family name the findings that bear
+on its rule. The effect of some readings on those rules has not been worked out, and a
+clause may not cite a finding that has such a reading.
 
 Beside its definitions and laws, each module of `Codicil/Types/` lists what each rests
 on, as records of type `Codicil.Stated`: the declarations a record covers, the places
@@ -68,7 +72,9 @@ inductive FindingId where
   | covariantReturnRule
   deriving DecidableEq, Repr
 
-private def unused : Option String := some "No rule written so far uses this definition."
+private def unused : Option String := some "No clause cites this finding yet. The rules \
+  that use the shared definitions on types take the program and the reading as inputs; the \
+  open points of each such family name the findings that bear on its rule."
 
 def FindingId.info : FindingId → Finding
   | .closestSupertype =>

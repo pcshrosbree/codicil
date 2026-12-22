@@ -29,6 +29,10 @@ inductive Authorship where
   drafts, to carry out a decision of the maintainer. It is not the product of two
   independent readings. -/
   | afterDecision
+  /-- Written by the reader who reconciled the two authors' drafts, to join what
+  the two drafts state. It adds no reading of the sources: what it states is
+  proved from the drafts. It is not the product of two independent readings. -/
+  | joined
   deriving DecidableEq, Repr
 
 /-- One family of instructions. -/

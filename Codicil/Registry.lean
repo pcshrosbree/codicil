@@ -613,7 +613,7 @@ theorem definition_findings_listed :
     (definitions.all fun d => d.findings.all fun n => findingNumbers.contains n) = true := by
   refine all_flatten_of definitionParts _ fun part h => ?_
   simp only [definitionParts, List.mem_cons, List.not_mem_nil, or_false] at h
-  rcases h with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> decide
+  rcases h with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> decide
 
 /-- What kind of thing cites the sources. -/
 inductive CitingKind where
@@ -788,7 +788,7 @@ def typeAugmentNotes : List (List AugmentNote) :=
       , "Codicil.Types.Decide.Universe.UniverseCloses"
       , "Codicil.Types.Decide.Universe.Suffices"
       , "Codicil.Types.Decide.Universe.GoalsClose"
-      , "Codicil.Types.Decide.flatChecked"
+      , "Codicil.Types.Decide.Universe.UpsFlat"
       , "Codicil.Types.Decide.Local.Adequate"
       , "Codicil.Types.Decide.Local.conclusive" ]
   , notesFor 955
@@ -832,7 +832,7 @@ def typeAugmentNotes : List (List AugmentNote) :=
       , "Codicil.Types.Decide.Universe.UniverseCloses"
       , "Codicil.Types.Decide.Universe.Suffices"
       , "Codicil.Types.Decide.Universe.GoalsClose"
-      , "Codicil.Types.Decide.flatChecked"
+      , "Codicil.Types.Decide.Universe.UpsFlat"
       , "Codicil.Types.Decide.Local.Adequate"
       , "Codicil.Types.Decide.Local.conclusive" ]
   , notesFor 1019
@@ -873,7 +873,7 @@ def typeAugmentNotes : List (List AugmentNote) :=
       , "Codicil.Types.Decide.Universe.UniverseCloses"
       , "Codicil.Types.Decide.Universe.Suffices"
       , "Codicil.Types.Decide.Universe.GoalsClose"
-      , "Codicil.Types.Decide.flatChecked"
+      , "Codicil.Types.Decide.Universe.UpsFlat"
       , "Codicil.Types.Decide.Local.Adequate"
       , "Codicil.Types.Decide.Local.conclusive" ]
   , notesFor 1022
@@ -958,7 +958,7 @@ theorem no_augment_overlooked : (citing.all fun u => u.overlooked.isEmpty) = tru
     repeat' apply And.intro
     all_goals decide
   · simp only [definitionParts, List.mem_cons, List.not_mem_nil, or_false] at h
-    rcases h with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> decide
+    rcases h with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> decide
 
 /-- Every note is for something that exists and a heading that exists, and is
 needed: the heading touches a section it cites, and it does not cite the
@@ -997,6 +997,6 @@ theorem augment_places_known :
     repeat' apply And.intro
     all_goals decide
   · simp only [definitionParts, List.mem_cons, List.not_mem_nil, or_false] at h
-    rcases h with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> decide
+    rcases h with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> decide
 
 end Codicil

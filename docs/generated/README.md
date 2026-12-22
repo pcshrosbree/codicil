@@ -16,7 +16,18 @@ These are worked rules, written to show [the rule format](../rule-format.md). Th
 | Family | Forms covered | Written by |
 |---|---|---|
 | [ldloc](rules/ldloc.md) | `ldloc indx`, `ldloc.s indx`, `ldloc.0`, `ldloc.1`, `ldloc.2`, `ldloc.3` | one author, as an example |
-| [stloc](rules/stloc.md) | `stloc indx`, `stloc.s indx`, `stloc.0`, `stloc.1`, `stloc.2`, `stloc.3` | one author so far; to be compared with two independent drafts |
+| [ldloca](rules/ldloca.md) | `ldloca indx`, `ldloca.s indx` | two blind authors |
+| [stloc](rules/stloc.md) | `stloc indx`, `stloc.s indx`, `stloc.0`, `stloc.1`, `stloc.2`, `stloc.3` | two blind authors |
+| [ldarg](rules/ldarg.md) | `ldarg num`, `ldarg.s num`, `ldarg.0`, `ldarg.1`, `ldarg.2`, `ldarg.3` | two blind authors |
+| [ldarga](rules/ldarga.md) | `ldarga argNum`, `ldarga.s argNum` | two blind authors |
+| [starg](rules/starg.md) | `starg num`, `starg.s num` | two blind authors |
+| [ldc.i4](rules/ldc.i4.md) | `ldc.i4 num`, `ldc.i4.s num`, `ldc.i4.m1`, `ldc.i4.M1`, `ldc.i4.0`, `ldc.i4.1`, `ldc.i4.2`, `ldc.i4.3`, `ldc.i4.4`, `ldc.i4.5`, `ldc.i4.6`, `ldc.i4.7`, `ldc.i4.8` | two blind authors |
+| [ldc.i8](rules/ldc.i8.md) | `ldc.i8 num` | two blind authors |
+| [ldnull](rules/ldnull.md) | `ldnull` | two blind authors |
+| [ldstr](rules/ldstr.md) | `ldstr string` | two blind authors |
+| [dup](rules/dup.md) | `dup` | two blind authors |
+| [pop](rules/pop.md) | `pop` | two blind authors |
+| [nop](rules/nop.md) | `nop` | two blind authors |
 | [add](rules/add.md) | `add` | one author so far; to be compared with two independent drafts |
 | [call](rules/call.md) | `call method` | one author so far; to be compared with two independent drafts |
 | [callvirt](rules/callvirt.md) | `callvirt method` | one author so far; to be compared with two independent drafts |
@@ -38,7 +49,7 @@ Other indexes and reference pages:
 - [the definitions the rules use](definitions.md)
 - [the axiom audit](axiom-audit.txt): the axioms the proofs depend on
 
-8 families of instructions, 2 groups of shared clauses, 61 clauses and 74 findings.
+19 families of instructions, 2 groups of shared clauses, 108 clauses and 92 findings.
 
 Section 10 of [the rule format](../rule-format.md) lists what is proved about the form of the rules whenever the library is built. Those proofs check the form of the rules and of what is recorded about them, such as their sources and findings, not whether a rule reads the standard correctly.
 
