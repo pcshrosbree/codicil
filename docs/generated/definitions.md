@@ -5124,8 +5124,8 @@ Three further cases depend on the reading in force.
   rule 2 is for ordinary managed pointers only, so by rule 3 the verification type is
   the pointer itself. Under `Reading.controlledAsOrdinary` its element is reduced as
   rule 2 says, and the pointer stays controlled.
-* An unmanaged pointer type (the library's finding F-011, in
-  `Codicil/Families/Ldind.lean`). §I.12.1.1.1, last paragraph: "The metadata allows
+* An unmanaged pointer type (the library's finding F-011). §I.12.1.1.1, last
+  paragraph: "The metadata allows
   unmanaged pointers to be represented in a strongly typed manner, but these types are
   translated into type native unsigned int for use by the VES." §III.1.1 lists among
   the basic CLI types "Pointer types ( native unsigned int and &) without distinction
