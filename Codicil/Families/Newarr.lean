@@ -47,6 +47,7 @@ def Clause.info : Clause → ClauseInfo Cited
       text := "the type is not byref-like, nor a generic parameter that allows byref-like types"
       sources :=
         [ .text (.augment "Ref Fields" "I.8.2.1.1 Managed pointers and related types" .I [8, 2, 1, 1])
+        , .text (std .II [10, 1, 7] "the production GenParAttribs and the meaning of each special constraint, none of which is about byref-like types; the augments document adds one")
         , .text (.augment "ByRefLike types in generics" "II.10.1.7" .II [10, 1, 7])
         , .text (std .I [8, 2, 1, 1] "last paragraph")
         , .finding (.own .byrefLikeElement) ]

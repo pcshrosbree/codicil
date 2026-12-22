@@ -37,10 +37,22 @@ The rules here are of two kinds, and the column *Written by* tells them apart. A
 | [shl](rules/shl.md) | `shl` | two blind authors |
 | [ceq](rules/ceq.md) | `ceq` | two blind authors |
 | [conv](rules/conv.md) | `conv.i`, `conv.i8`, `conv.u`, `conv.u2`, `conv.u8` | two blind authors |
+| [box](rules/box.md) | `box typeTok` | two blind authors |
+| [initobj](rules/initobj.md) | `initobj typeTok` | two blind authors |
+| [isinst](rules/isinst.md) | `isinst typeTok` | two blind authors |
+| [ldflda](rules/ldflda.md) | `ldflda field` | two blind authors |
+| [ldsfld](rules/ldsfld.md) | `ldsfld field` | two blind authors |
+| [stfld](rules/stfld.md) | `stfld field` | two blind authors |
+| [ldobj](rules/ldobj.md) | `ldobj typeTok` | two blind authors |
+| [stind](rules/stind.md) | `stind.i4`, `stind.i8` | two blind authors |
+| [newarr](rules/newarr.md) | `newarr etype` | two blind authors |
+| [newobj](rules/newobj.md) | `newobj ctor` | two blind authors |
+| [stelem](rules/stelem.md) | `stelem.ref` | two blind authors |
+| [ldtoken](rules/ldtoken.md) | `ldtoken token` | two blind authors |
 | [call](rules/call.md) | `call method` | one author so far; to be compared with two independent drafts |
 | [callvirt](rules/callvirt.md) | `callvirt method` | one author so far; to be compared with two independent drafts |
 | [leave](rules/leave.md) | `leave target`, `leave.s target` | one author so far; to be compared with two independent drafts |
-| [ldind](rules/ldind.md) | `ldind.i1`, `ldind.u1`, `ldind.i2`, `ldind.u2`, `ldind.i4`, `ldind.u4`, `ldind.i8`, `ldind.u8`, `ldind.i`, `ldind.r4`, `ldind.r8`, `ldind.ref` | one author so far; to be compared with two independent drafts |
+| [ldind](rules/ldind.md) | `ldind.i1`, `ldind.i2`, `ldind.i4`, `ldind.i8`, `ldind.u1`, `ldind.u2`, `ldind.u4`, `ldind.r4`, `ldind.u8`, `ldind.r8`, `ldind.i`, `ldind.ref` | two blind authors |
 | [constrained](rules/constrained.md) | `constrained. thisType callvirt method` | one author so far; to be compared with two independent drafts |
 
 A clause is one named condition or step of a rule. Clauses that several rules share, each group written once:
@@ -57,7 +69,7 @@ Other indexes and reference pages:
 - [the definitions the rules use](definitions.md)
 - [the axiom audit](axiom-audit.txt): the axioms the proofs depend on
 
-27 families of instructions, 2 groups of shared clauses, 158 clauses and 112 findings.
+39 families of instructions, 2 groups of shared clauses, 280 clauses and 147 findings.
 
 Section 10 of [the rule format](../rule-format.md) lists what is proved about the form of the rules whenever the library is built. Those proofs check the form of the rules and of what is recorded about them, such as their sources and findings, not whether a rule reads the standard correctly.
 

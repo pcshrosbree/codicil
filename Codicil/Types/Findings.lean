@@ -27,11 +27,12 @@ of `starg` and `stloc` that test
 verifier-assignable-to cite F-011 and the fourteen findings here of which some
 reading changes a store: F-030, F-031, F-036 to F-038, F-040, F-041, F-043 to F-047,
 F-049 and F-051. The clauses that say what `ldarg`, `ldarga` and `ldloca` push cite F-011
-and F-037. The other twelve findings are cited by no clause, and the `pending` text of
-each says why (`findings_pending` lists them). F-028, F-029, F-034 and F-035 are about the
+and F-037. The clause that tests delegate-assignable-to cites F-052. The other eleven
+findings are cited by no clause, and the `pending` text of each says why
+(`findings_pending` lists them). F-028, F-029, F-034 and F-035 are about the
 merge, which no rule uses yet. F-032, F-033, F-039, F-042, F-048 and F-050 have readings
-that change no verdict of a load or a store. F-052 and F-053 are about relations that the
-library does not define. A reading marked `notEstablished` in one of the six says what was
+that change no verdict of a load or a store. F-053 is about a relation that the library
+does not define. A reading marked `notEstablished` in one of the six says what was
 worked out for the loads and stores. Where a finding says that a statement is argued, the
 library has no proof of it.
 
@@ -887,19 +888,16 @@ def FindingId.info : FindingId → Finding
         target an object and expects a string back. The question of width in F-051 arises \
         here in the same way, since these rules use assignable-to as well: it matters where \
         no conversion to the target's own types is made."
-      workingChoice := "None yet: the library does not define delegate-assignable-to. It is to \
-        be written as printed, like method-signature compatible-with, until the maintainer \
-        rules."
+      workingChoice := "The relation is written as printed, like method-signature \
+        compatible-with, until the maintainer rules."
       alternatives :=
         [ { reading := "The directions are the reverse of those printed: each parameter type of \
               the delegate is assignable-to the target's, and the target's return type is \
               assignable-to the delegate's."
-            effect := .notEstablished }
+            effect := .rejectsMore }
         , { reading := "The reversed directions, with compatible-with in place of \
               assignable-to, so that no value changes width."
-            effect := .notEstablished } ]
-      pending := some "The library does not define delegate-assignable-to yet. The rule for \
-        newobj on a delegate type will need it." }
+            effect := .rejectsMore } ] }
   | .covariantReturnRule =>
     { number := 53
       kind := .conflict
@@ -955,15 +953,14 @@ theorem findings_numbered :
 /-- Every finding gives at least one other reading. -/
 theorem findings_have_readings : findingsHaveReadings FindingId = true := by decide
 
-/-- The findings that say why no clause cites them. A clause of the loads and stores cites
-each of the other fourteen; `findings_cited_or_pending` in `Codicil/Registry.lean` checks
+/-- The findings that say why no clause cites them. A clause cites each of the other
+fifteen; `findings_cited_or_pending` in `Codicil/Registry.lean` checks
 that. -/
 theorem findings_pending :
     (FindingId.all.filter fun f => (FindingId.info f).pending.isSome)
       = [ .closestSupertype, .boxedParamObjectType, .controlledPointers, .boxedForm
         , .mergeNotLeast, .mergeNotComplete, .pointerElementAssignable, .floatStackType
-        , .transientDomains, .builtinEnumeration, .delegateDirections
-        , .covariantReturnRule ] := by
+        , .transientDomains, .builtinEnumeration, .covariantReturnRule ] := by
   decide
 
 end Codicil.Types

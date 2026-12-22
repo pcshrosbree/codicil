@@ -58,6 +58,7 @@ def Clause.info : Clause → ClauseInfo Cited
         [ .text (std .III [4, 1] "Verifiability, last sentence (\"The type operand typeTok shall not be a byref-like type.\")")
         , .text (std .I [8, 2, 4] "the list of boxable types, item 1 (\"Boxing a byref-like type is not verifiable (§I.8.2.1.1).\")")
         , .text (.augment "Ref Fields" "I.8.2.1.1 Managed pointers and related types" .I [8, 2, 1, 1])
+        , .text (std .II [10, 1, 7] "the production GenParAttribs and the meaning of each special constraint, none of which is about byref-like types; the augments document adds one")
         , .text (.augment "ByRefLike types in generics" "II.10.1.7" .II [10, 1, 7])
         , .finding (.own .byrefLikeBox) ]
       leftOut := some "Which value types are byref-like, and which generic parameters allow such a \

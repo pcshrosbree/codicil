@@ -255,7 +255,7 @@ May ldarga or ldloca take the address of a slot whose type is a method pointer? 
 
 **Ruling.** None yet.
 
-**Clauses.** [`ldloca.method`](rules/ldloca.md#ldloca.method), [`ldarga.method`](rules/ldarga.md#ldarga.method)
+**Clauses.** [`ldloca.method`](rules/ldloca.md#ldloca.method), [`ldarga.method`](rules/ldarga.md#ldarga.method), [`ldflda.notReference`](rules/ldflda.md#ldflda.notReference)
 
 ## F-107
 
@@ -440,7 +440,7 @@ The Description of stloc says that "The type of value shall match the type of th
 
 **Ruling.** None yet.
 
-**Clauses.** [`stloc.notControlled`](rules/stloc.md#stloc.notControlled), [`starg.notControlled`](rules/starg.md#starg.notControlled), [`dup.notControlled`](rules/dup.md#dup.notControlled), [`pop.notControlled`](rules/pop.md#pop.notControlled)
+**Clauses.** [`stloc.notControlled`](rules/stloc.md#stloc.notControlled), [`starg.notControlled`](rules/starg.md#starg.notControlled), [`dup.notControlled`](rules/dup.md#dup.notControlled), [`pop.notControlled`](rules/pop.md#pop.notControlled), [`box.notControlled`](rules/box.md#box.notControlled)
 
 ## F-117
 
@@ -553,7 +553,7 @@ ldftn pushes a method pointer, and "Verification tracks the method signature" of
 
 **Ruling.** None yet.
 
-**Clauses.** [`add.operands`](rules/add.md#add.operands), [`sub.operands`](rules/sub.md#sub.operands), [`mul.operands`](rules/mul.md#mul.operands), [`bitAnd.operands`](rules/and.md#bitAnd.operands), [`bitOr.operands`](rules/or.md#bitOr.operands), [`bitXor.operands`](rules/xor.md#bitXor.operands), [`shl.operands`](rules/shl.md#shl.operands), [`ceq.operands`](rules/ceq.md#ceq.operands), [`conv.operand`](rules/conv.md#conv.operand)
+**Clauses.** [`add.operands`](rules/add.md#add.operands), [`sub.operands`](rules/sub.md#sub.operands), [`mul.operands`](rules/mul.md#mul.operands), [`bitAnd.operands`](rules/and.md#bitAnd.operands), [`bitOr.operands`](rules/or.md#bitOr.operands), [`bitXor.operands`](rules/xor.md#bitXor.operands), [`shl.operands`](rules/shl.md#shl.operands), [`ceq.operands`](rules/ceq.md#ceq.operands), [`conv.operand`](rules/conv.md#conv.operand), [`initobj.address`](rules/initobj.md#initobj.address), [`ldflda.objKind`](rules/ldflda.md#ldflda.objKind), [`stfld.objKind`](rules/stfld.md#stfld.objKind), [`ldobj.address`](rules/ldobj.md#ldobj.address), [`stind.address`](rules/stind.md#stind.address), [`newarr.count`](rules/newarr.md#newarr.count), [`stelem.index`](rules/stelem.md#stelem.index), [`ldind.address`](rules/ldind.md#ldind.address)
 
 **Shared definitions.** [`Numeric.KindOf`](definitions.md#Codicil.Numeric.KindOf)
 
@@ -574,7 +574,7 @@ Which row and column of the tables is that of an unmanaged pointer that is still
 
 **Ruling.** None yet.
 
-**Clauses.** [`add.operands`](rules/add.md#add.operands), [`sub.operands`](rules/sub.md#sub.operands), [`mul.operands`](rules/mul.md#mul.operands), [`bitAnd.operands`](rules/and.md#bitAnd.operands), [`bitOr.operands`](rules/or.md#bitOr.operands), [`bitXor.operands`](rules/xor.md#bitXor.operands), [`shl.operands`](rules/shl.md#shl.operands), [`ceq.operands`](rules/ceq.md#ceq.operands), [`conv.operand`](rules/conv.md#conv.operand)
+**Clauses.** [`add.operands`](rules/add.md#add.operands), [`sub.operands`](rules/sub.md#sub.operands), [`mul.operands`](rules/mul.md#mul.operands), [`bitAnd.operands`](rules/and.md#bitAnd.operands), [`bitOr.operands`](rules/or.md#bitOr.operands), [`bitXor.operands`](rules/xor.md#bitXor.operands), [`shl.operands`](rules/shl.md#shl.operands), [`ceq.operands`](rules/ceq.md#ceq.operands), [`conv.operand`](rules/conv.md#conv.operand), [`initobj.address`](rules/initobj.md#initobj.address), [`ldflda.objKind`](rules/ldflda.md#ldflda.objKind), [`stfld.objKind`](rules/stfld.md#stfld.objKind), [`ldobj.address`](rules/ldobj.md#ldobj.address), [`stind.address`](rules/stind.md#stind.address), [`newarr.count`](rules/newarr.md#newarr.count), [`stelem.index`](rules/stelem.md#stelem.index), [`ldind.address`](rules/ldind.md#ldind.address)
 
 **Shared definitions.** [`Numeric.KindOf`](definitions.md#Codicil.Numeric.KindOf)
 
@@ -713,7 +713,7 @@ A value whose type is a generic parameter is on the stack with that type. When t
 
 **Ruling.** None yet.
 
-**Clauses.** [`add.operands`](rules/add.md#add.operands), [`sub.operands`](rules/sub.md#sub.operands), [`mul.operands`](rules/mul.md#mul.operands), [`bitAnd.operands`](rules/and.md#bitAnd.operands), [`bitOr.operands`](rules/or.md#bitOr.operands), [`bitXor.operands`](rules/xor.md#bitXor.operands), [`shl.operands`](rules/shl.md#shl.operands), [`ceq.operands`](rules/ceq.md#ceq.operands), [`conv.operand`](rules/conv.md#conv.operand)
+**Clauses.** [`add.operands`](rules/add.md#add.operands), [`sub.operands`](rules/sub.md#sub.operands), [`mul.operands`](rules/mul.md#mul.operands), [`bitAnd.operands`](rules/and.md#bitAnd.operands), [`bitOr.operands`](rules/or.md#bitOr.operands), [`bitXor.operands`](rules/xor.md#bitXor.operands), [`shl.operands`](rules/shl.md#shl.operands), [`ceq.operands`](rules/ceq.md#ceq.operands), [`conv.operand`](rules/conv.md#conv.operand), [`isinst.object`](rules/isinst.md#isinst.object), [`ldflda.objKind`](rules/ldflda.md#ldflda.objKind), [`stfld.objKind`](rules/stfld.md#stfld.objKind), [`newarr.count`](rules/newarr.md#newarr.count), [`stelem.index`](rules/stelem.md#stelem.index), [`stelem.object`](rules/stelem.md#stelem.object)
 
 **Shared definitions.** [`Numeric.KindOf`](definitions.md#Codicil.Numeric.KindOf)
 
@@ -911,6 +911,691 @@ Where add or sub of a managed pointer and an integer is admitted, Table III.2 gi
 
 **Shared definitions.** [`Numeric.White`](definitions.md#Codicil.Numeric.White)
 
+## F-140
+
+**Kind.** ambiguous
+
+**About.** §III.1.8.1.4, paragraph 2; §III.1.8, paragraphs 4-5; §III.4.1, Correctness and Verifiability; §III.4.6, Correctness and Verifiability; §III.3.62, Correctness and Verifiability; §III.4.21, Correctness and Verifiability; §III.4.27, Correctness and Verifiability
+
+May an uninitialized this be the operand of box, isinst, stind or stelem.ref, or an argument of newobj? §III.1.8.1.4 says that "No operations can be performed on an uninitialized this except for storing into and loading from the object’s fields". The sections of the instructions state no exception for a constructor. Author 2 raised this. Author 1's draft accepts such an operand, and does not mention the question. Findings F-103, F-104, F-108, F-110 and F-117 ask the same of the loads and stores, and F-120 of the numeric instructions.
+
+**Working choice.** Every instruction that takes the value as an operand is an operation on it, and is unverifiable, as for the loads and stores. The sentence is about what the verification algorithm does, so the code is unverifiable and not invalid.
+
+**Other readings.**
+
+- Boxing, testing, storing or passing the reference does nothing to the object, and is allowed. In a constructor, before the base class constructor is called, ldarg.0 and box of a class are then accepted. *Effect: it accepts something the working choice rejects.*
+- The prohibition is a condition of correct CIL: the instruction is invalid. *Effect: it changes only the verdict of a rejection (invalid or unverifiable).*
+
+**Ruling.** None yet.
+
+**Clauses.** [`box.initialized`](rules/box.md#box.initialized), [`isinst.initialized`](rules/isinst.md#isinst.initialized), [`stind.initialized`](rules/stind.md#stind.initialized), [`newobj.initialized`](rules/newobj.md#newobj.initialized), [`stelem.initialized`](rules/stelem.md#stelem.initialized)
+
+## F-141
+
+**Kind.** ambiguous
+
+**About.** §III.4.1, Verifiability, sentence 1 ("The top-of-stack shall be verifier-assignable-to the type represented by typeTok."); §III.4.1, Description, paragraph 2 ("If typeTok is a reference type"); §I.12.1.1.2, paragraph 1 ("references shall only be used on operations that indicate that they operate on reference types (e.g., ceq and ldind.ref), or on operations whose metadata indicates that references are allowed"); §III.1.8.1.2.3, rule 8; §II.9.11, the note on generic parameters as constraints
+
+May the value that box takes be an object reference where typeTok is not a reference type? §III.4.1 asks only that the value be verifier-assignable-to typeTok, in its Verifiability paragraph. §I.12.1.1.2 limits the operations that an object reference may be used on. Author 2 raised this, and made the second a condition of validity. Author 1 did not mention it.
+
+**Working choice.** The section of the instruction decides: the only condition on the value is that it is verifier-assignable-to typeTok, and by convention C-1 a value that is not makes the instruction unverifiable. box int32 of an object is unverifiable. box U of a boxed T is accepted where T is constrained to the generic parameter U, by rule 8 of verifier-assignable-to. This applies convention [C-1](../conventions.md).
+
+**Other readings.**
+
+- Author 2's: an object reference may be boxed only to a reference type, and box of one to any other type is invalid. The box U of a boxed T just named is then rejected, and box int32 of an object is invalid where the working choice makes it unverifiable. *Effect: it rejects something the working choice accepts.*
+
+**Ruling.** None yet.
+
+**Clauses.** [`box.assignable`](rules/box.md#box.assignable)
+
+## F-142
+
+**Kind.** ambiguous
+
+**About.** §III.4.1, Verifiability, last sentence ("The type operand typeTok shall not be a byref-like type."); §I.8.2.4, the list of boxable types, item 1 ("Boxing a byref-like type is not verifiable (§I.8.2.1.1).") and item 3; §II.10.1.7, the production GenParAttribs and the meaning of each special constraint, none of which is about byref-like types; the augments document adds one; Augments, ByRefLike types in generics, “II.10.1.7”, amending §II.10.1.7; Augments, Ref Fields, “I.8.2.1.1 Managed pointers and related types”, amending §I.8.2.1.1
+
+The augments document lets a generic parameter be instantiated with a byref-like type where a special constraint says so. This "expands the set of permissible types used by this parameters, but limits the potential instructions that can be used on instances of this generic parameter type". It does not say which instructions. Is box of such a parameter subject to the sentence on byref-like types? And is box of a byref-like type invalid, since "Byref-like types have the same restrictions as byrefs", and boxing a value of managed pointer type is disallowed? Both authors raised the first question, and answered differently.
+
+**Working choice.** Author 2's: box of a generic parameter that allows byref-like types is unverifiable, as box of a byref-like type is by the two sentences that name box. A generic parameter that does not allow them is boxed as any other.
+
+**Other readings.**
+
+- Author 1's: a generic parameter is not a byref-like type, whatever its constraints, and box of it is verifiable. *Effect: it accepts something the working choice rejects.*
+- Byref-like types have the restrictions of managed pointers: box of one, or of a parameter that allows one, is invalid. *Effect: it changes only the verdict of a rejection (invalid or unverifiable).*
+
+**Ruling.** None yet.
+
+**Clauses.** [`box.byrefLike`](rules/box.md#box.byrefLike)
+
+## F-143
+
+**Kind.** ambiguous
+
+**About.** §II.14.3, the paragraph "Enums obey additional restrictions beyond those on other value types.", last clause ("and they shall not be initialized with the initobj instruction"); §II.14.3, the paragraph on binding ("For all other purposes, including verification and execution of code, an unboxed enum freely interconverts with its underlying type."); §III.4.5, Correctness
+
+§II.14.3 says of enumerations that "they shall not be initialized with the initobj instruction". §III.4.5 does not repeat it. Does it forbid a typeTok that names an enumeration, or also the initialization of a location that is declared as one? Author 2 raised this. Author 1's draft accepts both, and does not mention the sentence.
+
+**Working choice.** A typeTok that names an enumeration makes initobj invalid. A location declared as an enumeration may be initialized with the underlying type as typeTok: the address of such a location is tracked as a pointer to the verification type, and §II.14.3 says that an unboxed enumeration "freely interconverts with its underlying type".
+
+**Other readings.**
+
+- Author 2's: the location counts as well. initobj int32 at the address of a location declared as an enumeration over int32 is then invalid. The tracked type of the address does not show it, so the fact is an input. *Effect: it rejects something the working choice accepts.*
+- The word "they" stands for the static literal fields named just before, and initobj of an enumeration is allowed. *Effect: it accepts something the working choice rejects.*
+
+**Ruling.** None yet.
+
+**Clauses.** [`initobj.notEnumeration`](rules/initobj.md#initobj.notEnumeration)
+
+## F-144
+
+**Kind.** ambiguous
+
+**About.** §III.3.62, Correctness, sentence 1, and Description ("Type-safe operation requires that the stind instruction be used in a manner consistent with the type of the pointer."); §III.4.13, Verifiability, sentence 1; §III.4.5, Verifiability, sentences 1-2 ("If typeTok is a non-reference type, the definition of subtyping implies that destType and typeTok shall be equal."); §I.8.7.3, rule 3; §I.8.7.2, the definition of pointer-element-compatible-with; §I.8.7, Definitions, "The verification type (§III.1.8.1.2.1) of a type T"; §III.3.44, Verifiability, sentence 1
+
+How wide may a load, a store or an initialization be? The paragraphs relate the types by assignable-to and verifier-assignable-to. By rule 3 of §I.8.7.3 two types with one intermediate type are assignable-to each other, so int32 is assignable-to int8 and float64 to float32. stind.i4, ldobj int32 and initobj int32 through an int8& then touch four bytes at the address of one. Is the relation meant as it is printed? For initobj the text adds that destType and typeTok "shall be equal", which it calls a consequence. Finding F-027 asks the same of ldind. Both authors raised it, and answered differently. Finding F-109 has a store to an argument or local variable, where the value is truncated to the type of the slot; here it is not.
+
+**Working choice.** As printed: assignable-to, or verifier-assignable-to where the text says that. stind.i4, ldobj int32 and initobj int32 through an int8& are accepted, and so are ldobj float64 and initobj float64 through a float32&. The sentence of §III.4.5 on equality is read as a remark on what the sentence before it implies, and adds no condition.
+
+**Other readings.**
+
+- The two types have equal verification types, as for pointer-element-compatible-with (§I.8.7.2). The accesses named above are then rejected. This is author 2's reading for stind, and author 2 makes the failure invalid. initobj bool at the address of a local variable of type bool is still accepted: ldloca tracks that address as int8&, and the verification type of bool is int8. *Effect: it rejects something the working choice accepts.*
+- Author 2's for initobj: a typeTok that is not a reference type is the type destType itself. initobj bool at the address of a bool local variable is then rejected too, since destType is int8 there. *Effect: it rejects something the working choice accepts.*
+
+**Ruling.** None yet.
+
+**Clauses.** [`initobj.assignable`](rules/initobj.md#initobj.assignable), [`ldobj.assignable`](rules/ldobj.md#ldobj.assignable), [`stind.correct`](rules/stind.md#stind.correct), [`stind.suffix`](rules/stind.md#stind.suffix)
+
+## F-145
+
+**Kind.** ambiguous
+
+**About.** Augments, Ref Fields, “III.1.1.5.2”, amending §III.1.1.5.2; §III.1.1.5.2, paragraph 1; §III.1.8.1.1, the paragraph on data values
+
+The augments document adds to §III.1.1.5.2 that managed pointers past the end of an object or an array "are permitted but not dereferenceable", and that null managed pointers "are permitted to be dereferenced resulting in a `NullReferenceException`". Is an instruction that dereferences a pointer past the end invalid? Author 2 raised this. Author 1's draft does not mention it.
+
+**Working choice.** Whether a pointer is past the end is a property of a value when the program runs, as alignment is. No rule tests it: a clause of each instruction that reads or writes through the address says so. ldflda computes an address, and has no such clause.
+
+**Other readings.**
+
+- Author 2's: the dereference of a pointer that may be past the end is invalid, on a fact given as input. ldind.i4 through an int32& that is past the end of an array is then rejected. *Effect: it rejects something the working choice accepts.*
+
+**Ruling.** None yet.
+
+**Clauses.** [`initobj.dereference`](rules/initobj.md#initobj.dereference), [`stfld.dereference`](rules/stfld.md#stfld.dereference), [`ldobj.dereference`](rules/ldobj.md#ldobj.dereference), [`stind.dereference`](rules/stind.md#stind.dereference), [`ldind.dereference`](rules/ldind.md#ldind.dereference)
+
+## F-146
+
+**Kind.** conflict
+
+**About.** §I.12.4.1.5.2, last paragraph ("For code to be verifiable (see §I.8.8) byref parameters shall only be passed to other methods or referenced via the appropriate stind or ldind instructions."); §I.12.4.1.5.2, the list after "The CLI provides instructions to support byref parameters", items 2-3; §I.12.1.6.2.3, item 2 ("use the ldarg instruction to load the address of the value type and then the ldobj instruction to load the value type onto the evaluation stack"), which is informative; §I.12.1.6.2.4, paragraph 1, last sentence ("the this pointer on a non-static method of a value type is a byref parameter of the value type rather than an ordinary by-value parameter"), which is informative; §III.4.13, Verifiability
+
+§I.12.4.1.5.2 says that verifiable code may only pass a byref parameter on, or use it with stind or ldind. Is initobj, ldobj, ldflda or stfld through such a parameter unverifiable? Five lines above that sentence, a list of the "instructions to support byref parameters" names "ldind.*, stind.*, ldfld, etc." and "copy value types (ldobj and cpobj)". And §I.12.1.6.2.4 calls the this of a method of a value type a byref parameter, so the sentence taken by its letter would make every access of such a method to a field of its own value unverifiable. Finding F-111 has the storing of such a pointer. Author 2 raised this. Author 1's draft does not mention it.
+
+**Working choice.** No clause: the two instructions of the sentence stand for the instructions that use what a pointer points to, as the list does. The sections of the four instructions state no such condition.
+
+**Other readings.**
+
+- Author 2's: the sentence is applied to the letter, to the parameter and its copies, on a fact given as input. ldobj of a value type through a byref parameter is then unverifiable. *Effect: it rejects something the working choice accepts.*
+
+**Ruling.** None yet.
+
+**Clauses.** None yet. No clause cites this finding: under the working choice there is no condition to state, and the origin of an address is not in the state.
+
+## F-147
+
+**Kind.** silent
+
+**About.** §III.4.6, Description, paragraph 1; §III.4.6, Correctness; §I.8.2.4, the list of boxable types
+
+isinst asks only for "a valid typeref or typedef or typespec token". Its Description reads a value type or a generic parameter as its boxed form. It says nothing of a typeTok that is a pointer type, a method pointer type, a typed reference or void, of which no object is an instance. Both authors raised this and answered alike.
+
+**Working choice.** Such a use is not defined, and is invalid. typeTok shall be a boxable type (`Boxable`): a value type that has a boxed form, a reference type of §I.8.7, or a generic parameter. This applies convention [C-2](../conventions.md).
+
+**Other readings.**
+
+- Any type token is allowed: the test fails for every object, and the result is tracked as typeTok. isinst int32& is then accepted. *Effect: it accepts something the working choice rejects.*
+
+**Ruling.** None yet.
+
+**Clauses.** [`isinst.target`](rules/isinst.md#isinst.target)
+
+**Shared definitions.** [`Objects.Parameter`](definitions.md#Codicil.Objects.Parameter)
+
+## F-148
+
+**Kind.** conflict
+
+**About.** §III.4.6, Description, paragraph 1, sentences 2-3, and paragraph 2, sentence 2; §III.4.6, Verifiability ("Verification tracks the type of result as typeTok.")
+
+The Description interprets a value type or a generic parameter typeTok "as “boxed” typeTok", and Nullable<T> "as “boxed” T". The Verifiability paragraph tracks the result "as typeTok". What is pushed where typeTok is a value type or a generic parameter? Author 1 raised this; author 2's draft gives the same answer without mentioning it.
+
+**Working choice.** The boxed form, typeTok being read as the Description interprets it. isinst returns the object it is given, or null, and an unboxed value is neither.
+
+**Other readings.**
+
+- typeTok itself, unboxed: isinst int32 tracks the result as int32. An add of that result and an int32 is then accepted, which the working choice rejects. The reading rejects uses that the working choice accepts too, such as a store to a slot of type System.Object. *Effect: it accepts something the working choice rejects.*
+
+**Ruling.** None yet.
+
+**Clauses.** [`isinst.result`](rules/isinst.md#isinst.result)
+
+**Shared definitions.** [`Objects.Parameter`](definitions.md#Codicil.Objects.Parameter)
+
+## F-149
+
+**Kind.** ambiguous
+
+**About.** §III.1.8, paragraph 5; §III.4.11, Description, sentence 2 ("obj is either an object, type O, a managed pointer, type &, or an unmanaged pointer, type native int."); §III.4.28, Description, sentence 1; §III.4.20, Description, sentence 2, and Verifiability; §III.4.27, Description, sentence 1, and Verifiability, item 4
+
+The Descriptions of ldflda and stfld name the types that obj may have, those of newarr and stelem the types of the count and of the index, and that of stelem.ref speaks of "the ref value on the stack". For the count and the index a Verifiability paragraph says the same again. Is an operand of another type invalid, or only unverifiable? Finding F-022 asks this of the addresses of ldind, stind, initobj and ldobj. Both authors raised it, and answered alike.
+
+**Working choice.** Invalid: normative text names the types, among those tracked by the CLI, that the operand must have. That a Verifiability paragraph repeats the condition does not make it a weaker one. This applies convention [C-1](../conventions.md).
+
+**Other readings.**
+
+- A Description only describes, and a condition that stands outside a Correctness paragraph makes the instruction unverifiable. newarr with an object reference as the count is then unverifiable. *Effect: it changes only the verdict of a rejection (invalid or unverifiable).*
+
+**Ruling.** None yet.
+
+**Clauses.** [`ldflda.objKind`](rules/ldflda.md#ldflda.objKind), [`stfld.objKind`](rules/stfld.md#stfld.objKind), [`newarr.count`](rules/newarr.md#newarr.count), [`stelem.index`](rules/stelem.md#stelem.index), [`stelem.object`](rules/stelem.md#stelem.object)
+
+**Shared definitions.** [`Objects.Points`](definitions.md#Codicil.Objects.Points)
+
+## F-150
+
+**Kind.** ambiguous
+
+**About.** §III.4.11, Correctness; §III.4.28, Correctness; §III.3.42, Correctness; §III.3.62, Correctness ("Correct CIL ensures that addr is a pointer to T"); §I.12.1.1.1, last paragraph; §III.1.1.5.1, paragraphs 1-2
+
+Where the address or the obj is a native int, the Correctness paragraphs speak of a type that it points to, and the state has none. Must it suit the instruction? Author 2 raised this, and takes the type as an input. Author 1's draft tests nothing.
+
+**Working choice.** Nothing is tested of what a native int points to. Every such use is unverifiable.
+
+**Other readings.**
+
+- Author 2's: the type pointed to is a fact given as input, and one that does not suit makes the instruction invalid. ldind.i4 through a native int that points to an int64 is then invalid. *Effect: it changes only the verdict of a rejection (invalid or unverifiable).*
+
+**Ruling.** None yet.
+
+**Clauses.** [`ldflda.notNative`](rules/ldflda.md#ldflda.notNative), [`stfld.notNative`](rules/stfld.md#stfld.notNative), [`stind.correct`](rules/stind.md#stind.correct), [`stind.managed`](rules/stind.md#stind.managed), [`ldind.notParameter`](rules/ldind.md#ldind.notParameter), [`ldind.managed`](rules/ldind.md#ldind.managed)
+
+**Shared definitions.** [`Objects.Holder`](definitions.md#Codicil.Objects.Holder)
+
+## F-151
+
+**Kind.** conflict
+
+**About.** §III.4.11, Description, paragraph 2 ("field is a metadata token (a fieldref or fielddef; see Partition II) that shall refer to a field member."); §III.4.11, Correctness ("Correct CIL ensures that field is a valid fieldref token")
+
+For ldflda the Description allows a fieldref or a fielddef, and the Correctness paragraph names a fieldref only. Both authors raised this and answered alike.
+
+**Working choice.** Both are allowed, as for ldsfld and stfld.
+
+**Other readings.**
+
+- Only a fieldref is correct: ldflda with a fielddef token is invalid. *Effect: it rejects something the working choice accepts.*
+
+**Ruling.** None yet.
+
+**Clauses.** [`ldflda.token`](rules/ldflda.md#ldflda.token)
+
+## F-152
+
+**Kind.** ambiguous
+
+**About.** §III.4.11, Correctness ("the type of obj is compatible-with the Class of field"); §III.4.28, Correctness ("obj and value will always have types appropriate for the assignment being performed"); §III.4.11, Description, paragraph 2 ("an instance field (in which case obj shall not be null)"); §III.1.8.1.2.1, paragraph 3; §I.8.7.1, rules 1-9; §I.8.9.7, paragraph 1 ("The members of the class definition define the representation of both"); §II.9.11, the note on access through a generic parameter ("cannot be directly accessed/called via the generic parameter unless it is first boxed")
+
+ldflda asks that "the type of obj is compatible-with the Class of field". Only §III.4.11 says so: §III.4.28 asks that obj have a type "appropriate for the assignment being performed". What is compared where obj is a pointer, null, or a boxed value? Compatible-with relates no pointer type to a class, and has no rule for the null type or a boxed type. Both authors raised this. They answered alike on pointers and null, and differently on a boxed value type.
+
+**Working choice.** For a managed pointer, ordinary or controlled-mutability, the type pointed to is compared. The null type is allowed where the class is a reference type (§III.1.8.1.2.1). Any other object reference is compared as it stands, so a boxed value type or generic parameter is compatible-with no class, and the instruction is invalid. The same is taken for obj in stfld.
+
+**Other readings.**
+
+- Author 2's: a boxed value type counts as the value type, since one class definition defines the representation of both. ldflda of a field of a value type V on a boxed V is then accepted. *Effect: it accepts something the working choice rejects.*
+- A boxed generic parameter also reaches the fields of a class that is its constraint, by rule 8 of verifier-assignable-to. The note of §II.9.11 supposes so: it says that a field known through a constraint cannot be accessed through the parameter unless it is first boxed. Neither author's draft accepts it. *Effect: it accepts something the working choice rejects.*
+- The type pointed to is compared by verifier-assignable-to. A field of System.Boolean is then reached through the address of a bool, which is tracked as int8&. *Effect: it accepts something the working choice rejects.*
+- The pointer type itself is compared, and ldflda through a managed pointer is invalid. *Effect: it rejects something the working choice accepts.*
+- For an instance field obj "shall not be null", so a value of the null type is invalid. *Effect: it rejects something the working choice accepts.*
+
+**Ruling.** None yet.
+
+**Clauses.** [`ldflda.suits`](rules/ldflda.md#ldflda.suits), [`stfld.suits`](rules/stfld.md#stfld.suits)
+
+**Shared definitions.** [`Objects.Holder`](definitions.md#Codicil.Objects.Holder)
+
+## F-153
+
+**Kind.** ambiguous
+
+**About.** §III.4.11, Verifiability, sentence 2 ("The tracked type of obj shall have, or be a managed pointer to a type which has, a static or instance field."); §III.4.28, Verifiability, sentence 2; §I.8.10.1, paragraph 1 ("A derived object type inherits all of the non-static fields of its base object type."; "Static fields are not inherited.")
+
+The tracked type of obj "shall have … a static or instance field". Which field, and when does a type have it? For an instance field both authors take the types derived from the declaring class to have it. For a static field author 1 does too, and author 2 does not, by §I.8.10.1.
+
+**Working choice.** The field is the one the token names. An instance field is had by every type that is verifier-assignable-to the type that declares it. A static field is had by that type only: ldflda C::f, with f static, on an object of a class derived from C is unverifiable. The null type is allowed for both where the declaring type is a reference type.
+
+**Other readings.**
+
+- Author 1's: a derived type has the static fields of its base classes as well. The ldflda just named is then accepted. *Effect: it accepts something the working choice rejects.*
+- As written, any field will do: the ldflda just named is accepted where the derived class has some field of its own. *Effect: it accepts something the working choice rejects.*
+- The tracked type is the declaring type exactly, for instance fields too. ldflda of a field of C on an object of a derived class is then unverifiable. *Effect: it rejects something the working choice accepts.*
+
+**Ruling.** None yet.
+
+**Clauses.** [`ldflda.has`](rules/ldflda.md#ldflda.has), [`stfld.has`](rules/stfld.md#stfld.has)
+
+**Shared definitions.** [`Objects.Holder`](definitions.md#Codicil.Objects.Holder)
+
+## F-154
+
+**Kind.** ambiguous
+
+**About.** §III.1.8.1.4, paragraph 2; §III.4.11, Description, sentence 1
+
+Is ldflda on an uninitialized this among the exceptions that §III.1.8.1.4 makes "for storing into and loading from the object’s fields"? It computes the address of a field, and neither stores nor loads. Author 2 raised this. Author 1's draft accepts it, and says that the state does not carry the fact.
+
+**Working choice.** It is neither, and is unverifiable. Finding F-104 has the like for ldarga.
+
+**Other readings.**
+
+- Taking the address of a field is a step in loading from it or storing into it, and is allowed. *Effect: it accepts something the working choice rejects.*
+- The prohibition is a condition of correct CIL: the instruction is invalid. *Effect: it changes only the verdict of a rejection (invalid or unverifiable).*
+
+**Ruling.** None yet.
+
+**Clauses.** [`ldflda.initialized`](rules/ldflda.md#ldflda.initialized)
+
+## F-155
+
+**Kind.** ambiguous
+
+**About.** §I.8.8, paragraph 2, sentence 3 ("Type-safe implementations only access locations that are both visible and accessible to them."); §I.8.5.3, whole section; §I.8.5.3.2, the item family ("For verifiable code (see §I.8.8), there is an additional requirement"); §III.4.11, Verifiability, sentences 4-5, and Exceptions; §III.4.28, Verifiability, sentences 3-4, and Exceptions; §III.4.14, Verifiability, and Exceptions ("System.FieldAccessException is thrown if field is not accessible.")
+
+Is the access of a field that is not accessible unverifiable, or does it only throw? The Verifiability paragraphs of ldflda and stfld say when a field is accessible: "A field is accessible only if every field that overlaps it is also accessible." That of ldsfld does not speak of access. The Exceptions paragraph of each of the three has a FieldAccessException for a field that is not. §I.8.8 says what a type-safe implementation accesses, and that verification is the check that code is type-safe. Both authors raised this. They answered alike on ldflda and stfld, and differently on ldsfld.
+
+**Working choice.** Unverifiable, for all three instructions, by §I.8.8. What makes a field accessible (§I.8.5.3) is input. The exception is for code that is run without having been verified.
+
+**Other readings.**
+
+- Author 1's: verification tests access where the Verifiability paragraph speaks of it. ldsfld of a private field of another class is then accepted, and throws when it is run. *Effect: it accepts something the working choice rejects.*
+- Access is no condition of verification: the sentence only says when the exception is thrown. ldflda and stfld of such a field are accepted too. *Effect: it accepts something the working choice rejects.*
+- Access that is denied makes the instruction invalid. *Effect: it changes only the verdict of a rejection (invalid or unverifiable).*
+
+**Ruling.** None yet.
+
+**Clauses.** [`ldflda.accessible`](rules/ldflda.md#ldflda.accessible), [`ldsfld.accessible`](rules/ldsfld.md#ldsfld.accessible), [`stfld.accessible`](rules/stfld.md#stfld.accessible)
+
+## F-156
+
+**Kind.** ambiguous
+
+**About.** §III.1.8.1.2.2, paragraph 2, item 1 ("As the object parameter for an ldfld, ldflda, stfld, call, callvirt, or constrained. callvirt instruction."); §III.2.3, Verifiability ("A controlled-mutability managed pointer must obey the verifier rules given in (2) of §III.1.8.1.2.2."), and the rationale after it; §III.4.11, Verifiability, last sentence
+
+A controlled-mutability managed pointer may be the obj of ldflda. Is the pointer that ldflda then pushes an ordinary one? Author 1 raised this; author 2's draft gives the same answer without mentioning it. And may a pointer that readonly. gives be the obj of ldflda or stfld at all, since §III.2.3 names only (2)? Author 2 raised this; author 1's draft gives the same answer.
+
+**Working choice.** The pointer pushed is ordinary, as the Verifiability paragraph of ldflda says for every obj. And item 1 of the list allows every controlled-mutability managed pointer as the obj, whichever instruction gave it: "(2)" is read as the paragraph with its list.
+
+**Other readings.**
+
+- The address of a field that is reached through such a pointer is itself a controlled-mutability pointer, so that nothing is changed through it. A stind through the result is then invalid, where the working choice accepts it. *Effect: it rejects something the working choice accepts.*
+- A pointer that readonly. gives may be used as item 2 of the list says, and in no other way: ldflda and stfld through one are rejected. *Effect: it rejects something the working choice accepts.*
+
+**Ruling.** None yet.
+
+**Clauses.** [`ldflda.result`](rules/ldflda.md#ldflda.result), [`stfld.suits`](rules/stfld.md#stfld.suits)
+
+## F-157
+
+**Kind.** silent
+
+**About.** Augments, Ref Fields, “Ref Fields”; Augments, Ref Fields, “I.8.6.1.2”, amending §I.8.6.1.2; §III.1.1.5.2, the item beginning "A managed pointer cannot point to another managed pointer"; §III.4.11, Verifiability, last sentence
+
+The augments document allows instance fields of managed pointer type in byref-like types, "but support for pointers to ByRef fields or ByRefs to ByRefs is not added to the ECMA specification". ldflda of such a field would push a managed pointer to a managed pointer. Both authors raised this and answered alike. Finding F-105 asks the same of ldarga and ldloca.
+
+**Working choice.** The type that ldflda would push is one the texts say cannot exist, so they give the use no meaning, and the instruction is invalid. This applies convention [C-2](../conventions.md).
+
+**Other readings.**
+
+- The instruction is correct and only unverifiable: the sentence on managed pointers limits what can be verified. *Effect: it changes only the verdict of a rejection (invalid or unverifiable).*
+- ldflda pushes a managed pointer to the verification type of the field, as for any field, and is accepted. *Effect: it accepts something the working choice rejects.*
+
+**Ruling.** None yet.
+
+**Clauses.** [`ldflda.notReference`](rules/ldflda.md#ldflda.notReference)
+
+## F-158
+
+**Kind.** conflict
+
+**About.** §III.1.1.5.2, the item "Managed pointers cannot be stored in static variables, array elements, or fields of objects or value types."; Augments, Ref Fields, “I.8.2.1.1 Managed pointers and related types”, amending §I.8.2.1.1; Augments, Ref Fields, “Ref Fields”
+
+§III.1.1.5.2 says that managed pointers cannot be stored in fields. The augments document allows managed pointer types for "instance fields of byref-like types", and does not change that item. May stfld store to such a field? Author 2 raised this; author 1's draft gives the same answer without mentioning it.
+
+**Working choice.** Yes: a field that may have the type may be stored to. Which types may declare such a field is a condition on the declaration.
+
+**Other readings.**
+
+- The item stands as printed: stfld to a field of managed pointer type is rejected. *Effect: it rejects something the working choice accepts.*
+
+**Ruling.** None yet.
+
+**Clauses.** [`stfld.correct`](rules/stfld.md#stfld.correct)
+
+## F-159
+
+**Kind.** ambiguous
+
+**About.** §III.1.8.1.4, paragraph 2; §III.4.28, Correctness and Verifiability
+
+§III.1.8.1.4 allows "storing into and loading from the object’s fields" on an uninitialized this. Does that cover stfld to a static field with the uninitialized this as obj, and stfld of the uninitialized this as the value? Author 2 raised this. Author 1's draft accepts both, and says that the section allows stores into the fields.
+
+**Working choice.** Neither. A static field is not one of the object's fields, and a store of the reference itself uses it as an operand (finding F-110 has the like for starg and stloc). stfld to an instance field with the uninitialized this as obj is accepted.
+
+**Other readings.**
+
+- stfld to a static field through the uninitialized this is a store into a field, and is allowed. *Effect: it accepts something the working choice rejects.*
+- Storing the reference does nothing to the object, and is allowed. *Effect: it accepts something the working choice rejects.*
+- The prohibition is a condition of correct CIL: both are invalid. *Effect: it changes only the verdict of a rejection (invalid or unverifiable).*
+
+**Ruling.** None yet.
+
+**Clauses.** [`stfld.objInitialized`](rules/stfld.md#stfld.objInitialized), [`stfld.valueInitialized`](rules/stfld.md#stfld.valueInitialized)
+
+## F-160
+
+**Kind.** ambiguous
+
+**About.** §III.4.28, Correctness ("obj and value will always have types appropriate for the assignment being performed, subject to implicit conversion as specified in §III.1.6"); §III.4.28, Verifiability, last sentence; §III.1.6, paragraph 2; §III.1.6, Table III.9, printed pages 305-306, which is informative
+
+Which values are "appropriate for the assignment" that stfld performs? §III.1.6 gives verifier-assignable-to for verified code, and the store of a native int to a managed pointer as correct CIL. Its Table III.9, which is informative, has marks by the kind of the value only. Both authors raised this, and answered differently. It is the question of findings F-109 and F-001 for starg and stloc, and is to be settled with them.
+
+**Working choice.** By convention C-1 and the normative paragraph of §III.1.6: the value is verifier-assignable-to the type of the field, or is a native int and the field has a managed pointer type. Any other value makes the instruction invalid. The second kind of store is correct and unverifiable. This applies convention [C-1](../conventions.md).
+
+**Other readings.**
+
+- Author 2's: correct is also an object reference for a field of any reference type, and any managed pointer for a field of managed pointer type. A value of one class stored to a field of an unrelated class is then unverifiable and not invalid. Table III.9 gives these boxes a mark of validity too. (Its row for a typed reference is marked ✗ throughout; finding F-112 has that conflict.) *Effect: it changes only the verdict of a rejection (invalid or unverifiable).*
+- The Correctness sentence states no test: a value that does not suit is only unverifiable, by the last sentence of the Verifiability paragraph. *Effect: it changes only the verdict of a rejection (invalid or unverifiable).*
+
+**Ruling.** None yet.
+
+**Clauses.** [`stfld.correct`](rules/stfld.md#stfld.correct), [`stfld.verifiable`](rules/stfld.md#stfld.verifiable)
+
+**Shared definitions.** [`Objects.SignatureRow`](definitions.md#Codicil.Objects.SignatureRow)
+
+## F-161
+
+**Kind.** conflict
+
+**About.** §II.16.1.2, the paragraph on initonly ("These fields shall only be mutated inside a constructor.") and the note after it ("However, such code is not valid."); §III.4.28, Verifiability, the note ("It cannot, however, compromise memory integrity or type safety so it is not tested by verification."); Augments, Init-only static fields, “Init-only static fields”, amending §III.4.28; §III.4.11, Verifiability, sentence 3, and the remark
+
+§II.16.1.2 says where an init-only field may be changed: a static one "only inside the type initializer of the type in which it was declared", an instance one "only in one of the instance constructors of the type in which it was defined". The note of §III.4.28 says that a store elsewhere "is not tested by verification". The augments document replaces the note with "Changing the value of a static, init-only field outside the body of the class initializer can compromise memory integrity and type safety", and adds "Init-only instance fields are not affected." Is a stfld elsewhere invalid, unverifiable, or accepted? Both authors raised the question, and answered differently. Author 2 also raised it for a write through an address, by stind or initobj.
+
+**Working choice.** Invalid, by "shall" in §II.16.1.2, for both kinds of field, each with its own place: a static init-only field stored to in an instance constructor is invalid too. Where the instruction stands is input. A write through an address is not tested: ldflda of an init-only field is already unverifiable, and the tracked type of the address does not show where it came from. By the note of §II.16.1.2 such a write is not valid either. The maintainer has not ruled.
+
+**Other readings.**
+
+- Both stores are unverifiable and not invalid: §II.16.1.2 is about the contract of the field. *Effect: it changes only the verdict of a rejection (invalid or unverifiable).*
+- Only the store to a static field is rejected: the augments document says that init-only instance fields are not affected. *Effect: it accepts something the working choice rejects.*
+- Author 1's: both are accepted, as the note of §III.4.28 says, which the augments document replaces. *Effect: it accepts something the working choice rejects.*
+- Author 2's, for a write through an address: stind or initobj at the address of an init-only field, elsewhere than in the initializer, is invalid, on a fact given as input. *Effect: it rejects something the working choice accepts.*
+
+**Ruling.** None yet.
+
+**Clauses.** [`stfld.initializer`](rules/stfld.md#stfld.initializer)
+
+## F-162
+
+**Kind.** ambiguous
+
+**About.** §III.3.62, the instruction variant table ("Store value of type int32 into memory at address"), printed page 388; §III.3.62, Description ("all of the other stind instructions are shortcuts for a stobj instruction that specifies the corresponding built-in value class"; "Type-safe operation requires that the stind instruction be used in a manner consistent with the type of the pointer."); §III.3.62, Correctness and Verifiability; §I.8.7.3, rules 3-5
+
+Neither the Correctness nor the Verifiability paragraph of stind mentions the type that the form names. How is that type related to the value, and to the type T pointed to? Both authors raised this, and answered differently.
+
+**Working choice.** The value is compared with T only, as both paragraphs say. A native int value stored by stind.i4 through an int32& is accepted, since native int is verifier-assignable-to int32. The type that the form names is assignable-to T, and a failure is unverifiable, since the Description speaks of type-safe operation.
+
+**Other readings.**
+
+- Author 1's rule: the value has the type that the variant table names, so that stind.i4 of a native int is invalid. It is not taken, because the same table says "of type int8" for stind.i1, and no value on the stack has that type. *Effect: it rejects something the working choice accepts.*
+- As the two paragraphs are printed, the type that the form names is not related to T. stind.i4 of an int64 through an int64& is then accepted. *Effect: it accepts something the working choice rejects.*
+
+**Ruling.** None yet.
+
+**Clauses.** [`stind.correct`](rules/stind.md#stind.correct), [`stind.suffix`](rules/stind.md#stind.suffix)
+
+**Shared definitions.** [`Objects.Variant`](definitions.md#Codicil.Objects.Variant)
+
+## F-163
+
+**Kind.** conflict
+
+**About.** §I.8.2.1.1, last paragraph ("The use of these types for fields, method return types, the element type of an array, or in boxing is not verifiable (§I.8.8)."); Augments, Ref Fields, “I.8.2.1.1 Managed pointers and related types”, amending §I.8.2.1.1; §II.10.1.7, the production GenParAttribs and the meaning of each special constraint, none of which is about byref-like types; the augments document adds one; Augments, ByRefLike types in generics, “II.10.1.7”, amending §II.10.1.7; §III.4.20, Description, sentence 4 ("The elements of an array can be any type, including value types.")
+
+The 6th edition says that an array of one of two byref-like types is "not verifiable". The augments document replaces that sentence and says that byref-like types "have the same restrictions as byrefs", which "cannot be used … as the element type of an array". Is newarr of a byref-like type invalid? And is it so for a generic parameter that allows byref-like types? Both authors raised both questions. They answered alike on the first, and differently on the second.
+
+**Working choice.** Invalid, for both: the amended text puts byref-like types under the restrictions of managed pointers, and a parameter that allows one may be one.
+
+**Other readings.**
+
+- Unverifiable, as the 6th edition says of the two types it names, and as for box (finding F-142). *Effect: it changes only the verdict of a rejection (invalid or unverifiable).*
+- Author 1's: a generic parameter is not a byref-like type, whatever its constraints, and newarr with it as element type is accepted. *Effect: it accepts something the working choice rejects.*
+
+**Ruling.** None yet.
+
+**Clauses.** [`newarr.notByrefLike`](rules/newarr.md#newarr.notByrefLike)
+
+## F-164
+
+**Kind.** conflict
+
+**About.** §III.4.21, Correctness ("the arguments on the stack are assignable-to (§I.8.7.3) the parameters of the constructor"); §III.4.21, Verifiability of creation of non-delegate objects, item 3; §I.8.7.3, paragraph 2 ("A location type T is assignable-to a location type U"); §III.1.8.1.2.3, the note after the rules ("verifier-assignable-to extends assignable-to to deal with types that can occur only on the stack, namely boxed types, controlled-mutability managed pointer types, and the null type."); §III.1.8.1.2.1, paragraph 3; §III.1.6, paragraph 2
+
+The Correctness paragraph of newobj asks that the arguments be assignable-to the parameters. That relation is defined on the types of locations, and relates no boxed value and no null to a parameter. Item 3 of the Verifiability paragraph asks for verifier-assignable-to, which does. Both authors raised this, and answered differently.
+
+**Working choice.** Author 1's: an argument is correct if it is verifier-assignable-to its parameter, or is a native int for a parameter of managed pointer type (§III.1.6). What is verifiable is then correct. Findings F-109 and F-001 have the same question of the verdict, and F-031 the same use of the word.
+
+**Other readings.**
+
+- Author 2's: assignable-to as it is defined, with the null type allowed for a parameter of a reference type. newobj with a boxed int32 for a parameter of type object is then invalid, although item 3 accepts it. *Effect: it rejects something the working choice accepts.*
+
+**Ruling.** None yet.
+
+**Clauses.** [`newobj.correct`](rules/newobj.md#newobj.correct)
+
+**Shared definitions.** [`Newobj.DelegateType`](definitions.md#Codicil.Newobj.DelegateType)
+
+## F-165
+
+**Kind.** conflict
+
+**About.** §II.10.1.4, "abstract specifies that this type shall not be instantiated."; §II.11, paragraph 1 ("an abstract class (§II.10.1.4) shall not be instantiated"); §III.4.21, Exceptions ("System.InvalidOperationException is thrown if ctor’s class is abstract."); §III.4.21, Correctness and Verifiability; §III.3.19, Verifiability, item e ("the method is not abstract (i.e., it has an implementation)")
+
+May newobj name a constructor of an abstract class? §II.10.1.4 and §II.11 say that such a class "shall not be instantiated". §III.4.21 gives an exception for it, and neither its Correctness nor its Verifiability paragraph states the condition, where the section of call has such a condition for a method. Both authors met the question, and answered differently.
+
+**Working choice.** Invalid. The text gives no ground to choose, and by convention C-3 the reading that accepts less is taken. The maintainer has not ruled. This applies convention [C-3](../conventions.md).
+
+**Other readings.**
+
+- Author 1's: the instruction is accepted, and throws an exception when it is run. *Effect: it accepts something the working choice rejects.*
+- It is unverifiable and not invalid. *Effect: it changes only the verdict of a rejection (invalid or unverifiable).*
+
+**Ruling.** None yet.
+
+**Clauses.** [`newobj.concrete`](rules/newobj.md#newobj.concrete)
+
+## F-166
+
+**Kind.** conflict
+
+**About.** §III.4.21, Verifiability of interface dispatch delegate creation for static and instance methods, item 2a; §III.4.21, Verifiability of virtual dispatch delegate creation, item 6; §III.1.8.1.2.1, paragraph 3; §II.14.6, the list of the delegate methods, item 1 ("the first argument shall be an instance of the class (or one of its derived classes) that defines the target method"); §II.14.6, the paragraph after the example, sentence 2 ("it shall be null if the method is a static method")
+
+May a delegate be made for an instance method with a target of the null type? Items 2a and 6 of §III.4.21 ask that the target be verifier-assignable-to the this signature, and the null type is, where that is a reference type. §II.14.6 says that the first argument "shall be an instance of the class", and keeps null for a static method. Author 2 raised this. Author 1's draft accepts null, and does not mention the question.
+
+**Working choice.** Accepted, by the two items and the rule on the null type. The sentence of §II.14.6 is about the call of the constructor when it is made.
+
+**Other readings.**
+
+- Author 2's: a target known to be null is invalid for an instance method. *Effect: it rejects something the working choice accepts.*
+
+**Ruling.** None yet.
+
+**Clauses.** [`newobj.virtualTarget`](rules/newobj.md#newobj.virtualTarget), [`newobj.directTarget`](rules/newobj.md#newobj.directTarget)
+
+**Shared definitions.** [`Newobj.DelegateType`](definitions.md#Codicil.Newobj.DelegateType)
+
+## F-167
+
+**Kind.** conflict
+
+**About.** §III.4.21, Verifiability of interface dispatch delegate creation for static and instance methods, items 1 and 6; §III.3.19, Verifiability, the paragraph on a non-final virtual method ("When using the call opcode to call a non-final virtual method on an instance other than a boxed value type")
+
+For the sequence ldftn; newobj, item 1 asks that function be "a methoddef, methodref or methodspec metadata token for a static or non-virtual instance method". Item 6 then has a condition "when function is a non-final virtual method", which item 1 excludes. May a delegate be made in this way for a virtual method? Both authors raised this, and answered differently.
+
+**Working choice.** Item 1 as printed: a virtual instance method makes the instruction unverifiable. The text gives no ground to choose, and by convention C-3 the reading that accepts less is taken. Item 6 is stated as well, for instance methods only: it mirrors the paragraph of §III.3.19, which is about a call on an instance, and a static method takes a null target. The maintainer has not ruled. This applies convention [C-3](../conventions.md).
+
+**Other readings.**
+
+- Every virtual instance method may pass item 1, and one that is not final is then subject to item 6. A delegate for a non-final virtual method with argument 0 as its target is accepted, and one for a final virtual method with any target of the class. *Effect: it accepts something the working choice rejects.*
+- Author 2's: a non-final virtual method passes by item 6, as an exception to item 1, and a final virtual method is rejected by item 1. *Effect: it accepts something the working choice rejects.*
+
+**Ruling.** None yet.
+
+**Clauses.** [`newobj.direct`](rules/newobj.md#newobj.direct), [`newobj.argument0`](rules/newobj.md#newobj.argument0)
+
+## F-168
+
+**Kind.** conflict
+
+**About.** §II.14.6, the list of the delegate methods, item 1 ("the first having type System.Object, and the second having type System.IntPtr"; "the second argument shall be a method pointer to the method to be called"); §II.14.6.1, paragraph 2; §III.4.21, Correctness, and Verifiability ("No other cases are verifiable."); §III.3.41, Verifiability
+
+The constructor of a delegate has a second parameter of type native int, and takes a method pointer for it. The Correctness paragraph of newobj asks that each argument be assignable-to its parameter, and no rule relates a method pointer to native int. Which second arguments are correct, and does it matter whether the instructions form one of the two sequences? Both authors raised the first question. Finding F-121 has the neighbouring question for the operand tables: there a method pointer is no native int.
+
+**Working choice.** A method pointer or a native int is correct for the parameter, in a sequence or not. Outside the two sequences the instruction is unverifiable: "No other cases are verifiable." §II.14.6.1 has method pointers that come from other instructions than ldftn and ldvirtftn ("or one of the load IL instructions"). Anything else is invalid. That includes an int32: it is assignable-to native int, but §II.14.6 asks for a method pointer.
+
+**Other readings.**
+
+- Author 1's: a method pointer is correct only within a sequence, so a delegate made from one that was stored and loaded again is invalid. *Effect: it changes only the verdict of a rejection (invalid or unverifiable).*
+- Author 2's: the second argument shall be a method pointer, so a delegate made from a native int is invalid. *Effect: it changes only the verdict of a rejection (invalid or unverifiable).*
+- Every argument that is assignable-to native int is correct, an int32 included. *Effect: it changes only the verdict of a rejection (invalid or unverifiable).*
+- The Correctness paragraph by its letter: a method pointer is not assignable-to native int, and every delegate made from one is invalid. *Effect: it rejects something the working choice accepts.*
+- Recorded by author 2, who did not take it: §II.14.6 also asks for a method pointer "with a signature that matches that of the delegate class being instantiated", so a function whose signature is not delegate-assignable-to that of the delegate makes the instruction invalid, and not only unverifiable. *Effect: it changes only the verdict of a rejection (invalid or unverifiable).*
+
+**Ruling.** None yet.
+
+**Clauses.** [`newobj.correct`](rules/newobj.md#newobj.correct), [`newobj.signature`](rules/newobj.md#newobj.signature)
+
+**Shared definitions.** [`Newobj.DelegateType`](definitions.md#Codicil.Newobj.DelegateType)
+
+## F-169
+
+**Kind.** ambiguous
+
+**About.** §III.4.21, Verifiability of virtual dispatch delegate creation, items 1, 2 and 6; §II.14.6, the list of the delegate methods, item 1
+
+For the sequence dup; ldvirtftn; newobj, item 2 asks for "a virtual method on type T", T being the type of the target. Is that a method that T declares, or one that T has? Author 1 raised this. Author 2 takes it as a fact given as input, and asks besides that the target be an instance of the declaring class, as a condition of validity (§II.14.6).
+
+**Working choice.** One that T has: function is a virtual instance method, and the target is verifier-assignable-to its this signature (item 6). Nothing more is tested. Whether the facts author 2 takes as input could be false where item 6 holds could not be settled.
+
+**Other readings.**
+
+- One that T itself declares: a delegate for a virtual method that T inherits is then unverifiable. *Effect: it rejects something the working choice accepts.*
+- Author 2's: a target that is not an instance of the class that defines the method makes the instruction invalid, and not only unverifiable. *Effect: it changes only the verdict of a rejection (invalid or unverifiable).*
+
+**Ruling.** None yet.
+
+**Clauses.** [`newobj.virtual`](rules/newobj.md#newobj.virtual), [`newobj.virtualTarget`](rules/newobj.md#newobj.virtualTarget)
+
+## F-170
+
+**Kind.** ambiguous
+
+**About.** §III.4.21, Verifiability of virtual dispatch delegate creation, item 7 ("no branch instructions target the ldvirtftn or newobj instructions within the sequence"); §III.1.8.1.5, paragraph 2 ("The verification algorithm shall fail if a branch target is within these instruction sequences (other than at the start of the sequence).")
+
+Which entries into a sequence that makes a delegate count as branch targets? Author 2 raised this; author 1's draft gives the same answer without mentioning it.
+
+**Working choice.** The targets of branch instructions, as the numbered items say.
+
+**Other readings.**
+
+- The start of a protected block or a handler counts as well, and a sequence with one inside it is unverifiable. *Effect: it rejects something the working choice accepts.*
+
+**Ruling.** None yet.
+
+**Clauses.** [`newobj.noBranch`](rules/newobj.md#newobj.noBranch)
+
+## F-171
+
+**Kind.** ambiguous
+
+**About.** §III.4.21, Verifiability of creation of non-delegate objects, last sentence ("Verification tracks the type of obj as T."); §I.8.7, Definitions, "The intermediate type of a type T"; §III.1.8.1.2.1, paragraph 1
+
+newobj of a constructor of a built-in value type leaves a value on the stack that is tracked "as T". Is that T itself, or its intermediate type, as a load would push? Author 2 raised this; author 1's draft gives the same answer without mentioning it.
+
+**Working choice.** T itself, as the sentence says: newobj of a constructor of unsigned int32 pushes unsigned int32.
+
+**Other readings.**
+
+- The intermediate type of T: int32 in the example. The rules here ask for the kind of a value (`Numeric.kindOf`), which is the same for both, and the relations treat a type and its intermediate type alike. So no verdict is known to change. That is argued, and not proved in the library. *Effect: it has no established effect on a verdict.*
+
+**Ruling.** None yet.
+
+**Clauses.** None yet. No clause cites this finding. Its other reading changes the name of the type that newobj pushes for a built-in value type, and no verdict that is known. Author 2 recorded that it accepts more, since author 2's rule for newarr took no short integer as a count; the rule here takes one.
+
+## F-172
+
+**Kind.** ambiguous
+
+**About.** §III.4.27, Correctness ("the type in the instruction is array-element-compatible-with its declared element type"); §III.4.27, the instruction variant table, stelem.ref, printed page 425; §III.4.27, Description, paragraph 4 ("Note that stelem.ref implicitly casts value to the element type of array before assigning the value to the array element.")
+
+The Correctness paragraph compares "the type in the instruction" with the element type of the array. stelem.ref names no type. What is asked of the element type? Both authors raised this and answered alike.
+
+**Working choice.** That it is a reference type (§I.8.7): the instruction stores an object reference, and casts it to the element type when it is run.
+
+**Other readings.**
+
+- The type in the instruction is System.Object, which shall be array-element-compatible-with the element type. stelem.ref to an array of strings is then invalid. *Effect: it rejects something the working choice accepts.*
+- Nothing is asked: stelem.ref to an array of int32 is only unverifiable, by the Verifiability paragraph. *Effect: it changes only the verdict of a rejection (invalid or unverifiable).*
+
+**Ruling.** None yet.
+
+**Clauses.** [`stelem.element`](rules/stelem.md#stelem.element)
+
+**Shared definitions.** [`Objects.Variant`](definitions.md#Codicil.Objects.Variant)
+
+## F-173
+
+**Kind.** ambiguous
+
+**About.** §III.4.27, Verifiability, item 1 ("the tracked type of array is T[], for some T"); §III.4.27, Exceptions ("System.NullReferenceException is thrown if array is null."); §III.4.27, Correctness ("Correct CIL requires that array be a zero-based, one-dimensional array"); §III.1.8.1.2.1, paragraph 3; §III.4.26, Correctness ("array shall be null or a single dimensional array."), and Verifiability, item 1; §III.4.7, Correctness ("array shall be either null or a single dimensional, zero-based array."), and Verifiability, item 1
+
+May the array of stelem.ref be a value of the null type? The tracked type is then T[] for no T. The sections of stelem and ldelem allow null in their Correctness paragraphs, and have the same words on T[] in their Verifiability paragraphs. Both authors raised this, and answered differently.
+
+**Working choice.** Author 2's: accepted. §III.1.8.1.2.1 allows the null type where a value of a reference type is required, and the Exceptions paragraph says what happens. The index and the value are tested as for any array; what compares the value with T is not.
+
+**Other readings.**
+
+- Author 1's: the null type is not T[] for any T, and the permission is for a value of "some particular reference type". stelem.ref with a null array is unverifiable. *Effect: it rejects something the working choice accepts.*
+
+**Ruling.** None yet.
+
+**Clauses.** [`stelem.array`](rules/stelem.md#stelem.array)
+
+## F-174
+
+**Kind.** ambiguous
+
+**About.** §III.4.27, Verifiability, item 2 ("for stelem.ref the tracked type of value is a reference type and is (array-element-)compatible-with T"); §I.8.7, Definitions, "A type T is a reference type if and only if", and the note after them; §I.8.7.1, array-element-compatible-with; §III.1.8.1.2.3, the note after the rules
+
+May a boxed value be stored by stelem.ref? A boxed type is not a reference type by §I.8.7, and array-element-compatible-with relates it to no class. So a boxed int32 cannot be stored in an array of object in verifiable code, by the letter. Author 2 raised this. Author 1's draft gives the same answer, and does not say so.
+
+**Working choice.** By the letter: unverifiable. A value of the null type is accepted (§III.1.8.1.2.1). Whether the relation is array-element-compatible-with or compatible-with, which the parenthesis leaves open, makes no difference for a value of a reference type; that is argued.
+
+**Other readings.**
+
+- The value is compared as verifier-assignable-to does, which takes a boxed value to its base class and its interfaces. stelem.ref of a boxed int32 to an array of object is then accepted. *Effect: it accepts something the working choice rejects.*
+
+**Ruling.** None yet.
+
+**Clauses.** [`stelem.reference`](rules/stelem.md#stelem.reference), [`stelem.compatible`](rules/stelem.md#stelem.compatible)
+
 ## F-009
 
 **Kind.** ambiguous
@@ -1064,7 +1749,7 @@ The description of ldind gives addr as "an unmanaged pointer, native int, or man
 
 **Ruling.** None yet.
 
-**Clauses.** [`ldloca.result`](rules/ldloca.md#ldloca.result), [`stloc.verifiable`](rules/stloc.md#stloc.verifiable), [`ldarg.result`](rules/ldarg.md#ldarg.result), [`ldarga.result`](rules/ldarga.md#ldarga.result), [`starg.correct`](rules/starg.md#starg.correct), [`starg.verifiable`](rules/starg.md#starg.verifiable), [`add.addresses`](rules/add.md#add.addresses), [`sub.addresses`](rules/sub.md#sub.addresses), [`ldind.address`](rules/ldind.md#ldind.address)
+**Clauses.** [`ldloca.result`](rules/ldloca.md#ldloca.result), [`stloc.verifiable`](rules/stloc.md#stloc.verifiable), [`ldarg.result`](rules/ldarg.md#ldarg.result), [`ldarga.result`](rules/ldarga.md#ldarga.result), [`starg.correct`](rules/starg.md#starg.correct), [`starg.verifiable`](rules/starg.md#starg.verifiable), [`add.addresses`](rules/add.md#add.addresses), [`sub.addresses`](rules/sub.md#sub.addresses), [`box.assignable`](rules/box.md#box.assignable), [`initobj.assignable`](rules/initobj.md#initobj.assignable), [`ldflda.result`](rules/ldflda.md#ldflda.result), [`ldsfld.result`](rules/ldsfld.md#ldsfld.result), [`stfld.correct`](rules/stfld.md#stfld.correct), [`stfld.verifiable`](rules/stfld.md#stfld.verifiable), [`ldobj.assignable`](rules/ldobj.md#ldobj.assignable), [`ldobj.result`](rules/ldobj.md#ldobj.result), [`stind.correct`](rules/stind.md#stind.correct), [`stind.suffix`](rules/stind.md#stind.suffix), [`newobj.correct`](rules/newobj.md#newobj.correct), [`newobj.verifiable`](rules/newobj.md#newobj.verifiable), [`newobj.signature`](rules/newobj.md#newobj.signature), [`ldind.assignable`](rules/ldind.md#ldind.assignable)
 
 **Shared definitions.** [`Numeric.ExplicitAddress`](definitions.md#Codicil.Numeric.ExplicitAddress), [`Types.Reading`](definitions.md#Codicil.Types.Reading), [`Types.Pointee`](definitions.md#Codicil.Types.Pointee), [`Types.Verification`](definitions.md#Codicil.Types.Verification), [`Types.Intermediate`](definitions.md#Codicil.Types.Intermediate), [`Types.unmanaged_native_both`](definitions.md#Codicil.Types.unmanaged_native_both), [`Types.unmanaged_loaded_as`](definitions.md#Codicil.Types.unmanaged_loaded_as), [`Types.unmanaged_byref_verification`](definitions.md#Codicil.Types.unmanaged_byref_verification), [`Types.unmanaged_byref_pointer`](definitions.md#Codicil.Types.unmanaged_byref_pointer), [`Types.verifier_working_of_other`](definitions.md#Codicil.Types.verifier_working_of_other), [`Types.boxed_param_unmanaged_constraint`](definitions.md#Codicil.Types.boxed_param_unmanaged_constraint)
 
@@ -1072,19 +1757,19 @@ The description of ldind gives addr as "an unmanaged pointer, native int, or man
 
 **Kind.** ambiguous
 
-**About.** §III.3.42, Description, paragraph 1; §III.1.8, paragraph 5
+**About.** §III.3.42, Description, paragraph 1; §III.3.62, Description, paragraph 1; §III.4.5, Description, sentence 3 ("dest is an unmanaged pointer (native int), or a managed pointer (&)."); §III.4.13, Description, sentence 3 ("src is an unmanaged pointer (native int), or a managed pointer (&)."); §III.1.8, paragraph 5
 
-The Description of ldind says what addr is. It is not a Correctness paragraph, and the standard does not say whether an addr of another type, such as an object reference, makes the instruction invalid or only unverifiable.
+The Description of ldind says what addr is. It is not a Correctness paragraph, and the standard does not say whether an addr of another type, such as an object reference, makes the instruction invalid or only unverifiable. The same question arises for the address of stind, initobj and ldobj, whose Descriptions name the same two types. Both authors raised it, for all four, and answered alike.
 
-**Working choice.** An addr that is neither a managed pointer nor a native int makes the instruction invalid: the Description names the types, among those tracked by the CLI, that the operand must have. This applies convention [C-1](../conventions.md).
+**Working choice.** An address that is neither a managed pointer nor a native int makes the instruction invalid: the Description names the types, among those tracked by the CLI, that the operand must have. This applies convention [C-1](../conventions.md).
 
 **Other readings.**
 
-- Only the Correctness paragraph states conditions of validity. An addr of another type makes the instruction unverifiable, by the Verifiability paragraph, and not invalid. *Effect: it changes only the verdict of a rejection (invalid or unverifiable).*
+- Only the Correctness paragraph states conditions of validity. An address of another type makes the instruction unverifiable, by the Verifiability paragraph, and not invalid. *Effect: it changes only the verdict of a rejection (invalid or unverifiable).*
 
 **Ruling.** None yet.
 
-**Clauses.** [`ldind.address`](rules/ldind.md#ldind.address)
+**Clauses.** [`initobj.address`](rules/initobj.md#initobj.address), [`ldobj.address`](rules/ldobj.md#ldobj.address), [`stind.address`](rules/stind.md#stind.address), [`ldind.address`](rules/ldind.md#ldind.address)
 
 ## F-027
 
@@ -1094,16 +1779,16 @@ The Description of ldind says what addr is. It is not a Correctness paragraph, a
 
 The Correctness paragraph of ldind asks that the instruction be used "in a manner consistent with the type of the pointer". It does not say at which level of type that is stated, or by what relation. The Verifiability paragraph names a relation, assignable-to, but for verification only.
 
-**Working choice.** A pointer to a type that is not assignable-to the type the instruction names makes ldind unverifiable. The requirement of the Correctness paragraph has no clause of its own, so such an ldind is reported as unverifiable even where another reading would call it invalid. This applies convention [C-1](../conventions.md).
+**Working choice.** A pointer to a type that is not assignable-to the type the instruction names makes ldind unverifiable. The requirement of the Correctness paragraph has no clause of its own, so such an ldind is reported as unverifiable even where another reading would call it invalid. This is the third draft's rule. Both authors, neither of whom saw it, made the sentence a condition of validity, each over a relation of its own: the two other readings are theirs. ldind.i4 through an int8& is accepted under the working choice, since int8 is assignable-to int32 (rule 3 of §I.8.7.3). Finding F-144 asks how wide a store or an initialization may be. This applies convention [C-1](../conventions.md).
 
 **Other readings.**
 
-- The Correctness sentence is a condition of validity, over a relation on types that the standard does not name, and which holds at least wherever the type pointed to is assignable-to the type the instruction names: an ldind through a pointer whose type fails it is invalid. *Effect: it changes only the verdict of a rejection (invalid or unverifiable).*
-- The Correctness sentence is a condition of validity, over a relation narrower than assignable-to: for example, the type pointed to must be the type the instruction names. An ldind through a pointer to a type that is assignable-to the type the instruction names, without being consistent with it in that sense, is then invalid, where the working choice accepts it. Against this reading, §III.1.8 says that verification tests the requirements for correct CIL as well, and the Verifiability paragraph of ldind tests only assignable-to. *Effect: it rejects something the working choice accepts.*
+- Author 1's: the Correctness sentence is a condition of validity, and consistent means what the Verifiability paragraph asks: the type pointed to is assignable-to the type the instruction names, and a reference type for ldind.ref. An ldind through a pointer whose type fails it is invalid. The same loads are accepted. *Effect: it changes only the verdict of a rejection (invalid or unverifiable).*
+- Author 2's: the Correctness sentence is a condition of validity, over a relation narrower than assignable-to: the type pointed to and the type the instruction names have the same verification type (§I.8.7), which keeps the storage widths apart; for ldind.ref the type pointed to is one of object references. ldind.i4 through an int8& is then invalid, and so is ldind.r8 through a float32&, where the working choice accepts both. Against this reading, §III.1.8 says that verification tests the requirements for correct CIL as well, and the Verifiability paragraph of ldind tests only assignable-to. *Effect: it rejects something the working choice accepts.*
 
 **Ruling.** None yet.
 
-**Clauses.** [`ldind.assignable`](rules/ldind.md#ldind.assignable)
+**Clauses.** [`ldind.reference`](rules/ldind.md#ldind.reference), [`ldind.assignable`](rules/ldind.md#ldind.assignable)
 
 ## F-013
 
@@ -1716,7 +2401,7 @@ Rule 6 of compatible-with reads "T is an array with rank r and element type V, a
 
 **Ruling.** [R-001](../../RULINGS.md#r-001).
 
-**Clauses.** [`stloc.verifiable`](rules/stloc.md#stloc.verifiable), [`starg.correct`](rules/starg.md#starg.correct), [`starg.verifiable`](rules/starg.md#starg.verifiable)
+**Clauses.** [`stloc.verifiable`](rules/stloc.md#stloc.verifiable), [`starg.correct`](rules/starg.md#starg.correct), [`starg.verifiable`](rules/starg.md#starg.verifiable), [`box.assignable`](rules/box.md#box.assignable), [`initobj.assignable`](rules/initobj.md#initobj.assignable), [`stfld.correct`](rules/stfld.md#stfld.correct), [`stfld.verifiable`](rules/stfld.md#stfld.verifiable), [`ldobj.assignable`](rules/ldobj.md#ldobj.assignable), [`stind.correct`](rules/stind.md#stind.correct), [`newobj.correct`](rules/newobj.md#newobj.correct), [`newobj.verifiable`](rules/newobj.md#newobj.verifiable), [`newobj.virtualTarget`](rules/newobj.md#newobj.virtualTarget), [`newobj.directTarget`](rules/newobj.md#newobj.directTarget), [`newobj.signature`](rules/newobj.md#newobj.signature), [`stelem.compatible`](rules/stelem.md#stelem.compatible)
 
 **Shared definitions.** [`Types.Reading`](definitions.md#Codicil.Types.Reading), [`Types.Compatible`](definitions.md#Codicil.Types.Compatible), [`Types.vector_not_compatible_general`](definitions.md#Codicil.Types.vector_not_compatible_general)
 
@@ -1736,7 +2421,7 @@ Rule 6 of compatible-with reads "T is an array with rank r and element type V, a
 
 **Ruling.** None yet.
 
-**Clauses.** [`stloc.verifiable`](rules/stloc.md#stloc.verifiable), [`starg.correct`](rules/starg.md#starg.correct), [`starg.verifiable`](rules/starg.md#starg.verifiable)
+**Clauses.** [`stloc.verifiable`](rules/stloc.md#stloc.verifiable), [`starg.correct`](rules/starg.md#starg.correct), [`starg.verifiable`](rules/starg.md#starg.verifiable), [`box.assignable`](rules/box.md#box.assignable), [`stfld.correct`](rules/stfld.md#stfld.correct), [`stfld.verifiable`](rules/stfld.md#stfld.verifiable), [`stind.correct`](rules/stind.md#stind.correct), [`newobj.correct`](rules/newobj.md#newobj.correct), [`newobj.verifiable`](rules/newobj.md#newobj.verifiable)
 
 **Shared definitions.** [`Types.Assignable`](definitions.md#Codicil.Types.Assignable), [`Types.BoxedConstraintRule`](definitions.md#Codicil.Types.BoxedConstraintRule), [`Types.boxed_param_unmanaged_constraint`](definitions.md#Codicil.Types.boxed_param_unmanaged_constraint), [`Types.boxed_param_not_assignable`](definitions.md#Codicil.Types.boxed_param_not_assignable)
 
@@ -1839,7 +2524,7 @@ Do two types that have a least upper bound under verifier-assignable-to always m
 
 **Ruling.** None yet.
 
-**Clauses.** [`stloc.verifiable`](rules/stloc.md#stloc.verifiable), [`starg.correct`](rules/starg.md#starg.correct), [`starg.verifiable`](rules/starg.md#starg.verifiable)
+**Clauses.** [`stloc.verifiable`](rules/stloc.md#stloc.verifiable), [`starg.correct`](rules/starg.md#starg.correct), [`starg.verifiable`](rules/starg.md#starg.verifiable), [`box.boxable`](rules/box.md#box.boxable), [`box.assignable`](rules/box.md#box.assignable), [`isinst.target`](rules/isinst.md#isinst.target), [`stfld.correct`](rules/stfld.md#stfld.correct), [`stfld.verifiable`](rules/stfld.md#stfld.verifiable), [`stind.correct`](rules/stind.md#stind.correct), [`newobj.correct`](rules/newobj.md#newobj.correct), [`newobj.verifiable`](rules/newobj.md#newobj.verifiable), [`stelem.element`](rules/stelem.md#stelem.element), [`stelem.reference`](rules/stelem.md#stelem.reference), [`stelem.compatible`](rules/stelem.md#stelem.compatible)
 
 **Shared definitions.** [`Types.Reference`](definitions.md#Codicil.Types.Reference), [`Types.Compatible`](definitions.md#Codicil.Types.Compatible), [`Types.Verifier`](definitions.md#Codicil.Types.Verifier)
 
@@ -1859,7 +2544,7 @@ Rule 2 of the reduced type reads "Otherwise, the reduced type is itself." For an
 
 **Ruling.** None yet.
 
-**Clauses.** [`ldloca.result`](rules/ldloca.md#ldloca.result), [`stloc.verifiable`](rules/stloc.md#stloc.verifiable), [`ldarg.result`](rules/ldarg.md#ldarg.result), [`ldarga.result`](rules/ldarga.md#ldarga.result), [`starg.correct`](rules/starg.md#starg.correct), [`starg.verifiable`](rules/starg.md#starg.verifiable)
+**Clauses.** [`ldloca.result`](rules/ldloca.md#ldloca.result), [`stloc.verifiable`](rules/stloc.md#stloc.verifiable), [`ldarg.result`](rules/ldarg.md#ldarg.result), [`ldarga.result`](rules/ldarga.md#ldarga.result), [`starg.correct`](rules/starg.md#starg.correct), [`starg.verifiable`](rules/starg.md#starg.verifiable), [`box.assignable`](rules/box.md#box.assignable), [`initobj.assignable`](rules/initobj.md#initobj.assignable), [`ldflda.result`](rules/ldflda.md#ldflda.result), [`ldsfld.result`](rules/ldsfld.md#ldsfld.result), [`stfld.correct`](rules/stfld.md#stfld.correct), [`stfld.verifiable`](rules/stfld.md#stfld.verifiable), [`ldobj.assignable`](rules/ldobj.md#ldobj.assignable), [`ldobj.result`](rules/ldobj.md#ldobj.result), [`stind.correct`](rules/stind.md#stind.correct), [`stind.suffix`](rules/stind.md#stind.suffix), [`newobj.correct`](rules/newobj.md#newobj.correct), [`newobj.verifiable`](rules/newobj.md#newobj.verifiable), [`newobj.signature`](rules/newobj.md#newobj.signature), [`stelem.compatible`](rules/stelem.md#stelem.compatible), [`ldind.assignable`](rules/ldind.md#ldind.assignable)
 
 **Shared definitions.** [`Types.Reduced`](definitions.md#Codicil.Types.Reduced), [`Types.Pointee`](definitions.md#Codicil.Types.Pointee), [`Types.Verification`](definitions.md#Codicil.Types.Verification)
 
@@ -1879,7 +2564,7 @@ Only compatible-with is said to be the smallest relation closed under its rules.
 
 **Ruling.** None yet.
 
-**Clauses.** [`stloc.verifiable`](rules/stloc.md#stloc.verifiable), [`starg.correct`](rules/starg.md#starg.correct), [`starg.verifiable`](rules/starg.md#starg.verifiable)
+**Clauses.** [`stloc.verifiable`](rules/stloc.md#stloc.verifiable), [`starg.correct`](rules/starg.md#starg.correct), [`starg.verifiable`](rules/starg.md#starg.verifiable), [`box.assignable`](rules/box.md#box.assignable), [`initobj.assignable`](rules/initobj.md#initobj.assignable), [`ldflda.suits`](rules/ldflda.md#ldflda.suits), [`ldflda.has`](rules/ldflda.md#ldflda.has), [`stfld.suits`](rules/stfld.md#stfld.suits), [`stfld.correct`](rules/stfld.md#stfld.correct), [`stfld.has`](rules/stfld.md#stfld.has), [`stfld.verifiable`](rules/stfld.md#stfld.verifiable), [`ldobj.assignable`](rules/ldobj.md#ldobj.assignable), [`stind.correct`](rules/stind.md#stind.correct), [`stind.suffix`](rules/stind.md#stind.suffix), [`newobj.correct`](rules/newobj.md#newobj.correct), [`newobj.verifiable`](rules/newobj.md#newobj.verifiable), [`newobj.virtualTarget`](rules/newobj.md#newobj.virtualTarget), [`newobj.directTarget`](rules/newobj.md#newobj.directTarget), [`newobj.signature`](rules/newobj.md#newobj.signature), [`stelem.compatible`](rules/stelem.md#stelem.compatible), [`ldind.assignable`](rules/ldind.md#ldind.assignable)
 
 **Shared definitions.** [`Types.Compatible`](definitions.md#Codicil.Types.Compatible), [`Types.Assignable`](definitions.md#Codicil.Types.Assignable), [`Types.Verifier`](definitions.md#Codicil.Types.Verifier), [`Types.Decide.decide`](definitions.md#Codicil.Types.Decide.decide), [`Types.Decide.Universe.judge`](definitions.md#Codicil.Types.Decide.Universe.judge), [`Types.Decide.Local.answer`](definitions.md#Codicil.Types.Decide.Local.answer), [`Types.Decide.Local.test`](definitions.md#Codicil.Types.Decide.Local.test), [`Types.Decide.Universe.UniverseCloses`](definitions.md#Codicil.Types.Decide.Universe.UniverseCloses), [`Types.Decide.Universe.Suffices`](definitions.md#Codicil.Types.Decide.Universe.Suffices), [`Types.Decide.Universe.GoalsClose`](definitions.md#Codicil.Types.Decide.Universe.GoalsClose), [`Types.Decide.Universe.UpsFlat`](definitions.md#Codicil.Types.Decide.Universe.UpsFlat), [`Types.Decide.Local.Adequate`](definitions.md#Codicil.Types.Decide.Local.Adequate), [`Types.Decide.Local.conclusive`](definitions.md#Codicil.Types.Decide.Local.conclusive)
 
@@ -1921,7 +2606,7 @@ Rule 8 of verifier-assignable-to reads "T is boxed X for a generic parameter X a
 
 **Ruling.** None yet.
 
-**Clauses.** [`stloc.verifiable`](rules/stloc.md#stloc.verifiable), [`starg.correct`](rules/starg.md#starg.correct), [`starg.verifiable`](rules/starg.md#starg.verifiable)
+**Clauses.** [`stloc.verifiable`](rules/stloc.md#stloc.verifiable), [`starg.correct`](rules/starg.md#starg.correct), [`starg.verifiable`](rules/starg.md#starg.verifiable), [`box.assignable`](rules/box.md#box.assignable), [`ldflda.has`](rules/ldflda.md#ldflda.has), [`stfld.correct`](rules/stfld.md#stfld.correct), [`stfld.has`](rules/stfld.md#stfld.has), [`stfld.verifiable`](rules/stfld.md#stfld.verifiable), [`stind.correct`](rules/stind.md#stind.correct), [`newobj.correct`](rules/newobj.md#newobj.correct), [`newobj.verifiable`](rules/newobj.md#newobj.verifiable), [`newobj.virtualTarget`](rules/newobj.md#newobj.virtualTarget), [`newobj.directTarget`](rules/newobj.md#newobj.directTarget)
 
 **Shared definitions.** [`Types.Verifier`](definitions.md#Codicil.Types.Verifier)
 
@@ -1941,7 +2626,7 @@ A generic parameter has no direct base class and no directly implemented interfa
 
 **Ruling.** None yet.
 
-**Clauses.** [`stloc.verifiable`](rules/stloc.md#stloc.verifiable), [`starg.correct`](rules/starg.md#starg.correct), [`starg.verifiable`](rules/starg.md#starg.verifiable)
+**Clauses.** [`stloc.verifiable`](rules/stloc.md#stloc.verifiable), [`starg.correct`](rules/starg.md#starg.correct), [`starg.verifiable`](rules/starg.md#starg.verifiable), [`box.assignable`](rules/box.md#box.assignable), [`stfld.correct`](rules/stfld.md#stfld.correct), [`stfld.verifiable`](rules/stfld.md#stfld.verifiable), [`stind.correct`](rules/stind.md#stind.correct), [`newobj.correct`](rules/newobj.md#newobj.correct), [`newobj.verifiable`](rules/newobj.md#newobj.verifiable), [`newobj.virtualTarget`](rules/newobj.md#newobj.virtualTarget), [`newobj.directTarget`](rules/newobj.md#newobj.directTarget)
 
 **Shared definitions.** [`Types.Verifier`](definitions.md#Codicil.Types.Verifier)
 
@@ -1981,9 +2666,9 @@ Rule 3 of method-signature compatible-with relates "each parameter type of P of 
 
 **Ruling.** None yet.
 
-**Clauses.** [`stloc.verifiable`](rules/stloc.md#stloc.verifiable), [`starg.correct`](rules/starg.md#starg.correct), [`starg.verifiable`](rules/starg.md#starg.verifiable)
+**Clauses.** [`stloc.verifiable`](rules/stloc.md#stloc.verifiable), [`starg.correct`](rules/starg.md#starg.correct), [`starg.verifiable`](rules/starg.md#starg.verifiable), [`box.assignable`](rules/box.md#box.assignable), [`initobj.assignable`](rules/initobj.md#initobj.assignable), [`stfld.correct`](rules/stfld.md#stfld.correct), [`stfld.verifiable`](rules/stfld.md#stfld.verifiable), [`ldobj.assignable`](rules/ldobj.md#ldobj.assignable), [`stind.correct`](rules/stind.md#stind.correct), [`newobj.correct`](rules/newobj.md#newobj.correct), [`newobj.verifiable`](rules/newobj.md#newobj.verifiable), [`newobj.signature`](rules/newobj.md#newobj.signature), [`stelem.compatible`](rules/stelem.md#stelem.compatible)
 
-**Shared definitions.** [`Types.Compatible`](definitions.md#Codicil.Types.Compatible)
+**Shared definitions.** [`Newobj.Each`](definitions.md#Codicil.Newobj.Each), [`Types.Compatible`](definitions.md#Codicil.Types.Compatible)
 
 ## F-044
 
@@ -2002,9 +2687,9 @@ The augments document changes item iv of §I.8.7 so that only whether a calling 
 
 **Ruling.** None yet.
 
-**Clauses.** [`stloc.verifiable`](rules/stloc.md#stloc.verifiable), [`starg.correct`](rules/starg.md#starg.correct), [`starg.verifiable`](rules/starg.md#starg.verifiable)
+**Clauses.** [`stloc.verifiable`](rules/stloc.md#stloc.verifiable), [`starg.correct`](rules/starg.md#starg.correct), [`starg.verifiable`](rules/starg.md#starg.verifiable), [`box.assignable`](rules/box.md#box.assignable), [`initobj.assignable`](rules/initobj.md#initobj.assignable), [`stfld.correct`](rules/stfld.md#stfld.correct), [`stfld.verifiable`](rules/stfld.md#stfld.verifiable), [`ldobj.assignable`](rules/ldobj.md#ldobj.assignable), [`stind.correct`](rules/stind.md#stind.correct), [`newobj.correct`](rules/newobj.md#newobj.correct), [`newobj.verifiable`](rules/newobj.md#newobj.verifiable), [`newobj.signature`](rules/newobj.md#newobj.signature), [`stelem.compatible`](rules/stelem.md#stelem.compatible)
 
-**Shared definitions.** [`Types.Ty`](definitions.md#Codicil.Types.Ty), [`Types.Compatible`](definitions.md#Codicil.Types.Compatible)
+**Shared definitions.** [`Newobj.Each`](definitions.md#Codicil.Newobj.Each), [`Types.Ty`](definitions.md#Codicil.Types.Ty), [`Types.Compatible`](definitions.md#Codicil.Types.Compatible)
 
 ## F-045
 
@@ -2023,7 +2708,7 @@ Rule 6 of verifier-assignable-to reads "T is boxed V and U is the immediate base
 
 **Ruling.** None yet.
 
-**Clauses.** [`stloc.verifiable`](rules/stloc.md#stloc.verifiable), [`starg.correct`](rules/starg.md#starg.correct), [`starg.verifiable`](rules/starg.md#starg.verifiable)
+**Clauses.** [`stloc.verifiable`](rules/stloc.md#stloc.verifiable), [`starg.correct`](rules/starg.md#starg.correct), [`starg.verifiable`](rules/starg.md#starg.verifiable), [`box.assignable`](rules/box.md#box.assignable), [`stfld.correct`](rules/stfld.md#stfld.correct), [`stfld.verifiable`](rules/stfld.md#stfld.verifiable), [`stind.correct`](rules/stind.md#stind.correct), [`newobj.correct`](rules/newobj.md#newobj.correct), [`newobj.verifiable`](rules/newobj.md#newobj.verifiable), [`newobj.virtualTarget`](rules/newobj.md#newobj.virtualTarget), [`newobj.directTarget`](rules/newobj.md#newobj.directTarget)
 
 **Shared definitions.** [`Types.DirectBase`](definitions.md#Codicil.Types.DirectBase), [`Types.Verifier`](definitions.md#Codicil.Types.Verifier)
 
@@ -2043,7 +2728,7 @@ The note to rule 1 of method-signature compatible-with says that variables whose
 
 **Ruling.** None yet.
 
-**Clauses.** [`stloc.verifiable`](rules/stloc.md#stloc.verifiable), [`starg.correct`](rules/starg.md#starg.correct), [`starg.verifiable`](rules/starg.md#starg.verifiable)
+**Clauses.** [`stloc.verifiable`](rules/stloc.md#stloc.verifiable), [`starg.correct`](rules/starg.md#starg.correct), [`starg.verifiable`](rules/starg.md#starg.verifiable), [`box.assignable`](rules/box.md#box.assignable), [`initobj.assignable`](rules/initobj.md#initobj.assignable), [`stfld.correct`](rules/stfld.md#stfld.correct), [`stfld.verifiable`](rules/stfld.md#stfld.verifiable), [`ldobj.assignable`](rules/ldobj.md#ldobj.assignable), [`stind.correct`](rules/stind.md#stind.correct), [`newobj.correct`](rules/newobj.md#newobj.correct), [`newobj.verifiable`](rules/newobj.md#newobj.verifiable), [`newobj.signature`](rules/newobj.md#newobj.signature), [`stelem.compatible`](rules/stelem.md#stelem.compatible)
 
 **Shared definitions.** [`Types.Ty`](definitions.md#Codicil.Types.Ty), [`Types.Compatible`](definitions.md#Codicil.Types.Compatible)
 
@@ -2063,7 +2748,7 @@ Rule 4 of method-signature compatible-with compares the return types by assignab
 
 **Ruling.** None yet.
 
-**Clauses.** [`stloc.verifiable`](rules/stloc.md#stloc.verifiable), [`starg.correct`](rules/starg.md#starg.correct), [`starg.verifiable`](rules/starg.md#starg.verifiable)
+**Clauses.** [`stloc.verifiable`](rules/stloc.md#stloc.verifiable), [`starg.correct`](rules/starg.md#starg.correct), [`starg.verifiable`](rules/starg.md#starg.verifiable), [`box.assignable`](rules/box.md#box.assignable), [`initobj.assignable`](rules/initobj.md#initobj.assignable), [`stfld.correct`](rules/stfld.md#stfld.correct), [`stfld.verifiable`](rules/stfld.md#stfld.verifiable), [`ldobj.assignable`](rules/ldobj.md#ldobj.assignable), [`stind.correct`](rules/stind.md#stind.correct), [`newobj.correct`](rules/newobj.md#newobj.correct), [`newobj.verifiable`](rules/newobj.md#newobj.verifiable), [`newobj.signature`](rules/newobj.md#newobj.signature), [`stelem.compatible`](rules/stelem.md#stelem.compatible)
 
 **Shared definitions.** [`Types.Ty`](definitions.md#Codicil.Types.Ty), [`Types.Compatible`](definitions.md#Codicil.Types.Compatible)
 
@@ -2103,7 +2788,7 @@ The informative text says that method signatures are not storage types. How does
 
 **Ruling.** None yet.
 
-**Clauses.** [`stloc.verifiable`](rules/stloc.md#stloc.verifiable), [`starg.correct`](rules/starg.md#starg.correct), [`starg.verifiable`](rules/starg.md#starg.verifiable)
+**Clauses.** [`stloc.verifiable`](rules/stloc.md#stloc.verifiable), [`starg.correct`](rules/starg.md#starg.correct), [`starg.verifiable`](rules/starg.md#starg.verifiable), [`box.assignable`](rules/box.md#box.assignable), [`initobj.assignable`](rules/initobj.md#initobj.assignable), [`stfld.correct`](rules/stfld.md#stfld.correct), [`stfld.verifiable`](rules/stfld.md#stfld.verifiable), [`ldobj.assignable`](rules/ldobj.md#ldobj.assignable), [`stind.correct`](rules/stind.md#stind.correct), [`newobj.correct`](rules/newobj.md#newobj.correct), [`newobj.verifiable`](rules/newobj.md#newobj.verifiable), [`newobj.signature`](rules/newobj.md#newobj.signature), [`stelem.compatible`](rules/stelem.md#stelem.compatible)
 
 **Shared definitions.** [`Types.Location`](definitions.md#Codicil.Types.Location)
 
@@ -2145,7 +2830,7 @@ The built-in value types of Table I.1 are types of the class library. The texts 
 
 **Ruling.** None yet.
 
-**Clauses.** [`stloc.verifiable`](rules/stloc.md#stloc.verifiable), [`starg.correct`](rules/starg.md#starg.correct), [`starg.verifiable`](rules/starg.md#starg.verifiable)
+**Clauses.** [`stloc.verifiable`](rules/stloc.md#stloc.verifiable), [`starg.correct`](rules/starg.md#starg.correct), [`starg.verifiable`](rules/starg.md#starg.verifiable), [`box.assignable`](rules/box.md#box.assignable), [`initobj.assignable`](rules/initobj.md#initobj.assignable), [`stfld.correct`](rules/stfld.md#stfld.correct), [`stfld.verifiable`](rules/stfld.md#stfld.verifiable), [`ldobj.assignable`](rules/ldobj.md#ldobj.assignable), [`stind.correct`](rules/stind.md#stind.correct), [`newobj.correct`](rules/newobj.md#newobj.correct), [`newobj.verifiable`](rules/newobj.md#newobj.verifiable), [`newobj.signature`](rules/newobj.md#newobj.signature), [`stelem.compatible`](rules/stelem.md#stelem.compatible)
 
 **Shared definitions.** [`Types.Compatible`](definitions.md#Codicil.Types.Compatible)
 
@@ -2157,16 +2842,18 @@ The built-in value types of Table I.1 are types of the class library. The texts 
 
 §II.14.6.1 defines delegate-assignable-to between "A target method or delegate of type T" and "a delegate of type D", and says that a delegate can be verifiably bound to a target method only where "the signatures of the target method is delegate-assignable-to the signature of the delegate". Rule 3 asks that each parameter type of the target, "ignoring any this parameter if T is a method", be assignable-to the delegate's, and rule 4 that the delegate's return type be assignable-to the target's. These are the directions of rules 3 and 4 of method-signature compatible-with (finding F-051), with the same consequence: as printed, a target that takes a string and returns an object may be bound to a delegate that takes an object and returns a string, and a call of the delegate passes the target an object and expects a string back. The question of width in F-051 arises here in the same way, since these rules use assignable-to as well: it matters where no conversion to the target's own types is made.
 
-**Working choice.** None yet: the library does not define delegate-assignable-to. It is to be written as printed, like method-signature compatible-with, until the maintainer rules.
+**Working choice.** The relation is written as printed, like method-signature compatible-with, until the maintainer rules.
 
 **Other readings.**
 
-- The directions are the reverse of those printed: each parameter type of the delegate is assignable-to the target's, and the target's return type is assignable-to the delegate's. *Effect: it has no established effect on a verdict.*
-- The reversed directions, with compatible-with in place of assignable-to, so that no value changes width. *Effect: it has no established effect on a verdict.*
+- The directions are the reverse of those printed: each parameter type of the delegate is assignable-to the target's, and the target's return type is assignable-to the delegate's. *Effect: it rejects something the working choice accepts.*
+- The reversed directions, with compatible-with in place of assignable-to, so that no value changes width. *Effect: it rejects something the working choice accepts.*
 
 **Ruling.** None yet.
 
-**Clauses.** None yet. The library does not define delegate-assignable-to yet. The rule for newobj on a delegate type will need it.
+**Clauses.** [`newobj.signature`](rules/newobj.md#newobj.signature)
+
+**Shared definitions.** [`Newobj.Each`](definitions.md#Codicil.Newobj.Each)
 
 ## F-053
 

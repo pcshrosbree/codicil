@@ -53,8 +53,7 @@ they are depends on the types that can meet at the clause:
   against the `this` of a method;
 * `elementFindings`: array-element-compatible-with.
 
-Finding F-052 is about delegate-assignable-to, which `newobj` tests. No clause may cite it, since
-the effect of its other readings is not worked out; the text of the clause names it.
+Finding F-052 is about delegate-assignable-to, and the clause of `newobj` that tests it cites it.
 -/
 
 namespace Codicil.Objects
@@ -166,6 +165,7 @@ def FindingId.info : FindingId → Finding
       about :=
         [ std .III [4, 1] "Verifiability, last sentence (\"The type operand typeTok shall not be a byref-like type.\")"
         , std .I [8, 2, 4] "the list of boxable types, item 1 (\"Boxing a byref-like type is not verifiable (§I.8.2.1.1).\") and item 3"
+        , std .II [10, 1, 7] "the production GenParAttribs and the meaning of each special constraint, none of which is about byref-like types; the augments document adds one"
         , .augment "ByRefLike types in generics" "II.10.1.7" .II [10, 1, 7]
         , .augment "Ref Fields" "I.8.2.1.1 Managed pointers and related types" .I [8, 2, 1, 1] ]
       summary := "The augments document lets a generic parameter be instantiated with a byref-like \
@@ -684,6 +684,7 @@ def FindingId.info : FindingId → Finding
       about :=
         [ std .I [8, 2, 1, 1] "last paragraph (\"The use of these types for fields, method return types, the element type of an array, or in boxing is not verifiable (§I.8.8).\")"
         , .augment "Ref Fields" "I.8.2.1.1 Managed pointers and related types" .I [8, 2, 1, 1]
+        , std .II [10, 1, 7] "the production GenParAttribs and the meaning of each special constraint, none of which is about byref-like types; the augments document adds one"
         , .augment "ByRefLike types in generics" "II.10.1.7" .II [10, 1, 7]
         , std .III [4, 20] "Description, sentence 4 (\"The elements of an array can be any type, including value types.\")" ]
       summary := "The 6th edition says that an array of one of two byref-like types is \"not \
@@ -1038,6 +1039,7 @@ def stackSources : List (Source Cited) := [.text LoadsStores.diagram, .text Load
 /-- For the clause that a token is one of the three that name a type. -/
 def typeTokenSources : List (Source Cited) :=
   [ .text (std .III [1, 9] "paragraph 1")
+  , .text (std .II [23, 2, 14] "the grammar of TypeSpecBlob, which has no production for a generic parameter or for a built-in value type; the augments document says that a TypeSpec may name other types than those listed")
   , .text (.augment "Signatures" "5. TypeSpecs can encode more than specified" .II [23, 2, 14]) ]
 
 /-- Which types count as native int, and the findings on them. -/

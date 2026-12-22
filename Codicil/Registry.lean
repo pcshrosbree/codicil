@@ -785,8 +785,7 @@ def openPoints : List (String × List String) :=
          item 1 of the conditions excludes it, and item 6 supposes it. The working choice rests on \
          convention C-3."
       , "Delegate-assignable-to is defined with the directions that §II.14.6.1 prints. Whether they \
-         are the ones that are meant is finding F-052, whose other readings have not been worked \
-         out for this rule."
+         are the ones that are meant is finding F-052."
       , "The instructions before newobj, what the function token names, and where the branches of \
          the method go are inputs, which the judgment on a whole method, not written yet, is to \
          supply." ])
@@ -1255,7 +1254,22 @@ def objectsAugmentNotes : List (List AugmentNote) :=
   , notesFor 1169
       "The text under this heading replaces what §III.4.21 says of zero-based, one-dimensional \
         arrays. What is cited here is what that section asks of the arguments."
-      [ "Codicil.Newobj.DelegateType" ] ]
+      [ "Codicil.Newobj.DelegateType" ]
+  , notesFor 78
+      "The text under this heading changes how the definition of a generic type is encoded in the \
+        grammars of Type and TypeSpec, and says that at least one type argument follows. What is \
+        cited here is which types the grammar of §II.23.2.14 has a production for, which the text \
+        leaves as it is."
+      [ "box", "initobj", "isinst", "ldobj", "newarr" ]
+  , notesFor 192
+      "The text under this heading changes where custom modifiers stand in the signature grammars. \
+        What is cited here is which types the grammar of §II.23.2.14 has a production for, which \
+        the text leaves as it is."
+      [ "box", "initobj", "isinst", "ldobj", "newarr" ]
+  , notesFor 1183
+      "The text under this heading adds a way to lay out a type. What is cited here of §II.10.1 is \
+        its section on generic parameters, §II.10.1.7, which the text leaves as it is."
+      [ "box", "newarr" ] ]
 
 /-- The notes, in parts. A check looks through the parts one by one, so that its cost does not grow
 with the length of one list. -/
@@ -1326,7 +1340,7 @@ theorem augment_notes_needed :
     rcases h with rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> decide
   · refine all_flatten_of objectsAugmentNotes _ fun part h => ?_
     simp only [objectsAugmentNotes, List.mem_cons, List.not_mem_nil, or_false] at h
-    rcases h with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> decide
+    rcases h with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> decide
 
 /-- Every note gives a reason. -/
 theorem augment_note_reasons_given : (augmentNotes.all fun n => n.reason != "") = true := by

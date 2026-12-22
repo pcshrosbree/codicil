@@ -428,12 +428,9 @@ def Clause.info : Clause → ClauseInfo Cited
         , .text (directCase "item 5 (\"the signature of function is delegate-assignable-to the signature of deltype (i.e. the signature of the Invoke method of deltype)\")")
         , .text (std .II [14, 6, 1] "the definition of delegate-assignable-to, rules 1-4")
         , .text (.augment "Function Pointer Type Identity" "I.8.7 Assignment compatibility" .I [8, 7])
-        , .finding (.own .delegatePointer) ]
-        ++ assignFindings.map .finding
-      leftOut := some "The directions of rules 3 and 4 are taken as printed. Finding F-052 of the \
-        shared definitions asks whether they are the ones that are meant, and says what the effect \
-        would be; its readings have not been worked out for this clause, so it is named here and \
-        not cited." }
+        , .finding (.own .delegatePointer)
+        , .finding (.types .delegateDirections) ]
+        ++ assignFindings.map .finding }
   | .noBranch =>
     { kind := requires unverifiable
       text := "in either sequence, no branch instruction targets an instruction after the first"
@@ -589,7 +586,8 @@ theorem wellKinded : shape.wellKinded = true := by decide
 theorem findingsCited :
     family.findingsCited
       ([ .own .abstractClass, .own .uninitThis, .own .constructorArguments, .own .delegatePointer
-       , .own .virtualOnType, .own .nullTarget, .own .ldftnVirtual, .own .delegateBranch ]
+       , .own .virtualOnType, .own .nullTarget, .own .ldftnVirtual, .own .delegateBranch
+       , .types .delegateDirections ]
         ++ relationFindings ++ targetFindings ++ assignFindings) = true := by decide
 
 /-- No validity clause of this rule needs a verifiability clause. -/

@@ -629,6 +629,487 @@ theorem shiftTable_stackType (a b k : Kind) (h : shiftTable a b = some k) :
   -- proved in the file
 ```
 
+### Shared definitions in `Codicil/Tables/Objects.lean`
+
+<a id="Codicil.Objects.SignatureRow"></a>
+
+#### `Objects.SignatureRow`
+
+**With.** `Objects.StackColumn`, `Objects.Mark`, `Objects.SignatureBox`, `Objects.SignatureBoxes`, `Objects.SignatureTable`, `Objects.signatureTable`, `Objects.signatureTable_iff`, `Objects.signatureTable_shaded`, `Objects.signatureNotes`, `Objects.notedCoercion`, `Objects.notedCoercion_printed`.
+
+**Defines.** Table III.9, Signature Matching, with its notes, and the one example of a difference that the augments document gives.
+
+**Written from.**
+
+- §III.1.6, the paragraph before Table III.9, Table III.9 and its notes, printed pages 305-306 ([§III.1.6](by-section.md#III.1.6))
+- Augments, Implict argument coercion rules, “Implict argument coercion rules”, amending §III.1.6 ([§III.1.6](by-section.md#III.1.6))
+
+**Depends on.** [F-160](by-finding.md#f-160).
+
+**Written by.** Two blind authors: each drafted the definition from the sources without seeing the other's draft, and the two drafts were reconciled.
+
+```lean
+/-- The rows: "Type In Signature". -/
+inductive SignatureRow where
+  | int8 | uint8OrBool | int16 | uint16OrChar | int32 | uint32 | int64 | uint64
+  | nativeInt | nativeUInt | float32 | float64 | classType | valueType | byref | typedRef
+  deriving DecidableEq, Repr
+
+/-- The columns: "Stack Parameter". -/
+inductive StackColumn where
+  | int32 | nativeInt | int64 | F | pointer | object | valueType
+  deriving DecidableEq, Repr
+
+/-- The mark of a box. -/
+inductive Mark where
+  /-- ✓, with the words printed after it. -/
+  | valid (words : String)
+  /-- ✗. -/
+  | invalid
+  /-- Neither mark; only a reference to a note. -/
+  | noteOnly (note : String)
+  deriving DecidableEq, Repr
+
+/-- A box of Table III.9. -/
+structure SignatureBox where
+  mark : Mark
+  shaded : Bool := false
+  deriving DecidableEq, Repr
+
+/-- `SignatureBoxes c x i32 ni i64 f m o v`: in a printed row whose seven boxes are `i32`, `ni`,
+`i64`, `f`, `m`, `o` and `v`, in the printed order of the columns (int32, native int, int64, F,
+&, O and a value type), the box in column `c` is `x`. -/
+def SignatureBoxes (c : StackColumn) (x i32 ni i64 f m o v : SignatureBox) : Prop :=
+  match c with
+  | .int32 => x = i32
+  | .nativeInt => x = ni
+  | .int64 => x = i64
+  | .F => x = f
+  | .pointer => x = m
+  | .object => x = o
+  | .valueType => x = v
+
+/-- Table III.9, row by row. -/
+def SignatureTable (r : SignatureRow) (c : StackColumn) (x : SignatureBox) : Prop :=
+  match r with
+  | .int8 | .uint8OrBool | .int16 | .uint16OrChar =>
+    SignatureBoxes c x (tick "Truncate") (tick "Truncate") cross cross cross cross cross
+  | .int32 | .uint32 =>
+    SignatureBoxes c x (tick "Nop") (tick "Truncate") cross cross cross cross cross
+  | .int64 | .uint64 => SignatureBoxes c x cross cross (tick "Nop") cross cross cross cross
+  | .nativeInt =>
+    SignatureBoxes c x (tick "Sign extend") (tick "Nop") cross cross cross cross cross
+  | .nativeUInt =>
+    SignatureBoxes c x (tick "Zero extend") (tick "Nop") cross cross cross cross cross
+  | .float32 | .float64 =>
+    SignatureBoxes c x cross cross cross { mark := .noteOnly "Note4" } cross cross cross
+  | .classType => SignatureBoxes c x cross cross cross cross cross (tick "") cross
+  | .valueType => SignatureBoxes c x cross cross cross cross cross cross (tick "(Note2)")
+  | .byref =>
+    SignatureBoxes c x cross { mark := .valid "Start GC tracking", shaded := true } cross cross
+      (tick "") cross cross
+  | .typedRef => SignatureBoxes c x cross cross cross cross cross cross cross
+
+/-- Table III.9 as a function, box by box. -/
+def signatureTable : SignatureRow → StackColumn → SignatureBox
+  | .int8, .int32 => tick "Truncate"
+  | .int8, .nativeInt => tick "Truncate"
+  | .uint8OrBool, .int32 => tick "Truncate"
+  | .uint8OrBool, .nativeInt => tick "Truncate"
+  | .int16, .int32 => tick "Truncate"
+  | .int16, .nativeInt => tick "Truncate"
+  | .uint16OrChar, .int32 => tick "Truncate"
+  | .uint16OrChar, .nativeInt => tick "Truncate"
+  | .int32, .int32 => tick "Nop"
+  | .int32, .nativeInt => tick "Truncate"
+  | .uint32, .int32 => tick "Nop"
+  | .uint32, .nativeInt => tick "Truncate"
+  | .int64, .int64 => tick "Nop"
+  | .uint64, .int64 => tick "Nop"
+  | .nativeInt, .int32 => tick "Sign extend"
+  | .nativeInt, .nativeInt => tick "Nop"
+  | .nativeUInt, .int32 => tick "Zero extend"
+  | .nativeUInt, .nativeInt => tick "Nop"
+  | .float32, .F => { mark := .noteOnly "Note4" }
+  | .float64, .F => { mark := .noteOnly "Note4" }
+  | .classType, .object => tick ""
+  | .valueType, .valueType => tick "(Note2)"
+  | .byref, .nativeInt => { mark := .valid "Start GC tracking", shaded := true }
+  | .byref, .pointer => tick ""
+  | _, _ => cross
+
+theorem signatureTable_iff (r : SignatureRow) (c : StackColumn) (x : SignatureBox) :
+    SignatureTable r c x ↔ x = signatureTable r c
+  -- proved in the file
+
+/-- One box is shaded: a managed pointer in the signature, and a native int on the stack. -/
+theorem signatureTable_shaded (r : SignatureRow) (c : StackColumn) :
+    (signatureTable r c).shaded = true ↔ r = .byref ∧ c = .nativeInt
+  -- proved in the file
+
+/-- The notes of Table III.9, as printed under it. -/
+def signatureNotes : List (String × String) :=
+  [ ("1", "A value type in a signature cannot be the long form of a built-in type (§II.23.2.15).")
+  , ("2", "The CLI’s stack can contain a value type. These can only be passed if the particular value type on the stack exactly matches the value type required by the corresponding parameter.")
+  , ("3", "There are special instructions to construct and pass a RefAny.")
+  , ("4", "The CLI is permitted to pass floating point arguments using its internal F type, see §III.1.1.1. CIL generators can, of course, include an explicit conv.r4, conv.r4.ovf, or similar instruction.") ]
+
+/-- The one example that the augments document gives of a coercion that "does not match with
+existing practice": the row, the column, the words as printed and what the document says in
+their place. It is an example, and not the only box that may differ. -/
+def notedCoercion : SignatureRow × StackColumn × String × String :=
+  (.nativeUInt, .int32, "Zero extend",
+    "a sign extending operation, not a zero-extending operation")
+
+/-- The words that the example replaces are those of the printed box. -/
+theorem notedCoercion_printed :
+    signatureTable notedCoercion.1 notedCoercion.2.1 = tick notedCoercion.2.2.1
+  -- proved in the file
+```
+
+<a id="Codicil.Objects.Variant"></a>
+
+#### `Objects.Variant`
+
+**With.** `Objects.ldindVariants`, `Objects.stindVariants`, `Objects.stelemVariants`, `Objects.typeOf`.
+
+**Defines.** the instruction variant tables of ldind, stind and stelem.
+
+**Written from.**
+
+- §III.3.42, the instruction variant table, printed page 367 ([§III.3.42](by-section.md#III.3.42))
+- §III.3.62, the instruction variant table, printed page 388 ([§III.3.62](by-section.md#III.3.62))
+- §III.4.27, the instruction variant table, printed page 425 ([§III.4.27](by-section.md#III.4.27))
+
+**Depends on.** [F-162](by-finding.md#f-162), [F-172](by-finding.md#f-172).
+
+**Written by.** Two blind authors: each drafted the definition from the sources without seeing the other's draft, and the two drafts were reconciled.
+
+```lean
+/-- A row of an instruction variant table (§III.1.2): the opcode, the assembly format, the
+description as printed, and the type the form names. The type is `none` for the forms that name
+an object reference. -/
+structure Variant where
+  opcode : Nat
+  name : String
+  description : String
+  type : Option Ty
+
+/-- §III.3.42, ldind.<type>, printed page 367, in the printed order. -/
+def ldindVariants : List Variant :=
+  [ ⟨0x46, "ldind.i1", "Indirect load value of type int8 as int32 on the stack.", some (.integer .w8 false)⟩
+  , ⟨0x48, "ldind.i2", "Indirect load value of type int16 as int32 on the stack.", some (.integer .w16 false)⟩
+  , ⟨0x4A, "ldind.i4", "Indirect load value of type int32 as int32 on the stack.", some (.integer .w32 false)⟩
+  , ⟨0x4C, "ldind.i8", "Indirect load value of type int64 as int64 on the stack.", some (.integer .w64 false)⟩
+  , ⟨0x47, "ldind.u1", "Indirect load value of type unsigned int8 as int32 on the stack.", some (.integer .w8 true)⟩
+  , ⟨0x49, "ldind.u2", "Indirect load value of type unsigned int16 as int32 on the stack.", some (.integer .w16 true)⟩
+  , ⟨0x4B, "ldind.u4", "Indirect load value of type unsigned int32 as int32 on the stack.", some (.integer .w32 true)⟩
+  , ⟨0x4E, "ldind.r4", "Indirect load value of type float32 as F on the stack.", some .f32⟩
+  , ⟨0x4C, "ldind.u8", "Indirect load value of type unsigned int64 as int64 on the stack (alias for ldind.i8).", some (.integer .w64 true)⟩
+  , ⟨0x4F, "ldind.r8", "Indirect load value of type float64 as F on the stack.", some .f64⟩
+  , ⟨0x4D, "ldind.i", "Indirect load value of type native int as native int on the stack", some (.integer .native false)⟩
+  , ⟨0x50, "ldind.ref", "Indirect load value of type object ref as O on the stack.", none⟩ ]
+
+/-- §III.3.62, stind.<type>, printed page 388, in the printed order. -/
+def stindVariants : List Variant :=
+  [ ⟨0x52, "stind.i1", "Store value of type int8 into memory at address", some (.integer .w8 false)⟩
+  , ⟨0x53, "stind.i2", "Store value of type int16 into memory at address", some (.integer .w16 false)⟩
+  , ⟨0x54, "stind.i4", "Store value of type int32 into memory at address", some (.integer .w32 false)⟩
+  , ⟨0x55, "stind.i8", "Store value of type int64 into memory at address", some (.integer .w64 false)⟩
+  , ⟨0x56, "stind.r4", "Store value of type float32 into memory at address", some .f32⟩
+  , ⟨0x57, "stind.r8", "Store value of type float64 into memory at address", some .f64⟩
+  , ⟨0xDF, "stind.i", "Store value of type native int into memory at address", some (.integer .native false)⟩
+  , ⟨0x51, "stind.ref", "Store value of type object ref (type O) into memory at address", none⟩ ]
+
+/-- §III.4.27, stelem.<type>, printed page 425, in the printed order. -/
+def stelemVariants : List Variant :=
+  [ ⟨0x9C, "stelem.i1", "Replace array element at index with the int8 value on the stack.", some (.integer .w8 false)⟩
+  , ⟨0x9D, "stelem.i2", "Replace array element at index with the int16 value on the stack.", some (.integer .w16 false)⟩
+  , ⟨0x9E, "stelem.i4", "Replace array element at index with the int32 value on the stack.", some (.integer .w32 false)⟩
+  , ⟨0x9F, "stelem.i8", "Replace array element at index with the int64 value on the stack.", some (.integer .w64 false)⟩
+  , ⟨0xA0, "stelem.r4", "Replace array element at index with the float32 value on the stack.", some .f32⟩
+  , ⟨0xA1, "stelem.r8", "Replace array element at index with the float64 value on the stack.", some .f64⟩
+  , ⟨0x9B, "stelem.i", "Replace array element at index with the native int value on the stack.", some (.integer .native false)⟩
+  , ⟨0xA2, "stelem.ref", "Replace array element at index with the ref value on the stack.", none⟩ ]
+
+/-- The type that a form names, read from its table by its assembly format: `none` if the table
+has no such form, and `some none` for a form that names an object reference. -/
+def typeOf (table : List Variant) (name : String) : Option (Option Ty) :=
+  (table.find? fun v => v.name == name).map (·.type)
+```
+
+### Shared definitions in `Codicil/Families/Objects.lean`
+
+<a id="Codicil.Objects.Points"></a>
+
+#### `Objects.Points`
+
+**With.** `Objects.points`, `Objects.points_iff`, `Objects.kindOf_points`, `Objects.points_of_kindOf`, `Objects.Address`, `Objects.address`, `Objects.address_iff`, `Objects.Count`, `Objects.count`, `Objects.count_iff`.
+
+**Defines.** what a managed pointer points to, and which values are an address, a count or an index.
+
+**Written from.**
+
+- §III.1.8.1.2.2, paragraph 2, items 1-2 ([§III.1.8.1.2.2](by-section.md#III.1.8.1.2.2))
+- §III.3.42, Description, paragraph 1 ([§III.3.42](by-section.md#III.3.42))
+- §III.4.20, Description, sentence 2 ([§III.4.20](by-section.md#III.4.20))
+- §III.4.27, Description, sentence 1 ([§III.4.27](by-section.md#III.4.27))
+
+**Depends on.** [F-149](by-finding.md#f-149).
+
+**Written by.** Two blind authors: each drafted the definition from the sources without seeing the other's draft, and the two drafts were reconciled.
+
+```lean
+/-- `t` is a managed pointer to `v`, an ordinary or a controlled-mutability one
+(§III.1.8.1.2.2, paragraph 2, items 1-2). -/
+def Points (t v : Ty) : Prop := t = .byref v ∨ t = .controlled v
+
+/-- The executable form of `Points`. -/
+def points : Ty → Option Ty
+  | .byref v | .controlled v => some v
+  | _ => none
+
+theorem points_iff (t v : Ty) : Points t v ↔ points t = some v
+  -- proved in the file
+
+/-- A value that is a managed pointer is of kind &. -/
+theorem kindOf_points (t v : Ty) (h : Points t v) : Numeric.kindOf t = some .managed
+  -- proved in the file
+
+/-- And a value of kind & is a managed pointer to something. -/
+theorem points_of_kindOf (t : Ty) (h : Numeric.kindOf t = some .managed) : ∃ v, Points t v
+  -- proved in the file
+
+/-- The value is an address: a native int, or a managed pointer of either sort. -/
+def Address (t : Ty) : Prop := Numeric.KindOf t .nativeInt ∨ Numeric.KindOf t .managed
+
+/-- The executable form of `Address`. -/
+def address (t : Ty) : Bool :=
+  match Numeric.kindOf t with
+  | some .nativeInt | some .managed => true
+  | _ => false
+
+theorem address_iff (t : Ty) : Address t ↔ address t = true
+  -- proved in the file
+
+/-- The value is a count or an index: an int32 or a native int. -/
+def Count (t : Ty) : Prop := Numeric.KindOf t .int32 ∨ Numeric.KindOf t .nativeInt
+
+/-- The executable form of `Count`. -/
+def count (t : Ty) : Bool :=
+  match Numeric.kindOf t with
+  | some .int32 | some .nativeInt => true
+  | _ => false
+
+theorem count_iff (t : Ty) : Count t ↔ count t = true
+  -- proved in the file
+```
+
+<a id="Codicil.Objects.Holder"></a>
+
+#### `Objects.Holder`
+
+**With.** `Objects.holder`, `Objects.holder_iff`, `Objects.ObjectSuits`, `Objects.HasField`.
+
+**Defines.** whether the obj of ldflda or stfld suits the class of the field, and has the field.
+
+**Written from.**
+
+- §III.4.11, Correctness, and Verifiability, sentence 2 ([§III.4.11](by-section.md#III.4.11))
+- §III.4.28, Correctness, and Verifiability, sentence 2 ([§III.4.28](by-section.md#III.4.28))
+- §III.1.8.1.2.1, paragraph 3 ([§III.1.8.1.2.1](by-section.md#III.1.8.1.2.1))
+- §I.8.10.1, paragraph 1 ([§I.8.10.1](by-section.md#I.8.10.1))
+
+**Depends on.** [F-152](by-finding.md#f-152), [F-153](by-finding.md#f-153), [F-150](by-finding.md#f-150).
+
+**Written by.** Two blind authors: each drafted the definition from the sources without seeing the other's draft, and the two drafts were reconciled.
+
+```lean
+/-- The type whose field `obj` reaches: what a managed pointer points to, and otherwise the type
+itself. -/
+def Holder (obj v : Ty) : Prop := Points obj v ∨ ((∀ x, ¬ Points obj x) ∧ v = obj)
+
+/-- The executable form of `Holder`. -/
+def holder (obj : Ty) : Ty := (points obj).getD obj
+
+theorem holder_iff (obj v : Ty) : Holder obj v ↔ v = holder obj
+  -- proved in the file
+
+/-- `obj` suits the class of the field (finding F-152): it is of the null type and the class is a
+reference type; or it is a native int, of which nothing is tested; or the type it reaches is
+compatible-with the class. -/
+def ObjectSuits (p : Program) (rd : Reading) (obj owner : Ty) : Prop :=
+  (obj = .null ∧ Reference owner) ∨ Numeric.KindOf obj .nativeInt ∨
+    Holds p rd (.sig (holder obj) owner)
+
+/-- `obj` has the field (finding F-153). For an instance field the type it reaches is
+verifier-assignable-to the class that declares it, which the null type is where that is a
+reference type. For a static field the two types are the same: they have one verification type,
+since that is how a managed pointer names what it points to. -/
+def HasField (p : Program) (rd : Reading) (obj : Ty) (f : Field) : Prop :=
+  if f.isStatic then
+    (obj = .null ∧ Reference f.owner) ∨ verificationIn rd (holder obj) = verificationIn rd f.owner
+  else VerifierIn p rd (holder obj) f.owner
+```
+
+<a id="Codicil.Objects.Parameter"></a>
+
+#### `Objects.Parameter`
+
+**With.** `Objects.parameter`, `Objects.parameter_iff`, `Objects.BoxedForm`, `Objects.boxedForm`, `Objects.boxedForm_iff`, `Objects.Boxable`, `Objects.boxable`, `Objects.boxable_iff`.
+
+**Defines.** the type that box and isinst track for a type operand, and which types are boxable.
+
+**Written from.**
+
+- §III.4.1, Verifiability, sentences 2-3 ([§III.4.1](by-section.md#III.4.1))
+- §III.4.6, Description, paragraph 1 ([§III.4.6](by-section.md#III.4.6))
+- §I.8.2.4, the paragraph that defines nullable types, the list of boxable types and the sentence after it ([§I.8.2.4](by-section.md#I.8.2.4))
+
+**Depends on.** [F-147](by-finding.md#f-147), [F-148](by-finding.md#f-148).
+
+**Written by.** Two blind authors: each drafted the definition from the sources without seeing the other's draft, and the two drafts were reconciled.
+
+```lean
+/-- The type is a generic parameter. -/
+def Parameter (t : Ty) : Prop := ∃ n, t = .param n
+
+/-- The executable form of `Parameter`. -/
+def parameter : Ty → Bool
+  | .param _ => true
+  | _ => false
+
+theorem parameter_iff (t : Ty) : Parameter t ↔ parameter t = true
+  -- proved in the file
+
+/-- `BoxedForm nullable t u`: for the type operand `t`, `box` and `isinst` track `u`. `nullable t`
+is `some a` where `t` is `System.Nullable<a>` (§I.8.2.4), which the program gives. "When typeTok
+represents a non-nullable value type or a generic parameter, the resulting type is “boxed”
+typeTok; when typeTok is Nullable<T>, the resulting type is “boxed” T. When typeTok is a
+reference type, the resulting type is typeTok." (§III.4.1, Verifiability) -/
+inductive BoxedForm (nullable : Ty → Option Ty) : Ty → Ty → Prop where
+  | ofNullable {t a : Ty} : nullable t = some a → BoxedForm nullable t (.boxed a)
+  | ofValue {t : Ty} : nullable t = none → ValueType t → BoxedForm nullable t (.boxed t)
+  | ofParameter {t : Ty} : nullable t = none → Parameter t → BoxedForm nullable t (.boxed t)
+  | ofOther {t : Ty} : nullable t = none → ¬ ValueType t → ¬ Parameter t → BoxedForm nullable t t
+
+/-- The executable form of `BoxedForm`. -/
+def boxedForm (nullable : Ty → Option Ty) (t : Ty) : Ty :=
+  match nullable t with
+  | some a => .boxed a
+  | none => if valueType t || parameter t then .boxed t else t
+
+theorem boxedForm_iff (nullable : Ty → Option Ty) (t u : Ty) :
+    BoxedForm nullable t u ↔ u = boxedForm nullable t
+  -- proved in the file
+
+/-- The type is boxable (§I.8.2.4): a value type other than a typed reference, a reference type
+of §I.8.7, or a generic parameter. -/
+def Boxable (t : Ty) : Prop := HasBoxedForm t ∨ Reference t
+
+/-- The executable form of `Boxable`. -/
+def boxable (t : Ty) : Bool := hasBoxedForm t || reference t
+
+theorem boxable_iff (t : Ty) : Boxable t ↔ boxable t = true
+  -- proved in the file
+```
+
+### Shared definitions in `Codicil/Families/Newobj.lean`
+
+#### [`Newobj.Each`](definitions.md#Codicil.Newobj.Each)
+
+**With.** `Newobj.each`, `Newobj.each_iff`, `Newobj.Signature`, `Newobj.DelegateAssignable`, `Newobj.delegateAssignable`, `Newobj.delegateAssignable_iff`.
+
+**Defines.** delegate-assignable-to.
+
+**Written from.**
+
+- §II.14.6.1, paragraphs 3 and 5, and the definition of delegate-assignable-to, rules 1-4 ([§II.14.6.1](by-section.md#II.14.6.1))
+- Augments, Function Pointer Type Identity, “I.8.7 Assignment compatibility”, amending §I.8.7 ([§I.8.7](by-section.md#I.8.7))
+
+**Depends on.** [F-043](by-finding.md#f-043), [F-044](by-finding.md#f-044), [F-052](by-finding.md#f-052).
+
+**Written by.** Two blind authors: each drafted the definition from the sources without seeing the other's draft, and the two drafts were reconciled.
+
+<a id="Codicil.Newobj.DelegateType"></a>
+
+#### `Newobj.DelegateType`
+
+**With.** `Newobj.delegateType`, `Newobj.delegateType_iff`, `Newobj.delegateParams`, `Newobj.parameters`, `Newobj.ArgumentCorrect`, `Newobj.ArgumentsCorrect`, `Newobj.ArgumentsVerifiable`, `Newobj.TargetSuits`, `Newobj.methodPointer`, `Newobj.boxedValue`.
+
+**Defines.** which arguments of a constructor are correct and which verifiable, and which target suits a method.
+
+**Written from.**
+
+- §III.4.21, Correctness and Verifiability ([§III.4.21](by-section.md#III.4.21))
+- §III.1.6, paragraph 2 ([§III.1.6](by-section.md#III.1.6))
+- §II.14.6, paragraph 1, and the list of the delegate methods, item 1 ([§II.14.6](by-section.md#II.14.6))
+- §II.14.6.1, the list of conditions for a binding, item 2 ([§II.14.6.1](by-section.md#II.14.6.1))
+
+**Depends on.** [F-164](by-finding.md#f-164), [F-168](by-finding.md#f-168), [F-166](by-finding.md#f-166).
+
+**Written by.** Two blind authors: each drafted the definition from the sources without seeing the other's draft, and the two drafts were reconciled.
+
+```lean
+/-- The type is a delegate type. -/
+def DelegateType (t : Ty) : Prop := ∃ n a, t = .named .delegate n a
+
+/-- The executable form of `DelegateType`. -/
+def delegateType : Ty → Bool
+  | .named .delegate _ _ => true
+  | _ => false
+
+theorem delegateType_iff (t : Ty) : DelegateType t ↔ delegateType t = true
+  -- proved in the file
+
+/-- "The instance constructor … shall take exactly two parameters, the first having type
+System.Object, and the second having type System.IntPtr." (§II.14.6) -/
+def delegateParams (p : Program) : List Ty := [.named .classType p.objectName .nil, Numeric.nativeInt]
+
+/-- The parameters of the constructor. For a delegate they are fixed. -/
+def parameters (p : Program) (c : Ctor) : List Ty :=
+  if delegateType c.owner then delegateParams p else c.params
+
+/-- An argument is correct for a parameter (finding F-164). -/
+def ArgumentCorrect (p : Program) (rd : Reading) (a t : Ty) : Prop :=
+  VerifierIn p rd a t ∨ (Numeric.kindOf a = some .nativeInt ∧ managed rd t = true)
+
+/-- The arguments are correct: for a delegate (`delegate`), the target for its parameter, and a
+method pointer or a native int for the other (finding F-168); otherwise each for its parameter. -/
+def ArgumentsCorrect (p : Program) (rd : Reading) (delegate : Bool) (args params : List Ty) :
+    Prop :=
+  match delegate, args with
+  | true, [target, function] =>
+    ArgumentCorrect p rd target (.named .classType p.objectName .nil) ∧
+      (methodPointer function = true ∨ Numeric.kindOf function = some .nativeInt)
+  | true, _ => False
+  | false, _ => Each (ArgumentCorrect p rd) args params
+
+/-- For an object that is not a delegate, each argument is verifier-assignable-to its parameter. -/
+def ArgumentsVerifiable (p : Program) (rd : Reading) (delegate : Bool) (args params : List Ty) :
+    Prop :=
+  match delegate with
+  | true => True
+  | false => Each (VerifierIn p rd) args params
+
+/-- The target suits the function: for an instance method it is verifier-assignable-to the this
+signature, and for a static method it is of the null type. -/
+def TargetSuits (p : Program) (rd : Reading) (this : Option Ty) (target : Ty) : Prop :=
+  match this with
+  | none => target = .null
+  | some t => VerifierIn p rd target t
+
+/-- `t` is a method pointer. -/
+def methodPointer : Ty → Bool
+  | .method _ _ _ _ => true
+  | _ => false
+
+/-- `t` is a boxed value type. -/
+def boxedValue : Ty → Bool
+  | .boxed v => boxableValue v
+  | _ => false
+```
+
 ### Shared definitions in `Codicil/Types/Types.lean`
 
 #### [`Types.Ty`](definitions.md#Codicil.Types.Ty)
@@ -906,7 +1387,7 @@ theorem arityOk_iff (p : Program) (t : Ty) : ArityOk p t ↔ arityOk p t = true
 
 **Depends on.** [F-030](by-finding.md#f-030), [F-038](by-finding.md#f-038), [F-036](by-finding.md#f-036), [F-043](by-finding.md#f-043), [F-044](by-finding.md#f-044), [F-046](by-finding.md#f-046), [F-047](by-finding.md#f-047), [F-051](by-finding.md#f-051).
 
-**Left out.** Covariant-return-compatible-with, which the augments document adds under §I.8.7.1, is not defined: it governs overriding, and none of the three relations uses it (finding F-053 is about its rule 3). Delegate-assignable-to (§II.14.6.1) is not defined either (finding F-052).
+**Left out.** Covariant-return-compatible-with, which the augments document adds under §I.8.7.1, is not defined: it governs overriding, and none of the three relations uses it (finding F-053 is about its rule 3). Delegate-assignable-to (§II.14.6.1) is not defined among these relations (finding F-052).
 
 **Written by.** Two blind authors: each drafted the definition from the sources without seeing the other's draft, and the two drafts were reconciled.
 
@@ -4917,68 +5398,91 @@ def destination : Form → ConvertRow × Ty
   | .u8 => (.unsignedInt64, .integer .w64 true)
 ```
 
-### `Codicil/Families/Ldind.lean`
+### `Codicil/Families/Initobj.lean`
 
-<a id="Codicil.Ldind.IndType"></a>
+<a id="Codicil.Initobj.enumeration"></a>
 
 ```lean
-/-- The type named by the suffix of an `ldind.<type>` instruction (§III.3.42,
-format table). `ldind.u8` is an alias of `ldind.i8` and decodes to `i8`. -/
-inductive IndType where
-  | i1 | u1 | i2 | u2 | i4 | u4 | i8 | i | r4 | r8 | ref
+/-- The executable form of `Enumeration`. -/
+def enumeration : Ty → Bool
+  | .enumeration _ _ _ | .boolEnum _ | .charEnum _ => true
+  | _ => false
+```
+
+### `Codicil/Families/Ldind.lean`
+
+<a id="Codicil.Ldind.Form"></a>
+
+```lean
+/-- The forms of the instruction. `ldind.u8` is an alias of `ldind.i8`, with one opcode. -/
+inductive Form where
+  | i1 | i2 | i4 | i8 | u1 | u2 | u4 | r4 | u8 | r8 | i | ref
   deriving DecidableEq, Repr
 ```
 
-<a id="Codicil.Ldind.Reads"></a>
+<a id="Codicil.Ldind.Form.name"></a>
 
 ```lean
-/-- What the rule reads from the definitions of types. Each field is a question
-about a type that the shared definitions answer; nothing here says what the
-answer is. -/
-structure Reads (Ty : Type) where
-  /-- For a managed pointer type `T&`, `T`. -/
-  pointee : Ty → Option Ty
-  /-- Is the type the stack type native int? -/
-  isNativeInt : Ty → Bool
-  /-- Is the type a generic parameter? -/
-  isGenericParam : Ty → Bool
-  /-- Is the type a reference type (§I.8.7)? -/
-  isReference : Ty → Bool
-  /-- The built-in type named by an `ldind` suffix other than `ref`. -/
-  ofInd : IndType → Ty
-  /-- The intermediate type of a type (§I.8.7). -/
-  intermediate : Ty → Ty
-  /-- The verification type of a type (§I.8.7). -/
-  verification : Ty → Ty
-  /-- `AssignableTo t u`: `t` is assignable-to `u` (§I.8.7.3). -/
-  AssignableTo : Ty → Ty → Prop
-  decAssignable : DecidableRel AssignableTo
+/-- The assembly format. -/
+def Form.name : Form → String
+  | .i1 => "ldind.i1" | .i2 => "ldind.i2" | .i4 => "ldind.i4" | .i8 => "ldind.i8"
+  | .u1 => "ldind.u1" | .u2 => "ldind.u2" | .u4 => "ldind.u4" | .u8 => "ldind.u8"
+  | .r4 => "ldind.r4" | .r8 => "ldind.r8" | .i => "ldind.i" | .ref => "ldind.ref"
 ```
 
-<a id="Codicil.Ldind.IsAddress"></a>
+<a id="Codicil.Ldind.Form.type"></a>
 
 ```lean
-/-- `IsAddress R addr`: addr is a managed pointer or a native int. -/
-def IsAddress {Ty : Type} (R : Reads Ty) (addr : Ty) : Prop :=
-  (∃ t, R.pointee addr = some t) ∨ R.isNativeInt addr = true
-```
-
-<a id="Codicil.Ldind.isAddress"></a>
-
-```lean
-/-- The executable form of `IsAddress`. -/
-def isAddress {Ty : Type} (R : Reads Ty) (addr : Ty) : Bool :=
-  (R.pointee addr).isSome || R.isNativeInt addr
+/-- The <type> in the instruction: none for `ldind.ref`, which loads an object reference. -/
+def Form.type : Form → Option Ty
+  | .i1 => some (.integer .w8 false)
+  | .i2 => some (.integer .w16 false)
+  | .i4 => some (.integer .w32 false)
+  | .i8 => some (.integer .w64 false)
+  | .u1 => some (.integer .w8 true)
+  | .u2 => some (.integer .w16 true)
+  | .u4 => some (.integer .w32 true)
+  | .u8 => some (.integer .w64 true)
+  | .r4 => some .f32
+  | .r8 => some .f64
+  | .i => some (.integer .native false)
+  | .ref => none
 ```
 
 <a id="Codicil.Ldind.pushed"></a>
 
 ```lean
 /-- The executable form of `Pushes`. -/
-def pushed {Ty : Type} (R : Reads Ty) (type : IndType) (t : Ty) : Ty :=
-  match type with
-  | .ref => R.verification t
-  | ty => R.intermediate (R.ofInd ty)
+def pushed (rd : Reading) (f : Form) (t : Ty) : Ty :=
+  match f.type with
+  | none => verificationIn rd t
+  | some u => intermediateIn rd u
+```
+
+### `Codicil/Families/Ldtoken.lean`
+
+<a id="Codicil.Ldtoken.Handles"></a>
+
+```lean
+/-- The value types of the class library that `ldtoken` pushes. -/
+structure Handles where
+  /-- System.RuntimeMethodHandle. -/
+  method : Ty
+  /-- System.RuntimeTypeHandle. -/
+  type : Ty
+  /-- System.RuntimeFieldHandle. -/
+  field : Ty
+```
+
+<a id="Codicil.Ldtoken.handleFor"></a>
+
+```lean
+/-- The executable form of `HandleFor`. -/
+def handleFor (h : Handles) : TokenKind → Option Ty
+  | .methodDef | .methodRef | .methodSpec => some h.method
+  | .typeDef | .typeRef | .typeSpec => some h.type
+  | .fieldDef | .fieldRef => some h.field
+  | .other => none
 ```
 
 ### `Codicil/Families/Leave.lean`
@@ -5237,6 +5741,357 @@ abbrev Decision (p : Program) (rd : Reading) (src dst : Option Ty) :=
   ∀ (x : {t // t ∈ src}) (y : {t // t ∈ dst}), Decidable (VerifierIn p rd x.val y.val)
 ```
 
+### `Codicil/Families/Newobj.lean`
+
+<a id="Codicil.Newobj.Each"></a>
+
+```lean
+/-- The two lists have the same length, and `R` relates each item of the first to the item of the
+second in the same place. -/
+inductive Each (R : Ty → Ty → Prop) : List Ty → List Ty → Prop where
+  | nil : Each R [] []
+  | cons {x y : Ty} {xs ys : List Ty} : R x y → Each R xs ys → Each R (x :: xs) (y :: ys)
+```
+
+<a id="Codicil.Newobj.EachDecision"></a>
+
+```lean
+/-- A decision of `R` for each two items in the same place of two lists. -/
+def EachDecision (R : Ty → Ty → Prop) : List Ty → List Ty → Type
+  | x :: xs, y :: ys => Decidable (R x y) × EachDecision R xs ys
+  | _, _ => Unit
+```
+
+<a id="Codicil.Newobj.decideEach"></a>
+
+```lean
+/-- `Each` decided from a decision for each two items. -/
+@[instance_reducible] def decideEach {R : Ty → Ty → Prop} :
+    (xs ys : List Ty) → EachDecision R xs ys → Decidable (Each R xs ys)
+  | [], [], _ => isTrue .nil
+  | [], _ :: _, _ => isFalse nofun
+  | _ :: _, [], _ => isFalse nofun
+  | _ :: xs, _ :: ys, (d, ds) =>
+    match d, decideEach xs ys ds with
+    | isTrue h, isTrue hs => isTrue (.cons h hs)
+    | isFalse h, _ => isFalse fun | .cons a _ => h a
+    | _, isFalse h => isFalse fun | .cons _ a => h a
+```
+
+<a id="Codicil.Newobj.each"></a>
+
+```lean
+/-- The executable form of `Each`, for a test that computes `R`. -/
+def each (test : Ty → Ty → Bool) : List Ty → List Ty → Bool
+  | [], [] => true
+  | x :: xs, y :: ys => test x y && each test xs ys
+  | _, _ => false
+```
+
+<a id="Codicil.Newobj.Signature"></a>
+
+```lean
+/-- A signature as delegate-assignable-to compares it: the calling convention, the types of the
+parameters without `this`, and the return type. "The delegate-assignable-to relation is defined in
+terms of the parameter types, ignoring the this parameter, if any, the return type and calling
+convention." -/
+structure Signature where
+  convention : ConventionKey
+  params : List Ty
+  result : Ty
+  deriving DecidableEq
+```
+
+<a id="Codicil.Newobj.DelegateAssignable"></a>
+
+```lean
+/-- `DelegateAssignable p rd t d`: a target method of signature `t` is delegate-assignable-to a
+delegate of signature `d`. "1. The calling conventions of T and D shall match exactly, ignoring the
+distinction between static and instance methods"; "2. T and D have the same number of parameters";
+"3. For each parameter type U of T, …, and corresponding type V of D, U is assignable-to (§I.8.7.3)
+V."; "4. The return type U of T and return type V of D, V is assignable-to U." Rules 2 and 3 are
+one condition here. The directions are those printed. -/
+def DelegateAssignable (p : Program) (rd : Reading) (t d : Signature) : Prop :=
+  t.convention = d.convention ∧
+    Each (fun x y => Holds p rd (.assign x y)) t.params d.params ∧
+    Holds p rd (.assign d.result t.result)
+```
+
+<a id="Codicil.Newobj.SignatureDecision"></a>
+
+```lean
+/-- The decisions that `DelegateAssignable` needs: one of assignable-to for each two parameters, and
+one for the return types. -/
+abbrev SignatureDecision (p : Program) (rd : Reading) (t d : Signature) : Type :=
+  EachDecision (fun x y => Holds p rd (.assign x y)) t.params d.params ×
+    Decidable (Holds p rd (.assign d.result t.result))
+```
+
+<a id="Codicil.Newobj.decideDelegateAssignable"></a>
+
+```lean
+/-- `DelegateAssignable` decided from them. -/
+@[instance_reducible] def decideDelegateAssignable {p : Program} {rd : Reading} {t d : Signature}
+    (h : SignatureDecision p rd t d) : Decidable (DelegateAssignable p rd t d) :=
+  letI := decideEach _ _ h.1
+  letI := h.2
+  inferInstanceAs (Decidable (_ ∧ _ ∧ _))
+```
+
+<a id="Codicil.Newobj.delegateType"></a>
+
+```lean
+/-- The executable form of `DelegateType`. -/
+def delegateType : Ty → Bool
+  | .named .delegate _ _ => true
+  | _ => false
+```
+
+<a id="Codicil.Newobj.Function"></a>
+
+```lean
+/-- What a rule reads of the method that the token of `ldftn` or `ldvirtftn` names. All of it is
+input. -/
+structure Function where
+  /-- The kind of the token. -/
+  kind : TokenKind
+  /-- The this signature, the type of argument 0; none for a static method. -/
+  this : Option Ty
+  isVirtual : Bool
+  isFinal : Bool
+  signature : Signature
+  deriving DecidableEq
+```
+
+<a id="Codicil.Newobj.Sequence"></a>
+
+```lean
+/-- The instructions before `newobj`. -/
+inductive Sequence where
+  /-- Neither of the two sequences. -/
+  | other
+  /-- `dup; ldvirtftn function; newobj`. `branchInside`: a branch instruction targets the
+  `ldvirtftn` or the `newobj`. -/
+  | dupLdvirtftn (function : Function) (branchInside : Bool)
+  /-- `ldftn function; newobj`. `branchInside`: a branch instruction targets the `newobj`.
+  `targetIsArgument0`: the target is the result of ldarg.s 0, ldarg 0 or ldarg.0, and the body of
+  the method does not contain starg.s 0, starg 0, ldarga.s 0 or ldarga 0. -/
+  | ldftn (function : Function) (branchInside targetIsArgument0 : Bool)
+```
+
+<a id="Codicil.Newobj.Sequence.virtualFunction"></a>
+
+```lean
+/-- The function of `dup; ldvirtftn; newobj`. -/
+def Sequence.virtualFunction : Sequence → Option Function
+  | .dupLdvirtftn f _ => some f
+  | _ => none
+```
+
+<a id="Codicil.Newobj.Sequence.directFunction"></a>
+
+```lean
+/-- The function of `ldftn; newobj`. -/
+def Sequence.directFunction : Sequence → Option Function
+  | .ldftn f _ _ => some f
+  | _ => none
+```
+
+<a id="Codicil.Newobj.Sequence.function"></a>
+
+```lean
+/-- The function of either sequence. -/
+def Sequence.function : Sequence → Option Function
+  | .dupLdvirtftn f _ | .ldftn f _ _ => some f
+  | .other => none
+```
+
+<a id="Codicil.Newobj.Sequence.branchInside"></a>
+
+```lean
+/-- A branch instruction targets an instruction of the sequence after its first. -/
+def Sequence.branchInside : Sequence → Bool
+  | .dupLdvirtftn _ b | .ldftn _ b _ => b
+  | .other => false
+```
+
+<a id="Codicil.Newobj.Sequence.targetIsArgument0"></a>
+
+```lean
+/-- The target of `ldftn; newobj` is argument 0, which the method neither stores to nor takes the
+address of. -/
+def Sequence.targetIsArgument0 : Sequence → Bool
+  | .ldftn _ _ a => a
+  | _ => false
+```
+
+<a id="Codicil.Newobj.ArgumentCorrect"></a>
+
+```lean
+/-- An argument is correct for a parameter (finding F-164). -/
+def ArgumentCorrect (p : Program) (rd : Reading) (a t : Ty) : Prop :=
+  VerifierIn p rd a t ∨ (Numeric.kindOf a = some .nativeInt ∧ managed rd t = true)
+```
+
+<a id="Codicil.Newobj.methodPointer"></a>
+
+```lean
+/-- `t` is a method pointer. -/
+def methodPointer : Ty → Bool
+  | .method _ _ _ _ => true
+  | _ => false
+```
+
+<a id="Codicil.Newobj.delegateParams"></a>
+
+```lean
+/-- "The instance constructor … shall take exactly two parameters, the first having type
+System.Object, and the second having type System.IntPtr." (§II.14.6) -/
+def delegateParams (p : Program) : List Ty := [.named .classType p.objectName .nil, Numeric.nativeInt]
+```
+
+<a id="Codicil.Newobj.parameters"></a>
+
+```lean
+/-- The parameters of the constructor. For a delegate they are fixed. -/
+def parameters (p : Program) (c : Ctor) : List Ty :=
+  if delegateType c.owner then delegateParams p else c.params
+```
+
+<a id="Codicil.Newobj.ArgumentsCorrect"></a>
+
+```lean
+/-- The arguments are correct: for a delegate (`delegate`), the target for its parameter, and a
+method pointer or a native int for the other (finding F-168); otherwise each for its parameter. -/
+def ArgumentsCorrect (p : Program) (rd : Reading) (delegate : Bool) (args params : List Ty) :
+    Prop :=
+  match delegate, args with
+  | true, [target, function] =>
+    ArgumentCorrect p rd target (.named .classType p.objectName .nil) ∧
+      (methodPointer function = true ∨ Numeric.kindOf function = some .nativeInt)
+  | true, _ => False
+  | false, _ => Each (ArgumentCorrect p rd) args params
+```
+
+<a id="Codicil.Newobj.compared"></a>
+
+```lean
+/-- The parameters that an argument is compared with by verifier-assignable-to: for a delegate only
+the first. -/
+def compared (p : Program) (delegate : Bool) (params : List Ty) : List Ty :=
+  if delegate then [.named .classType p.objectName .nil] else params
+```
+
+<a id="Codicil.Newobj.eachCorrect"></a>
+
+```lean
+/-- `ArgumentCorrect` for each two items, decided from verifier-assignable-to. -/
+def eachCorrect {p : Program} {rd : Reading} :
+    (xs ys : List Ty) → EachDecision (VerifierIn p rd) xs ys →
+      EachDecision (ArgumentCorrect p rd) xs ys
+  | _ :: xs, _ :: ys, (d, ds) =>
+    letI := d
+    (inferInstanceAs (Decidable (_ ∨ _)), eachCorrect xs ys ds)
+  | [], _, _ => ()
+  | _ :: _, [], _ => ()
+```
+
+<a id="Codicil.Newobj.decideArguments"></a>
+
+```lean
+/-- `ArgumentsCorrect` decided from verifier-assignable-to. -/
+@[instance_reducible] def decideArguments {p : Program} {rd : Reading} :
+    (delegate : Bool) → (args params : List Ty) →
+      EachDecision (VerifierIn p rd) args (compared p delegate params) →
+      Decidable (ArgumentsCorrect p rd delegate args params)
+  | true, [_, _], _, (d, _) =>
+    letI := d
+    inferInstanceAs (Decidable ((_ ∨ _) ∧ (_ ∨ _)))
+  | true, [], _, _ => isFalse id
+  | true, [_], _, _ => isFalse id
+  | true, _ :: _ :: _ :: _, _, _ => isFalse id
+  | false, args, params, d => decideEach args params (eachCorrect args params d)
+```
+
+<a id="Codicil.Newobj.ArgumentsVerifiable"></a>
+
+```lean
+/-- For an object that is not a delegate, each argument is verifier-assignable-to its parameter. -/
+def ArgumentsVerifiable (p : Program) (rd : Reading) (delegate : Bool) (args params : List Ty) :
+    Prop :=
+  match delegate with
+  | true => True
+  | false => Each (VerifierIn p rd) args params
+```
+
+<a id="Codicil.Newobj.decideVerifiable"></a>
+
+```lean
+/-- `ArgumentsVerifiable` decided from verifier-assignable-to. -/
+@[instance_reducible] def decideVerifiable {p : Program} {rd : Reading} :
+    (delegate : Bool) → (args params : List Ty) →
+      EachDecision (VerifierIn p rd) args (compared p delegate params) →
+      Decidable (ArgumentsVerifiable p rd delegate args params)
+  | true, _, _, _ => isTrue trivial
+  | false, args, params, d => decideEach args params d
+```
+
+<a id="Codicil.Newobj.TargetSuits"></a>
+
+```lean
+/-- The target suits the function: for an instance method it is verifier-assignable-to the this
+signature, and for a static method it is of the null type. -/
+def TargetSuits (p : Program) (rd : Reading) (this : Option Ty) (target : Ty) : Prop :=
+  match this with
+  | none => target = .null
+  | some t => VerifierIn p rd target t
+```
+
+<a id="Codicil.Newobj.boxedValue"></a>
+
+```lean
+/-- `t` is a boxed value type. -/
+def boxedValue : Ty → Bool
+  | .boxed v => boxableValue v
+  | _ => false
+```
+
+<a id="Codicil.Newobj.taken"></a>
+
+```lean
+/-- The arguments that `newobj` takes from a stack, in the order they were pushed. -/
+def taken (p : Program) (c : Ctor) (stack : List Ty) : List Ty :=
+  (stack.take (parameters p c).length).reverse
+```
+
+<a id="Codicil.Newobj.Decisions"></a>
+
+```lean
+/-- The decisions the rule needs, for a constructor, the instructions before it, the signature of
+`Invoke` and a stack: verifier-assignable-to for each argument, and for the target and the this
+signature of the function; and what delegate-assignable-to needs. -/
+structure Decisions (p : Program) (rd : Reading) (c : Ctor) (seq : Sequence) (invoke : Signature)
+    (stack : List Ty) where
+  arguments : EachDecision (VerifierIn p rd) (taken p c stack)
+    (compared p (delegateType c.owner) c.params)
+  target : Decides p rd (verifies rd) (taken p c stack).head? (seq.function.bind Function.this)
+  signature : ∀ f : {f // f ∈ seq.function}, SignatureDecision p rd f.val.signature invoke
+```
+
+<a id="Codicil.Newobj.decideTarget"></a>
+
+```lean
+/-- `TargetSuits` for the function and the target that two lookups find, decided. -/
+@[instance_reducible] def decideTarget {p : Program} {rd : Reading} {o : Option Function}
+    {args : List Ty} {q : Option Function} (sub : ∀ f ∈ q, f ∈ o)
+    (d : Decides p rd (verifies rd) args.head? (o.bind Function.this)) :
+    Decidable (∀ f ∈ q, ∀ t ∈ args.head?, TargetSuits p rd f.this t) :=
+  onFound q fun ⟨f, hf⟩ => onFound args.head? fun ⟨t, ht⟩ =>
+    match h : f.this with
+    | none => inferInstanceAs (Decidable (t = .null))
+    | some r => d ⟨t, ht⟩ ⟨r, found (sub f hf) h⟩
+```
+
 ### `Codicil/Families/Numeric.lean`
 
 <a id="Codicil.Numeric.int32"></a>
@@ -5352,6 +6207,273 @@ def stackType : Kind → Option Ty
 /-- The executable form of `White`. -/
 def white (box : NumericBox) : Option Ty :=
   if box.shaded then none else stackType box.result
+```
+
+### `Codicil/Families/Objects.lean`
+
+<a id="Codicil.Objects.TokenKind"></a>
+
+```lean
+/-- The kind of a metadata token, as the sections of the instructions name it (§III.1.9). A
+fieldref and a methodref are rows of one table (§II.22.25), and the sections tell them apart. -/
+inductive TokenKind where
+  | typeDef | typeRef | typeSpec
+  | fieldDef | fieldRef
+  | methodDef | methodRef | methodSpec
+  /-- Any other table, or the heap of user strings. -/
+  | other
+  deriving DecidableEq, Repr
+```
+
+<a id="Codicil.Objects.TokenKind.isType"></a>
+
+```lean
+/-- "a typedef, typeref, or typespec" -/
+def TokenKind.isType : TokenKind → Bool
+  | .typeDef | .typeRef | .typeSpec => true
+  | _ => false
+```
+
+<a id="Codicil.Objects.TokenKind.isField"></a>
+
+```lean
+/-- "a fieldref or fielddef" -/
+def TokenKind.isField : TokenKind → Bool
+  | .fieldDef | .fieldRef => true
+  | _ => false
+```
+
+<a id="Codicil.Objects.TokenKind.isMethod"></a>
+
+```lean
+/-- "a methoddef, methodref or methodspec" -/
+def TokenKind.isMethod : TokenKind → Bool
+  | .methodDef | .methodRef | .methodSpec => true
+  | _ => false
+```
+
+<a id="Codicil.Objects.Field"></a>
+
+```lean
+/-- What a rule reads of the field that a token names. All of it is input. -/
+structure Field where
+  /-- "the Class of field": the type that declares it. -/
+  owner : Ty
+  /-- The type of the field. -/
+  type : Ty
+  isStatic : Bool
+  /-- Marked `literal` (§II.16.1.2): the field is a constant, and does not exist at run time. -/
+  literal : Bool
+  /-- Marked `initonly` (§II.16.1.2). -/
+  initOnly : Bool
+  /-- It holds an object reference, and another field overlaps it. -/
+  overlappedObjectRef : Bool
+  /-- It is accessible from the method that holds the instruction (§I.8.5.3). -/
+  accessible : Bool
+  /-- Every field that overlaps it is accessible from that method. -/
+  overlapsAccessible : Bool
+  deriving DecidableEq
+```
+
+<a id="Codicil.Objects.Ctor"></a>
+
+```lean
+/-- What a rule reads of the constructor that a token names. All of it is input. -/
+structure Ctor where
+  /-- The type that declares it. -/
+  owner : Ty
+  /-- The types of its parameters, without `this`. -/
+  params : List Ty
+  /-- It is marked as an instance constructor (§II.10.5.1). -/
+  isCtor : Bool
+  /-- Its type is abstract (§II.10.1.4). -/
+  isAbstract : Bool
+  /-- It is accessible from the site of the instruction (§I.8.5.3). -/
+  accessible : Bool
+  deriving DecidableEq
+```
+
+<a id="Codicil.Objects.points"></a>
+
+```lean
+/-- The executable form of `Points`. -/
+def points : Ty → Option Ty
+  | .byref v | .controlled v => some v
+  | _ => none
+```
+
+<a id="Codicil.Objects.address"></a>
+
+```lean
+/-- The executable form of `Address`. -/
+def address (t : Ty) : Bool :=
+  match Numeric.kindOf t with
+  | some .nativeInt | some .managed => true
+  | _ => false
+```
+
+<a id="Codicil.Objects.count"></a>
+
+```lean
+/-- The executable form of `Count`. -/
+def count (t : Ty) : Bool :=
+  match Numeric.kindOf t with
+  | some .int32 | some .nativeInt => true
+  | _ => false
+```
+
+<a id="Codicil.Objects.holder"></a>
+
+```lean
+/-- The executable form of `Holder`. -/
+def holder (obj : Ty) : Ty := (points obj).getD obj
+```
+
+<a id="Codicil.Objects.ObjectSuits"></a>
+
+```lean
+/-- `obj` suits the class of the field (finding F-152): it is of the null type and the class is a
+reference type; or it is a native int, of which nothing is tested; or the type it reaches is
+compatible-with the class. -/
+def ObjectSuits (p : Program) (rd : Reading) (obj owner : Ty) : Prop :=
+  (obj = .null ∧ Reference owner) ∨ Numeric.KindOf obj .nativeInt ∨
+    Holds p rd (.sig (holder obj) owner)
+```
+
+<a id="Codicil.Objects.HasField"></a>
+
+```lean
+/-- `obj` has the field (finding F-153). For an instance field the type it reaches is
+verifier-assignable-to the class that declares it, which the null type is where that is a
+reference type. For a static field the two types are the same: they have one verification type,
+since that is how a managed pointer names what it points to. -/
+def HasField (p : Program) (rd : Reading) (obj : Ty) (f : Field) : Prop :=
+  if f.isStatic then
+    (obj = .null ∧ Reference f.owner) ∨ verificationIn rd (holder obj) = verificationIn rd f.owner
+  else VerifierIn p rd (holder obj) f.owner
+```
+
+<a id="Codicil.Objects.parameter"></a>
+
+```lean
+/-- The executable form of `Parameter`. -/
+def parameter : Ty → Bool
+  | .param _ => true
+  | _ => false
+```
+
+<a id="Codicil.Objects.boxedForm"></a>
+
+```lean
+/-- The executable form of `BoxedForm`. -/
+def boxedForm (nullable : Ty → Option Ty) (t : Ty) : Ty :=
+  match nullable t with
+  | some a => .boxed a
+  | none => if valueType t || parameter t then .boxed t else t
+```
+
+<a id="Codicil.Objects.boxable"></a>
+
+```lean
+/-- The executable form of `Boxable`. -/
+def boxable (t : Ty) : Bool := hasBoxedForm t || reference t
+```
+
+<a id="Codicil.Objects.top3"></a>
+
+```lean
+/-- The three top items, the topmost first, and the rest. -/
+def top3 : List Ty → Option (Ty × Ty × Ty × List Ty)
+  | c :: b :: a :: rest => some (c, b, a, rest)
+  | _ => none
+```
+
+<a id="Codicil.Objects.Decides"></a>
+
+```lean
+/-- A decision of one relation for the types that two lookups find, if both find one. No other
+pair needs one. -/
+abbrev Decides (p : Program) (rd : Reading) (judge : Ty → Ty → Fact) (src dst : Option Ty) :=
+  ∀ (x : {t // t ∈ src}) (y : {t // t ∈ dst}), Decidable (Holds p rd (judge x.val y.val))
+```
+
+<a id="Codicil.Objects.verifies"></a>
+
+```lean
+/-- The judgment of verifier-assignable-to, which compares verification types. `Decides` for it is
+`LoadsStores.Decision`. -/
+abbrev verifies (rd : Reading) (q r : Ty) : Fact :=
+  .ver (verificationIn rd q) (verificationIn rd r)
+```
+
+<a id="Codicil.Objects.onFound"></a>
+
+```lean
+/-- A condition on what a lookup finds, decided from a decision for what it finds. -/
+@[instance_reducible] def onFound {α : Type} {P : α → Prop} (o : Option α)
+    (d : ∀ x : {t // t ∈ o}, Decidable (P x.val)) : Decidable (∀ t ∈ o, P t) :=
+  match o, d with
+  | none, _ => isTrue fun _ h => nomatch h
+  | some t, d =>
+    match d ⟨t, rfl⟩ with
+    | isTrue h => isTrue fun u e => by cases e; exact h
+    | isFalse h => isFalse fun a => h (a t rfl)
+```
+
+<a id="Codicil.Objects.decideSuits"></a>
+
+```lean
+/-- `ObjectSuits` decided from a decision of compatible-with for the type reached. -/
+@[instance_reducible] def decideSuits {p : Program} {rd : Reading} {obj owner : Ty}
+    (d : Decidable (Holds p rd (.sig (holder obj) owner))) :
+    Decidable (ObjectSuits p rd obj owner) :=
+  letI : Decidable (Reference owner) := decidable_of_iff _ (reference_iff owner).symm
+  letI : Decidable (Numeric.KindOf obj .nativeInt) := decidable_of_iff _ (Numeric.kindOf_iff obj _).symm
+  inferInstanceAs (Decidable (_ ∨ _ ∨ _))
+```
+
+<a id="Codicil.Objects.decideHasField"></a>
+
+```lean
+/-- `HasField` decided from a decision of verifier-assignable-to for the type reached. -/
+@[instance_reducible] def decideHasField {p : Program} {rd : Reading} {obj : Ty} {f : Field}
+    (d : Decidable (VerifierIn p rd (holder obj) f.owner)) : Decidable (HasField p rd obj f) :=
+  letI : Decidable (Reference f.owner) := decidable_of_iff _ (reference_iff f.owner).symm
+  if h : f.isStatic = true then
+    decidable_of_iff ((obj = .null ∧ Reference f.owner) ∨
+      verificationIn rd (holder obj) = verificationIn rd f.owner) (by simp [HasField, h])
+  else decidable_of_iff (VerifierIn p rd (holder obj) f.owner) (by simp [HasField, h])
+```
+
+### `Codicil/Families/Stelem.lean`
+
+<a id="Codicil.Stelem.vectorElement"></a>
+
+```lean
+/-- The executable form of `Vector`. -/
+def vectorElement : Ty → Option Ty
+  | .array .vector v => some v
+  | _ => none
+```
+
+### `Codicil/Families/Stind.lean`
+
+<a id="Codicil.Stind.Form"></a>
+
+```lean
+/-- The forms that the rule covers. -/
+inductive Form where
+  | i4 | i8
+  deriving DecidableEq, Repr
+```
+
+<a id="Codicil.Stind.Form.type"></a>
+
+```lean
+/-- The type that the form names. -/
+def Form.type : Form → Ty
+  | .i4 => .integer .w32 false
+  | .i8 => .integer .w64 false
 ```
 
 ### `Codicil/Groups/Calls.lean`
@@ -5519,7 +6641,6 @@ inductive Op where
   | call (token : Nat)
   | callvirt (token : Nat)
   | leave (target : Nat)
-  | ldind (type : Ldind.IndType)
   deriving DecidableEq, Repr
 ```
 
@@ -5569,11 +6690,11 @@ def Instr.base (i : Instr) : Base :=
 <a id="Codicil.Op.volatileMayPrecede"></a>
 
 ```lean
-/-- May `volatile.` precede the operation (§III.2.6)? Of the operations written
-so far, only `ldind`. -/
+/-- May `volatile.` precede the operation (§III.2.6)? None of the operations here is on the list
+of that section. Of the instructions with a rule, `ldind`, `stind`, `ldobj`, `stfld` and `ldsfld`
+are, and their rules are stated over the types of `Codicil/Types/`. -/
 def Op.volatileMayPrecede : Op → Bool
-  | .ldind _ => true
-  | _ => false
+  | .ldloc _ | .call _ | .callvirt _ | .leave _ => false
 ```
 
 <a id="Codicil.Op.constrainedMayPrecede"></a>
