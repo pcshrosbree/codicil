@@ -239,6 +239,8 @@ def runIn (rd : Reading) (var v : Ty) (d : Decision program rd (some v) (some va
 
 /-- int32. -/
 def i32 : Ty := .integer .w32 false
+/-- int64. -/
+def i64 : Ty := .integer .w64 false
 /-- native int. -/
 def native : Ty := .integer .native false
 
@@ -254,23 +256,36 @@ example : (runIn .unmanagedAsOwnType (.unmanaged i32) native (no (native_not_unm
 
 -- Finding F-011: the address of a local variable of type int32*, as ldloca pushes it
 -- (`Ldloca.lean`), stored to a local variable of type int32*&. Under the working choice the
--- address is a native int&, and the store is unverifiable. Under the two other readings it is
--- an int32*&, and the store is accepted.
-example : (runIn .working (.byref (.unmanaged i32)) (.byref native)
-    (no (byref_not_byref (by decide)))).failed = [.verifiable] := by decide
-example : (runIn .working (.byref (.unmanaged i32)) (.byref native)
-    (no (byref_not_byref (by decide)))).verdict? = some .unverifiable := by decide
+-- address is a native int&, which is also the verification type of int32*&, by the maintainer's
+-- decision of 2026-12-21. Under the two other readings it is an int32*&. All three accept it.
+example : runIn .working (.byref (.unmanaged i32)) (.byref native) (yes .equal)
+    = .ok (.fallThrough ⟨[.null]⟩) := by decide
 example : runIn .unmanagedNativeAtIntermediate (.byref (.unmanaged i32)) (.byref (.unmanaged i32))
     (yes .equal) = .ok (.fallThrough ⟨[.null]⟩) := by decide
 example : runIn .unmanagedAsOwnType (.byref (.unmanaged i32)) (.byref (.unmanaged i32))
     (yes .equal) = .ok (.fallThrough ⟨[.null]⟩) := by decide
 
--- The same address stored to a local variable of type native int&: the other way round.
+-- The same address stored to a local variable of type native int&: accepted under the working
+-- choice, and unverifiable under the two other readings.
 example : runIn .working (.byref native) (.byref native) (yes .equal)
     = .ok (.fallThrough ⟨[.null]⟩) := by decide
 example : (runIn .unmanagedNativeAtIntermediate (.byref native) (.byref (.unmanaged i32))
     (no (byref_not_byref (by decide)))).failed = [.verifiable] := by decide
+example : (runIn .unmanagedNativeAtIntermediate (.byref native) (.byref (.unmanaged i32))
+    (no (byref_not_byref (by decide)))).verdict? = some .unverifiable := by decide
 example : (runIn .unmanagedAsOwnType (.byref native) (.byref (.unmanaged i32))
+    (no (byref_not_byref (by decide)))).failed = [.verifiable] := by decide
+example : (runIn .unmanagedAsOwnType (.byref native) (.byref (.unmanaged i32))
+    (no (byref_not_byref (by decide)))).verdict? = some .unverifiable := by decide
+
+-- A consequence of the decision: the address of a local variable of type int64* stored to a
+-- local variable of type int32*&. Accepted under the working choice, where the address is a
+-- native int&, and unverifiable under the two other readings, where it is an int64*&.
+example : runIn .working (.byref (.unmanaged i32)) (.byref (verification (.unmanaged i64)))
+    (yes .equal) = .ok (.fallThrough ⟨[.null]⟩) := by decide
+example : (runIn .unmanagedNativeAtIntermediate (.byref (.unmanaged i32)) (.byref (.unmanaged i64))
+    (no (byref_not_byref (by decide)))).failed = [.verifiable] := by decide
+example : (runIn .unmanagedAsOwnType (.byref (.unmanaged i32)) (.byref (.unmanaged i64))
     (no (byref_not_byref (by decide)))).failed = [.verifiable] := by decide
 
 -- Finding F-030: an int32[] to a local variable whose type is the general array of rank 1 of

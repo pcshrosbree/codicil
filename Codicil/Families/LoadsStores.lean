@@ -25,7 +25,9 @@ two authors, neither of whom saw the other's. This module holds
   verifier-assignable-to can be decided for the two types they look up, with the
   decisions their examples use.
 
-Two questions run through several families and are not settled.
+Two questions run through several families and are not settled. The maintainer decided on
+2026-12-21 to make no ruling on either until the cases of requests OR-019 and OR-020 have been
+observed. The working choices stand meanwhile.
 
 * **The uninitialized `this`** (§III.1.8.1.4, paragraph 2). The working choice lets
   `ldarg` load it and makes every other use by an instruction of these families
@@ -765,14 +767,14 @@ theorem only_byref_to_byref {rd : Reading} {f : Fact} (h : Holds program rd f) :
     exact ⟨x2, h2, e2.trans e1⟩
   | @representation t u e =>
     rintro y rfl
-    obtain ⟨x, rfl⟩ := intermediate_byref (x := scalar (reduced y)) e
+    obtain ⟨x, rfl⟩ := intermediate_byref (x := pointee rd y) e
     exact ⟨x, rfl, e⟩
   | native32 _ e => rintro y rfl; cases e
   | toNative _ e => rintro y rfl; cases e
   | compatible _ ih => exact ih
   | @via t v u _ _ ih1 ih2 =>
     rintro y rfl
-    obtain ⟨x1, h1, e1⟩ := ih2 (scalar (reduced y)) rfl
+    obtain ⟨x1, h1, e1⟩ := ih2 (pointee rd y) rfl
     obtain ⟨x2, h2, e2⟩ := ih1 x1 h1
     obtain ⟨x, rfl⟩ := verification_byref h2
     exact ⟨x, rfl, (verification_fixed rd (.byref x)).symm.trans ((congrArg _ h2).trans
@@ -798,7 +800,7 @@ theorem byref_not_byref {rd : Reading} {x y : Ty}
     (hne : verificationIn rd (.byref x) ≠ verificationIn rd (.byref y)) :
     ¬ VerifierIn program rd (.byref x) (.byref y) := by
   intro h
-  obtain ⟨z, hz, e⟩ := only_byref_to_byref h (scalar (reduced y)) rfl
+  obtain ⟨z, hz, e⟩ := only_byref_to_byref h (pointee rd y) rfl
   exact hne ((verification_fixed rd (.byref x)).symm.trans ((congrArg _ hz).trans
     (e.trans (verification_fixed rd (.byref y)))))
 

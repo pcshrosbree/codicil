@@ -72,6 +72,10 @@
     {"reason":
      "The text under this heading adds a relation, covariant-return-compatible-with, that governs the overriding of methods. It changes no rule of the relations of §I.8.7.1, and no definition under `Codicil/Types/` uses the new relation, which the library does not define.",
      "line": 892,
+     "by": "Codicil.Types.Pointee"},
+    {"reason":
+     "The text under this heading adds a relation, covariant-return-compatible-with, that governs the overriding of methods. It changes no rule of the relations of §I.8.7.1, and no definition under `Codicil/Types/` uses the new relation, which the library does not define.",
+     "line": 892,
      "by": "Codicil.Types.Verification"},
     {"reason":
      "The text under this heading adds a relation, covariant-return-compatible-with, that governs the overriding of methods. It changes no rule of the relations of §I.8.7.1, and no definition under `Codicil/Types/` uses the new relation, which the library does not define.",
@@ -112,6 +116,14 @@
     {"reason":
      "The text under this heading adds a relation, covariant-return-compatible-with, that governs the overriding of methods. It changes no rule of the relations of §I.8.7.1, and no definition under `Codicil/Types/` uses the new relation, which the library does not define.",
      "line": 892,
+     "by": "Codicil.Types.unmanaged_byref_verification"},
+    {"reason":
+     "The text under this heading adds a relation, covariant-return-compatible-with, that governs the overriding of methods. It changes no rule of the relations of §I.8.7.1, and no definition under `Codicil/Types/` uses the new relation, which the library does not define.",
+     "line": 892,
+     "by": "Codicil.Types.verifier_working_of_other"},
+    {"reason":
+     "The text under this heading adds a relation, covariant-return-compatible-with, that governs the overriding of methods. It changes no rule of the relations of §I.8.7.1, and no definition under `Codicil/Types/` uses the new relation, which the library does not define.",
+     "line": 892,
      "by": "Codicil.Types.controlled_assignable_differs"},
     {"reason":
      "The text under this heading adds a relation, covariant-return-compatible-with, that governs the overriding of methods. It changes no rule of the relations of §I.8.7.1, and no definition under `Codicil/Types/` uses the new relation, which the library does not define.",
@@ -145,6 +157,10 @@
      "The text under this heading changes item iv of the list on determining a type from a signature: only whether a calling convention is managed or unmanaged is part of a function pointer type. The model of method signature types (`Codicil.Types.Ty`) and the rules of compatible-with (`Codicil.Types.Compatible`, finding F-044) cite it. This definition takes method signature types as that model gives them, and the text changes nothing else that §I.8.7 defines.",
      "line": 955,
      "by": "Codicil.Types.Reduced"},
+    {"reason":
+     "The text under this heading changes item iv of the list on determining a type from a signature: only whether a calling convention is managed or unmanaged is part of a function pointer type. The model of method signature types (`Codicil.Types.Ty`) and the rules of compatible-with (`Codicil.Types.Compatible`, finding F-044) cite it. This definition takes method signature types as that model gives them, and the text changes nothing else that §I.8.7 defines.",
+     "line": 955,
+     "by": "Codicil.Types.Pointee"},
     {"reason":
      "The text under this heading changes item iv of the list on determining a type from a signature: only whether a calling convention is managed or unmanaged is part of a function pointer type. The model of method signature types (`Codicil.Types.Ty`) and the rules of compatible-with (`Codicil.Types.Compatible`, finding F-044) cite it. This definition takes method signature types as that model gives them, and the text changes nothing else that §I.8.7 defines.",
      "line": 955,
@@ -188,6 +204,14 @@
     {"reason":
      "The text under this heading changes item iv of the list on determining a type from a signature: only whether a calling convention is managed or unmanaged is part of a function pointer type. The model of method signature types (`Codicil.Types.Ty`) and the rules of compatible-with (`Codicil.Types.Compatible`, finding F-044) cite it. This definition takes method signature types as that model gives them, and the text changes nothing else that §I.8.7 defines.",
      "line": 955,
+     "by": "Codicil.Types.unmanaged_byref_verification"},
+    {"reason":
+     "The text under this heading changes item iv of the list on determining a type from a signature: only whether a calling convention is managed or unmanaged is part of a function pointer type. The model of method signature types (`Codicil.Types.Ty`) and the rules of compatible-with (`Codicil.Types.Compatible`, finding F-044) cite it. This definition takes method signature types as that model gives them, and the text changes nothing else that §I.8.7 defines.",
+     "line": 955,
+     "by": "Codicil.Types.verifier_working_of_other"},
+    {"reason":
+     "The text under this heading changes item iv of the list on determining a type from a signature: only whether a calling convention is managed or unmanaged is part of a function pointer type. The model of method signature types (`Codicil.Types.Ty`) and the rules of compatible-with (`Codicil.Types.Compatible`, finding F-044) cite it. This definition takes method signature types as that model gives them, and the text changes nothing else that §I.8.7 defines.",
+     "line": 955,
      "by": "Codicil.Types.controlled_assignable_differs"},
     {"reason":
      "The text under this heading changes item iv of the list on determining a type from a signature: only whether a calling convention is managed or unmanaged is part of a function pointer type. The model of method signature types (`Codicil.Types.Ty`) and the rules of compatible-with (`Codicil.Types.Compatible`, finding F-044) cite it. This definition takes method signature types as that model gives them, and the text changes nothing else that §I.8.7 defines.",
@@ -221,6 +245,10 @@
      "The text under this heading changes only the section from which the byref constraint is referenced, in the list on determining a type from a signature. It changes no definition of §I.8.7.",
      "line": 1019,
      "by": "Codicil.Types.Reduced"},
+    {"reason":
+     "The text under this heading changes only the section from which the byref constraint is referenced, in the list on determining a type from a signature. It changes no definition of §I.8.7.",
+     "line": 1019,
+     "by": "Codicil.Types.Pointee"},
     {"reason":
      "The text under this heading changes only the section from which the byref constraint is referenced, in the list on determining a type from a signature. It changes no definition of §I.8.7.",
      "line": 1019,
@@ -268,6 +296,14 @@
     {"reason":
      "The text under this heading changes only the section from which the byref constraint is referenced, in the list on determining a type from a signature. It changes no definition of §I.8.7.",
      "line": 1019,
+     "by": "Codicil.Types.unmanaged_byref_verification"},
+    {"reason":
+     "The text under this heading changes only the section from which the byref constraint is referenced, in the list on determining a type from a signature. It changes no definition of §I.8.7.",
+     "line": 1019,
+     "by": "Codicil.Types.verifier_working_of_other"},
+    {"reason":
+     "The text under this heading changes only the section from which the byref constraint is referenced, in the list on determining a type from a signature. It changes no definition of §I.8.7.",
+     "line": 1019,
      "by": "Codicil.Types.controlled_assignable_differs"},
     {"reason":
      "The text under this heading changes only the section from which the byref constraint is referenced, in the list on determining a type from a signature. It changes no definition of §I.8.7.",
@@ -283,6 +319,7 @@
     "Codicil.Types.Reading",
     "Codicil.Types.Underlying",
     "Codicil.Types.Reduced",
+    "Codicil.Types.Pointee",
     "Codicil.Types.Verification",
     "Codicil.Types.Intermediate",
     "Codicil.Types.DirectBase",
@@ -294,6 +331,8 @@
     "Codicil.Types.Closest",
     "Codicil.Types.verifier_refl",
     "Codicil.Types.unmanaged_loaded_as",
+    "Codicil.Types.unmanaged_byref_verification",
+    "Codicil.Types.verifier_working_of_other",
     "Codicil.Types.controlled_assignable_differs",
     "Codicil.Types.Vectors.array_not_least"],
    "augments": [892, 955, 1019]},
@@ -530,6 +569,10 @@
     {"reason":
      "The text under this heading changes item iv of the list on determining a type from a signature: only whether a calling convention is managed or unmanaged is part of a function pointer type. The model of method signature types (`Codicil.Types.Ty`) and the rules of compatible-with (`Codicil.Types.Compatible`, finding F-044) cite it. This definition takes method signature types as that model gives them, and the text changes nothing else that §I.8.7 defines.",
      "line": 955,
+     "by": "Codicil.Types.unmanaged_byref_pointer"},
+    {"reason":
+     "The text under this heading changes item iv of the list on determining a type from a signature: only whether a calling convention is managed or unmanaged is part of a function pointer type. The model of method signature types (`Codicil.Types.Ty`) and the rules of compatible-with (`Codicil.Types.Compatible`, finding F-044) cite it. This definition takes method signature types as that model gives them, and the text changes nothing else that §I.8.7 defines.",
+     "line": 955,
      "by": "Codicil.Types.Decide.decide"},
     {"reason":
      "The text under this heading changes item iv of the list on determining a type from a signature: only whether a calling convention is managed or unmanaged is part of a function pointer type. The model of method signature types (`Codicil.Types.Ty`) and the rules of compatible-with (`Codicil.Types.Compatible`, finding F-044) cite it. This definition takes method signature types as that model gives them, and the text changes nothing else that §I.8.7 defines.",
@@ -574,6 +617,10 @@
     {"reason":
      "The text under this heading changes only the section from which the byref constraint is referenced, in the list on determining a type from a signature. It changes no definition of §I.8.7.",
      "line": 1019,
+     "by": "Codicil.Types.unmanaged_byref_pointer"},
+    {"reason":
+     "The text under this heading changes only the section from which the byref constraint is referenced, in the list on determining a type from a signature. It changes no definition of §I.8.7.",
+     "line": 1019,
      "by": "Codicil.Types.Decide.decide"},
     {"reason":
      "The text under this heading changes only the section from which the byref constraint is referenced, in the list on determining a type from a signature. It changes no definition of §I.8.7.",
@@ -602,6 +649,7 @@
     "Codicil.Types.certificate_iff",
     "Codicil.Types.location_refl",
     "Codicil.Types.location_not_refl_controlledAsOrdinary",
+    "Codicil.Types.unmanaged_byref_pointer",
     "Codicil.Types.Decide.decide",
     "Codicil.Types.Decide.Universe.judge",
     "Codicil.Types.Decide.Local.answer",
@@ -809,10 +857,12 @@
    "id": "I.12.1.1.1",
    "citedBy":
    ["Codicil.Types.Reading",
+    "Codicil.Types.Pointee",
     "Codicil.Types.Verification",
     "Codicil.Types.Intermediate",
     "Codicil.Types.unmanaged_native_both",
-    "Codicil.Types.unmanaged_loaded_as"],
+    "Codicil.Types.unmanaged_loaded_as",
+    "Codicil.Types.unmanaged_byref_verification"],
    "augments": []},
   {"notes": [], "id": "I.12.1.6.1", "citedBy": ["ldloca", "ldarga"], "augments": []},
   {"notes":
@@ -1145,6 +1195,8 @@
     "Codicil.Types.certificate_iff",
     "Codicil.Types.Merge",
     "Codicil.Types.verifier_refl",
+    "Codicil.Types.verifier_working_of_other",
+    "Codicil.Types.boxed_param_unmanaged_constraint",
     "Codicil.Types.typedref_no_boxed_form",
     "Codicil.Types.boxed_param_not_assignable",
     "Codicil.Types.controlled_merge",
@@ -2573,16 +2625,16 @@
      "kind": "standard",
      "cite": "§I.12.4.2.8.2, the sentence in parentheses beginning \"Obviously\""}]},
   {"workingChoice":
-   "An unmanaged pointer on the stack has type native int, as stind says and as §I.12.1.1.1 and §I.8.7 together imply. ldind accepts as an address a managed pointer or a native int. Under this choice native int is the verification type of an unmanaged pointer type. The choice has a consequence for managed pointers to such a type. Rule 2 of the verification type (§I.8.7) is for \"a managed pointer type S&\" where the reduced type of S is one of the types it lists, and int32* is not one of them. So rule 3 applies, \"Otherwise, the verification type is itself\", and int32*& is its own verification type. But ldloca pushes a managed pointer to \"the verification type (§I.8.7) of the local variable\" (§III.3.44), which for a local variable of type int32* is native int&. So with local variable 0 of type int32* and local variable 1 of type int32*&, ldloca 0 followed by stloc 1 is unverifiable under this choice, and both other readings accept it. The same address stored to a local variable of type native int& is accepted under this choice only. ldarga and starg behave alike, except that starg makes the rejected store invalid. Whether the translation of §I.12.1.1.1 reaches the element of a managed pointer type is not settled.",
+   "An unmanaged pointer on the stack has type native int, as stind says and as §I.12.1.1.1 and §I.8.7 together imply. ldind accepts as an address a managed pointer or a native int. Native int is the verification type of an unmanaged pointer type, and native int& is that of a managed pointer to one. The second of these follows a decision of the maintainer of 2026-12-21 on this working choice. Its ground: §I.12.1.1.1 translates an unmanaged pointer type into native unsigned int \"for use by the VES\"; rule 1 of the verification type (§I.8.7) gives native unsigned int the verification type native int; and rule 2 gives native int& for a managed pointer whose element has the reduced type native int. The letter of rule 2 does not give it. That rule is for \"a managed pointer type S&\" where the reduced type of S is one of the types it lists, and int32* is not one of them, so without the decision rule 3 applies, \"Otherwise, the verification type is itself\", and int32*& is its own verification type. The decision does not touch the reduced type, and so not the element type of an array. On the loads and stores: ldloca pushes a managed pointer to \"the verification type (§I.8.7) of the local variable\" (§III.3.44), which for a local variable of type int32* is native int&. That address may be stored to a local variable of type int32*& and to one of type native int&. ldarga and starg behave alike. A consequence of the decision: int32*& and int64*& have the same verification type, so a managed pointer to one unmanaged pointer type is pointer-element-compatible-with (§I.8.7.2) a managed pointer to any other (`unmanaged_byref_pointer`), and may be stored where the other is expected. The unmanaged pointer types themselves are related in the same way under this choice (`unmanaged_native_both`). The finding stays open for observation. Request OR-021 has cases on the stores, and request OR-016 has one on arithmetic. One exception to what follows about the other readings: each accepts a store that this choice rejects if a generic parameter X is constrained to an unmanaged pointer type, or to a managed pointer to one. Take X constrained to int32*, and a store of boxed X to a slot of type int32*. Under each other reading int32* is its own verification type, and rule 8 of verifier-assignable-to takes boxed X to it. Under this choice the slot has the verification type native int, and no rule takes boxed X to that (`boxed_param_unmanaged_constraint`). Whether a program may declare such a constraint is not settled; finding F-031 gives the passages of §II.9.11.",
    "summary":
    "The description of ldind gives addr as \"an unmanaged pointer, native int, or managed pointer, &\", as if an unmanaged pointer and a native int were different stack types. The description of stind gives it as \"an unmanaged pointer, type native int, or managed pointer, type &\". §I.12.1.1.1 says of the unmanaged pointer types of the metadata that \"these types are translated into type native unsigned int for use by the VES\", and §I.8.7 gives native unsigned int the reduced type native int, which is also its verification type.",
    "ruling": null,
    "readings":
    [{"reading":
-     "An unmanaged pointer is a stack type of its own, distinct from native int, and ldind accepts an address of that type as correct CIL. This reading rests on the letter of §I.8.7, whose rule 3 of the verification type, \"Otherwise, the verification type is itself\", leaves an unmanaged pointer type as it is, and on the punctuation of the description of ldind (§III.3.42). Against it are §I.12.1.1.1, §III.1.1 and §III.1.1.5.1, which treat an unmanaged pointer as an unsigned integer of native size, and §I.12.3.2.1, whose list of what the evaluation stack holds names no unmanaged pointer type but the transient pointer, which the augments document deletes. Its effect on arithmetic: under the working choice a value loaded from a location of unmanaged pointer type is a native int, and adding an int32 or a native int to it is verifiable (Table III.2). Under this reading a rule can tell that the operand is a pointer, and §III.1.1.5 says of adding an integer to a pointer that \"None of these operations is allowed in verifiable code\"; §III.1.8 names \"the pointer arithmetic versions of add\" among the uses that are not verifiable. So this reading makes unverifiable an add that the working choice accepts. No rule for add under this reading is written. Its effect on the loads and stores (`Reading.unmanagedAsOwnType`): ldarg of an int32* argument pushes int32*, and ldarga and ldloca of an int32* slot push int32*&. The store of a native int to a slot of type int32*, which the working choice accepts, is rejected, and so is the store of an int32*& that ldloca pushed to a slot of type native int&. The store of that address to a slot of type int32*&, which the working choice rejects, is accepted. So the reading rejects some stores that the working choice accepts and accepts others that it rejects.",
+     "An unmanaged pointer is a stack type of its own, distinct from native int, and ldind accepts an address of that type as correct CIL. This reading rests on the letter of §I.8.7, whose rule 3 of the verification type, \"Otherwise, the verification type is itself\", leaves an unmanaged pointer type as it is, and on the punctuation of the description of ldind (§III.3.42). Against it are §I.12.1.1.1, §III.1.1 and §III.1.1.5.1, which treat an unmanaged pointer as an unsigned integer of native size, and §I.12.3.2.1, whose list of what the evaluation stack holds names no unmanaged pointer type but the transient pointer, which the augments document deletes. Its effect on arithmetic: under the working choice a value loaded from a location of unmanaged pointer type is a native int, and adding an int32 or a native int to it is verifiable (Table III.2). Under this reading a rule can tell that the operand is a pointer, and §III.1.1.5 says of adding an integer to a pointer that \"None of these operations is allowed in verifiable code\"; §III.1.8 names \"the pointer arithmetic versions of add\" among the uses that are not verifiable. So this reading makes unverifiable an add that the working choice accepts. No rule for add under this reading is written. Its effect on the loads and stores (`Reading.unmanagedAsOwnType`): ldarg of an int32* argument pushes int32*, and ldarga and ldloca of an int32* slot push int32*&. The store of a native int to a slot of type int32*, which the working choice accepts, is rejected, and so is the store of an int32*& that ldloca pushed to a slot of type native int&. The store of that address to a slot of type int32*& is accepted, as under the working choice. A managed pointer to one unmanaged pointer type may not be stored as a managed pointer to another. So the reading rejects some stores that the working choice accepts. It accepts none that the working choice rejects, except where a generic parameter is constrained to an unmanaged pointer type or to a managed pointer to one, as the working choice above says (`verifier_working_of_other` and `pushed_alike`).",
      "effect": "rejectsMore"},
     {"reading":
-     "An unmanaged pointer type is its own verification type, by rule 3 of the definition in §I.8.7, and only its intermediate type is native int (`Reading.unmanagedNativeAtIntermediate`). ldarg of an int32* argument then pushes native int, as under the working choice, and a native int may be stored to an int32* slot. ldarga and ldloca of an int32* slot push int32*& and not native int&. So the store of that address to a slot of type int32*&, which the working choice rejects, is accepted, and its store to a slot of type native int&, which the working choice accepts, is rejected.",
+     "An unmanaged pointer type is its own verification type, by rule 3 of the definition in §I.8.7, and only its intermediate type is native int (`Reading.unmanagedNativeAtIntermediate`). ldarg of an int32* argument then pushes native int, as under the working choice, and a native int may be stored to an int32* slot. ldarga and ldloca of an int32* slot push int32*& and not native int&. The store of that address to a slot of type int32*& is accepted, as under the working choice, and its store to a slot of type native int&, which the working choice accepts, is rejected. A managed pointer to one unmanaged pointer type may not be stored as a managed pointer to another. So this reading too rejects some stores that the working choice accepts. It accepts none that the working choice rejects, with the exception given for the reading before it (`verifier_working_of_other`).",
      "effect": "rejectsMore"}],
    "pending": null,
    "number": 11,
@@ -2615,6 +2667,10 @@
      "locator": "the definitions of reduced type and verification type",
      "kind": "standard",
      "cite": "§I.8.7, the definitions of reduced type and verification type"},
+    {"section": "I.8.7.2",
+     "locator": "paragraph 3 (pointer-element-compatible-with)",
+     "kind": "standard",
+     "cite": "§I.8.7.2, paragraph 3 (pointer-element-compatible-with)"},
     {"section": "III.3.44",
      "locator": "Verifiability, sentence 1",
      "kind": "standard",
@@ -4615,8 +4671,7 @@
     "/-- `rd`: the reading of the shared definitions in force; `locals`: the types of the method's\nlocal variables; `localsInit`: its `localsinit` flag; `indx`: the operand; `s`: the state\nbefore the instruction. -/\ndef rule (rd : Reading) (locals : List Ty) (localsInit : Bool) (indx : Nat) (s : State Ty) :\n    Rule Clause (Succ Ty) shape :=\n  .test Clause.range (indx ≤ 65534) <|\n  .test Clause.init (localsInit = true) <|\n  .note Clause.method <|\n  .note Clause.typed <|\n  .bind Clause.index locals[indx]? fun t =>\n  .test Clause.notPointer (managed rd t = false) <|\n  .done Clause.result (.fallThrough (s.push (.byref (verificationIn rd t))))",
     "id": "Codicil.Ldloca.rule"},
    "parameters": "the index of the local variable",
-   "openPoints":
-   ["Whether the translation of unmanaged pointer types into native unsigned int (§I.12.1.1.1) reaches the element of a managed pointer type is not settled. Under the working choice of finding F-011 it does not. The address of a local variable of type int32* is then a native int&, which stloc does not accept in a local variable of type int32*&."],
+   "openPoints": [],
    "id": "ldloca",
    "forms": ["ldloca indx", "ldloca.s indx"],
    "findings": ["F-006", "F-114", "F-106", "F-107", "F-105", "F-011", "F-037"],
@@ -4643,7 +4698,6 @@
    "parameters": "the index of the local variable",
    "openPoints":
    ["Whether an uninitialized this may be used here is not settled (finding F-110). The working choice follows the words \"No operations can be performed\" of §III.1.8.1.4. The state carries no mark for such a value: the rule takes the mark as an input, which the judgment on a whole method, not written yet, is to supply.",
-    "Whether the translation of unmanaged pointer types into native unsigned int (§I.12.1.1.1) reaches the element of a managed pointer type is not settled. Under the working choice of finding F-011 it does not. The address of a local variable of type int32*, a native int& as ldloca pushes it, is then unverifiable when stored to a local variable of type int32*&.",
     "Whether a generic parameter may be constrained to a type that is not its own verification type, such as unsigned int32, is not settled (§II.9.11). Where it may, the other reading of finding F-031 accepts a store that the rule rejects."],
    "id": "stloc",
    "forms": ["stloc indx", "stloc.s indx", "stloc.0", "stloc.1", "stloc.2", "stloc.3"],
@@ -4711,8 +4765,7 @@
    "parameters": "the index of the argument",
    "openPoints":
    ["Whether an uninitialized this may be used here is not settled (finding F-104). The working choice follows the words \"No operations can be performed\" of §III.1.8.1.4. The state carries no mark for such a value: the rule takes the mark as an input, which the judgment on a whole method, not written yet, is to supply.",
-    "The type of argument 0 in a virtual method of a value type is not settled: §I.8.6.1.5 and §I.8.9.7 contradict §II.13.3 and §I.12.1.6.2.4. The rule reads the type from its input, so no outcome is reported as resting on it. Finding F-102.",
-    "Whether the translation of unmanaged pointer types into native unsigned int (§I.12.1.1.1) reaches the element of a managed pointer type is not settled. Under the working choice of finding F-011 it does not. The address of an argument of type int32* is then a native int&, which starg does not accept in an argument of type int32*&."],
+    "The type of argument 0 in a virtual method of a value type is not settled: §I.8.6.1.5 and §I.8.9.7 contradict §II.13.3 and §I.12.1.6.2.4. The rule reads the type from its input, so no outcome is reported as resting on it. Finding F-102."],
    "id": "ldarga",
    "forms": ["ldarga argNum", "ldarga.s argNum"],
    "findings": ["F-104", "F-106", "F-107", "F-101", "F-105", "F-011", "F-037"],
@@ -4740,7 +4793,6 @@
    ["Whether an uninitialized this may be used here is not settled (findings F-108 and F-110). The working choice follows the words \"No operations can be performed\" of §III.1.8.1.4. The state carries no mark for such a value: the rule takes the mark as an input, which the judgment on a whole method, not written yet, is to supply.",
     "The type of argument 0 in a virtual method of a value type is not settled: §I.8.6.1.5 and §I.8.9.7 contradict §II.13.3 and §I.12.1.6.2.4. The rule reads the type from its input, so no outcome is reported as resting on it. Finding F-102.",
     "The working choice of finding F-109, that a store starg's Correctness paragraph does not name is invalid, is the opposite of that of finding F-001 on the parallel sentence for call.",
-    "Whether the translation of unmanaged pointer types into native unsigned int (§I.12.1.1.1) reaches the element of a managed pointer type is not settled. Under the working choice of finding F-011 it does not. The address of an argument of type int32*, a native int& as ldarga pushes it, is then invalid when stored to an argument of type int32*&.",
     "Whether a generic parameter may be constrained to a type that is not its own verification type, such as unsigned int32, is not settled (§II.9.11). Where it may, the other reading of finding F-031 accepts a store that the rule rejects."],
    "id": "starg",
    "forms": ["starg num", "starg.s num"],
@@ -5374,7 +5426,7 @@
    "onFail": null,
    "leftOut": null,
    "lean":
-   "/-- The answers to the questions that change the relations.\n\n* `rule6Vectors`: does rule 6 of compatible-with relate vectors as well as general\n  arrays (finding F-030)?\n* `controlledAsManaged`: do the rules of §I.8.7 for managed pointers apply to\n  controlled-mutability managed pointers (finding F-032)?\n* `unmanaged`: where does an unmanaged pointer type become native int (the library's\n  finding F-011)?\n\nFinding F-031 (is a boxed generic parameter assignable-to its constraints?) does not\nappear here: its other reading is stated as a separate rule, `BoxedConstraintRule`, in\n`Codicil/Types/Relations.lean`. -/\nstructure Reading where\n  rule6Vectors : Bool\n  controlledAsManaged : Bool\n  unmanaged : UnmanagedReading\n  deriving DecidableEq, Repr\n\n/-- Where an unmanaged pointer type becomes native int, if it does (the library's\nfinding F-011). §I.12.1.1.1 says that unmanaged pointer types \"are translated into type\nnative unsigned int for use by the VES\"; the standard does not say whether that happens\nat the verification type or only at the intermediate type.\n\n* `atVerification`: the verification type of an unmanaged pointer type is native int,\n  and so its intermediate type is too (the working choice).\n* `atIntermediate`: the verification type is the pointer type itself, by rule 3 of the\n  verification type, and only the intermediate type is native int.\n* `never`: the pointer type is its own verification and intermediate type (the reading\n  of both authors). -/\ninductive UnmanagedReading where\n  | atVerification | atIntermediate | never\n  deriving DecidableEq, Repr\n\n/-- The working choices: rule 6 does not relate vectors; the rules of §I.8.7 for\nmanaged pointers do not apply to controlled-mutability pointers; an unmanaged pointer\ntype has the verification type native int. -/\ndef Reading.working : Reading :=\n  { rule6Vectors := false, controlledAsManaged := false, unmanaged := .atVerification }\n\n/-- Author 2's reading of finding F-030: rule 6 relates every two arrays of the same\nrank, vectors included. -/\ndef Reading.vectorsInRule6 : Reading := { Reading.working with rule6Vectors := true }\n\n/-- Author 2's reading of finding F-032: a controlled-mutability pointer has its\nelement reduced as for an ordinary managed pointer, and counts as a managed pointer\ntype for §I.8.7.2. -/\ndef Reading.controlledAsOrdinary : Reading :=\n  { Reading.working with controlledAsManaged := true }\n\n/-- A reading of the question of finding F-011: an unmanaged pointer type is its own\nverification type, and only its intermediate type is native int. -/\ndef Reading.unmanagedNativeAtIntermediate : Reading :=\n  { Reading.working with unmanaged := .atIntermediate }\n\n/-- The reading of both authors on the question of finding F-011: an unmanaged pointer\ntype is a type of its own on the stack. -/\ndef Reading.unmanagedAsOwnType : Reading :=\n  { Reading.working with unmanaged := .never }",
+   "/-- The answers to the questions that change the relations.\n\n* `rule6Vectors`: does rule 6 of compatible-with relate vectors as well as general\n  arrays (finding F-030)?\n* `controlledAsManaged`: do the rules of §I.8.7 for managed pointers apply to\n  controlled-mutability managed pointers (finding F-032)?\n* `unmanaged`: where does an unmanaged pointer type become native int (the library's\n  finding F-011)?\n\nFinding F-031 (is a boxed generic parameter assignable-to its constraints?) does not\nappear here: its other reading is stated as a separate rule, `BoxedConstraintRule`, in\n`Codicil/Types/Relations.lean`. -/\nstructure Reading where\n  rule6Vectors : Bool\n  controlledAsManaged : Bool\n  unmanaged : UnmanagedReading\n  deriving DecidableEq, Repr\n\n/-- Where an unmanaged pointer type becomes native int, if it does (the library's\nfinding F-011). §I.12.1.1.1 says that unmanaged pointer types \"are translated into type\nnative unsigned int for use by the VES\"; the standard does not say whether that happens\nat the verification type or only at the intermediate type.\n\n* `atVerification`: the verification type of an unmanaged pointer type is native int,\n  and so its intermediate type is too (the working choice). By a decision of the\n  maintainer of 2026-12-21 the verification type of a managed pointer to an unmanaged\n  pointer type is then native int&.\n* `atIntermediate`: the verification type is the pointer type itself, by rule 3 of the\n  verification type, and only the intermediate type is native int.\n* `never`: the pointer type is its own verification and intermediate type (the reading\n  of both authors). -/\ninductive UnmanagedReading where\n  | atVerification | atIntermediate | never\n  deriving DecidableEq, Repr\n\n/-- The working choices: rule 6 does not relate vectors; the rules of §I.8.7 for\nmanaged pointers do not apply to controlled-mutability pointers; an unmanaged pointer\ntype has the verification type native int. -/\ndef Reading.working : Reading :=\n  { rule6Vectors := false, controlledAsManaged := false, unmanaged := .atVerification }\n\n/-- Author 2's reading of finding F-030: rule 6 relates every two arrays of the same\nrank, vectors included. -/\ndef Reading.vectorsInRule6 : Reading := { Reading.working with rule6Vectors := true }\n\n/-- Author 2's reading of finding F-032: a controlled-mutability pointer has its\nelement reduced as for an ordinary managed pointer, and counts as a managed pointer\ntype for §I.8.7.2. -/\ndef Reading.controlledAsOrdinary : Reading :=\n  { Reading.working with controlledAsManaged := true }\n\n/-- A reading of the question of finding F-011: an unmanaged pointer type is its own\nverification type, and only its intermediate type is native int. -/\ndef Reading.unmanagedNativeAtIntermediate : Reading :=\n  { Reading.working with unmanaged := .atIntermediate }\n\n/-- The reading of both authors on the question of finding F-011: an unmanaged pointer\ntype is a type of its own on the stack. -/\ndef Reading.unmanagedAsOwnType : Reading :=\n  { Reading.working with unmanaged := .never }",
    "id": "Codicil.Types.Reading",
    "findings": ["F-011", "F-030", "F-032"],
    "file": "Codicil/Types/Types.lean",
@@ -5442,6 +5494,30 @@
      "kind": "standard",
      "cite":
      "§I.8.7, Informative text, \"reduced types\" (\"The reduced types are a subset of the underlying types\")"}]},
+  {"writtenBy": "afterDecision",
+   "others": ["Codicil.Types.pointee", "Codicil.Types.pointee_iff"],
+   "onFail": null,
+   "leftOut": null,
+   "lean":
+   "/-- What a managed pointer to `s` points to in its verification type, under a reading.\nRule 2 of the verification type gives it from the reduced type of `s`, with the table\nthat rule 1 uses. The case of an unmanaged pointer type follows a decision of the\nmaintainer on the working choice of finding F-011; the comment on `Verification` gives\nthe reason. -/\ndef Pointee (rd : Reading) (s u : Ty) : Prop :=\n  match s with\n  | .unmanaged _ =>\n    if rd.unmanaged = .atVerification then u = .integer .native false else u = s\n  | _ => ∃ r, Reduced s r ∧ Scalar r u\n\n/-- The executable form of `Pointee`. -/\ndef pointee (rd : Reading) (s : Ty) : Ty :=\n  match s, rd.unmanaged with\n  | .unmanaged _, .atVerification => .integer .native false\n  | s, _ => scalar (reduced s)\n\ntheorem pointee_iff (rd : Reading) (s u : Ty) : Pointee rd s u ↔ u = pointee rd s\n  -- proved in the file",
+   "id": "Codicil.Types.Pointee",
+   "findings": ["F-011", "F-037"],
+   "file": "Codicil/Types/Functions.lean",
+   "defines":
+   "what a managed pointer points to in its verification type, under each reading; for an unmanaged pointer type it is native int under the working choice of finding F-011, by a decision of the maintainer of 2026-12-21",
+   "cites":
+   [{"section": "I.8.7",
+     "locator":
+     "Definitions, \"The verification type (§III.1.8.1.2.1) of a type T\", rules 1a-1e, 2a-2e and 3",
+     "kind": "standard",
+     "cite":
+     "§I.8.7, Definitions, \"The verification type (§III.1.8.1.2.1) of a type T\", rules 1a-1e, 2a-2e and 3"},
+    {"section": "I.12.1.1.1",
+     "locator":
+     "last paragraph (\"these types are translated into type native unsigned int for use by the VES\")",
+     "kind": "standard",
+     "cite":
+     "§I.12.1.1.1, last paragraph (\"these types are translated into type native unsigned int for use by the VES\")"}]},
   {"writtenBy": "blind",
    "others":
    ["Codicil.Types.verificationIn",
@@ -5456,7 +5532,7 @@
    "onFail": null,
    "leftOut": null,
    "lean":
-   "/-- \"The verification type (§III.1.8.1.2.1) of a type T is the following:\n1. If the reduced type of T is: a. int8 or bool, then its verification type is int8.\n   […] e. native int, then its verification type is native int.\n2. If T is a managed pointer type S& and the reduced type of S is: a. int8 or bool,\n   then its verification type is int8&. […] e. native int, then its verification type\n   is native int&.\n3. Otherwise, the verification type is itself.\" (§I.8.7, Definitions)\n\nTwo further cases depend on the reading in force.\n\n* A controlled-mutability managed pointer: under the working choice of finding F-032\n  rule 2 is for ordinary managed pointers only, so by rule 3 the verification type is\n  the pointer itself. Under `Reading.controlledAsOrdinary` its element is reduced as\n  rule 2 says, and the pointer stays controlled.\n* An unmanaged pointer type (the library's finding F-011, in\n  `Codicil/Families/Ldind.lean`). §I.12.1.1.1, last paragraph: \"The metadata allows\n  unmanaged pointers to be represented in a strongly typed manner, but these types are\n  translated into type native unsigned int for use by the VES.\" §III.1.1 lists among\n  the basic CLI types \"Pointer types ( native unsigned int and &) without distinction\n  as to the type pointed to\", and §III.1.1.5.1 says that marking locations that hold\n  unmanaged pointers as unsigned integers \"is, in fact, how they are treated by the\n  CLI\", and that unmanaged pointers \"can be used in any way that an integer can be\n  used\". §I.12.3.2.1 lists what the evaluation stack holds, and names no unmanaged\n  pointer type other than the transient pointer, which the augments document deletes.\n  The verification type of native unsigned int is native int, by rule 1. Under the\n  working choice that is the verification type of an unmanaged pointer type. The\n  standard does not say whether the translation happens at the verification type or\n  only at the intermediate type: under `Reading.unmanagedNativeAtIntermediate` the\n  pointer type is its own verification type, by rule 3, and only its intermediate type\n  is native int; under `Reading.unmanagedAsOwnType` it is its own verification and\n  intermediate type. -/\ndef Verification (rd : Reading) (t u : Ty) : Prop :=\n  match t with\n  | .byref s => ∃ r v, Reduced s r ∧ Scalar r v ∧ u = .byref v\n  | .controlled s =>\n    if rd.controlledAsManaged = true then ∃ r v, Reduced s r ∧ Scalar r v ∧ u = .controlled v\n    else u = .controlled s\n  | .unmanaged s =>\n    if rd.unmanaged = .atVerification then u = .integer .native false else u = .unmanaged s\n  | _ => ∃ r, Reduced t r ∧ Scalar r u\n\n/-- The executable form of the verification type, under a reading. -/\ndef verificationIn (rd : Reading) (t : Ty) : Ty :=\n  match t, rd.controlledAsManaged, rd.unmanaged with\n  | .byref s, _, _ => .byref (scalar (reduced s))\n  | .controlled s, true, _ => .controlled (scalar (reduced s))\n  | .controlled s, false, _ => .controlled s\n  | .unmanaged _, _, .atVerification => .integer .native false\n  | .unmanaged s, _, _ => .unmanaged s\n  | t, _, _ => scalar (reduced t)\n\ntheorem verification_iff (rd : Reading) (t u : Ty) :\n    Verification rd t u ↔ u = verificationIn rd t\n  -- proved in the file\n\n/-- The table that rules 1 and 2 of the verification type share: \"a. int8 or bool,\nthen … int8. b. int16 or character, then … int16. c. int32 … d. int64 … e. native\nint\". It is applied to a reduced type, so the integer types here are signed. -/\ndef Scalar (t u : Ty) : Prop :=\n  match t with\n  | .boolean => u = .integer .w8 false\n  | .character => u = .integer .w16 false\n  | .integer w _ => u = .integer w false\n  | _ => u = t\n\ndef scalar (t : Ty) : Ty :=\n  match t with\n  | .boolean => .integer .w8 false\n  | .character => .integer .w16 false\n  | .integer w _ => .integer w false\n  | _ => t\n\ntheorem scalar_iff (t u : Ty) : Scalar t u ↔ u = scalar t\n  -- proved in the file\n\n/-- The verification type under the working choices. -/\nabbrev verification : Ty → Ty := verificationIn Reading.working\n\n/-- Author 2's reading of the verification type (finding F-032): a\ncontrolled-mutability pointer has its element reduced. -/\nabbrev verificationControlledReduced : Ty → Ty := verificationIn Reading.controlledAsOrdinary\n\n/-- A reading on the question of finding F-011 in which an unmanaged pointer type is\nits own verification type (and only its intermediate type is native int, or, under\n`Reading.unmanagedAsOwnType`, neither is). -/\nabbrev verificationUnmanagedOwn : Ty → Ty := verificationIn Reading.unmanagedNativeAtIntermediate\n\n/-- The verification type of a verification type is itself, under every reading. -/\ntheorem verification_fixed (rd : Reading) (t : Ty) :\n    verificationIn rd (verificationIn rd t) = verificationIn rd t\n  -- proved in the file",
+   "/-- \"The verification type (§III.1.8.1.2.1) of a type T is the following:\n1. If the reduced type of T is: a. int8 or bool, then its verification type is int8.\n   […] e. native int, then its verification type is native int.\n2. If T is a managed pointer type S& and the reduced type of S is: a. int8 or bool,\n   then its verification type is int8&. […] e. native int, then its verification type\n   is native int&.\n3. Otherwise, the verification type is itself.\" (§I.8.7, Definitions)\n\nThree further cases depend on the reading in force.\n\n* A controlled-mutability managed pointer: under the working choice of finding F-032\n  rule 2 is for ordinary managed pointers only, so by rule 3 the verification type is\n  the pointer itself. Under `Reading.controlledAsOrdinary` its element is reduced as\n  rule 2 says, and the pointer stays controlled.\n* An unmanaged pointer type (the library's finding F-011, in\n  `Codicil/Families/Ldind.lean`). §I.12.1.1.1, last paragraph: \"The metadata allows\n  unmanaged pointers to be represented in a strongly typed manner, but these types are\n  translated into type native unsigned int for use by the VES.\" §III.1.1 lists among\n  the basic CLI types \"Pointer types ( native unsigned int and &) without distinction\n  as to the type pointed to\", and §III.1.1.5.1 says that marking locations that hold\n  unmanaged pointers as unsigned integers \"is, in fact, how they are treated by the\n  CLI\", and that unmanaged pointers \"can be used in any way that an integer can be\n  used\". §I.12.3.2.1 lists what the evaluation stack holds, and names no unmanaged\n  pointer type other than the transient pointer, which the augments document deletes.\n  The verification type of native unsigned int is native int, by rule 1. Under the\n  working choice that is the verification type of an unmanaged pointer type. The\n  standard does not say whether the translation happens at the verification type or\n  only at the intermediate type: under `Reading.unmanagedNativeAtIntermediate` the\n  pointer type is its own verification type, by rule 3, and only its intermediate type\n  is native int; under `Reading.unmanagedAsOwnType` it is its own verification and\n  intermediate type.\n* A managed pointer to an unmanaged pointer type, `T*&`. This case follows a decision\n  of the maintainer of 2026-12-21 on the working choice of F-011: the verification type\n  is native int&. §I.12.1.1.1 translates an unmanaged pointer type into native unsigned\n  int \"for use by the VES\". Rule 1 gives native unsigned int the verification type\n  native int, and rule 2 gives native int& for a managed pointer whose element has the\n  reduced type native int. So the translation is applied to the element of a managed\n  pointer as it is to the type alone. The letter of rule 2 does not give this. An\n  unmanaged pointer type is its own reduced type, and is not on the list of rule 2, so\n  without the decision rule 3 leaves `T*&` as it is. That is its verification type under\n  the two other readings of F-011, which take an unmanaged pointer type to be its own\n  verification type. The decision is on the verification type only: the reduced type of\n  an unmanaged pointer type is still itself, so an array of them is not affected. A\n  controlled-mutability pointer to an unmanaged pointer type is its own verification\n  type under the working choice of F-032; under `Reading.controlledAsOrdinary` its\n  element is treated as that of an ordinary managed pointer. -/\ndef Verification (rd : Reading) (t u : Ty) : Prop :=\n  match t with\n  | .byref s => ∃ v, Pointee rd s v ∧ u = .byref v\n  | .controlled s =>\n    if rd.controlledAsManaged = true then ∃ v, Pointee rd s v ∧ u = .controlled v\n    else u = .controlled s\n  | .unmanaged s =>\n    if rd.unmanaged = .atVerification then u = .integer .native false else u = .unmanaged s\n  | _ => ∃ r, Reduced t r ∧ Scalar r u\n\n/-- The executable form of the verification type, under a reading. -/\ndef verificationIn (rd : Reading) (t : Ty) : Ty :=\n  match t, rd.controlledAsManaged, rd.unmanaged with\n  | .byref s, _, _ => .byref (pointee rd s)\n  | .controlled s, true, _ => .controlled (pointee rd s)\n  | .controlled s, false, _ => .controlled s\n  | .unmanaged _, _, .atVerification => .integer .native false\n  | .unmanaged s, _, _ => .unmanaged s\n  | t, _, _ => scalar (reduced t)\n\ntheorem verification_iff (rd : Reading) (t u : Ty) :\n    Verification rd t u ↔ u = verificationIn rd t\n  -- proved in the file\n\n/-- The table that rules 1 and 2 of the verification type share: \"a. int8 or bool,\nthen … int8. b. int16 or character, then … int16. c. int32 … d. int64 … e. native\nint\". It is applied to a reduced type, so the integer types here are signed. -/\ndef Scalar (t u : Ty) : Prop :=\n  match t with\n  | .boolean => u = .integer .w8 false\n  | .character => u = .integer .w16 false\n  | .integer w _ => u = .integer w false\n  | _ => u = t\n\ndef scalar (t : Ty) : Ty :=\n  match t with\n  | .boolean => .integer .w8 false\n  | .character => .integer .w16 false\n  | .integer w _ => .integer w false\n  | _ => t\n\ntheorem scalar_iff (t u : Ty) : Scalar t u ↔ u = scalar t\n  -- proved in the file\n\n/-- The verification type under the working choices. -/\nabbrev verification : Ty → Ty := verificationIn Reading.working\n\n/-- Author 2's reading of the verification type (finding F-032): a\ncontrolled-mutability pointer has its element reduced. -/\nabbrev verificationControlledReduced : Ty → Ty := verificationIn Reading.controlledAsOrdinary\n\n/-- A reading on the question of finding F-011 in which an unmanaged pointer type is\nits own verification type (and only its intermediate type is native int, or, under\n`Reading.unmanagedAsOwnType`, neither is). -/\nabbrev verificationUnmanagedOwn : Ty → Ty := verificationIn Reading.unmanagedNativeAtIntermediate\n\n/-- The verification type of a verification type is itself, under every reading. -/\ntheorem verification_fixed (rd : Reading) (t : Ty) :\n    verificationIn rd (verificationIn rd t) = verificationIn rd t\n  -- proved in the file",
    "id": "Codicil.Types.Verification",
    "findings": ["F-011", "F-037", "F-032"],
    "file": "Codicil/Types/Functions.lean",
@@ -6079,6 +6155,87 @@
      "kind": "standard",
      "cite":
      "§III.1.1.5, the sentence after the list of operations (\"None of these operations is allowed in verifiable code.\")"}]},
+  {"writtenBy": "afterDecision",
+   "others": [],
+   "onFail": null,
+   "leftOut": null,
+   "lean":
+   "/-- The library's finding F-011 and managed pointers. The verification type of a managed\npointer to an unmanaged pointer type, under the three readings: native int& under the\nworking choice, by the maintainer's decision of 2026-12-21, and the pointer type itself\nunder each of the two others. `Verification` gives the reason. -/\ntheorem unmanaged_byref_verification (s : Ty) :\n    verificationIn Reading.working (.byref (.unmanaged s)) = .byref (.integer .native false) ∧\n    verificationIn Reading.unmanagedNativeAtIntermediate (.byref (.unmanaged s))\n      = .byref (.unmanaged s) ∧\n    verificationIn Reading.unmanagedAsOwnType (.byref (.unmanaged s)) = .byref (.unmanaged s)\n  -- proved in the file",
+   "id": "Codicil.Types.unmanaged_byref_verification",
+   "findings": ["F-011"],
+   "file": "Codicil/Types/Laws.lean",
+   "defines":
+   "the verification type of a managed pointer to an unmanaged pointer type: native int& under the working choice of finding F-011, by a decision of the maintainer of 2026-12-21, and the pointer type itself under each other reading of it",
+   "cites":
+   [{"section": "I.8.7",
+     "locator": "Definitions, \"The verification type (§III.1.8.1.2.1) of a type T\", rules 1-3",
+     "kind": "standard",
+     "cite":
+     "§I.8.7, Definitions, \"The verification type (§III.1.8.1.2.1) of a type T\", rules 1-3"},
+    {"section": "I.12.1.1.1",
+     "locator":
+     "last paragraph (\"these types are translated into type native unsigned int for use by the VES\")",
+     "kind": "standard",
+     "cite":
+     "§I.12.1.1.1, last paragraph (\"these types are translated into type native unsigned int for use by the VES\")"}]},
+  {"writtenBy": "afterDecision",
+   "others": [],
+   "onFail": null,
+   "leftOut": null,
+   "lean":
+   "/-- A consequence of the decision that `unmanaged_byref_verification` states. Under the\nworking choice every managed pointer to an unmanaged pointer type is\npointer-element-compatible-with every other, since they have the same verification type\n(§I.8.7.2). Under each other reading of finding F-011 the two must be the same type. -/\ntheorem unmanaged_byref_pointer (p : Program) (s t : Ty) :\n    Holds p Reading.working (.pointer (.byref (.unmanaged s)) (.byref (.unmanaged t))) ∧\n    (Holds p Reading.unmanagedNativeAtIntermediate\n      (.pointer (.byref (.unmanaged s)) (.byref (.unmanaged t))) ↔ s = t) ∧\n    (Holds p Reading.unmanagedAsOwnType\n      (.pointer (.byref (.unmanaged s)) (.byref (.unmanaged t))) ↔ s = t)\n  -- proved in the file",
+   "id": "Codicil.Types.unmanaged_byref_pointer",
+   "findings": ["F-011"],
+   "file": "Codicil/Types/Laws.lean",
+   "defines":
+   "under the working choice of finding F-011 any two managed pointers to unmanaged pointer types are pointer-element-compatible-with each other; under each other reading only two that are the same type",
+   "cites":
+   [{"section": "I.8.7.2",
+     "locator": "paragraph 3 (pointer-element-compatible-with)",
+     "kind": "standard",
+     "cite": "§I.8.7.2, paragraph 3 (pointer-element-compatible-with)"}]},
+  {"writtenBy": "afterDecision",
+   "others":
+   ["Codicil.Types.holds_working_of_other",
+    "Codicil.Types.working_after_other",
+    "Codicil.Types.intermediate_after_other",
+    "Codicil.Types.pushed_alike",
+    "Codicil.Types.UnmanagedOrByref"],
+   "onFail": null,
+   "leftOut": null,
+   "lean":
+   "/-- Whatever is verifier-assignable-to a type under another reading of finding F-011 is\nverifier-assignable-to it under the working choice, in a program in which no generic\nparameter is constrained to an unmanaged pointer type or to a managed pointer to one, and\nno declared interface is such a type. `boxed_param_unmanaged_constraint` shows that the\ncondition on constraints is needed. -/\ntheorem verifier_working_of_other {p : Program} {rd : Reading}\n    (hrd : rd = .unmanagedNativeAtIntermediate ∨ rd = .unmanagedAsOwnType)\n    (hc : ∀ n u, u ∈ p.constraints n → ¬ UnmanagedOrByref u)\n    (hi : ∀ t u, u ∈ p.implementsAt t → ¬ UnmanagedOrByref u)\n    {q r : Ty} (h : VerifierIn p rd q r) : Verifier p q r\n  -- proved in the file\n\n/-- Verifier-assignable-to, on types that are their own verification types under another\nreading of finding F-011, holds under the working choice where it holds under that\nreading; and so do the other judgments, on every type. -/\ntheorem holds_working_of_other {p : Program} {rd : Reading}\n    (hrd : rd = .unmanagedNativeAtIntermediate ∨ rd = .unmanagedAsOwnType)\n    (hc : ∀ n u, u ∈ p.constraints n → ¬ UnmanagedOrByref u)\n    (hi : ∀ t u, u ∈ p.implementsAt t → ¬ UnmanagedOrByref u)\n    {f : Fact} (h : Holds p rd f) :\n    match f with\n    | .ver a b => verificationIn rd a = a → verificationIn rd b = b → Verifier p a b\n    | g => Holds p Reading.working g\n  -- proved in the file\n\n/-- The working choice of finding F-011 identifies whatever the other readings identify:\nthe verification type may be taken first under the other reading. -/\ntheorem working_after_other {rd : Reading}\n    (hrd : rd = .unmanagedNativeAtIntermediate ∨ rd = .unmanagedAsOwnType) (t : Ty) :\n    verification (verificationIn rd t) = verification t\n  -- proved in the file\n\n/-- The same for the intermediate type. -/\ntheorem intermediate_after_other {rd : Reading}\n    (hrd : rd = .unmanagedNativeAtIntermediate ∨ rd = .unmanagedAsOwnType) (t : Ty) :\n    intermediate (intermediateIn rd t) = intermediate t\n  -- proved in the file\n\n/-- The type that a load puts on the stack, and the address of a slot whose type is not a\nmanaged pointer type, have the same verification type under the working choice whichever of\nthe three readings of finding F-011 gives them. With `verifier_working_of_other` this says\nthat if such a value is verifier-assignable-to a type, with the value and the relation both\ntaken under another reading, then so it is with both taken under the working choice. -/\ntheorem pushed_alike {rd : Reading}\n    (hrd : rd = .unmanagedNativeAtIntermediate ∨ rd = .unmanagedAsOwnType) (t : Ty) :\n    verification (intermediateIn rd t) = verification (intermediate t) ∧\n    (managed Reading.working t = false →\n      verification (.byref (verificationIn rd t)) = verification (.byref (verification t)))\n  -- proved in the file\n\n/-- An unmanaged pointer type, or a managed pointer to one: the types whose verification\ntype depends on the reading of finding F-011. -/\ndef UnmanagedOrByref (t : Ty) : Prop := ∃ s, t = .unmanaged s ∨ t = .byref (.unmanaged s)",
+   "id": "Codicil.Types.verifier_working_of_other",
+   "findings": ["F-011"],
+   "file": "Codicil/Types/Laws.lean",
+   "defines":
+   "what is verifier-assignable-to a type under either other reading of finding F-011 is so under the working choice, in a program that constrains no generic parameter to an unmanaged pointer type, or to a managed pointer to one, and declares no such type as an interface",
+   "cites":
+   [{"section": "I.8.7",
+     "locator": "Definitions, \"The verification type (§III.1.8.1.2.1) of a type T\", rules 1-3",
+     "kind": "standard",
+     "cite":
+     "§I.8.7, Definitions, \"The verification type (§III.1.8.1.2.1) of a type T\", rules 1-3"},
+    {"section": "III.1.8.1.2.3",
+     "locator": "paragraph 2 and rules 1-9",
+     "kind": "standard",
+     "cite": "§III.1.8.1.2.3, paragraph 2 and rules 1-9"}]},
+  {"writtenBy": "afterDecision",
+   "others": [],
+   "onFail": null,
+   "leftOut": null,
+   "lean":
+   "/-- Findings F-011 and F-031. Take a generic parameter whose only constraint is an unmanaged\npointer type. Under each other reading of finding F-011 the constraint is its own\nverification type, and the boxed parameter is verifier-assignable-to it, by rule 8. Under\nthe working choice the verification type of the constraint is native int, and the boxed\nparameter is not verifier-assignable-to it. Whether a program may declare such a constraint\nis not settled: finding F-031 gives the passages of §II.9.11. -/\ntheorem boxed_param_unmanaged_constraint (p : Program) (n : Nat) (s : Ty)\n    (h : p.constraints n = [.unmanaged s]) :\n    VerifierIn p Reading.unmanagedNativeAtIntermediate (.boxed (.param n)) (.unmanaged s) ∧\n    VerifierIn p Reading.unmanagedAsOwnType (.boxed (.param n)) (.unmanaged s) ∧\n    ¬ Verifier p (.boxed (.param n)) (.unmanaged s)\n  -- proved in the file",
+   "id": "Codicil.Types.boxed_param_unmanaged_constraint",
+   "findings": ["F-011", "F-031"],
+   "file": "Codicil/Types/Laws.lean",
+   "defines":
+   "a boxed generic parameter whose only constraint is an unmanaged pointer type is verifier-assignable-to it under each other reading of finding F-011, and not under the working choice",
+   "cites":
+   [{"section": "III.1.8.1.2.3",
+     "locator": "rule 8",
+     "kind": "standard",
+     "cite": "§III.1.8.1.2.3, rule 8"}]},
   {"writtenBy": "afterDecision",
    "others": [],
    "onFail": null,
@@ -8047,23 +8204,23 @@
   {"usedBy": ["ldind"],
    "lean":
    "/-- `IsAddress R addr`: addr is a managed pointer or a native int. -/\ndef IsAddress {Ty : Type} (R : Reads Ty) (addr : Ty) : Prop :=\n  (∃ t, R.pointee addr = some t) ∨ R.isNativeInt addr = true",
-   "last": 245,
+   "last": 270,
    "id": "Codicil.Ldind.IsAddress",
-   "first": 243,
+   "first": 268,
    "file": "Codicil/Families/Ldind.lean"},
   {"usedBy": ["ldind"],
    "lean":
    "/-- The executable form of `IsAddress`. -/\ndef isAddress {Ty : Type} (R : Reads Ty) (addr : Ty) : Bool :=\n  (R.pointee addr).isSome || R.isNativeInt addr",
-   "last": 249,
+   "last": 274,
    "id": "Codicil.Ldind.isAddress",
-   "first": 247,
+   "first": 272,
    "file": "Codicil/Families/Ldind.lean"},
   {"usedBy": ["ldind"],
    "lean":
    "/-- The executable form of `Pushes`. -/\ndef pushed {Ty : Type} (R : Reads Ty) (type : IndType) (t : Ty) : Ty :=\n  match type with\n  | .ref => R.verification t\n  | ty => R.intermediate (R.ofInd ty)",
-   "last": 272,
+   "last": 297,
    "id": "Codicil.Ldind.pushed",
-   "first": 268,
+   "first": 293,
    "file": "Codicil/Families/Ldind.lean"},
   {"usedBy": ["leave"],
    "lean":
@@ -8229,16 +8386,16 @@
   {"usedBy": ["stloc", "starg", "dup", "pop"],
    "lean":
    "/-- The executable form of `Controlled`. -/\ndef controlled : Ty → Bool\n  | .controlled _ => true\n  | _ => false",
-   "last": 669,
+   "last": 671,
    "id": "Codicil.LoadsStores.controlled",
-   "first": 666,
+   "first": 668,
    "file": "Codicil/Families/LoadsStores.lean"},
   {"usedBy": ["stloc", "starg"],
    "lean":
    "/-- A decision of verifier-assignable-to for the value `src` and the slot type `dst` that a\nstore finds, if it finds both. No other pair needs one. -/\nabbrev Decision (p : Program) (rd : Reading) (src dst : Option Ty) :=\n  ∀ (x : {t // t ∈ src}) (y : {t // t ∈ dst}), Decidable (VerifierIn p rd x.val y.val)",
-   "last": 687,
+   "last": 689,
    "id": "Codicil.LoadsStores.Decision",
-   "first": 684,
+   "first": 686,
    "file": "Codicil/Families/LoadsStores.lean"},
   {"usedBy": ["call", "callvirt", "constrained", "calls"],
    "lean":
@@ -8582,114 +8739,128 @@
   {"usedBy": ["ldloca", "stloc", "ldarg", "ldarga", "starg"],
    "lean":
    "/-- \"The underlying type of a type T is the following:\n1. If T is an enumeration type, then its underlying type is the underlying type\n   declared in the enumeration's definition.\n2. Otherwise, the underlying type is itself.\" (§I.8.7, Definitions) -/\ndef Underlying (t u : Ty) : Prop :=\n  match t with\n  | .boolEnum _ => u = .boolean\n  | .charEnum _ => u = .character\n  | .enumeration _ w s => u = .integer w s\n  | _ => u = t",
-   "last": 49,
+   "last": 52,
    "id": "Codicil.Types.Underlying",
-   "first": 40,
+   "first": 43,
    "file": "Codicil/Types/Functions.lean"},
   {"usedBy": ["ldloca", "stloc", "ldarg", "ldarga", "starg"],
    "lean":
    "def underlying (t : Ty) : Ty :=\n  match t with\n  | .boolEnum _ => .boolean\n  | .charEnum _ => .character\n  | .enumeration _ w s => .integer w s\n  | _ => t",
-   "last": 56,
+   "last": 59,
    "id": "Codicil.Types.underlying",
-   "first": 51,
+   "first": 54,
    "file": "Codicil/Types/Functions.lean"},
   {"usedBy": ["ldloca", "stloc", "ldarg", "ldarga", "starg"],
    "lean":
    "/-- \"The reduced type of a type T is the following:\n1. If the underlying type of T is: a. int8, or unsigned int8, then its reduced type is\n   int8. […] e. native int, or unsigned native int, then its reduced type is native int.\n2. Otherwise, the reduced type is itself.\" (§I.8.7, Definitions)\n\n\"Itself\" in rule 2 is the underlying type of T (finding F-037), so that an\nenumeration over `bool` or `char` reduces to `bool` or `char`. -/\ndef Reduced (t u : Ty) : Prop :=\n  ∃ v, Underlying t v ∧ match v with\n    | .integer w _ => u = .integer w false\n    | _ => u = v",
-   "last": 73,
+   "last": 76,
    "id": "Codicil.Types.Reduced",
-   "first": 63,
+   "first": 66,
    "file": "Codicil/Types/Functions.lean"},
   {"usedBy": ["ldloca", "stloc", "ldarg", "ldarga", "starg"],
    "lean":
    "def reduced (t : Ty) : Ty :=\n  match underlying t with\n  | .integer w _ => .integer w false\n  | v => v",
-   "last": 78,
+   "last": 81,
    "id": "Codicil.Types.reduced",
-   "first": 75,
+   "first": 78,
    "file": "Codicil/Types/Functions.lean"},
   {"usedBy": ["ldloca", "stloc", "ldarg", "ldarga", "starg"],
    "lean":
    "/-- The table that rules 1 and 2 of the verification type share: \"a. int8 or bool,\nthen … int8. b. int16 or character, then … int16. c. int32 … d. int64 … e. native\nint\". It is applied to a reduced type, so the integer types here are signed. -/\ndef Scalar (t u : Ty) : Prop :=\n  match t with\n  | .boolean => u = .integer .w8 false\n  | .character => u = .integer .w16 false\n  | .integer w _ => u = .integer w false\n  | _ => u = t",
-   "last": 94,
+   "last": 97,
    "id": "Codicil.Types.Scalar",
-   "first": 86,
+   "first": 89,
    "file": "Codicil/Types/Functions.lean"},
   {"usedBy": ["ldloca", "stloc", "ldarg", "ldarga", "starg"],
    "lean":
    "def scalar (t : Ty) : Ty :=\n  match t with\n  | .boolean => .integer .w8 false\n  | .character => .integer .w16 false\n  | .integer w _ => .integer w false\n  | _ => t",
-   "last": 101,
+   "last": 104,
    "id": "Codicil.Types.scalar",
-   "first": 96,
+   "first": 99,
    "file": "Codicil/Types/Functions.lean"},
   {"usedBy": ["ldloca", "stloc", "ldarg", "ldarga", "starg"],
    "lean":
-   "/-- \"The verification type (§III.1.8.1.2.1) of a type T is the following:\n1. If the reduced type of T is: a. int8 or bool, then its verification type is int8.\n   […] e. native int, then its verification type is native int.\n2. If T is a managed pointer type S& and the reduced type of S is: a. int8 or bool,\n   then its verification type is int8&. […] e. native int, then its verification type\n   is native int&.\n3. Otherwise, the verification type is itself.\" (§I.8.7, Definitions)\n\nTwo further cases depend on the reading in force.\n\n* A controlled-mutability managed pointer: under the working choice of finding F-032\n  rule 2 is for ordinary managed pointers only, so by rule 3 the verification type is\n  the pointer itself. Under `Reading.controlledAsOrdinary` its element is reduced as\n  rule 2 says, and the pointer stays controlled.\n* An unmanaged pointer type (the library's finding F-011, in\n  `Codicil/Families/Ldind.lean`). §I.12.1.1.1, last paragraph: \"The metadata allows\n  unmanaged pointers to be represented in a strongly typed manner, but these types are\n  translated into type native unsigned int for use by the VES.\" §III.1.1 lists among\n  the basic CLI types \"Pointer types ( native unsigned int and &) without distinction\n  as to the type pointed to\", and §III.1.1.5.1 says that marking locations that hold\n  unmanaged pointers as unsigned integers \"is, in fact, how they are treated by the\n  CLI\", and that unmanaged pointers \"can be used in any way that an integer can be\n  used\". §I.12.3.2.1 lists what the evaluation stack holds, and names no unmanaged\n  pointer type other than the transient pointer, which the augments document deletes.\n  The verification type of native unsigned int is native int, by rule 1. Under the\n  working choice that is the verification type of an unmanaged pointer type. The\n  standard does not say whether the translation happens at the verification type or\n  only at the intermediate type: under `Reading.unmanagedNativeAtIntermediate` the\n  pointer type is its own verification type, by rule 3, and only its intermediate type\n  is native int; under `Reading.unmanagedAsOwnType` it is its own verification and\n  intermediate type. -/\ndef Verification (rd : Reading) (t u : Ty) : Prop :=\n  match t with\n  | .byref s => ∃ r v, Reduced s r ∧ Scalar r v ∧ u = .byref v\n  | .controlled s =>\n    if rd.controlledAsManaged = true then ∃ r v, Reduced s r ∧ Scalar r v ∧ u = .controlled v\n    else u = .controlled s\n  | .unmanaged s =>\n    if rd.unmanaged = .atVerification then u = .integer .native false else u = .unmanaged s\n  | _ => ∃ r, Reduced t r ∧ Scalar r u",
-   "last": 145,
+   "/-- What a managed pointer to `s` points to in its verification type, under a reading.\nRule 2 of the verification type gives it from the reduced type of `s`, with the table\nthat rule 1 uses. The case of an unmanaged pointer type follows a decision of the\nmaintainer on the working choice of finding F-011; the comment on `Verification` gives\nthe reason. -/\ndef Pointee (rd : Reading) (s u : Ty) : Prop :=\n  match s with\n  | .unmanaged _ =>\n    if rd.unmanaged = .atVerification then u = .integer .native false else u = s\n  | _ => ∃ r, Reduced s r ∧ Scalar r u",
+   "last": 118,
+   "id": "Codicil.Types.Pointee",
+   "first": 109,
+   "file": "Codicil/Types/Functions.lean"},
+  {"usedBy": ["ldloca", "stloc", "ldarg", "ldarga", "starg"],
+   "lean":
+   "/-- The executable form of `Pointee`. -/\ndef pointee (rd : Reading) (s : Ty) : Ty :=\n  match s, rd.unmanaged with\n  | .unmanaged _, .atVerification => .integer .native false\n  | s, _ => scalar (reduced s)",
+   "last": 124,
+   "id": "Codicil.Types.pointee",
+   "first": 120,
+   "file": "Codicil/Types/Functions.lean"},
+  {"usedBy": ["ldloca", "stloc", "ldarg", "ldarga", "starg"],
+   "lean":
+   "/-- \"The verification type (§III.1.8.1.2.1) of a type T is the following:\n1. If the reduced type of T is: a. int8 or bool, then its verification type is int8.\n   […] e. native int, then its verification type is native int.\n2. If T is a managed pointer type S& and the reduced type of S is: a. int8 or bool,\n   then its verification type is int8&. […] e. native int, then its verification type\n   is native int&.\n3. Otherwise, the verification type is itself.\" (§I.8.7, Definitions)\n\nThree further cases depend on the reading in force.\n\n* A controlled-mutability managed pointer: under the working choice of finding F-032\n  rule 2 is for ordinary managed pointers only, so by rule 3 the verification type is\n  the pointer itself. Under `Reading.controlledAsOrdinary` its element is reduced as\n  rule 2 says, and the pointer stays controlled.\n* An unmanaged pointer type (the library's finding F-011, in\n  `Codicil/Families/Ldind.lean`). §I.12.1.1.1, last paragraph: \"The metadata allows\n  unmanaged pointers to be represented in a strongly typed manner, but these types are\n  translated into type native unsigned int for use by the VES.\" §III.1.1 lists among\n  the basic CLI types \"Pointer types ( native unsigned int and &) without distinction\n  as to the type pointed to\", and §III.1.1.5.1 says that marking locations that hold\n  unmanaged pointers as unsigned integers \"is, in fact, how they are treated by the\n  CLI\", and that unmanaged pointers \"can be used in any way that an integer can be\n  used\". §I.12.3.2.1 lists what the evaluation stack holds, and names no unmanaged\n  pointer type other than the transient pointer, which the augments document deletes.\n  The verification type of native unsigned int is native int, by rule 1. Under the\n  working choice that is the verification type of an unmanaged pointer type. The\n  standard does not say whether the translation happens at the verification type or\n  only at the intermediate type: under `Reading.unmanagedNativeAtIntermediate` the\n  pointer type is its own verification type, by rule 3, and only its intermediate type\n  is native int; under `Reading.unmanagedAsOwnType` it is its own verification and\n  intermediate type.\n* A managed pointer to an unmanaged pointer type, `T*&`. This case follows a decision\n  of the maintainer of 2026-12-21 on the working choice of F-011: the verification type\n  is native int&. §I.12.1.1.1 translates an unmanaged pointer type into native unsigned\n  int \"for use by the VES\". Rule 1 gives native unsigned int the verification type\n  native int, and rule 2 gives native int& for a managed pointer whose element has the\n  reduced type native int. So the translation is applied to the element of a managed\n  pointer as it is to the type alone. The letter of rule 2 does not give this. An\n  unmanaged pointer type is its own reduced type, and is not on the list of rule 2, so\n  without the decision rule 3 leaves `T*&` as it is. That is its verification type under\n  the two other readings of F-011, which take an unmanaged pointer type to be its own\n  verification type. The decision is on the verification type only: the reduced type of\n  an unmanaged pointer type is still itself, so an array of them is not affected. A\n  controlled-mutability pointer to an unmanaged pointer type is its own verification\n  type under the working choice of F-032; under `Reading.controlledAsOrdinary` its\n  element is treated as that of an ordinary managed pointer. -/\ndef Verification (rd : Reading) (t u : Ty) : Prop :=\n  match t with\n  | .byref s => ∃ v, Pointee rd s v ∧ u = .byref v\n  | .controlled s =>\n    if rd.controlledAsManaged = true then ∃ v, Pointee rd s v ∧ u = .controlled v\n    else u = .controlled s\n  | .unmanaged s =>\n    if rd.unmanaged = .atVerification then u = .integer .native false else u = .unmanaged s\n  | _ => ∃ r, Reduced t r ∧ Scalar r u",
+   "last": 184,
    "id": "Codicil.Types.Verification",
-   "first": 106,
+   "first": 130,
    "file": "Codicil/Types/Functions.lean"},
   {"usedBy": ["ldloca", "stloc", "ldarg", "ldarga", "starg"],
    "lean":
-   "/-- The executable form of the verification type, under a reading. -/\ndef verificationIn (rd : Reading) (t : Ty) : Ty :=\n  match t, rd.controlledAsManaged, rd.unmanaged with\n  | .byref s, _, _ => .byref (scalar (reduced s))\n  | .controlled s, true, _ => .controlled (scalar (reduced s))\n  | .controlled s, false, _ => .controlled s\n  | .unmanaged _, _, .atVerification => .integer .native false\n  | .unmanaged s, _, _ => .unmanaged s\n  | t, _, _ => scalar (reduced t)",
-   "last": 155,
+   "/-- The executable form of the verification type, under a reading. -/\ndef verificationIn (rd : Reading) (t : Ty) : Ty :=\n  match t, rd.controlledAsManaged, rd.unmanaged with\n  | .byref s, _, _ => .byref (pointee rd s)\n  | .controlled s, true, _ => .controlled (pointee rd s)\n  | .controlled s, false, _ => .controlled s\n  | .unmanaged _, _, .atVerification => .integer .native false\n  | .unmanaged s, _, _ => .unmanaged s\n  | t, _, _ => scalar (reduced t)",
+   "last": 194,
    "id": "Codicil.Types.verificationIn",
-   "first": 147,
+   "first": 186,
    "file": "Codicil/Types/Functions.lean"},
   {"usedBy": ["stloc", "ldarg", "starg"],
    "lean":
    "/-- \"The intermediate type of a type T is the following:\n1. If the verification type of T is int8, int16, or int32, then its intermediate type\n   is int32.\n2. If the verification type of T is a floating-point type then its intermediate type\n   is F (§III.1.1.1).\n3. Otherwise, the intermediate type is the verification type of T.\" (§I.8.7,\nDefinitions)\n\nThe informative table of §III.1.8.1.2.1 gives float64 as the stack type of float32\nand float64; the numbered definition gives F, which is followed (finding F-042). Under\n`Reading.unmanagedNativeAtIntermediate` an unmanaged pointer type, which is then its\nown verification type, has the intermediate type native int (finding F-011). -/\ndef Intermediate (rd : Reading) (t u : Ty) : Prop :=\n  ∃ v, Verification rd t v ∧ match v with\n    | .integer .w8 _ | .integer .w16 _ | .integer .w32 _ => u = .integer .w32 false\n    | .f32 | .f64 | .floating => u = .floating\n    | .unmanaged _ =>\n      if rd.unmanaged = .atIntermediate then u = .integer .native false else u = v\n    | _ => u = v",
-   "last": 201,
+   "last": 240,
    "id": "Codicil.Types.Intermediate",
-   "first": 183,
+   "first": 222,
    "file": "Codicil/Types/Functions.lean"},
   {"usedBy": ["stloc", "ldarg", "starg"],
    "lean":
    "/-- The executable form of the intermediate type, under a reading. -/\ndef intermediateIn (rd : Reading) (t : Ty) : Ty :=\n  match verificationIn rd t with\n  | .integer .w8 _ | .integer .w16 _ | .integer .w32 _ => .integer .w32 false\n  | .f32 | .f64 | .floating => .floating\n  | .unmanaged s => if rd.unmanaged = .atIntermediate then .integer .native false else .unmanaged s\n  | v => v",
-   "last": 209,
+   "last": 248,
    "id": "Codicil.Types.intermediateIn",
-   "first": 203,
+   "first": 242,
    "file": "Codicil/Types/Functions.lean"},
   {"usedBy": ["stloc", "starg"],
    "lean":
    "/-- \"The direct base class of a type T is the following:\n1. If T is an array type (zero-based single-dimensional, or general) then its direct\n   base class is System.Array.\n2. If T is an interface type, then its direct base class is System.Object.\n3. If T is of the form N<{Xi ← Ti}>, and N is declared to extend a type U of the form\n   M<{Yj ← Sj}>, then the direct base class of T is U with any occurrence of\n   X1,...,Xn in S1,...,Sm replaced by the corresponding T1,...,Tn.\n4. For any other form of type T, there is no direct base class.\" (§I.8.7,\nDefinitions)\n\nThe note after rule 4 says that \"only System.Object itself, the unboxed form of a value\ntype, and generic parameters have no direct base class\". An unboxed value type is\ngiven none. The boxed form of a value type has the base that §I.8.9.10 gives it:\n\"Boxed value types shall inherit directly from System.ValueType unless they are\nenumerations, in which case, they shall inherit from System.Enum\" (finding F-045). A\nboxed generic parameter has none. No other type has a boxed form, a typed reference\nincluded, and `boxed` of such a type is given none (finding F-033, ruled). -/\ndef DirectBase (p : Program) (t : Ty) (u : Option Ty) : Prop :=\n  match t with\n  | .array .. => u = some (.named .classType p.arrayName .nil)\n  | .named .iface _ _ => u = some (.named .classType p.objectName .nil)\n  | .named .classType n a | .named .delegate n a => u = p.extendsAt n a\n  | .boxed (.enumeration ..) | .boxed (.boolEnum _) | .boxed (.charEnum _) =>\n    u = some (.named .classType p.enumName .nil)\n  | .boxed v =>\n    BoxableValue v ∧ u = some (.named .classType p.valueName .nil) ∨ ¬ BoxableValue v ∧ u = none\n  | _ => u = none",
-   "last": 256,
+   "last": 295,
    "id": "Codicil.Types.DirectBase",
-   "first": 230,
+   "first": 269,
    "file": "Codicil/Types/Functions.lean"},
   {"usedBy": ["stloc", "starg"],
    "lean":
    "def directBase (p : Program) (t : Ty) : Option Ty :=\n  match t with\n  | .array .. => some (.named .classType p.arrayName .nil)\n  | .named .iface _ _ => some (.named .classType p.objectName .nil)\n  | .named .classType n a | .named .delegate n a => p.extendsAt n a\n  | .boxed (.enumeration ..) | .boxed (.boolEnum _) | .boxed (.charEnum _) =>\n    some (.named .classType p.enumName .nil)\n  | .boxed v => if boxableValue v then some (.named .classType p.valueName .nil) else none\n  | _ => none",
-   "last": 266,
+   "last": 305,
    "id": "Codicil.Types.directBase",
-   "first": 258,
+   "first": 297,
    "file": "Codicil/Types/Functions.lean"},
   {"usedBy": ["stloc", "starg"],
    "lean":
    "/-- \"The interfaces directly implemented by a type T are the following:\n1. If T is of the form N<{Xi ← Ti}> and is declared to implement (or require\n   implementation of, if N is an interface) interfaces U1,…,Um of the form\n   Mj<{Yj,k ← Sj.k}>, then the interfaces directly implemented by T are U1, …,Um with\n   any occurrence of Xi in Sj,k replaced by the corresponding Ti.\n2. For any other form of type T, there are no directly implemented interfaces.\"\n(§I.8.7, Definitions)\n\nAn enumeration has none: enums \"shall not implement any interfaces\" (§II.14.3). -/\ndef Interfaces (p : Program) (t : Ty) (u : List Ty) : Prop :=\n  match t with\n  | .named .. | .integer .. | .boolean | .character | .typedref | .f32 | .f64 => u = p.implementsAt t\n  | _ => u = []",
-   "last": 291,
+   "last": 330,
    "id": "Codicil.Types.Interfaces",
-   "first": 279,
+   "first": 318,
    "file": "Codicil/Types/Functions.lean"},
   {"usedBy": ["stloc", "starg"],
    "lean":
    "def interfaces (p : Program) (t : Ty) : List Ty :=\n  match t with\n  | .named .. | .integer .. | .boolean | .character | .typedref | .f32 | .f64 => p.implementsAt t\n  | _ => []",
-   "last": 296,
+   "last": 335,
    "id": "Codicil.Types.interfaces",
-   "first": 293,
+   "first": 332,
    "file": "Codicil/Types/Functions.lean"},
   {"usedBy": ["stloc", "starg"],
    "lean":
    "/-- \"A type T is a reference type if and only if one of the following holds.\n1. T is a possibly-instantiated object, delegate or interface of the form N<T1,…,Tn>\n   (n ≥ 0)\n2. T is an array type\" (§I.8.7, Definitions)\n\nPointer types, boxed types, generic parameters and the null type are not reference\ntypes in this sense (finding F-036). -/\ndef Reference : Ty → Prop\n  | .named k _ _ => k ≠ .value\n  | .array .. => True\n  | _ => False",
-   "last": 314,
+   "last": 353,
    "id": "Codicil.Types.Reference",
-   "first": 304,
+   "first": 343,
    "file": "Codicil/Types/Functions.lean"},
   {"usedBy": ["stloc", "starg"],
    "lean":
    "def reference : Ty → Bool\n  | .named k _ _ => decide (k ≠ .value)\n  | .array .. => true\n  | _ => false",
-   "last": 319,
+   "last": 358,
    "id": "Codicil.Types.reference",
-   "first": 316,
+   "first": 355,
    "file": "Codicil/Types/Functions.lean"},
   {"usedBy": ["stloc", "starg"],
    "lean":
@@ -8910,17 +9081,17 @@
    "file": "Codicil/Types/Types.lean"},
   {"usedBy": ["ldloca", "stloc", "ldarg", "ldarga", "starg"],
    "lean":
-   "/-- Where an unmanaged pointer type becomes native int, if it does (the library's\nfinding F-011). §I.12.1.1.1 says that unmanaged pointer types \"are translated into type\nnative unsigned int for use by the VES\"; the standard does not say whether that happens\nat the verification type or only at the intermediate type.\n\n* `atVerification`: the verification type of an unmanaged pointer type is native int,\n  and so its intermediate type is too (the working choice).\n* `atIntermediate`: the verification type is the pointer type itself, by rule 3 of the\n  verification type, and only the intermediate type is native int.\n* `never`: the pointer type is its own verification and intermediate type (the reading\n  of both authors). -/\ninductive UnmanagedReading where\n  | atVerification | atIntermediate | never\n  deriving DecidableEq, Repr",
-   "last": 261,
+   "/-- Where an unmanaged pointer type becomes native int, if it does (the library's\nfinding F-011). §I.12.1.1.1 says that unmanaged pointer types \"are translated into type\nnative unsigned int for use by the VES\"; the standard does not say whether that happens\nat the verification type or only at the intermediate type.\n\n* `atVerification`: the verification type of an unmanaged pointer type is native int,\n  and so its intermediate type is too (the working choice). By a decision of the\n  maintainer of 2026-12-21 the verification type of a managed pointer to an unmanaged\n  pointer type is then native int&.\n* `atIntermediate`: the verification type is the pointer type itself, by rule 3 of the\n  verification type, and only the intermediate type is native int.\n* `never`: the pointer type is its own verification and intermediate type (the reading\n  of both authors). -/\ninductive UnmanagedReading where\n  | atVerification | atIntermediate | never\n  deriving DecidableEq, Repr",
+   "last": 263,
    "id": "Codicil.Types.UnmanagedReading",
    "first": 248,
    "file": "Codicil/Types/Types.lean"},
   {"usedBy": ["ldloca", "stloc", "ldarg", "ldarga", "starg"],
    "lean":
    "/-- The answers to the questions that change the relations.\n\n* `rule6Vectors`: does rule 6 of compatible-with relate vectors as well as general\n  arrays (finding F-030)?\n* `controlledAsManaged`: do the rules of §I.8.7 for managed pointers apply to\n  controlled-mutability managed pointers (finding F-032)?\n* `unmanaged`: where does an unmanaged pointer type become native int (the library's\n  finding F-011)?\n\nFinding F-031 (is a boxed generic parameter assignable-to its constraints?) does not\nappear here: its other reading is stated as a separate rule, `BoxedConstraintRule`, in\n`Codicil/Types/Relations.lean`. -/\nstructure Reading where\n  rule6Vectors : Bool\n  controlledAsManaged : Bool\n  unmanaged : UnmanagedReading\n  deriving DecidableEq, Repr",
-   "last": 279,
+   "last": 281,
    "id": "Codicil.Types.Reading",
-   "first": 263,
+   "first": 265,
    "file": "Codicil/Types/Types.lean"}],
  "conventions":
  [{"statement":

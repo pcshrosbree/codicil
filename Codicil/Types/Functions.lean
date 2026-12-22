@@ -20,6 +20,9 @@ The base draft is author 2's. Changed from it, for the working choices:
   F-011, in `Codicil/Families/Ldind.lean`); the reading of both authors is
   `Reading.unmanagedAsOwnType`, and a third, in which only the intermediate type is
   native int, is `Reading.unmanagedNativeAtIntermediate`;
+* the verification type of a managed pointer to an unmanaged pointer type is native
+  int&, by a decision of the maintainer of 2026-12-21 on the working choice of F-011;
+  under the two other readings of F-011 it is the pointer type itself;
 * a boxed type whose content is not a value type has no base class (finding F-033).
 
 The augments document amends §I.8.7 under "Function Pointer Type Identity" and "Ref
@@ -103,6 +106,27 @@ def scalar (t : Ty) : Ty :=
 theorem scalar_iff (t u : Ty) : Scalar t u ↔ u = scalar t := by
   cases t <;> rfl
 
+/-- What a managed pointer to `s` points to in its verification type, under a reading.
+Rule 2 of the verification type gives it from the reduced type of `s`, with the table
+that rule 1 uses. The case of an unmanaged pointer type follows a decision of the
+maintainer on the working choice of finding F-011; the comment on `Verification` gives
+the reason. -/
+def Pointee (rd : Reading) (s u : Ty) : Prop :=
+  match s with
+  | .unmanaged _ =>
+    if rd.unmanaged = .atVerification then u = .integer .native false else u = s
+  | _ => ∃ r, Reduced s r ∧ Scalar r u
+
+/-- The executable form of `Pointee`. -/
+def pointee (rd : Reading) (s : Ty) : Ty :=
+  match s, rd.unmanaged with
+  | .unmanaged _, .atVerification => .integer .native false
+  | s, _ => scalar (reduced s)
+
+theorem pointee_iff (rd : Reading) (s u : Ty) : Pointee rd s u ↔ u = pointee rd s := by
+  obtain ⟨a, c, d⟩ := rd
+  cases d <;> cases s <;> simp [Pointee, reduced_iff, scalar_iff, pointee] <;> rfl
+
 /-- "The verification type (§III.1.8.1.2.1) of a type T is the following:
 1. If the reduced type of T is: a. int8 or bool, then its verification type is int8.
    […] e. native int, then its verification type is native int.
@@ -111,7 +135,7 @@ theorem scalar_iff (t u : Ty) : Scalar t u ↔ u = scalar t := by
    is native int&.
 3. Otherwise, the verification type is itself." (§I.8.7, Definitions)
 
-Two further cases depend on the reading in force.
+Three further cases depend on the reading in force.
 
 * A controlled-mutability managed pointer: under the working choice of finding F-032
   rule 2 is for ordinary managed pointers only, so by rule 3 the verification type is
@@ -133,12 +157,27 @@ Two further cases depend on the reading in force.
   only at the intermediate type: under `Reading.unmanagedNativeAtIntermediate` the
   pointer type is its own verification type, by rule 3, and only its intermediate type
   is native int; under `Reading.unmanagedAsOwnType` it is its own verification and
-  intermediate type. -/
+  intermediate type.
+* A managed pointer to an unmanaged pointer type, `T*&`. This case follows a decision
+  of the maintainer of 2026-12-21 on the working choice of F-011: the verification type
+  is native int&. §I.12.1.1.1 translates an unmanaged pointer type into native unsigned
+  int "for use by the VES". Rule 1 gives native unsigned int the verification type
+  native int, and rule 2 gives native int& for a managed pointer whose element has the
+  reduced type native int. So the translation is applied to the element of a managed
+  pointer as it is to the type alone. The letter of rule 2 does not give this. An
+  unmanaged pointer type is its own reduced type, and is not on the list of rule 2, so
+  without the decision rule 3 leaves `T*&` as it is. That is its verification type under
+  the two other readings of F-011, which take an unmanaged pointer type to be its own
+  verification type. The decision is on the verification type only: the reduced type of
+  an unmanaged pointer type is still itself, so an array of them is not affected. A
+  controlled-mutability pointer to an unmanaged pointer type is its own verification
+  type under the working choice of F-032; under `Reading.controlledAsOrdinary` its
+  element is treated as that of an ordinary managed pointer. -/
 def Verification (rd : Reading) (t u : Ty) : Prop :=
   match t with
-  | .byref s => ∃ r v, Reduced s r ∧ Scalar r v ∧ u = .byref v
+  | .byref s => ∃ v, Pointee rd s v ∧ u = .byref v
   | .controlled s =>
-    if rd.controlledAsManaged = true then ∃ r v, Reduced s r ∧ Scalar r v ∧ u = .controlled v
+    if rd.controlledAsManaged = true then ∃ v, Pointee rd s v ∧ u = .controlled v
     else u = .controlled s
   | .unmanaged s =>
     if rd.unmanaged = .atVerification then u = .integer .native false else u = .unmanaged s
@@ -147,8 +186,8 @@ def Verification (rd : Reading) (t u : Ty) : Prop :=
 /-- The executable form of the verification type, under a reading. -/
 def verificationIn (rd : Reading) (t : Ty) : Ty :=
   match t, rd.controlledAsManaged, rd.unmanaged with
-  | .byref s, _, _ => .byref (scalar (reduced s))
-  | .controlled s, true, _ => .controlled (scalar (reduced s))
+  | .byref s, _, _ => .byref (pointee rd s)
+  | .controlled s, true, _ => .controlled (pointee rd s)
   | .controlled s, false, _ => .controlled s
   | .unmanaged _, _, .atVerification => .integer .native false
   | .unmanaged s, _, _ => .unmanaged s
@@ -158,7 +197,7 @@ theorem verification_iff (rd : Reading) (t u : Ty) :
     Verification rd t u ↔ u = verificationIn rd t := by
   obtain ⟨a, c, d⟩ := rd
   cases c <;> cases d <;> cases t <;>
-    simp [Verification, reduced_iff, scalar_iff, verificationIn]
+    simp [Verification, reduced_iff, scalar_iff, pointee_iff, verificationIn]
 
 /-- The verification type under the working choices. -/
 abbrev verification : Ty → Ty := verificationIn Reading.working
@@ -340,8 +379,21 @@ example : verificationControlledReduced (.controlled (.integer .w32 true))
     = .controlled (.integer .w32 false) := by decide
 
 -- Finding F-011: an unmanaged pointer is native int on the stack under the working
--- choice, and its own type under the reading of both authors.
+-- choice, and its own type under the reading of both authors. A managed pointer to one has
+-- the verification type native int& under the working choice, by the maintainer's decision
+-- of 2026-12-21. An array of unmanaged pointers is not affected.
+example : verification (.array .vector (.unmanaged (.integer .w32 false)))
+    = .array .vector (.unmanaged (.integer .w32 false)) := by decide
+example : reduced (.unmanaged (.integer .w32 false)) = .unmanaged (.integer .w32 false) := by decide
 example : verification (.unmanaged (.integer .w32 false)) = .integer .native false := by decide
+example : verification (.byref (.unmanaged (.integer .w32 false))) = .byref (.integer .native false) := by
+  decide
+example : verificationUnmanagedOwn (.byref (.unmanaged (.integer .w32 false)))
+    = .byref (.unmanaged (.integer .w32 false)) := by decide
+example : verificationControlledReduced (.controlled (.unmanaged (.integer .w32 false)))
+    = .controlled (.integer .native false) := by decide
+example : verification (.controlled (.unmanaged (.integer .w32 false)))
+    = .controlled (.unmanaged (.integer .w32 false)) := by decide
 example : intermediate (.unmanaged (.integer .w32 false)) = .integer .native false := by decide
 example : verificationUnmanagedOwn (.unmanaged (.integer .w32 false))
     = .unmanaged (.integer .w32 false) := by decide
@@ -371,6 +423,14 @@ def functionsStated : List (Stated FindingId) :=
         [ .standard .I [8, 7] "Definitions, \"The reduced type of a type T\", rules 1a-1e and 2, and the note after them"
         , .standard .I [8, 7] "Informative text, \"reduced types\" (\"The reduced types are a subset of the underlying types\")" ]
       findings := [ .reducedItself ] }
+  , { declarations := [ "Codicil.Types.Pointee", "Codicil.Types.pointee", "Codicil.Types.pointee_iff" ]
+      defines := "what a managed pointer points to in its verification type, under each reading; for an unmanaged pointer type it is native int under the working choice of finding F-011, by a decision of the maintainer of 2026-12-21"
+      cites :=
+        [ .standard .I [8, 7] "Definitions, \"The verification type (§III.1.8.1.2.1) of a type T\", rules 1a-1e, 2a-2e and 3"
+        , .standard .I [12, 1, 1, 1] "last paragraph (\"these types are translated into type native unsigned int for use by the VES\")" ]
+      findings := [ .reducedItself ]
+      elsewhere := [11]
+      authorship := .afterDecision }
   , { declarations := [ "Codicil.Types.Verification", "Codicil.Types.verificationIn", "Codicil.Types.verification_iff", "Codicil.Types.Scalar", "Codicil.Types.scalar", "Codicil.Types.scalar_iff", "Codicil.Types.verification", "Codicil.Types.verificationControlledReduced", "Codicil.Types.verificationUnmanagedOwn", "Codicil.Types.verification_fixed" ]
       defines := "the verification type of a type, under each reading"
       cites :=

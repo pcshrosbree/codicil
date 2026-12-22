@@ -281,6 +281,34 @@ example : (runIn .unmanagedAsOwnType (.unmanaged (.integer .w32 false)) (.intege
 example : (runIn .unmanagedAsOwnType (.unmanaged (.integer .w32 false)) (.integer .native false)
     (no (native_not_unmanaged _))).verdict? = some .invalid := by decide
 
+/-- int32*&. -/
+def ptrRef : Ty := .byref (.unmanaged (.integer .w32 false))
+/-- native int&. -/
+def nativeRef : Ty := .byref (.integer .native false)
+
+-- Finding F-011: the address of an argument of type int32*, as ldarga pushes it
+-- (`Ldarga.lean`), stored to an argument of type int32*&. Under the working choice the address
+-- is a native int&, which is also the verification type of int32*&, by the maintainer's
+-- decision of 2026-12-21. Under the two other readings it is an int32*&. All three accept it.
+example : runIn .working ptrRef nativeRef (yes .equal) = .ok (.fallThrough ⟨[.null]⟩) := by decide
+example : runIn .unmanagedNativeAtIntermediate ptrRef ptrRef (yes .equal)
+    = .ok (.fallThrough ⟨[.null]⟩) := by decide
+example : runIn .unmanagedAsOwnType ptrRef ptrRef (yes .equal)
+    = .ok (.fallThrough ⟨[.null]⟩) := by decide
+
+-- The same address stored to an argument of type native int&: accepted under the working
+-- choice, and invalid under the two other readings (F-109).
+example : runIn .working nativeRef nativeRef (yes .equal) = .ok (.fallThrough ⟨[.null]⟩) := by
+  decide
+example : (runIn .unmanagedNativeAtIntermediate nativeRef ptrRef
+    (no (byref_not_byref (by decide)))).failed = [.correct, .verifiable] := by decide
+example : (runIn .unmanagedNativeAtIntermediate nativeRef ptrRef
+    (no (byref_not_byref (by decide)))).verdict? = some .invalid := by decide
+example : (runIn .unmanagedAsOwnType nativeRef ptrRef
+    (no (byref_not_byref (by decide)))).failed = [.correct, .verifiable] := by decide
+example : (runIn .unmanagedAsOwnType nativeRef ptrRef
+    (no (byref_not_byref (by decide)))).verdict? = some .invalid := by decide
+
 -- The mark on argument 0 does not concern a store to another argument.
 example : (@rule program .working [root, root] true 1 false ⟨[left]⟩ (yes upper.1)).run
     = .ok (.fallThrough ⟨[]⟩) := by decide

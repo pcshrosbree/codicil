@@ -32,7 +32,7 @@ proved counterexample:
      `Interfaces.not_complete` (finding F-035).
 
 The other results check the definitions against the text and show the inputs on which
-the readings of findings F-030, F-031 and F-032 differ. The negative facts are proved
+the readings of findings F-011, F-030, F-031 and F-032 differ. The negative facts are proved
 by induction over every derivation of the relations.
 -/
 
@@ -136,6 +136,35 @@ theorem unmanaged_loaded_as (s : Ty) :
     intermediateIn Reading.unmanagedNativeAtIntermediate (.unmanaged s) = .integer .native false ∧
     intermediateIn Reading.unmanagedAsOwnType (.unmanaged s) = .unmanaged s :=
   ⟨rfl, rfl, rfl⟩
+
+/-- The library's finding F-011 and managed pointers. The verification type of a managed
+pointer to an unmanaged pointer type, under the three readings: native int& under the
+working choice, by the maintainer's decision of 2026-12-21, and the pointer type itself
+under each of the two others. `Verification` gives the reason. -/
+theorem unmanaged_byref_verification (s : Ty) :
+    verificationIn Reading.working (.byref (.unmanaged s)) = .byref (.integer .native false) ∧
+    verificationIn Reading.unmanagedNativeAtIntermediate (.byref (.unmanaged s))
+      = .byref (.unmanaged s) ∧
+    verificationIn Reading.unmanagedAsOwnType (.byref (.unmanaged s)) = .byref (.unmanaged s) :=
+  ⟨rfl, rfl, rfl⟩
+
+/-- A consequence of the decision that `unmanaged_byref_verification` states. Under the
+working choice every managed pointer to an unmanaged pointer type is
+pointer-element-compatible-with every other, since they have the same verification type
+(§I.8.7.2). Under each other reading of finding F-011 the two must be the same type. -/
+theorem unmanaged_byref_pointer (p : Program) (s t : Ty) :
+    Holds p Reading.working (.pointer (.byref (.unmanaged s)) (.byref (.unmanaged t))) ∧
+    (Holds p Reading.unmanagedNativeAtIntermediate
+      (.pointer (.byref (.unmanaged s)) (.byref (.unmanaged t))) ↔ s = t) ∧
+    (Holds p Reading.unmanagedAsOwnType
+      (.pointer (.byref (.unmanaged s)) (.byref (.unmanaged t))) ↔ s = t) := by
+  refine ⟨.pointerEq rfl, ⟨fun h => ?_, ?_⟩, ⟨fun h => ?_, ?_⟩⟩
+  · cases h with
+    | pointerEq e => cases e; rfl
+  · rintro rfl; exact .pointerEq rfl
+  · cases h with
+    | pointerEq e => cases e; rfl
+  · rintro rfl; exact .pointerEq rfl
 
 /-- The maintainer's ruling on finding F-033 (R-002): a typed reference has no boxed
 form. It is a value type and not a boxable one (§I.8.2.4); `boxed` of it has no base
@@ -251,6 +280,161 @@ theorem vector_compatible_general_vectorsInRule6 (p : Program) (v : Ty) :
     Holds p Reading.vectorsInRule6 (.sig (.array .vector v) (.array (.general 0) v)) :=
   .arrays (by decide) (.bits rfl)
 
+/-! ## Finding F-011: the working choice relates whatever the other readings relate -/
+
+/-- An unmanaged pointer type, or a managed pointer to one: the types whose verification
+type depends on the reading of finding F-011. -/
+def UnmanagedOrByref (t : Ty) : Prop := ∃ s, t = .unmanaged s ∨ t = .byref (.unmanaged s)
+
+/-- The working choice of finding F-011 identifies whatever the other readings identify:
+the verification type may be taken first under the other reading. -/
+theorem working_after_other {rd : Reading}
+    (hrd : rd = .unmanagedNativeAtIntermediate ∨ rd = .unmanagedAsOwnType) (t : Ty) :
+    verification (verificationIn rd t) = verification t := by
+  rcases hrd with rfl | rfl <;> cases t <;>
+    first | rfl | (rename_i s; cases s <;> rfl)
+
+/-- The same for the intermediate type. -/
+theorem intermediate_after_other {rd : Reading}
+    (hrd : rd = .unmanagedNativeAtIntermediate ∨ rd = .unmanagedAsOwnType) (t : Ty) :
+    intermediate (intermediateIn rd t) = intermediate t := by
+  rcases hrd with rfl | rfl <;> cases t with
+  | integer w _ => cases w <;> rfl
+  | enumeration _ w _ => cases w <;> rfl
+  | byref s => cases s <;> rfl
+  | _ => rfl
+
+/-- Verifier-assignable-to, on types that are their own verification types under another
+reading of finding F-011, holds under the working choice where it holds under that
+reading; and so do the other judgments, on every type. -/
+theorem holds_working_of_other {p : Program} {rd : Reading}
+    (hrd : rd = .unmanagedNativeAtIntermediate ∨ rd = .unmanagedAsOwnType)
+    (hc : ∀ n u, u ∈ p.constraints n → ¬ UnmanagedOrByref u)
+    (hi : ∀ t u, u ∈ p.implementsAt t → ¬ UnmanagedOrByref u)
+    {f : Fact} (h : Holds p rd f) :
+    match f with
+    | .ver a b => verificationIn rd a = a → verificationIn rd b = b → Verifier p a b
+    | g => Holds p Reading.working g := by
+  have same : ∀ {t u}, intermediateIn rd t = intermediateIn rd u → intermediate t = intermediate u :=
+    fun {t u} e => by rw [← intermediate_after_other hrd t, e, intermediate_after_other hrd u]
+  have num : ∀ {t w}, intermediateIn rd t = .integer w false →
+      intermediate t = intermediate (.integer w false) :=
+    fun {t w} e => by rw [← intermediate_after_other hrd t, e]
+  have own : ∀ {u}, ¬ UnmanagedOrByref u → verificationIn rd u = u → verification u = u := by
+    intro u hu e
+    rcases hrd with rfl | rfl <;> cases u with
+    | unmanaged s => exact absurd ⟨s, .inl rfl⟩ hu
+    | byref s =>
+      cases s with
+      | unmanaged s => exact absurd ⟨s, .inr rfl⟩ hu
+      | _ => exact e
+    | _ => exact e
+  have toOwn : ∀ x : Ty, intermediate (verification x) = intermediate x := by
+    intro x; simp only [intermediateIn, verification_fixed]
+  induction h with
+  | same => exact .same
+  | through _ _ a b => exact .through a b
+  | parent a b => exact .parent a b
+  | implements a b => exact .implements a b
+  | vectors _ a => exact .vectors a
+  | arrays hs _ a => rcases hrd with rfl | rfl <;> exact .arrays hs a
+  | list _ a => exact .list a
+  | variant k _ a => exact .variant k a
+  | empty => exact .empty
+  | invariant _ a => exact .invariant a
+  | covariant _ _ a b => exact .covariant a b
+  | contravariant _ _ a b => exact .contravariant a b
+  | methods _ a => exact .methods a
+  | elements _ a => exact .elements a
+  | bits e => exact .bits e
+  | signature i j _ _ a b => exact .signature i j a b
+  | noParams => exact .noParams
+  | nextParam _ _ a b => exact .nextParam a b
+  | ordinary ht hu _ a => rcases hrd with rfl | rfl <;> exact .ordinary ht hu a
+  | pointers _ a => exact .pointers a
+  | @pointerEq v w e =>
+    refine .pointerEq ?_
+    show verification (.byref v) = verification (.byref w)
+    rw [← working_after_other hrd (.byref v), e, working_after_other hrd (.byref w)]
+  | identity => exact .identity
+  | chain _ _ a b => exact .chain a b
+  | representation e => exact .representation (same e)
+  | native32 e1 e2 => exact .native32 (num e1) (num e2)
+  | toNative e1 e2 => exact .toNative (num e1) (num e2)
+  | compatible _ a => exact .compatible a
+  | equal => exact fun _ _ => .equal
+  | @via t v u _ _ a b =>
+    intro _ _
+    have h1 := a (verification_fixed rd t) (verification_fixed rd v)
+    have h2 := b (verification_fixed rd v) (verification_fixed rd u)
+    simp only [Verifier, VerifierIn, working_after_other hrd] at h1 h2
+    exact verifier_trans h1 h2
+  | @assignment t u _ a =>
+    intro _ _
+    exact .assignment (.chain (.representation (toOwn t))
+      (.chain a (.representation (toOwn u).symm)))
+  | controlled _ a => exact fun _ _ => .controlled a
+  | @restrict v w _ a =>
+    intro _ _
+    cases a with
+    | pointerEq e =>
+      exact .restrict (.pointerEq ((verification_fixed Reading.working (.byref v)).trans e))
+  | @boxParent v u e =>
+    intro _ _
+    have hu : verification u = u := by
+      cases v <;> simp [directBase] at e <;>
+        first | (subst e; rfl) | (obtain ⟨_, rfl⟩ := e; rfl)
+    show Holds p Reading.working (.ver (.boxed v) (verification u))
+    rw [hu]; exact .boxParent e
+  | @boxInterface v u hb hu =>
+    intro _ e
+    show Holds p Reading.working (.ver (.boxed v) (verification u))
+    rw [own (hi _ _ (mem_interfaces hu)) e]; exact .boxInterface hb hu
+  | @constraintType n u hu =>
+    intro _ e
+    show Holds p Reading.working (.ver (.boxed (.param n)) (verification u))
+    rw [own (hc _ _ hu) e]; exact .constraintType hu
+  | @nullRef u hr =>
+    intro _ e
+    have hu : ¬ UnmanagedOrByref u := by rintro ⟨s, rfl | rfl⟩ <;> cases hr
+    show Holds p Reading.working (.ver .null (verification u))
+    rw [own hu e]; exact .nullRef hr
+
+/-- Whatever is verifier-assignable-to a type under another reading of finding F-011 is
+verifier-assignable-to it under the working choice, in a program in which no generic
+parameter is constrained to an unmanaged pointer type or to a managed pointer to one, and
+no declared interface is such a type. `boxed_param_unmanaged_constraint` shows that the
+condition on constraints is needed. -/
+theorem verifier_working_of_other {p : Program} {rd : Reading}
+    (hrd : rd = .unmanagedNativeAtIntermediate ∨ rd = .unmanagedAsOwnType)
+    (hc : ∀ n u, u ∈ p.constraints n → ¬ UnmanagedOrByref u)
+    (hi : ∀ t u, u ∈ p.implementsAt t → ¬ UnmanagedOrByref u)
+    {q r : Ty} (h : VerifierIn p rd q r) : Verifier p q r := by
+  have h := holds_working_of_other hrd hc hi h (verification_fixed rd q) (verification_fixed rd r)
+  simp only [Verifier, VerifierIn, working_after_other hrd] at h
+  exact h
+
+/-- The type that a load puts on the stack, and the address of a slot whose type is not a
+managed pointer type, have the same verification type under the working choice whichever of
+the three readings of finding F-011 gives them. With `verifier_working_of_other` this says
+that if such a value is verifier-assignable-to a type, with the value and the relation both
+taken under another reading, then so it is with both taken under the working choice. -/
+theorem pushed_alike {rd : Reading}
+    (hrd : rd = .unmanagedNativeAtIntermediate ∨ rd = .unmanagedAsOwnType) (t : Ty) :
+    verification (intermediateIn rd t) = verification (intermediate t) ∧
+    (managed Reading.working t = false →
+      verification (.byref (verificationIn rd t)) = verification (.byref (verification t))) := by
+  constructor
+  · rcases hrd with rfl | rfl <;> cases t with
+    | integer w _ => cases w <;> rfl
+    | enumeration _ w _ => cases w <;> rfl
+    | byref s => cases s <;> rfl
+    | _ => rfl
+  · intro hm
+    rcases hrd with rfl | rfl <;> cases t with
+    | byref s => cases hm
+    | _ => rfl
+
 /-! ## Findings F-031 and F-032: what a boxed generic parameter and a controlled-mutability
 pointer are assignable-to -/
 
@@ -317,6 +501,53 @@ theorem boxed_param_not_assignable (p : Program) (n : Nat) (u : Ty) (hu : u ∈ 
   show Holds p Reading.working (.ver (.boxed (.param n)) (verification u))
   rw [hv]
   exact .constraintType hu
+
+/-- Findings F-011 and F-031. Take a generic parameter whose only constraint is an unmanaged
+pointer type. Under each other reading of finding F-011 the constraint is its own
+verification type, and the boxed parameter is verifier-assignable-to it, by rule 8. Under
+the working choice the verification type of the constraint is native int, and the boxed
+parameter is not verifier-assignable-to it. Whether a program may declare such a constraint
+is not settled: finding F-031 gives the passages of §II.9.11. -/
+theorem boxed_param_unmanaged_constraint (p : Program) (n : Nat) (s : Ty)
+    (h : p.constraints n = [.unmanaged s]) :
+    VerifierIn p Reading.unmanagedNativeAtIntermediate (.boxed (.param n)) (.unmanaged s) ∧
+    VerifierIn p Reading.unmanagedAsOwnType (.boxed (.param n)) (.unmanaged s) ∧
+    ¬ Verifier p (.boxed (.param n)) (.unmanaged s) := by
+  refine ⟨.constraintType (u := .unmanaged s) (by simp [h]),
+    .constraintType (u := .unmanaged s) (by simp [h]), fun k => ?_⟩
+  have eqBoxed : ∀ {t : Ty}, verification t = .boxed (.param n) → t = .boxed (.param n) := by
+    intro t e
+    cases t with
+    | boxed => exact e
+    | _ => cases e
+  have notUnmanaged : ∀ {t : Ty}, verification t ≠ .unmanaged s := by
+    intro t e; cases t <;> cases e
+  suffices key : ∀ {f : Fact}, Holds p Reading.working f →
+      match f with
+      | .ver a b => a = .boxed (.param n) → b = .boxed (.param n) ∨ b = .unmanaged s
+      | _ => True by
+    rcases key k rfl with e | e <;> cases e
+  intro f k
+  induction k with
+  | equal => exact .inl
+  | via _ _ ih1 ih2 =>
+    rintro rfl
+    rcases ih1 rfl with e | e
+    · rcases ih2 e with e | e
+      · exact .inl (eqBoxed e)
+      · exact absurd e notUnmanaged
+    · exact absurd e notUnmanaged
+  | assignment k _ => rintro rfl; exact .inl (stuck_only_itself k (.inr ⟨n, rfl⟩))
+  | boxParent e => intro e'; cases e'; cases e
+  | boxInterface e => intro e'; cases e'; cases e
+  | constraintType hu =>
+    intro e; cases e
+    rw [h] at hu
+    exact .inr (List.mem_singleton.1 hu)
+  | controlled => intro e; cases e
+  | restrict => intro e; cases e
+  | nullRef => intro e; cases e
+  | _ => trivial
 
 /-- Finding F-032: under the working choice a controlled-mutability pointer to unsigned
 int32 is not assignable-to one to int32; under author 2's reading it is, by rule 3. -/
@@ -856,6 +1087,33 @@ def lawsStated : List (Stated FindingId) :=
         [ .standard .I [8, 7] "Definitions, \"The intermediate type of a type T\""
         , .standard .I [12, 1, 1, 1] "last paragraph"
         , .standard .III [1, 1, 5] "the sentence after the list of operations (\"None of these operations is allowed in verifiable code.\")" ]
+      elsewhere := [11]
+      authorship := .afterDecision }
+  , { declarations := [ "Codicil.Types.unmanaged_byref_verification" ]
+      defines := "the verification type of a managed pointer to an unmanaged pointer type: native int& under the working choice of finding F-011, by a decision of the maintainer of 2026-12-21, and the pointer type itself under each other reading of it"
+      cites :=
+        [ .standard .I [8, 7] "Definitions, \"The verification type (§III.1.8.1.2.1) of a type T\", rules 1-3"
+        , .standard .I [12, 1, 1, 1] "last paragraph (\"these types are translated into type native unsigned int for use by the VES\")" ]
+      elsewhere := [11]
+      authorship := .afterDecision }
+  , { declarations := [ "Codicil.Types.unmanaged_byref_pointer" ]
+      defines := "under the working choice of finding F-011 any two managed pointers to unmanaged pointer types are pointer-element-compatible-with each other; under each other reading only two that are the same type"
+      cites :=
+        [ .standard .I [8, 7, 2] "paragraph 3 (pointer-element-compatible-with)" ]
+      elsewhere := [11]
+      authorship := .afterDecision }
+  , { declarations := [ "Codicil.Types.verifier_working_of_other", "Codicil.Types.holds_working_of_other", "Codicil.Types.working_after_other", "Codicil.Types.intermediate_after_other", "Codicil.Types.pushed_alike", "Codicil.Types.UnmanagedOrByref" ]
+      defines := "what is verifier-assignable-to a type under either other reading of finding F-011 is so under the working choice, in a program that constrains no generic parameter to an unmanaged pointer type, or to a managed pointer to one, and declares no such type as an interface"
+      cites :=
+        [ .standard .I [8, 7] "Definitions, \"The verification type (§III.1.8.1.2.1) of a type T\", rules 1-3"
+        , .standard .III [1, 8, 1, 2, 3] "paragraph 2 and rules 1-9" ]
+      elsewhere := [11]
+      authorship := .afterDecision }
+  , { declarations := [ "Codicil.Types.boxed_param_unmanaged_constraint" ]
+      defines := "a boxed generic parameter whose only constraint is an unmanaged pointer type is verifier-assignable-to it under each other reading of finding F-011, and not under the working choice"
+      cites :=
+        [ .standard .III [1, 8, 1, 2, 3] "rule 8" ]
+      findings := [ .boxedParamAssignable ]
       elsewhere := [11]
       authorship := .afterDecision }
   , { declarations := [ "Codicil.Types.typedref_no_boxed_form" ]

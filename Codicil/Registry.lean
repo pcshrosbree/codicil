@@ -451,22 +451,11 @@ on the family's page, and is to be taken up when the rule is drafted again. -/
 
 /-- The open points against each family's rule, by the family's name. -/
 def openPoints : List (String × List String) :=
-  [ ("ldloca",
-      [ "Whether the translation of unmanaged pointer types into native unsigned int \
-         (§I.12.1.1.1) reaches the element of a managed pointer type is not settled. Under \
-         the working choice of finding F-011 it does not. The address of a local variable of \
-         type int32* is then a native int&, which stloc does not accept in a local variable of \
-         type int32*&." ])
-  , ("stloc",
+  [ ("stloc",
       [ "Whether an uninitialized this may be used here is not settled (finding F-110). The \
          working choice follows the words \"No operations can be performed\" of \
          §III.1.8.1.4. The state carries no mark for such a value: the rule takes the mark as an input, which \
          the judgment on a whole method, not written yet, is to supply."
-      , "Whether the translation of unmanaged pointer types into native unsigned int \
-         (§I.12.1.1.1) reaches the element of a managed pointer type is not settled. Under \
-         the working choice of finding F-011 it does not. The address of a local variable of \
-         type int32*, a native int& as ldloca pushes it, is then unverifiable when stored to a \
-         local variable of type int32*&."
       , "Whether a generic parameter may be constrained to a type that is not its own \
          verification type, such as unsigned int32, is not settled (§II.9.11). Where it may, \
          the other reading of finding F-031 accepts a store that the rule rejects." ])
@@ -486,12 +475,7 @@ def openPoints : List (String × List String) :=
          the judgment on a whole method, not written yet, is to supply."
       , "The type of argument 0 in a virtual method of a value type is not settled: §I.8.6.1.5 \
          and §I.8.9.7 contradict §II.13.3 and §I.12.1.6.2.4. The rule reads the type from its input, so \
-         no outcome is reported as resting on it. Finding F-102."
-      , "Whether the translation of unmanaged pointer types into native unsigned int \
-         (§I.12.1.1.1) reaches the element of a managed pointer type is not settled. Under \
-         the working choice of finding F-011 it does not. The address of an argument of type \
-         int32* is then a native int&, which starg does not accept in an argument of type \
-         int32*&." ])
+         no outcome is reported as resting on it. Finding F-102." ])
   , ("starg",
       [ "Whether an uninitialized this may be used here is not settled (findings F-108 and F-110). The \
          working choice follows the words \"No operations can be performed\" of \
@@ -503,11 +487,6 @@ def openPoints : List (String × List String) :=
       , "The working choice of finding F-109, that a store starg's Correctness paragraph \
          does not name is invalid, is the opposite of that of finding F-001 on the \
          parallel sentence for call."
-      , "Whether the translation of unmanaged pointer types into native unsigned int \
-         (§I.12.1.1.1) reaches the element of a managed pointer type is not settled. Under \
-         the working choice of finding F-011 it does not. The address of an argument of type \
-         int32*, a native int& as ldarga pushes it, is then invalid when stored to an argument \
-         of type int32*&."
       , "Whether a generic parameter may be constrained to a type that is not its own \
          verification type, such as unsigned int32, is not settled (§II.9.11). Where it may, \
          the other reading of finding F-031 accepts a store that the rule rejects." ])
@@ -786,6 +765,7 @@ def typeAugmentNotes : List (List AugmentNote) :=
       , "Codicil.Types.Reading"
       , "Codicil.Types.Underlying"
       , "Codicil.Types.Reduced"
+      , "Codicil.Types.Pointee"
       , "Codicil.Types.Verification"
       , "Codicil.Types.Intermediate"
       , "Codicil.Types.DirectBase"
@@ -798,6 +778,8 @@ def typeAugmentNotes : List (List AugmentNote) :=
       , "Codicil.Types.compatible_refl"
       , "Codicil.Types.verifier_refl"
       , "Codicil.Types.unmanaged_loaded_as"
+      , "Codicil.Types.unmanaged_byref_verification"
+      , "Codicil.Types.verifier_working_of_other"
       , "Codicil.Types.vector_not_compatible_general"
       , "Codicil.Types.controlled_assignable_differs"
       , "Codicil.Types.Vectors.array_not_least"
@@ -824,6 +806,7 @@ def typeAugmentNotes : List (List AugmentNote) :=
       , "Codicil.Types.Reading"
       , "Codicil.Types.Underlying"
       , "Codicil.Types.Reduced"
+      , "Codicil.Types.Pointee"
       , "Codicil.Types.Verification"
       , "Codicil.Types.Intermediate"
       , "Codicil.Types.DirectBase"
@@ -842,6 +825,9 @@ def typeAugmentNotes : List (List AugmentNote) :=
       , "Codicil.Types.int32_native_both"
       , "Codicil.Types.unmanaged_native_both"
       , "Codicil.Types.unmanaged_loaded_as"
+      , "Codicil.Types.unmanaged_byref_verification"
+      , "Codicil.Types.unmanaged_byref_pointer"
+      , "Codicil.Types.verifier_working_of_other"
       , "Codicil.Types.vector_not_compatible_general"
       , "Codicil.Types.controlled_assignable_differs"
       , "Codicil.Types.Vectors.array_not_least"
@@ -864,6 +850,7 @@ def typeAugmentNotes : List (List AugmentNote) :=
       , "Codicil.Types.Reading"
       , "Codicil.Types.Underlying"
       , "Codicil.Types.Reduced"
+      , "Codicil.Types.Pointee"
       , "Codicil.Types.Verification"
       , "Codicil.Types.Intermediate"
       , "Codicil.Types.DirectBase"
@@ -883,6 +870,9 @@ def typeAugmentNotes : List (List AugmentNote) :=
       , "Codicil.Types.int32_native_both"
       , "Codicil.Types.unmanaged_native_both"
       , "Codicil.Types.unmanaged_loaded_as"
+      , "Codicil.Types.unmanaged_byref_verification"
+      , "Codicil.Types.unmanaged_byref_pointer"
+      , "Codicil.Types.verifier_working_of_other"
       , "Codicil.Types.vector_not_compatible_general"
       , "Codicil.Types.controlled_assignable_differs"
       , "Codicil.Types.Vectors.array_not_least"

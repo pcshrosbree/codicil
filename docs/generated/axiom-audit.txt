@@ -1,11 +1,11 @@
 Codicil audit
 Lean 4.37.1
 
-Declarations checked: 9263 (4178 theorems, compiler-generated ones included).
+Declarations checked: 9310 (4211 theorems, compiler-generated ones included).
 Source files scanned: 57.
 Allowed axioms: [propext, Classical.choice, Quot.sound].
 
-#print axioms, for each of the 600 theorems written in the source:
+#print axioms, for each of the 609 theorems written in the source:
 
 'Codicil.Add.crossVerdict' does not depend on any axioms
 'Codicil.Add.eachClauseOnce' does not depend on any axioms
@@ -499,6 +499,7 @@ Allowed axioms: [propext, Classical.choice, Quot.sound].
 'Codicil.Types.assignable_trans' depends on axioms: [propext, Classical.choice]
 'Codicil.Types.boxableValue_iff' depends on axioms: [propext, Classical.choice]
 'Codicil.Types.boxed_param_not_assignable' depends on axioms: [propext, Classical.choice]
+'Codicil.Types.boxed_param_unmanaged_constraint' depends on axioms: [propext, Classical.choice]
 'Codicil.Types.byref_verifier_controlled' depends on axioms: [propext, Classical.choice]
 'Codicil.Types.certificate_iff' depends on axioms: [propext, Classical.choice]
 'Codicil.Types.closest_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -521,8 +522,10 @@ Allowed axioms: [propext, Classical.choice, Quot.sound].
 'Codicil.Types.firstCommon_iff' depends on axioms: [propext]
 'Codicil.Types.general_only_from_general' depends on axioms: [propext, Classical.choice]
 'Codicil.Types.hasBoxedForm_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Codicil.Types.holds_working_of_other' depends on axioms: [propext, Classical.choice]
 'Codicil.Types.int32_native_both' depends on axioms: [propext, Classical.choice]
 'Codicil.Types.interfaces_iff' depends on axioms: [propext, Classical.choice]
+'Codicil.Types.intermediate_after_other' depends on axioms: [propext, Classical.choice]
 'Codicil.Types.intermediate_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Codicil.Types.intermediate_stuck' depends on axioms: [propext, Classical.choice]
 'Codicil.Types.lineage_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -537,6 +540,8 @@ Allowed axioms: [propext, Classical.choice, Quot.sound].
 'Codicil.Types.merge_not_complete' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Codicil.Types.objectTypeWithBoxedParams_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Codicil.Types.objectType_iff' depends on axioms: [propext, Classical.choice]
+'Codicil.Types.pointee_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Codicil.Types.pushed_alike' depends on axioms: [propext, Classical.choice]
 'Codicil.Types.reduced_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Codicil.Types.reference_iff' depends on axioms: [propext, Classical.choice]
 'Codicil.Types.region_closed' depends on axioms: [propext, Classical.choice]
@@ -550,6 +555,8 @@ Allowed axioms: [propext, Classical.choice, Quot.sound].
 'Codicil.Types.stuck_only_itself' depends on axioms: [propext, Classical.choice]
 'Codicil.Types.typedref_no_boxed_form' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Codicil.Types.underlying_iff' depends on axioms: [propext, Classical.choice]
+'Codicil.Types.unmanaged_byref_pointer' depends on axioms: [propext, Classical.choice]
+'Codicil.Types.unmanaged_byref_verification' depends on axioms: [propext, Classical.choice]
 'Codicil.Types.unmanaged_loaded_as' depends on axioms: [propext, Classical.choice]
 'Codicil.Types.unmanaged_native_both' depends on axioms: [propext, Classical.choice]
 'Codicil.Types.valueType_iff' depends on axioms: [propext, Classical.choice]
@@ -559,6 +566,8 @@ Allowed axioms: [propext, Classical.choice, Quot.sound].
 'Codicil.Types.verification_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Codicil.Types.verifier_refl' depends on axioms: [propext, Classical.choice]
 'Codicil.Types.verifier_trans' depends on axioms: [propext, Classical.choice]
+'Codicil.Types.verifier_working_of_other' depends on axioms: [propext, Classical.choice]
+'Codicil.Types.working_after_other' depends on axioms: [propext, Classical.choice]
 'Codicil.accepted_not_failed' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Codicil.accepted_unique' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Codicil.addCell_invalid_iff' depends on axioms: [propext, Classical.choice]

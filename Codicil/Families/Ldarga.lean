@@ -198,6 +198,7 @@ example : (run false 1).restsOn shape
       , .types .reducedItself ] := by decide
 
 -- The address of an argument of type int32*, under the three readings of finding F-011.
+-- The examples of `Starg.lean` store each of these addresses.
 example : (rule .working [.unmanaged (.integer .w32 false)] false 0 ⟨[]⟩).run
     = .ok (.fallThrough ⟨[.byref (.integer .native false)]⟩) := by decide
 example : (rule .unmanagedNativeAtIntermediate [.unmanaged (.integer .w32 false)] false 0 ⟨[]⟩).run

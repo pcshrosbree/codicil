@@ -61,6 +61,7 @@ def FindingId.info : FindingId → Finding
         , std .III [3, 62] "Description, paragraph 1"
         , std .I [12, 1, 1, 1] "last paragraph"
         , std .I [8, 7] "the definitions of reduced type and verification type"
+        , std .I [8, 7, 2] "paragraph 3 (pointer-element-compatible-with)"
         , std .III [3, 44] "Verifiability, sentence 1"
         , std .III [1, 1] "paragraph 1, the list of basic CLI types (\"Pointer types ( native unsigned int and &)\")"
         , std .III [1, 1, 5, 1] "paragraphs 1-2 (unmanaged pointers \"can be used in any way that an integer can be used\")"
@@ -77,19 +78,35 @@ def FindingId.info : FindingId → Finding
         which is also its verification type."
       workingChoice := "An unmanaged pointer on the stack has type native int, as stind says and as \
         §I.12.1.1.1 and §I.8.7 together imply. ldind accepts as an address a managed pointer or \
-        a native int. Under this choice native int is the verification type of an unmanaged \
-        pointer type. The choice has a consequence for managed pointers to such a type. Rule 2 \
-        of the verification type (§I.8.7) is for \"a managed pointer type S&\" where the \
-        reduced type of S is one of the types it lists, and int32* is not one of them. So rule \
-        3 applies, \"Otherwise, the verification type is itself\", and int32*& is its own \
-        verification type. But ldloca pushes a managed pointer to \"the verification type \
+        a native int. Native int is the verification type of an unmanaged pointer type, and \
+        native int& is that of a managed pointer to one. The second of these follows a \
+        decision of the maintainer of 2026-12-21 on this working choice. Its ground: \
+        §I.12.1.1.1 translates an unmanaged pointer type into native unsigned int \"for use by \
+        the VES\"; rule 1 of the verification type (§I.8.7) gives native unsigned int the \
+        verification type native int; and rule 2 gives native int& for a managed pointer whose \
+        element has the reduced type native int. The letter of rule 2 does not give it. That \
+        rule is for \"a managed pointer type S&\" where the reduced type of S is one of the types \
+        it lists, and int32* is not one of them, so without the decision rule 3 applies, \
+        \"Otherwise, the verification type is itself\", and int32*& is its own verification type. \
+        The decision does not touch the reduced type, and so not the element type of an array. \
+        On the loads and stores: ldloca pushes a managed pointer to \"the verification type \
         (§I.8.7) of the local variable\" (§III.3.44), which for a local variable of type int32* \
-        is native int&. So with local variable 0 of type int32* and local variable 1 of type \
-        int32*&, ldloca 0 followed by stloc 1 is unverifiable under this choice, and both other \
-        readings accept it. The same address stored to a local variable of type native int& is \
-        accepted under this choice only. ldarga and starg behave alike, except that starg makes \
-        the rejected store invalid. Whether the translation of §I.12.1.1.1 reaches the element \
-        of a managed pointer type is not settled."
+        is native int&. That address may be stored to a local variable of type int32*& and to \
+        one of type native int&. ldarga and starg behave alike. A consequence of the decision: \
+        int32*& and int64*& have the same verification type, so a managed pointer to one \
+        unmanaged pointer type is pointer-element-compatible-with (§I.8.7.2) a managed pointer \
+        to any other (`unmanaged_byref_pointer`), and may be stored where the other is expected. \
+        The unmanaged pointer types themselves are related in the same way under this choice \
+        (`unmanaged_native_both`). The finding stays open for observation. Request OR-021 has \
+        cases on the stores, and request OR-016 has one on arithmetic. One exception to what \
+        follows about the other readings: each accepts a store that this choice rejects if a \
+        generic parameter X is constrained to an unmanaged pointer type, or to a managed pointer \
+        to one. Take X constrained to \
+        int32*, and a store of boxed X to a slot of type int32*. Under each other reading int32* \
+        is its own verification type, and rule 8 of verifier-assignable-to takes boxed X to it. \
+        Under this choice the slot has the verification type native int, and no rule takes \
+        boxed X to that (`boxed_param_unmanaged_constraint`). Whether a program may declare \
+        such a constraint is not settled; finding F-031 gives the passages of §II.9.11."
       alternatives :=
         [ { reading := "An unmanaged pointer is a stack type of its own, distinct from native int, and \
               ldind accepts an address of that type as correct CIL. This reading rests on the \
@@ -111,18 +128,26 @@ def FindingId.info : FindingId → Finding
               int32*, and ldarga and ldloca of an int32* slot push int32*&. The store of a \
               native int to a slot of type int32*, which the working choice accepts, is \
               rejected, and so is the store of an int32*& that ldloca pushed to a slot of type \
-              native int&. The store of that address to a slot of type int32*&, which the \
-              working choice rejects, is accepted. So the reading rejects some stores that the \
-              working choice accepts and accepts others that it rejects."
+              native int&. The store of that address to a slot of type int32*& is accepted, as \
+              under the working choice. A managed pointer to one unmanaged pointer type may not \
+              be stored as a managed pointer to another. So the reading rejects some stores that \
+              the working choice accepts. It accepts none that the working choice rejects, except \
+              where a generic parameter is constrained to an unmanaged pointer type or to a \
+              managed pointer to one, as the working choice above says \
+              (`verifier_working_of_other` and `pushed_alike`)."
             effect := .rejectsMore }
         , { reading := "An unmanaged pointer type is its own verification type, by rule 3 of the \
               definition in §I.8.7, and only its intermediate type is native int \
               (`Reading.unmanagedNativeAtIntermediate`). ldarg of an int32* argument then \
               pushes native int, as under the working choice, and a native int may be stored to \
               an int32* slot. ldarga and ldloca of an int32* slot push int32*& and not native \
-              int&. So the store of that address to a slot of type int32*&, which the working \
-              choice rejects, is accepted, and its store to a slot of type native int&, which \
-              the working choice accepts, is rejected."
+              int&. The store of that address to a slot of type int32*& is accepted, as under \
+              the working choice, and its store to a slot of type native int&, which the working \
+              choice accepts, is rejected. A managed pointer to one unmanaged pointer type may \
+              not be stored as a managed pointer to another. So this reading too rejects some \
+              stores that the working choice accepts. It accepts none that the working choice \
+              rejects, with the exception given for the reading before it \
+              (`verifier_working_of_other`)."
             effect := .rejectsMore } ] }
   | .addressKind =>
     { number := 22

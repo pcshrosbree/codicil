@@ -175,6 +175,21 @@ theorem arityOk_iff (p : Program) (t : Ty) : ArityOk p t ↔ arityOk p t = true
 
 **Written by.** Two blind authors: each drafted the definition from the sources without seeing the other's draft, and the two drafts were reconciled.
 
+#### [`Types.Pointee`](definitions.md#Codicil.Types.Pointee)
+
+**With.** `Types.pointee`, `Types.pointee_iff`.
+
+**Defines.** what a managed pointer points to in its verification type, under each reading; for an unmanaged pointer type it is native int under the working choice of finding F-011, by a decision of the maintainer of 2026-12-21.
+
+**Written from.**
+
+- §I.8.7, Definitions, "The verification type (§III.1.8.1.2.1) of a type T", rules 1a-1e, 2a-2e and 3 ([§I.8.7](by-section.md#I.8.7))
+- §I.12.1.1.1, last paragraph ("these types are translated into type native unsigned int for use by the VES") ([§I.12.1.1.1](by-section.md#I.12.1.1.1))
+
+**Depends on.** [F-011](by-finding.md#f-011), [F-037](by-finding.md#f-037).
+
+**Written by.** One author, after a decision of the maintainer. The reader who reconciled the two blind authors' drafts wrote this definition afterwards, to carry out the decision. It is not the product of two independent readings.
+
 #### [`Types.Verification`](definitions.md#Codicil.Types.Verification)
 
 **With.** `Types.verificationIn`, `Types.verification_iff`, `Types.Scalar`, `Types.scalar`, `Types.scalar_iff`, `Types.verification`, `Types.verificationControlledReduced`, `Types.verificationUnmanagedOwn`, `Types.verification_fixed`.
@@ -1214,6 +1229,164 @@ theorem unmanaged_loaded_as (s : Ty) :
     intermediateIn Reading.working (.unmanaged s) = .integer .native false ∧
     intermediateIn Reading.unmanagedNativeAtIntermediate (.unmanaged s) = .integer .native false ∧
     intermediateIn Reading.unmanagedAsOwnType (.unmanaged s) = .unmanaged s
+  -- proved in the file
+```
+
+<a id="Codicil.Types.unmanaged_byref_verification"></a>
+
+#### `Types.unmanaged_byref_verification`
+
+**Defines.** the verification type of a managed pointer to an unmanaged pointer type: native int& under the working choice of finding F-011, by a decision of the maintainer of 2026-12-21, and the pointer type itself under each other reading of it.
+
+**Written from.**
+
+- §I.8.7, Definitions, "The verification type (§III.1.8.1.2.1) of a type T", rules 1-3 ([§I.8.7](by-section.md#I.8.7))
+- §I.12.1.1.1, last paragraph ("these types are translated into type native unsigned int for use by the VES") ([§I.12.1.1.1](by-section.md#I.12.1.1.1))
+
+**Depends on.** [F-011](by-finding.md#f-011).
+
+**Written by.** One author, after a decision of the maintainer. The reader who reconciled the two blind authors' drafts wrote this definition afterwards, to carry out the decision. It is not the product of two independent readings.
+
+```lean
+/-- The library's finding F-011 and managed pointers. The verification type of a managed
+pointer to an unmanaged pointer type, under the three readings: native int& under the
+working choice, by the maintainer's decision of 2026-12-21, and the pointer type itself
+under each of the two others. `Verification` gives the reason. -/
+theorem unmanaged_byref_verification (s : Ty) :
+    verificationIn Reading.working (.byref (.unmanaged s)) = .byref (.integer .native false) ∧
+    verificationIn Reading.unmanagedNativeAtIntermediate (.byref (.unmanaged s))
+      = .byref (.unmanaged s) ∧
+    verificationIn Reading.unmanagedAsOwnType (.byref (.unmanaged s)) = .byref (.unmanaged s)
+  -- proved in the file
+```
+
+<a id="Codicil.Types.unmanaged_byref_pointer"></a>
+
+#### `Types.unmanaged_byref_pointer`
+
+**Defines.** under the working choice of finding F-011 any two managed pointers to unmanaged pointer types are pointer-element-compatible-with each other; under each other reading only two that are the same type.
+
+**Written from.**
+
+- §I.8.7.2, paragraph 3 (pointer-element-compatible-with) ([§I.8.7.2](by-section.md#I.8.7.2))
+
+**Depends on.** [F-011](by-finding.md#f-011).
+
+**Written by.** One author, after a decision of the maintainer. The reader who reconciled the two blind authors' drafts wrote this definition afterwards, to carry out the decision. It is not the product of two independent readings.
+
+```lean
+/-- A consequence of the decision that `unmanaged_byref_verification` states. Under the
+working choice every managed pointer to an unmanaged pointer type is
+pointer-element-compatible-with every other, since they have the same verification type
+(§I.8.7.2). Under each other reading of finding F-011 the two must be the same type. -/
+theorem unmanaged_byref_pointer (p : Program) (s t : Ty) :
+    Holds p Reading.working (.pointer (.byref (.unmanaged s)) (.byref (.unmanaged t))) ∧
+    (Holds p Reading.unmanagedNativeAtIntermediate
+      (.pointer (.byref (.unmanaged s)) (.byref (.unmanaged t))) ↔ s = t) ∧
+    (Holds p Reading.unmanagedAsOwnType
+      (.pointer (.byref (.unmanaged s)) (.byref (.unmanaged t))) ↔ s = t)
+  -- proved in the file
+```
+
+<a id="Codicil.Types.verifier_working_of_other"></a>
+
+#### `Types.verifier_working_of_other`
+
+**With.** `Types.holds_working_of_other`, `Types.working_after_other`, `Types.intermediate_after_other`, `Types.pushed_alike`, `Types.UnmanagedOrByref`.
+
+**Defines.** what is verifier-assignable-to a type under either other reading of finding F-011 is so under the working choice, in a program that constrains no generic parameter to an unmanaged pointer type, or to a managed pointer to one, and declares no such type as an interface.
+
+**Written from.**
+
+- §I.8.7, Definitions, "The verification type (§III.1.8.1.2.1) of a type T", rules 1-3 ([§I.8.7](by-section.md#I.8.7))
+- §III.1.8.1.2.3, paragraph 2 and rules 1-9 ([§III.1.8.1.2.3](by-section.md#III.1.8.1.2.3))
+
+**Depends on.** [F-011](by-finding.md#f-011).
+
+**Written by.** One author, after a decision of the maintainer. The reader who reconciled the two blind authors' drafts wrote this definition afterwards, to carry out the decision. It is not the product of two independent readings.
+
+```lean
+/-- Whatever is verifier-assignable-to a type under another reading of finding F-011 is
+verifier-assignable-to it under the working choice, in a program in which no generic
+parameter is constrained to an unmanaged pointer type or to a managed pointer to one, and
+no declared interface is such a type. `boxed_param_unmanaged_constraint` shows that the
+condition on constraints is needed. -/
+theorem verifier_working_of_other {p : Program} {rd : Reading}
+    (hrd : rd = .unmanagedNativeAtIntermediate ∨ rd = .unmanagedAsOwnType)
+    (hc : ∀ n u, u ∈ p.constraints n → ¬ UnmanagedOrByref u)
+    (hi : ∀ t u, u ∈ p.implementsAt t → ¬ UnmanagedOrByref u)
+    {q r : Ty} (h : VerifierIn p rd q r) : Verifier p q r
+  -- proved in the file
+
+/-- Verifier-assignable-to, on types that are their own verification types under another
+reading of finding F-011, holds under the working choice where it holds under that
+reading; and so do the other judgments, on every type. -/
+theorem holds_working_of_other {p : Program} {rd : Reading}
+    (hrd : rd = .unmanagedNativeAtIntermediate ∨ rd = .unmanagedAsOwnType)
+    (hc : ∀ n u, u ∈ p.constraints n → ¬ UnmanagedOrByref u)
+    (hi : ∀ t u, u ∈ p.implementsAt t → ¬ UnmanagedOrByref u)
+    {f : Fact} (h : Holds p rd f) :
+    match f with
+    | .ver a b => verificationIn rd a = a → verificationIn rd b = b → Verifier p a b
+    | g => Holds p Reading.working g
+  -- proved in the file
+
+/-- The working choice of finding F-011 identifies whatever the other readings identify:
+the verification type may be taken first under the other reading. -/
+theorem working_after_other {rd : Reading}
+    (hrd : rd = .unmanagedNativeAtIntermediate ∨ rd = .unmanagedAsOwnType) (t : Ty) :
+    verification (verificationIn rd t) = verification t
+  -- proved in the file
+
+/-- The same for the intermediate type. -/
+theorem intermediate_after_other {rd : Reading}
+    (hrd : rd = .unmanagedNativeAtIntermediate ∨ rd = .unmanagedAsOwnType) (t : Ty) :
+    intermediate (intermediateIn rd t) = intermediate t
+  -- proved in the file
+
+/-- The type that a load puts on the stack, and the address of a slot whose type is not a
+managed pointer type, have the same verification type under the working choice whichever of
+the three readings of finding F-011 gives them. With `verifier_working_of_other` this says
+that if such a value is verifier-assignable-to a type, with the value and the relation both
+taken under another reading, then so it is with both taken under the working choice. -/
+theorem pushed_alike {rd : Reading}
+    (hrd : rd = .unmanagedNativeAtIntermediate ∨ rd = .unmanagedAsOwnType) (t : Ty) :
+    verification (intermediateIn rd t) = verification (intermediate t) ∧
+    (managed Reading.working t = false →
+      verification (.byref (verificationIn rd t)) = verification (.byref (verification t)))
+  -- proved in the file
+
+/-- An unmanaged pointer type, or a managed pointer to one: the types whose verification
+type depends on the reading of finding F-011. -/
+def UnmanagedOrByref (t : Ty) : Prop := ∃ s, t = .unmanaged s ∨ t = .byref (.unmanaged s)
+```
+
+<a id="Codicil.Types.boxed_param_unmanaged_constraint"></a>
+
+#### `Types.boxed_param_unmanaged_constraint`
+
+**Defines.** a boxed generic parameter whose only constraint is an unmanaged pointer type is verifier-assignable-to it under each other reading of finding F-011, and not under the working choice.
+
+**Written from.**
+
+- §III.1.8.1.2.3, rule 8 ([§III.1.8.1.2.3](by-section.md#III.1.8.1.2.3))
+
+**Depends on.** [F-011](by-finding.md#f-011), [F-031](by-finding.md#f-031).
+
+**Written by.** One author, after a decision of the maintainer. The reader who reconciled the two blind authors' drafts wrote this definition afterwards, to carry out the decision. It is not the product of two independent readings.
+
+```lean
+/-- Findings F-011 and F-031. Take a generic parameter whose only constraint is an unmanaged
+pointer type. Under each other reading of finding F-011 the constraint is its own
+verification type, and the boxed parameter is verifier-assignable-to it, by rule 8. Under
+the working choice the verification type of the constraint is native int, and the boxed
+parameter is not verifier-assignable-to it. Whether a program may declare such a constraint
+is not settled: finding F-031 gives the passages of §II.9.11. -/
+theorem boxed_param_unmanaged_constraint (p : Program) (n : Nat) (s : Ty)
+    (h : p.constraints n = [.unmanaged s]) :
+    VerifierIn p Reading.unmanagedNativeAtIntermediate (.boxed (.param n)) (.unmanaged s) ∧
+    VerifierIn p Reading.unmanagedAsOwnType (.boxed (.param n)) (.unmanaged s) ∧
+    ¬ Verifier p (.boxed (.param n)) (.unmanaged s)
   -- proved in the file
 ```
 
@@ -4909,6 +5082,31 @@ def scalar (t : Ty) : Ty :=
   | _ => t
 ```
 
+<a id="Codicil.Types.Pointee"></a>
+
+```lean
+/-- What a managed pointer to `s` points to in its verification type, under a reading.
+Rule 2 of the verification type gives it from the reduced type of `s`, with the table
+that rule 1 uses. The case of an unmanaged pointer type follows a decision of the
+maintainer on the working choice of finding F-011; the comment on `Verification` gives
+the reason. -/
+def Pointee (rd : Reading) (s u : Ty) : Prop :=
+  match s with
+  | .unmanaged _ =>
+    if rd.unmanaged = .atVerification then u = .integer .native false else u = s
+  | _ => ∃ r, Reduced s r ∧ Scalar r u
+```
+
+<a id="Codicil.Types.pointee"></a>
+
+```lean
+/-- The executable form of `Pointee`. -/
+def pointee (rd : Reading) (s : Ty) : Ty :=
+  match s, rd.unmanaged with
+  | .unmanaged _, .atVerification => .integer .native false
+  | s, _ => scalar (reduced s)
+```
+
 <a id="Codicil.Types.Verification"></a>
 
 ```lean
@@ -4920,7 +5118,7 @@ def scalar (t : Ty) : Ty :=
    is native int&.
 3. Otherwise, the verification type is itself." (§I.8.7, Definitions)
 
-Two further cases depend on the reading in force.
+Three further cases depend on the reading in force.
 
 * A controlled-mutability managed pointer: under the working choice of finding F-032
   rule 2 is for ordinary managed pointers only, so by rule 3 the verification type is
@@ -4942,12 +5140,27 @@ Two further cases depend on the reading in force.
   only at the intermediate type: under `Reading.unmanagedNativeAtIntermediate` the
   pointer type is its own verification type, by rule 3, and only its intermediate type
   is native int; under `Reading.unmanagedAsOwnType` it is its own verification and
-  intermediate type. -/
+  intermediate type.
+* A managed pointer to an unmanaged pointer type, `T*&`. This case follows a decision
+  of the maintainer of 2026-12-21 on the working choice of F-011: the verification type
+  is native int&. §I.12.1.1.1 translates an unmanaged pointer type into native unsigned
+  int "for use by the VES". Rule 1 gives native unsigned int the verification type
+  native int, and rule 2 gives native int& for a managed pointer whose element has the
+  reduced type native int. So the translation is applied to the element of a managed
+  pointer as it is to the type alone. The letter of rule 2 does not give this. An
+  unmanaged pointer type is its own reduced type, and is not on the list of rule 2, so
+  without the decision rule 3 leaves `T*&` as it is. That is its verification type under
+  the two other readings of F-011, which take an unmanaged pointer type to be its own
+  verification type. The decision is on the verification type only: the reduced type of
+  an unmanaged pointer type is still itself, so an array of them is not affected. A
+  controlled-mutability pointer to an unmanaged pointer type is its own verification
+  type under the working choice of F-032; under `Reading.controlledAsOrdinary` its
+  element is treated as that of an ordinary managed pointer. -/
 def Verification (rd : Reading) (t u : Ty) : Prop :=
   match t with
-  | .byref s => ∃ r v, Reduced s r ∧ Scalar r v ∧ u = .byref v
+  | .byref s => ∃ v, Pointee rd s v ∧ u = .byref v
   | .controlled s =>
-    if rd.controlledAsManaged = true then ∃ r v, Reduced s r ∧ Scalar r v ∧ u = .controlled v
+    if rd.controlledAsManaged = true then ∃ v, Pointee rd s v ∧ u = .controlled v
     else u = .controlled s
   | .unmanaged s =>
     if rd.unmanaged = .atVerification then u = .integer .native false else u = .unmanaged s
@@ -4960,8 +5173,8 @@ def Verification (rd : Reading) (t u : Ty) : Prop :=
 /-- The executable form of the verification type, under a reading. -/
 def verificationIn (rd : Reading) (t : Ty) : Ty :=
   match t, rd.controlledAsManaged, rd.unmanaged with
-  | .byref s, _, _ => .byref (scalar (reduced s))
-  | .controlled s, true, _ => .controlled (scalar (reduced s))
+  | .byref s, _, _ => .byref (pointee rd s)
+  | .controlled s, true, _ => .controlled (pointee rd s)
   | .controlled s, false, _ => .controlled s
   | .unmanaged _, _, .atVerification => .integer .native false
   | .unmanaged s, _, _ => .unmanaged s
@@ -5523,7 +5736,9 @@ native unsigned int for use by the VES"; the standard does not say whether that 
 at the verification type or only at the intermediate type.
 
 * `atVerification`: the verification type of an unmanaged pointer type is native int,
-  and so its intermediate type is too (the working choice).
+  and so its intermediate type is too (the working choice). By a decision of the
+  maintainer of 2026-12-21 the verification type of a managed pointer to an unmanaged
+  pointer type is then native int&.
 * `atIntermediate`: the verification type is the pointer type itself, by rule 3 of the
   verification type, and only the intermediate type is native int.
 * `never`: the pointer type is its own verification and intermediate type (the reading

@@ -251,7 +251,9 @@ native unsigned int for use by the VES"; the standard does not say whether that 
 at the verification type or only at the intermediate type.
 
 * `atVerification`: the verification type of an unmanaged pointer type is native int,
-  and so its intermediate type is too (the working choice).
+  and so its intermediate type is too (the working choice). By a decision of the
+  maintainer of 2026-12-21 the verification type of a managed pointer to an unmanaged
+  pointer type is then native int&.
 * `atIntermediate`: the verification type is the pointer type itself, by rule 3 of the
   verification type, and only the intermediate type is native int.
 * `never`: the pointer type is its own verification and intermediate type (the reading
