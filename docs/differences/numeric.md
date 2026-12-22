@@ -30,8 +30,9 @@ section 3. The families are `add`, `sub`, `mul`, `and`, `or`, `xor`, `shl`, `ceq
   that it was not given. In quotations it supplied symbols that the text copy of the standard
   loses, and it paraphrased one passage because the passage contains a word that the project's
   checks forbid in Lean files.
-- **Kinds of difference.** A difference of *reading* is one where, on some input, one rule
-  accepts and the other rejects, or both accept and push different types. A difference of
+- **Kinds of difference.** A difference of *reading* is one where the two rules give
+  different answers on some input: one accepts and the other rejects, or both accept and
+  push different types. A difference of
   *verdict* is one where both reject the same input, one as invalid and the other as
   unverifiable. A difference of *scope* is one where one draft states something that the other
   leaves out. A difference of *form* changes no answer.
@@ -125,10 +126,11 @@ These speak against it:
 none of the six types. It makes the instruction invalid by the project's convention C-2, under
 which a use that the sources do not define is invalid
 ([`docs/conventions.md`](../conventions.md)). Each author records the other's reading.
-The third draft does not say. The two authors of the later batch `branches`, who saw neither
-of these drafts, both count a method pointer as a `native int` where a branch takes an operand.
-So three of the four authors who met the question read it as author 1 does. That is a count of
-readers, and not a passage of the standard.
+The third draft does not say. The two authors of the later batch `branches` both count a
+method pointer as a `native int` where a branch takes an operand. So three of four authors
+counted a method pointer as a `native int` for the instructions they wrote rules for: one
+author of `numeric`, and both authors of `branches`. That is a count of readers, and not a
+passage of the standard.
 
 **An input on which they differ.** `ceq` on two method pointers: accepted for author 1, which
 pushes `int32`, and invalid for author 2. With a managed pointer as the other operand of `add`
@@ -157,8 +159,9 @@ the passages on it say nothing of arithmetic, comparison or conversion.
 
 **Recommendation.** Option 3. The lead first leaned to option 1. The advisor read the passages
 independently, and found that they are ambiguous and do not lean to option 1. The lead took that
-view. Convention C-3 prefers the reading that accepts less where the text gives no ground to
-choose. It is not applied, because C-2 already covers a use that the sources do not define.
+view. Convention C-3 applies where one reading accepts everything the other accepts and more,
+and the advisor independently agrees that the text gives no ground to choose. It then
+prefers the reading that accepts less. It is not applied here, because C-2 already covers a use that the sources do not define.
 Observation request [OR-023](../../observations/requests/OR-023.md) has cases that
 separate the three options.
 
@@ -215,8 +218,8 @@ admitted. It does not settle what the instruction computes. If neither object re
 **In the library meanwhile.** Option 1. The definition `CompareBox.Admits` in
 `Codicil/Tables/Numeric.lean` states it, and an example there checks it. The box keeps the
 printed list and the footnote mark as data. F-134 is not cited by any clause, because no rule
-reads the box for `cgt.un`. The finding also asks whether the ordered comparisons are allowed on
-two managed pointers, and records a narrower reading of the box for them.
+reads the box for `cgt.un`. The finding also asks whether the signed ordered comparisons are
+allowed on two managed pointers, and records a narrower reading of the box for them.
 
 ## Part 2. Two differences that existing decisions cover
 
@@ -225,7 +228,8 @@ These are differences of reading. They are not new questions.
 ### An uninitialized `this` as an operand (finding F-120)
 
 **What each draft says.** Author 2's rules take, as inputs, marks that say which operands are the
-uninitialized `this` of a constructor. An instruction with such an operand is unverifiable.
+uninitialized `this` of a constructor. An instruction with such an operand fails a clause of
+its own, and is unverifiable unless another clause makes it invalid.
 Author 1 says nothing of the case. The third draft of `add` has no such condition.
 
 **An input on which they differ.** In a constructor, before the base class constructor is
@@ -301,8 +305,9 @@ choices of the shared definitions a load never leaves one of these on the stack.
 shows in no program under those choices. A first version of the reconciled rules took author 2's answer. It
 was changed because the verdicts then depended on two open findings, F-037 and F-042, under whose other
 readings an enumeration over `bool` or `char`, or `float64`, is on the stack. With author 1's
-answer no verdict of these rules depends on either. Whichever of these types of locations an
-operand has, the rules push `int32`, `int64`, `native int` or F.
+answer no verdict of these rules depends on either. When the rules accept, the type they push
+is `int32`, `int64`, `native int` or F, even if an operand has one of these types of
+locations.
 
 The text for it: "the CLI makes no distinction between signed and unsigned integers on the stack"
 (§III.1.5), and "For the purpose of stack operations the bool (§III.1.1.2) and char types are
@@ -321,7 +326,7 @@ every row but `void`.
 |---|---|---|
 | 1 | A controlled-mutability pointer. Author 1 gives it the kind & and rejects it by a clause of its own, in `add`, `sub`, `ceq` and `conv`. In the other five the table rejects every &. Author 2 gives it no kind. | Author 1's. The verdict is invalid either way. |
 | 2 | The order of the first conditions. Author 1 has one clause for both operands. Author 2 has one for each, below its two conditions on the uninitialized `this`. | One clause for the depth of the stack, and then one for the marks. A stack that is too short is not reported as holding an uninitialized `this`. |
-| 3 | Author 1 separates "each operand has a kind" from "the box admits the instruction". Author 2 joins them. | Two clauses. If the box for the two kinds is marked with a plain cross, the rejection then does not rest on the findings about kinds. |
+| 3 | Author 1 separates "each operand has a kind" from "the box admits the instruction". Author 2 joins them. | Two clauses. If the box that applies is marked with a plain cross, the rejection then does not rest on the findings about kinds. |
 | 4 | Author 2 writes every table twice, with a proof that the two forms agree. Author 1 writes the tables once, and the reading of three of them for one instruction twice. | Every table twice. |
 | 5 | Author 1 records the footnote marks as data. Author 2 has the footnotes in comments. | As data. |
 | 6 | Author 2 adds a reading of Table III.5 for the unary `not`, and an index of Table III.8 by every conversion instruction. | The reading for `not` is kept. The index is left for the batch that writes those instructions. |
@@ -356,7 +361,7 @@ no clause cites the finding; its text says why.
 | F-131 | May a managed pointer be converted other than by `conv.u`? | author 2 | `conv` |
 | F-132 | Does `conv.u2` extend by zeros or by the sign? | both | pending |
 | F-133 | Is a shift by exactly the width unspecified? | author 2 | pending |
-| F-134 | Is `cgt.un` allowed on two object references, and are the ordered comparisons on two managed pointers? | both | pending |
+| F-134 | Is `cgt.un` allowed on two object references, and are the signed ordered comparisons allowed on two managed pointers? | both | pending |
 | F-135 | May `conv.r.un` take a floating-point value? | author 2 | pending |
 | F-136 | Does "Sign extend" in Table III.8 hold for `conv.ovf.i8.un`? | author 2 | pending |
 | F-137 | Can `conv.u` of a managed pointer throw? | author 2 | pending |
@@ -383,7 +388,7 @@ These are not readings. The reconciled text corrects them.
   author 2 the value types and typed references of row 8 in Part 4.
 
 The comparison found no inexact quotation of the standard in either draft. Author 2 quotes very
-little. It mostly names the section or paragraph without quoting it.
+little. It mostly names the place.
 
 ## What was checked mechanically
 
@@ -407,9 +412,9 @@ changed in one place at a time, and each change was run against that family's ex
 
 **What this does not cover.** The boxes that no rule reads were not changed. They are those for
 `div`, `rem`, `not`, the other comparisons and the other forms of `conv`. The actions and
-footnotes of Table III.8 were not changed either. For these boxes, actions and footnotes there
-are only the proofs that the two forms agree, a few examples, and the reading against
-the PDF. And none of this shows that a rule reads the standard correctly.
+footnote marks in the boxes of Table III.8 were not changed either. For these boxes, actions
+and marks there are only the proofs that the two forms agree, a few examples, and the reading
+against the PDF. The text of the footnotes is quoted in comments, and was checked by reading. And none of this shows that a rule reads the standard correctly.
 
 ## What is argued and not proved
 

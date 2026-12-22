@@ -156,9 +156,10 @@ def FindingId.info : FindingId → Finding
         object reference is rejected in any case, and the question adds a failed clause. \
         Findings F-103, F-104, F-108, F-110 and F-117 ask the same of the loads and stores."
       workingChoice := "Every instruction that takes the value as an operand is an operation \
-        on it, and is unverifiable, as in the working choice of finding F-117 for dup and pop. \
-        The sentence is about what the verification algorithm does, so the code is \
-        unverifiable and not invalid."
+        on it, and fails a verifiability clause, as in the working choice of finding F-117 \
+        for dup and pop. The sentence is about what the verification algorithm does, so \
+        the failure makes the code unverifiable and not invalid, unless another clause \
+        makes it invalid."
       alternatives :=
         [ { reading := "Comparing or converting the reference does nothing to the object, and \
               is allowed. In a constructor, before the base class constructor is called, \
@@ -245,8 +246,8 @@ def FindingId.info : FindingId → Finding
         [ { reading := "The tables ask for a numeric type on the stack, and an unmanaged pointer \
               type is none: the bitwise or of such a pointer and an int32 is invalid."
             effect := .rejectsMore }
-        , { reading := "Every operation of these instructions on such a pointer is unverifiable, \
-              the comparison of two addresses included."
+        , { reading := "Every operation of these instructions on such a pointer that is \
+              otherwise correct is unverifiable, the comparison of two addresses included."
             effect := .rejectsMore } ] }
   | .pointerArithmetic =>
     { number := 123
@@ -274,7 +275,8 @@ def FindingId.info : FindingId → Finding
               operand too, so that add of an int32 to it is verifiable."
             effect := .acceptsMore }
         , { reading := "The ban follows the value: verification records that a native int was \
-              loaded as an unmanaged pointer, and add or sub of it is unverifiable. Against \
+              loaded as an unmanaged pointer, and an otherwise correct add or sub of it is \
+              unverifiable. Against \
               this reading, §III.1.8.1.1 says that the algorithm \"uses only type \
               assignments\"."
             effect := .rejectsMore }

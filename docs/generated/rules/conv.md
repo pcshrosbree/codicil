@@ -59,7 +59,7 @@ Points raised against this rule that are not settled. Each is to be taken up whe
 
 A finding is an open question about how to read the sources. The clauses of this rule cite these findings. A rejection rests on the findings of the clauses that failed. An acceptance rests on those marked, which have a reading that would reject more.
 
-- [F-120](../by-finding.md#f-120): Every instruction that takes the value as an operand is an operation on it, and is unverifiable, as in the working choice of finding F-117 for dup and pop. The sentence is about what the verification algorithm does, so the code is unverifiable and not invalid.
+- [F-120](../by-finding.md#f-120): Every instruction that takes the value as an operand is an operation on it, and fails a verifiability clause, as in the working choice of finding F-117 for dup and pop. The sentence is about what the verification algorithm does, so the failure makes the code unverifiable and not invalid, unless another clause makes it invalid.
 - [F-007](../by-finding.md#f-007): An operand whose type has no row or column in the table makes the instruction invalid, like a box marked ✗.
 - [F-121](../by-finding.md#f-121): It is none of the six. As an operand of these instructions it is invalid: no source says what the instruction would mean.
 - [F-122](../by-finding.md#f-122) (an acceptance rests on it): Those of native int. The CLI treats these pointers as unsigned integers of native size, whatever type verification keeps for them. Finding F-123 has the separate question of arithmetic on them. Both authors answered so.

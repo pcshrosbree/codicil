@@ -525,7 +525,7 @@ The operand type tables have rows and columns for six types. Neither a user-defi
 
 May an uninitialized this be an operand of one of these instructions? §III.1.8.1.4 says that "No operations can be performed on an uninitialized this except for storing into and loading from the object’s fields". The sections of the instructions state no exception for a constructor. The question decides whether ceq may compare the reference, with a null for example. For the other instructions an object reference is rejected in any case, and the question adds a failed clause. Findings F-103, F-104, F-108, F-110 and F-117 ask the same of the loads and stores.
 
-**Working choice.** Every instruction that takes the value as an operand is an operation on it, and is unverifiable, as in the working choice of finding F-117 for dup and pop. The sentence is about what the verification algorithm does, so the code is unverifiable and not invalid.
+**Working choice.** Every instruction that takes the value as an operand is an operation on it, and fails a verifiability clause, as in the working choice of finding F-117 for dup and pop. The sentence is about what the verification algorithm does, so the failure makes the code unverifiable and not invalid, unless another clause makes it invalid.
 
 **Other readings.**
 
@@ -570,7 +570,7 @@ Which row and column of the tables is that of an unmanaged pointer that is still
 **Other readings.**
 
 - The tables ask for a numeric type on the stack, and an unmanaged pointer type is none: the bitwise or of such a pointer and an int32 is invalid. *Effect: it rejects something the working choice accepts.*
-- Every operation of these instructions on such a pointer is unverifiable, the comparison of two addresses included. *Effect: it rejects something the working choice accepts.*
+- Every operation of these instructions on such a pointer that is otherwise correct is unverifiable, the comparison of two addresses included. *Effect: it rejects something the working choice accepts.*
 
 **Ruling.** None yet.
 
@@ -591,7 +591,7 @@ Which row and column of the tables is that of an unmanaged pointer that is still
 **Other readings.**
 
 - Author 1's draft: the unshaded boxes of native int hold for such an operand too, so that add of an int32 to it is verifiable. *Effect: it accepts something the working choice rejects.*
-- The ban follows the value: verification records that a native int was loaded as an unmanaged pointer, and add or sub of it is unverifiable. Against this reading, §III.1.8.1.1 says that the algorithm "uses only type assignments". *Effect: it rejects something the working choice accepts.*
+- The ban follows the value: verification records that a native int was loaded as an unmanaged pointer, and an otherwise correct add or sub of it is unverifiable. Against this reading, §III.1.8.1.1 says that the algorithm "uses only type assignments". *Effect: it rejects something the working choice accepts.*
 - Some of these uses are not correct CIL either: an integer minus an unmanaged pointer, which §III.1.1.5 says "is not permitted", and arithmetic that is not known to stay within one array or object, for which alone the operations are defined. They are invalid, and not only unverifiable. *Effect: it changes only the verdict of a rejection (invalid or unverifiable).*
 
 **Ruling.** None yet.
