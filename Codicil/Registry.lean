@@ -619,9 +619,9 @@ def objectMarkPoint (finding : String) : String :=
 /-- The point that is open for each instruction that reads or writes through an address by the
 relation the text names. -/
 def widthPoint (finding : String) : String :=
-  "How wide an access through an address may be is not settled (finding " ++ finding ++ "). The \
+  "How wide a type an instruction may name for an address is not settled (finding " ++ finding ++ "). The \
     working choice takes assignable-to as it is printed, which relates int32 and int8, so that an \
-    access of four bytes through an int8& is accepted. Another reading asks for equal verification \
+    instruction that names a four-byte type through an int8& is accepted. Another reading asks for equal verification \
     types."
 
 /-- The point that is open for the obj of a field instruction. -/

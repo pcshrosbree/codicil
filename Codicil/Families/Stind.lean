@@ -240,7 +240,7 @@ example : (run .i4 int32 left noSecond noSecond (addrUninit := true)).failed
     = [.initialized, .address, .managed] := by decide
 
 -- An object reference as the address: invalid. A native int: unverifiable, whatever it points to
--- and whatever the value (F-150).
+-- (F-150), and also where the value does not have the type the form names.
 example : (run .i4 int32 left noSecond noSecond).failed = [.address, .managed] := by decide
 example : (run .i4 int32 left noSecond noSecond).verdict? = some .invalid := by decide
 example : (run .i4 int32 nativeInt noSecond noSecond).failed = [.managed] := by decide

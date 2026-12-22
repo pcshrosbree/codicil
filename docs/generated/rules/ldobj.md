@@ -60,7 +60,7 @@ Found by following the rule's own references: [`Numeric.kindOf`](../definitions.
 
 Points raised against this rule that are not settled. Each is to be taken up when the rule is drafted again.
 
-- How wide an access through an address may be is not settled (finding F-144). The working choice takes assignable-to as it is printed, which relates int32 and int8, so that an access of four bytes through an int8& is accepted. Another reading asks for equal verification types.
+- How wide a type an instruction may name for an address is not settled (finding F-144). The working choice takes assignable-to as it is printed, which relates int32 and int8, so that an instruction that names a four-byte type through an int8& is accepted. Another reading asks for equal verification types.
 
 ## Findings
 

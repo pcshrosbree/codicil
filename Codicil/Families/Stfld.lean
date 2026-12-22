@@ -14,7 +14,9 @@ for an uninitialized `this`.
 
 The conditions on one operand alone stand above the lookup of the token, and are stated for the
 item in its place on the stack, if there is one: they are reported even where the token names
-nothing.
+nothing. The mark for an uninitialized `this` as obj is about a value that the instruction takes. So
+its test, `objInitialized`, stands below the lookup that finds value and obj. It reads the field
+too, since a store to an instance field through that value is allowed.
 -/
 
 namespace Codicil.Stfld

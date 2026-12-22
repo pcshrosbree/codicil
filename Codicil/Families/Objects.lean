@@ -634,12 +634,18 @@ def FindingId.info : FindingId → Finding
       kind := .conflict
       about :=
         [ std .II [16, 1, 2] "the paragraph on initonly (\"These fields shall only be mutated inside a constructor.\") and the note after it (\"However, such code is not valid.\")"
+        , std .I [8, 6, 1, 2] "the item on the init-only constraint (\"after initialization, no value can be stored in the location\"; the constraint \"shall only be placed on fields (static or instance) of compound types\")"
+        , std .II [10, 5, 1] "the paragraph on instance constructors (\"Unlike other methods, instance constructors can write into fields of the type that are marked with the initonly attribute\")"
+        , std .II [10, 5, 3] "paragraph 2 (\"Like instance constructors, type initializers can write into static fields of their type that are marked with the initonly attribute\")"
         , std .III [4, 28] "Verifiability, the note (\"It cannot, however, compromise memory integrity or type safety so it is not tested by verification.\")"
         , .augment "Init-only static fields" "Init-only static fields" .III [4, 28]
         , std .III [4, 11] "Verifiability, sentence 3, and the remark" ]
       summary := "§II.16.1.2 says where an init-only field may be changed: a static one \"only inside \
         the type initializer of the type in which it was declared\", an instance one \"only in one \
-        of the instance constructors of the type in which it was defined\". The note of §III.4.28 \
+        of the instance constructors of the type in which it was defined\". §I.8.6.1.2 says of \
+        static and instance fields alike that \"after initialization, no value can be stored in \
+        the location\". §II.10.5.1 and §II.10.5.3 say that constructors and type initializers can \
+        write to such fields, and set constructors apart from other methods in this. The note of §III.4.28 \
         says that a store elsewhere \"is not tested by verification\". The augments document \
         replaces the note with \"Changing the value of a static, init-only field outside the body \
         of the class initializer can compromise memory integrity and type safety\", and adds \
@@ -653,14 +659,18 @@ def FindingId.info : FindingId → Finding
         show where it came from. A clause of stind and one of initobj say so. By the note of \
         §II.16.1.2 such a write is not valid either. The maintainer has not ruled."
       alternatives :=
-        [ { reading := "Both stores are unverifiable and not invalid: §II.16.1.2 is about the \
-              contract of the field."
+        [ { reading := "Both stores are unverifiable and not invalid: §II.16.1.2 and §I.8.6.1.2 are \
+              about the contract of the field."
             effect := .verdictOnly }
         , { reading := "Only the store to a static field is rejected: the augments document says that \
-              init-only instance fields are not affected."
+              init-only instance fields are not affected. That sentence leaves instance fields as \
+              they were. The reading has to assume besides that the passages of Partitions I and \
+              II on instance fields put no condition on stfld."
             effect := .acceptsMore }
         , { reading := "Author 1's: both are accepted, as the note of §III.4.28 says, which the \
-              augments document replaces."
+              augments document replaces. The note is about static fields and about verification. \
+              The reading has to extend it to instance fields, and to assume that the passages of \
+              Partitions I and II put no condition on stfld."
             effect := .acceptsMore }
         , { reading := "Author 2's, for a write through an address: stind or initobj at the address \
               of an init-only field, elsewhere than in the initializer, is invalid, on a fact \
@@ -757,13 +767,16 @@ def FindingId.info : FindingId → Finding
       about :=
         [ std .II [10, 1, 4] "\"abstract specifies that this type shall not be instantiated.\""
         , std .II [11] "paragraph 1 (\"an abstract class (§II.10.1.4) shall not be instantiated\")"
+        , std .I [8, 9, 6, 2] "the paragraph on instances (\"It is an error to attempt to create an instance of an abstract object type, whether or not the type has abstract methods.\")"
         , std .III [4, 21] "Exceptions (\"System.InvalidOperationException is thrown if ctor’s class is abstract.\")"
         , std .III [4, 21] "Correctness and Verifiability"
         , std .III [3, 19] "Verifiability, item e (\"the method is not abstract (i.e., it has an implementation)\")" ]
       summary := "May newobj name a constructor of an abstract class? §II.10.1.4 and §II.11 say that \
         such a class \"shall not be instantiated\". §III.4.21 gives an exception for it, and \
         neither its Correctness nor its Verifiability paragraph states the condition, where the \
-        section of call has such a condition for a method. Author 2 raised this. Author 1's draft \
+        section of call has such a condition for a method. §I.8.9.6.2 calls the attempt to create \
+        an instance \"an error\", and does not say of what kind: that fits a rejection, and it fits \
+        an exception when the instruction is run. Author 2 raised this. Author 1's draft \
         accepts the instruction, and notes the exception."
       workingChoice := "Invalid. That is two decisions. The first is to reject the instruction and \
         not to accept it: the text gives no ground to choose, and by convention C-3 the reading \
@@ -865,6 +878,9 @@ def FindingId.info : FindingId → Finding
         verifiable.\" §II.14.6.1 has method pointers that come from other instructions than ldftn \
         and ldvirtftn (\"or one of the load IL instructions\"). Anything else is invalid. That \
         includes an int32: it is assignable-to native int, but §II.14.6 asks for a method pointer. \
+        In a sequence the instruction before newobj pushes a method pointer, so no valid program \
+        has another second argument there. The rule takes the sequence and the stack as separate \
+        inputs, does not compare them, and accepts a native int with a sequence. \
         A signature that does not fit makes the instruction unverifiable. The only passages that \
         say what fits are §II.14.6.1 and item 5 of the two lists of §III.4.21, and both are \
         conditions of verification. \"Matches\" names no relation, and the passage with \"validity\" \
@@ -872,14 +888,19 @@ def FindingId.info : FindingId → Finding
         which method the pointer is for."
       alternatives :=
         [ { reading := "Author 1's: a method pointer is correct only within a sequence, so a delegate \
-              made from one that was stored and loaded again is invalid."
+              made from one that was stored and loaded again is invalid. Outside a sequence the \
+              working choice makes it unverifiable, so only the verdict changes."
             effect := .verdictOnly }
         , { reading := "Author 2's: the second argument shall be a method pointer, so a delegate \
-              made from a native int is invalid."
-            effect := .verdictOnly }
+              made from a native int is invalid. Outside a sequence only the verdict changes. For \
+              the rule alone, a native int given with a sequence is accepted by the working choice \
+              and rejected here. No valid program supplies that input."
+            effect := .rejectsMore }
         , { reading := "Every argument that is assignable-to native int is correct, an int32 \
-              included."
-            effect := .verdictOnly }
+              included. Outside a sequence only the verdict changes: the instruction is unverifiable \
+              and not invalid. For the rule alone, an int32 given with a sequence is rejected by \
+              the working choice and accepted here. No valid program supplies that input."
+            effect := .acceptsMore }
         , { reading := "The Correctness paragraph by its letter: a method pointer is not \
               assignable-to native int, and every delegate made from one is invalid."
             effect := .rejectsMore }
@@ -900,8 +921,11 @@ def FindingId.info : FindingId → Finding
         Author 1 raised this. Author 2 takes it as a fact given as input, and asks besides that \
         the target be an instance of the declaring class, as a condition of validity (§II.14.6)."
       workingChoice := "One that T has: function is a virtual instance method, and the target is \
-        verifier-assignable-to its this signature (item 6). Nothing more is tested. Whether the \
-        facts author 2 takes as input could be false where item 6 holds could not be settled."
+        verifier-assignable-to its this signature (item 6). Nothing more is tested. Author 2 \
+        takes two facts as input. The second, that the target is an instance of the class, can be \
+        false where item 6 holds: a null target is the case. Whether it can be false for another \
+        target, and whether the first, that the method is on the type of the target, can be false \
+        there at all, could not be settled."
       alternatives :=
         [ { reading := "One that T itself declares: a delegate for a virtual method that T inherits \
               is then unverifiable."

@@ -21,6 +21,11 @@ The instructions before `newobj` are not in the state, and what they are is inpu
 what the function token names (`Function`). So is the signature of the `Invoke` method of the
 delegate type.
 
+The mark for an uninitialized `this` is input too. It says something of an argument that the
+instruction takes. So its test, `initialized`, stands below the lookup that finds the arguments,
+though it reads only the mark: where the stack is too short there is no list of arguments that the
+mark could be about.
+
 **Delegate-assignable-to** (§II.14.6.1) is defined here, as printed (`DelegateAssignable`). Finding
 F-052 of the shared definitions asks whether its directions are the ones that are meant.
 -/
