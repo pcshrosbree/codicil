@@ -267,7 +267,8 @@ def FindingId.info : FindingId → Finding
               nothing. A judgment that it changes either relates two controlled-mutability \
               pointers or compares method signatures that have one in them, and no argument or \
               local variable has a type of either kind. That is argued, and not proved in the \
-              library."
+              library. It changes no verdict of the rules written so far for arithmetic, \
+              comparison and conversion instructions; that too is argued."
             effect := .notEstablished }
         , { reading := "The rules of §I.8.7 apply to both kinds of managed pointer, each kind kept \
               apart: the element is reduced as rule 2 says, and two controlled-mutability \
@@ -275,7 +276,8 @@ def FindingId.info : FindingId → Finding
               types are identical. A controlled pointer is then compatible-with itself, and \
               never with an ordinary pointer. Neither author took this reading, and the library \
               does not define it. For the loads and stores it changes nothing, for the reason \
-              given under the first reading; that too is argued."
+              given under the first reading; that too is argued. The same holds of the rules \
+              written so far for arithmetic, comparison and conversion instructions."
             effect := .notEstablished } ]
       pending := some "No clause cites this finding. Its readings differ only in how a controlled-mutability \
         pointer is related to another, alone or inside a method signature. Such a pointer can \
@@ -283,7 +285,9 @@ def FindingId.info : FindingId → Finding
         local variable has a type with one in it, and what a load pushes and which stores are \
         accepted do not depend on the reading. Where the value stored is such a pointer, it \
         is verifier-assignable-to no type that an argument or a local variable can have, \
-        under the working choice and under the first other reading alike." }
+        under the working choice and under the first other reading alike. No verdict of the \
+        rules written so far for arithmetic, comparison and conversion instructions depends on \
+        the reading either; that is argued." }
   | .boxedForm =>
     { number := 33
       kind := .ambiguous
@@ -324,7 +328,10 @@ def FindingId.info : FindingId → Finding
               boxed form of a class, so whether a verdict changes depends on how a rule forms \
               \"a boxed thisType\" for a reference type (finding F-013). For the loads and \
               stores it changes nothing: rule 6 applies only to a value whose own type is boxed \
-              C, and no load or store meets one. That is argued, and not proved in the library."
+              C, and no load or store meets one. That is argued, and not proved in the library. \
+              It changes no verdict of the rules written so far for arithmetic, comparison and \
+              conversion instructions, since the readings differ on no type that is ever on the \
+              stack; that too is argued."
             effect := .notEstablished }
         , { reading := "Author 2's: every boxed type other than a boxed enumeration or generic parameter \
               has System.ValueType as its base, so boxed C is verifier-assignable-to \
@@ -335,8 +342,9 @@ def FindingId.info : FindingId → Finding
               System.ValueType, as \"For every value type\" in §I.8.2.4 says when read alone. \
               The definitions were written so before the ruling. No box instruction may be \
               applied to a typed reference, so no load or store meets a value of that type, and \
-              for them the reading changes nothing (argued). Whether a verdict of another rule \
-              changes is not established."
+              for them the reading changes nothing (argued). The same holds of the rules written \
+              so far for arithmetic, comparison and conversion instructions (argued). Whether a \
+              verdict of another rule changes is not established."
             effect := .notEstablished } ]
       ruling := some
         { number := 2
@@ -352,6 +360,9 @@ def FindingId.info : FindingId → Finding
         one: boxing a reference type gives the type itself (§III.4.1), and a typed reference \
         shall not be boxed. Rules 6 and 7 do not reach inside a method signature, whose \
         parameters are compared by assignable-to. So no load or store depends on the reading. \
+        Nor does a verdict of the rules written so far for arithmetic, comparison and conversion \
+        instructions, since the readings differ on no type that is ever on the stack; that is \
+        argued. \
         What constrained. does with a reference type is the question of finding F-013." }
   | .mergeNotLeast =>
     { number := 34
@@ -420,7 +431,9 @@ def FindingId.info : FindingId → Finding
               choice of finding F-011 the verification type of an unmanaged pointer type is \
               native int, which no reading counts as a reference type. The null type pushed by \
               ldnull may then be stored to a slot of type C&, for a class C, which the working \
-              choice rejects."
+              choice rejects. The reading changes no verdict of the rules written so far for \
+              arithmetic, comparison and conversion instructions. That is argued, and not proved \
+              in the library."
             effect := .acceptsMore } ] }
   | .reducedItself =>
     { number := 37
@@ -443,7 +456,9 @@ def FindingId.info : FindingId → Finding
               type E, an enumeration over bool. The store of an int32 to it is then rejected, \
               where the working choice accepts it. ldarg of the slot pushes E, where the \
               working choice pushes int32, and ldarga and ldloca push E&, where it pushes \
-              int8&."
+              int8&. No verdict of the rules written so far for arithmetic, comparison and \
+              conversion instructions changes under this reading. That is argued, and not proved \
+              in the library."
             effect := .rejectsMore } ] }
   | .leastRelation =>
     { number := 38
@@ -559,10 +574,16 @@ def FindingId.info : FindingId → Finding
         [ { reading := "float64 is the stack type of both. Both readings map float32 and float64 to one \
               stack type, so the relations relate the same pairs; only the name of the type \
               pushed differs. For the loads and stores this has been worked out: ldarg of a \
-              float32 or a float64 argument pushes float64 and not F, and no verdict changes."
+              float32 or a float64 argument pushes float64 and not F, and no verdict changes. \
+              No verdict of the rules written so far for arithmetic, comparison and conversion \
+              instructions changes under this reading: only the name of the floating-point type \
+              that is pushed differs. That is argued, and not proved in the library."
             effect := .notEstablished } ]
       pending := some "No clause cites this finding. Its other reading changes the name of the type that \
-        ldarg pushes for a floating-point argument, and no verdict of a load or a store. F and \
+        ldarg pushes for a floating-point argument, and no verdict of a load or a store. Nor \
+        does it change a verdict of the rules written so far for arithmetic, comparison and \
+        conversion instructions, where again only the name of the floating-point type that is \
+        pushed differs; that is argued. F and \
         float64 have the same intermediate type, so each is assignable-to the other by rule 3 \
         of §I.8.7.3, and by transitivity the two are verifier-assignable-to the same types." }
   | .parameterCount =>

@@ -17,6 +17,14 @@ import Codicil.Families.Dup
 import Codicil.Families.Pop
 import Codicil.Families.Nop
 import Codicil.Families.Add
+import Codicil.Families.Sub
+import Codicil.Families.Mul
+import Codicil.Families.BitAnd
+import Codicil.Families.BitOr
+import Codicil.Families.BitXor
+import Codicil.Families.Shl
+import Codicil.Families.Ceq
+import Codicil.Families.Conv
 import Codicil.Families.Call
 import Codicil.Families.Callvirt
 import Codicil.Families.Leave
@@ -33,10 +41,11 @@ and the checker. Nothing about any instruction is stated here; every line of
 every rule comes from a family or from a shared group.
 
 The clauses and findings are those of every family. The rule for an instruction with its
-prefixes covers the worked families only so far: `ldloc`, `add`, `call`, `callvirt`,
+prefixes covers the worked families only so far: `ldloc`, `call`, `callvirt`,
 `leave`, `ldind` and `constrained. callvirt`. Those rules are stated over any type of
 types, and so is the rule for an instruction. The rules for the loads and stores
-(`Codicil/Families/LoadsStores.lean`) are stated over the types of `Codicil/Types/`, and are
+(`Codicil/Families/LoadsStores.lean`) and for the numeric instructions
+(`Codicil/Families/Numeric.lean`) are stated over the types of `Codicil/Types/`, and are
 not among the operations here: their clauses are listed, and each rule is run in its own
 module.
 
@@ -58,7 +67,6 @@ inductive Prefix where
 the same value: `ldloc.0`, `ldloc.s 0` and `ldloc 0` are all `ldloc 0`. -/
 inductive Op where
   | ldloc (index : Nat)
-  | add
   | call (token : Nat)
   | callvirt (token : Nat)
   | leave (target : Nat)
@@ -82,8 +90,6 @@ structure Env (Ty : Type) where
   intermediate : Ty → Ty
   verification : Ty → Ty
   boxed : Ty → Ty
-  kind : Ty → Option Kind
-  ofNum : Num → Ty
   ofInd : Ldind.IndType → Ty
   pointee : Ty → Option Ty
   isNativeInt : Ty → Bool
@@ -129,7 +135,7 @@ inductive FindingId where
   | calls (f : Calls.FindingId)
   | ldloc (f : Ldloc.FindingId)
   | loadsStores (f : LoadsStores.FindingId)
-  | add (f : Add.FindingId)
+  | numeric (f : Numeric.FindingId)
   | call (f : Call.FindingId)
   | callvirt (f : Callvirt.FindingId)
   | leave (f : Leave.FindingId)
@@ -149,6 +155,11 @@ def FindingId.ofCited : LoadsStores.Cited → FindingId
   | .ldind f => .ldind f
   | .ldloc f => .ldloc f
 
+/-- A finding that a clause of `add` or `sub` cites, under the module that states it. -/
+def FindingId.ofNumericCited : Numeric.Cited → FindingId
+  | .own f => .numeric f
+  | .ldind f => .ldind f
+
 /-- The findings of the library, in parts: those of each group of shared clauses,
 of each family, of the augments document, those no module owns yet, and those of
 the shared definitions of exception handling and of the types. The
@@ -160,7 +171,7 @@ def findingParts : List (List FindingId) :=
   , (Findings.all (F := Calls.FindingId)).map .calls
   , (Findings.all (F := Ldloc.FindingId)).map .ldloc
   , (Findings.all (F := LoadsStores.FindingId)).map .loadsStores
-  , (Findings.all (F := Add.FindingId)).map .add
+  , (Findings.all (F := Numeric.FindingId)).map .numeric
   , (Findings.all (F := Call.FindingId)).map .call
   , (Findings.all (F := Callvirt.FindingId)).map .callvirt
   , (Findings.all (F := Leave.FindingId)).map .leave
@@ -177,7 +188,7 @@ instance : Findings FindingId where
     | .calls f => Findings.info f
     | .ldloc f => Findings.info f
     | .loadsStores f => Findings.info f
-    | .add f => Findings.info f
+    | .numeric f => Findings.info f
     | .call f => Findings.info f
     | .callvirt f => Findings.info f
     | .leave f => Findings.info f
@@ -205,6 +216,14 @@ inductive Clause where
   | pop (c : Pop.Clause)
   | nop (c : Nop.Clause)
   | add (c : Add.Clause)
+  | sub (c : Sub.Clause)
+  | mul (c : Mul.Clause)
+  | bitAnd (c : BitAnd.Clause)
+  | bitOr (c : BitOr.Clause)
+  | bitXor (c : BitXor.Clause)
+  | shl (c : Shl.Clause)
+  | ceq (c : Ceq.Clause)
+  | conv (c : Conv.Clause)
   | call (c : Call.Clause)
   | callvirt (c : Callvirt.Clause)
   | leave (c : Leave.Clause)
@@ -237,6 +256,14 @@ def clauseParts : List (List Clause) :=
   , Clause.of .pop
   , Clause.of .nop
   , Clause.of .add
+  , Clause.of .sub
+  , Clause.of .mul
+  , Clause.of .bitAnd
+  , Clause.of .bitOr
+  , Clause.of .bitXor
+  , Clause.of .shl
+  , Clause.of .ceq
+  , Clause.of .conv
   , Clause.of .call
   , Clause.of .callvirt
   , Clause.of .leave
@@ -259,7 +286,15 @@ instance : Clauses Clause FindingId where
     | .dup c => (Clauses.info c).map .loadsStores
     | .pop c => (Clauses.info c).map .loadsStores
     | .nop c => (Clauses.info c).map .loadsStores
-    | .add c => (Clauses.info c).map .add
+    | .add c => (Clauses.info c).map .ofNumericCited
+    | .sub c => (Clauses.info c).map .ofNumericCited
+    | .mul c => (Clauses.info c).map .numeric
+    | .bitAnd c => (Clauses.info c).map .numeric
+    | .bitOr c => (Clauses.info c).map .numeric
+    | .bitXor c => (Clauses.info c).map .numeric
+    | .shl c => (Clauses.info c).map .numeric
+    | .ceq c => (Clauses.info c).map .numeric
+    | .conv c => (Clauses.info c).map .numeric
     | .call c => (Clauses.info c).map (WithGroup.elim FindingId.calls FindingId.call)
     | .callvirt c => (Clauses.info c).map (WithGroup.elim FindingId.calls FindingId.callvirt)
     | .leave c => (Clauses.info c).map .leave
@@ -291,7 +326,6 @@ def Instr.base (i : Instr) : Base :=
 
 def Op.shape : Op → Shape Clause
   | .ldloc _ => Ldloc.shape.map .ldloc
-  | .add => Add.shape.map .add
   | .call _ => Call.shape.map .call
   | .callvirt _ => Callvirt.shape.map .callvirt
   | .leave _ => Leave.shape.map .leave
@@ -307,7 +341,6 @@ variable {Ty : Type} [DecidableEq Ty] (E : Env Ty)
 /-- The rule for an operation without prefixes, at address `pc`, in state `s`. -/
 def opRule (pc : Nat) (s : State Ty) : (op : Op) → Rule Clause (Succ Ty) op.shape
   | .ldloc n => (Ldloc.rule E.intermediate E.locals E.localsInit n s).map Clause.ldloc
-  | .add => (Add.rule E.kind E.ofNum s).map Clause.add
   | .call token =>
     (Call.rule E.pointee E.VerifierAssignableTo E.intermediate (E.callee token) s).map Clause.call
   | .callvirt token =>
@@ -477,18 +510,6 @@ def E : Env Toy where
   boxed
     | .value => .object
     | t => t
-  kind
-    | .int32 => some (.num .int32)
-    | .int64 => some (.num .int64)
-    | .nativeInt => some (.num .nativeInt)
-    | .float => some (.num .F)
-    | .byref _ => some .byref
-    | _ => none
-  ofNum
-    | .int32 => .int32
-    | .int64 => .int64
-    | .nativeInt => .nativeInt
-    | .F => .float
   ofInd
     | .i8 => .int64
     | .i => .nativeInt
@@ -553,10 +574,10 @@ example :
 
 -- volatile. before an instruction it may not precede.
 example :
-    (run [.volatile] .add [.int32, .int32]).failed = [.prefixes (.permitted .volatile)] := by
+    (run [.volatile] (.ldloc 0) []).failed = [.prefixes (.permitted .volatile)] := by
   decide
 example :
-    (run [.volatile] .add [.int32, .int32]).restsOn (shapeOf [.volatile] .add)
+    (run [.volatile] (.ldloc 0) []).restsOn (shapeOf [.volatile] (.ldloc 0))
       = [.prefixes .shallOrShould] := by decide
 
 -- constrained. callvirt, on a stack that callvirt alone rejects.
@@ -567,7 +588,7 @@ example : (run [] (.callvirt 2) [.int32, .byref .value]).failed ≠ [] := by dec
 
 -- constrained. before an instruction it may not precede, and constrained. twice.
 example :
-    (run [.constrained 1] .add [.int32, .int32]).failed
+    (run [.constrained 1] (.ldloc 0) []).failed
       = [.prefixes (.permitted .constrained)] := by decide
 example :
     (run [.constrained 1, .constrained 1] (.callvirt 2) [.int32, .byref .value]).failed

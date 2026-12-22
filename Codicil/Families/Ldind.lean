@@ -126,7 +126,9 @@ def FindingId.info : FindingId → Finding
               pointer that \"None of these operations is allowed in verifiable code\"; §III.1.8 \
               names \"the pointer arithmetic versions of add\" among the uses that are not \
               verifiable. So this reading makes unverifiable an add that the working choice \
-              accepts. No rule for add under this reading is written. Its effect on the loads \
+              accepts. The rules for add and sub state the condition, for an operand whose type \
+              is an unmanaged pointer type: the clauses `add.addresses` and `sub.addresses`, \
+              under finding F-123. Its effect on the loads \
               and stores (`Reading.unmanagedAsOwnType`): ldarg of an int32* argument pushes \
               int32*, and ldarga and ldloca of an int32* slot push int32*&. The store of a \
               native int to a slot of type int32*, which the working choice accepts, is \

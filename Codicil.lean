@@ -47,7 +47,16 @@ import Codicil.Families.Ldstr
 import Codicil.Families.Dup
 import Codicil.Families.Pop
 import Codicil.Families.Nop
+import Codicil.Families.Numeric
 import Codicil.Families.Add
+import Codicil.Families.Sub
+import Codicil.Families.Mul
+import Codicil.Families.BitAnd
+import Codicil.Families.BitOr
+import Codicil.Families.BitXor
+import Codicil.Families.Shl
+import Codicil.Families.Ceq
+import Codicil.Families.Conv
 import Codicil.Families.Call
 import Codicil.Families.Callvirt
 import Codicil.Families.Leave

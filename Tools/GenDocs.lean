@@ -87,9 +87,14 @@ def opt (s : Option String) : Json := match s with | some x => Json.str x | none
 
 /-- The last part of the name of a family's module and namespace, from the family's name:
 each part of the name between dots is capitalised, and the parts are joined. `ldloc` gives
-`Ldloc`, and `ldc.i4` gives `LdcI4`. -/
+`Ldloc`, and `ldc.i4` gives `LdcI4`. The modules of `and`, `or` and `xor` are `BitAnd`,
+`BitOr` and `BitXor`. -/
 def moduleOfFamily (family : String) : String :=
-  String.join ((family.splitOn ".").map String.capitalize)
+  match family with
+  | "and" => "BitAnd"
+  | "or" => "BitOr"
+  | "xor" => "BitXor"
+  | _ => String.join ((family.splitOn ".").map String.capitalize)
 
 /-- The file a library module is written in. -/
 def fileOfModule (m : Name) : System.FilePath :=

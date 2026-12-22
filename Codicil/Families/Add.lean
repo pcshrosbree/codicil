@@ -1,137 +1,133 @@
-import Codicil.Family
-import Codicil.State
-import Codicil.Stack
-import Codicil.Tables.Numeric
+import Codicil.Families.Numeric
 
 /-!
 # add — add numeric values (§III.3.1)
 
-Written by one reader before the two authors' drafts, and not shown to them. It
-is compared with their drafts as a third reading.
+The rule asks for two operands on the stack, neither of them an uninitialized `this` or a
+controlled-mutability managed pointer, each of one of the six types the operand type tables
+name. It then reads Table III.2 for `add`: a box marked ✗, or one that does not list `add`,
+makes the instruction invalid, and a shaded one makes it unverifiable. An operand whose type is
+an unmanaged pointer type makes it unverifiable too, where a reading keeps such a type on the
+stack (finding F-123).
+
+What is left out: the value computed, and which array or object a pointer points into. The
+marks of the uninitialized `this` are inputs.
+
+The rule was reconciled from the drafts of two authors, and compared with a third draft,
+written before theirs and not shown to them.
 -/
 
 namespace Codicil.Add
 
-open Codicil
+open Codicil Codicil.Types Codicil.Numeric
+open Codicil.LoadsStores (controlled)
 
 private def std (p : Partition) (sect : List Nat) (para : String) : Place :=
   .standard p sect para
 
-/-! ## Findings -/
-
-inductive FindingId where
-  | untrackedOperand
-  deriving DecidableEq, Repr
-
-def FindingId.info : FindingId → Finding
-  | .untrackedOperand =>
-    { number := 7
-      kind := .silent
-      about :=
-        [ std .III [1, 5] "paragraph 1 and Table III.2"
-        , std .I [12, 1] "the sentence beginning \"User-defined value types can appear\""
-        , std .I [8, 2, 1, 1] "the paragraph on System.TypedReference, sentence 2"
-        , .augment "Ref Fields" "I.8.2.1.1 Managed pointers and related types" .I [8, 2, 1, 1] ]
-      summary := "The operand type tables have rows and columns for six types. Neither a \
-        user-defined value type nor a typed reference on the stack has a row or column. \
-        §I.12.1 says of user-defined value types that \"the only built-in operations on them \
-        are those that compute their address and copy them between the stack and memory\", \
-        which leaves arithmetic out. But no place says whether an arithmetic instruction \
-        applied to such an operand is invalid or only unverifiable. Of a typed reference \
-        §I.8.2.1.1 says that \"Typed references have the same restrictions as byrefs\", and \
-        the augments document, under \"Ref Fields\", rewords that sentence to call them \
-        byref-like types. Neither passage says what arithmetic on a typed reference is."
-      workingChoice := "An operand whose type has no row or column in the table makes the \
-        instruction invalid, like a cell marked ✗."
-      convention := some .C2
-      alternatives :=
-        [ { reading := "Such an operand makes the instruction unverifiable, and not invalid: \
-              the tables mark what is invalid, and they do not mark this."
-            effect := .verdictOnly } ] }
-
-instance : Findings FindingId where
-  info := FindingId.info
-  all := [.untrackedOperand]
-
 /-! ## Clauses -/
 
 inductive Clause where
-  | stack | tracked | valid | verifiable | result
+  | pop | initialized | notControlled | operands | table | addresses | verifiable | result
   deriving DecidableEq, Repr
 
-private def table : Place := std .III [1, 5] "Table III.2: Binary Numeric Operations"
-
 open ClauseKind Verdict in
-def Clause.info : Clause → ClauseInfo FindingId
-  | .stack =>
+def Clause.info : Clause → ClauseInfo Numeric.Cited
+  | .pop =>
     { kind := requires invalid
-      text := "the stack holds at least two items, value1 and value2"
+      text := "the stack holds at least two items, value1 and above it value2"
       sources :=
         [ .text (std .III [3, 1] "Stack Transition")
-        , .text (std .III [1, 8] "paragraph 5 (\"Correct CIL generation always requires \
-            guaranteeing that the top items on the stack correspond to the types shown in the \
-            stack transition diagram.\")") ] }
-  | .tracked =>
+        , .text LoadsStores.diagram
+        , .text LoadsStores.stackHolds ] }
+  | .initialized =>
+    { kind := requires unverifiable
+      text := "neither value1 nor value2 is an uninitialized this"
+      sources := initializedSources.map (Source.map .own)
+      leftOut := some marksLeftOut }
+  | .notControlled =>
     { kind := requires invalid
-      text := "each operand has one of the six types tracked by the CLI"
-      sources :=
-        [ .text (std .III [1, 5] "paragraph 1")
-        , .text (std .I [12, 1] "the sentence beginning \"User-defined value types can \
-            appear\"")
-        , .finding .untrackedOperand ] }
-  | .valid =>
+      text := "neither value1 nor value2 is a controlled-mutability managed pointer"
+      sources := [ .text LoadsStores.controlledUses ] }
+  | .operands =>
     { kind := requires invalid
-      text := "the cell of Table III.2 for the two operand types is not marked ✗, and is \
-               not restricted to instructions other than add"
+      text := "value1 and value2 each have one of the six types tracked by the CLI (int32, \
+               int64, native int, F, &, O); a type of a location counts as the type that loading it gives"
+      sources := kindSources.map (Source.map .own) }
+  | .table =>
+    { kind := requires invalid
+      text := "the box of Table III.2 for the types of value1 (row) and value2 (column) is not \
+               marked ✗, and holds simply a result type or lists add"
       sources :=
-        [ .text (std .III [3, 1] "Correctness and Verifiability")
-        , .text table
-        , .text (std .III [1, 5] "paragraph 2 (\"Boxes marked ✗ indicate an invalid CIL \
-            instruction.\")") ] }
+        [ .text (std .III [3, 1] "Correctness and Verifiability (\"See Table 2: Binary Numeric Operations.\")")
+        , .text (std .III [3, 1] "Description, last sentence")
+        , .text (std .III [1, 5] "paragraph 2 (\"Boxes marked ✗ indicate an invalid CIL instruction.\"; \"Boxes with a list of instructions are valid only for those instructions.\") and Table III.2, printed page 302")
+        , .text (std .III [1, 1, 4] "sentences 1-2 (\"There are no arithmetic instructions that allow object references as operands\")")
+        , .finding (.own .objectOffset) ] }
+  | .addresses =>
+    { kind := requires unverifiable
+      text := "neither value1 nor value2 has an unmanaged pointer type"
+      sources :=
+        [ .text (std .III [1, 1, 5] "the list, and the sentence after it (\"None of these operations is allowed in verifiable code.\")")
+        , .text (std .III [1, 1, 5] "the paragraph after that sentence (\"performing arithmetic on them can endanger the memory safety of the system (hence it is not verifiable)\")")
+        , .text (std .III [1, 8] "paragraph 3 (\"the pointer arithmetic versions of add\")")
+        , .text (std .II [14, 4] "the list of arithmetic operations, item 1")
+        , .finding (.own .pointerArithmetic)
+        , .finding (.ldind .unmanagedPointer) ]
+      leftOut := some "A pointer that has become a native int on the stack is not told from \
+        another native int. Under the working choice of finding F-011 every unmanaged pointer \
+        loaded from a variable has, and this clause then rejects nothing." }
   | .verifiable =>
     { kind := requires unverifiable
-      text := "the cell of Table III.2 for the two operand types is not shaded"
+      text := "that box of Table III.2 is not shaded; it gives the result type"
       sources :=
         [ .text (std .III [3, 1] "Correctness and Verifiability")
-        , .text table
-        , .text (std .III [1, 5] "paragraph 2 (\"Shaded boxes indicate a CIL instruction \
-            that is not verifiable.\")") ] }
+        , .text (std .III [1, 5] "paragraph 2 (\"Shaded boxes indicate a CIL instruction that is not verifiable.\") and Table III.2, printed page 302")
+        , .text (std .III [1, 1, 5] "the sentence after the list (\"None of these operations is allowed in verifiable code.\")")
+        , .text (std .III [1, 8] "paragraph 3 (\"the pointer arithmetic versions of add\")") ]
+      leftOut := some offsetsLeftOut }
   | .result =>
     { kind := defines
-      text := "both operands are popped and the result type given by Table III.2 is pushed"
-      sources := [ .text (std .III [3, 1] "Stack Transition"), .text table ] }
+      text := "value1 and value2 are popped, the result type is pushed (int32, int64, native \
+               int or F), and control falls through"
+      sources :=
+        [ .text (std .III [3, 1] "Stack Transition")
+        , .text (std .III [3, 1] "Description, sentence 1")
+        , .text (std .III [1, 5] "Table III.2, the result types in the boxes")
+        , .text (std .I [8, 7] "Definitions, \"The intermediate type of a type T\", rules 1-3")
+        , .text LoadsStores.fallsThrough ]
+      leftOut := some ("The value computed: \"Overflow is not detected for integral operations\", \
+        and \"floating-point overflow returns +inf or -inf\" (§III.3.1, Description)." ++ marksAfter) }
 
-instance : Clauses Clause FindingId where
+instance : Clauses Clause Numeric.Cited where
   info := Clause.info
-  all := [.stack, .tracked, .valid, .verifiable, .result]
+  all :=
+    [ .pop, .initialized, .notControlled, .operands, .table, .addresses, .verifiable, .result ]
 
-/-! ## The rule
-
-The rule takes two functions on types: `kind`, giving the type tracked by the CLI
-for a stack type, if it is one of the six of §III.1.5; and `ofNum`, giving the
-stack type for a numeric type. value2 is on top of the stack, and value1 beneath
-it. -/
-
-/-- The types tracked by the CLI for two operands, if both have one. -/
-def kinds {Ty : Type} (kind : Ty → Option Kind) (value1 value2 : Ty) : Option (Kind × Kind) :=
-  match kind value1, kind value2 with
-  | some k1, some k2 => some (k1, k2)
-  | _, _ => none
+/-! ## The rule -/
 
 def shape : Shape Clause :=
-  .bind .stack <|
-  .bind .tracked <|
-  .bind .valid <|
+  .bind .pop <|
+  .test .initialized <|
+  .test .notControlled <|
+  .bind .operands <|
+  .bind .table <|
+  .test .addresses <|
   .bind .verifiable <|
   .done .result
 
-def rule {Ty : Type} (kind : Ty → Option Kind) (ofNum : Num → Ty) (s : State Ty) :
+/-- `topIsUninitThis`: value2, on top of the stack, is an uninitialized `this`;
+`belowIsUninitThis`: value1, below it, is one; `s`: the state before the instruction. -/
+def rule (topIsUninitThis belowIsUninitThis : Bool) (s : State Ty) :
     Rule Clause (Succ Ty) shape :=
-  .bind Clause.stack (top2 s.stack) fun (value2, value1, rest) =>
-  .bind Clause.tracked (kinds kind value1 value2) fun (a, b) =>
-  .bind Clause.valid (addCell a b).valid? fun cell =>
-  .bind Clause.verifiable cell fun r =>
-  .done Clause.result (.fallThrough (s.withStack (ofNum r :: rest)))
+  .bind Clause.pop (top2 s.stack) fun (value2, value1, rest) =>
+  .test Clause.initialized (topIsUninitThis = false ∧ belowIsUninitThis = false) <|
+  .test Clause.notControlled (controlled value1 = false ∧ controlled value2 = false) <|
+  .bind Clause.operands (kindsOf value1 value2) fun (a, b) =>
+  .bind Clause.table (binaryFor .add a b) fun box =>
+  .test Clause.addresses (explicitAddress value1 = false ∧ explicitAddress value2 = false) <|
+  .bind Clause.verifiable (white box) fun t =>
+  .done Clause.result (.fallThrough (s.withStack (t :: rest)))
 
 def family : Family Clause where
   name := "add"
@@ -139,7 +135,7 @@ def family : Family Clause where
   parameters := "none"
   describedIn := std .III [3, 1] "whole section"
   shape := shape
-  authorship := .thirdDraft
+  authorship := .blind
 
 /-! ## Checks on the form -/
 
@@ -147,66 +143,124 @@ theorem eachClauseOnce : family.eachClauseOnce = true := by decide
 theorem noStrayClause : family.noStrayClause = true := by decide
 theorem sourced : family.sourced = true := by decide
 theorem wellKinded : shape.wellKinded = true := by decide
-theorem findingsCited : family.findingsCited = true := by decide
-theorem findingsHaveReadings : Codicil.findingsHaveReadings FindingId = true := by decide
-theorem rulingsChooseAReading : Codicil.rulingsChooseAReading FindingId = true := by decide
+theorem findingsCited :
+    family.findingsCited
+      [ .own .uninitThis, .own .untrackedOperand, .own .methodPointer, .own .unmanagedKind
+      , .own .genericOperand, .own .objectOffset, .own .pointerArithmetic
+      , .ldind .unmanagedPointer ] = true := by decide
 
 /-- No validity clause of this rule needs a verifiability clause. -/
 theorem crossVerdict : shape.crossVerdict = [] := by decide
 
 /-! ## Examples
 
-These run the checker on a toy type system, and Lean's kernel checks each by
-evaluation. A passing example shows only that the checker agrees with what its
-author expected. -/
+They run the checker, and Lean's kernel checks each by evaluation. A passing example shows
+only that the checker agrees with what its author expected. A stack is written top first:
+`[value2, value1, …]`. -/
 
 namespace Examples
 
-inductive Toy where
-  | int32 | int64 | nativeInt | float | object | value | byref
-  deriving DecidableEq, Repr
+open Numeric.Examples
 
-def toyKind : Toy → Option Kind
-  | .int32 => some (.num .int32)
-  | .int64 => some (.num .int64)
-  | .nativeInt => some (.num .nativeInt)
-  | .float => some (.num .F)
-  | .object => some .obj
-  | .byref => some .byref
-  | .value => none
+/-- The rule on a stack, with no operand marked as an uninitialized `this`. -/
+def run (stack : List Ty) : Result Clause (Succ Ty) := (rule false false ⟨stack⟩).run
 
-def toyOfNum : Num → Toy
-  | .int32 => .int32 | .int64 => .int64 | .nativeInt => .nativeInt | .F => .float
+-- An accepted add: the two operands go, and what is beneath them stays.
+example : run [int32, int32, .null] = .ok (.fallThrough ⟨[int32, .null]⟩) := by decide
 
-/-- The stack is written top first: `run [value2, value1, …]`. -/
-def run (stack : List Toy) : Result Clause (Succ Toy) := (rule toyKind toyOfNum ⟨stack⟩).run
+-- Table III.2 as the rule reads it, row by row. Each row is for one type of value1, and its
+-- six outcomes are for value2 of type int32, int64, native int, F, & and O.
+example : row run int32 = [i4, inv, ni, inv, unv, inv] := by decide
+example : row run int64 = [inv, i8, inv, inv, inv, inv] := by decide
+example : row run nativeInt = [ni, inv, ni, inv, unv, inv] := by decide
+example : row run .floating = [inv, inv, inv, fl, inv, inv] := by decide
+example : row run ptr = [unv, inv, unv, inv, inv, inv] := by decide
+example : row run cls = [inv, inv, inv, inv, inv, inv] := by decide
 
-example : run [.int32, .int32, .object] = .ok (.fallThrough ⟨[.int32, .object]⟩) := by decide
-example : run [.nativeInt, .int32] = .ok (.fallThrough ⟨[.nativeInt]⟩) := by decide
+-- The depth of the stack, on both sides: one item is too few, two are enough. A stack that is
+-- too short is not reported as holding an uninitialized this.
+example : (run []).failed = [.pop] := by decide
+example : (run [int32]).failed = [.pop] := by decide
+example : (run [int32]).verdict? = some .invalid := by decide
+example : (rule true true ⟨[int32]⟩).run.failed = [.pop] := by decide
+example : run [int32, int32] = .ok (.fallThrough ⟨[int32]⟩) := by decide
 
--- int32 and int64: the cell is marked ✗. Whether the cell is shaded is asked only of a
--- cell that admits the instruction, so only the first table clause is reported.
-example : (run [.int64, .int32]).failed = [.valid] := by decide
-example : (run [.int64, .int32]).verdict? = some .invalid := by decide
+-- An uninitialized this, in either place (F-120). It is an object reference, so the add is
+-- invalid by the table as well. With operands of other types, only to show the clause alone.
+example : (rule true false ⟨[cls, int32]⟩).run.failed = [.initialized, .table] := by decide
+example : (rule false true ⟨[int32, cls]⟩).run.failed = [.initialized, .table] := by decide
+example : (rule true false ⟨[int32, int32]⟩).run.failed = [.initialized] := by decide
+example : (rule true false ⟨[int32, int32]⟩).run.verdict? = some .unverifiable := by decide
+example : (rule false true ⟨[int32, int32]⟩).run.failed = [.initialized] := by decide
 
--- A managed pointer and an int32: the cell is shaded. Correct CIL, not verifiable.
-example : (run [.int32, .byref]).failed = [.verifiable] := by decide
-example : (run [.int32, .byref]).verdict? = some .unverifiable := by decide
+-- A controlled-mutability managed pointer, in either place: invalid. It counts as a &, so the
+-- shaded box is reported too.
+example : (run [int32, readonlyPtr]).failed = [.notControlled, .verifiable] := by decide
+example : (run [readonlyPtr, int32]).failed = [.notControlled, .verifiable] := by decide
+example : (run [int32, readonlyPtr]).verdict? = some .invalid := by decide
 
--- Stack depth, on both sides: two items are needed.
-example : (run [.int32]).failed = [.stack] := by decide
-example : (run []).failed = [.stack] := by decide
+-- int32 and int64: the box is marked ✗. Two managed pointers: the box does not list add.
+example : (run [int64, int32]).failed = [.table] := by decide
+example : (run [ptr, ptr]).failed = [.table] := by decide
+example : (run [ptr, ptr]).verdict? = some .invalid := by decide
 
--- A value type has no row in the table.
-example : (run [.value, .int32]).failed = [.tracked] := by decide
-example : (run [.value, .int32]).restsOn shape = [.untrackedOperand] := by decide
+-- A managed pointer and an integer: the box is shaded.
+example : (run [int32, ptr]).failed = [.verifiable] := by decide
+example : (run [int32, ptr]).verdict? = some .unverifiable := by decide
 
--- A rejection read off the table rests on the text alone.
-example : (run [.int64, .int32]).restsOn shape = [] := by decide
-example : (run [.int64, .int32]).basis shape = .text := by decide
+-- An unmanaged pointer kept as its own type (F-123): unverifiable, in either place.
+example : (run [int32, star]).failed = [.addresses] := by decide
+example : (run [star, int32]).failed = [.addresses] := by decide
+example : (run [int32, star]).verdict? = some .unverifiable := by decide
+example : (run [int32, star]).restsOn shape
+    = [.own .pointerArithmetic, .ldind .unmanagedPointer] := by decide
 
--- An accepted add rests on the text alone.
-example : (run [.int32, .int32]).restsOn shape = [] := by decide
+-- What add makes of a value loaded from an argument of type int32* under the three readings
+-- of finding F-011: a native int is accepted, and the pointer type is unverifiable.
+example : outcome (run [int32, intermediateIn .working star]) = ni := by decide
+example : outcome (run [int32, intermediateIn .unmanagedNativeAtIntermediate star]) = ni := by decide
+example : outcome (run [int32, intermediateIn .unmanagedAsOwnType star]) = unv := by decide
+
+-- A method pointer has no kind (F-121): invalid, with a managed pointer too.
+example : (run [int32, ftn]).failed = [.operands] := by decide
+example : (run [ftn, int32]).failed = [.operands] := by decide
+example : (run [int32, ftn]).verdict? = some .invalid := by decide
+example : (run [ftn, ptr]).failed = [.operands] := by decide
+example : (run [ftn, ptr]).verdict? = some .invalid := by decide
+
+-- A user-defined value type, a typed reference (F-007) and a generic parameter (F-129).
+example : (run [value, int32]).failed = [.operands] := by decide
+example : (run [int32, .typedref]).failed = [.operands] := by decide
+example : (run [.param 0, .param 0]).failed = [.operands] := by decide
+example : (run [value, int32]).verdict? = some .invalid := by decide
+
+-- An unsigned int32 counts as int32. The result is int32.
+example : run [int32, .integer .w32 true] = .ok (.fallThrough ⟨[int32]⟩) := by decide
+
+-- Each type that a location can have and an intermediate type is not, added to itself: it
+-- counts as the type the CLI tracks for it, and that type is pushed.
+example :
+    ([ .integer .w8 false, .integer .w8 true, .integer .w16 false, .integer .w16 true
+     , .integer .w32 true, .boolean, .character, .boolEnum 0, .charEnum 0
+     , .enumeration 0 .w8 true, .enumeration 0 .w16 false, .enumeration 0 .w32 false
+     ] : List Ty).map (fun t => outcome (run [t, t]))
+      = [i4, i4, i4, i4, i4, i4, i4, i4, i4, i4, i4, i4] := by decide
+example :
+    ([.integer .w64 true, .enumeration 0 .w64 false] : List Ty).map (fun t => outcome (run [t, t]))
+      = [i8, i8] := by decide
+example :
+    ([.integer .native true, .enumeration 0 .native true] : List Ty).map
+        (fun t => outcome (run [t, t])) = [ni, ni] := by decide
+example :
+    ([.f32, .f64] : List Ty).map (fun t => outcome (run [t, t])) = [fl, fl] := by decide
+
+-- A rejection read off the table rests on the finding about the row and column of O, which
+-- the table clause cites. An accepted add rests on the findings that have a reading which
+-- rejects more.
+example : (run [int64, int32]).restsOn shape = [.own .objectOffset] := by decide
+example : (run [int32, int32]).restsOn shape
+    = [ .own .unmanagedKind, .own .genericOperand, .own .pointerArithmetic
+      , .ldind .unmanagedPointer ] := by decide
 
 end Examples
 
