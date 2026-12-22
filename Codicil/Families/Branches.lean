@@ -561,8 +561,8 @@ def FindingId.info : FindingId → Finding
         Does it still stand? Both authors raised the question."
       workingChoice := "It stands: the deletion is of §III.1.7.5 only."
       alternatives :=
-        [ { reading := "The reason given for the deletion, that the constraints were not enforced, \
-              covers item 5 too, and it is no longer a condition."
+        [ { reading := "The reason that the augments document gives for the deletion covers item 5 \
+              too, and it is no longer a condition."
             effect := .acceptsMore } ]
       pending := some "No clause cites this finding. The demand is about the instruction that \
         follows the transfer and about the branches before it, and so about a whole method. The \
@@ -626,7 +626,10 @@ def FindingId.info : FindingId → Finding
         question."
       workingChoice := "No: they are a loose way of writing bne.un and bne.un.s."
       alternatives :=
-        [ { reading := "Yes, an assembler accepts both spellings."
+        [ { reading := "Yes: both are further spellings of the instruction in the assembly syntax. \
+              The grammar of Partition II does not exclude them: it lists no instruction, and for \
+              one it refers to Partition VI (§II.15.4.1, the item Instr), which is not among the \
+              sources that this project reads."
             effect := .acceptsMore } ]
       pending := some "No clause cites this finding. It is about the text form of the \
         instruction, and the rules take the decoded one." }

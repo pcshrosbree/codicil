@@ -1992,7 +1992,7 @@ The augments document deletes the section "Backward branch constraints", and giv
 
 **Other readings.**
 
-- The reason given for the deletion, that the constraints were not enforced, covers item 5 too, and it is no longer a condition. *Effect: it accepts something the working choice rejects.*
+- The reason that the augments document gives for the deletion covers item 5 too, and it is no longer a condition. *Effect: it accepts something the working choice rejects.*
 
 **Ruling.** None yet.
 
@@ -2064,7 +2064,7 @@ The informative §I.12.1.5 names the instructions bne and bne.s. §III.3.14 has 
 
 **Other readings.**
 
-- Yes, an assembler accepts both spellings. *Effect: it accepts something the working choice rejects.*
+- Yes: both are further spellings of the instruction in the assembly syntax. The grammar of Partition II does not exclude them: it lists no instruction, and for one it refers to Partition VI (§II.15.4.1, the item Instr), which is not among the sources that this project reads. *Effect: it accepts something the working choice rejects.*
 
 **Ruling.** None yet.
 

@@ -119,8 +119,9 @@ transition diagrams name the operands without typing them.
 - `stfld` of a value that does not suit the field is invalid, with the exception that `starg` has:
   a native int stored to a field of managed pointer type is correct and unverifiable. This is
   the working choice of finding F-160, which is to be settled with F-109, F-021 and F-001.
-- `brfalse` and `brtrue` on an operand of another type than their Descriptions name, such as an F, are
-  invalid (finding F-203). Their Correctness paragraphs ask only for an item on the stack.
+- `brfalse` or `brtrue` on an operand outside the types it permits, such as an F, is invalid (finding
+  F-203). The Correctness paragraphs of both ask only for an item on the stack. Which types `brtrue`
+  permits is finding F-204, under C-2 below.
 - `endfilter` of a value that is no `int32` is invalid (finding F-214). The Description says that the
   value "shall be of type int32". The Verifiability paragraph names the type again, which does not
   make the condition a weaker one.
