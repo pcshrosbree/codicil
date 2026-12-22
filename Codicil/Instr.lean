@@ -4,7 +4,18 @@ import Codicil.Exceptions.Findings
 import Codicil.Types.Findings
 import Codicil.Groups.Prefixes
 import Codicil.Families.Ldloc
+import Codicil.Families.Ldloca
 import Codicil.Families.Stloc
+import Codicil.Families.Ldarg
+import Codicil.Families.Ldarga
+import Codicil.Families.Starg
+import Codicil.Families.LdcI4
+import Codicil.Families.LdcI8
+import Codicil.Families.Ldnull
+import Codicil.Families.Ldstr
+import Codicil.Families.Dup
+import Codicil.Families.Pop
+import Codicil.Families.Nop
 import Codicil.Families.Add
 import Codicil.Families.Call
 import Codicil.Families.Callvirt
@@ -20,6 +31,14 @@ family alone. This module puts them together: one type of clause and one type of
 finding for every instruction, the rule for an instruction with its prefixes,
 and the checker. Nothing about any instruction is stated here; every line of
 every rule comes from a family or from a shared group.
+
+The clauses and findings are those of every family. The rule for an instruction with its
+prefixes covers the worked families only so far: `ldloc`, `add`, `call`, `callvirt`,
+`leave`, `ldind` and `constrained. callvirt`. Those rules are stated over any type of
+types, and so is the rule for an instruction. The rules for the loads and stores
+(`Codicil/Families/LoadsStores.lean`) are stated over the types of `Codicil/Types/`, and are
+not among the operations here: their clauses are listed, and each rule is run in its own
+module.
 
 Agreement between the checker and the rules is an instance of the theorems of
 `Codicil.Tree`, which hold for every rule.
@@ -39,7 +58,6 @@ inductive Prefix where
 the same value: `ldloc.0`, `ldloc.s 0` and `ldloc 0` are all `ldloc 0`. -/
 inductive Op where
   | ldloc (index : Nat)
-  | stloc (index : Nat)
   | add
   | call (token : Nat)
   | callvirt (token : Nat)
@@ -110,7 +128,7 @@ inductive FindingId where
   | prefixes (f : Prefixes.FindingId)
   | calls (f : Calls.FindingId)
   | ldloc (f : Ldloc.FindingId)
-  | stloc (f : Stloc.FindingId)
+  | loadsStores (f : LoadsStores.FindingId)
   | add (f : Add.FindingId)
   | call (f : Call.FindingId)
   | callvirt (f : Callvirt.FindingId)
@@ -133,7 +151,7 @@ def findingParts : List (List FindingId) :=
   [ (Findings.all (F := Prefixes.FindingId)).map .prefixes
   , (Findings.all (F := Calls.FindingId)).map .calls
   , (Findings.all (F := Ldloc.FindingId)).map .ldloc
-  , (Findings.all (F := Stloc.FindingId)).map .stloc
+  , (Findings.all (F := LoadsStores.FindingId)).map .loadsStores
   , (Findings.all (F := Add.FindingId)).map .add
   , (Findings.all (F := Call.FindingId)).map .call
   , (Findings.all (F := Callvirt.FindingId)).map .callvirt
@@ -150,7 +168,7 @@ instance : Findings FindingId where
     | .prefixes f => Findings.info f
     | .calls f => Findings.info f
     | .ldloc f => Findings.info f
-    | .stloc f => Findings.info f
+    | .loadsStores f => Findings.info f
     | .add f => Findings.info f
     | .call f => Findings.info f
     | .callvirt f => Findings.info f
@@ -166,7 +184,18 @@ instance : Findings FindingId where
 inductive Clause where
   | prefixes (c : Prefixes.Clause)
   | ldloc (c : Ldloc.Clause)
+  | ldloca (c : Ldloca.Clause)
   | stloc (c : Stloc.Clause)
+  | ldarg (c : Ldarg.Clause)
+  | ldarga (c : Ldarga.Clause)
+  | starg (c : Starg.Clause)
+  | ldcI4 (c : LdcI4.Clause)
+  | ldcI8 (c : LdcI8.Clause)
+  | ldnull (c : Ldnull.Clause)
+  | ldstr (c : Ldstr.Clause)
+  | dup (c : Dup.Clause)
+  | pop (c : Pop.Clause)
+  | nop (c : Nop.Clause)
   | add (c : Add.Clause)
   | call (c : Call.Clause)
   | callvirt (c : Callvirt.Clause)
@@ -187,7 +216,18 @@ each family. -/
 def clauseParts : List (List Clause) :=
   [ prefixClauses
   , Clause.of .ldloc
+  , Clause.of .ldloca
   , Clause.of .stloc
+  , Clause.of .ldarg
+  , Clause.of .ldarga
+  , Clause.of .starg
+  , Clause.of .ldcI4
+  , Clause.of .ldcI8
+  , Clause.of .ldnull
+  , Clause.of .ldstr
+  , Clause.of .dup
+  , Clause.of .pop
+  , Clause.of .nop
   , Clause.of .add
   , Clause.of .call
   , Clause.of .callvirt
@@ -199,7 +239,18 @@ instance : Clauses Clause FindingId where
   info
     | .prefixes c => (Clauses.info c).map .prefixes
     | .ldloc c => (Clauses.info c).map .ldloc
-    | .stloc c => (Clauses.info c).map .stloc
+    | .ldloca c => (Clauses.info c).map (WithGroup.elim FindingId.ldloc FindingId.loadsStores)
+    | .stloc c => (Clauses.info c).map .loadsStores
+    | .ldarg c => (Clauses.info c).map .loadsStores
+    | .ldarga c => (Clauses.info c).map .loadsStores
+    | .starg c => (Clauses.info c).map .loadsStores
+    | .ldcI4 c => (Clauses.info c).map .loadsStores
+    | .ldcI8 c => (Clauses.info c).map .loadsStores
+    | .ldnull c => (Clauses.info c).map .loadsStores
+    | .ldstr c => (Clauses.info c).map .loadsStores
+    | .dup c => (Clauses.info c).map .loadsStores
+    | .pop c => (Clauses.info c).map .loadsStores
+    | .nop c => (Clauses.info c).map .loadsStores
     | .add c => (Clauses.info c).map .add
     | .call c => (Clauses.info c).map (WithGroup.elim FindingId.calls FindingId.call)
     | .callvirt c => (Clauses.info c).map (WithGroup.elim FindingId.calls FindingId.callvirt)
@@ -232,7 +283,6 @@ def Instr.base (i : Instr) : Base :=
 
 def Op.shape : Op → Shape Clause
   | .ldloc _ => Ldloc.shape.map .ldloc
-  | .stloc _ => Stloc.shape.map .stloc
   | .add => Add.shape.map .add
   | .call _ => Call.shape.map .call
   | .callvirt _ => Callvirt.shape.map .callvirt
@@ -249,7 +299,6 @@ variable {Ty : Type} [DecidableEq Ty] (E : Env Ty)
 /-- The rule for an operation without prefixes, at address `pc`, in state `s`. -/
 def opRule (pc : Nat) (s : State Ty) : (op : Op) → Rule Clause (Succ Ty) op.shape
   | .ldloc n => (Ldloc.rule E.intermediate E.locals E.localsInit n s).map Clause.ldloc
-  | .stloc n => (Stloc.rule E.VerifierAssignableTo E.locals n s).map Clause.stloc
   | .add => (Add.rule E.kind E.ofNum s).map Clause.add
   | .call token =>
     (Call.rule E.pointee E.VerifierAssignableTo E.intermediate (E.callee token) s).map Clause.call
