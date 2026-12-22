@@ -75,8 +75,12 @@ folder for the draft:
   `ldloc`, with the one finding it cites (F-006), as an example of the format;
 - the shared definitions that the batch builds on, once they are reconciled. From the
   first batch after the reconciliation, `relations-decide`, on, these are the
-  definitions on types (`Codicil/Types/`). The batch `branches` is given the definitions
-  on exception handling (`Codicil/Exceptions/`) as well.
+  definitions on types (`Codicil/Types/`). The batches `branches` and `calls-prefixes`
+  are given the definitions on exception handling (`Codicil/Exceptions/`) as well;
+- for the batch `calls-prefixes`, a module of names (`Codicil/Slice.lean`): the six
+  prefixes, each with its operand as decoded, and the families of the first slice. It
+  says nothing of which instruction a prefix may stand before, which prefixes go
+  together, or what a prefix does.
 
 An author is not given the other worked rules, the other author's draft, or the history
 of the repository. Nor is an author given the findings recorded with those rules or
@@ -106,6 +110,15 @@ wrote where a `leave` may go without seeing those findings or the worked rule, e
 the question of F-020 alone, and it became question 8 of
 [`DIFFERENCES.md`](../DIFFERENCES.md). What the rule for `leave` says beyond where it may
 go, no author has written yet.
+
+The authors of the batch `calls-prefixes` are given the same five modules, so that a rule
+can say whether an instruction lies in a protected block, a filter or a handler. They
+write no rule for `leave`. They write the rules for `call` and `callvirt` and the rule on
+a list of prefixes, and the worked rules for `call` and `callvirt` and for the prefixes
+`constrained.` and `volatile.` are in no author's folder. Of the findings of those worked rules, the files
+these authors are given name one, F-013: the definitions on types say that it is a
+question about what the prefix `constrained.` does with a reference type. They do not
+give its working choice.
 [`scripts/author_copy.py`](../scripts/author_copy.py) builds the folder from the
 manifest and writes a record of every file in it with its SHA-256.
 

@@ -14,3 +14,4 @@ import Codicil.Exceptions.Table
 import Codicil.Exceptions.Regions
 import Codicil.Exceptions.WellFormed
 import Codicil.Exceptions.Flow
+import Codicil.Slice

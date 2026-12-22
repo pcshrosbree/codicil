@@ -3,12 +3,15 @@
 # for a source document its SHA-256 as given in SOURCES.md.
 # The copy holds these files, the batch's brief as BRIEF.md, and an empty Draft
 # folder. It holds nothing else.
-# This is the list for the batch branches. To the list of the batches loads-stores,
-# numeric and objects it adds the shared definitions on exception handling
-# (Codicil/Exceptions/), whole; docs/process.md, section 2, says what its authors see
-# in them. The list of those three batches is this file at commit a827d44. The batch
-# before them, relations-decide, had that list and Codicil/Augments.lean as well, which
-# the definitions on types then imported; its list is this file at commit 1bb2b15.
+# This is the list for the batch calls-prefixes. To the list of the batch branches it
+# adds Codicil/Slice.lean, the names of the six prefixes and of the families of the
+# first slice. The list of branches is this file at commit 1634ecf: to the list of the
+# batches loads-stores, numeric and objects it added the shared definitions on
+# exception handling (Codicil/Exceptions/), whole; docs/process.md, section 2, says
+# what the authors see in them. The list of those three batches is this file at commit
+# a827d44. The batch before them, relations-decide, had that list and
+# Codicil/Augments.lean as well, which the definitions on types then imported; its list
+# is this file at commit 1bb2b15.
 # from	to	sha256
 lean-toolchain	lean-toolchain
 authoring/lakefile.toml	lakefile.toml
@@ -30,6 +33,7 @@ Codicil/Exceptions/Table.lean	Codicil/Exceptions/Table.lean
 Codicil/Exceptions/Regions.lean	Codicil/Exceptions/Regions.lean
 Codicil/Exceptions/WellFormed.lean	Codicil/Exceptions/WellFormed.lean
 Codicil/Exceptions/Flow.lean	Codicil/Exceptions/Flow.lean
+Codicil/Slice.lean	Codicil/Slice.lean
 sources/ECMA-335_6th_edition_june_2012.pdf	sources/ECMA-335_6th_edition_june_2012.pdf	8c1decf6d482f020776a12dd601537e024d5d5f30df130a3ea3bbf3c51adb1d6
 sources/ECMA-335_6th_edition_june_2012.layout.txt	sources/ECMA-335_6th_edition_june_2012.layout.txt	a1b789e9851d38300fd52b68c0261f57d8cec17a9cc597a8b6ffcfeb2da032da
 sources/Ecma-335-Augments@1da9846aeb98.md	sources/Ecma-335-Augments@1da9846aeb98.md	a3442394aa411b1c3fd8bf384cabd13c25b0144e81ac2cf6349f734324d5fe96
