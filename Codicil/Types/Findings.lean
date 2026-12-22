@@ -25,8 +25,8 @@ Three questions are already findings of the library, and are not repeated here:
   `constrained.` read as verifier-assignable-to; it bears on finding F-033 here.
 
 The first rules to use the definitions are those for the loads and stores
-(`Codicil/Families/LoadsStores.lean`). Three clauses of `starg` and `stloc` test
-verifier-assignable-to. They cite F-011 and the fourteen findings here of which some
+(`Codicil/Families/LoadsStores.lean`). The clauses of `starg` and `stloc` that test
+verifier-assignable-to cite F-011 and the fourteen findings here of which some
 reading changes a store: F-030, F-031, F-036 to F-038, F-040, F-041, F-043 to F-047,
 F-049 and F-051. The clauses that say what `ldarg`, `ldarga` and `ldloca` push cite F-011
 and F-037. The other twelve findings are cited by no clause, and the `pending` text of
@@ -283,8 +283,9 @@ def FindingId.info : FindingId → Finding
         pointer is related to another, alone or inside a method signature. Such a pointer can \
         occur only on the stack (the note after the rules of §III.1.8.1.2.3), so no argument or \
         local variable has a type with one in it, and what a load pushes and which stores are \
-        accepted do not depend on the reading. Where the value stored is such a pointer, starg \
-        and stloc reject it under every reading, by the clause that cites finding F-116." }
+        accepted do not depend on the reading. Where the value stored is such a pointer, it \
+        is verifier-assignable-to no type that an argument or a local variable can have, \
+        under the working choice and under the first other reading alike." }
   | .boxedForm =>
     { number := 33
       kind := .ambiguous

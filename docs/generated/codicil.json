@@ -3771,7 +3771,7 @@
      "The rules of §I.8.7 apply to both kinds of managed pointer, each kind kept apart: the element is reduced as rule 2 says, and two controlled-mutability pointers are compatible-with each other as location types when their verification types are identical. A controlled pointer is then compatible-with itself, and never with an ordinary pointer. Neither author took this reading, and the library does not define it. For the loads and stores it changes nothing, for the reason given under the first reading; that too is argued.",
      "effect": "notEstablished"}],
    "pending":
-   "No clause cites this finding. Its readings differ only in how a controlled-mutability pointer is related to another, alone or inside a method signature. Such a pointer can occur only on the stack (the note after the rules of §III.1.8.1.2.3), so no argument or local variable has a type with one in it, and what a load pushes and which stores are accepted do not depend on the reading. Where the value stored is such a pointer, starg and stloc reject it under every reading, by the clause that cites finding F-116.",
+   "No clause cites this finding. Its readings differ only in how a controlled-mutability pointer is related to another, alone or inside a method signature. Such a pointer can occur only on the stack (the note after the rules of §III.1.8.1.2.3), so no argument or local variable has a type with one in it, and what a load pushes and which stores are accepted do not depend on the reading. Where the value stored is such a pointer, it is verifier-assignable-to no type that an argument or a local variable can have, under the working choice and under the first other reading alike.",
    "number": 32,
    "kind": "ambiguous",
    "id": "F-032",
