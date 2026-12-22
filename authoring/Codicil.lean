@@ -9,3 +9,8 @@ import Codicil.Types.Functions
 import Codicil.Types.Relations
 import Codicil.Types.Merge
 import Codicil.Types.Laws
+import Codicil.Exceptions.Findings
+import Codicil.Exceptions.Table
+import Codicil.Exceptions.Regions
+import Codicil.Exceptions.WellFormed
+import Codicil.Exceptions.Flow

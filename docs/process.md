@@ -75,7 +75,8 @@ folder for the draft:
   `ldloc`, with the one finding it cites (F-006), as an example of the format;
 - the shared definitions that the batch builds on, once they are reconciled. From the
   first batch after the reconciliation, `relations-decide`, on, these are the
-  definitions on types (`Codicil/Types/`).
+  definitions on types (`Codicil/Types/`). The batch `branches` is given the definitions
+  on exception handling (`Codicil/Exceptions/`) as well.
 
 An author is not given the other worked rules, the other author's draft, or the history
 of the repository. Nor is an author given the findings recorded with those rules or
@@ -89,6 +90,22 @@ That table records three misprints in the document, with the section each is tak
 mean (findings F-014 to F-016). None bears on what that batch writes. The definitions
 on types no longer import the table, and from the batch `loads-stores` on an author is
 not given it.
+
+The authors of the batch `branches` are given the five modules of the definitions on
+exception handling whole, by a decision of the maintainer of 2026-12-21. They write the
+rule for `leave`, and the worked rule for `leave` is in no author's folder. But the
+modules name four findings of that worked rule where they bear on a definition: F-004,
+F-005, F-010 and F-020. For F-005 and F-010 they say which reading a definition follows.
+For F-020, on whether a `leave` may stay within a filter, a fault handler or a finally
+handler, they state both readings as definitions, say which is the working choice, and
+record an argument that bears on the question. One finding of the modules, F-077, also says
+that the worked rule for `leave` reads a passage as both authors of the definitions read it.
+So these authors see the question of F-020 and its readings before they write the rule.
+The ground of the decision: the two authors of the definitions on exception handling
+wrote where a `leave` may go without seeing those findings or the worked rule, each met
+the question of F-020 alone, and it became question 8 of
+[`DIFFERENCES.md`](../DIFFERENCES.md). What the rule for `leave` says beyond where it may
+go, no author has written yet.
 [`scripts/author_copy.py`](../scripts/author_copy.py) builds the folder from the
 manifest and writes a record of every file in it with its SHA-256.
 
