@@ -530,7 +530,11 @@ def FindingId.info : FindingId → Finding
       alternatives :=
         [ { reading := "The permission has priority: a leave from a catch handler to any \
               instruction of its associated protected block is valid, which admits the leave at \
-              EX4 of Example 3 and a leave into the middle of a nested protected block."
+              EX4 of Example 3 and a leave into the middle of a nested protected block. Read to \
+              the letter, it also admits a leave to a handler nested in that protected block, and \
+              a leave out of a finally handler that is nested in the catch handler, although the \
+              sentence before the permission in §III.3.46 says “It is not valid to use a leave \
+              instruction to exit a finally block.”"
             effect := .acceptsMore } ] }
   | .finallyLastInstruction =>
     { number := 79

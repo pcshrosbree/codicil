@@ -417,7 +417,7 @@ theorem leaveSource2_iff (t : Table Tok) (src tgt : Nat) :
 handler, the target shall be within the same catch handler or filtered handler,
 within the associated protected block, within a protected block that encloses the
 catch handler or filtered handler, the first instruction of a disjoint protected
-block, or not within any protected block." (F-077; the library's F-005.) The
+block, or not within any protected block." (The library's F-005.) The
 permission of §III.3.46 to reach any instruction of the associated try block does
 not override the rules for the other enclosing blocks (F-078). -/
 def LeaveSource3 (t : Table Tok) (src tgt : Nat) : Prop :=

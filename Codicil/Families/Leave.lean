@@ -191,7 +191,8 @@ def Clause.info : Clause → ClauseInfo Cited
         [ .text (std .I [12, 4, 2, 8, 2, 8] "source, rule 1")
         , .text (std .III [3, 46] "Description, paragraph 3 (\"It is not valid to use a leave instruction to exit a finally block.\")")
         , .finding (.own .exitFilter), .finding (.own .withinHandler)
-        , .finding (.own .noVerifiability) ]
+        , .finding (.own .noVerifiability)
+        , .finding (.group (.exceptions .associatedTryPermission)) ]
       leftOut := some "That a leave within a filter, a finally handler or a fault handler is not \
         valid wherever it goes, as §III.3.34 and §III.3.35 have it, is not stated: the working \
         choice of finding F-020." }
@@ -205,6 +206,7 @@ def Clause.info : Clause → ClauseInfo Cited
         , .text (std .III [3, 46] "Description, paragraph 4 (\"The leave instruction can be used to exit multiple nested blocks\")")
         , .finding (.own .noVerifiability)
         , .finding (.group (.exceptions .enclosingProtectedBlock))
+        , .finding (.group (.exceptions .associatedTryPermission))
         , .finding (.group (.exceptions .sharedEnds)) ] }
   | .srcCatch =>
     { kind := requires invalid
@@ -223,7 +225,8 @@ def Clause.info : Clause → ClauseInfo Cited
     { kind := requires invalid
       text := "if the target is within a filter or handler, the source is within the same one"
       sources :=
-        [ .text (std .I [12, 4, 2, 8, 2, 8] "target, rule 1"), .finding (.own .noVerifiability) ] }
+        [ .text (std .I [12, 4, 2, 8, 2, 8] "target, rule 1"), .finding (.own .noVerifiability)
+        , .finding (.group (.exceptions .associatedTryPermission)) ] }
   | .tgtProtected =>
     { kind := requires invalid
       text := "if the target is within a protected block and is not its first instruction, \
@@ -350,6 +353,19 @@ def overlapsHandler : Table Nat := [⟨4, 4, 12, 4, .catch 0⟩, ⟨10, 4, 20, 4
 the protected block of the first entry, 6 to 9, and starts before it. -/
 def overlapsProtected : Table Nat := [⟨6, 4, 12, 4, .catch 0⟩, ⟨4, 4, 20, 4, .catch 0⟩]
 
+/-- **Nested in a catch handler:** an inner protected block over 12 to 17 with a catch handler over 18
+to 21, inside the catch handler, over 12 to 23, of an outer protected block over 0 to 7. -/
+def withinCatch : Table Nat := [⟨12, 6, 18, 4, .catch 0⟩, ⟨0, 8, 12, 12, .catch 0⟩]
+
+/-- **Nested in the protected block of a catch handler:** an inner entry, a protected block over 2 to 3
+with a catch handler over 4 to 5, inside an outer protected block over 0 to 7 with a catch handler
+over 12 to 23. -/
+def handlerWithinTry : Table Nat := [⟨2, 2, 4, 2, .catch 0⟩, ⟨0, 8, 12, 12, .catch 0⟩]
+
+/-- **Nested in a catch handler:** an inner protected block over 13 to 14 with a finally handler over
+15 to 17, inside the catch handler, over 12 to 23, of an outer protected block over 0 to 7. -/
+def finallyWithinCatch : Table Nat := [⟨13, 2, 15, 3, .finally⟩, ⟨0, 8, 12, 12, .catch 0⟩]
+
 /-- An instruction at `address`, in a method with one at every address below 40. The address 33 is
 within a sequence that creates a delegate. -/
 def site (table : Table Nat) (address : Nat) : Site Nat :=
@@ -428,6 +444,30 @@ example : (run disjoint 9 16).failed = [] := by decide
 -- From a catch handler into the middle of a protected block that is not its own.
 example : (run disjoint 9 17).failed = [.srcCatch, .tgtProtected] := by decide
 
+-- From a protected block within a catch handler into the middle of the protected block associated
+-- with that handler: source rule 3 and the target rules allow it, and source rule 2 does not. The
+-- reading of finding F-078 that gives the permission of §III.3.46 priority would accept it. The table
+-- meets the conditions of the library on tables.
+example : Exceptions.wellFormed (site withinCatch 0).code (fun _ => false) withinCatch = true := by decide
+example : (run withinCatch 13 2).failed = [.srcProtected] := by decide
+example : (run withinCatch 13 2).restsOn shape
+    = [ .own .noVerifiability, .group (.exceptions .enclosingProtectedBlock)
+      , .group (.exceptions .associatedTryPermission), .group (.exceptions .sharedEnds) ] := by decide
+
+-- Two more leaves that this reading would accept, each on a table that meets those conditions. From a
+-- catch handler into a handler nested in its associated protected block: target rule 1 alone rejects.
+example : Exceptions.wellFormed (site handlerWithinTry 0).code (fun _ => false) handlerWithinTry = true := by decide
+example : (run handlerWithinTry 13 5).failed = [.tgtHandler] := by decide
+example : (run handlerWithinTry 13 5).restsOn shape
+    = [.own .noVerifiability, .group (.exceptions .associatedTryPermission)] := by decide
+-- Out of a finally handler nested in a catch handler, to the protected block associated with the catch
+-- handler: source rule 1 alone rejects.
+example : Exceptions.wellFormed (site finallyWithinCatch 0).code (fun _ => false) finallyWithinCatch = true := by decide
+example : (run finallyWithinCatch 16 2).failed = [.srcSealed] := by decide
+example : (run finallyWithinCatch 16 2).restsOn shape
+    = [ .own .exitFilter, .own .withinHandler, .own .noVerifiability
+      , .group (.exceptions .associatedTryPermission) ] := by decide
+
 -- The readings of "disjoint" in finding F-005 can differ only on a table that
 -- §I.12.4.2.7 forbids. The rule follows the working choice: the block is disjoint from
 -- the handler. From the first handler to the first instruction of the block that
@@ -449,7 +489,8 @@ example : (run overlapsProtected 7 8).failed = [.srcProtected] := by decide
 example : (run filtered 9 30).failed = [.srcSealed] := by decide
 example :
     (run filtered 9 30).restsOn shape
-      = [.own .exitFilter, .own .withinHandler, .own .noVerifiability] := by decide
+      = [ .own .exitFilter, .own .withinHandler, .own .noVerifiability
+        , .group (.exceptions .associatedTryPermission) ] := by decide
 
 -- An accepted leave rests on the findings that have a reading which would reject
 -- more: the ones about a leave within a handler, about blocks that share a start or an end, about
