@@ -23,11 +23,13 @@ procedure. Where a step has not been carried out yet, it says so.
 
 ## 1. Who does what
 
-- **The maintainer** decides every open question. A decision is a *ruling*. It is
-  recorded as data in the library, and [`RULINGS.md`](../RULINGS.md) is generated from
-  that data. The maintainer rules at once where the text decides. Where the text is
-  ambiguous or in conflict, the finding stays open under its working choice until its
-  cases have been observed (section 5).
+- **The maintainer** decides every open question. A decision that chooses a reading is a
+  *ruling*. It is recorded as data in the library, and [`RULINGS.md`](../RULINGS.md) is
+  generated from that data. The maintainer rules at once where the text decides. Where the
+  text is ambiguous or in conflict, the finding stays open under its working choice until
+  its cases have been observed (section 5). The maintainer may also keep or change a
+  working choice and leave the finding open; such a decision is recorded with the question
+  it answers, and is not a ruling.
 - **Two authors** draft each batch (a group of definitions or rules drafted together;
   section 2). They are AI models of two different families. Each
   works alone, from the sources.

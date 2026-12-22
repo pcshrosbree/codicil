@@ -98,10 +98,13 @@ def FindingId.info : FindingId → Finding
         to any other (`unmanaged_byref_pointer`), and may be stored where the other is expected. \
         The unmanaged pointer types themselves are related in the same way under this choice \
         (`unmanaged_native_both`). The finding stays open for observation. Request OR-021 has \
-        cases on the stores, and request OR-016 has one on arithmetic. One exception to what \
-        follows about the other readings: each accepts a store that this choice rejects if a \
+        cases on the stores, and request OR-016 has one on arithmetic. What follows about the \
+        other readings is said of a program in which no type is declared to implement, as an \
+        interface, an unmanaged pointer type or a managed pointer to one. The library's type \
+        of programs admits such a declaration, and no interface is such a type. There is one \
+        exception besides: each other reading accepts a store that this choice rejects if a \
         generic parameter X is constrained to an unmanaged pointer type, or to a managed pointer \
-        to one. Take X constrained to \
+        to one. Take X whose only constraint is \
         int32*, and a store of boxed X to a slot of type int32*. Under each other reading int32* \
         is its own verification type, and rule 8 of verifier-assignable-to takes boxed X to it. \
         Under this choice the slot has the verification type native int, and no rule takes \
@@ -131,10 +134,9 @@ def FindingId.info : FindingId → Finding
               native int&. The store of that address to a slot of type int32*& is accepted, as \
               under the working choice. A managed pointer to one unmanaged pointer type may not \
               be stored as a managed pointer to another. So the reading rejects some stores that \
-              the working choice accepts. It accepts none that the working choice rejects, except \
-              where a generic parameter is constrained to an unmanaged pointer type or to a \
-              managed pointer to one, as the working choice above says \
-              (`verifier_working_of_other` and `pushed_alike`)."
+              the working choice accepts. It accepts none that the working choice rejects, in a \
+              program of the kind that the working choice above names and with the exception \
+              given there (`verifier_working_of_other` and `pushed_alike`)."
             effect := .rejectsMore }
         , { reading := "An unmanaged pointer type is its own verification type, by rule 3 of the \
               definition in §I.8.7, and only its intermediate type is native int \
@@ -146,7 +148,7 @@ def FindingId.info : FindingId → Finding
               choice accepts, is rejected. A managed pointer to one unmanaged pointer type may \
               not be stored as a managed pointer to another. So this reading too rejects some \
               stores that the working choice accepts. It accepts none that the working choice \
-              rejects, with the exception given for the reading before it \
+              rejects, in a program of the same kind and with the same exception \
               (`verifier_working_of_other`)."
             effect := .rejectsMore } ] }
   | .addressKind =>

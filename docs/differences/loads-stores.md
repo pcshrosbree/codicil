@@ -476,10 +476,14 @@ stored where a managed pointer to another is expected. The two unmanaged pointer
 themselves were already related in this way under the working choice. Under each other
 reading that store is rejected.
 
-Each other reading now rejects some stores that the working choice accepts. It accepts none
-that the working choice rejects, with one exception. The exception needs a generic parameter
-constrained to an unmanaged pointer type, or to a managed pointer to one. Take a parameter `X`
-constrained to `int32*`, and a store of boxed `X` to a slot of type `int32*`. Each other reading accepts it, by rule 8 of
+Each other reading now rejects some stores that the working choice accepts. This is said
+of a program in which no type is declared to implement, as an interface, an unmanaged
+pointer type or a managed pointer to one. The library's type of programs admits such a
+declaration, and no interface is such a type. In such a program each other reading accepts no
+store that the working choice rejects, with one exception. The exception needs a generic
+parameter constrained to an unmanaged pointer type, or to a managed pointer to one. Take a
+parameter `X` whose only constraint is `int32*`, and a store of boxed `X` to a slot of type
+`int32*`. Each other reading accepts it, by rule 8 of
 verifier-assignable-to. The working choice rejects it, because the slot has the verification
 type `native int` (`boxed_param_unmanaged_constraint` in `Codicil/Types/Laws.lean`). Whether a
 program may declare such a constraint is not settled, as for F-031 above. For a program that
