@@ -175,13 +175,9 @@ def machinery : List Name :=
   [ `Codicil.Tree, `Codicil.Source, `Codicil.Family, `Codicil.Registry
   , `Codicil.Augments, `Codicil.Unowned ]
 
-/-- What the prefix lines of an instruction's rule are built from, beside the
-lines of the group: the function that puts them in front of a rule, the two that
-say which prefixes an instruction has, and the one that says which rule the lines
-stand in front of. -/
-def prefixRoots : List Name :=
-  [ `Codicil.prefixRule, `Codicil.Instr.hasVolatile, `Codicil.Instr.hasConstrained
-  , `Codicil.Instr.base ]
+/-- The rule on the list of prefixes alone, beside the functions that put its lines
+in front of another rule. -/
+def prefixRoots : List Name := [ `Codicil.Prefixes.rule ]
 
 /-- The definitions, structures and inductive types that the given declarations
 use, as written. The types of clause and finding identifiers are left out: the
@@ -229,15 +225,17 @@ def lineWith (text token : String) : Option String :=
 /-- The declarations whose lines state the clauses of a shared group. -/
 def builders (group : String) : List Name :=
   match group with
-  | "calls" => [`Codicil.Calls.methodLines, `Codicil.Calls.argsLine, `Codicil.Calls.noByrefReturnLine]
-  | "prefixes" =>
-    [`Codicil.Prefixes.kindLines, `Codicil.Prefixes.togetherLine, `Codicil.Prefixes.transparentLine]
+  | "calls" =>
+    [ `Codicil.Calls.beforeLines, `Codicil.Calls.methodLines, `Codicil.Calls.stackLines
+    , `Codicil.Calls.resultLine ]
+  | "prefixes" => [`Codicil.Prefixes.kindLines, `Codicil.Prefixes.lines]
   | _ => []
 
 /-- Where a clause is stated: the declarations to search, and the token that
 marks its line. -/
 def whereStated (c : Clause) : List Name × String :=
   match words c with
+  | ["prefixes", "record"] => (prefixRoots, "Clause.record")
   | ["prefixes", ctor, _] => (builders "prefixes", s!"(emb (.{ctor} k))")
   | ["prefixes", ctor] => (builders "prefixes", s!"(emb .{ctor})")
   | [_, "calls", ctor] => (builders "calls", s!"(emb .{ctor})")
@@ -324,8 +322,8 @@ def collect : CommandElabM Json := do
       , ("openPoints", strs points)
       , ("findings", strs ((f.shape.clauses.flatMap Clauses.findingsOf).eraseDups.map fun x =>
           (Findings.info x).id)) ]
-  -- The prefix lines as they stand in front of a rule when both prefixes are present.
-  let prefixed := prefixShape true true (Ldind.shape.map .ldind)
+  -- The lines on the list of prefixes, as they stand in the rule for the list alone.
+  let prefixed := Prefixes.shape.map Clause.prefixes
   for c in prefixClauses do
     let line := ((prefixed.lines.find? fun (d, _) => d == c).map (·.2)).getD ""
     let ns := (((prefixed.needs.find? fun (d, _) => d == c).map (·.2)).getD []).filter
