@@ -46,7 +46,8 @@ def Clause.info : Clause → ClauseInfo Cited
         [ .text (std .III [4, 6] "Description, paragraph 1, sentences 2-3")
         , .text (std .I [8, 2, 4] "the list of boxable types, and the sentence after it")
         , .finding (.own .isinstTarget)
-        , .finding (.types .referenceTypes) ] }
+        , .finding (.types .referenceTypes)
+        , .finding (.types .boxedForm) ] }
   | .stack =>
     { kind := requires invalid
       text := "the stack holds a value, obj"
@@ -123,7 +124,7 @@ theorem wellKinded : shape.wellKinded = true := by decide
 theorem findingsCited :
     family.findingsCited
       ([ .own .isinstTarget, .own .isinstResult, .own .uninitThis, .types .referenceTypes
-       , .numeric .genericOperand ]) = true := by decide
+       , .types .boxedForm, .numeric .genericOperand ]) = true := by decide
 
 /-- No validity clause of this rule needs a verifiability clause. -/
 theorem crossVerdict : shape.crossVerdict = [] := by decide
@@ -171,6 +172,10 @@ example : (run int32 root).restsOn shape |>.contains (.own .isinstResult) := by 
 -- Types that no object is an instance of (F-147): invalid.
 example : (run (.byref int32) root).failed = [.target] := by decide
 example : (run .typedref root).failed = [.target] := by decide
+example : (run .typedref root).restsOn shape
+    = [.own .isinstTarget, .types .referenceTypes, .types .boxedForm] := by decide
+-- F-033 is ruled on, by the text (R-002).
+example : (Findings.info (Cited.types .boxedForm)).basis = .ruling .text := by decide
 example : (run .void root).failed = [.target] := by decide
 example : (run ftn root).failed = [.target] := by decide
 example : (run ftn root).verdict? = some .invalid := by decide

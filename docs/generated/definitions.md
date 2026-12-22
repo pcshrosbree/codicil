@@ -972,7 +972,7 @@ def HasField (p : Program) (rd : Reading) (obj : Ty) (f : Field) : Prop :=
 - §III.4.6, Description, paragraph 1 ([§III.4.6](by-section.md#III.4.6))
 - §I.8.2.4, the paragraph that defines nullable types, the list of boxable types and the sentence after it ([§I.8.2.4](by-section.md#I.8.2.4))
 
-**Depends on.** [F-147](by-finding.md#f-147), [F-148](by-finding.md#f-148).
+**Depends on.** [F-033](by-finding.md#f-033), [F-147](by-finding.md#f-147), [F-148](by-finding.md#f-148).
 
 **Written by.** Two blind authors: each drafted the definition from the sources without seeing the other's draft, and the two drafts were reconciled.
 

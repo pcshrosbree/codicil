@@ -631,13 +631,6 @@ def boxedParameterPoint : String :=
     ldflda. The note of §II.9.11 supposes that such an access is possible once the value is boxed. \
     Finding F-152."
 
-/-- The point that is open for each instruction that asks whether a type can be boxed. -/
-def boxedFormPoint : String :=
-  "Whether the type named can be boxed is tested by a shared definition (`Boxable`), which \
-    follows ruling R-002: a typed reference has none. The clause does not cite finding F-033, on \
-    which the ruling was made. The citation waits for the next revision of the findings of the \
-    shared definitions."
-
 /-- The open points against each family's rule, by the family's name. -/
 def openPoints : List (String × List String) :=
   [ ("stloc",
@@ -770,9 +763,9 @@ def openPoints : List (String × List String) :=
          list leaves out cgt.un and whose footnote admits it. The table is read with the \
          footnote. No rule depends on it yet. Finding F-134." ])
   , ("conv", numericOpenPoints)
-  , ("box", [objectMarkPoint "F-140", boxedFormPoint])
+  , ("box", [objectMarkPoint "F-140"])
   , ("initobj", [widthPoint "F-144"])
-  , ("isinst", [objectMarkPoint "F-140", boxedFormPoint])
+  , ("isinst", [objectMarkPoint "F-140"])
   , ("ldflda", [objectMarkPoint "F-154", boxedParameterPoint])
   , ("stfld",
       [ objectMarkPoint "F-159"

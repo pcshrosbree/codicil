@@ -27,12 +27,13 @@ of `starg` and `stloc` that test
 verifier-assignable-to cite F-011 and the fourteen findings here of which some
 reading changes a store: F-030, F-031, F-036 to F-038, F-040, F-041, F-043 to F-047,
 F-049 and F-051. The clauses that say what `ldarg`, `ldarga` and `ldloca` push cite F-011
-and F-037. The clause that tests delegate-assignable-to cites F-052. The other eleven
+and F-037. The clause that tests delegate-assignable-to cites F-052. Rules that ask whether a
+type has a boxed form cite F-033. The other ten
 findings are cited by no clause, and the `pending` text of each says why
 (`findings_pending` lists them). F-028, F-029, F-034 and F-035 are about the
-merge, which no rule uses yet. F-032, F-033, F-039, F-042, F-048 and F-050 have readings
+merge, which no rule uses yet. F-032, F-039, F-042, F-048 and F-050 have readings
 that change no verdict of a load or a store. F-053 is about a relation that the library
-does not define. A reading marked `notEstablished` in one of the six says what was
+does not define. A reading marked `notEstablished` in one of the five says what was
 worked out for the loads and stores. Where a finding says that a statement is argued, the
 library has no proof of it.
 
@@ -302,7 +303,8 @@ def FindingId.info : FindingId → Finding
         , std .I [8, 6, 1, 3] "paragraph 4 (\"It shall not be boxed\")"
         , .augment "Ref Fields" "I.8.6.1.3" .I [8, 6, 1, 3]
         , std .I [8, 6, 1, 1] "paragraph 1, to which the augments document adds the paragraphs on the typed reference"
-        , .augment "Ref Fields" "I.8.6.1.1" .I [8, 6, 1, 1] ]
+        , .augment "Ref Fields" "I.8.6.1.1" .I [8, 6, 1, 1]
+        , .augment "Ref Fields" "I.8.2.1.1 Managed pointers and related types" .I [8, 2, 1, 1] ]
       summary := "Rules 6 and 7 of verifier-assignable-to speak of \"boxed V\". What is the boxed \
         form of a type that is neither a value type nor a generic parameter, such as a class \
         C, and what is it verifier-assignable-to? §III.2.1 speaks of \"a boxed thisType\" where \
@@ -325,28 +327,30 @@ def FindingId.info : FindingId → Finding
         typeTok.\""
       alternatives :=
         [ { reading := "Author 1's: rule 6 takes the base class of whatever V is, so boxed C, for a \
-              class C extending B, is verifier-assignable-to B. No instruction produces the \
-              boxed form of a class, so whether a verdict changes depends on how a rule forms \
-              \"a boxed thisType\" for a reference type (finding F-013). For the loads and \
-              stores it changes nothing: rule 6 applies only to a value whose own type is boxed \
-              C, and no load or store meets one. That is argued, and not proved in the library. \
-              It changes no verdict of the rules written so far for arithmetic, comparison and \
-              conversion instructions, since the readings differ on no type that is ever on the \
-              stack; that too is argued."
-            effect := .notEstablished }
+              class C extending B, is verifier-assignable-to B. This differs from the ruled reading \
+              only for a value whose type is the boxed form of a class, or of another type that has \
+              none by the ruling. No instruction produces such a value, so no valid program supplies \
+              one. On such a value the reading adds relations and removes none. That is argued, and \
+              not proved in the library. Whether a rule forms \"a boxed thisType\" for a reference \
+              type is the question of finding F-013."
+            effect := .acceptsMore }
         , { reading := "Author 2's: every boxed type other than a boxed enumeration or generic parameter \
               has System.ValueType as its base, so boxed C is verifier-assignable-to \
-              System.ValueType and not to B. The same holds of its effect, on the loads and \
-              stores and elsewhere."
-            effect := .notEstablished }
+              System.ValueType and not to B. What is said of the first reading holds of this one: \
+              it differs from the ruled reading only for such a value, no valid program supplies \
+              one, and it adds relations and removes none (argued). The question of finding F-013 is \
+              apart here too."
+            effect := .acceptsMore }
         , { reading := "A typed reference has a boxed form like any other value type, with the base \
               System.ValueType, as \"For every value type\" in §I.8.2.4 says when read alone. \
-              The definitions were written so before the ruling. No box instruction may be \
-              applied to a typed reference, so no load or store meets a value of that type, and \
-              for them the reading changes nothing (argued). The same holds of the rules written \
-              so far for arithmetic, comparison and conversion instructions (argued). Whether a \
-              verdict of another rule changes is not established."
-            effect := .notEstablished } ]
+              The definitions were written so before the ruling. Where a rule asks whether a type \
+              has a boxed form, a typed reference then meets the condition, and under the ruled \
+              reading it does not. The sources have a sentence of their own on byref-like types and \
+              box, which this reading leaves as it is: the augments document \
+              says that typed references \"are byref-like types\" (§I.8.2.1.1), and §III.4.1 says \
+              that \"The type operand typeTok shall not be a byref-like type.\" That is argued, and \
+              not proved in the library."
+            effect := .acceptsMore } ]
       ruling := some
         { number := 2
           date := "2026-12-20"
@@ -355,16 +359,7 @@ def FindingId.info : FindingId → Finding
           note := "The maintainer's words: \"A reference type has no boxed form; boxing it \
             gives the type itself (§III.4.1).\" The ruling also asked that a typed reference \
             have no boxed form if §I.8.2.4 excludes typed references from the boxable types. \
-            It does, and the definitions were changed (`BoxableValue`)." }
-      pending := some "No clause cites this finding. Its readings differ only for a value on the stack whose \
-        type is the boxed form of a class or of a typed reference, and no instruction pushes \
-        one: boxing a reference type gives the type itself (§III.4.1), and a typed reference \
-        shall not be boxed. Rules 6 and 7 do not reach inside a method signature, whose \
-        parameters are compared by assignable-to. So no load or store depends on the reading. \
-        Nor does a verdict of the rules written so far for arithmetic, comparison and conversion \
-        instructions, since the readings differ on no type that is ever on the stack; that is \
-        argued. \
-        What constrained. does with a reference type is the question of finding F-013." }
+            It does, and the definitions were changed (`BoxableValue`)." } }
   | .mergeNotLeast =>
     { number := 34
       kind := .failedLaw
@@ -954,11 +949,11 @@ theorem findings_numbered :
 theorem findings_have_readings : findingsHaveReadings FindingId = true := by decide
 
 /-- The findings that say why no clause cites them. A clause cites each of the other
-fifteen; `findings_cited_or_pending` in `Codicil/Registry.lean` checks
+sixteen; `findings_cited_or_pending` in `Codicil/Registry.lean` checks
 that. -/
 theorem findings_pending :
     (FindingId.all.filter fun f => (FindingId.info f).pending.isSome)
-      = [ .closestSupertype, .boxedParamObjectType, .controlledPointers, .boxedForm
+      = [ .closestSupertype, .boxedParamObjectType, .controlledPointers
         , .mergeNotLeast, .mergeNotComplete, .pointerElementAssignable, .floatStackType
         , .transientDomains, .builtinEnumeration, .covariantReturnRule ] := by
   decide

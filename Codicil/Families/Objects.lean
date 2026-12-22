@@ -862,7 +862,8 @@ def FindingId.info : FindingId → Finding
         , std .III [3, 41] "Verifiability"
         , std .III [1, 8, 1, 5] "the concluding note (\"See Partition II for the signature of delegates and a validity requirement regarding the signature of the method used in the constructor\")"
         , std .II [14, 6] "the paragraph after the example, last sentence (\"with a signature that matches that of the delegate class being instantiated\")"
-        , std .II [14, 6, 1] "the sentence before the list of conditions (\"Delegates can only be verifiably bound to target methods where\")" ]
+        , std .II [14, 6, 1] "the sentence before the list of conditions (\"Delegates can only be verifiably bound to target methods where\")"
+        , std .I [8, 9, 3] "paragraph 1 (\"methods on particular objects that are delegate-assignable-to (§II.14.6.1) the signature of the delegate\")" ]
       summary := "The constructor of a delegate has a second parameter of type native int, and takes \
         a method pointer for it. The Correctness paragraph of newobj asks that each argument be \
         assignable-to its parameter, and no rule relates a method pointer to native int. Which \
@@ -1558,7 +1559,8 @@ def objectsStated : List (Stated FindingId) :=
         [ std .III [4, 1] "Verifiability, sentences 2-3"
         , std .III [4, 6] "Description, paragraph 1"
         , std .I [8, 2, 4] "the paragraph that defines nullable types, the list of boxable types and the sentence after it" ]
-      findings := [ .isinstTarget, .isinstResult ] } ]
+      findings := [ .isinstTarget, .isinstResult ]
+      elsewhere := [33] } ]
 
 /-! ## Types and decisions that the examples use -/
 

@@ -52,7 +52,8 @@ def Clause.info : Clause → ClauseInfo Cited
         [ .text (std .III [4, 1] "Correctness, sentence 2 (\"The type operand typeTok shall represent a boxable type (§I.8.2.4).\")")
         , .text (std .I [8, 2, 4] "the list of boxable types, and the sentence after it (\"The type System.Void is never boxable.\")")
         , .text (.augment "Ref Fields" "I.8.6.1.1" .I [8, 6, 1, 1])
-        , .finding (.types .referenceTypes) ] }
+        , .finding (.types .referenceTypes)
+        , .finding (.types .boxedForm) ] }
   | .byrefLike =>
     { kind := requires unverifiable
       text := "the type is not byref-like, nor a generic parameter that allows byref-like types"
@@ -155,7 +156,7 @@ theorem wellKinded : shape.wellKinded = true := by decide
 theorem findingsCited :
     family.findingsCited
       ([ .own .byrefLikeBox, .own .uninitThis, .own .boxReference, .types .referenceTypes
-       , .loads .controlledUse ] ++ relationFindings) = true := by decide
+       , .types .boxedForm, .loads .controlledUse ] ++ relationFindings) = true := by decide
 
 /-- No validity clause of this rule needs a verifiability clause. -/
 theorem crossVerdict : shape.crossVerdict = [] := by decide
@@ -174,9 +175,10 @@ open Siblings Objects.Examples
 open Codicil.Numeric (int32 int64 nativeInt)
 open Codicil.Numeric.Examples (ftn value)
 
-/-- The value type 9 is byref-like, and the generic parameter 9 allows byref-like types. -/
+/-- The value type 9 is byref-like, and so is a typed reference (the augments document,
+§I.8.2.1.1). The generic parameter 9 allows byref-like types. -/
 def byrefLike : Ty → Bool
-  | .named .value 9 _ | .param 9 => true
+  | .named .value 9 _ | .typedref | .param 9 => true
   | _ => false
 
 /-- box `t` of the value `v`, over a null. -/
@@ -206,9 +208,12 @@ example : (@rule program .working nullable byrefLike .typeDef none false ⟨[]�
 example : (@rule program .working nullable byrefLike .typeDef none true ⟨[.controlled int32]⟩
     noSecond).run.failed = [.notControlled, .initialized, .type] := by decide
 
--- Types that are not boxable: a managed pointer, a typed reference, void, an unmanaged pointer.
+-- Types that are not boxable: a managed pointer, a typed reference, void, an unmanaged pointer. A
+-- typed reference is byref-like as well.
 example : (run (.byref int32) (.byref int32)).failed = [.boxable] := by decide
-example : (run .typedref .typedref).failed = [.boxable] := by decide
+example : (run .typedref .typedref).failed = [.boxable, .byrefLike] := by decide
+example : (run .typedref .typedref).restsOn shape
+    = [.types .referenceTypes, .types .boxedForm, .own .byrefLikeBox] := by decide
 example : (run .void .void).failed = [.boxable] := by decide
 example : (run (.unmanaged int32) nativeInt).failed = [.boxable] := by decide
 example : (run (.unmanaged int32) nativeInt).verdict? = some .invalid := by decide

@@ -138,9 +138,10 @@ open Siblings Objects.Examples
 open Codicil.Numeric (int32 int64 nativeInt)
 open Codicil.Numeric.Examples (ftn value)
 
-/-- The value type 9 is byref-like, and the generic parameter 9 allows byref-like types. -/
+/-- The value type 9 is byref-like, and so is a typed reference (the augments document,
+§I.8.2.1.1). The generic parameter 9 allows byref-like types. -/
 def byrefLike : Ty → Bool
-  | .named .value 9 _ | .param 9 => true
+  | .named .value 9 _ | .typedref | .param 9 => true
   | _ => false
 
 /-- newarr `t` with a count of type `n`, over a null. -/
@@ -157,9 +158,10 @@ example : run (.unmanaged int32) int32
 example : (rule byrefLike .methodDef (some int32) ⟨[int32]⟩).run.failed = [.token] := by decide
 example : (rule byrefLike .typeDef none ⟨[int32]⟩).run.failed = [.type] := by decide
 
--- A managed pointer type, a typed reference and void: invalid.
+-- A managed pointer type, a typed reference and void: invalid. A typed reference is byref-like as
+-- well.
 example : (run (.byref int32) int32).failed = [.element] := by decide
-example : (run .typedref int32).failed = [.element] := by decide
+example : (run .typedref int32).failed = [.element, .notByrefLike] := by decide
 example : (run .void int32).failed = [.element] := by decide
 example : (run .void int32).verdict? = some .invalid := by decide
 

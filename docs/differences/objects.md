@@ -541,7 +541,7 @@ verifiable code. Request [OR-029](../../observations/requests/OR-029.md) has cas
 | F-175 | May `ldtoken` name a literal field? | a reader, after the reconciliation | `ldtoken` |
 
 F-141, F-149 and F-160 name convention C-1, F-147 and F-157 name C-2, and F-165 and F-167 name C-3.
-The clauses of the batch also cite twenty-four earlier findings: eighteen on the shared
+The clauses of the batch also cite twenty-five earlier findings: nineteen on the shared
 definitions and `ldind`, three on the loads and stores (F-106, F-107 and F-116), and three on the numeric
 instructions (F-121, F-122 and F-129).
 
@@ -561,6 +561,9 @@ instructions (F-121, F-122 and F-129).
   define the relation. `newobj` now defines it as printed, and the clause `newobj.signature` cites
   the finding. The effect of its two other readings has been worked out. Each rejects some delegates
   that the printed rule accepts, and accepts some that it rejects.
+- **F-033**, on what has a boxed form. The maintainer has ruled on it (R-002). It was pending, and the
+  effect of each of its three other readings was not established. They have been worked out: each
+  accepts more. The clauses `box.boxable` and `isinst.target` cite the finding.
 
 The rule for an instruction with its prefixes (`Codicil/Instr.lean`) included the third draft of
 `ldind`. The reconciled `ldind` uses the library's own types and the definitions on them. The rule with
@@ -603,9 +606,9 @@ Each change was run against that family's examples.
 
 | Family | Examples | Changes | Noticed by an example |
 |---|---|---|---|
-| `box` | 30 | 27 | 27 |
+| `box` | 31 | 27 | 27 |
 | `initobj` | 37 | 23 | 23 |
-| `isinst` | 25 | 28 | 28 |
+| `isinst` | 27 | 28 | 28 |
 | `ldflda` | 46 | 40 | 40 |
 | `ldsfld` | 15 | 9 | 9 |
 | `stfld` | 56 | 50 | 50 |
@@ -616,12 +619,13 @@ Each change was run against that family's examples.
 | `newobj` | 78 | 59 | 59 |
 | `stelem` | 29 | 31 | 31 |
 | `ldtoken` | 10 | 15 | 15 |
-| **All** | **444** | **374** | **374** |
+| **All** | **447** | **374** | **374** |
 
 In the first run seven changes were noticed by no example, two in `initobj` and five in `stfld`. An
 example was added for each. After the two reads described below, the changes were run again for the
 nine families whose rules had changed, with twenty-seven more changes and as many more examples. For
-every change, at least one example noticed it. The counts above are those after the reads.
+every change, at least one example noticed it. The counts above are those after the reads,
+with three examples on F-033 that were added later.
 
 **What a reader can check, and what this page only reports.** The examples and the theorems are in
 the repository. Building the library checks them, and the examples can be counted there. The
@@ -693,18 +697,24 @@ the assembly in two of the requests.
 - **F-171.** That the name of the type `newobj` pushes changes no verdict.
 - **F-174.** That it makes no difference which of two relations the words
   "(array-element-)compatible-with" mean, for a value of a reference type.
-- **The findings of the shared definitions that no clause cites.** The texts of F-032, F-033, F-039,
-  F-042, F-048 and F-050 argue that none of their readings changes a verdict of the loads, the stores
-  and the numeric rules. **For these thirteen families that has not been worked out.** This is what is
-  known:
-  - *F-033.* `box` and `isinst` test whether the type named can be boxed (`Boxable`), and for a typed
-    reference only that test fails. So the two clauses depend on the answer to F-033. The maintainer
-    has ruled on it (R-002): a typed reference has no boxed form. No clause cites F-033 yet, and that
-    is an open point of the two rules.
+- **F-033.** The effects of its other readings on `box` and `isinst`. `box.boxable` and `isinst.target`
+  cite the finding, because both ask whether the type named has a boxed form, and the maintainer has
+  ruled on that (R-002). A typed reference has none, and fails both clauses. In `isinst` it fails no
+  other. In `box` it also fails the test for byref-like types, since the augments document says that
+  typed references "are byref-like types". The effects of the other readings were worked out in this
+  batch. What `constrained.` does with a reference type stays the question of F-013.
+- **The findings of the shared definitions that no clause cites.** The texts of F-032, F-039, F-042,
+  F-048 and F-050 argue that none of their other readings changes a verdict of the loads and the stores.
+  (The text of F-039 speaks of stores only.) The texts of F-032 and F-042 argue the same of the numeric
+  rules. The other three do not mention those rules. **For these thirteen families it has not been worked
+  out.** This is what is known:
   - *F-042.* For a floating-point value and a vector of `float64`, one condition of `stelem.ref` would
     come out differently under the other reading. The instruction is invalid under both.
   - *F-048.* For a delegate, `newobj` compares the result type of the delegate with that of the target
-    by assignable-to. A result type may be `void`, which no location has. F-047 has that question.
+    by assignable-to. A result type may be `void`, which no location has. So one cannot argue that these
+    rules compare only types that a location can have, as an earlier form of this page did. But `void`
+    shows no difference under F-048, since it is not one of the types that occur only on the stack. A
+    `void` result is the question of F-047.
   - *F-032, F-039 and F-050.* No such case was found. That is a search, and not an argument.
 
 ## Two points that are open
