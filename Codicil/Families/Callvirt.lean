@@ -116,7 +116,8 @@ def Clause.info : Clause → ClauseInfo Cited
         [ .text (std .III [2, 1] "Description, the three cases of thisType")
         , .text (std .I [8, 2, 4] "the list of boxable types")
         , .text (.augment "ByRefLike types in generics" "III.2.1" .III [2, 1])
-        , .finding (.own .constrainedDomain) ]
+        , .finding (.own .constrainedDomain)
+        , .finding (.objects (.types .boxedForm)) ]
       leftOut := some "That thisType is byref-like and does not implement the method is a cause of an \
         exception when the program runs, and is not tested." }
   | .takesThis =>
@@ -157,7 +158,8 @@ def Clause.info : Clause → ClauseInfo Cited
         , .text (std .III [1, 8, 1, 1] "the paragraph \"In the verification semantics\"")
         , .text (std .III [4, 1] "Verifiability, sentences 2-3")
         , .text (.augment "Default Interface Methods" "Proposed specification change" .III [2, 1])
-        , .finding (.own .subclass) ]
+        , .finding (.own .subclass)
+        , .finding (.objects (.types .boxedForm)) ]
         ++ targetFindings.map fun f => .finding (.objects f) }
   | .notUninit =>
     { kind := requires unverifiable
@@ -267,7 +269,7 @@ theorem findingsCited :
       , .own .framePointers, .own .tailFault, .own .tailCrossReference, .own .tailFallsThrough
       , .own .voidResult, .own .uninitThis, .own .callvirtStatic, .own .callvirtConstructor
       , .own .constrainedDomain, .own .endInvoke, .own .genericConstraints, .own .access
-      , .own .explicitThis, .own .globalMethod ] = true := by decide
+      , .own .explicitThis, .own .globalMethod, .objects (.types .boxedForm) ] = true := by decide
 
 /-- No validity clause of this rule needs a verifiability clause. -/
 theorem crossVerdict : shape.crossVerdict = [] := by decide
@@ -418,6 +420,40 @@ theorem to_boxed {f : Fact} (h : Holds program .working f) :
 /-- A boxed int32 is not related to a boxed value type that is declared. -/
 theorem boxed_int32_not_boxed : ¬ Verifier program (.boxed int32) (.boxed value) := fun h => by
   cases to_boxed h _ rfl
+
+/-- In `Siblings.program`, under the working choices, a typed reference is related to nothing but
+itself. -/
+theorem from_typedref {f : Fact} (h : Holds program .working f) :
+    match f with
+    | .sig x y | .method x y | .loc x y | .assign x y | .ver x y => x = .typedref → y = .typedref
+    | _ => True := by
+  induction h with
+  | same | identity | equal => exact id
+  | through _ _ a b | chain _ _ a b => exact fun e => b (a e)
+  | methods _ a | ordinary _ _ _ a | compatible _ a | assignment _ a => exact a
+  | parent hr _ | implements hr _ => rintro rfl; cases hr
+  | @representation t u e =>
+    rintro rfl
+    cases u with
+    | integer w _ => cases w <;> cases e
+    | enumeration _ w _ => cases w <;> cases e
+    | typedref => rfl
+    | _ => cases e
+  | native32 e | toNative e => rintro rfl; cases e
+  | @via t v u _ _ a b =>
+    rintro rfl
+    have h := b (a rfl)
+    cases u with
+    | integer w _ => cases w <;> cases h
+    | typedref => rfl
+    | _ => cases h
+  | vectors | arrays | list | variant | signature | pointers | controlled | restrict | boxParent
+  | boxInterface | constraintType | nullRef => intro e; cases e
+  | _ => trivial
+
+/-- A typed reference is not related to System.Object. -/
+theorem typedref_not_root : ¬ Verifier program .typedref root := fun h => by
+  cases from_typedref h rfl
 
 /-- callvirt of `m`. The decisions are found by the procedures where they settle them. -/
 def run (m : Callee) (stack : List Ty) (pre : Prefixed := {}) (c : Caller Nat := site)
@@ -589,7 +625,16 @@ example : (run (onInstance .typedref) [.byref .typedref] (on .typedref)).failed 
 example : (run (onInstance .typedref) [.byref .typedref] (on .typedref)).verdict? = some .invalid := by
   decide
 example : (run (onInstance .typedref) [.byref .typedref] (on .typedref)).restsOn shape
-    = [.own .constrainedDomain] := by decide
+    = [.own .constrainedDomain, .objects (.types .boxedForm)] := by decide
+example : (run (onInstance .typedref) [.byref .typedref] (on .typedref)).basis shape = .workingChoice := by
+  decide
+-- Of a method of System.Object, of which a typed reference with a boxed form would be a subclass (F-033):
+-- the comparison fails too.
+example : (run ofObject [int32, .byref .typedref] (on .typedref)
+    (b := forTwo (isFalse typedref_not_root))).failed = [.domain, .subclass] := by decide
+example : (Findings.info (Cited.objects (.types .boxedForm))).basis = .ruling .text := by decide
+example : ((run (onInstance right) [.byref left] (on left)).restsOn shape).contains
+    (.objects (.types .boxedForm)) = true := by decide
 
 -- ptr is no managed pointer (F-025): invalid. The value itself, an object, and a native int.
 example : (run (onInstance value) [value] (on value)).failed = [.pointer] := by decide
