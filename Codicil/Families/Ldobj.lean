@@ -6,6 +6,9 @@ import Codicil.Families.Objects
 The rule asks that `typeTok` name a type other than `void`, and that the address on the stack be a
 managed pointer, ordinary or controlled-mutability, to a type that is assignable-to it. A native
 int address is correct and unverifiable. The rule pushes the intermediate type of `typeTok`.
+
+The conditions on the operand alone stand above the lookup of the token, and are stated for the
+item on the stack, if there is one: they are reported even where the token names nothing.
 -/
 
 namespace Codicil.Ldobj
@@ -18,7 +21,8 @@ private def std (p : Partition) (sect : List Nat) (para : String) : Place :=
 /-! ## Clauses -/
 
 inductive Clause where
-  | token | type | notVoid | stack | address | managed | assignable | dereference | result
+  | token | address | type | notVoid | stack | managed | assignable | dereference | origin
+  | result
   deriving DecidableEq, Repr
 
 open ClauseKind Verdict in
@@ -69,6 +73,11 @@ def Clause.info : Clause → ClauseInfo Cited
       text := "whether src is past the end of an object or an array is not tested"
       sources := dereferenceSources
       leftOut := some dereferenceLeftOut }
+  | .origin =>
+    { kind := allows
+      text := "whether src is a byref parameter is not tested"
+      sources := parameterSources
+      leftOut := some originLeftOut }
   | .result =>
     { kind := defines
       text := "src is popped, the intermediate type of the type is pushed, and control falls through"
@@ -81,19 +90,22 @@ def Clause.info : Clause → ClauseInfo Cited
 
 instance : Clauses Clause Cited where
   info := Clause.info
-  all := [.token, .type, .notVoid, .stack, .address, .managed, .assignable, .dereference, .result]
+  all :=
+    [ .token, .address, .type, .notVoid, .stack, .managed, .assignable, .dereference, .origin
+    , .result ]
 
 /-! ## The rule -/
 
 def shape : Shape Clause :=
   .test .token <|
+  .test .address <|
   .bind .type <|
   .test .notVoid <|
   .bind .stack <|
-  .test .address <|
   .bind .managed <|
   .test .assignable <|
   .note .dereference <|
+  .note .origin <|
   .done .result
 
 /-- `p`: the program; `rd`: the reading of the shared definitions in force; `kind`: the kind of the
@@ -103,14 +115,15 @@ def rule (p : Program) (rd : Reading) (kind : TokenKind) (typeTok : Option Ty) (
     [d : Decides p rd .assign (s.stack.head?.bind points) typeTok] :
     Rule Clause (Succ Ty) shape :=
   .test Clause.token (kind.isType = true) <|
+  .test Clause.address (∀ src ∈ s.stack.head?, address src = true) <|
   .bind Clause.type typeTok.attach fun ⟨t, ht⟩ =>
   .test Clause.notVoid (t ≠ .void) <|
   .bind Clause.stack s.stack.head?.attach fun ⟨src, hs⟩ =>
-  .test Clause.address (address src = true) <|
   .bind Clause.managed (points src).attach fun ⟨srcType, hp⟩ =>
   letI := d ⟨srcType, found hs hp⟩ ⟨t, ht⟩
   .test Clause.assignable (Holds p rd (.assign srcType t)) <|
   .note Clause.dereference <|
+  .note Clause.origin <|
   .done Clause.result (.fallThrough (s.withStack (intermediateIn rd t :: s.stack.tail)))
 
 def family : Family Clause where
@@ -129,7 +142,7 @@ theorem sourced : family.sourced = true := by decide
 theorem wellKinded : shape.wellKinded = true := by decide
 theorem findingsCited :
     family.findingsCited
-      ([ .own .width, .own .pastEnd, .ldind .addressKind, .numeric .methodPointer
+      ([ .own .width, .own .pastEnd, .own .byrefParameter, .ldind .addressKind, .numeric .methodPointer
        , .numeric .unmanagedKind ] ++ assignFindings) = true := by decide
 
 /-- No validity clause of this rule needs a verifiability clause. -/
@@ -170,6 +183,13 @@ example : (@rule program .working .typeDef none ⟨[.byref value]⟩ noSecond).r
   decide
 example : (run .void (.byref .void)).failed = [.notVoid] := by decide
 example : (run .void (.byref .void)).verdict? = some .invalid := by decide
+
+-- A bad token and a bad operand are both reported.
+example : (@rule program .working .typeDef none ⟨[left]⟩ noSecond).run.failed
+    = [.address, .type] := by decide
+
+-- An accepted ldobj rests on what is said of a byref parameter (F-146).
+example : (run value (.byref value)).restsOn shape |>.contains (.own .byrefParameter) := by decide
 
 -- The depth of the stack: none is too few, one is enough.
 example : (@rule program .working .typeDef (some value) ⟨[]⟩ noFirst).run.failed = [.stack] := by

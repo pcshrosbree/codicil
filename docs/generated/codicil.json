@@ -56,7 +56,14 @@
     "Codicil.Types.ValueType",
     "Codicil.Types.typedref_no_boxed_form"],
    "augments": [1006]},
-  {"notes": [], "id": "I.8.6.1.2", "citedBy": ["ldloca", "ldarga"], "augments": [1011]},
+  {"notes":
+   [{"reason":
+     "The text under this heading adds the byref constraint to the list of location constraints. What is cited here of §I.8.6.1.2 is the item on the literal constraint, which the text leaves as it is.",
+     "line": 1011,
+     "by": "ldtoken"}],
+   "id": "I.8.6.1.2",
+   "citedBy": ["ldloca", "ldarga", "ldtoken"],
+   "augments": [1011]},
   {"notes": [],
    "id": "I.8.6.1.3",
    "citedBy":
@@ -1265,7 +1272,10 @@
     "Codicil.Exceptions.BranchTarget2",
     "Codicil.Exceptions.LeaveTarget1"],
    "augments": []},
-  {"notes": [], "id": "I.12.4.1.5.2", "citedBy": ["stloc", "starg"], "augments": []},
+  {"notes": [],
+   "id": "I.12.4.1.5.2",
+   "citedBy": ["stloc", "starg", "initobj", "ldflda", "stfld", "ldobj"],
+   "augments": []},
   {"notes": [], "id": "I.12.4.1.5.3", "citedBy": ["stloc", "starg"], "augments": []},
   {"notes": [],
    "id": "I.12.4.2",
@@ -1452,7 +1462,10 @@
    "id": "II.15.2",
    "citedBy": ["call"],
    "augments": [771]},
-  {"notes": [], "id": "II.16.1.2", "citedBy": ["ldflda", "ldsfld", "stfld"], "augments": []},
+  {"notes": [],
+   "id": "II.16.1.2",
+   "citedBy": ["initobj", "ldflda", "ldsfld", "stfld", "stind"],
+   "augments": []},
   {"notes": [],
    "id": "II.19",
    "citedBy":
@@ -2299,7 +2312,7 @@
    "ruling": null,
    "readings":
    [{"reading":
-     "Two different prefixes may stand together, in any order, wherever each alone is permitted on the instruction. Among the instructions written so far, none may carry two different prefixes even so: volatile. is permitted only on ldind, and constrained. only on callvirt. The effect is for instructions yet to be written.",
+     "Two different prefixes may stand together, in any order, wherever each alone is permitted on the instruction. No instruction with a rule so far may carry two different prefixes even so: volatile. is permitted on ldind, stind, ldobj, stfld and ldsfld, and constrained. only on callvirt. The rule for an instruction with its prefixes covers callvirt of these, and not yet the others. The effect is for instructions yet to be written.",
      "effect": "acceptsMore"}],
    "pending": null,
    "number": 26,
@@ -2327,7 +2340,7 @@
      "The diagram is a condition: the instruction that follows must take an address from the stack. volatile. on ldsfld or stsfld then fails that condition.",
      "effect": "rejectsMore"}],
    "pending":
-   "While volatile. may precede only the instructions the standard lists (the working choice of finding F-002), this finding bears on ldsfld and stsfld only, and no rule for either is written yet. No reading of it changes what is accepted for an instruction that takes an address.",
+   "While volatile. may precede only the instructions the standard lists (the working choice of finding F-002), this finding bears on ldsfld and stsfld only. ldsfld has a rule, but the rule for an instruction with its prefixes does not cover it yet, and stsfld has none. No reading of it changes what is accepted for an instruction that takes an address.",
    "number": 12,
    "kind": "conflict",
    "id": "F-012",
@@ -2696,11 +2709,11 @@
   {"workingChoice":
    "The address of a slot of type typedref may be taken. The amended text permits a managed pointer to a byref-like type, and a typed reference is one.",
    "summary":
-   "May ldarga or ldloca take the address of a slot of type typedref? In the grammar of Type, §II.7.1 says of the row Type ‘&’ that \"Type shall not be a managed pointer type or typedref\", and §I.8.6.1.3 that \"it is not possible to specify a byref whose type is typed reference\". The augments document says that typed references are byref-like types (§I.8.2.1.1) and that \"a managed pointer can point to a byref-like type\" (§I.8.6.1.2), and adds TYPEDBYREF to the forms of Type (§II.23.2.12). It removes the paragraph of §I.8.6.1.3 that holds the sentence quoted, and the text it puts in §I.8.6.1.1 instead leaves that sentence out. It does not amend the grammar of §II.7.1.",
+   "May ldarga or ldloca take the address of a slot of type typedref? The same question arises for ldflda and a field of that type, which the augments document allows (§I.8.6.1.1). In the grammar of Type, §II.7.1 says of the row Type ‘&’ that \"Type shall not be a managed pointer type or typedref\", and §I.8.6.1.3 that \"it is not possible to specify a byref whose type is typed reference\". The augments document says that typed references are byref-like types (§I.8.2.1.1) and that \"a managed pointer can point to a byref-like type\" (§I.8.6.1.2), and adds TYPEDBYREF to the forms of Type (§II.23.2.12). It removes the paragraph of §I.8.6.1.3 that holds the sentence quoted, and the text it puts in §I.8.6.1.1 instead leaves that sentence out. It does not amend the grammar of §II.7.1.",
    "ruling": null,
    "readings":
    [{"reading":
-     "The exclusion in the grammar still stands, and applies to the type an instruction pushes as well as to a type written in a signature: the address of a slot of type typedref cannot be taken.",
+     "The exclusion in the grammar still stands, and applies to the type an instruction pushes as well as to a type written in a signature: the address of a slot or of a field of type typedref cannot be taken.",
      "effect": "rejectsMore"}],
    "pending": null,
    "number": 107,
@@ -2708,7 +2721,7 @@
    "id": "F-107",
    "couldReject": true,
    "convention": null,
-   "clauses": ["ldloca.typed", "ldarga.typed"],
+   "clauses": ["ldloca.typed", "ldarga.typed", "ldflda.notReference"],
    "about":
    [{"section": "II.7.1",
      "locator": "the grammar of Type, row Type ‘&’, printed page 122",
@@ -2744,7 +2757,16 @@
      "kind": "augment",
      "heading": "II.23.2.12",
      "cite": "Augments, Ref Fields, “II.23.2.12”, amending §II.23.2.12",
-     "area": "Ref Fields"}]},
+     "area": "Ref Fields"},
+    {"section": "I.8.6.1.1",
+     "kind": "augment",
+     "heading": "I.8.6.1.1",
+     "cite": "Augments, Ref Fields, “I.8.6.1.1”, amending §I.8.6.1.1",
+     "area": "Ref Fields"},
+    {"section": "III.4.11",
+     "locator": "Verifiability, last sentence",
+     "kind": "standard",
+     "cite": "§III.4.11, Verifiability, last sentence"}]},
   {"workingChoice":
    "A store to argument 0 while it holds an uninitialized this replaces that value. Replacing an uninitialized this is an operation outside those §III.1.8.1.4 allows, and is unverifiable.",
    "summary":
@@ -3070,7 +3092,8 @@
     "starg.notControlled",
     "dup.notControlled",
     "pop.notControlled",
-    "box.notControlled"],
+    "box.notControlled",
+    "stind.valNotControlled"],
    "about":
    [{"section": "III.1.8.1.2.2",
      "locator": "paragraph 2, its list, and the sentence after the list",
@@ -4217,7 +4240,7 @@
   {"workingChoice":
    "As printed: assignable-to, or verifier-assignable-to where the text says that. stind.i4, ldobj int32 and initobj int32 through an int8& are accepted, and so are ldobj float64 and initobj float64 through a float32&. The sentence of §III.4.5 on equality is read as a remark on what the sentence before it implies, and adds no condition.",
    "summary":
-   "How wide may a load, a store or an initialization be? The paragraphs relate the types by assignable-to and verifier-assignable-to. By rule 3 of §I.8.7.3 two types with one intermediate type are assignable-to each other, so int32 is assignable-to int8 and float64 to float32. stind.i4, ldobj int32 and initobj int32 through an int8& then touch four bytes at the address of one. Is the relation meant as it is printed? For initobj the text adds that destType and typeTok \"shall be equal\", which it calls a consequence. Finding F-027 asks the same of ldind. Both authors raised it, and answered differently. Finding F-109 has a store to an argument or local variable, where the value is truncated to the type of the slot; here it is not.",
+   "How wide may a load, a store or an initialization be? The paragraphs relate the types by assignable-to and verifier-assignable-to. By rule 3 of §I.8.7.3 two types with one intermediate type are assignable-to each other, so int32 is assignable-to int8 and float64 to float32. stind.i4, ldobj int32 and initobj int32 through an int8& are then accepted, though the type named has four bytes and the type pointed to has one. Is the relation meant as it is printed? What such an access does is not clear either. §III.3.62 and §I.12.1.2 say that a store into a location of one or two bytes truncates the value. If the location is the one that was declared, one byte is written. If the instruction says what the location is, as §I.12.1.2 says of ldind, four are. The rules compute no access, and do not choose. For initobj the text adds that destType and typeTok \"shall be equal\", which it calls a consequence. Finding F-027 asks the same of ldind. Both authors raised it, and answered differently. Findings F-109 and F-021 are about a store to an argument and to a local variable.",
    "ruling": null,
    "readings":
    [{"reading":
@@ -4262,7 +4285,19 @@
     {"section": "III.3.44",
      "locator": "Verifiability, sentence 1",
      "kind": "standard",
-     "cite": "§III.3.44, Verifiability, sentence 1"}]},
+     "cite": "§III.3.44, Verifiability, sentence 1"},
+    {"section": "III.3.62",
+     "locator":
+     "Description, paragraph 2 (\"Storing into locations smaller than 4 bytes truncates the value as it moves from the stack to memory.\")",
+     "kind": "standard",
+     "cite":
+     "§III.3.62, Description, paragraph 2 (\"Storing into locations smaller than 4 bytes truncates the value as it moves from the stack to memory.\")"},
+    {"section": "I.12.1.2",
+     "locator":
+     "the items on what an instruction does with a short integer (\"For pointer dereference (ldind.*), the instruction itself identifies the type of the location\"; \"Storing into a 1- or 2-byte location truncates to fit and will not generate an overflow error.\")",
+     "kind": "standard",
+     "cite":
+     "§I.12.1.2, the items on what an instruction does with a short integer (\"For pointer dereference (ldind.*), the instruction itself identifies the type of the location\"; \"Storing into a 1- or 2-byte location truncates to fit and will not generate an overflow error.\")"}]},
   {"workingChoice":
    "Whether a pointer is past the end is a property of a value when the program runs, as alignment is. No rule tests it: a clause of each instruction that reads or writes through the address says so. ldflda computes an address, and has no such clause.",
    "summary":
@@ -4299,7 +4334,7 @@
      "kind": "standard",
      "cite": "§III.1.8.1.1, the paragraph on data values"}]},
   {"workingChoice":
-   "No clause: the two instructions of the sentence stand for the instructions that use what a pointer points to, as the list does. The sections of the four instructions state no such condition.",
+   "No condition: the two instructions of the sentence stand for the instructions that use what a pointer points to, as the list does. The sections of the four instructions state no such condition. A clause of each of the four says that the origin of the address is not tested.",
    "summary":
    "§I.12.4.1.5.2 says that verifiable code may only pass a byref parameter on, or use it with stind or ldind. Is initobj, ldobj, ldflda or stfld through such a parameter unverifiable? Five lines above that sentence, a list of the \"instructions to support byref parameters\" names \"ldind.*, stind.*, ldfld, etc.\" and \"copy value types (ldobj and cpobj)\". And §I.12.1.6.2.4 calls the this of a method of a value type a byref parameter, so the sentence taken by its letter would make every access of such a method to a field of its own value unverifiable. Finding F-111 has the storing of such a pointer. Author 2 raised this. Author 1's draft does not mention it.",
    "ruling": null,
@@ -4307,14 +4342,13 @@
    [{"reading":
      "Author 2's: the sentence is applied to the letter, to the parameter and its copies, on a fact given as input. ldobj of a value type through a byref parameter is then unverifiable.",
      "effect": "rejectsMore"}],
-   "pending":
-   "No clause cites this finding: under the working choice there is no condition to state, and the origin of an address is not in the state.",
+   "pending": null,
    "number": 146,
    "kind": "conflict",
    "id": "F-146",
    "couldReject": true,
    "convention": null,
-   "clauses": [],
+   "clauses": ["initobj.origin", "ldflda.origin", "stfld.origin", "ldobj.origin"],
    "about":
    [{"section": "I.12.4.1.5.2",
      "locator":
@@ -4380,13 +4414,13 @@
    "ruling": null,
    "readings":
    [{"reading":
-     "typeTok itself, unboxed: isinst int32 tracks the result as int32. An add of that result and an int32 is then accepted, which the working choice rejects. The reading rejects uses that the working choice accepts too, such as a store to a slot of type System.Object.",
-     "effect": "acceptsMore"}],
+     "typeTok itself, unboxed: isinst int32 tracks the result as int32. An add of that result and an int32 is then accepted, which the working choice rejects. The reading rejects uses that the working choice accepts too, such as a store to a slot of type System.Object. So an accepted isinst rests on this choice.",
+     "effect": "rejectsMore"}],
    "pending": null,
    "number": 148,
    "kind": "conflict",
    "id": "F-148",
-   "couldReject": false,
+   "couldReject": true,
    "convention": null,
    "clauses": ["isinst.result"],
    "about":
@@ -4401,7 +4435,7 @@
   {"workingChoice":
    "Invalid: normative text names the types, among those tracked by the CLI, that the operand must have. That a Verifiability paragraph repeats the condition does not make it a weaker one.",
    "summary":
-   "The Descriptions of ldflda and stfld name the types that obj may have, those of newarr and stelem the types of the count and of the index, and that of stelem.ref speaks of \"the ref value on the stack\". For the count and the index a Verifiability paragraph says the same again. Is an operand of another type invalid, or only unverifiable? Finding F-022 asks this of the addresses of ldind, stind, initobj and ldobj. Both authors raised it, and answered alike.",
+   "The Descriptions of ldflda and stfld name the types that obj may have, those of newarr and stelem the types of the count and of the index, and the variant table of stelem speaks for stelem.ref of \"the ref value on the stack\". For the count and the index a Verifiability paragraph says the same again. Is an operand of another type invalid, or only unverifiable? Finding F-022 asks this of the addresses of ldind, stind, initobj and ldobj. Both authors raised it, and answered alike.",
    "ruling": null,
    "readings":
    [{"reading":
@@ -4436,7 +4470,13 @@
     {"section": "III.4.27",
      "locator": "Description, sentence 1, and Verifiability, item 4",
      "kind": "standard",
-     "cite": "§III.4.27, Description, sentence 1, and Verifiability, item 4"}]},
+     "cite": "§III.4.27, Description, sentence 1, and Verifiability, item 4"},
+    {"section": "III.4.27",
+     "locator":
+     "the instruction variant table, stelem.ref, printed page 425 (\"Replace array element at index with the ref value on the stack.\")",
+     "kind": "standard",
+     "cite":
+     "§III.4.27, the instruction variant table, stelem.ref, printed page 425 (\"Replace array element at index with the ref value on the stack.\")"}]},
   {"workingChoice":
    "Nothing is tested of what a native int points to. Every such use is unverifiable.",
    "summary":
@@ -4513,7 +4553,7 @@
   {"workingChoice":
    "For a managed pointer, ordinary or controlled-mutability, the type pointed to is compared. The null type is allowed where the class is a reference type (§III.1.8.1.2.1). Any other object reference is compared as it stands, so a boxed value type or generic parameter is compatible-with no class, and the instruction is invalid. The same is taken for obj in stfld.",
    "summary":
-   "ldflda asks that \"the type of obj is compatible-with the Class of field\". Only §III.4.11 says so: §III.4.28 asks that obj have a type \"appropriate for the assignment being performed\". What is compared where obj is a pointer, null, or a boxed value? Compatible-with relates no pointer type to a class, and has no rule for the null type or a boxed type. Both authors raised this. They answered alike on pointers and null, and differently on a boxed value type.",
+   "ldflda asks that \"the type of obj is compatible-with the Class of field\". For stfld, §III.4.28 names no relation: it asks that obj have a type \"appropriate for the assignment being performed\". What is compared where obj is a pointer, null, or a boxed value? Compatible-with relates no pointer type to a class, and has no rule for the null type or a boxed type. Both authors raised this. They answered alike on pointers and null, and differently on a boxed value type.",
    "ruling": null,
    "readings":
    [{"reading":
@@ -4816,7 +4856,7 @@
    "id": "F-159",
    "couldReject": false,
    "convention": null,
-   "clauses": ["stfld.objInitialized", "stfld.valueInitialized"],
+   "clauses": ["stfld.valueInitialized", "stfld.objInitialized"],
    "about":
    [{"section": "III.1.8.1.4",
      "locator": "paragraph 2",
@@ -4829,7 +4869,7 @@
   {"workingChoice":
    "By convention C-1 and the normative paragraph of §III.1.6: the value is verifier-assignable-to the type of the field, or is a native int and the field has a managed pointer type. Any other value makes the instruction invalid. The second kind of store is correct and unverifiable.",
    "summary":
-   "Which values are \"appropriate for the assignment\" that stfld performs? §III.1.6 gives verifier-assignable-to for verified code, and the store of a native int to a managed pointer as correct CIL. Its Table III.9, which is informative, has marks by the kind of the value only. Both authors raised this, and answered differently. It is the question of findings F-109 and F-001 for starg and stloc, and is to be settled with them.",
+   "Which values are \"appropriate for the assignment\" that stfld performs? §III.1.6 gives verifier-assignable-to for verified code, and the store of a native int to a managed pointer as correct CIL. Its Table III.9, which is informative, has marks by the kind of the value only. Both authors raised this, and answered differently. It is the question of finding F-109 for starg, F-021 for stloc and F-001 for call and callvirt, and is to be settled with them.",
    "ruling": null,
    "readings":
    [{"reading":
@@ -4865,7 +4905,7 @@
      "kind": "standard",
      "cite": "§III.1.6, Table III.9, printed pages 305-306, which is informative"}]},
   {"workingChoice":
-   "Invalid, by \"shall\" in §II.16.1.2, for both kinds of field, each with its own place: a static init-only field stored to in an instance constructor is invalid too. Where the instruction stands is input. A write through an address is not tested: ldflda of an init-only field is already unverifiable, and the tracked type of the address does not show where it came from. By the note of §II.16.1.2 such a write is not valid either. The maintainer has not ruled.",
+   "Invalid, by \"shall\" in §II.16.1.2, for both kinds of field, each with its own place: a static init-only field stored to in an instance constructor is invalid too. Where the instruction stands is input. A write through an address is not tested: ldflda of an init-only field is already unverifiable, and the tracked type of the address does not show where it came from. A clause of stind and one of initobj say so. By the note of §II.16.1.2 such a write is not valid either. The maintainer has not ruled.",
    "summary":
    "§II.16.1.2 says where an init-only field may be changed: a static one \"only inside the type initializer of the type in which it was declared\", an instance one \"only in one of the instance constructors of the type in which it was defined\". The note of §III.4.28 says that a store elsewhere \"is not tested by verification\". The augments document replaces the note with \"Changing the value of a static, init-only field outside the body of the class initializer can compromise memory integrity and type safety\", and adds \"Init-only instance fields are not affected.\" Is a stfld elsewhere invalid, unverifiable, or accepted? Both authors raised the question, and answered differently. Author 2 also raised it for a write through an address, by stind or initobj.",
    "ruling": null,
@@ -4888,7 +4928,7 @@
    "id": "F-161",
    "couldReject": true,
    "convention": null,
-   "clauses": ["stfld.initializer"],
+   "clauses": ["initobj.origin", "stfld.initializer", "stind.origin"],
    "about":
    [{"section": "II.16.1.2",
      "locator":
@@ -4912,14 +4952,17 @@
      "kind": "standard",
      "cite": "§III.4.11, Verifiability, sentence 3, and the remark"}]},
   {"workingChoice":
-   "The value is compared with T only, as both paragraphs say. A native int value stored by stind.i4 through an int32& is accepted, since native int is verifier-assignable-to int32. The type that the form names is assignable-to T, and a failure is unverifiable, since the Description speaks of type-safe operation.",
+   "The value is compared with T only, as both paragraphs say. A native int value stored by stind.i4 through an int32& is accepted, since native int is verifier-assignable-to int32. The type that the form names is assignable-to T, and a failure is unverifiable, since the Description speaks of type-safe operation. Through a native int nothing is compared, and stind.i4 of an object reference is only unverifiable there.",
    "summary":
-   "Neither the Correctness nor the Verifiability paragraph of stind mentions the type that the form names. How is that type related to the value, and to the type T pointed to? Both authors raised this, and answered differently.",
+   "Neither the Correctness nor the Verifiability paragraph of stind mentions the type that the form names. How is that type related to the value, and to the type T pointed to? The Description calls the numeric forms shortcuts for stobj, and stobj compares the value with its type operand. §I.12.1.1.2 limits the operations that an object reference may be used on, and a numeric form indicates no reference type. Both authors raised this, and answered differently.",
    "ruling": null,
    "readings":
    [{"reading":
      "Author 1's rule: the value has the type that the variant table names, so that stind.i4 of a native int is invalid. It is not taken, because the same table says \"of type int8\" for stind.i1, and no value on the stack has that type.",
      "effect": "rejectsMore"},
+    {"reading":
+     "By the shortcut and §I.12.1.1.2: the value is also verifier-assignable-to the type that the form names, or the instruction is invalid, whatever the address is. stind.i4 of an object reference through a native int is then invalid, where the working choice makes it unverifiable. So is stind.i4 of an int64 through an int64&. A native int stored by stind.i4 stays accepted, since it is verifier-assignable-to int32. Nothing that the working choice accepts is rejected: there the value is verifier-assignable-to T, and T and the type of the form are assignable-to each other. That is argued.",
+     "effect": "verdictOnly"},
     {"reading":
      "As the two paragraphs are printed, the type that the form names is not related to T. stind.i4 of an int64 through an int64& is then accepted.",
      "effect": "acceptsMore"}],
@@ -4947,6 +4990,18 @@
      "locator": "Correctness and Verifiability",
      "kind": "standard",
      "cite": "§III.3.62, Correctness and Verifiability"},
+    {"section": "III.4.29",
+     "locator":
+     "Verifiability, last sentence (\"Finally, srcType shall be verifier-assignable-to typeTok.\")",
+     "kind": "standard",
+     "cite":
+     "§III.4.29, Verifiability, last sentence (\"Finally, srcType shall be verifier-assignable-to typeTok.\")"},
+    {"section": "I.12.1.1.2",
+     "locator":
+     "paragraph 1 (\"references shall only be used on operations that indicate that they operate on reference types (e.g., ceq and ldind.ref), or on operations whose metadata indicates that references are allowed\")",
+     "kind": "standard",
+     "cite":
+     "§I.12.1.1.2, paragraph 1 (\"references shall only be used on operations that indicate that they operate on reference types (e.g., ceq and ldind.ref), or on operations whose metadata indicates that references are allowed\")"},
     {"section": "I.8.7.3",
      "locator": "rules 3-5",
      "kind": "standard",
@@ -5046,9 +5101,9 @@
      "kind": "standard",
      "cite": "§III.1.6, paragraph 2"}]},
   {"workingChoice":
-   "Invalid. The text gives no ground to choose, and by convention C-3 the reading that accepts less is taken. The maintainer has not ruled.",
+   "Invalid. That is two decisions. The first is to reject the instruction and not to accept it: the text gives no ground to choose, and by convention C-3 the reading that accepts less is taken. The second is that the rejection is invalid and not unverifiable. C-3 does not decide that. It rests on the words \"shall not be instantiated\" of §II.10.1.4 and §II.11, which say nothing of verification. The maintainer has not ruled.",
    "summary":
-   "May newobj name a constructor of an abstract class? §II.10.1.4 and §II.11 say that such a class \"shall not be instantiated\". §III.4.21 gives an exception for it, and neither its Correctness nor its Verifiability paragraph states the condition, where the section of call has such a condition for a method. Both authors met the question, and answered differently.",
+   "May newobj name a constructor of an abstract class? §II.10.1.4 and §II.11 say that such a class \"shall not be instantiated\". §III.4.21 gives an exception for it, and neither its Correctness nor its Verifiability paragraph states the condition, where the section of call has such a condition for a method. Author 2 raised this. Author 1's draft accepts the instruction, and notes the exception.",
    "ruling": null,
    "readings":
    [{"reading": "Author 1's: the instruction is accepted, and throws an exception when it is run.",
@@ -5129,9 +5184,9 @@
      "cite":
      "§II.14.6, the paragraph after the example, sentence 2 (\"it shall be null if the method is a static method\")"}]},
   {"workingChoice":
-   "Item 1 as printed: a virtual instance method makes the instruction unverifiable. The text gives no ground to choose, and by convention C-3 the reading that accepts less is taken. Item 6 is stated as well, for instance methods only: it mirrors the paragraph of §III.3.19, which is about a call on an instance, and a static method takes a null target. The maintainer has not ruled.",
+   "Item 1 as printed: a virtual instance method makes the instruction unverifiable. The text gives no ground to choose, and by convention C-3 the reading that accepts less is taken. Item 6 is stated as well, for instance methods only: it mirrors the paragraph of §III.3.19, which is about a call on an instance. A static virtual method takes a null target, and the augments document says that a call of one \"doesn't involve any instance or `this` pointer\". The maintainer has not ruled.",
    "summary":
-   "For the sequence ldftn; newobj, item 1 asks that function be \"a methoddef, methodref or methodspec metadata token for a static or non-virtual instance method\". Item 6 then has a condition \"when function is a non-final virtual method\", which item 1 excludes. May a delegate be made in this way for a virtual method? Both authors raised this, and answered differently.",
+   "For the sequence ldftn; newobj, item 1 asks that function be \"a methoddef, methodref or methodspec metadata token for a static or non-virtual instance method\". Item 6 then has a condition \"when function is a non-final virtual method\". Item 1 excludes every virtual instance method. May a delegate be made in this way for one? Two passages elsewhere point in opposite directions. §II.14.5 gives ldftn for \"a static or instance method\" and ldvirtftn for \"a virtual method\", which speaks for item 1. §II.15.2 forbids ldftn only for an abstract virtual method, and its rationale supposes it for another: \"With a concrete virtual method there is always an implementation available from the class that contains the definition, thus there is no need at runtime to have an instance of a class available.\" That speaks for item 6. A static virtual method, which the augments document adds, is a static method, and passes item 1. Both authors raised the question, and answered differently.",
    "ruling": null,
    "readings":
    [{"reading":
@@ -5139,12 +5194,15 @@
      "effect": "acceptsMore"},
     {"reading":
      "Author 2's: a non-final virtual method passes by item 6, as an exception to item 1, and a final virtual method is rejected by item 1.",
-     "effect": "acceptsMore"}],
+     "effect": "acceptsMore"},
+    {"reading":
+     "Author 1's, for static virtual methods: item 6 is taken by its letter, which does not say that the method is an instance method. A delegate for a static virtual method that is not final is then unverifiable, since its target is null and not argument 0.",
+     "effect": "rejectsMore"}],
    "pending": null,
    "number": 167,
    "kind": "conflict",
    "id": "F-167",
-   "couldReject": false,
+   "couldReject": true,
    "convention": "C-3",
    "clauses": ["newobj.direct", "newobj.argument0"],
    "about":
@@ -5159,11 +5217,29 @@
      "Verifiability, the paragraph on a non-final virtual method (\"When using the call opcode to call a non-final virtual method on an instance other than a boxed value type\")",
      "kind": "standard",
      "cite":
-     "§III.3.19, Verifiability, the paragraph on a non-final virtual method (\"When using the call opcode to call a non-final virtual method on an instance other than a boxed value type\")"}]},
+     "§III.3.19, Verifiability, the paragraph on a non-final virtual method (\"When using the call opcode to call a non-final virtual method on an instance other than a boxed value type\")"},
+    {"section": "II.14.5",
+     "locator":
+     "paragraph 1, sentence 2 (\"A pointer to a static or instance method is obtained with the ldftn instruction, while a pointer to a virtual method is obtained with the ldvirtftn instruction.\")",
+     "kind": "standard",
+     "cite":
+     "§II.14.5, paragraph 1, sentence 2 (\"A pointer to a static or instance method is obtained with the ldftn instruction, while a pointer to a virtual method is obtained with the ldvirtftn instruction.\")"},
+    {"section": "II.15.2",
+     "locator":
+     "the paragraph on abstract virtual methods (\"the address of an abstract virtual method shall be computed with the ldvirtftn instruction, and the ldftn instruction shall not be used\"), and the rationale after it",
+     "kind": "standard",
+     "cite":
+     "§II.15.2, the paragraph on abstract virtual methods (\"the address of an abstract virtual method shall be computed with the ldvirtftn instruction, and the ldftn instruction shall not be used\"), and the rationale after it"},
+    {"section": "II.15.2",
+     "kind": "augment",
+     "heading": "II.15.2 Static, Instance and Virtual Methods (page 177)",
+     "cite":
+     "Augments, Static Interface Methods, “II.15.2 Static, Instance and Virtual Methods (page 177)”, amending §II.15.2",
+     "area": "Static Interface Methods"}]},
   {"workingChoice":
-   "A method pointer or a native int is correct for the parameter, in a sequence or not. Outside the two sequences the instruction is unverifiable: \"No other cases are verifiable.\" §II.14.6.1 has method pointers that come from other instructions than ldftn and ldvirtftn (\"or one of the load IL instructions\"). Anything else is invalid. That includes an int32: it is assignable-to native int, but §II.14.6 asks for a method pointer.",
+   "A method pointer or a native int is correct for the parameter, in a sequence or not. Outside the two sequences the instruction is unverifiable: \"No other cases are verifiable.\" §II.14.6.1 has method pointers that come from other instructions than ldftn and ldvirtftn (\"or one of the load IL instructions\"). Anything else is invalid. That includes an int32: it is assignable-to native int, but §II.14.6 asks for a method pointer. A signature that does not fit makes the instruction unverifiable. The only passages that say what fits are §II.14.6.1 and item 5 of the two lists of §III.4.21, and both are conditions of verification. \"Matches\" names no relation, and the passage with \"validity\" is a note. Outside the two sequences no signature is tested, since the state does not say which method the pointer is for.",
    "summary":
-   "The constructor of a delegate has a second parameter of type native int, and takes a method pointer for it. The Correctness paragraph of newobj asks that each argument be assignable-to its parameter, and no rule relates a method pointer to native int. Which second arguments are correct, and does it matter whether the instructions form one of the two sequences? Both authors raised the first question. Finding F-121 has the neighbouring question for the operand tables: there a method pointer is no native int.",
+   "The constructor of a delegate has a second parameter of type native int, and takes a method pointer for it. The Correctness paragraph of newobj asks that each argument be assignable-to its parameter, and no rule relates a method pointer to native int. Which second arguments are correct, and does it matter whether the instructions form one of the two sequences? Both authors raised the first question. Finding F-121 has the neighbouring question for the operand tables: there a method pointer is no native int. A second question is what a signature that does not fit makes the instruction. The last sentence of §II.14.6 asks for a method pointer whose signature \"matches\", and a note in §III.1.8.1.5 calls what Partition II asks of the signature \"a validity requirement\". §II.14.6.1 states the relation, and states it for a delegate that is \"verifiably bound\".",
    "ruling": null,
    "readings":
    [{"reading":
@@ -5178,7 +5254,7 @@
      "The Correctness paragraph by its letter: a method pointer is not assignable-to native int, and every delegate made from one is invalid.",
      "effect": "rejectsMore"},
     {"reading":
-     "Recorded by author 2, who did not take it: §II.14.6 also asks for a method pointer \"with a signature that matches that of the delegate class being instantiated\", so a function whose signature is not delegate-assignable-to that of the delegate makes the instruction invalid, and not only unverifiable.",
+     "Recorded by author 2, who did not take it: §II.14.6 also asks for a method pointer \"with a signature that matches that of the delegate class being instantiated\", and the note of §III.1.8.1.5 speaks of validity, so a function whose signature is not delegate-assignable-to that of the delegate makes the instruction invalid, and not only unverifiable.",
      "effect": "verdictOnly"}],
    "pending": null,
    "number": 168,
@@ -5186,7 +5262,7 @@
    "id": "F-168",
    "couldReject": true,
    "convention": null,
-   "clauses": ["newobj.correct", "newobj.signature"],
+   "clauses": ["newobj.signature", "newobj.correct"],
    "about":
    [{"section": "II.14.6",
      "locator":
@@ -5205,7 +5281,25 @@
     {"section": "III.3.41",
      "locator": "Verifiability",
      "kind": "standard",
-     "cite": "§III.3.41, Verifiability"}]},
+     "cite": "§III.3.41, Verifiability"},
+    {"section": "III.1.8.1.5",
+     "locator":
+     "the concluding note (\"See Partition II for the signature of delegates and a validity requirement regarding the signature of the method used in the constructor\")",
+     "kind": "standard",
+     "cite":
+     "§III.1.8.1.5, the concluding note (\"See Partition II for the signature of delegates and a validity requirement regarding the signature of the method used in the constructor\")"},
+    {"section": "II.14.6",
+     "locator":
+     "the paragraph after the example, last sentence (\"with a signature that matches that of the delegate class being instantiated\")",
+     "kind": "standard",
+     "cite":
+     "§II.14.6, the paragraph after the example, last sentence (\"with a signature that matches that of the delegate class being instantiated\")"},
+    {"section": "II.14.6.1",
+     "locator":
+     "the sentence before the list of conditions (\"Delegates can only be verifiably bound to target methods where\")",
+     "kind": "standard",
+     "cite":
+     "§II.14.6.1, the sentence before the list of conditions (\"Delegates can only be verifiably bound to target methods where\")"}]},
   {"workingChoice":
    "One that T has: function is a virtual instance method, and the target is verifier-assignable-to its this signature (item 6). Nothing more is tested. Whether the facts author 2 takes as input could be false where item 6 holds could not be settled.",
    "summary":
@@ -5216,8 +5310,8 @@
      "One that T itself declares: a delegate for a virtual method that T inherits is then unverifiable.",
      "effect": "rejectsMore"},
     {"reading":
-     "Author 2's: a target that is not an instance of the class that defines the method makes the instruction invalid, and not only unverifiable.",
-     "effect": "verdictOnly"}],
+     "Author 2's: the target is an instance of the class that defines the method, or the instruction is invalid. A null is no instance of a class (§II.11), so a delegate with a target of the null type, which the working choice accepts (finding F-166), is rejected.",
+     "effect": "rejectsMore"}],
    "pending": null,
    "number": 169,
    "kind": "ambiguous",
@@ -5233,14 +5327,20 @@
     {"section": "II.14.6",
      "locator": "the list of the delegate methods, item 1",
      "kind": "standard",
-     "cite": "§II.14.6, the list of the delegate methods, item 1"}]},
+     "cite": "§II.14.6, the list of the delegate methods, item 1"},
+    {"section": "II.11",
+     "locator":
+     "the last paragraph, on null (\"even though it is not an instance of any particular class\")",
+     "kind": "standard",
+     "cite":
+     "§II.11, the last paragraph, on null (\"even though it is not an instance of any particular class\")"}]},
   {"workingChoice": "The targets of branch instructions, as the numbered items say.",
    "summary":
    "Which entries into a sequence that makes a delegate count as branch targets? Author 2 raised this; author 1's draft gives the same answer without mentioning it.",
    "ruling": null,
    "readings":
    [{"reading":
-     "The start of a protected block or a handler counts as well, and a sequence with one inside it is unverifiable.",
+     "The start of a protected block, a filter or a handler counts as well, since §III.1.7.3 calls it a branch target. For the rule alone, a sequence with one inside it is then unverifiable. No valid method shows the difference. Inside a sequence the stack holds a target or a method pointer, and control falls through from one instruction to the next. By §I.12.4.2.8.1 control may not fall through into a filter or a handler, and into a protected block only with an empty stack.",
      "effect": "rejectsMore"}],
    "pending": null,
    "number": 170,
@@ -5261,7 +5361,19 @@
      "paragraph 2 (\"The verification algorithm shall fail if a branch target is within these instruction sequences (other than at the start of the sequence).\")",
      "kind": "standard",
      "cite":
-     "§III.1.8.1.5, paragraph 2 (\"The verification algorithm shall fail if a branch target is within these instruction sequences (other than at the start of the sequence).\")"}]},
+     "§III.1.8.1.5, paragraph 2 (\"The verification algorithm shall fail if a branch target is within these instruction sequences (other than at the start of the sequence).\")"},
+    {"section": "III.1.7.3",
+     "locator":
+     "paragraph 1 (\"The starting address of a protected block, filter clause, or handler shall be a valid branch target\")",
+     "kind": "standard",
+     "cite":
+     "§III.1.7.3, paragraph 1 (\"The starting address of a protected block, filter clause, or handler shall be a valid branch target\")"},
+    {"section": "I.12.4.2.8.1",
+     "locator":
+     "the paragraphs on entry (\"it is not valid for control to fall through into such blocks\"; \"at which time the evaluation stack shall be empty\")",
+     "kind": "standard",
+     "cite":
+     "§I.12.4.2.8.1, the paragraphs on entry (\"it is not valid for control to fall through into such blocks\"; \"at which time the evaluation stack shall be empty\")"}]},
   {"workingChoice":
    "T itself, as the sentence says: newobj of a constructor of unsigned int32 pushes unsigned int32.",
    "summary":
@@ -5304,8 +5416,8 @@
      "The type in the instruction is System.Object, which shall be array-element-compatible-with the element type. stelem.ref to an array of strings is then invalid.",
      "effect": "rejectsMore"},
     {"reading":
-     "Nothing is asked: stelem.ref to an array of int32 is only unverifiable, by the Verifiability paragraph.",
-     "effect": "verdictOnly"}],
+     "Nothing is asked. stelem.ref of a class to an array of int32 is then only unverifiable, by the Verifiability paragraph. And stelem.ref of a null to one, which fails no other condition, is accepted.",
+     "effect": "acceptsMore"}],
    "pending": null,
    "number": 172,
    "kind": "ambiguous",
@@ -5415,6 +5527,41 @@
      "locator": "the note after the rules",
      "kind": "standard",
      "cite": "§III.1.8.1.2.3, the note after the rules"}]},
+  {"workingChoice":
+   "Accepted. ldtoken does not access the field: it gives the handle by which reflection reaches it, and §I.8.6.1.2 allows that. ldflda, ldsfld and stfld do access the field, and are invalid for a literal one.",
+   "summary":
+   "May ldtoken name a literal field? §I.8.6.1.2 says that such a field is \"not permitted to be referenced from CIL\", and that it is \"available using reflection\". ldtoken names the field in CIL, and pushes a handle that is for use by reflection. Neither author raised this. Neither draft has a condition, so both accept it.",
+   "ruling": null,
+   "readings":
+   [{"reading":
+     "§I.8.6.1.2 is taken by its letter: a token in the instruction is a reference from CIL, whatever it is used for. ldtoken of a literal field is then invalid.",
+     "effect": "rejectsMore"}],
+   "pending": null,
+   "number": 175,
+   "kind": "ambiguous",
+   "id": "F-175",
+   "couldReject": true,
+   "convention": null,
+   "clauses": ["ldtoken.literalField"],
+   "about":
+   [{"section": "I.8.6.1.2",
+     "locator":
+     "the item on the literal constraint (\"Fields that are so marked are not permitted to be referenced from CIL (they shall be in-lined to their constant value at compile time), but are available using reflection and tools that directly deal with the metadata.\")",
+     "kind": "standard",
+     "cite":
+     "§I.8.6.1.2, the item on the literal constraint (\"Fields that are so marked are not permitted to be referenced from CIL (they shall be in-lined to their constant value at compile time), but are available using reflection and tools that directly deal with the metadata.\")"},
+    {"section": "III.4.17",
+     "locator":
+     "Description (\"The value pushed on the stack can be used in calls to reflection methods in the system class library\")",
+     "kind": "standard",
+     "cite":
+     "§III.4.17, Description (\"The value pushed on the stack can be used in calls to reflection methods in the system class library\")"},
+    {"section": "II.16.1.2",
+     "locator":
+     "the paragraph on literal (\"literal fields become part of the metadata, but cannot be accessed by the code.\")",
+     "kind": "standard",
+     "cite":
+     "§II.16.1.2, the paragraph on literal (\"literal fields become part of the metadata, but cannot be accessed by the code.\")"}]},
   {"workingChoice": "A token that does not refer to a method makes the call invalid.",
    "summary":
    "Under Verifiability, call lists \"method refers to a valid methodref, methoddef, or methodspec token\" among the things verification checks. §III.1.8 says that \"The verifiability section of each operation description specifies requirements both for correct CIL generation and for verification\", and item (a) does not say which of the two it is. The Description defines call only for a token that names a method, so it gives no meaning to a call whose token names none. For callvirt the standard differs. Its Correctness paragraph says that correct CIL \"ensures that the destination method exists\", so for callvirt a bad token is plainly invalid.",
@@ -5681,9 +5828,9 @@
     "ldobj.result",
     "stind.correct",
     "stind.suffix",
+    "newobj.signature",
     "newobj.correct",
     "newobj.verifiable",
-    "newobj.signature",
     "ldind.assignable"],
    "about":
    [{"section": "III.3.42",
@@ -5746,11 +5893,11 @@
   {"workingChoice":
    "An address that is neither a managed pointer nor a native int makes the instruction invalid: the Description names the types, among those tracked by the CLI, that the operand must have.",
    "summary":
-   "The Description of ldind says what addr is. It is not a Correctness paragraph, and the standard does not say whether an addr of another type, such as an object reference, makes the instruction invalid or only unverifiable. The same question arises for the address of stind, initobj and ldobj, whose Descriptions name the same two types. Both authors raised it, for all four, and answered alike.",
+   "The Description of ldind says what addr is. It is not a Correctness paragraph, and the standard does not say whether an addr of another type, such as an object reference, makes the instruction invalid or only unverifiable. The same question arises for the address of stind, initobj and ldobj, whose Descriptions name the same two types. For stind the Correctness paragraph says besides that addr is \"a pointer to T\". Both authors raised the question, for all four, and answered alike.",
    "ruling": null,
    "readings":
    [{"reading":
-     "Only the Correctness paragraph states conditions of validity. An address of another type makes the instruction unverifiable, by the Verifiability paragraph, and not invalid.",
+     "Only the Correctness paragraph states conditions of validity. For ldind, initobj and ldobj, an address of another type makes the instruction unverifiable, by the Verifiability paragraph, and not invalid. For stind it stays invalid: the Correctness paragraph asks for a pointer, and an object reference is none.",
      "effect": "verdictOnly"}],
    "pending": null,
    "number": 22,
@@ -5780,6 +5927,16 @@
      "kind": "standard",
      "cite":
      "§III.4.13, Description, sentence 3 (\"src is an unmanaged pointer (native int), or a managed pointer (&).\")"},
+    {"section": "III.3.62",
+     "locator": "Correctness, sentence 1 (\"Correct CIL ensures that addr is a pointer to T\")",
+     "kind": "standard",
+     "cite":
+     "§III.3.62, Correctness, sentence 1 (\"Correct CIL ensures that addr is a pointer to T\")"},
+    {"section": "III.1.1.5.2",
+     "locator": "the item \"Managed pointers are not interchangeable with object references.\"",
+     "kind": "standard",
+     "cite":
+     "§III.1.1.5.2, the item \"Managed pointers are not interchangeable with object references.\""},
     {"section": "III.1.8",
      "locator": "paragraph 5",
      "kind": "standard",
@@ -6829,11 +6986,11 @@
     "stfld.verifiable",
     "ldobj.assignable",
     "stind.correct",
+    "newobj.signature",
     "newobj.correct",
     "newobj.verifiable",
     "newobj.virtualTarget",
     "newobj.directTarget",
-    "newobj.signature",
     "stelem.compatible"],
    "about":
    [{"section": "I.8.7.1",
@@ -7158,9 +7315,9 @@
     "ldobj.result",
     "stind.correct",
     "stind.suffix",
+    "newobj.signature",
     "newobj.correct",
     "newobj.verifiable",
-    "newobj.signature",
     "stelem.compatible",
     "ldind.assignable"],
    "about":
@@ -7216,11 +7373,11 @@
     "ldobj.assignable",
     "stind.correct",
     "stind.suffix",
+    "newobj.signature",
     "newobj.correct",
     "newobj.verifiable",
     "newobj.virtualTarget",
     "newobj.directTarget",
-    "newobj.signature",
     "stelem.compatible",
     "ldind.assignable"],
    "about":
@@ -7417,9 +7574,9 @@
     "stfld.verifiable",
     "ldobj.assignable",
     "stind.correct",
+    "newobj.signature",
     "newobj.correct",
     "newobj.verifiable",
-    "newobj.signature",
     "stelem.compatible"],
    "about":
    [{"section": "I.8.7.1",
@@ -7459,9 +7616,9 @@
     "stfld.verifiable",
     "ldobj.assignable",
     "stind.correct",
+    "newobj.signature",
     "newobj.correct",
     "newobj.verifiable",
-    "newobj.signature",
     "stelem.compatible"],
    "about":
    [{"section": "I.8.7",
@@ -7580,9 +7737,9 @@
     "stfld.verifiable",
     "ldobj.assignable",
     "stind.correct",
+    "newobj.signature",
     "newobj.correct",
     "newobj.verifiable",
-    "newobj.signature",
     "stelem.compatible"],
    "about":
    [{"section": "I.8.7.1",
@@ -7618,9 +7775,9 @@
     "stfld.verifiable",
     "ldobj.assignable",
     "stind.correct",
+    "newobj.signature",
     "newobj.correct",
     "newobj.verifiable",
-    "newobj.signature",
     "stelem.compatible"],
    "about":
    [{"section": "I.8.7.1",
@@ -7690,9 +7847,9 @@
     "stfld.verifiable",
     "ldobj.assignable",
     "stind.correct",
+    "newobj.signature",
     "newobj.correct",
     "newobj.verifiable",
-    "newobj.signature",
     "stelem.compatible"],
    "about":
    [{"section": "I.8.7",
@@ -7770,9 +7927,9 @@
     "stfld.verifiable",
     "ldobj.assignable",
     "stind.correct",
+    "newobj.signature",
     "newobj.correct",
     "newobj.verifiable",
-    "newobj.signature",
     "stelem.compatible"],
    "about":
    [{"section": "I.8.7.1",
@@ -8431,7 +8588,7 @@
   {"writtenBy": "blind",
    "rule":
    {"lean":
-    "/-- `p`: the program; `rd`: the reading of the shared definitions in force; `nullable t`: `some a`\nwhere `t` is `System.Nullable<a>`; `byrefLike t`: `t` is byref-like, or a generic parameter that\nallows byref-like types; `kind`: the kind of the token; `typeTok`: the type it names;\n`topIsUninitThis`: the value is an uninitialized `this`; `s`: the state before the instruction;\n`d`: a decision of verifier-assignable-to for the value and the type. -/\ndef rule (p : Program) (rd : Reading) (nullable : Ty → Option Ty) (byrefLike : Ty → Bool)\n    (kind : TokenKind) (typeTok : Option Ty) (topIsUninitThis : Bool) (s : State Ty)\n    [d : Decides p rd (verifies rd) s.stack.head? typeTok] : Rule Clause (Succ Ty) shape :=\n  .test Clause.token (kind.isType = true) <|\n  .bind Clause.type typeTok.attach fun ⟨t, ht⟩ =>\n  .test Clause.boxable (boxable t = true) <|\n  .test Clause.byrefLike (byrefLike t = false) <|\n  .bind Clause.stack s.stack.head?.attach fun ⟨v, hv⟩ =>\n  letI : Decidable (VerifierIn p rd v t) := d ⟨v, hv⟩ ⟨t, ht⟩\n  .test Clause.notControlled (controlled v = false) <|\n  .test Clause.initialized (topIsUninitThis = false) <|\n  .test Clause.assignable (VerifierIn p rd v t) <|\n  .done Clause.result (.fallThrough (s.withStack (boxedForm nullable t :: s.stack.tail)))",
+    "/-- `p`: the program; `rd`: the reading of the shared definitions in force; `nullable t`: `some a`\nwhere `t` is `System.Nullable<a>`; `byrefLike t`: `t` is byref-like, or a generic parameter that\nallows byref-like types; `kind`: the kind of the token; `typeTok`: the type it names;\n`topIsUninitThis`: the value is an uninitialized `this`; `s`: the state before the instruction;\n`d`: a decision of verifier-assignable-to for the value and the type. -/\ndef rule (p : Program) (rd : Reading) (nullable : Ty → Option Ty) (byrefLike : Ty → Bool)\n    (kind : TokenKind) (typeTok : Option Ty) (topIsUninitThis : Bool) (s : State Ty)\n    [d : Decides p rd (verifies rd) s.stack.head? typeTok] : Rule Clause (Succ Ty) shape :=\n  .test Clause.token (kind.isType = true) <|\n  .test Clause.notControlled (∀ v ∈ s.stack.head?, controlled v = false) <|\n  .test Clause.initialized (s.stack.head?.isSome = true → topIsUninitThis = false) <|\n  .bind Clause.type typeTok.attach fun ⟨t, ht⟩ =>\n  .test Clause.boxable (boxable t = true) <|\n  .test Clause.byrefLike (byrefLike t = false) <|\n  .bind Clause.stack s.stack.head?.attach fun ⟨v, hv⟩ =>\n  letI : Decidable (VerifierIn p rd v t) := d ⟨v, hv⟩ ⟨t, ht⟩\n  .test Clause.assignable (VerifierIn p rd v t) <|\n  .done Clause.result (.fallThrough (s.withStack (boxedForm nullable t :: s.stack.tail)))",
     "id": "Codicil.Box.rule"},
    "parameters": "the type token typeTok",
    "openPoints":
@@ -8439,10 +8596,10 @@
    "id": "box",
    "forms": ["box typeTok"],
    "findings":
-   ["F-036",
-    "F-142",
-    "F-116",
+   ["F-116",
     "F-140",
+    "F-036",
+    "F-142",
     "F-141",
     "F-011",
     "F-030",
@@ -8467,18 +8624,18 @@
    "crossVerdict": [],
    "clauses":
    ["box.token",
+    "box.notControlled",
+    "box.initialized",
     "box.type",
     "box.boxable",
     "box.byrefLike",
     "box.stack",
-    "box.notControlled",
-    "box.initialized",
     "box.assignable",
     "box.result"]},
   {"writtenBy": "blind",
    "rule":
    {"lean":
-    "/-- `p`: the program; `rd`: the reading of the shared definitions in force; `kind`: the kind of the\ntoken; `typeTok`: the type it names; `s`: the state before the instruction; `d`: a decision of\nassignable-to for the type and what the address points to. -/\ndef rule (p : Program) (rd : Reading) (kind : TokenKind) (typeTok : Option Ty) (s : State Ty)\n    [d : Decides p rd .assign typeTok (s.stack.head?.bind points)] :\n    Rule Clause (Succ Ty) shape :=\n  .test Clause.token (kind.isType = true) <|\n  .bind Clause.type typeTok.attach fun ⟨t, ht⟩ =>\n  .test Clause.notVoid (t ≠ .void) <|\n  .test Clause.notEnumeration (enumeration t = false) <|\n  .bind Clause.stack s.stack.head?.attach fun ⟨dest, hd⟩ =>\n  .test Clause.address (address dest = true) <|\n  .test Clause.notControlled (controlled dest = false) <|\n  .bind Clause.managed (points dest).attach fun ⟨destType, hp⟩ =>\n  letI := d ⟨t, ht⟩ ⟨destType, found hd hp⟩\n  .test Clause.assignable (Holds p rd (.assign t destType)) <|\n  .note Clause.dereference <|\n  .done Clause.result (.fallThrough (s.withStack s.stack.tail))",
+    "/-- `p`: the program; `rd`: the reading of the shared definitions in force; `kind`: the kind of the\ntoken; `typeTok`: the type it names; `s`: the state before the instruction; `d`: a decision of\nassignable-to for the type and what the address points to. -/\ndef rule (p : Program) (rd : Reading) (kind : TokenKind) (typeTok : Option Ty) (s : State Ty)\n    [d : Decides p rd .assign typeTok (s.stack.head?.bind points)] :\n    Rule Clause (Succ Ty) shape :=\n  .test Clause.token (kind.isType = true) <|\n  .test Clause.address (∀ dest ∈ s.stack.head?, address dest = true) <|\n  .test Clause.notControlled (∀ dest ∈ s.stack.head?, controlled dest = false) <|\n  .bind Clause.type typeTok.attach fun ⟨t, ht⟩ =>\n  .test Clause.notVoid (t ≠ .void) <|\n  .test Clause.notEnumeration (enumeration t = false) <|\n  .bind Clause.stack s.stack.head?.attach fun ⟨dest, hd⟩ =>\n  .bind Clause.managed (points dest).attach fun ⟨destType, hp⟩ =>\n  letI := d ⟨t, ht⟩ ⟨destType, found hd hp⟩\n  .test Clause.assignable (Holds p rd (.assign t destType)) <|\n  .note Clause.dereference <|\n  .note Clause.origin <|\n  .done Clause.result (.fallThrough (s.withStack s.stack.tail))",
     "id": "Codicil.Initobj.rule"},
    "parameters": "the type token typeTok",
    "openPoints":
@@ -8486,10 +8643,10 @@
    "id": "initobj",
    "forms": ["initobj typeTok"],
    "findings":
-   ["F-143",
-    "F-022",
+   ["F-022",
     "F-121",
     "F-122",
+    "F-143",
     "F-144",
     "F-011",
     "F-030",
@@ -8501,7 +8658,9 @@
     "F-047",
     "F-049",
     "F-051",
-    "F-145"],
+    "F-145",
+    "F-146",
+    "F-161"],
    "describedIn":
    {"section": "III.4.5",
     "locator": "whole section",
@@ -8511,27 +8670,28 @@
    "crossVerdict": [],
    "clauses":
    ["initobj.token",
+    "initobj.address",
+    "initobj.notControlled",
     "initobj.type",
     "initobj.notVoid",
     "initobj.notEnumeration",
     "initobj.stack",
-    "initobj.address",
-    "initobj.notControlled",
     "initobj.managed",
     "initobj.assignable",
     "initobj.dereference",
+    "initobj.origin",
     "initobj.result"]},
   {"writtenBy": "blind",
    "rule":
    {"lean":
-    "/-- `nullable t`: `some a` where `t` is `System.Nullable<a>`; `kind`: the kind of the token;\n`typeTok`: the type it names; `topIsUninitThis`: the value is an uninitialized `this`; `s`: the\nstate before the instruction. -/\ndef rule (nullable : Ty → Option Ty) (kind : TokenKind) (typeTok : Option Ty)\n    (topIsUninitThis : Bool) (s : State Ty) : Rule Clause (Succ Ty) shape :=\n  .test Clause.token (kind.isType = true) <|\n  .bind Clause.type typeTok fun t =>\n  .test Clause.target (boxable t = true) <|\n  .bind Clause.stack (top1 s.stack) fun (obj, rest) =>\n  .test Clause.initialized (topIsUninitThis = false) <|\n  .test Clause.object (Numeric.kindOf obj = some .object) <|\n  .done Clause.result (.fallThrough (s.withStack (boxedForm nullable t :: rest)))",
+    "/-- `nullable t`: `some a` where `t` is `System.Nullable<a>`; `kind`: the kind of the token;\n`typeTok`: the type it names; `topIsUninitThis`: the value is an uninitialized `this`; `s`: the\nstate before the instruction. -/\ndef rule (nullable : Ty → Option Ty) (kind : TokenKind) (typeTok : Option Ty)\n    (topIsUninitThis : Bool) (s : State Ty) : Rule Clause (Succ Ty) shape :=\n  .test Clause.token (kind.isType = true) <|\n  .test Clause.initialized (s.stack.head?.isSome = true → topIsUninitThis = false) <|\n  .test Clause.object (∀ obj ∈ s.stack.head?, Numeric.kindOf obj = some .object) <|\n  .bind Clause.type typeTok fun t =>\n  .test Clause.target (boxable t = true) <|\n  .bind Clause.stack (top1 s.stack) fun (_, rest) =>\n  .done Clause.result (.fallThrough (s.withStack (boxedForm nullable t :: rest)))",
     "id": "Codicil.Isinst.rule"},
    "parameters": "the type token typeTok",
    "openPoints":
    ["Whether an uninitialized this may be used here is not settled (finding F-140). The working choice follows the words \"No operations can be performed\" of §III.1.8.1.4, and what they except. The state carries no mark for such a value: the rule takes the mark as an input, which the judgment on a whole method, not written yet, is to supply."],
    "id": "isinst",
    "forms": ["isinst typeTok"],
-   "findings": ["F-147", "F-036", "F-140", "F-129", "F-148"],
+   "findings": ["F-140", "F-129", "F-147", "F-036", "F-148"],
    "describedIn":
    {"section": "III.4.6",
     "locator": "whole section",
@@ -8541,16 +8701,16 @@
    "crossVerdict": [],
    "clauses":
    ["isinst.token",
+    "isinst.initialized",
+    "isinst.object",
     "isinst.type",
     "isinst.target",
     "isinst.stack",
-    "isinst.initialized",
-    "isinst.object",
     "isinst.result"]},
   {"writtenBy": "blind",
    "rule":
    {"lean":
-    "/-- `p`: the program; `rd`: the reading of the shared definitions in force; `kind`: the kind of the\ntoken; `field`: the field it names; `topIsUninitThis`: obj is an uninitialized `this`; `s`: the\nstate before the instruction; `c` and `d`: decisions of compatible-with and of\nverifier-assignable-to for the type that obj reaches and the class of the field. -/\ndef rule (p : Program) (rd : Reading) (kind : TokenKind) (field : Option Field)\n    (topIsUninitThis : Bool) (s : State Ty)\n    [c : Decides p rd .sig (s.stack.head?.map holder) (field.map Field.owner)]\n    [d : Decides p rd (verifies rd) (s.stack.head?.map holder) (field.map Field.owner)] :\n    Rule Clause (Succ Ty) shape :=\n  .test Clause.token (kind.isField = true) <|\n  .bind Clause.field field.attach fun ⟨f, hf⟩ =>\n  .test Clause.notLiteral (f.literal = false) <|\n  .test Clause.notReference (points f.type = none) <|\n  .test Clause.notInitOnly (f.initOnly = false) <|\n  .test Clause.notOverlapped (f.overlappedObjectRef = false) <|\n  .test Clause.accessible (f.accessible = true ∧ f.overlapsAccessible = true) <|\n  .bind Clause.stack s.stack.head?.attach fun ⟨obj, ho⟩ =>\n  letI : Decidable (ObjectSuits p rd obj f.owner) := decideSuits (c ⟨_, mapped ho⟩ ⟨_, mapped hf⟩)\n  letI : Decidable (HasField p rd obj f) := decideHasField (d ⟨_, mapped ho⟩ ⟨_, mapped hf⟩)\n  .test Clause.initialized (topIsUninitThis = false) <|\n  .test Clause.objKind (Numeric.kindOf obj = some .object ∨ address obj = true) <|\n  .test Clause.suits (ObjectSuits p rd obj f.owner) <|\n  .test Clause.notNative (Numeric.kindOf obj ≠ some .nativeInt) <|\n  .test Clause.has (HasField p rd obj f) <|\n  .done Clause.result\n    (.fallThrough (s.withStack (.byref (verificationIn rd f.type) :: s.stack.tail)))",
+    "/-- `p`: the program; `rd`: the reading of the shared definitions in force; `kind`: the kind of the\ntoken; `field`: the field it names; `topIsUninitThis`: obj is an uninitialized `this`; `s`: the\nstate before the instruction; `c` and `d`: decisions of compatible-with and of\nverifier-assignable-to for the type that obj reaches and the class of the field. -/\ndef rule (p : Program) (rd : Reading) (kind : TokenKind) (field : Option Field)\n    (topIsUninitThis : Bool) (s : State Ty)\n    [c : Decides p rd .sig (s.stack.head?.map holder) (field.map Field.owner)]\n    [d : Decides p rd (verifies rd) (s.stack.head?.map holder) (field.map Field.owner)] :\n    Rule Clause (Succ Ty) shape :=\n  .test Clause.token (kind.isField = true) <|\n  .test Clause.initialized (s.stack.head?.isSome = true → topIsUninitThis = false) <|\n  .test Clause.objKind\n    (∀ obj ∈ s.stack.head?, Numeric.kindOf obj = some .object ∨ address obj = true) <|\n  .test Clause.notNative (∀ obj ∈ s.stack.head?, Numeric.kindOf obj ≠ some .nativeInt) <|\n  .bind Clause.field field.attach fun ⟨f, hf⟩ =>\n  .test Clause.notLiteral (f.literal = false) <|\n  .test Clause.notReference (points f.type = none) <|\n  .test Clause.notInitOnly (f.initOnly = false) <|\n  .test Clause.notOverlapped (f.overlappedObjectRef = false) <|\n  .test Clause.accessible (f.accessible = true ∧ f.overlapsAccessible = true) <|\n  .bind Clause.stack s.stack.head?.attach fun ⟨obj, ho⟩ =>\n  letI : Decidable (ObjectSuits p rd obj f.owner) := decideSuits (c ⟨_, mapped ho⟩ ⟨_, mapped hf⟩)\n  letI : Decidable (HasField p rd obj f) := decideHasField (d ⟨_, mapped ho⟩ ⟨_, mapped hf⟩)\n  .test Clause.suits (ObjectSuits p rd obj f.owner) <|\n  .test Clause.has (HasField p rd obj f) <|\n  .note Clause.origin <|\n  .done Clause.result\n    (.fallThrough (s.withStack (.byref (verificationIn rd f.type) :: s.stack.tail)))",
     "id": "Codicil.Ldflda.rule"},
    "parameters": "the field token field",
    "openPoints":
@@ -8560,19 +8720,21 @@
    "forms": ["ldflda field"],
    "findings":
    ["F-151",
-    "F-157",
-    "F-106",
-    "F-155",
     "F-154",
     "F-149",
     "F-121",
     "F-122",
     "F-129",
+    "F-150",
+    "F-157",
+    "F-106",
+    "F-107",
+    "F-155",
     "F-152",
     "F-038",
-    "F-150",
     "F-153",
     "F-040",
+    "F-146",
     "F-156",
     "F-011",
     "F-037"],
@@ -8585,6 +8747,9 @@
    "crossVerdict": [],
    "clauses":
    ["ldflda.token",
+    "ldflda.initialized",
+    "ldflda.objKind",
+    "ldflda.notNative",
     "ldflda.field",
     "ldflda.notLiteral",
     "ldflda.notReference",
@@ -8592,11 +8757,9 @@
     "ldflda.notOverlapped",
     "ldflda.accessible",
     "ldflda.stack",
-    "ldflda.initialized",
-    "ldflda.objKind",
     "ldflda.suits",
-    "ldflda.notNative",
     "ldflda.has",
+    "ldflda.origin",
     "ldflda.result"]},
   {"writtenBy": "blind",
    "rule":
@@ -8625,24 +8788,25 @@
   {"writtenBy": "blind",
    "rule":
    {"lean":
-    "/-- `p`: the program; `rd`: the reading of the shared definitions in force; `kind`: the kind of the\ntoken; `field`: the field it names; `inTypeInitializer`: the instruction stands in the type\ninitializer of the type that declares the field; `inInstanceConstructor`: it stands in an instance\nconstructor of that type; `topIsUninitThis`: value is an uninitialized `this`;\n`belowIsUninitThis`: obj is one; `s`: the state before the instruction; `c` and `d`: decisions of\ncompatible-with and of verifier-assignable-to for the type that obj reaches and the class of the\nfield; `e`: a decision of verifier-assignable-to for the value and the type of the field. -/\ndef rule (p : Program) (rd : Reading) (kind : TokenKind) (field : Option Field)\n    (inTypeInitializer inInstanceConstructor topIsUninitThis belowIsUninitThis : Bool)\n    (s : State Ty)\n    [c : Decides p rd .sig (s.stack[1]?.map holder) (field.map Field.owner)]\n    [d : Decides p rd (verifies rd) (s.stack[1]?.map holder) (field.map Field.owner)]\n    [e : Decides p rd (verifies rd) s.stack[0]? (field.map Field.type)] :\n    Rule Clause (Succ Ty) shape :=\n  .test Clause.token (kind.isField = true) <|\n  .bind Clause.field field.attach fun ⟨f, hf⟩ =>\n  .test Clause.notLiteral (f.literal = false) <|\n  .test Clause.initializer (f.initOnly = false ∨\n    (if f.isStatic then inTypeInitializer else inInstanceConstructor) = true) <|\n  .test Clause.notOverlapped (f.overlappedObjectRef = false) <|\n  .test Clause.accessible (f.accessible = true ∧ f.overlapsAccessible = true) <|\n  .bind Clause.stack (top2 s.stack).attach fun ⟨(value, obj, rest), hs⟩ =>\n  letI : Decidable (ObjectSuits p rd obj f.owner) :=\n    decideSuits (c ⟨_, mapped (first2 hs).2⟩ ⟨_, mapped hf⟩)\n  letI : Decidable (HasField p rd obj f) :=\n    decideHasField (d ⟨_, mapped (first2 hs).2⟩ ⟨_, mapped hf⟩)\n  letI : Decidable (VerifierIn p rd value f.type) := e ⟨value, (first2 hs).1⟩ ⟨_, mapped hf⟩\n  .test Clause.objInitialized (belowIsUninitThis = false ∨ f.isStatic = false) <|\n  .test Clause.valueInitialized (topIsUninitThis = false) <|\n  .test Clause.objKind (Numeric.kindOf obj = some .object ∨ address obj = true) <|\n  .test Clause.suits (ObjectSuits p rd obj f.owner) <|\n  .test Clause.correct (VerifierIn p rd value f.type ∨\n    (Numeric.kindOf value = some .nativeInt ∧ managed rd f.type = true)) <|\n  .test Clause.notNative (Numeric.kindOf obj ≠ some .nativeInt) <|\n  .test Clause.has (HasField p rd obj f) <|\n  .test Clause.verifiable (VerifierIn p rd value f.type) <|\n  .note Clause.dereference <|\n  .done Clause.result (.fallThrough (s.withStack rest))",
+    "/-- `p`: the program; `rd`: the reading of the shared definitions in force; `kind`: the kind of the\ntoken; `field`: the field it names; `inTypeInitializer`: the instruction stands in the type\ninitializer of the type that declares the field; `inInstanceConstructor`: it stands in an instance\nconstructor of that type; `topIsUninitThis`: value is an uninitialized `this`;\n`belowIsUninitThis`: obj is one; `s`: the state before the instruction; `c` and `d`: decisions of\ncompatible-with and of verifier-assignable-to for the type that obj reaches and the class of the\nfield; `e`: a decision of verifier-assignable-to for the value and the type of the field. -/\ndef rule (p : Program) (rd : Reading) (kind : TokenKind) (field : Option Field)\n    (inTypeInitializer inInstanceConstructor topIsUninitThis belowIsUninitThis : Bool)\n    (s : State Ty)\n    [c : Decides p rd .sig (s.stack[1]?.map holder) (field.map Field.owner)]\n    [d : Decides p rd (verifies rd) (s.stack[1]?.map holder) (field.map Field.owner)]\n    [e : Decides p rd (verifies rd) s.stack[0]? (field.map Field.type)] :\n    Rule Clause (Succ Ty) shape :=\n  .test Clause.token (kind.isField = true) <|\n  .test Clause.valueInitialized (s.stack[0]?.isSome = true → topIsUninitThis = false) <|\n  .test Clause.objKind\n    (∀ obj ∈ s.stack[1]?, Numeric.kindOf obj = some .object ∨ address obj = true) <|\n  .test Clause.notNative (∀ obj ∈ s.stack[1]?, Numeric.kindOf obj ≠ some .nativeInt) <|\n  .bind Clause.field field.attach fun ⟨f, hf⟩ =>\n  .test Clause.notLiteral (f.literal = false) <|\n  .test Clause.initializer (f.initOnly = false ∨\n    (if f.isStatic then inTypeInitializer else inInstanceConstructor) = true) <|\n  .test Clause.notOverlapped (f.overlappedObjectRef = false) <|\n  .test Clause.accessible (f.accessible = true ∧ f.overlapsAccessible = true) <|\n  .bind Clause.stack (top2 s.stack).attach fun ⟨(value, obj, rest), hs⟩ =>\n  letI : Decidable (ObjectSuits p rd obj f.owner) :=\n    decideSuits (c ⟨_, mapped (first2 hs).2⟩ ⟨_, mapped hf⟩)\n  letI : Decidable (HasField p rd obj f) :=\n    decideHasField (d ⟨_, mapped (first2 hs).2⟩ ⟨_, mapped hf⟩)\n  letI : Decidable (VerifierIn p rd value f.type) := e ⟨value, (first2 hs).1⟩ ⟨_, mapped hf⟩\n  .test Clause.objInitialized (belowIsUninitThis = false ∨ f.isStatic = false) <|\n  .test Clause.suits (ObjectSuits p rd obj f.owner) <|\n  .test Clause.correct (VerifierIn p rd value f.type ∨\n    (Numeric.kindOf value = some .nativeInt ∧ managed rd f.type = true)) <|\n  .test Clause.has (HasField p rd obj f) <|\n  .test Clause.verifiable (VerifierIn p rd value f.type) <|\n  .note Clause.dereference <|\n  .note Clause.origin <|\n  .done Clause.result (.fallThrough (s.withStack rest))",
     "id": "Codicil.Stfld.rule"},
    "parameters": "the field token field",
    "openPoints":
    ["Whether an uninitialized this may be used here is not settled (finding F-159). The working choice follows the words \"No operations can be performed\" of §III.1.8.1.4, and what they except. The state carries no mark for such a value: the rule takes the mark as an input, which the judgment on a whole method, not written yet, is to supply.",
     "The rule rejects, as invalid, a boxed generic parameter as the obj for a field of the class that is its constraint. Both authors' drafts do so by the letter of the Correctness paragraph of ldflda. The note of §II.9.11 supposes that such an access is possible once the value is boxed. Finding F-152.",
     "Whether a store to an init-only field outside the initializer is invalid, unverifiable or accepted is not settled (finding F-161). The rule makes it invalid for a static and for an instance field. A write to such a field through its address is not tested.",
-    "The working choice of finding F-160, that a value which does not suit the field is invalid, is to be settled with those of findings F-109 and F-001."],
+    "The working choice of finding F-160, that a value which does not suit the field is invalid, is to be settled with those of findings F-109, F-021 and F-001."],
    "id": "stfld",
    "forms": ["stfld field"],
    "findings":
-   ["F-161",
-    "F-155",
-    "F-159",
+   ["F-159",
     "F-149",
     "F-121",
     "F-122",
     "F-129",
+    "F-150",
+    "F-161",
+    "F-155",
     "F-152",
     "F-156",
     "F-038",
@@ -8662,9 +8826,9 @@
     "F-047",
     "F-049",
     "F-051",
-    "F-150",
     "F-153",
-    "F-145"],
+    "F-145",
+    "F-146"],
    "describedIn":
    {"section": "III.4.28",
     "locator": "whole section",
@@ -8674,6 +8838,9 @@
    "crossVerdict": [],
    "clauses":
    ["stfld.token",
+    "stfld.valueInitialized",
+    "stfld.objKind",
+    "stfld.notNative",
     "stfld.field",
     "stfld.notLiteral",
     "stfld.initializer",
@@ -8681,19 +8848,17 @@
     "stfld.accessible",
     "stfld.stack",
     "stfld.objInitialized",
-    "stfld.valueInitialized",
-    "stfld.objKind",
     "stfld.suits",
     "stfld.correct",
-    "stfld.notNative",
     "stfld.has",
     "stfld.verifiable",
     "stfld.dereference",
+    "stfld.origin",
     "stfld.result"]},
   {"writtenBy": "blind",
    "rule":
    {"lean":
-    "/-- `p`: the program; `rd`: the reading of the shared definitions in force; `kind`: the kind of the\ntoken; `typeTok`: the type it names; `s`: the state before the instruction; `d`: a decision of\nassignable-to for what the address points to and the type. -/\ndef rule (p : Program) (rd : Reading) (kind : TokenKind) (typeTok : Option Ty) (s : State Ty)\n    [d : Decides p rd .assign (s.stack.head?.bind points) typeTok] :\n    Rule Clause (Succ Ty) shape :=\n  .test Clause.token (kind.isType = true) <|\n  .bind Clause.type typeTok.attach fun ⟨t, ht⟩ =>\n  .test Clause.notVoid (t ≠ .void) <|\n  .bind Clause.stack s.stack.head?.attach fun ⟨src, hs⟩ =>\n  .test Clause.address (address src = true) <|\n  .bind Clause.managed (points src).attach fun ⟨srcType, hp⟩ =>\n  letI := d ⟨srcType, found hs hp⟩ ⟨t, ht⟩\n  .test Clause.assignable (Holds p rd (.assign srcType t)) <|\n  .note Clause.dereference <|\n  .done Clause.result (.fallThrough (s.withStack (intermediateIn rd t :: s.stack.tail)))",
+    "/-- `p`: the program; `rd`: the reading of the shared definitions in force; `kind`: the kind of the\ntoken; `typeTok`: the type it names; `s`: the state before the instruction; `d`: a decision of\nassignable-to for what the address points to and the type. -/\ndef rule (p : Program) (rd : Reading) (kind : TokenKind) (typeTok : Option Ty) (s : State Ty)\n    [d : Decides p rd .assign (s.stack.head?.bind points) typeTok] :\n    Rule Clause (Succ Ty) shape :=\n  .test Clause.token (kind.isType = true) <|\n  .test Clause.address (∀ src ∈ s.stack.head?, address src = true) <|\n  .bind Clause.type typeTok.attach fun ⟨t, ht⟩ =>\n  .test Clause.notVoid (t ≠ .void) <|\n  .bind Clause.stack s.stack.head?.attach fun ⟨src, hs⟩ =>\n  .bind Clause.managed (points src).attach fun ⟨srcType, hp⟩ =>\n  letI := d ⟨srcType, found hs hp⟩ ⟨t, ht⟩\n  .test Clause.assignable (Holds p rd (.assign srcType t)) <|\n  .note Clause.dereference <|\n  .note Clause.origin <|\n  .done Clause.result (.fallThrough (s.withStack (intermediateIn rd t :: s.stack.tail)))",
     "id": "Codicil.Ldobj.rule"},
    "parameters": "the type token typeTok",
    "openPoints":
@@ -8715,7 +8880,8 @@
     "F-047",
     "F-049",
     "F-051",
-    "F-145"],
+    "F-145",
+    "F-146"],
    "describedIn":
    {"section": "III.4.13",
     "locator": "whole section",
@@ -8725,18 +8891,19 @@
    "crossVerdict": [],
    "clauses":
    ["ldobj.token",
+    "ldobj.address",
     "ldobj.type",
     "ldobj.notVoid",
     "ldobj.stack",
-    "ldobj.address",
     "ldobj.managed",
     "ldobj.assignable",
     "ldobj.dereference",
+    "ldobj.origin",
     "ldobj.result"]},
   {"writtenBy": "blind",
    "rule":
    {"lean":
-    "/-- `p`: the program; `rd`: the reading of the shared definitions in force; `form`: the form of the\ninstruction; `topIsUninitThis`: val is an uninitialized `this`; `belowIsUninitThis`: addr is one;\n`s`: the state before the instruction; `d`: a decision of verifier-assignable-to for the value and\nwhat the address points to; `e`: a decision of assignable-to for the type the form names and what\nthe address points to. -/\ndef rule (p : Program) (rd : Reading) (form : Form) (topIsUninitThis belowIsUninitThis : Bool)\n    (s : State Ty) [d : Decides p rd (verifies rd) s.stack[0]? (s.stack[1]?.bind points)]\n    [e : Decides p rd .assign (some form.type) (s.stack[1]?.bind points)] :\n    Rule Clause (Succ Ty) shape :=\n  .bind Clause.stack (top2 s.stack).attach fun ⟨(val, addr, rest), hs⟩ =>\n  letI : Decidable (∀ t ∈ points addr, VerifierIn p rd val t) :=\n    onFound (points addr) fun ⟨t, ht⟩ => d ⟨val, (first2 hs).1⟩ ⟨t, found (first2 hs).2 ht⟩\n  .test Clause.initialized (topIsUninitThis = false ∧ belowIsUninitThis = false) <|\n  .test Clause.address (address addr = true) <|\n  .test Clause.notControlled (controlled addr = false) <|\n  .test Clause.correct (∀ t ∈ points addr, VerifierIn p rd val t) <|\n  .bind Clause.managed (points addr).attach fun ⟨t, ht⟩ =>\n  letI := e ⟨form.type, rfl⟩ ⟨t, found (first2 hs).2 ht⟩\n  .test Clause.suffix (Holds p rd (.assign form.type t)) <|\n  .note Clause.dereference <|\n  .done Clause.result (.fallThrough (s.withStack rest))",
+    "/-- `p`: the program; `rd`: the reading of the shared definitions in force; `form`: the form of the\ninstruction; `topIsUninitThis`: val is an uninitialized `this`; `belowIsUninitThis`: addr is one;\n`s`: the state before the instruction; `d`: a decision of verifier-assignable-to for the value and\nwhat the address points to; `e`: a decision of assignable-to for the type the form names and what\nthe address points to. -/\ndef rule (p : Program) (rd : Reading) (form : Form) (topIsUninitThis belowIsUninitThis : Bool)\n    (s : State Ty) [d : Decides p rd (verifies rd) s.stack[0]? (s.stack[1]?.bind points)]\n    [e : Decides p rd .assign (some form.type) (s.stack[1]?.bind points)] :\n    Rule Clause (Succ Ty) shape :=\n  .bind Clause.stack (top2 s.stack).attach fun ⟨(val, addr, rest), hs⟩ =>\n  letI : Decidable (∀ t ∈ points addr, VerifierIn p rd val t) :=\n    onFound (points addr) fun ⟨t, ht⟩ => d ⟨val, (first2 hs).1⟩ ⟨t, found (first2 hs).2 ht⟩\n  .test Clause.initialized (topIsUninitThis = false ∧ belowIsUninitThis = false) <|\n  .test Clause.address (address addr = true) <|\n  .test Clause.notControlled (controlled addr = false) <|\n  .test Clause.valNotControlled (controlled val = false) <|\n  .test Clause.correct (∀ t ∈ points addr, VerifierIn p rd val t) <|\n  .bind Clause.managed (points addr).attach fun ⟨t, ht⟩ =>\n  letI := e ⟨form.type, rfl⟩ ⟨t, found (first2 hs).2 ht⟩\n  .test Clause.suffix (Holds p rd (.assign form.type t)) <|\n  .note Clause.dereference <|\n  .note Clause.origin <|\n  .done Clause.result (.fallThrough (s.withStack rest))",
     "id": "Codicil.Stind.rule"},
    "parameters": "the type named by the instruction",
    "openPoints":
@@ -8749,6 +8916,7 @@
     "F-022",
     "F-121",
     "F-122",
+    "F-116",
     "F-144",
     "F-150",
     "F-162",
@@ -8767,7 +8935,8 @@
     "F-047",
     "F-049",
     "F-051",
-    "F-145"],
+    "F-145",
+    "F-161"],
    "describedIn":
    {"section": "III.3.62",
     "locator": "whole section",
@@ -8780,10 +8949,12 @@
     "stind.initialized",
     "stind.address",
     "stind.notControlled",
+    "stind.valNotControlled",
     "stind.correct",
     "stind.managed",
     "stind.suffix",
     "stind.dereference",
+    "stind.origin",
     "stind.result"]},
   {"writtenBy": "blind",
    "rule":
@@ -8813,42 +8984,42 @@
   {"writtenBy": "blind",
    "rule":
    {"lean":
-    "/-- `p`: the program; `rd`: the reading of the shared definitions in force; `kind`: the kind of the\ntoken; `ctor`: the method it names; `argumentIsUninitThis`: some argument is an uninitialized `this`;\n`seq`: the instructions before; `invoke`: the signature of the `Invoke` method of the delegate type,\nwhich is read for a delegate only; `s`: the state before the instruction; `d`: the decisions it\nneeds. -/\ndef rule (p : Program) (rd : Reading) (kind : TokenKind) (ctor : Option Ctor)\n    (argumentIsUninitThis : Bool) (seq : Sequence) (invoke : Signature) (s : State Ty)\n    (d : ∀ c : {c // c ∈ ctor}, Decisions p rd c.val seq invoke s.stack) :\n    Rule Clause (Succ Ty) shape :=\n  .test Clause.token (kind = .methodRef ∨ kind = .methodDef) <|\n  .bind Clause.method ctor.attach fun ⟨c, hc⟩ =>\n  .test Clause.constructor (c.isCtor = true) <|\n  .test Clause.concrete (c.isAbstract = false) <|\n  .test Clause.accessible (c.accessible = true) <|\n  .note Clause.arrays <|\n  .bind Clause.stack (popN (parameters p c).length s.stack).attach fun ⟨(args, rest), hs⟩ =>\n  let del := delegateType c.owner\n  letI : Decidable (ArgumentsCorrect p rd del args c.params) :=\n    decideArguments del args c.params (popN_taken hs ▸ (d ⟨c, hc⟩).arguments)\n  letI : Decidable (ArgumentsVerifiable p rd del args c.params) :=\n    decideVerifiable del args c.params (popN_taken hs ▸ (d ⟨c, hc⟩).arguments)\n  letI : Decidable (∀ f ∈ seq.virtualFunction, ∀ t ∈ args.head?, TargetSuits p rd f.this t) :=\n    decideTarget (virtual_function seq) (popN_taken hs ▸ (d ⟨c, hc⟩).target)\n  letI : Decidable (∀ f ∈ seq.directFunction, ∀ t ∈ args.head?, TargetSuits p rd f.this t) :=\n    decideTarget (direct_function seq) (popN_taken hs ▸ (d ⟨c, hc⟩).target)\n  letI : Decidable (∀ f ∈ seq.function, DelegateAssignable p rd f.signature invoke) :=\n    onFound seq.function fun f => decideDelegateAssignable ((d ⟨c, hc⟩).signature f)\n  .test Clause.initialized (argumentIsUninitThis = false) <|\n  .test Clause.correct (ArgumentsCorrect p rd del args c.params) <|\n  .test Clause.verifiable (ArgumentsVerifiable p rd del args c.params) <|\n  .test Clause.sequence (del = true → seq.function.isSome = true) <|\n  .test Clause.virtual (del = true → ∀ f ∈ seq.virtualFunction,\n    f.kind.isMethod = true ∧ f.isVirtual = true ∧ f.this.isSome = true) <|\n  .test Clause.virtualTarget\n    (del = true → ∀ f ∈ seq.virtualFunction, ∀ t ∈ args.head?, TargetSuits p rd f.this t) <|\n  .test Clause.direct (del = true → ∀ f ∈ seq.directFunction,\n    f.kind.isMethod = true ∧ (f.this = none ∨ f.isVirtual = false)) <|\n  .test Clause.directTarget\n    (del = true → ∀ f ∈ seq.directFunction, ∀ t ∈ args.head?, TargetSuits p rd f.this t) <|\n  .test Clause.argument0 (del = true → ∀ f ∈ seq.directFunction, ∀ t ∈ args.head?,\n    f.this = none ∨ f.isVirtual = false ∨ f.isFinal = true ∨ boxedValue t = true ∨\n      seq.targetIsArgument0 = true) <|\n  .test Clause.signature\n    (del = true → ∀ f ∈ seq.function, DelegateAssignable p rd f.signature invoke) <|\n  .test Clause.noBranch (del = true → seq.branchInside = false) <|\n  .done Clause.result (.fallThrough (s.withStack (c.owner :: rest)))",
+    "/-- `p`: the program; `rd`: the reading of the shared definitions in force; `kind`: the kind of the\ntoken; `ctor`: the method it names; `argumentIsUninitThis`: some argument is an uninitialized `this`;\n`seq`: the instructions before; `invoke`: the signature of the `Invoke` method of the delegate type,\nwhich is read for a delegate only; `s`: the state before the instruction; `d`: the decisions it\nneeds. -/\ndef rule (p : Program) (rd : Reading) (kind : TokenKind) (ctor : Option Ctor)\n    (argumentIsUninitThis : Bool) (seq : Sequence) (invoke : Signature) (s : State Ty)\n    (d : ∀ c : {c // c ∈ ctor}, Decisions p rd c.val seq invoke s.stack) :\n    Rule Clause (Succ Ty) shape :=\n  .test Clause.token (kind = .methodRef ∨ kind = .methodDef) <|\n  .bind Clause.method ctor.attach fun ⟨c, hc⟩ =>\n  .test Clause.constructor (c.isCtor = true) <|\n  .test Clause.concrete (c.isAbstract = false) <|\n  .test Clause.accessible (c.accessible = true) <|\n  .note Clause.arrays <|\n  let del := delegateType c.owner\n  letI : Decidable (∀ f ∈ seq.function, DelegateAssignable p rd f.signature invoke) :=\n    onFound seq.function fun f => decideDelegateAssignable ((d ⟨c, hc⟩).signature f)\n  .test Clause.sequence (del = true → seq.function.isSome = true) <|\n  .test Clause.virtual (del = true → ∀ f ∈ seq.virtualFunction,\n    f.kind.isMethod = true ∧ f.isVirtual = true ∧ f.this.isSome = true) <|\n  .test Clause.direct (del = true → ∀ f ∈ seq.directFunction,\n    f.kind.isMethod = true ∧ (f.this = none ∨ f.isVirtual = false)) <|\n  .test Clause.signature\n    (del = true → ∀ f ∈ seq.function, DelegateAssignable p rd f.signature invoke) <|\n  .test Clause.noBranch (del = true → seq.branchInside = false) <|\n  .bind Clause.stack (popN (parameters p c).length s.stack).attach fun ⟨(args, rest), hs⟩ =>\n  letI : Decidable (ArgumentsCorrect p rd del args c.params) :=\n    decideArguments del args c.params (popN_taken hs ▸ (d ⟨c, hc⟩).arguments)\n  letI : Decidable (ArgumentsVerifiable p rd del args c.params) :=\n    decideVerifiable del args c.params (popN_taken hs ▸ (d ⟨c, hc⟩).arguments)\n  letI : Decidable (∀ f ∈ seq.virtualFunction, ∀ t ∈ args.head?, TargetSuits p rd f.this t) :=\n    decideTarget (virtual_function seq) (popN_taken hs ▸ (d ⟨c, hc⟩).target)\n  letI : Decidable (∀ f ∈ seq.directFunction, ∀ t ∈ args.head?, TargetSuits p rd f.this t) :=\n    decideTarget (direct_function seq) (popN_taken hs ▸ (d ⟨c, hc⟩).target)\n  .test Clause.initialized (argumentIsUninitThis = false) <|\n  .test Clause.correct (ArgumentsCorrect p rd del args c.params) <|\n  .test Clause.verifiable (ArgumentsVerifiable p rd del args c.params) <|\n  .test Clause.virtualTarget\n    (del = true → ∀ f ∈ seq.virtualFunction, ∀ t ∈ args.head?, TargetSuits p rd f.this t) <|\n  .test Clause.directTarget\n    (del = true → ∀ f ∈ seq.directFunction, ∀ t ∈ args.head?, TargetSuits p rd f.this t) <|\n  .test Clause.argument0 (del = true → ∀ f ∈ seq.directFunction, ∀ t ∈ args.head?,\n    f.this = none ∨ f.isVirtual = false ∨ f.isFinal = true ∨ boxedValue t = true ∨\n      seq.targetIsArgument0 = true) <|\n  .done Clause.result (.fallThrough (s.withStack (c.owner :: rest)))",
     "id": "Codicil.Newobj.rule"},
    "parameters": "the method token ctor",
    "openPoints":
    ["Whether an uninitialized this may be used here is not settled (finding F-140). The working choice follows the words \"No operations can be performed\" of §III.1.8.1.4, and what they except. The state carries no mark for such a value: the rule takes the mark as an input, which the judgment on a whole method, not written yet, is to supply.",
-    "Whether newobj of a constructor of an abstract class is invalid, or is accepted and throws an exception, is not settled (finding F-165). The working choice rests on convention C-3.",
-    "Whether ldftn of a virtual method may make a delegate is not settled (finding F-167): item 1 of the conditions excludes it, and item 6 supposes it. The working choice rests on convention C-3.",
+    "Whether newobj of a constructor of an abstract class is invalid, or is accepted and throws an exception, is not settled (finding F-165). That the rule rejects it rests on convention C-3. That the rejection is invalid rests on the words \"shall not be instantiated\".",
+    "Whether ldftn of a virtual instance method may make a delegate is not settled (finding F-167): item 1 of the conditions excludes it, and item 6 supposes it. A static virtual method passes item 1. The working choice rests on convention C-3.",
     "Delegate-assignable-to is defined with the directions that §II.14.6.1 prints. Whether they are the ones that are meant is finding F-052.",
     "The instructions before newobj, what the function token names, and where the branches of the method go are inputs, which the judgment on a whole method, not written yet, is to supply."],
    "id": "newobj",
    "forms": ["newobj ctor"],
    "findings":
    ["F-165",
-    "F-140",
-    "F-164",
+    "F-169",
+    "F-167",
     "F-168",
+    "F-052",
     "F-011",
     "F-030",
-    "F-031",
-    "F-036",
     "F-037",
     "F-038",
-    "F-040",
-    "F-041",
     "F-043",
     "F-044",
-    "F-045",
     "F-046",
     "F-047",
     "F-049",
     "F-051",
-    "F-169",
-    "F-166",
-    "F-167",
-    "F-052",
-    "F-170"],
+    "F-170",
+    "F-140",
+    "F-164",
+    "F-031",
+    "F-036",
+    "F-040",
+    "F-041",
+    "F-045",
+    "F-166"],
    "describedIn":
    {"section": "III.4.21",
     "locator": "whole section",
@@ -8863,18 +9034,18 @@
     "newobj.concrete",
     "newobj.accessible",
     "newobj.arrays",
+    "newobj.sequence",
+    "newobj.virtual",
+    "newobj.direct",
+    "newobj.signature",
+    "newobj.noBranch",
     "newobj.stack",
     "newobj.initialized",
     "newobj.correct",
     "newobj.verifiable",
-    "newobj.sequence",
-    "newobj.virtual",
     "newobj.virtualTarget",
-    "newobj.direct",
     "newobj.directTarget",
     "newobj.argument0",
-    "newobj.signature",
-    "newobj.noBranch",
     "newobj.result"]},
   {"writtenBy": "blind",
    "rule":
@@ -8925,13 +9096,14 @@
   {"writtenBy": "blind",
    "rule":
    {"lean":
-    "/-- `h`: the three handle types; `kind`: the kind of the token; `valid`: it names something; `s`: the\nstate before the instruction. -/\ndef rule (h : Handles) (kind : TokenKind) (valid : Bool) (s : State Ty) :\n    Rule Clause (Succ Ty) shape :=\n  .bind Clause.token (handleFor h kind) fun handle =>\n  .test Clause.valid (valid = true) <|\n  .note Clause.noMore <|\n  .done Clause.result (.fallThrough (s.push handle))",
+    "/-- `h`: the three handle types; `kind`: the kind of the token; `valid`: it names something; `s`: the\nstate before the instruction. -/\ndef rule (h : Handles) (kind : TokenKind) (valid : Bool) (s : State Ty) :\n    Rule Clause (Succ Ty) shape :=\n  .test Clause.valid (valid = true) <|\n  .bind Clause.token (handleFor h kind) fun handle =>\n  .note Clause.noMore <|\n  .note Clause.literalField <|\n  .done Clause.result (.fallThrough (s.push handle))",
     "id": "Codicil.Ldtoken.rule"},
    "parameters": "the metadata token",
-   "openPoints": [],
+   "openPoints":
+   ["Whether a token may name a literal field is not settled (finding F-175). The rule accepts one, and does not read whether the field is literal."],
    "id": "ldtoken",
    "forms": ["ldtoken token"],
-   "findings": [],
+   "findings": ["F-175"],
    "describedIn":
    {"section": "III.4.17",
     "locator": "whole section",
@@ -8939,7 +9111,8 @@
     "cite": "§III.4.17, whole section"},
    "crossVerdictReason": null,
    "crossVerdict": [],
-   "clauses": ["ldtoken.token", "ldtoken.valid", "ldtoken.noMore", "ldtoken.result"]},
+   "clauses":
+   ["ldtoken.valid", "ldtoken.token", "ldtoken.noMore", "ldtoken.literalField", "ldtoken.result"]},
   {"writtenBy": "thirdDraft",
    "rule":
    {"lean":
@@ -9391,12 +9564,13 @@
     "Codicil.Objects.signatureTable_iff",
     "Codicil.Objects.signatureTable_shaded",
     "Codicil.Objects.signatureNotes",
+    "Codicil.Objects.signatureFurtherNotes",
     "Codicil.Objects.notedCoercion",
     "Codicil.Objects.notedCoercion_printed"],
    "onFail": null,
    "leftOut": null,
    "lean":
-   "/-- The rows: \"Type In Signature\". -/\ninductive SignatureRow where\n  | int8 | uint8OrBool | int16 | uint16OrChar | int32 | uint32 | int64 | uint64\n  | nativeInt | nativeUInt | float32 | float64 | classType | valueType | byref | typedRef\n  deriving DecidableEq, Repr\n\n/-- The columns: \"Stack Parameter\". -/\ninductive StackColumn where\n  | int32 | nativeInt | int64 | F | pointer | object | valueType\n  deriving DecidableEq, Repr\n\n/-- The mark of a box. -/\ninductive Mark where\n  /-- ✓, with the words printed after it. -/\n  | valid (words : String)\n  /-- ✗. -/\n  | invalid\n  /-- Neither mark; only a reference to a note. -/\n  | noteOnly (note : String)\n  deriving DecidableEq, Repr\n\n/-- A box of Table III.9. -/\nstructure SignatureBox where\n  mark : Mark\n  shaded : Bool := false\n  deriving DecidableEq, Repr\n\n/-- `SignatureBoxes c x i32 ni i64 f m o v`: in a printed row whose seven boxes are `i32`, `ni`,\n`i64`, `f`, `m`, `o` and `v`, in the printed order of the columns (int32, native int, int64, F,\n&, O and a value type), the box in column `c` is `x`. -/\ndef SignatureBoxes (c : StackColumn) (x i32 ni i64 f m o v : SignatureBox) : Prop :=\n  match c with\n  | .int32 => x = i32\n  | .nativeInt => x = ni\n  | .int64 => x = i64\n  | .F => x = f\n  | .pointer => x = m\n  | .object => x = o\n  | .valueType => x = v\n\n/-- Table III.9, row by row. -/\ndef SignatureTable (r : SignatureRow) (c : StackColumn) (x : SignatureBox) : Prop :=\n  match r with\n  | .int8 | .uint8OrBool | .int16 | .uint16OrChar =>\n    SignatureBoxes c x (tick \"Truncate\") (tick \"Truncate\") cross cross cross cross cross\n  | .int32 | .uint32 =>\n    SignatureBoxes c x (tick \"Nop\") (tick \"Truncate\") cross cross cross cross cross\n  | .int64 | .uint64 => SignatureBoxes c x cross cross (tick \"Nop\") cross cross cross cross\n  | .nativeInt =>\n    SignatureBoxes c x (tick \"Sign extend\") (tick \"Nop\") cross cross cross cross cross\n  | .nativeUInt =>\n    SignatureBoxes c x (tick \"Zero extend\") (tick \"Nop\") cross cross cross cross cross\n  | .float32 | .float64 =>\n    SignatureBoxes c x cross cross cross { mark := .noteOnly \"Note4\" } cross cross cross\n  | .classType => SignatureBoxes c x cross cross cross cross cross (tick \"\") cross\n  | .valueType => SignatureBoxes c x cross cross cross cross cross cross (tick \"(Note2)\")\n  | .byref =>\n    SignatureBoxes c x cross { mark := .valid \"Start GC tracking\", shaded := true } cross cross\n      (tick \"\") cross cross\n  | .typedRef => SignatureBoxes c x cross cross cross cross cross cross cross\n\n/-- Table III.9 as a function, box by box. -/\ndef signatureTable : SignatureRow → StackColumn → SignatureBox\n  | .int8, .int32 => tick \"Truncate\"\n  | .int8, .nativeInt => tick \"Truncate\"\n  | .uint8OrBool, .int32 => tick \"Truncate\"\n  | .uint8OrBool, .nativeInt => tick \"Truncate\"\n  | .int16, .int32 => tick \"Truncate\"\n  | .int16, .nativeInt => tick \"Truncate\"\n  | .uint16OrChar, .int32 => tick \"Truncate\"\n  | .uint16OrChar, .nativeInt => tick \"Truncate\"\n  | .int32, .int32 => tick \"Nop\"\n  | .int32, .nativeInt => tick \"Truncate\"\n  | .uint32, .int32 => tick \"Nop\"\n  | .uint32, .nativeInt => tick \"Truncate\"\n  | .int64, .int64 => tick \"Nop\"\n  | .uint64, .int64 => tick \"Nop\"\n  | .nativeInt, .int32 => tick \"Sign extend\"\n  | .nativeInt, .nativeInt => tick \"Nop\"\n  | .nativeUInt, .int32 => tick \"Zero extend\"\n  | .nativeUInt, .nativeInt => tick \"Nop\"\n  | .float32, .F => { mark := .noteOnly \"Note4\" }\n  | .float64, .F => { mark := .noteOnly \"Note4\" }\n  | .classType, .object => tick \"\"\n  | .valueType, .valueType => tick \"(Note2)\"\n  | .byref, .nativeInt => { mark := .valid \"Start GC tracking\", shaded := true }\n  | .byref, .pointer => tick \"\"\n  | _, _ => cross\n\ntheorem signatureTable_iff (r : SignatureRow) (c : StackColumn) (x : SignatureBox) :\n    SignatureTable r c x ↔ x = signatureTable r c\n  -- proved in the file\n\n/-- One box is shaded: a managed pointer in the signature, and a native int on the stack. -/\ntheorem signatureTable_shaded (r : SignatureRow) (c : StackColumn) :\n    (signatureTable r c).shaded = true ↔ r = .byref ∧ c = .nativeInt\n  -- proved in the file\n\n/-- The notes of Table III.9, as printed under it. -/\ndef signatureNotes : List (String × String) :=\n  [ (\"1\", \"A value type in a signature cannot be the long form of a built-in type (§II.23.2.15).\")\n  , (\"2\", \"The CLI’s stack can contain a value type. These can only be passed if the particular value type on the stack exactly matches the value type required by the corresponding parameter.\")\n  , (\"3\", \"There are special instructions to construct and pass a RefAny.\")\n  , (\"4\", \"The CLI is permitted to pass floating point arguments using its internal F type, see §III.1.1.1. CIL generators can, of course, include an explicit conv.r4, conv.r4.ovf, or similar instruction.\") ]\n\n/-- The one example that the augments document gives of a coercion that \"does not match with\nexisting practice\": the row, the column, the words as printed and what the document says in\ntheir place. It is an example, and not the only box that may differ. -/\ndef notedCoercion : SignatureRow × StackColumn × String × String :=\n  (.nativeUInt, .int32, \"Zero extend\",\n    \"a sign extending operation, not a zero-extending operation\")\n\n/-- The words that the example replaces are those of the printed box. -/\ntheorem notedCoercion_printed :\n    signatureTable notedCoercion.1 notedCoercion.2.1 = tick notedCoercion.2.2.1\n  -- proved in the file",
+   "/-- The rows: \"Type In Signature\". -/\ninductive SignatureRow where\n  | int8 | uint8OrBool | int16 | uint16OrChar | int32 | uint32 | int64 | uint64\n  | nativeInt | nativeUInt | float32 | float64 | classType | valueType | byref | typedRef\n  deriving DecidableEq, Repr\n\n/-- The columns: \"Stack Parameter\". -/\ninductive StackColumn where\n  | int32 | nativeInt | int64 | F | pointer | object | valueType\n  deriving DecidableEq, Repr\n\n/-- The mark of a box. -/\ninductive Mark where\n  /-- ✓, with the words printed after it. -/\n  | valid (words : String)\n  /-- ✗. -/\n  | invalid\n  /-- Neither mark; only a reference to a note. -/\n  | noteOnly (note : String)\n  deriving DecidableEq, Repr\n\n/-- A box of Table III.9. -/\nstructure SignatureBox where\n  mark : Mark\n  shaded : Bool := false\n  deriving DecidableEq, Repr\n\n/-- `SignatureBoxes c x i32 ni i64 f m o v`: in a printed row whose seven boxes are `i32`, `ni`,\n`i64`, `f`, `m`, `o` and `v`, in the printed order of the columns (int32, native int, int64, F,\n&, O and a value type), the box in column `c` is `x`. -/\ndef SignatureBoxes (c : StackColumn) (x i32 ni i64 f m o v : SignatureBox) : Prop :=\n  match c with\n  | .int32 => x = i32\n  | .nativeInt => x = ni\n  | .int64 => x = i64\n  | .F => x = f\n  | .pointer => x = m\n  | .object => x = o\n  | .valueType => x = v\n\n/-- Table III.9, row by row. -/\ndef SignatureTable (r : SignatureRow) (c : StackColumn) (x : SignatureBox) : Prop :=\n  match r with\n  | .int8 | .uint8OrBool | .int16 | .uint16OrChar =>\n    SignatureBoxes c x (tick \"Truncate\") (tick \"Truncate\") cross cross cross cross cross\n  | .int32 | .uint32 =>\n    SignatureBoxes c x (tick \"Nop\") (tick \"Truncate\") cross cross cross cross cross\n  | .int64 | .uint64 => SignatureBoxes c x cross cross (tick \"Nop\") cross cross cross cross\n  | .nativeInt =>\n    SignatureBoxes c x (tick \"Sign extend\") (tick \"Nop\") cross cross cross cross cross\n  | .nativeUInt =>\n    SignatureBoxes c x (tick \"Zero extend\") (tick \"Nop\") cross cross cross cross cross\n  | .float32 | .float64 =>\n    SignatureBoxes c x cross cross cross { mark := .noteOnly \"Note4\" } cross cross cross\n  | .classType => SignatureBoxes c x cross cross cross cross cross (tick \"\") cross\n  | .valueType => SignatureBoxes c x cross cross cross cross cross cross (tick \"(Note2)\")\n  | .byref =>\n    SignatureBoxes c x cross { mark := .valid \"Start GC tracking\", shaded := true } cross cross\n      (tick \"\") cross cross\n  | .typedRef => SignatureBoxes c x cross cross cross cross cross cross cross\n\n/-- Table III.9 as a function, box by box. -/\ndef signatureTable : SignatureRow → StackColumn → SignatureBox\n  | .int8, .int32 => tick \"Truncate\"\n  | .int8, .nativeInt => tick \"Truncate\"\n  | .uint8OrBool, .int32 => tick \"Truncate\"\n  | .uint8OrBool, .nativeInt => tick \"Truncate\"\n  | .int16, .int32 => tick \"Truncate\"\n  | .int16, .nativeInt => tick \"Truncate\"\n  | .uint16OrChar, .int32 => tick \"Truncate\"\n  | .uint16OrChar, .nativeInt => tick \"Truncate\"\n  | .int32, .int32 => tick \"Nop\"\n  | .int32, .nativeInt => tick \"Truncate\"\n  | .uint32, .int32 => tick \"Nop\"\n  | .uint32, .nativeInt => tick \"Truncate\"\n  | .int64, .int64 => tick \"Nop\"\n  | .uint64, .int64 => tick \"Nop\"\n  | .nativeInt, .int32 => tick \"Sign extend\"\n  | .nativeInt, .nativeInt => tick \"Nop\"\n  | .nativeUInt, .int32 => tick \"Zero extend\"\n  | .nativeUInt, .nativeInt => tick \"Nop\"\n  | .float32, .F => { mark := .noteOnly \"Note4\" }\n  | .float64, .F => { mark := .noteOnly \"Note4\" }\n  | .classType, .object => tick \"\"\n  | .valueType, .valueType => tick \"(Note2)\"\n  | .byref, .nativeInt => { mark := .valid \"Start GC tracking\", shaded := true }\n  | .byref, .pointer => tick \"\"\n  | _, _ => cross\n\ntheorem signatureTable_iff (r : SignatureRow) (c : StackColumn) (x : SignatureBox) :\n    SignatureTable r c x ↔ x = signatureTable r c\n  -- proved in the file\n\n/-- One box is shaded: a managed pointer in the signature, and a native int on the stack. -/\ntheorem signatureTable_shaded (r : SignatureRow) (c : StackColumn) :\n    (signatureTable r c).shaded = true ↔ r = .byref ∧ c = .nativeInt\n  -- proved in the file\n\n/-- The four numbered notes of Table III.9, as printed under it. -/\ndef signatureNotes : List (String × String) :=\n  [ (\"1\", \"A value type in a signature cannot be the long form of a built-in type (§II.23.2.15).\")\n  , (\"2\", \"The CLI’s stack can contain a value type. These can only be passed if the particular value type on the stack exactly matches the value type required by the corresponding parameter.\")\n  , (\"3\", \"There are special instructions to construct and pass a RefAny.\")\n  , (\"4\", \"The CLI is permitted to pass floating point arguments using its internal F type, see §III.1.1.1. CIL generators can, of course, include an explicit conv.r4, conv.r4.ovf, or similar instruction.\") ]\n\n/-- The two further notes, printed after the numbered ones under \"Further notes concerning this\ntable:\". \"Table 8\" is Table III.8. -/\ndef signatureFurtherNotes : List String :=\n  [ \"The meaning of Truncate is defined for Table 8 above; Nop means no conversion is performed.\"\n  , \"“Start GC Tracking” means that, following the implicit conversion, the item’s value will be reported to any subsequent garbage-collection operations, and perhaps changed as a result of the item pointed-to being relocated in the heap.\" ]\n\n/-- The one example that the augments document gives of a coercion that \"does not match with\nexisting practice\": the row, the column, the words as printed and what the document says in\ntheir place. It is an example, and not the only box that may differ. -/\ndef notedCoercion : SignatureRow × StackColumn × String × String :=\n  (.nativeUInt, .int32, \"Zero extend\",\n    \"a sign extending operation, not a zero-extending operation\")\n\n/-- The words that the example replaces are those of the printed box. -/\ntheorem notedCoercion_printed :\n    signatureTable notedCoercion.1 notedCoercion.2.1 = tick notedCoercion.2.2.1\n  -- proved in the file",
    "id": "Codicil.Objects.SignatureRow",
    "findings": ["F-160"],
    "file": "Codicil/Tables/Objects.lean",
@@ -12646,9 +12820,9 @@
   {"usedBy": ["initobj"],
    "lean":
    "/-- The executable form of `Enumeration`. -/\ndef enumeration : Ty → Bool\n  | .enumeration _ _ _ | .boolEnum _ | .charEnum _ => true\n  | _ => false",
-   "last": 30,
+   "last": 33,
    "id": "Codicil.Initobj.enumeration",
-   "first": 27,
+   "first": 30,
    "file": "Codicil/Families/Initobj.lean"},
   {"usedBy": ["ldind"],
    "lean":
@@ -12681,16 +12855,16 @@
   {"usedBy": ["ldtoken"],
    "lean":
    "/-- The value types of the class library that `ldtoken` pushes. -/\nstructure Handles where\n  /-- System.RuntimeMethodHandle. -/\n  method : Ty\n  /-- System.RuntimeTypeHandle. -/\n  type : Ty\n  /-- System.RuntimeFieldHandle. -/\n  field : Ty",
-   "last": 29,
+   "last": 30,
    "id": "Codicil.Ldtoken.Handles",
-   "first": 22,
+   "first": 23,
    "file": "Codicil/Families/Ldtoken.lean"},
   {"usedBy": ["ldtoken"],
    "lean":
    "/-- The executable form of `HandleFor`. -/\ndef handleFor (h : Handles) : TokenKind → Option Ty\n  | .methodDef | .methodRef | .methodSpec => some h.method\n  | .typeDef | .typeRef | .typeSpec => some h.type\n  | .fieldDef | .fieldRef => some h.field\n  | .other => none",
-   "last": 45,
+   "last": 46,
    "id": "Codicil.Ldtoken.handleFor",
-   "first": 40,
+   "first": 41,
    "file": "Codicil/Families/Ldtoken.lean"},
   {"usedBy": ["leave"],
    "lean":
@@ -12857,16 +13031,16 @@
    ["stloc", "starg", "dup", "pop", "add", "sub", "ceq", "conv", "box", "initobj", "stind"],
    "lean":
    "/-- The executable form of `Controlled`. -/\ndef controlled : Ty → Bool\n  | .controlled _ => true\n  | _ => false",
-   "last": 672,
+   "last": 676,
    "id": "Codicil.LoadsStores.controlled",
-   "first": 669,
+   "first": 673,
    "file": "Codicil/Families/LoadsStores.lean"},
   {"usedBy": ["stloc", "starg"],
    "lean":
    "/-- A decision of verifier-assignable-to for the value `src` and the slot type `dst` that a\nstore finds, if it finds both. No other pair needs one. -/\nabbrev Decision (p : Program) (rd : Reading) (src dst : Option Ty) :=\n  ∀ (x : {t // t ∈ src}) (y : {t // t ∈ dst}), Decidable (VerifierIn p rd x.val y.val)",
-   "last": 690,
+   "last": 694,
    "id": "Codicil.LoadsStores.Decision",
-   "first": 687,
+   "first": 691,
    "file": "Codicil/Families/LoadsStores.lean"},
   {"usedBy": ["newobj"],
    "lean":
@@ -13067,23 +13241,23 @@
   {"usedBy": ["newobj"],
    "lean":
    "/-- The arguments that `newobj` takes from a stack, in the order they were pushed. -/\ndef taken (p : Program) (c : Ctor) (stack : List Ty) : List Ty :=\n  (stack.take (parameters p c).length).reverse",
-   "last": 490,
+   "last": 491,
    "id": "Codicil.Newobj.taken",
-   "first": 488,
+   "first": 489,
    "file": "Codicil/Families/Newobj.lean"},
   {"usedBy": ["newobj"],
    "lean":
    "/-- The decisions the rule needs, for a constructor, the instructions before it, the signature of\n`Invoke` and a stack: verifier-assignable-to for each argument, and for the target and the this\nsignature of the function; and what delegate-assignable-to needs. -/\nstructure Decisions (p : Program) (rd : Reading) (c : Ctor) (seq : Sequence) (invoke : Signature)\n    (stack : List Ty) where\n  arguments : EachDecision (VerifierIn p rd) (taken p c stack)\n    (compared p (delegateType c.owner) c.params)\n  target : Decides p rd (verifies rd) (taken p c stack).head? (seq.function.bind Function.this)\n  signature : ∀ f : {f // f ∈ seq.function}, SignatureDecision p rd f.val.signature invoke",
-   "last": 507,
+   "last": 508,
    "id": "Codicil.Newobj.Decisions",
-   "first": 499,
+   "first": 500,
    "file": "Codicil/Families/Newobj.lean"},
   {"usedBy": ["newobj"],
    "lean":
    "/-- `TargetSuits` for the function and the target that two lookups find, decided. -/\n@[instance_reducible] def decideTarget {p : Program} {rd : Reading} {o : Option Function}\n    {args : List Ty} {q : Option Function} (sub : ∀ f ∈ q, f ∈ o)\n    (d : Decides p rd (verifies rd) args.head? (o.bind Function.this)) :\n    Decidable (∀ f ∈ q, ∀ t ∈ args.head?, TargetSuits p rd f.this t) :=\n  onFound q fun ⟨f, hf⟩ => onFound args.head? fun ⟨t, ht⟩ =>\n    match h : f.this with\n    | none => inferInstanceAs (Decidable (t = .null))\n    | some r => d ⟨t, ht⟩ ⟨r, found (sub f hf) h⟩",
-   "last": 517,
+   "last": 518,
    "id": "Codicil.Newobj.decideTarget",
-   "first": 509,
+   "first": 510,
    "file": "Codicil/Families/Newobj.lean"},
   {"usedBy": ["add", "sub", "mul", "and", "or", "xor", "shl", "ceq"],
    "lean": "/-- int32, as a type on the stack. -/\nabbrev int32 : Ty := .integer .w32 false",
@@ -13178,149 +13352,149 @@
     "ldtoken"],
    "lean":
    "/-- The kind of a metadata token, as the sections of the instructions name it (§III.1.9). A\nfieldref and a methodref are rows of one table (§II.22.25), and the sections tell them apart. -/\ninductive TokenKind where\n  | typeDef | typeRef | typeSpec\n  | fieldDef | fieldRef\n  | methodDef | methodRef | methodSpec\n  /-- Any other table, or the heap of user strings. -/\n  | other\n  deriving DecidableEq, Repr",
-   "last": 1098,
+   "last": 1199,
    "id": "Codicil.Objects.TokenKind",
-   "first": 1090,
+   "first": 1191,
    "file": "Codicil/Families/Objects.lean"},
   {"usedBy": ["box", "initobj", "isinst", "ldobj", "newarr"],
    "lean":
    "/-- \"a typedef, typeref, or typespec\" -/\ndef TokenKind.isType : TokenKind → Bool\n  | .typeDef | .typeRef | .typeSpec => true\n  | _ => false",
-   "last": 1103,
+   "last": 1204,
    "id": "Codicil.Objects.TokenKind.isType",
-   "first": 1100,
+   "first": 1201,
    "file": "Codicil/Families/Objects.lean"},
   {"usedBy": ["ldflda", "ldsfld", "stfld"],
    "lean":
    "/-- \"a fieldref or fielddef\" -/\ndef TokenKind.isField : TokenKind → Bool\n  | .fieldDef | .fieldRef => true\n  | _ => false",
-   "last": 1108,
+   "last": 1209,
    "id": "Codicil.Objects.TokenKind.isField",
-   "first": 1105,
+   "first": 1206,
    "file": "Codicil/Families/Objects.lean"},
   {"usedBy": ["newobj"],
    "lean":
    "/-- \"a methoddef, methodref or methodspec\" -/\ndef TokenKind.isMethod : TokenKind → Bool\n  | .methodDef | .methodRef | .methodSpec => true\n  | _ => false",
-   "last": 1113,
+   "last": 1214,
    "id": "Codicil.Objects.TokenKind.isMethod",
-   "first": 1110,
+   "first": 1211,
    "file": "Codicil/Families/Objects.lean"},
   {"usedBy": ["ldflda", "ldsfld", "stfld"],
    "lean":
    "/-- What a rule reads of the field that a token names. All of it is input. -/\nstructure Field where\n  /-- \"the Class of field\": the type that declares it. -/\n  owner : Ty\n  /-- The type of the field. -/\n  type : Ty\n  isStatic : Bool\n  /-- Marked `literal` (§II.16.1.2): the field is a constant, and does not exist at run time. -/\n  literal : Bool\n  /-- Marked `initonly` (§II.16.1.2). -/\n  initOnly : Bool\n  /-- It holds an object reference, and another field overlaps it. -/\n  overlappedObjectRef : Bool\n  /-- It is accessible from the method that holds the instruction (§I.8.5.3). -/\n  accessible : Bool\n  /-- Every field that overlaps it is accessible from that method. -/\n  overlapsAccessible : Bool\n  deriving DecidableEq",
-   "last": 1132,
+   "last": 1233,
    "id": "Codicil.Objects.Field",
-   "first": 1115,
+   "first": 1216,
    "file": "Codicil/Families/Objects.lean"},
   {"usedBy": ["newobj"],
    "lean":
    "/-- What a rule reads of the constructor that a token names. All of it is input. -/\nstructure Ctor where\n  /-- The type that declares it. -/\n  owner : Ty\n  /-- The types of its parameters, without `this`. -/\n  params : List Ty\n  /-- It is marked as an instance constructor (§II.10.5.1). -/\n  isCtor : Bool\n  /-- Its type is abstract (§II.10.1.4). -/\n  isAbstract : Bool\n  /-- It is accessible from the site of the instruction (§I.8.5.3). -/\n  accessible : Bool\n  deriving DecidableEq",
-   "last": 1146,
+   "last": 1247,
    "id": "Codicil.Objects.Ctor",
-   "first": 1134,
+   "first": 1235,
    "file": "Codicil/Families/Objects.lean"},
   {"usedBy": ["initobj", "ldflda", "stfld", "ldobj", "stind", "newarr", "ldind"],
    "lean":
    "/-- The executable form of `Points`. -/\ndef points : Ty → Option Ty\n  | .byref v | .controlled v => some v\n  | _ => none",
-   "last": 1157,
+   "last": 1258,
    "id": "Codicil.Objects.points",
-   "first": 1154,
+   "first": 1255,
    "file": "Codicil/Families/Objects.lean"},
   {"usedBy": ["initobj", "ldflda", "stfld", "ldobj", "stind", "newarr", "stelem", "ldind"],
    "lean":
    "/-- The executable form of `Address`. -/\ndef address (t : Ty) : Bool :=\n  match Numeric.kindOf t with\n  | some .nativeInt | some .managed => true\n  | _ => false",
-   "last": 1184,
+   "last": 1285,
    "id": "Codicil.Objects.address",
-   "first": 1180,
+   "first": 1281,
    "file": "Codicil/Families/Objects.lean"},
   {"usedBy": ["newarr", "stelem"],
    "lean":
    "/-- The executable form of `Count`. -/\ndef count (t : Ty) : Bool :=\n  match Numeric.kindOf t with\n  | some .int32 | some .nativeInt => true\n  | _ => false",
-   "last": 1200,
+   "last": 1301,
    "id": "Codicil.Objects.count",
-   "first": 1196,
+   "first": 1297,
    "file": "Codicil/Families/Objects.lean"},
   {"usedBy": ["ldflda", "stfld"],
    "lean":
    "/-- The executable form of `Holder`. -/\ndef holder (obj : Ty) : Ty := (points obj).getD obj",
-   "last": 1216,
+   "last": 1317,
    "id": "Codicil.Objects.holder",
-   "first": 1215,
+   "first": 1316,
    "file": "Codicil/Families/Objects.lean"},
   {"usedBy": ["ldflda", "stfld"],
    "lean":
    "/-- `obj` suits the class of the field (finding F-152): it is of the null type and the class is a\nreference type; or it is a native int, of which nothing is tested; or the type it reaches is\ncompatible-with the class. -/\ndef ObjectSuits (p : Program) (rd : Reading) (obj owner : Ty) : Prop :=\n  (obj = .null ∧ Reference owner) ∨ Numeric.KindOf obj .nativeInt ∨\n    Holds p rd (.sig (holder obj) owner)",
-   "last": 1228,
+   "last": 1329,
    "id": "Codicil.Objects.ObjectSuits",
-   "first": 1223,
+   "first": 1324,
    "file": "Codicil/Families/Objects.lean"},
   {"usedBy": ["ldflda", "stfld"],
    "lean":
    "/-- `obj` has the field (finding F-153). For an instance field the type it reaches is\nverifier-assignable-to the class that declares it, which the null type is where that is a\nreference type. For a static field the two types are the same: they have one verification type,\nsince that is how a managed pointer names what it points to. -/\ndef HasField (p : Program) (rd : Reading) (obj : Ty) (f : Field) : Prop :=\n  if f.isStatic then\n    (obj = .null ∧ Reference f.owner) ∨ verificationIn rd (holder obj) = verificationIn rd f.owner\n  else VerifierIn p rd (holder obj) f.owner",
-   "last": 1237,
+   "last": 1338,
    "id": "Codicil.Objects.HasField",
-   "first": 1230,
+   "first": 1331,
    "file": "Codicil/Families/Objects.lean"},
   {"usedBy": ["box", "isinst", "ldind"],
    "lean":
    "/-- The executable form of `Parameter`. -/\ndef parameter : Ty → Bool\n  | .param _ => true\n  | _ => false",
-   "last": 1247,
+   "last": 1348,
    "id": "Codicil.Objects.parameter",
-   "first": 1244,
+   "first": 1345,
    "file": "Codicil/Families/Objects.lean"},
   {"usedBy": ["box", "isinst"],
    "lean":
    "/-- The executable form of `BoxedForm`. -/\ndef boxedForm (nullable : Ty → Option Ty) (t : Ty) : Ty :=\n  match nullable t with\n  | some a => .boxed a\n  | none => if valueType t || parameter t then .boxed t else t",
-   "last": 1267,
+   "last": 1368,
    "id": "Codicil.Objects.boxedForm",
-   "first": 1263,
+   "first": 1364,
    "file": "Codicil/Families/Objects.lean"},
   {"usedBy": ["box", "isinst"],
    "lean":
    "/-- The executable form of `Boxable`. -/\ndef boxable (t : Ty) : Bool := hasBoxedForm t || reference t",
-   "last": 1298,
+   "last": 1399,
    "id": "Codicil.Objects.boxable",
-   "first": 1297,
+   "first": 1398,
    "file": "Codicil/Families/Objects.lean"},
   {"usedBy": ["stelem"],
    "lean":
    "/-- The three top items, the topmost first, and the rest. -/\ndef top3 : List Ty → Option (Ty × Ty × Ty × List Ty)\n  | c :: b :: a :: rest => some (c, b, a, rest)\n  | _ => none",
-   "last": 1308,
+   "last": 1409,
    "id": "Codicil.Objects.top3",
-   "first": 1305,
+   "first": 1406,
    "file": "Codicil/Families/Objects.lean"},
   {"usedBy": ["box", "initobj", "ldflda", "stfld", "ldobj", "stind", "newobj", "stelem", "ldind"],
    "lean":
    "/-- A decision of one relation for the types that two lookups find, if both find one. No other\npair needs one. -/\nabbrev Decides (p : Program) (rd : Reading) (judge : Ty → Ty → Fact) (src dst : Option Ty) :=\n  ∀ (x : {t // t ∈ src}) (y : {t // t ∈ dst}), Decidable (Holds p rd (judge x.val y.val))",
-   "last": 1320,
+   "last": 1421,
    "id": "Codicil.Objects.Decides",
-   "first": 1317,
+   "first": 1418,
    "file": "Codicil/Families/Objects.lean"},
   {"usedBy": ["box", "ldflda", "stfld", "stind", "newobj"],
    "lean":
    "/-- The judgment of verifier-assignable-to, which compares verification types. `Decides` for it is\n`LoadsStores.Decision`. -/\nabbrev verifies (rd : Reading) (q r : Ty) : Fact :=\n  .ver (verificationIn rd q) (verificationIn rd r)",
-   "last": 1325,
+   "last": 1426,
    "id": "Codicil.Objects.verifies",
-   "first": 1322,
+   "first": 1423,
    "file": "Codicil/Families/Objects.lean"},
   {"usedBy": ["stind", "newobj", "stelem", "ldind"],
    "lean":
    "/-- A condition on what a lookup finds, decided from a decision for what it finds. -/\n@[instance_reducible] def onFound {α : Type} {P : α → Prop} (o : Option α)\n    (d : ∀ x : {t // t ∈ o}, Decidable (P x.val)) : Decidable (∀ t ∈ o, P t) :=\n  match o, d with\n  | none, _ => isTrue fun _ h => nomatch h\n  | some t, d =>\n    match d ⟨t, rfl⟩ with\n    | isTrue h => isTrue fun u e => by cases e; exact h\n    | isFalse h => isFalse fun a => h (a t rfl)",
-   "last": 1335,
+   "last": 1436,
    "id": "Codicil.Objects.onFound",
-   "first": 1327,
+   "first": 1428,
    "file": "Codicil/Families/Objects.lean"},
   {"usedBy": ["ldflda", "stfld"],
    "lean":
    "/-- `ObjectSuits` decided from a decision of compatible-with for the type reached. -/\n@[instance_reducible] def decideSuits {p : Program} {rd : Reading} {obj owner : Ty}\n    (d : Decidable (Holds p rd (.sig (holder obj) owner))) :\n    Decidable (ObjectSuits p rd obj owner) :=\n  letI : Decidable (Reference owner) := decidable_of_iff _ (reference_iff owner).symm\n  letI : Decidable (Numeric.KindOf obj .nativeInt) := decidable_of_iff _ (Numeric.kindOf_iff obj _).symm\n  inferInstanceAs (Decidable (_ ∨ _ ∨ _))",
-   "last": 1363,
+   "last": 1464,
    "id": "Codicil.Objects.decideSuits",
-   "first": 1357,
+   "first": 1458,
    "file": "Codicil/Families/Objects.lean"},
   {"usedBy": ["ldflda", "stfld"],
    "lean":
    "/-- `HasField` decided from a decision of verifier-assignable-to for the type reached. -/\n@[instance_reducible] def decideHasField {p : Program} {rd : Reading} {obj : Ty} {f : Field}\n    (d : Decidable (VerifierIn p rd (holder obj) f.owner)) : Decidable (HasField p rd obj f) :=\n  letI : Decidable (Reference f.owner) := decidable_of_iff _ (reference_iff f.owner).symm\n  if h : f.isStatic = true then\n    decidable_of_iff ((obj = .null ∧ Reference f.owner) ∨\n      verificationIn rd (holder obj) = verificationIn rd f.owner) (by simp [HasField, h])\n  else decidable_of_iff (VerifierIn p rd (holder obj) f.owner) (by simp [HasField, h])",
-   "last": 1372,
+   "last": 1473,
    "id": "Codicil.Objects.decideHasField",
-   "first": 1365,
+   "first": 1466,
    "file": "Codicil/Families/Objects.lean"},
   {"usedBy": ["stelem"],
    "lean":
@@ -13332,16 +13506,16 @@
   {"usedBy": ["stind"],
    "lean":
    "/-- The forms that the rule covers. -/\ninductive Form where\n  | i4 | i8\n  deriving DecidableEq, Repr",
-   "last": 29,
+   "last": 30,
    "id": "Codicil.Stind.Form",
-   "first": 26,
+   "first": 27,
    "file": "Codicil/Families/Stind.lean"},
   {"usedBy": ["stind"],
    "lean":
    "/-- The type that the form names. -/\ndef Form.type : Form → Ty\n  | .i4 => .integer .w32 false\n  | .i8 => .integer .w64 false",
-   "last": 38,
+   "last": 39,
    "id": "Codicil.Stind.Form.type",
-   "first": 35,
+   "first": 36,
    "file": "Codicil/Families/Stind.lean"},
   {"usedBy": ["call", "callvirt", "constrained", "calls"],
    "lean":
@@ -13409,23 +13583,23 @@
   {"usedBy": ["prefixes"],
    "lean":
    "/-- The two lines for one prefix that is on the instruction: it stands on an\ninstruction it may precede, and it appears only once. `permitted` says whether\nthe instruction is one the prefix may precede, and `count` how many times the\nprefix appears. -/\ndef kindLines (emb : Clause → D) (k : Kind) (permitted : Bool) (count : Nat) {rest : Shape D}\n    (next : Rule D σ rest) : Rule D σ (kindShape emb k rest) :=\n  .test (emb (.permitted k)) (permitted = true) <|\n  .test (emb (.once k)) (count ≤ 1) <|\n  next",
-   "last": 224,
+   "last": 226,
    "id": "Codicil.Prefixes.kindLines",
-   "first": 216,
+   "first": 218,
    "file": "Codicil/Groups/Prefixes.lean"},
   {"usedBy": ["prefixes"],
    "lean":
    "/-- The line for an instruction with two different prefixes. `combinable` says\nwhether the standard says the two can be combined in the order they stand in. -/\ndef togetherLine (emb : Clause → D) (combinable : Bool) {rest : Shape D}\n    (next : Rule D σ rest) : Rule D σ (.test (emb .together) rest) :=\n  .test (emb .together) (combinable = true) next",
-   "last": 230,
+   "last": 232,
    "id": "Codicil.Prefixes.togetherLine",
-   "first": 226,
+   "first": 228,
    "file": "Codicil/Groups/Prefixes.lean"},
   {"usedBy": ["prefixes"],
    "lean":
    "/-- The line for a prefix that leaves the stack transition as it is. -/\ndef transparentLine (emb : Clause → D) {rest : Shape D} (next : Rule D σ rest) :\n    Rule D σ (.note (emb .transparent) rest) :=\n  .note (emb .transparent) next",
-   "last": 235,
+   "last": 237,
    "id": "Codicil.Prefixes.transparentLine",
-   "first": 232,
+   "first": 234,
    "file": "Codicil/Groups/Prefixes.lean"},
   {"usedBy": ["prefixes"],
    "lean":
@@ -19058,6 +19232,43 @@
    "id": "box.token",
    "basis": "the text"},
   {"verdict": "invalid",
+   "text": "val is not a controlled-mutability managed pointer",
+   "sources":
+   [{"place":
+     {"section": "III.1.8.1.2.2",
+      "locator":
+      "paragraph 2, its list, and the sentence after the list (\"All other operations (including stobj, stind.*, initobj, and mkrefany) are invalid.\")",
+      "kind": "standard",
+      "cite":
+      "§III.1.8.1.2.2, paragraph 2, its list, and the sentence after the list (\"All other operations (including stobj, stind.*, initobj, and mkrefany) are invalid.\")"}},
+    {"finding": "F-116"}],
+   "needs": [],
+   "line": "test",
+   "leftOut": null,
+   "lean": ".test Clause.notControlled (∀ v ∈ s.stack.head?, controlled v = false) <|",
+   "kind": "requires",
+   "id": "box.notControlled",
+   "basis": "a working choice under an open finding"},
+  {"verdict": "unverifiable",
+   "text": "val is not an uninitialized this",
+   "sources":
+   [{"place":
+     {"section": "III.1.8.1.4",
+      "locator":
+      "paragraph 2 (\"No operations can be performed on an uninitialized this except for storing into and loading from the object’s fields.\")",
+      "kind": "standard",
+      "cite":
+      "§III.1.8.1.4, paragraph 2 (\"No operations can be performed on an uninitialized this except for storing into and loading from the object’s fields.\")"}},
+    {"finding": "F-140"}],
+   "needs": [],
+   "line": "test",
+   "leftOut":
+   "Which operands are an uninitialized this is an input of the rule. The state does not carry it: a stack slot would have to be marked when ldarg loads one, and the mark kept through copies and along every path, until the base class constructor is called.",
+   "lean": ".test Clause.initialized (s.stack.head?.isSome = true → topIsUninitThis = false) <|",
+   "kind": "requires",
+   "id": "box.initialized",
+   "basis": "a working choice under an open finding"},
+  {"verdict": "invalid",
    "text": "typeTok names a type",
    "sources":
    [{"place":
@@ -19179,43 +19390,6 @@
    "kind": "requires",
    "id": "box.stack",
    "basis": "the text"},
-  {"verdict": "invalid",
-   "text": "val is not a controlled-mutability managed pointer",
-   "sources":
-   [{"place":
-     {"section": "III.1.8.1.2.2",
-      "locator":
-      "paragraph 2, its list, and the sentence after the list (\"All other operations (including stobj, stind.*, initobj, and mkrefany) are invalid.\")",
-      "kind": "standard",
-      "cite":
-      "§III.1.8.1.2.2, paragraph 2, its list, and the sentence after the list (\"All other operations (including stobj, stind.*, initobj, and mkrefany) are invalid.\")"}},
-    {"finding": "F-116"}],
-   "needs": ["box.type", "box.stack"],
-   "line": "test",
-   "leftOut": null,
-   "lean": ".test Clause.notControlled (controlled v = false) <|",
-   "kind": "requires",
-   "id": "box.notControlled",
-   "basis": "a working choice under an open finding"},
-  {"verdict": "unverifiable",
-   "text": "val is not an uninitialized this",
-   "sources":
-   [{"place":
-     {"section": "III.1.8.1.4",
-      "locator":
-      "paragraph 2 (\"No operations can be performed on an uninitialized this except for storing into and loading from the object’s fields.\")",
-      "kind": "standard",
-      "cite":
-      "§III.1.8.1.4, paragraph 2 (\"No operations can be performed on an uninitialized this except for storing into and loading from the object’s fields.\")"}},
-    {"finding": "F-140"}],
-   "needs": ["box.type", "box.stack"],
-   "line": "test",
-   "leftOut":
-   "Which operands are an uninitialized this is an input of the rule. The state does not carry it: a stack slot would have to be marked when ldarg loads one, and the mark kept through copies and along every path, until the base class constructor is called.",
-   "lean": ".test Clause.initialized (topIsUninitThis = false) <|",
-   "kind": "requires",
-   "id": "box.initialized",
-   "basis": "a working choice under an open finding"},
   {"verdict": "unverifiable",
    "text": "val is verifier-assignable-to the type",
    "sources":
@@ -19338,6 +19512,55 @@
    "id": "initobj.token",
    "basis": "the text"},
   {"verdict": "invalid",
+   "text": "dest is a native int or a managed pointer",
+   "sources":
+   [{"place":
+     {"section": "III.4.5",
+      "locator":
+      "Description, sentence 3 (\"dest is an unmanaged pointer (native int), or a managed pointer (&).\")",
+      "kind": "standard",
+      "cite":
+      "§III.4.5, Description, sentence 3 (\"dest is an unmanaged pointer (native int), or a managed pointer (&).\")"}},
+    {"finding": "F-022"},
+    {"place":
+     {"section": "I.12.1.1.1",
+      "locator":
+      "last paragraph (\"these types are translated into type native unsigned int for use by the VES\")",
+      "kind": "standard",
+      "cite":
+      "§I.12.1.1.1, last paragraph (\"these types are translated into type native unsigned int for use by the VES\")"}},
+    {"place":
+     {"section": "III.1.1",
+      "locator": "the list of basic CLI types",
+      "kind": "standard",
+      "cite": "§III.1.1, the list of basic CLI types"}},
+    {"finding": "F-121"},
+    {"finding": "F-122"}],
+   "needs": [],
+   "line": "test",
+   "leftOut": null,
+   "lean": ".test Clause.address (∀ dest ∈ s.stack.head?, address dest = true) <|",
+   "kind": "requires",
+   "id": "initobj.address",
+   "basis": "a working choice under an open finding"},
+  {"verdict": "invalid",
+   "text": "dest is not a controlled-mutability managed pointer",
+   "sources":
+   [{"place":
+     {"section": "III.1.8.1.2.2",
+      "locator":
+      "paragraph 2, its list, and the sentence after the list (\"All other operations (including stobj, stind.*, initobj, and mkrefany) are invalid.\")",
+      "kind": "standard",
+      "cite":
+      "§III.1.8.1.2.2, paragraph 2, its list, and the sentence after the list (\"All other operations (including stobj, stind.*, initobj, and mkrefany) are invalid.\")"}}],
+   "needs": [],
+   "line": "test",
+   "leftOut": null,
+   "lean": ".test Clause.notControlled (∀ dest ∈ s.stack.head?, controlled dest = false) <|",
+   "kind": "requires",
+   "id": "initobj.notControlled",
+   "basis": "the text"},
+  {"verdict": "invalid",
    "text": "typeTok names a type",
    "sources":
    [{"place":
@@ -19414,55 +19637,6 @@
    "lean": ".bind Clause.stack s.stack.head?.attach fun ⟨dest, hd⟩ =>",
    "kind": "requires",
    "id": "initobj.stack",
-   "basis": "the text"},
-  {"verdict": "invalid",
-   "text": "dest is a native int or a managed pointer",
-   "sources":
-   [{"place":
-     {"section": "III.4.5",
-      "locator":
-      "Description, sentence 3 (\"dest is an unmanaged pointer (native int), or a managed pointer (&).\")",
-      "kind": "standard",
-      "cite":
-      "§III.4.5, Description, sentence 3 (\"dest is an unmanaged pointer (native int), or a managed pointer (&).\")"}},
-    {"finding": "F-022"},
-    {"place":
-     {"section": "I.12.1.1.1",
-      "locator":
-      "last paragraph (\"these types are translated into type native unsigned int for use by the VES\")",
-      "kind": "standard",
-      "cite":
-      "§I.12.1.1.1, last paragraph (\"these types are translated into type native unsigned int for use by the VES\")"}},
-    {"place":
-     {"section": "III.1.1",
-      "locator": "the list of basic CLI types",
-      "kind": "standard",
-      "cite": "§III.1.1, the list of basic CLI types"}},
-    {"finding": "F-121"},
-    {"finding": "F-122"}],
-   "needs": ["initobj.type", "initobj.stack"],
-   "line": "test",
-   "leftOut": null,
-   "lean": ".test Clause.address (address dest = true) <|",
-   "kind": "requires",
-   "id": "initobj.address",
-   "basis": "a working choice under an open finding"},
-  {"verdict": "invalid",
-   "text": "dest is not a controlled-mutability managed pointer",
-   "sources":
-   [{"place":
-     {"section": "III.1.8.1.2.2",
-      "locator":
-      "paragraph 2, its list, and the sentence after the list (\"All other operations (including stobj, stind.*, initobj, and mkrefany) are invalid.\")",
-      "kind": "standard",
-      "cite":
-      "§III.1.8.1.2.2, paragraph 2, its list, and the sentence after the list (\"All other operations (including stobj, stind.*, initobj, and mkrefany) are invalid.\")"}}],
-   "needs": ["initobj.type", "initobj.stack"],
-   "line": "test",
-   "leftOut": null,
-   "lean": ".test Clause.notControlled (controlled dest = false) <|",
-   "kind": "requires",
-   "id": "initobj.notControlled",
    "basis": "the text"},
   {"verdict": "unverifiable",
    "text": "dest is a managed pointer, to some type destType",
@@ -19541,6 +19715,33 @@
    "kind": "allows",
    "id": "initobj.dereference",
    "basis": "a working choice under an open finding"},
+  {"text":
+   "whether dest is a byref parameter, or the address of an init-only field outside the initializer that may write to it, is not tested",
+   "sources":
+   [{"place":
+     {"section": "I.12.4.1.5.2",
+      "locator":
+      "last paragraph (\"byref parameters shall only be passed to other methods or referenced via the appropriate stind or ldind instructions\"), and the list of instructions that support byref parameters",
+      "kind": "standard",
+      "cite":
+      "§I.12.4.1.5.2, last paragraph (\"byref parameters shall only be passed to other methods or referenced via the appropriate stind or ldind instructions\"), and the list of instructions that support byref parameters"}},
+    {"finding": "F-146"},
+    {"place":
+     {"section": "II.16.1.2",
+      "locator":
+      "the paragraph on initonly, and the note after it (\"However, such code is not valid.\")",
+      "kind": "standard",
+      "cite":
+      "§II.16.1.2, the paragraph on initonly, and the note after it (\"However, such code is not valid.\")"}},
+    {"finding": "F-161"}],
+   "needs": ["initobj.type", "initobj.stack", "initobj.managed"],
+   "line": "note",
+   "leftOut":
+   "The type of an address does not show where the address came from, and the state does not carry it.",
+   "lean": ".note Clause.origin <|",
+   "kind": "allows",
+   "id": "initobj.origin",
+   "basis": "a working choice under an open finding"},
   {"text": "dest is popped, and control falls through",
    "sources":
    [{"place":
@@ -19557,8 +19758,7 @@
       "§III.1.8.1.1, the paragraph beginning \"With the exception of the unconditional branch instructions\", sentence 1"}}],
    "needs": ["initobj.type", "initobj.stack", "initobj.managed"],
    "line": "done",
-   "leftOut":
-   "The state does not record that the location was initialized. That the address may be that of an init-only field, outside the initializer that may write to it (§II.16.1.2), is not tested: the tracked type does not show where an address came from (finding F-161).",
+   "leftOut": "The state does not record that the location was initialized.",
    "lean": ".done Clause.result (.fallThrough (s.withStack s.stack.tail))",
    "kind": "defines",
    "id": "initobj.result",
@@ -19599,6 +19799,65 @@
    "kind": "requires",
    "id": "isinst.token",
    "basis": "the text"},
+  {"verdict": "unverifiable",
+   "text": "obj is not an uninitialized this",
+   "sources":
+   [{"place":
+     {"section": "III.1.8.1.4",
+      "locator":
+      "paragraph 2 (\"No operations can be performed on an uninitialized this except for storing into and loading from the object’s fields.\")",
+      "kind": "standard",
+      "cite":
+      "§III.1.8.1.4, paragraph 2 (\"No operations can be performed on an uninitialized this except for storing into and loading from the object’s fields.\")"}},
+    {"finding": "F-140"}],
+   "needs": [],
+   "line": "test",
+   "leftOut":
+   "Which operands are an uninitialized this is an input of the rule. The state does not carry it: a stack slot would have to be marked when ldarg loads one, and the mark kept through copies and along every path, until the base class constructor is called.",
+   "lean": ".test Clause.initialized (s.stack.head?.isSome = true → topIsUninitThis = false) <|",
+   "kind": "requires",
+   "id": "isinst.initialized",
+   "basis": "a working choice under an open finding"},
+  {"verdict": "invalid",
+   "text": "obj is an object reference or null",
+   "sources":
+   [{"place":
+     {"section": "III.4.6",
+      "locator": "Correctness (\"and that obj is always either null or an object reference\")",
+      "kind": "standard",
+      "cite":
+      "§III.4.6, Correctness (\"and that obj is always either null or an object reference\")"}},
+    {"place":
+     {"section": "III.4.6",
+      "locator": "Description, paragraph 2, sentence 1 (\"obj (type O)\")",
+      "kind": "standard",
+      "cite": "§III.4.6, Description, paragraph 2, sentence 1 (\"obj (type O)\")"}},
+    {"place":
+     {"section": "III.1.1",
+      "locator":
+      "the list of basic CLI types (\"Object references (O) without distinction between the type of object referenced.\")",
+      "kind": "standard",
+      "cite":
+      "§III.1.1, the list of basic CLI types (\"Object references (O) without distinction between the type of object referenced.\")"}},
+    {"place":
+     {"section": "III.1.8.1.2.1",
+      "locator": "paragraphs 2-3 (arrays, and the null type)",
+      "kind": "standard",
+      "cite": "§III.1.8.1.2.1, paragraphs 2-3 (arrays, and the null type)"}},
+    {"place":
+     {"section": "I.8.2.4",
+      "locator": "paragraph 1 (\"A boxed type is an object type and a boxed value is an object.\")",
+      "kind": "standard",
+      "cite":
+      "§I.8.2.4, paragraph 1 (\"A boxed type is an object type and a boxed value is an object.\")"}},
+    {"finding": "F-129"}],
+   "needs": [],
+   "line": "test",
+   "leftOut": null,
+   "lean": ".test Clause.object (∀ obj ∈ s.stack.head?, Numeric.kindOf obj = some .object) <|",
+   "kind": "requires",
+   "id": "isinst.object",
+   "basis": "a working choice under an open finding"},
   {"verdict": "invalid",
    "text": "typeTok names a type",
    "sources":
@@ -19662,69 +19921,10 @@
    "needs": ["isinst.type"],
    "line": "bind",
    "leftOut": null,
-   "lean": ".bind Clause.stack (top1 s.stack) fun (obj, rest) =>",
+   "lean": ".bind Clause.stack (top1 s.stack) fun (_, rest) =>",
    "kind": "requires",
    "id": "isinst.stack",
    "basis": "the text"},
-  {"verdict": "unverifiable",
-   "text": "obj is not an uninitialized this",
-   "sources":
-   [{"place":
-     {"section": "III.1.8.1.4",
-      "locator":
-      "paragraph 2 (\"No operations can be performed on an uninitialized this except for storing into and loading from the object’s fields.\")",
-      "kind": "standard",
-      "cite":
-      "§III.1.8.1.4, paragraph 2 (\"No operations can be performed on an uninitialized this except for storing into and loading from the object’s fields.\")"}},
-    {"finding": "F-140"}],
-   "needs": ["isinst.type", "isinst.stack"],
-   "line": "test",
-   "leftOut":
-   "Which operands are an uninitialized this is an input of the rule. The state does not carry it: a stack slot would have to be marked when ldarg loads one, and the mark kept through copies and along every path, until the base class constructor is called.",
-   "lean": ".test Clause.initialized (topIsUninitThis = false) <|",
-   "kind": "requires",
-   "id": "isinst.initialized",
-   "basis": "a working choice under an open finding"},
-  {"verdict": "invalid",
-   "text": "obj is an object reference or null",
-   "sources":
-   [{"place":
-     {"section": "III.4.6",
-      "locator": "Correctness (\"and that obj is always either null or an object reference\")",
-      "kind": "standard",
-      "cite":
-      "§III.4.6, Correctness (\"and that obj is always either null or an object reference\")"}},
-    {"place":
-     {"section": "III.4.6",
-      "locator": "Description, paragraph 2, sentence 1 (\"obj (type O)\")",
-      "kind": "standard",
-      "cite": "§III.4.6, Description, paragraph 2, sentence 1 (\"obj (type O)\")"}},
-    {"place":
-     {"section": "III.1.1",
-      "locator":
-      "the list of basic CLI types (\"Object references (O) without distinction between the type of object referenced.\")",
-      "kind": "standard",
-      "cite":
-      "§III.1.1, the list of basic CLI types (\"Object references (O) without distinction between the type of object referenced.\")"}},
-    {"place":
-     {"section": "III.1.8.1.2.1",
-      "locator": "paragraphs 2-3 (arrays, and the null type)",
-      "kind": "standard",
-      "cite": "§III.1.8.1.2.1, paragraphs 2-3 (arrays, and the null type)"}},
-    {"place":
-     {"section": "I.8.2.4",
-      "locator": "paragraph 1 (\"A boxed type is an object type and a boxed value is an object.\")",
-      "kind": "standard",
-      "cite":
-      "§I.8.2.4, paragraph 1 (\"A boxed type is an object type and a boxed value is an object.\")"}},
-    {"finding": "F-129"}],
-   "needs": ["isinst.type", "isinst.stack"],
-   "line": "test",
-   "leftOut": null,
-   "lean": ".test Clause.object (Numeric.kindOf obj = some .object) <|",
-   "kind": "requires",
-   "id": "isinst.object",
-   "basis": "a working choice under an open finding"},
   {"text":
    "obj is popped, and control falls through. Pushed is boxed typeTok for a value type or a generic parameter, boxed T for Nullable<T>, and typeTok itself for a reference type",
    "sources":
@@ -19782,6 +19982,100 @@
    "lean": ".test Clause.token (kind.isField = true) <|",
    "kind": "requires",
    "id": "ldflda.token",
+   "basis": "a working choice under an open finding"},
+  {"verdict": "unverifiable",
+   "text": "obj is not an uninitialized this",
+   "sources":
+   [{"place":
+     {"section": "III.1.8.1.4",
+      "locator":
+      "paragraph 2 (\"No operations can be performed on an uninitialized this except for storing into and loading from the object’s fields.\")",
+      "kind": "standard",
+      "cite":
+      "§III.1.8.1.4, paragraph 2 (\"No operations can be performed on an uninitialized this except for storing into and loading from the object’s fields.\")"}},
+    {"finding": "F-154"}],
+   "needs": [],
+   "line": "test",
+   "leftOut":
+   "Which operands are an uninitialized this is an input of the rule. The state does not carry it: a stack slot would have to be marked when ldarg loads one, and the mark kept through copies and along every path, until the base class constructor is called.",
+   "lean": ".test Clause.initialized (s.stack.head?.isSome = true → topIsUninitThis = false) <|",
+   "kind": "requires",
+   "id": "ldflda.initialized",
+   "basis": "a working choice under an open finding"},
+  {"verdict": "invalid",
+   "text": "obj is an object reference, a managed pointer or a native int",
+   "sources":
+   [{"place":
+     {"section": "III.4.11",
+      "locator":
+      "Description, sentence 2 (\"obj is either an object, type O, a managed pointer, type &, or an unmanaged pointer, type native int.\")",
+      "kind": "standard",
+      "cite":
+      "§III.4.11, Description, sentence 2 (\"obj is either an object, type O, a managed pointer, type &, or an unmanaged pointer, type native int.\")"}},
+    {"finding": "F-149"},
+    {"place":
+     {"section": "I.12.1.1.1",
+      "locator":
+      "last paragraph (\"these types are translated into type native unsigned int for use by the VES\")",
+      "kind": "standard",
+      "cite":
+      "§I.12.1.1.1, last paragraph (\"these types are translated into type native unsigned int for use by the VES\")"}},
+    {"place":
+     {"section": "III.1.1",
+      "locator": "the list of basic CLI types",
+      "kind": "standard",
+      "cite": "§III.1.1, the list of basic CLI types"}},
+    {"finding": "F-121"},
+    {"finding": "F-122"},
+    {"place":
+     {"section": "III.1.1",
+      "locator":
+      "the list of basic CLI types (\"Object references (O) without distinction between the type of object referenced.\")",
+      "kind": "standard",
+      "cite":
+      "§III.1.1, the list of basic CLI types (\"Object references (O) without distinction between the type of object referenced.\")"}},
+    {"place":
+     {"section": "III.1.8.1.2.1",
+      "locator": "paragraphs 2-3 (arrays, and the null type)",
+      "kind": "standard",
+      "cite": "§III.1.8.1.2.1, paragraphs 2-3 (arrays, and the null type)"}},
+    {"place":
+     {"section": "I.8.2.4",
+      "locator": "paragraph 1 (\"A boxed type is an object type and a boxed value is an object.\")",
+      "kind": "standard",
+      "cite":
+      "§I.8.2.4, paragraph 1 (\"A boxed type is an object type and a boxed value is an object.\")"}},
+    {"finding": "F-129"}],
+   "needs": [],
+   "line": "test",
+   "leftOut": null,
+   "lean": ".test Clause.objKind",
+   "kind": "requires",
+   "id": "ldflda.objKind",
+   "basis": "a working choice under an open finding"},
+  {"verdict": "unverifiable",
+   "text": "obj is not a native int",
+   "sources":
+   [{"place":
+     {"section": "III.4.11",
+      "locator":
+      "Verifiability, sentence 1 (\"For verifiable code, obj shall not be an unmanaged pointer.\")",
+      "kind": "standard",
+      "cite":
+      "§III.4.11, Verifiability, sentence 1 (\"For verifiable code, obj shall not be an unmanaged pointer.\")"}},
+    {"place":
+     {"section": "III.4.11",
+      "locator": "Description, sentence 3",
+      "kind": "standard",
+      "cite": "§III.4.11, Description, sentence 3"}},
+    {"finding": "F-150"}],
+   "needs": [],
+   "line": "test",
+   "leftOut": null,
+   "lean":
+   ".test Clause.notNative (∀ obj ∈ s.stack.head?, Numeric.kindOf obj ≠ some .nativeInt) <|",
+   "kind": "requires",
+   "id": "ldflda.notNative",
    "basis": "a working choice under an open finding"},
   {"verdict": "invalid",
    "text": "field names a field",
@@ -19849,7 +20143,8 @@
       "cite": "Augments, Ref Fields, “Ref Fields”",
       "area": "Ref Fields"}},
     {"finding": "F-157"},
-    {"finding": "F-106"}],
+    {"finding": "F-106"},
+    {"finding": "F-107"}],
    "needs": ["ldflda.field"],
    "line": "test",
    "leftOut": null,
@@ -19955,76 +20250,6 @@
    "kind": "requires",
    "id": "ldflda.stack",
    "basis": "the text"},
-  {"verdict": "unverifiable",
-   "text": "obj is not an uninitialized this",
-   "sources":
-   [{"place":
-     {"section": "III.1.8.1.4",
-      "locator":
-      "paragraph 2 (\"No operations can be performed on an uninitialized this except for storing into and loading from the object’s fields.\")",
-      "kind": "standard",
-      "cite":
-      "§III.1.8.1.4, paragraph 2 (\"No operations can be performed on an uninitialized this except for storing into and loading from the object’s fields.\")"}},
-    {"finding": "F-154"}],
-   "needs": ["ldflda.field", "ldflda.stack"],
-   "line": "test",
-   "leftOut":
-   "Which operands are an uninitialized this is an input of the rule. The state does not carry it: a stack slot would have to be marked when ldarg loads one, and the mark kept through copies and along every path, until the base class constructor is called.",
-   "lean": ".test Clause.initialized (topIsUninitThis = false) <|",
-   "kind": "requires",
-   "id": "ldflda.initialized",
-   "basis": "a working choice under an open finding"},
-  {"verdict": "invalid",
-   "text": "obj is an object reference, a managed pointer or a native int",
-   "sources":
-   [{"place":
-     {"section": "III.4.11",
-      "locator":
-      "Description, sentence 2 (\"obj is either an object, type O, a managed pointer, type &, or an unmanaged pointer, type native int.\")",
-      "kind": "standard",
-      "cite":
-      "§III.4.11, Description, sentence 2 (\"obj is either an object, type O, a managed pointer, type &, or an unmanaged pointer, type native int.\")"}},
-    {"finding": "F-149"},
-    {"place":
-     {"section": "I.12.1.1.1",
-      "locator":
-      "last paragraph (\"these types are translated into type native unsigned int for use by the VES\")",
-      "kind": "standard",
-      "cite":
-      "§I.12.1.1.1, last paragraph (\"these types are translated into type native unsigned int for use by the VES\")"}},
-    {"place":
-     {"section": "III.1.1",
-      "locator": "the list of basic CLI types",
-      "kind": "standard",
-      "cite": "§III.1.1, the list of basic CLI types"}},
-    {"finding": "F-121"},
-    {"finding": "F-122"},
-    {"place":
-     {"section": "III.1.1",
-      "locator":
-      "the list of basic CLI types (\"Object references (O) without distinction between the type of object referenced.\")",
-      "kind": "standard",
-      "cite":
-      "§III.1.1, the list of basic CLI types (\"Object references (O) without distinction between the type of object referenced.\")"}},
-    {"place":
-     {"section": "III.1.8.1.2.1",
-      "locator": "paragraphs 2-3 (arrays, and the null type)",
-      "kind": "standard",
-      "cite": "§III.1.8.1.2.1, paragraphs 2-3 (arrays, and the null type)"}},
-    {"place":
-     {"section": "I.8.2.4",
-      "locator": "paragraph 1 (\"A boxed type is an object type and a boxed value is an object.\")",
-      "kind": "standard",
-      "cite":
-      "§I.8.2.4, paragraph 1 (\"A boxed type is an object type and a boxed value is an object.\")"}},
-    {"finding": "F-129"}],
-   "needs": ["ldflda.field", "ldflda.stack"],
-   "line": "test",
-   "leftOut": null,
-   "lean": ".test Clause.objKind (Numeric.kindOf obj = some .object ∨ address obj = true) <|",
-   "kind": "requires",
-   "id": "ldflda.objKind",
-   "basis": "a working choice under an open finding"},
   {"verdict": "invalid",
    "text":
    "the type of obj, or what it points to for a managed pointer, is compatible-with the class of the field; null suits a class that is a reference type",
@@ -20060,29 +20285,6 @@
    "id": "ldflda.suits",
    "basis": "a working choice under an open finding"},
   {"verdict": "unverifiable",
-   "text": "obj is not a native int",
-   "sources":
-   [{"place":
-     {"section": "III.4.11",
-      "locator":
-      "Verifiability, sentence 1 (\"For verifiable code, obj shall not be an unmanaged pointer.\")",
-      "kind": "standard",
-      "cite":
-      "§III.4.11, Verifiability, sentence 1 (\"For verifiable code, obj shall not be an unmanaged pointer.\")"}},
-    {"place":
-     {"section": "III.4.11",
-      "locator": "Description, sentence 3",
-      "kind": "standard",
-      "cite": "§III.4.11, Description, sentence 3"}},
-    {"finding": "F-150"}],
-   "needs": ["ldflda.field", "ldflda.stack"],
-   "line": "test",
-   "leftOut": null,
-   "lean": ".test Clause.notNative (Numeric.kindOf obj ≠ some .nativeInt) <|",
-   "kind": "requires",
-   "id": "ldflda.notNative",
-   "basis": "a working choice under an open finding"},
-  {"verdict": "unverifiable",
    "text":
    "obj, or what it points to, has the field: an instance field by the class that declares it and the types verifier-assignable-to that, a static field by that class only",
    "sources":
@@ -20109,6 +20311,24 @@
    "lean": ".test Clause.has (HasField p rd obj f) <|",
    "kind": "requires",
    "id": "ldflda.has",
+   "basis": "a working choice under an open finding"},
+  {"text": "whether obj is a byref parameter is not tested",
+   "sources":
+   [{"place":
+     {"section": "I.12.4.1.5.2",
+      "locator":
+      "last paragraph (\"byref parameters shall only be passed to other methods or referenced via the appropriate stind or ldind instructions\"), and the list of instructions that support byref parameters",
+      "kind": "standard",
+      "cite":
+      "§I.12.4.1.5.2, last paragraph (\"byref parameters shall only be passed to other methods or referenced via the appropriate stind or ldind instructions\"), and the list of instructions that support byref parameters"}},
+    {"finding": "F-146"}],
+   "needs": ["ldflda.field", "ldflda.stack"],
+   "line": "note",
+   "leftOut":
+   "The type of an address does not show where the address came from, and the state does not carry it.",
+   "lean": ".note Clause.origin <|",
+   "kind": "allows",
+   "id": "ldflda.origin",
    "basis": "a working choice under an open finding"},
   {"text":
    "obj is popped, a managed pointer to the verification type of the field is pushed, and control falls through",
@@ -20298,6 +20518,94 @@
    "kind": "requires",
    "id": "stfld.token",
    "basis": "the text"},
+  {"verdict": "unverifiable",
+   "text": "value is not an uninitialized this",
+   "sources":
+   [{"place":
+     {"section": "III.1.8.1.4",
+      "locator":
+      "paragraph 2 (\"No operations can be performed on an uninitialized this except for storing into and loading from the object’s fields.\")",
+      "kind": "standard",
+      "cite":
+      "§III.1.8.1.4, paragraph 2 (\"No operations can be performed on an uninitialized this except for storing into and loading from the object’s fields.\")"}},
+    {"finding": "F-159"}],
+   "needs": [],
+   "line": "test",
+   "leftOut":
+   "Which operands are an uninitialized this is an input of the rule. The state does not carry it: a stack slot would have to be marked when ldarg loads one, and the mark kept through copies and along every path, until the base class constructor is called.",
+   "lean": ".test Clause.valueInitialized (s.stack[0]?.isSome = true → topIsUninitThis = false) <|",
+   "kind": "requires",
+   "id": "stfld.valueInitialized",
+   "basis": "a working choice under an open finding"},
+  {"verdict": "invalid",
+   "text": "obj is an object reference, a managed pointer or a native int",
+   "sources":
+   [{"place":
+     {"section": "III.4.28",
+      "locator":
+      "Description, sentence 1 (\"The stfld instruction replaces the value of a field of an obj (an O) or via a pointer (type native int, or &) with value.\")",
+      "kind": "standard",
+      "cite":
+      "§III.4.28, Description, sentence 1 (\"The stfld instruction replaces the value of a field of an obj (an O) or via a pointer (type native int, or &) with value.\")"}},
+    {"finding": "F-149"},
+    {"place":
+     {"section": "I.12.1.1.1",
+      "locator":
+      "last paragraph (\"these types are translated into type native unsigned int for use by the VES\")",
+      "kind": "standard",
+      "cite":
+      "§I.12.1.1.1, last paragraph (\"these types are translated into type native unsigned int for use by the VES\")"}},
+    {"place":
+     {"section": "III.1.1",
+      "locator": "the list of basic CLI types",
+      "kind": "standard",
+      "cite": "§III.1.1, the list of basic CLI types"}},
+    {"finding": "F-121"},
+    {"finding": "F-122"},
+    {"place":
+     {"section": "III.1.1",
+      "locator":
+      "the list of basic CLI types (\"Object references (O) without distinction between the type of object referenced.\")",
+      "kind": "standard",
+      "cite":
+      "§III.1.1, the list of basic CLI types (\"Object references (O) without distinction between the type of object referenced.\")"}},
+    {"place":
+     {"section": "III.1.8.1.2.1",
+      "locator": "paragraphs 2-3 (arrays, and the null type)",
+      "kind": "standard",
+      "cite": "§III.1.8.1.2.1, paragraphs 2-3 (arrays, and the null type)"}},
+    {"place":
+     {"section": "I.8.2.4",
+      "locator": "paragraph 1 (\"A boxed type is an object type and a boxed value is an object.\")",
+      "kind": "standard",
+      "cite":
+      "§I.8.2.4, paragraph 1 (\"A boxed type is an object type and a boxed value is an object.\")"}},
+    {"finding": "F-129"}],
+   "needs": [],
+   "line": "test",
+   "leftOut": null,
+   "lean": ".test Clause.objKind",
+   "kind": "requires",
+   "id": "stfld.objKind",
+   "basis": "a working choice under an open finding"},
+  {"verdict": "unverifiable",
+   "text": "obj is not a native int",
+   "sources":
+   [{"place":
+     {"section": "III.4.28",
+      "locator":
+      "Verifiability, sentence 1 (\"For verifiable code, obj shall not be an unmanaged pointer.\")",
+      "kind": "standard",
+      "cite":
+      "§III.4.28, Verifiability, sentence 1 (\"For verifiable code, obj shall not be an unmanaged pointer.\")"}},
+    {"finding": "F-150"}],
+   "needs": [],
+   "line": "test",
+   "leftOut": null,
+   "lean": ".test Clause.notNative (∀ obj ∈ s.stack[1]?, Numeric.kindOf obj ≠ some .nativeInt) <|",
+   "kind": "requires",
+   "id": "stfld.notNative",
+   "basis": "a working choice under an open finding"},
   {"verdict": "invalid",
    "text": "field names a field",
    "sources":
@@ -20464,76 +20772,6 @@
    "kind": "requires",
    "id": "stfld.objInitialized",
    "basis": "a working choice under an open finding"},
-  {"verdict": "unverifiable",
-   "text": "value is not an uninitialized this",
-   "sources":
-   [{"place":
-     {"section": "III.1.8.1.4",
-      "locator":
-      "paragraph 2 (\"No operations can be performed on an uninitialized this except for storing into and loading from the object’s fields.\")",
-      "kind": "standard",
-      "cite":
-      "§III.1.8.1.4, paragraph 2 (\"No operations can be performed on an uninitialized this except for storing into and loading from the object’s fields.\")"}},
-    {"finding": "F-159"}],
-   "needs": ["stfld.field", "stfld.stack"],
-   "line": "test",
-   "leftOut":
-   "Which operands are an uninitialized this is an input of the rule. The state does not carry it: a stack slot would have to be marked when ldarg loads one, and the mark kept through copies and along every path, until the base class constructor is called.",
-   "lean": ".test Clause.valueInitialized (topIsUninitThis = false) <|",
-   "kind": "requires",
-   "id": "stfld.valueInitialized",
-   "basis": "a working choice under an open finding"},
-  {"verdict": "invalid",
-   "text": "obj is an object reference, a managed pointer or a native int",
-   "sources":
-   [{"place":
-     {"section": "III.4.28",
-      "locator":
-      "Description, sentence 1 (\"The stfld instruction replaces the value of a field of an obj (an O) or via a pointer (type native int, or &) with value.\")",
-      "kind": "standard",
-      "cite":
-      "§III.4.28, Description, sentence 1 (\"The stfld instruction replaces the value of a field of an obj (an O) or via a pointer (type native int, or &) with value.\")"}},
-    {"finding": "F-149"},
-    {"place":
-     {"section": "I.12.1.1.1",
-      "locator":
-      "last paragraph (\"these types are translated into type native unsigned int for use by the VES\")",
-      "kind": "standard",
-      "cite":
-      "§I.12.1.1.1, last paragraph (\"these types are translated into type native unsigned int for use by the VES\")"}},
-    {"place":
-     {"section": "III.1.1",
-      "locator": "the list of basic CLI types",
-      "kind": "standard",
-      "cite": "§III.1.1, the list of basic CLI types"}},
-    {"finding": "F-121"},
-    {"finding": "F-122"},
-    {"place":
-     {"section": "III.1.1",
-      "locator":
-      "the list of basic CLI types (\"Object references (O) without distinction between the type of object referenced.\")",
-      "kind": "standard",
-      "cite":
-      "§III.1.1, the list of basic CLI types (\"Object references (O) without distinction between the type of object referenced.\")"}},
-    {"place":
-     {"section": "III.1.8.1.2.1",
-      "locator": "paragraphs 2-3 (arrays, and the null type)",
-      "kind": "standard",
-      "cite": "§III.1.8.1.2.1, paragraphs 2-3 (arrays, and the null type)"}},
-    {"place":
-     {"section": "I.8.2.4",
-      "locator": "paragraph 1 (\"A boxed type is an object type and a boxed value is an object.\")",
-      "kind": "standard",
-      "cite":
-      "§I.8.2.4, paragraph 1 (\"A boxed type is an object type and a boxed value is an object.\")"}},
-    {"finding": "F-129"}],
-   "needs": ["stfld.field", "stfld.stack"],
-   "line": "test",
-   "leftOut": null,
-   "lean": ".test Clause.objKind (Numeric.kindOf obj = some .object ∨ address obj = true) <|",
-   "kind": "requires",
-   "id": "stfld.objKind",
-   "basis": "a working choice under an open finding"},
   {"verdict": "invalid",
    "text":
    "the type of obj, or what it points to for a managed pointer, is compatible-with the class of the field; null suits a class that is a reference type",
@@ -20628,24 +20866,6 @@
    "id": "stfld.correct",
    "basis": "a working choice under an open finding"},
   {"verdict": "unverifiable",
-   "text": "obj is not a native int",
-   "sources":
-   [{"place":
-     {"section": "III.4.28",
-      "locator":
-      "Verifiability, sentence 1 (\"For verifiable code, obj shall not be an unmanaged pointer.\")",
-      "kind": "standard",
-      "cite":
-      "§III.4.28, Verifiability, sentence 1 (\"For verifiable code, obj shall not be an unmanaged pointer.\")"}},
-    {"finding": "F-150"}],
-   "needs": ["stfld.field", "stfld.stack"],
-   "line": "test",
-   "leftOut": null,
-   "lean": ".test Clause.notNative (Numeric.kindOf obj ≠ some .nativeInt) <|",
-   "kind": "requires",
-   "id": "stfld.notNative",
-   "basis": "a working choice under an open finding"},
-  {"verdict": "unverifiable",
    "text":
    "obj, or what it points to, has the field: an instance field by the class that declares it and the types verifier-assignable-to that, a static field by that class only",
    "sources":
@@ -20733,6 +20953,24 @@
    "kind": "allows",
    "id": "stfld.dereference",
    "basis": "a working choice under an open finding"},
+  {"text": "whether obj is a byref parameter is not tested",
+   "sources":
+   [{"place":
+     {"section": "I.12.4.1.5.2",
+      "locator":
+      "last paragraph (\"byref parameters shall only be passed to other methods or referenced via the appropriate stind or ldind instructions\"), and the list of instructions that support byref parameters",
+      "kind": "standard",
+      "cite":
+      "§I.12.4.1.5.2, last paragraph (\"byref parameters shall only be passed to other methods or referenced via the appropriate stind or ldind instructions\"), and the list of instructions that support byref parameters"}},
+    {"finding": "F-146"}],
+   "needs": ["stfld.field", "stfld.stack"],
+   "line": "note",
+   "leftOut":
+   "The type of an address does not show where the address came from, and the state does not carry it.",
+   "lean": ".note Clause.origin <|",
+   "kind": "allows",
+   "id": "stfld.origin",
+   "basis": "a working choice under an open finding"},
   {"text": "obj and value are popped, and control falls through",
    "sources":
    [{"place":
@@ -20797,6 +21035,38 @@
    "id": "ldobj.token",
    "basis": "the text"},
   {"verdict": "invalid",
+   "text": "src is a native int or a managed pointer",
+   "sources":
+   [{"place":
+     {"section": "III.4.13",
+      "locator":
+      "Description, sentence 3 (\"src is an unmanaged pointer (native int), or a managed pointer (&).\")",
+      "kind": "standard",
+      "cite":
+      "§III.4.13, Description, sentence 3 (\"src is an unmanaged pointer (native int), or a managed pointer (&).\")"}},
+    {"finding": "F-022"},
+    {"place":
+     {"section": "I.12.1.1.1",
+      "locator":
+      "last paragraph (\"these types are translated into type native unsigned int for use by the VES\")",
+      "kind": "standard",
+      "cite":
+      "§I.12.1.1.1, last paragraph (\"these types are translated into type native unsigned int for use by the VES\")"}},
+    {"place":
+     {"section": "III.1.1",
+      "locator": "the list of basic CLI types",
+      "kind": "standard",
+      "cite": "§III.1.1, the list of basic CLI types"}},
+    {"finding": "F-121"},
+    {"finding": "F-122"}],
+   "needs": [],
+   "line": "test",
+   "leftOut": null,
+   "lean": ".test Clause.address (∀ src ∈ s.stack.head?, address src = true) <|",
+   "kind": "requires",
+   "id": "ldobj.address",
+   "basis": "a working choice under an open finding"},
+  {"verdict": "invalid",
    "text": "typeTok names a type",
    "sources":
    [{"place":
@@ -20855,38 +21125,6 @@
    "kind": "requires",
    "id": "ldobj.stack",
    "basis": "the text"},
-  {"verdict": "invalid",
-   "text": "src is a native int or a managed pointer",
-   "sources":
-   [{"place":
-     {"section": "III.4.13",
-      "locator":
-      "Description, sentence 3 (\"src is an unmanaged pointer (native int), or a managed pointer (&).\")",
-      "kind": "standard",
-      "cite":
-      "§III.4.13, Description, sentence 3 (\"src is an unmanaged pointer (native int), or a managed pointer (&).\")"}},
-    {"finding": "F-022"},
-    {"place":
-     {"section": "I.12.1.1.1",
-      "locator":
-      "last paragraph (\"these types are translated into type native unsigned int for use by the VES\")",
-      "kind": "standard",
-      "cite":
-      "§I.12.1.1.1, last paragraph (\"these types are translated into type native unsigned int for use by the VES\")"}},
-    {"place":
-     {"section": "III.1.1",
-      "locator": "the list of basic CLI types",
-      "kind": "standard",
-      "cite": "§III.1.1, the list of basic CLI types"}},
-    {"finding": "F-121"},
-    {"finding": "F-122"}],
-   "needs": ["ldobj.type", "ldobj.stack"],
-   "line": "test",
-   "leftOut": null,
-   "lean": ".test Clause.address (address src = true) <|",
-   "kind": "requires",
-   "id": "ldobj.address",
-   "basis": "a working choice under an open finding"},
   {"verdict": "unverifiable",
    "text": "src is a managed pointer, ordinary or controlled-mutability, to some type srcType",
    "sources":
@@ -20971,6 +21209,24 @@
    "lean": ".note Clause.dereference <|",
    "kind": "allows",
    "id": "ldobj.dereference",
+   "basis": "a working choice under an open finding"},
+  {"text": "whether src is a byref parameter is not tested",
+   "sources":
+   [{"place":
+     {"section": "I.12.4.1.5.2",
+      "locator":
+      "last paragraph (\"byref parameters shall only be passed to other methods or referenced via the appropriate stind or ldind instructions\"), and the list of instructions that support byref parameters",
+      "kind": "standard",
+      "cite":
+      "§I.12.4.1.5.2, last paragraph (\"byref parameters shall only be passed to other methods or referenced via the appropriate stind or ldind instructions\"), and the list of instructions that support byref parameters"}},
+    {"finding": "F-146"}],
+   "needs": ["ldobj.type", "ldobj.stack", "ldobj.managed"],
+   "line": "note",
+   "leftOut":
+   "The type of an address does not show where the address came from, and the state does not carry it.",
+   "lean": ".note Clause.origin <|",
+   "kind": "allows",
+   "id": "ldobj.origin",
    "basis": "a working choice under an open finding"},
   {"text": "src is popped, the intermediate type of the type is pushed, and control falls through",
    "sources":
@@ -21098,6 +21354,24 @@
    "kind": "requires",
    "id": "stind.notControlled",
    "basis": "the text"},
+  {"verdict": "invalid",
+   "text": "val is not a controlled-mutability managed pointer",
+   "sources":
+   [{"place":
+     {"section": "III.1.8.1.2.2",
+      "locator":
+      "paragraph 2, its list, and the sentence after the list (\"All other operations (including stobj, stind.*, initobj, and mkrefany) are invalid.\")",
+      "kind": "standard",
+      "cite":
+      "§III.1.8.1.2.2, paragraph 2, its list, and the sentence after the list (\"All other operations (including stobj, stind.*, initobj, and mkrefany) are invalid.\")"}},
+    {"finding": "F-116"}],
+   "needs": ["stind.stack"],
+   "line": "test",
+   "leftOut": null,
+   "lean": ".test Clause.valNotControlled (controlled val = false) <|",
+   "kind": "requires",
+   "id": "stind.valNotControlled",
+   "basis": "a working choice under an open finding"},
   {"verdict": "invalid",
    "text": "where addr is a managed pointer to T, val is verifier-assignable-to T",
    "sources":
@@ -21229,6 +21503,25 @@
    "kind": "allows",
    "id": "stind.dereference",
    "basis": "a working choice under an open finding"},
+  {"text":
+   "whether addr is the address of an init-only field outside the initializer that may write to it is not tested",
+   "sources":
+   [{"place":
+     {"section": "II.16.1.2",
+      "locator":
+      "the paragraph on initonly, and the note after it (\"However, such code is not valid.\")",
+      "kind": "standard",
+      "cite":
+      "§II.16.1.2, the paragraph on initonly, and the note after it (\"However, such code is not valid.\")"}},
+    {"finding": "F-161"}],
+   "needs": ["stind.stack", "stind.managed"],
+   "line": "note",
+   "leftOut":
+   "The type of an address does not show where the address came from, and the state does not carry it.",
+   "lean": ".note Clause.origin <|",
+   "kind": "allows",
+   "id": "stind.origin",
+   "basis": "a working choice under an open finding"},
   {"text": "addr and val are popped, and control falls through",
    "sources":
    [{"place":
@@ -21246,7 +21539,7 @@
    "needs": ["stind.stack", "stind.managed"],
    "line": "done",
    "leftOut":
-   "The state does not record that the location was written. That the address may be that of an init-only field, outside the initializer that may write to it (§II.16.1.2), is not tested: the tracked type does not show where an address came from (finding F-161). The alignment of the address (Description, paragraph 1) is not in the state either.",
+   "The state does not record that the location was written, nor the alignment of the address (Description, paragraph 1).",
    "lean": ".done Clause.result (.fallThrough (s.withStack rest))",
    "kind": "defines",
    "id": "stind.result",
@@ -21607,6 +21900,143 @@
    "kind": "allows",
    "id": "newobj.arrays",
    "basis": "the text"},
+  {"verdict": "unverifiable",
+   "text": "a delegate is made at the end of dup; ldvirtftn; newobj or of ldftn; newobj",
+   "sources":
+   [{"place":
+     {"section": "III.4.21",
+      "locator":
+      "Verifiability, paragraph 1, its three cases, and the sentence after them (\"No other cases are verifiable.\")",
+      "kind": "standard",
+      "cite":
+      "§III.4.21, Verifiability, paragraph 1, its three cases, and the sentence after them (\"No other cases are verifiable.\")"}},
+    {"place":
+     {"section": "III.1.8.1.5",
+      "locator": "paragraph 1",
+      "kind": "standard",
+      "cite": "§III.1.8.1.5, paragraph 1"}}],
+   "needs": ["newobj.method"],
+   "line": "test",
+   "leftOut": null,
+   "lean": ".test Clause.sequence (del = true → seq.function.isSome = true) <|",
+   "kind": "requires",
+   "id": "newobj.sequence",
+   "basis": "the text"},
+  {"verdict": "unverifiable",
+   "text":
+   "after dup; ldvirtftn, function is a methoddef, methodref or methodspec token for a virtual instance method",
+   "sources":
+   [{"place":
+     {"section": "III.4.21",
+      "locator":
+      "Verifiability of virtual dispatch delegate creation, item 2 (\"function is a methoddef, methodref or methodspec metadata token for a virtual method on type T\")",
+      "kind": "standard",
+      "cite":
+      "§III.4.21, Verifiability of virtual dispatch delegate creation, item 2 (\"function is a methoddef, methodref or methodspec metadata token for a virtual method on type T\")"}},
+    {"finding": "F-169"}],
+   "needs": ["newobj.method"],
+   "line": "test",
+   "leftOut": null,
+   "lean": ".test Clause.virtual (del = true → ∀ f ∈ seq.virtualFunction,",
+   "kind": "requires",
+   "id": "newobj.virtual",
+   "basis": "a working choice under an open finding"},
+  {"verdict": "unverifiable",
+   "text":
+   "after ldftn, function is a methoddef, methodref or methodspec token for a static or a non-virtual instance method",
+   "sources":
+   [{"place":
+     {"section": "III.4.21",
+      "locator":
+      "Verifiability of interface dispatch delegate creation for static and instance methods, item 1 (\"function is a methoddef, methodref or methodspec metadata token for a static or non-virtual instance method\")",
+      "kind": "standard",
+      "cite":
+      "§III.4.21, Verifiability of interface dispatch delegate creation for static and instance methods, item 1 (\"function is a methoddef, methodref or methodspec metadata token for a static or non-virtual instance method\")"}},
+    {"finding": "F-167"}],
+   "needs": ["newobj.method"],
+   "line": "test",
+   "leftOut": null,
+   "lean": ".test Clause.direct (del = true → ∀ f ∈ seq.directFunction,",
+   "kind": "requires",
+   "id": "newobj.direct",
+   "basis": "a working choice under an open finding"},
+  {"verdict": "unverifiable",
+   "text":
+   "in either sequence, the signature of function is delegate-assignable-to that of the Invoke method of the delegate type",
+   "sources":
+   [{"place":
+     {"section": "III.4.21",
+      "locator": "Verifiability of virtual dispatch delegate creation, item 5",
+      "kind": "standard",
+      "cite": "§III.4.21, Verifiability of virtual dispatch delegate creation, item 5"}},
+    {"place":
+     {"section": "III.4.21",
+      "locator":
+      "Verifiability of interface dispatch delegate creation for static and instance methods, item 5 (\"the signature of function is delegate-assignable-to the signature of deltype (i.e. the signature of the Invoke method of deltype)\")",
+      "kind": "standard",
+      "cite":
+      "§III.4.21, Verifiability of interface dispatch delegate creation for static and instance methods, item 5 (\"the signature of function is delegate-assignable-to the signature of deltype (i.e. the signature of the Invoke method of deltype)\")"}},
+    {"place":
+     {"section": "II.14.6.1",
+      "locator": "the definition of delegate-assignable-to, rules 1-4",
+      "kind": "standard",
+      "cite": "§II.14.6.1, the definition of delegate-assignable-to, rules 1-4"}},
+    {"place":
+     {"section": "I.8.7",
+      "kind": "augment",
+      "heading": "I.8.7 Assignment compatibility",
+      "cite":
+      "Augments, Function Pointer Type Identity, “I.8.7 Assignment compatibility”, amending §I.8.7",
+      "area": "Function Pointer Type Identity"}},
+    {"finding": "F-168"},
+    {"finding": "F-052"},
+    {"finding": "F-011"},
+    {"finding": "F-030"},
+    {"finding": "F-037"},
+    {"finding": "F-038"},
+    {"finding": "F-043"},
+    {"finding": "F-044"},
+    {"finding": "F-046"},
+    {"finding": "F-047"},
+    {"finding": "F-049"},
+    {"finding": "F-051"}],
+   "needs": ["newobj.method"],
+   "line": "test",
+   "leftOut": null,
+   "lean": ".test Clause.signature",
+   "kind": "requires",
+   "id": "newobj.signature",
+   "basis": "a working choice under an open finding"},
+  {"verdict": "unverifiable",
+   "text": "in either sequence, no branch instruction targets an instruction after the first",
+   "sources":
+   [{"place":
+     {"section": "III.4.21",
+      "locator":
+      "Verifiability of virtual dispatch delegate creation, item 7 (\"no branch instructions target the ldvirtftn or newobj instructions within the sequence\")",
+      "kind": "standard",
+      "cite":
+      "§III.4.21, Verifiability of virtual dispatch delegate creation, item 7 (\"no branch instructions target the ldvirtftn or newobj instructions within the sequence\")"}},
+    {"place":
+     {"section": "III.4.21",
+      "locator":
+      "Verifiability of interface dispatch delegate creation for static and instance methods, item 7 (\"no branch instructions target the newobj instruction within the sequence\")",
+      "kind": "standard",
+      "cite":
+      "§III.4.21, Verifiability of interface dispatch delegate creation for static and instance methods, item 7 (\"no branch instructions target the newobj instruction within the sequence\")"}},
+    {"place":
+     {"section": "III.1.8.1.5",
+      "locator": "paragraph 2",
+      "kind": "standard",
+      "cite": "§III.1.8.1.5, paragraph 2"}},
+    {"finding": "F-170"}],
+   "needs": ["newobj.method"],
+   "line": "test",
+   "leftOut": "Where the branches of the method go is input.",
+   "lean": ".test Clause.noBranch (del = true → seq.branchInside = false) <|",
+   "kind": "requires",
+   "id": "newobj.noBranch",
+   "basis": "a working choice under an open finding"},
   {"verdict": "invalid",
    "text": "the stack holds an argument for each parameter: two for a delegate",
    "sources":
@@ -21761,47 +22191,6 @@
    "id": "newobj.verifiable",
    "basis": "a working choice under an open finding"},
   {"verdict": "unverifiable",
-   "text": "a delegate is made at the end of dup; ldvirtftn; newobj or of ldftn; newobj",
-   "sources":
-   [{"place":
-     {"section": "III.4.21",
-      "locator":
-      "Verifiability, paragraph 1, its three cases, and the sentence after them (\"No other cases are verifiable.\")",
-      "kind": "standard",
-      "cite":
-      "§III.4.21, Verifiability, paragraph 1, its three cases, and the sentence after them (\"No other cases are verifiable.\")"}},
-    {"place":
-     {"section": "III.1.8.1.5",
-      "locator": "paragraph 1",
-      "kind": "standard",
-      "cite": "§III.1.8.1.5, paragraph 1"}}],
-   "needs": ["newobj.method", "newobj.stack"],
-   "line": "test",
-   "leftOut": null,
-   "lean": ".test Clause.sequence (del = true → seq.function.isSome = true) <|",
-   "kind": "requires",
-   "id": "newobj.sequence",
-   "basis": "the text"},
-  {"verdict": "unverifiable",
-   "text":
-   "after dup; ldvirtftn, function is a methoddef, methodref or methodspec token for a virtual instance method",
-   "sources":
-   [{"place":
-     {"section": "III.4.21",
-      "locator":
-      "Verifiability of virtual dispatch delegate creation, item 2 (\"function is a methoddef, methodref or methodspec metadata token for a virtual method on type T\")",
-      "kind": "standard",
-      "cite":
-      "§III.4.21, Verifiability of virtual dispatch delegate creation, item 2 (\"function is a methoddef, methodref or methodspec metadata token for a virtual method on type T\")"}},
-    {"finding": "F-169"}],
-   "needs": ["newobj.method", "newobj.stack"],
-   "line": "test",
-   "leftOut": null,
-   "lean": ".test Clause.virtual (del = true → ∀ f ∈ seq.virtualFunction,",
-   "kind": "requires",
-   "id": "newobj.virtual",
-   "basis": "a working choice under an open finding"},
-  {"verdict": "unverifiable",
    "text":
    "after dup; ldvirtftn, the target is verifier-assignable-to the this signature of function",
    "sources":
@@ -21831,25 +22220,6 @@
    "lean": ".test Clause.virtualTarget",
    "kind": "requires",
    "id": "newobj.virtualTarget",
-   "basis": "a working choice under an open finding"},
-  {"verdict": "unverifiable",
-   "text":
-   "after ldftn, function is a methoddef, methodref or methodspec token for a static or a non-virtual instance method",
-   "sources":
-   [{"place":
-     {"section": "III.4.21",
-      "locator":
-      "Verifiability of interface dispatch delegate creation for static and instance methods, item 1 (\"function is a methoddef, methodref or methodspec metadata token for a static or non-virtual instance method\")",
-      "kind": "standard",
-      "cite":
-      "§III.4.21, Verifiability of interface dispatch delegate creation for static and instance methods, item 1 (\"function is a methoddef, methodref or methodspec metadata token for a static or non-virtual instance method\")"}},
-    {"finding": "F-167"}],
-   "needs": ["newobj.method", "newobj.stack"],
-   "line": "test",
-   "leftOut": null,
-   "lean": ".test Clause.direct (del = true → ∀ f ∈ seq.directFunction,",
-   "kind": "requires",
-   "id": "newobj.direct",
    "basis": "a working choice under an open finding"},
   {"verdict": "unverifiable",
    "text":
@@ -21898,6 +22268,13 @@
       "kind": "standard",
       "cite":
       "§III.3.19, Verifiability, the paragraph on a non-final virtual method (\"When using the call opcode to call a non-final virtual method on an instance other than a boxed value type\")"}},
+    {"place":
+     {"section": "II.15.2",
+      "kind": "augment",
+      "heading": "II.15.2 Static, Instance and Virtual Methods (page 177)",
+      "cite":
+      "Augments, Static Interface Methods, “II.15.2 Static, Instance and Virtual Methods (page 177)”, amending §II.15.2",
+      "area": "Static Interface Methods"}},
     {"finding": "F-167"}],
    "needs": ["newobj.method", "newobj.stack"],
    "line": "test",
@@ -21905,83 +22282,6 @@
    "lean": ".test Clause.argument0 (del = true → ∀ f ∈ seq.directFunction, ∀ t ∈ args.head?,",
    "kind": "requires",
    "id": "newobj.argument0",
-   "basis": "a working choice under an open finding"},
-  {"verdict": "unverifiable",
-   "text":
-   "in either sequence, the signature of function is delegate-assignable-to that of the Invoke method of the delegate type",
-   "sources":
-   [{"place":
-     {"section": "III.4.21",
-      "locator": "Verifiability of virtual dispatch delegate creation, item 5",
-      "kind": "standard",
-      "cite": "§III.4.21, Verifiability of virtual dispatch delegate creation, item 5"}},
-    {"place":
-     {"section": "III.4.21",
-      "locator":
-      "Verifiability of interface dispatch delegate creation for static and instance methods, item 5 (\"the signature of function is delegate-assignable-to the signature of deltype (i.e. the signature of the Invoke method of deltype)\")",
-      "kind": "standard",
-      "cite":
-      "§III.4.21, Verifiability of interface dispatch delegate creation for static and instance methods, item 5 (\"the signature of function is delegate-assignable-to the signature of deltype (i.e. the signature of the Invoke method of deltype)\")"}},
-    {"place":
-     {"section": "II.14.6.1",
-      "locator": "the definition of delegate-assignable-to, rules 1-4",
-      "kind": "standard",
-      "cite": "§II.14.6.1, the definition of delegate-assignable-to, rules 1-4"}},
-    {"place":
-     {"section": "I.8.7",
-      "kind": "augment",
-      "heading": "I.8.7 Assignment compatibility",
-      "cite":
-      "Augments, Function Pointer Type Identity, “I.8.7 Assignment compatibility”, amending §I.8.7",
-      "area": "Function Pointer Type Identity"}},
-    {"finding": "F-168"},
-    {"finding": "F-052"},
-    {"finding": "F-011"},
-    {"finding": "F-030"},
-    {"finding": "F-037"},
-    {"finding": "F-038"},
-    {"finding": "F-043"},
-    {"finding": "F-044"},
-    {"finding": "F-046"},
-    {"finding": "F-047"},
-    {"finding": "F-049"},
-    {"finding": "F-051"}],
-   "needs": ["newobj.method", "newobj.stack"],
-   "line": "test",
-   "leftOut": null,
-   "lean": ".test Clause.signature",
-   "kind": "requires",
-   "id": "newobj.signature",
-   "basis": "a working choice under an open finding"},
-  {"verdict": "unverifiable",
-   "text": "in either sequence, no branch instruction targets an instruction after the first",
-   "sources":
-   [{"place":
-     {"section": "III.4.21",
-      "locator":
-      "Verifiability of virtual dispatch delegate creation, item 7 (\"no branch instructions target the ldvirtftn or newobj instructions within the sequence\")",
-      "kind": "standard",
-      "cite":
-      "§III.4.21, Verifiability of virtual dispatch delegate creation, item 7 (\"no branch instructions target the ldvirtftn or newobj instructions within the sequence\")"}},
-    {"place":
-     {"section": "III.4.21",
-      "locator":
-      "Verifiability of interface dispatch delegate creation for static and instance methods, item 7 (\"no branch instructions target the newobj instruction within the sequence\")",
-      "kind": "standard",
-      "cite":
-      "§III.4.21, Verifiability of interface dispatch delegate creation for static and instance methods, item 7 (\"no branch instructions target the newobj instruction within the sequence\")"}},
-    {"place":
-     {"section": "III.1.8.1.5",
-      "locator": "paragraph 2",
-      "kind": "standard",
-      "cite": "§III.1.8.1.5, paragraph 2"}},
-    {"finding": "F-170"}],
-   "needs": ["newobj.method", "newobj.stack"],
-   "line": "test",
-   "leftOut": "Where the branches of the method go is input.",
-   "lean": ".test Clause.noBranch (del = true → seq.branchInside = false) <|",
-   "kind": "requires",
-   "id": "newobj.noBranch",
    "basis": "a working choice under an open finding"},
   {"text":
    "the arguments are popped, the type that declares the constructor is pushed, and control falls through",
@@ -22299,6 +22599,22 @@
    "id": "stelem.result",
    "basis": "the text"},
   {"verdict": "invalid",
+   "text": "token names something",
+   "sources":
+   [{"place":
+     {"section": "III.4.17",
+      "locator": "Correctness (\"a valid metadata token\")",
+      "kind": "standard",
+      "cite": "§III.4.17, Correctness (\"a valid metadata token\")"}}],
+   "needs": [],
+   "line": "test",
+   "leftOut":
+   "Whether the token names something is input. That its row, its signature and its instantiation are well formed is a matter of the metadata (Partition II).",
+   "lean": ".test Clause.valid (valid = true) <|",
+   "kind": "requires",
+   "id": "ldtoken.valid",
+   "basis": "the text"},
+  {"verdict": "invalid",
    "text":
    "token is a methoddef, methodref, methodspec, typedef, typeref, typespec, fielddef or fieldref",
    "sources":
@@ -22327,22 +22643,6 @@
    "kind": "requires",
    "id": "ldtoken.token",
    "basis": "the text"},
-  {"verdict": "invalid",
-   "text": "token names something",
-   "sources":
-   [{"place":
-     {"section": "III.4.17",
-      "locator": "Correctness (\"a valid metadata token\")",
-      "kind": "standard",
-      "cite": "§III.4.17, Correctness (\"a valid metadata token\")"}}],
-   "needs": ["ldtoken.token"],
-   "line": "test",
-   "leftOut":
-   "Whether the token names something is input. That its row, its signature and its instantiation are well formed is a matter of the metadata (Partition II).",
-   "lean": ".test Clause.valid (valid = true) <|",
-   "kind": "requires",
-   "id": "ldtoken.valid",
-   "basis": "the text"},
   {"text": "there is no further condition for verification",
    "sources":
    [{"place":
@@ -22358,6 +22658,30 @@
    "kind": "allows",
    "id": "ldtoken.noMore",
    "basis": "the text"},
+  {"text": "a token may name a literal field",
+   "sources":
+   [{"place":
+     {"section": "III.4.17",
+      "locator":
+      "Description, the list of tokens, and the sentence after it (\"The value pushed on the stack can be used in calls to reflection methods in the system class library\")",
+      "kind": "standard",
+      "cite":
+      "§III.4.17, Description, the list of tokens, and the sentence after it (\"The value pushed on the stack can be used in calls to reflection methods in the system class library\")"}},
+    {"place":
+     {"section": "I.8.6.1.2",
+      "locator":
+      "the item on the literal constraint (\"but are available using reflection and tools that directly deal with the metadata\")",
+      "kind": "standard",
+      "cite":
+      "§I.8.6.1.2, the item on the literal constraint (\"but are available using reflection and tools that directly deal with the metadata\")"}},
+    {"finding": "F-175"}],
+   "needs": ["ldtoken.token"],
+   "line": "note",
+   "leftOut": "Whether the field is literal is not an input of the rule.",
+   "lean": ".note Clause.literalField <|",
+   "kind": "allows",
+   "id": "ldtoken.literalField",
+   "basis": "a working choice under an open finding"},
   {"text": "the handle type for the kind of the token is pushed, and control falls through",
    "sources":
    [{"place":

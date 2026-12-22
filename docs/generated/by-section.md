@@ -68,9 +68,10 @@ Cited by: Codicil.Types.BoxableValue, Codicil.Types.ValueType, Codicil.Types.typ
 
 ## §I.8.6.1.2
 
-Cited by: ldloca, ldarga.
+Cited by: ldloca, ldarga, ldtoken.
 
 - Augments, line 1011, Ref Fields, “I.8.6.1.2”.
+  - ldtoken: The text under this heading adds the byref constraint to the list of location constraints. What is cited here of §I.8.6.1.2 is the item on the literal constraint, which the text leaves as it is.
 
 <a id="I.8.6.1.3"></a>
 
@@ -296,7 +297,7 @@ Cited by: Codicil.Exceptions.NoFallThroughIntoFilterOrHandler, Codicil.Exception
 
 ## §I.12.4.1.5.2
 
-Cited by: stloc, starg.
+Cited by: stloc, starg, initobj, ldflda, stfld, ldobj.
 
 
 <a id="I.12.4.1.5.3"></a>
@@ -494,7 +495,7 @@ Cited by: call.
 
 ## §II.16.1.2
 
-Cited by: ldflda, ldsfld, stfld.
+Cited by: initobj, ldflda, ldsfld, stfld, stind.
 
 
 <a id="II.19"></a>

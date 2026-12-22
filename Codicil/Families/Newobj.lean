@@ -276,9 +276,9 @@ def boxedValue : Ty → Bool
 /-! ## Clauses -/
 
 inductive Clause where
-  | token | method | constructor | concrete | accessible | arrays | stack | initialized | correct
-  | verifiable | sequence | virtual | virtualTarget | direct | directTarget | argument0
-  | signature | noBranch | result
+  | token | method | constructor | concrete | accessible | arrays | sequence | virtual | direct
+  | signature | noBranch | stack | initialized | correct | verifiable | virtualTarget
+  | directTarget | argument0 | result
   deriving DecidableEq, Repr
 
 /-- The heading of the paragraph for `dup; ldvirtftn; newobj`. -/
@@ -416,6 +416,7 @@ def Clause.info : Clause → ClauseInfo Cited
       sources :=
         [ .text (directCase "item 6 (\"verification checks that target is the result of ldarg.s 0, ldarg 0 or ldarg.0 and the creator’s body does not contain starg.s 0, starg 0 or ldarga.s 0, ldarga 0.\"), and the note after it")
         , .text (std .III [3, 19] "Verifiability, the paragraph on a non-final virtual method (\"When using the call opcode to call a non-final virtual method on an instance other than a boxed value type\")")
+        , .text (.augment "Static Interface Methods" "II.15.2 Static, Instance and Virtual Methods (page 177)" .II [15, 2])
         , .finding (.own .ldftnVirtual) ]
       leftOut := some "Where the target came from, and what the body of the method contains, are \
         input." }
@@ -458,9 +459,9 @@ def Clause.info : Clause → ClauseInfo Cited
 instance : Clauses Clause Cited where
   info := Clause.info
   all :=
-    [ .token, .method, .constructor, .concrete, .accessible, .arrays, .stack, .initialized
-    , .correct, .verifiable, .sequence, .virtual, .virtualTarget, .direct, .directTarget
-    , .argument0, .signature, .noBranch, .result ]
+    [ .token, .method, .constructor, .concrete, .accessible, .arrays, .sequence, .virtual
+    , .direct, .signature, .noBranch, .stack, .initialized, .correct, .verifiable
+    , .virtualTarget, .directTarget, .argument0, .result ]
 
 /-! ## The rule -/
 
@@ -471,18 +472,18 @@ def shape : Shape Clause :=
   .test .concrete <|
   .test .accessible <|
   .note .arrays <|
+  .test .sequence <|
+  .test .virtual <|
+  .test .direct <|
+  .test .signature <|
+  .test .noBranch <|
   .bind .stack <|
   .test .initialized <|
   .test .correct <|
   .test .verifiable <|
-  .test .sequence <|
-  .test .virtual <|
   .test .virtualTarget <|
-  .test .direct <|
   .test .directTarget <|
   .test .argument0 <|
-  .test .signature <|
-  .test .noBranch <|
   .done .result
 
 /-- The arguments that `newobj` takes from a stack, in the order they were pushed. -/
@@ -537,8 +538,18 @@ def rule (p : Program) (rd : Reading) (kind : TokenKind) (ctor : Option Ctor)
   .test Clause.concrete (c.isAbstract = false) <|
   .test Clause.accessible (c.accessible = true) <|
   .note Clause.arrays <|
-  .bind Clause.stack (popN (parameters p c).length s.stack).attach fun ⟨(args, rest), hs⟩ =>
   let del := delegateType c.owner
+  letI : Decidable (∀ f ∈ seq.function, DelegateAssignable p rd f.signature invoke) :=
+    onFound seq.function fun f => decideDelegateAssignable ((d ⟨c, hc⟩).signature f)
+  .test Clause.sequence (del = true → seq.function.isSome = true) <|
+  .test Clause.virtual (del = true → ∀ f ∈ seq.virtualFunction,
+    f.kind.isMethod = true ∧ f.isVirtual = true ∧ f.this.isSome = true) <|
+  .test Clause.direct (del = true → ∀ f ∈ seq.directFunction,
+    f.kind.isMethod = true ∧ (f.this = none ∨ f.isVirtual = false)) <|
+  .test Clause.signature
+    (del = true → ∀ f ∈ seq.function, DelegateAssignable p rd f.signature invoke) <|
+  .test Clause.noBranch (del = true → seq.branchInside = false) <|
+  .bind Clause.stack (popN (parameters p c).length s.stack).attach fun ⟨(args, rest), hs⟩ =>
   letI : Decidable (ArgumentsCorrect p rd del args c.params) :=
     decideArguments del args c.params (popN_taken hs ▸ (d ⟨c, hc⟩).arguments)
   letI : Decidable (ArgumentsVerifiable p rd del args c.params) :=
@@ -547,26 +558,16 @@ def rule (p : Program) (rd : Reading) (kind : TokenKind) (ctor : Option Ctor)
     decideTarget (virtual_function seq) (popN_taken hs ▸ (d ⟨c, hc⟩).target)
   letI : Decidable (∀ f ∈ seq.directFunction, ∀ t ∈ args.head?, TargetSuits p rd f.this t) :=
     decideTarget (direct_function seq) (popN_taken hs ▸ (d ⟨c, hc⟩).target)
-  letI : Decidable (∀ f ∈ seq.function, DelegateAssignable p rd f.signature invoke) :=
-    onFound seq.function fun f => decideDelegateAssignable ((d ⟨c, hc⟩).signature f)
   .test Clause.initialized (argumentIsUninitThis = false) <|
   .test Clause.correct (ArgumentsCorrect p rd del args c.params) <|
   .test Clause.verifiable (ArgumentsVerifiable p rd del args c.params) <|
-  .test Clause.sequence (del = true → seq.function.isSome = true) <|
-  .test Clause.virtual (del = true → ∀ f ∈ seq.virtualFunction,
-    f.kind.isMethod = true ∧ f.isVirtual = true ∧ f.this.isSome = true) <|
   .test Clause.virtualTarget
     (del = true → ∀ f ∈ seq.virtualFunction, ∀ t ∈ args.head?, TargetSuits p rd f.this t) <|
-  .test Clause.direct (del = true → ∀ f ∈ seq.directFunction,
-    f.kind.isMethod = true ∧ (f.this = none ∨ f.isVirtual = false)) <|
   .test Clause.directTarget
     (del = true → ∀ f ∈ seq.directFunction, ∀ t ∈ args.head?, TargetSuits p rd f.this t) <|
   .test Clause.argument0 (del = true → ∀ f ∈ seq.directFunction, ∀ t ∈ args.head?,
     f.this = none ∨ f.isVirtual = false ∨ f.isFinal = true ∨ boxedValue t = true ∨
       seq.targetIsArgument0 = true) <|
-  .test Clause.signature
-    (del = true → ∀ f ∈ seq.function, DelegateAssignable p rd f.signature invoke) <|
-  .test Clause.noBranch (del = true → seq.branchInside = false) <|
   .done Clause.result (.fallThrough (s.withStack (c.owner :: rest)))
 
 def family : Family Clause where
@@ -842,13 +843,20 @@ example : run ctorDel (.dupLdvirtftn virtual false) [ftn, .null, .null] = madeDe
 example : (run ctorDel (.ldftn static false false) [.null]).failed = [.stack] := by decide
 example : run ctorDel (.ldftn static false false) [ftn, .null] = .ok (.fallThrough ⟨[del]⟩) := by decide
 
+-- What is asked of the sequence and of the function is reported with a stack that is too short.
+example : (run ctorDel .other [.null]).failed = [.sequence, .stack] := by decide
+example : (run ctorDel (.ldftn virtual true true) []).failed = [.direct, .noBranch, .stack] := by decide
+example : (run ctorDel (.dupLdvirtftn static false) []).failed = [.virtual, .stack] := by decide
+example : (runWith { plain with params := [int32] } ctorDel (.ldftn static false false) []).failed
+    = [.signature, .stack] := by decide
+
 -- Outside the sequences (F-168): unverifiable, from a method pointer and from a native int. An int32
 -- is invalid, and so is a target that is no object.
 example : (run ctorDel .other [ftn, left, .null]).failed = [.sequence] := by decide
 example : (run ctorDel .other [ftn, left, .null]).verdict? = some .unverifiable := by decide
 example : (run ctorDel .other [nativeInt, left, .null]).failed = [.sequence] := by decide
 example : (run ctorDel .other [nativeInt, left, .null]).verdict? = some .unverifiable := by decide
-example : (run ctorDel .other [int32, left, .null]).failed = [.correct, .sequence] := by decide
+example : (run ctorDel .other [int32, left, .null]).failed = [.sequence, .correct] := by decide
 example : (run ctorDel .other [int32, left, .null]).verdict? = some .invalid := by decide
 example : (run ctorDel (.ldftn static false false) [ftn, nativeInt, .null]
     (a := (isFalse native_not_root, ()))).failed = [.correct, .directTarget] := by decide

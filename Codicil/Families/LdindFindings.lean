@@ -131,20 +131,24 @@ def FindingId.info : FindingId → Finding
         , std .III [3, 62] "Description, paragraph 1"
         , std .III [4, 5] "Description, sentence 3 (\"dest is an unmanaged pointer (native int), or a managed pointer (&).\")"
         , std .III [4, 13] "Description, sentence 3 (\"src is an unmanaged pointer (native int), or a managed pointer (&).\")"
+        , std .III [3, 62] "Correctness, sentence 1 (\"Correct CIL ensures that addr is a pointer to T\")"
+        , std .III [1, 1, 5, 2] "the item \"Managed pointers are not interchangeable with object references.\""
         , std .III [1, 8] "paragraph 5" ]
       summary := "The Description of ldind says what addr is. It is not a Correctness \
         paragraph, and the standard does not say whether an addr of another type, such as an \
         object reference, makes the instruction invalid or only unverifiable. The same question \
         arises for the address of stind, initobj and ldobj, whose Descriptions name the same two \
-        types. Both authors raised it, for all four, and answered alike."
+        types. For stind the Correctness paragraph says besides that addr is \"a pointer to T\". Both \
+        authors raised the question, for all four, and answered alike."
       workingChoice := "An address that is neither a managed pointer nor a native int makes the \
         instruction invalid: the Description names the types, among those tracked by the CLI, \
         that the operand must have."
       convention := some .C1
       alternatives :=
-        [ { reading := "Only the Correctness paragraph states conditions of validity. An address \
-              of another type makes the instruction unverifiable, by the Verifiability \
-              paragraph, and not invalid."
+        [ { reading := "Only the Correctness paragraph states conditions of validity. For ldind, \
+              initobj and ldobj, an address of another type makes the instruction unverifiable, by \
+              the Verifiability paragraph, and not invalid. For stind it stays invalid: the \
+              Correctness paragraph asks for a pointer, and an object reference is none."
             effect := .verdictOnly } ] }
   | .consistentUse =>
     { number := 27

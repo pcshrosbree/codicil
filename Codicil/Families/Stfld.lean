@@ -11,6 +11,10 @@ invalid, and the store of a native int to a managed pointer is correct and unver
 
 What the token names is input, as for `ldflda`. So are where the instruction stands and the marks
 for an uninitialized `this`.
+
+The conditions on one operand alone stand above the lookup of the token, and are stated for the
+item in its place on the stack, if there is one: they are reported even where the token names
+nothing.
 -/
 
 namespace Codicil.Stfld
@@ -23,9 +27,9 @@ private def std (p : Partition) (sect : List Nat) (para : String) : Place :=
 /-! ## Clauses -/
 
 inductive Clause where
-  | token | field | notLiteral | initializer | notOverlapped | accessible | stack
-  | objInitialized | valueInitialized | objKind | suits | correct | notNative | has | verifiable
-  | dereference | result
+  | token | valueInitialized | objKind | notNative | field | notLiteral | initializer
+  | notOverlapped | accessible | stack | objInitialized | suits | correct | has | verifiable
+  | dereference | origin | result
   deriving DecidableEq, Repr
 
 open ClauseKind Verdict in
@@ -147,6 +151,11 @@ def Clause.info : Clause → ClauseInfo Cited
       text := "whether a pointer obj is past the end of an object or an array is not tested"
       sources := dereferenceSources
       leftOut := some dereferenceLeftOut }
+  | .origin =>
+    { kind := allows
+      text := "whether obj is a byref parameter is not tested"
+      sources := parameterSources
+      leftOut := some originLeftOut }
   | .result =>
     { kind := defines
       text := "obj and value are popped, and control falls through"
@@ -161,14 +170,17 @@ def Clause.info : Clause → ClauseInfo Cited
 instance : Clauses Clause Cited where
   info := Clause.info
   all :=
-    [ .token, .field, .notLiteral, .initializer, .notOverlapped, .accessible, .stack
-    , .objInitialized, .valueInitialized, .objKind, .suits, .correct, .notNative, .has
-    , .verifiable, .dereference, .result ]
+    [ .token, .valueInitialized, .objKind, .notNative, .field, .notLiteral, .initializer
+    , .notOverlapped, .accessible, .stack, .objInitialized, .suits, .correct, .has, .verifiable
+    , .dereference, .origin, .result ]
 
 /-! ## The rule -/
 
 def shape : Shape Clause :=
   .test .token <|
+  .test .valueInitialized <|
+  .test .objKind <|
+  .test .notNative <|
   .bind .field <|
   .test .notLiteral <|
   .test .initializer <|
@@ -176,14 +188,12 @@ def shape : Shape Clause :=
   .test .accessible <|
   .bind .stack <|
   .test .objInitialized <|
-  .test .valueInitialized <|
-  .test .objKind <|
   .test .suits <|
   .test .correct <|
-  .test .notNative <|
   .test .has <|
   .test .verifiable <|
   .note .dereference <|
+  .note .origin <|
   .done .result
 
 /-- `p`: the program; `rd`: the reading of the shared definitions in force; `kind`: the kind of the
@@ -201,6 +211,10 @@ def rule (p : Program) (rd : Reading) (kind : TokenKind) (field : Option Field)
     [e : Decides p rd (verifies rd) s.stack[0]? (field.map Field.type)] :
     Rule Clause (Succ Ty) shape :=
   .test Clause.token (kind.isField = true) <|
+  .test Clause.valueInitialized (s.stack[0]?.isSome = true → topIsUninitThis = false) <|
+  .test Clause.objKind
+    (∀ obj ∈ s.stack[1]?, Numeric.kindOf obj = some .object ∨ address obj = true) <|
+  .test Clause.notNative (∀ obj ∈ s.stack[1]?, Numeric.kindOf obj ≠ some .nativeInt) <|
   .bind Clause.field field.attach fun ⟨f, hf⟩ =>
   .test Clause.notLiteral (f.literal = false) <|
   .test Clause.initializer (f.initOnly = false ∨
@@ -214,15 +228,13 @@ def rule (p : Program) (rd : Reading) (kind : TokenKind) (field : Option Field)
     decideHasField (d ⟨_, mapped (first2 hs).2⟩ ⟨_, mapped hf⟩)
   letI : Decidable (VerifierIn p rd value f.type) := e ⟨value, (first2 hs).1⟩ ⟨_, mapped hf⟩
   .test Clause.objInitialized (belowIsUninitThis = false ∨ f.isStatic = false) <|
-  .test Clause.valueInitialized (topIsUninitThis = false) <|
-  .test Clause.objKind (Numeric.kindOf obj = some .object ∨ address obj = true) <|
   .test Clause.suits (ObjectSuits p rd obj f.owner) <|
   .test Clause.correct (VerifierIn p rd value f.type ∨
     (Numeric.kindOf value = some .nativeInt ∧ managed rd f.type = true)) <|
-  .test Clause.notNative (Numeric.kindOf obj ≠ some .nativeInt) <|
   .test Clause.has (HasField p rd obj f) <|
   .test Clause.verifiable (VerifierIn p rd value f.type) <|
   .note Clause.dereference <|
+  .note Clause.origin <|
   .done Clause.result (.fallThrough (s.withStack rest))
 
 def family : Family Clause where
@@ -243,7 +255,7 @@ theorem findingsCited :
     family.findingsCited
       ([ .own .initOnlyStore, .own .fieldAccess, .own .storeUninitThis, .own .operandKind
        , .own .fieldObject, .own .controlledField, .own .storedValue, .own .refFieldStore
-       , .own .nativeTarget, .own .fieldHolder, .own .pastEnd, .numeric .methodPointer
+       , .own .nativeTarget, .own .fieldHolder, .own .pastEnd, .own .byrefParameter, .numeric .methodPointer
        , .numeric .unmanagedKind, .numeric .genericOperand ]
         ++ ownerFindings ++ relationFindings) = true := by decide
 
@@ -299,6 +311,15 @@ example : (@rule program .working .methodDef (some plain) false false false fals
 example : (@rule program .working .fieldDef none false false false false ⟨[int32, left]⟩
     noSecond noSecond noSecond).run.failed = [.field] := by decide
 
+-- A bad token and a bad operand are both reported.
+example : (@rule program .working .fieldDef none false false true false ⟨[left, int32]⟩
+    noSecond noSecond noSecond).run.failed = [.valueInitialized, .objKind, .field] := by decide
+example : (@rule program .working .fieldDef none false false false false ⟨[int32, nativeInt]⟩
+    noSecond noSecond noSecond).run.failed = [.notNative, .field] := by decide
+
+-- An accepted stfld rests on what is said of a byref parameter (F-146).
+example : (run plain int32 (.byref left)).restsOn shape |>.contains (.own .byrefParameter) := by decide
+
 -- A literal field.
 example : (run { plain with literal := true } int32 left).failed = [.notLiteral] := by decide
 example : (run { plain with literal := true } int32 left).verdict? = some .invalid := by decide
@@ -328,9 +349,11 @@ example : (run { plain with overlapsAccessible := false } int32 left).failed = [
 example : (run { plain with accessible := false } int32 left).verdict? = some .unverifiable := by
   decide
 
--- The depth of the stack: one item is too few, two are enough.
+-- The depth of the stack: one item is too few, two are enough. The one item is still the value.
 example : (@rule program .working .fieldRef (some plain) false false true true ⟨[int32]⟩
-    noFirst noFirst pair).run.failed = [.stack] := by decide
+    noFirst noFirst pair).run.failed = [.valueInitialized, .stack] := by decide
+example : (@rule program .working .fieldRef (some plain) false false true true ⟨[]⟩
+    noFirst noFirst noFirst).run.failed = [.stack] := by decide
 example : (@rule program .working .fieldRef (some plain) false false false false ⟨[int32, left]⟩
     pair pair pair).run = .ok (.fallThrough ⟨[]⟩) := by decide
 

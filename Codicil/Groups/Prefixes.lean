@@ -103,10 +103,11 @@ def FindingId.info : FindingId → Finding
       convention := some .C2
       alternatives :=
         [ { reading := "Two different prefixes may stand together, in any order, wherever \
-              each alone is permitted on the instruction. Among the instructions written so \
-              far, none may carry two different prefixes even so: volatile. is permitted \
-              only on ldind, and constrained. only on callvirt. The effect is for \
-              instructions yet to be written."
+              each alone is permitted on the instruction. No instruction with a rule so far \
+              may carry two different prefixes even so: volatile. is permitted on ldind, \
+              stind, ldobj, stfld and ldsfld, and constrained. only on callvirt. The rule \
+              for an instruction with its prefixes covers callvirt of these, and not yet the \
+              others. The effect is for instructions yet to be written."
             effect := .acceptsMore } ] }
   | .diagram =>
     { number := 12
@@ -126,7 +127,8 @@ def FindingId.info : FindingId → Finding
             effect := .rejectsMore } ]
       pending := some "While volatile. may precede only the instructions the standard lists \
         (the working choice of finding F-002), this finding bears on ldsfld and stsfld \
-        only, and no rule for either is written yet. No reading of it changes what is \
+        only. ldsfld has a rule, but the rule for an instruction with its prefixes does not \
+        cover it yet, and stsfld has none. No reading of it changes what is \
         accepted for an instruction that takes an address." }
 
 instance : Findings FindingId where

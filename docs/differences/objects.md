@@ -7,7 +7,7 @@
 > constructor of an abstract class (J), and a delegate made by `ldftn` for a virtual method (K).
 > The others are settled below, by the text, by decisions already made or by the project's
 > conventions. The library follows a working choice for each question meanwhile. The batch
-> records thirty-five new findings, F-140 to F-174. Clauses cite all but two of them.
+> records thirty-six new findings, F-140 to F-175. Clauses cite all but one of them.
 
 This page records how the lead compared and reconciled the two drafts of the batch
 `objects` (step 4 of the project), by the procedure in [`docs/process.md`](../process.md),
@@ -23,8 +23,8 @@ which readings to adopt.
   thirteen families, `ldind`, as a demonstration of the format. It is called **the third draft**
   here. It has no more weight than either author's draft, and the reconciled rule replaces it.
 - **How the drafts were written.** Both authors stayed within their sandboxes. The project's
-  advisor audited the records of both. Author 1 reports no departure from its instructions. It
-  reports two limits: its rules do not state the condition on an uninitialized `this` for the field
+  advisor audited the records of both, and found no departure from the confinement. Author 1
+  reports no departure from its instructions. It reports two limits: its rules do not state the condition on an uninitialized `this` for the field
   instructions, and some cases have no example because it could not prove a fact they need. Author 2
   reports that it used scripts of its own to generate repetitive Lean declarations, then edited the
   result and removed the scripts. It reports no other departure.
@@ -84,8 +84,8 @@ the maintainer, and are findings F-164 and F-146.
 
 ### Question G. A load, a store or an initialization wider than the location (finding F-144, and F-027 for `ldind`)
 
-**The question.** May an instruction read or write more bytes through a managed pointer than the
-location it points to has?
+**The question.** May an instruction name a type that is wider than the type its managed pointer
+points to?
 
 **The text.** The conditions are stated with two relations on types.
 
@@ -100,7 +100,7 @@ location it points to has?
   identical to W." `int8` and `int32` have the same intermediate type. So have `float32` and
   `float64`. Each is then assignable-to the other.
 
-Three more points bear on it:
+More points bear on it:
 
 - **`stind` does not relate the type in its suffix to anything.** Neither the Correctness nor the
   Verifiability paragraph of §III.3.62 names the suffix. Only its variant table and its Description
@@ -109,7 +109,15 @@ Three more points bear on it:
   assignable-to T, and an unmet condition is unverifiable (F-162).
 - **The equality in §III.4.5 does not follow.** The text calls it an implication of subtyping. By
   rule 3 of assignable-to, as printed, two different types can be assignable-to each other.
-- **`ldobj` has the same printed rule.** The two drafts did not differ on it.
+- **`ldobj` has the same printed rule.** The two drafts did not differ on it. §III.3.42 says that the
+  numeric `ldind` instructions "are shortcuts for a ldobj instruction that specifies the corresponding
+  built-in value class", so the two are to be read alike.
+- **What such an access does is not clear.** §III.3.62 says: "Storing into locations smaller than 4
+  bytes truncates the value as it moves from the stack to memory." §I.12.1.2 has the like. If the
+  location is the one that was declared, a `stind.i4` through an `int8&` writes one byte. If the
+  instruction says what the location is, it writes four. §I.12.1.2 says that for `ldind` "the
+  instruction itself identifies the type of the location". The rules compute no access, and do not
+  choose.
 
 **What each draft says.** For `ldind`, author 1 asks for assignable-to, and author 2 asks also for
 equal verification types. Both make a failure invalid. The third draft asks for assignable-to, and
@@ -140,9 +148,9 @@ and on §I.8.7.2. By that section, two managed pointers are compatible where "T 
 V and U has verification type W and V is identical to W." Option 3 rests on the words "shall be
 equal" in §III.4.5.
 
-**Recommendation.** Option 1, as the working choice. It is what is printed. It accepts an access of
-four bytes at the address of one, so the printed relation may not be what is meant. That is why the
-question is asked and the cases are to be observed. Request
+**Recommendation.** Option 1, as the working choice. It is what is printed. It accepts an instruction
+that names a type of four bytes at a location of one, so the printed relation may not be what is
+meant. That is why the question is asked and the cases are to be observed. Request
 [OR-024](../../observations/requests/OR-024.md) has cases that separate the three options.
 
 **In the library meanwhile.** Option 1. It stands until the maintainer decides and the cases have been
@@ -199,7 +207,9 @@ the note of §III.4.28 as the 6th edition prints it.
 init-only field, on a fact given as input. The library does not test this. The type of an address
 does not show where the address came from, so the state does not carry the fact. The instruction that
 takes the address, `ldflda` of an init-only field, is already unverifiable. By the note of
-§II.16.1.2 such a write is not valid either, and F-161 says so.
+§II.16.1.2 such a write is not valid either, and F-161 says so. A clause of each of the two rules
+says that the origin of the address is not tested, and cites F-161. So an accepted `stind` or
+`initobj` is reported as resting on it.
 
 **Recommendation.** Option 1. The advisor read the passages independently and agrees. Request
 [OR-025](../../observations/requests/OR-025.md) has cases that separate the four options.
@@ -241,10 +251,16 @@ Option 2 rests on the exception, which has a meaning only if the instruction can
 silence of the Correctness and Verifiability paragraphs. Option 3 rests on `call`, where the like
 condition is one of verification.
 
-**Recommendation.** Option 1, under convention C-3 ([`docs/conventions.md`](../conventions.md)): where
-the text gives no ground to choose, the reading that accepts less is the working choice. The advisor
-read the passages independently and agreed that the text gives no ground. Request
-[OR-026](../../observations/requests/OR-026.md) has the case.
+**Recommendation.** Option 1. It takes two decisions, on two grounds.
+
+- *To reject the instruction, and not to accept it.* The text gives no ground to choose. Convention C-3
+  ([`docs/conventions.md`](../conventions.md)) then takes the reading that accepts less. The advisor read
+  the passages independently and agreed that the text gives no ground.
+- *To make it invalid, and not unverifiable.* C-3 does not decide this, since options 1 and 3 reject the
+  same code. It rests on the words "shall not be instantiated", which §II.10.1.4 and §II.11 say of the
+  class without a word on verification.
+
+Request [OR-026](../../observations/requests/OR-026.md) has the case.
 
 **In the library meanwhile.** Option 1. It stands until the maintainer decides and the case has been
 observed. The clause `newobj.concrete` cites F-165. Examples in `Codicil/Families/Newobj.lean` check
@@ -253,7 +269,7 @@ it.
 ### Question K. A delegate made by `ldftn` for a virtual method (finding F-167)
 
 **The question.** `newobj` of a delegate is verifiable after `ldftn` under a list of conditions. May
-the method be virtual?
+the method be a virtual instance method?
 
 **The text.** The list is in §III.4.21.
 
@@ -265,7 +281,17 @@ the method be virtual?
 - The note to item 6: "This mirrors the requirement, and rationale, for the call instruction
   (§III.3.19)."
 
-If item 1 is taken as printed, no virtual instance method gets as far as item 6.
+Item 1 as printed excludes every virtual instance method, and item 6 has a condition for one.
+
+Two passages elsewhere point in opposite directions.
+
+- For item 1, §II.14.5: "A pointer to a static or instance method is obtained with the ldftn
+  instruction, while a pointer to a virtual method is obtained with the ldvirtftn instruction."
+- For item 6, §II.15.2, which forbids `ldftn` for an abstract virtual method only: "the address of an
+  abstract virtual method shall be computed with the ldvirtftn instruction, and the ldftn instruction
+  shall not be used." Its rationale supposes `ldftn` of another: "With a concrete virtual method there
+  is always an implementation available from the class that contains the definition, thus there is no
+  need at runtime to have an instance of a class available."
 
 **What each draft says.** Author 1 tests both items as printed, so a virtual instance method is always
 unverifiable. Author 2 lets a non-final virtual method pass by item 6, and rejects a final one by
@@ -282,17 +308,19 @@ item 1.
 3. Item 6 is an exception to item 1, for non-final methods only. A final virtual method is still
    rejected. This accepts more than option 1 and less than option 2.
 
-**The text each rests on.** Option 1 rests on item 1, and on the sentence earlier in §III.4.21 that
-describes the sequence as one for "a static or non-virtual instance function". Option 2 rests on item
-6, and on §III.3.19, which it mirrors: that section restricts non-final methods only. Option 3 rests on
-both items, read as rule and exception.
+**The text each rests on.** Option 1 rests on item 1, on the sentence earlier in §III.4.21 that
+describes the sequence as one for "a static or non-virtual instance function", and on §II.14.5.
+Option 2 rests on item 6, on §II.15.2, and on §III.3.19, which item 6 mirrors: that section restricts
+non-final methods only. Option 3 rests on both items, read as rule and exception.
 
-**A static virtual method.** Author 1 tests item 6 for one, and author 2 does not. The library follows
-author 2. The paragraph that item 6 mirrors is about a call "on an instance", and a static method takes
-a null target.
+**A static virtual method.** The augments document adds these methods. One is a static method, and
+passes item 1, so it is not part of this question. Author 1 tests item 6 for one, and author 2 does
+not. The library follows author 2. The paragraph that item 6 mirrors is about a call "on an instance".
+The augments document says that a call of a static virtual method "doesn't involve any instance or
+`this` pointer". F-167 records author 1's reading.
 
-**Recommendation.** Option 1, under C-3. The advisor read the passages independently and agreed that
-the text gives no ground to choose between the two items. Request
+**Recommendation.** Option 1, under C-3 alone. The advisor read the passages independently and agreed
+that the text gives no ground to choose between the two items. Request
 [OR-027](../../observations/requests/OR-027.md) has cases that separate the three options.
 
 **In the library meanwhile.** Option 1. It stands until the maintainer decides and the cases have been
@@ -326,8 +354,8 @@ case for F-140 yet.
 ### The verdict of a value that does not suit (findings F-160 and F-164, with F-109 and F-001)
 
 **Why it is covered.** Findings F-109, on `starg`, and F-001, on `call` and `callvirt`, ask whether a value
-of the wrong type makes the instruction invalid or only unverifiable. They are to be ruled on together.
-`stfld` and `newobj` raise the same question, and it is to be settled with them.
+of the wrong type makes the instruction invalid or only unverifiable. They are to be ruled on together. F-021 has the
+like for `stloc`. `stfld` and `newobj` raise the same question, and it is to be settled with them.
 
 - **`stfld` (F-160).** The input: a value of one class stored to a field of an unrelated class. It is
   invalid for author 1, and unverifiable for author 2, which takes any object reference to be correct for
@@ -399,7 +427,8 @@ A fifth fact is whether an address came from a byref parameter (F-146). §I.12.4
 verifiable code "byref parameters shall only be passed to other methods or referenced via the
 appropriate stind or ldind instructions." Author 2 applies the sentence by its letter to `initobj`,
 `ldobj`, `ldflda` and `stfld`, and makes them unverifiable. Author 1 does not mention it. The library
-has no such condition. A list just above the sentence names "ldind.*, stind.*, ldfld, etc." and "copy
+has no such condition. A clause of each of the four instructions says that the origin of the address is
+not tested, and cites F-146. A list just above the sentence names "ldind.*, stind.*, ldfld, etc." and "copy
 value types (ldobj and cpobj)" among the instructions that support byref parameters. An informative
 passage, §I.12.1.6.2.4, calls the `this` of a method of a value type a byref parameter. By the letter,
 no method of a value type could then use `stfld` on its own value in verifiable code. Request
@@ -431,7 +460,7 @@ no method of a value type could then use `stfld` on its own value in verifiable 
 | F-143 | What does the ban on `initobj` of an enumeration cover? | author 2 | `initobj` |
 | F-144 | How wide may a load, a store or an initialization be? | both | `initobj`, `ldobj`, `stind` |
 | F-145 | Is the dereference of a pointer past the end invalid? | author 2 | `initobj`, `stfld`, `ldobj`, `stind`, `ldind` |
-| F-146 | Which instructions may use a byref parameter? | author 2 | pending |
+| F-146 | Which instructions may use a byref parameter? | author 2 | `initobj`, `ldflda`, `stfld`, `ldobj` |
 | F-147 | May `isinst` name a type that no object has? | both | `isinst` |
 | F-148 | Does `isinst` push the boxed form? | author 1 | `isinst` |
 | F-149 | Is an operand of another kind invalid? | both | `ldflda`, `stfld`, `newarr`, `stelem` |
@@ -446,7 +475,7 @@ no method of a value type could then use `stfld` on its own value in verifiable 
 | F-158 | May `stfld` store to one? | author 2 | `stfld` |
 | F-159 | May `stfld` use an uninitialized `this`? | author 2 | `stfld` |
 | F-160 | Which values are appropriate for `stfld`? | both | `stfld` |
-| F-161 | Where may an init-only field be stored to? | both | `stfld` |
+| F-161 | Where may an init-only field be stored to? | both | `stfld`, `initobj`, `stind` |
 | F-162 | What does the suffix of `stind` ask? | both | `stind` |
 | F-163 | Is `newarr` of a byref-like type invalid? | both | `newarr` |
 | F-164 | By which relation are the arguments of `newobj` correct? | both | `newobj` |
@@ -460,17 +489,21 @@ no method of a value type could then use `stfld` on its own value in verifiable 
 | F-172 | What does `stelem.ref` ask of the element type? | both | `stelem` |
 | F-173 | May the array of `stelem.ref` be null? | both | `stelem` |
 | F-174 | May `stelem.ref` store a boxed value? | author 2 | `stelem` |
+| F-175 | May `ldtoken` name a literal field? | a reader, after the reconciliation | `ldtoken` |
 
 F-141, F-149 and F-160 name convention C-1, F-147 and F-157 name C-2, and F-165 and F-167 name C-3.
-The clauses of the batch also cite twenty-three earlier findings: eighteen on the shared
-definitions and `ldind`, two on the loads and stores (F-106 and F-116), and three on the numeric
+The clauses of the batch also cite twenty-four earlier findings: eighteen on the shared
+definitions and `ldind`, three on the loads and stores (F-106, F-107 and F-116), and three on the numeric
 instructions (F-121, F-122 and F-129).
 
 ### Changes to earlier findings
 
 - **F-022**, on the kind of an address that `ldind` takes. It now covers `stind`, `initobj` and
   `ldobj` too, since their Descriptions name the same two types. Both authors raised it, and answered
-  alike.
+  alike. Its other reading, by which only a Correctness paragraph makes code invalid, does not reach
+  `stind`: that paragraph of `stind` asks for a pointer.
+- **F-107**, on the address of a slot of type `typedref`. It now covers `ldflda` of a field of that type,
+  which the augments document allows. The working choice is the same: the address may be taken.
 - **F-027**, on "a manner consistent with the type of the pointer". Its two other readings are now
   the ones that the authors hold. Author 1 makes the sentence a condition of validity, over
   assignable-to. Author 2 makes it one over equal verification types. The working choice is still
@@ -519,23 +552,25 @@ a rule reads, was changed one at a time. Each change was run against that family
 
 | Family | Examples | Changes | Noticed by an example |
 |---|---|---|---|
-| `box` | 29 | 24 | 24 |
-| `initobj` | 33 | 21 | 21 |
-| `isinst` | 23 | 25 | 25 |
-| `ldflda` | 42 | 35 | 35 |
+| `box` | 30 | 27 | 27 |
+| `initobj` | 37 | 23 | 23 |
+| `isinst` | 25 | 28 | 28 |
+| `ldflda` | 46 | 40 | 40 |
 | `ldsfld` | 15 | 9 | 9 |
-| `stfld` | 52 | 45 | 45 |
-| `ldobj` | 21 | 16 | 16 |
+| `stfld` | 56 | 50 | 50 |
+| `ldobj` | 23 | 17 | 17 |
 | `ldind` | 40 | 33 | 33 |
-| `stind` | 25 | 18 | 18 |
+| `stind` | 29 | 20 | 20 |
 | `newarr` | 26 | 22 | 22 |
-| `newobj` | 74 | 54 | 54 |
+| `newobj` | 78 | 59 | 59 |
 | `stelem` | 29 | 31 | 31 |
-| `ldtoken` | 8 | 14 | 14 |
-| **All** | **417** | **347** | **347** |
+| `ldtoken` | 10 | 15 | 15 |
+| **All** | **444** | **374** | **374** |
 
 In the first run seven changes were noticed by no example, two in `initobj` and five in `stfld`. An
-example was added for each. The counts above include those examples.
+example was added for each. After the two reads described below, the changes were run again for the
+nine families whose rules had changed, with twenty-seven more changes and as many more examples. Every
+one was noticed. The counts above are those after the reads.
 
 **What this does not cover.** There are two limits.
 
@@ -546,12 +581,46 @@ example was added for each. The counts above include those examples.
 
 And none of this shows that a rule reads the standard correctly.
 
+## Two independent reads
+
+After the reconciliation two readers, who took no part in writing the rules, read them against the
+standard. One read the nine families on boxing, fields and access through an address. The other read
+`newobj`, `newarr`, `stelem` and `ldtoken`, the tables and the registry. Five faults had been planted
+in each reader's copy, to see whether a wrong rule would be noticed. Each reader found all five. The
+planted faults were never in the library.
+
+The readers raised twenty-one more points of their own. Each was checked against the text before it was
+acted on. All were taken, one of them otherwise than the reader made it. The main ones:
+
+- **A rule was wrong for one operand.** `stind` of a controlled-mutability managed pointer as the value,
+  through a `native int`, was unverifiable. By §III.1.8.1.2.2 it is invalid. `stind` now has a clause for
+  the value.
+- **Some failures were not reported.** In eight families a condition stood below a lookup that it does
+  not use, so it was not reported when the lookup failed. These conditions now stand above it. No
+  instruction is accepted or rejected otherwise than before.
+- **Choices to accept that no clause recorded.** F-146, F-161 for a write through an address, and F-107
+  for a field are now cited by the clauses concerned.
+- **A question that neither author raised.** Is `ldtoken` of a literal field allowed? §I.8.6.1.2 says that
+  such fields "are not permitted to be referenced from CIL", "but are available using reflection and
+  tools that directly deal with the metadata". §III.4.17 says that the value `ldtoken` pushes "can be
+  used in calls to reflection methods in the system class library". This is F-175. Both drafts accept the
+  instruction, and so does the library.
+- **Effects that were recorded wrongly.** An `isinst` that is accepted rests on F-148. One other reading
+  of F-172 accepts a null stored to an array of `int32`. One other reading of F-169 rejects a null target.
+- **Passages that a finding left out,** in F-022, F-144, F-162, F-167, F-168 and F-170.
+
+The point taken otherwise is on question K. The reader gave §II.15.2 as text that speaks for
+item 1. It speaks for item 6, as question K now says.
+
 ## What is argued and not proved
 
 - **The effects of the other readings.** Each finding says whether another reading accepts more,
   rejects more or changes only the verdict. The library does not define those readings, so these
   statements are argued. For F-052 the effects were also checked in Lean, on two pairs of signatures,
   outside the library.
+- **F-162.** That one of its readings changes only the verdict: the one by which the value must also
+  suit the type in the suffix of `stind`.
+- **F-170.** That no valid method shows the difference between its two readings.
 - **F-171.** That the name of the type `newobj` pushes changes no verdict.
 - **F-174.** That it makes no difference which of two relations the words
   "(array-element-)compatible-with" mean, for a value of a reference type.

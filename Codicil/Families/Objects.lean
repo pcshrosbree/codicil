@@ -12,7 +12,7 @@ of two authors, neither of whom saw the other's. The rule for `ldind` was also c
 third draft, written before theirs and not shown to them. The tables are in
 `Codicil/Tables/Objects.lean`. This module holds
 
-* the findings of these families, as one type, F-140 to F-174;
+* the findings of these families, as one type, F-140 to F-175;
 * `Cited`, the findings that a clause of these families may cite: those above, and those of the
   shared definitions of types, of `ldind`, of the loads and stores and of the numeric
   instructions that ask the same question;
@@ -31,7 +31,10 @@ stack only after `newobj` of a constructor of a built-in value type (finding F-1
 
 **What a rule does not test.** Three facts about an address are properties of a value when the
 program runs, and are not in the state: that it is aligned, that it is null, and that it is past
-the end of an object or an array. The first two only throw. The third is finding F-145.
+the end of an object or an array. An access that is not aligned, without the prefix for it, "can
+generate unaligned memory faults or incorrect data" (§I.12.6.2), and a null address throws an
+exception. The third is finding F-145. Where an address came from is not in the state either
+(findings F-146 and F-161).
 
 **The uninitialized `this`** (§III.1.8.1.4, paragraph 2). The working choice is that of question A
 for the loads and stores: an instruction that takes the value as an operand is an operation on
@@ -101,6 +104,7 @@ inductive FindingId where
   | refElement
   | nullArray
   | boxedElement
+  | literalHandle
   deriving DecidableEq, Repr
 
 def FindingId.info : FindingId → Finding
@@ -220,16 +224,22 @@ def FindingId.info : FindingId → Finding
         , std .I [8, 7, 3] "rule 3"
         , std .I [8, 7, 2] "the definition of pointer-element-compatible-with"
         , std .I [8, 7] "Definitions, \"The verification type (§III.1.8.1.2.1) of a type T\""
-        , std .III [3, 44] "Verifiability, sentence 1" ]
+        , std .III [3, 44] "Verifiability, sentence 1"
+        , std .III [3, 62] "Description, paragraph 2 (\"Storing into locations smaller than 4 bytes truncates the value as it moves from the stack to memory.\")"
+        , std .I [12, 1, 2] "the items on what an instruction does with a short integer (\"For pointer dereference (ldind.*), the instruction itself identifies the type of the location\"; \"Storing into a 1- or 2-byte location truncates to fit and will not generate an overflow error.\")" ]
       summary := "How wide may a load, a store or an initialization be? The paragraphs relate the \
         types by assignable-to and verifier-assignable-to. By rule 3 of §I.8.7.3 two types with \
         one intermediate type are assignable-to each other, so int32 is assignable-to int8 and \
-        float64 to float32. stind.i4, ldobj int32 and initobj int32 through an int8& then touch \
-        four bytes at the address of one. Is the relation meant as it is printed? For initobj the \
-        text adds that destType and typeTok \"shall be equal\", which it calls a consequence. \
-        Finding F-027 asks the same of ldind. Both authors raised it, and answered differently. \
-        Finding F-109 has a store to an argument or local variable, where the value is truncated \
-        to the type of the slot; here it is not."
+        float64 to float32. stind.i4, ldobj int32 and initobj int32 through an int8& are then \
+        accepted, though the type named has four bytes and the type pointed to has one. Is the \
+        relation meant as it is printed? What such an access does is not clear either. \
+        §III.3.62 and §I.12.1.2 say that a store into a location of one or two bytes truncates \
+        the value. If the location is the one that was declared, one byte is written. If the \
+        instruction says what the location is, as §I.12.1.2 says of ldind, four are. The rules \
+        compute no access, and do not choose. For initobj the text adds that destType and typeTok \
+        \"shall be equal\", which it calls a consequence. Finding F-027 asks the same of ldind. \
+        Both authors raised it, and answered differently. Findings F-109 and F-021 are about a \
+        store to an argument and to a local variable."
       workingChoice := "As printed: assignable-to, or verifier-assignable-to where the text says \
         that. stind.i4, ldobj int32 and initobj int32 through an int8& are accepted, and so are \
         ldobj float64 and initobj float64 through a float32&. The sentence of §III.4.5 on \
@@ -285,16 +295,15 @@ def FindingId.info : FindingId → Finding
         parameter, so the sentence taken by its letter would make every access of such a method to \
         a field of its own value unverifiable. Finding F-111 has the storing of such a pointer. \
         Author 2 raised this. Author 1's draft does not mention it."
-      workingChoice := "No clause: the two instructions of the sentence stand for the instructions \
+      workingChoice := "No condition: the two instructions of the sentence stand for the instructions \
         that use what a pointer points to, as the list does. The sections of the four \
-        instructions state no such condition."
+        instructions state no such condition. A clause of each of the four says that the origin of \
+        the address is not tested."
       alternatives :=
         [ { reading := "Author 2's: the sentence is applied to the letter, to the parameter and its \
               copies, on a fact given as input. ldobj of a value type through a byref parameter is \
               then unverifiable."
-            effect := .rejectsMore } ]
-      pending := some "No clause cites this finding: under the working choice there is no \
-        condition to state, and the origin of an address is not in the state." }
+            effect := .rejectsMore } ] }
   | .isinstTarget =>
     { number := 147
       kind := .silent
@@ -331,8 +340,8 @@ def FindingId.info : FindingId → Finding
         [ { reading := "typeTok itself, unboxed: isinst int32 tracks the result as int32. An add of \
               that result and an int32 is then accepted, which the working choice rejects. The \
               reading rejects uses that the working choice accepts too, such as a store to a slot \
-              of type System.Object."
-            effect := .acceptsMore } ] }
+              of type System.Object. So an accepted isinst rests on this choice."
+            effect := .rejectsMore } ] }
   | .operandKind =>
     { number := 149
       kind := .ambiguous
@@ -341,10 +350,11 @@ def FindingId.info : FindingId → Finding
         , std .III [4, 11] "Description, sentence 2 (\"obj is either an object, type O, a managed pointer, type &, or an unmanaged pointer, type native int.\")"
         , std .III [4, 28] "Description, sentence 1"
         , std .III [4, 20] "Description, sentence 2, and Verifiability"
-        , std .III [4, 27] "Description, sentence 1, and Verifiability, item 4" ]
+        , std .III [4, 27] "Description, sentence 1, and Verifiability, item 4"
+        , std .III [4, 27] "the instruction variant table, stelem.ref, printed page 425 (\"Replace array element at index with the ref value on the stack.\")" ]
       summary := "The Descriptions of ldflda and stfld name the types that obj may have, those of \
-        newarr and stelem the types of the count and of the index, and that of stelem.ref speaks \
-        of \"the ref value on the stack\". For the count and the index a Verifiability paragraph \
+        newarr and stelem the types of the count and of the index, and the variant table of stelem speaks \
+        for stelem.ref of \"the ref value on the stack\". For the count and the index a Verifiability paragraph \
         says the same again. Is an operand of another type invalid, or only unverifiable? Finding \
         F-022 asks this of the addresses of ldind, stind, initobj and ldobj. Both authors raised \
         it, and answered alike."
@@ -400,8 +410,8 @@ def FindingId.info : FindingId → Finding
         , std .I [8, 7, 1] "rules 1-9"
         , std .I [8, 9, 7] "paragraph 1 (\"The members of the class definition define the representation of both\")"
         , std .II [9, 11] "the note on access through a generic parameter (\"cannot be directly accessed/called via the generic parameter unless it is first boxed\")" ]
-      summary := "ldflda asks that \"the type of obj is compatible-with the Class of field\". Only \
-        §III.4.11 says so: §III.4.28 asks that obj have a type \"appropriate for the assignment \
+      summary := "ldflda asks that \"the type of obj is compatible-with the Class of field\". For \
+        stfld, §III.4.28 names no relation: it asks that obj have a type \"appropriate for the assignment \
         being performed\". What is compared where obj is a pointer, null, or a boxed value? \
         Compatible-with relates no pointer type to a class, and has no rule for the null type or \
         a boxed type. Both authors raised this. They answered alike on pointers and null, and \
@@ -602,7 +612,8 @@ def FindingId.info : FindingId → Finding
         gives verifier-assignable-to for verified code, and the store of a native int to a managed \
         pointer as correct CIL. Its Table III.9, which is informative, has marks by the kind of the \
         value only. Both authors raised this, and answered differently. It is the question of \
-        findings F-109 and F-001 for starg and stloc, and is to be settled with them."
+        finding F-109 for starg, F-021 for stloc and F-001 for call and callvirt, and is to be \
+        settled with them."
       workingChoice := "By convention C-1 and the normative paragraph of §III.1.6: the value is \
         verifier-assignable-to the type of the field, or is a native int and the field has a \
         managed pointer type. Any other value makes the instruction invalid. The second kind of \
@@ -639,8 +650,8 @@ def FindingId.info : FindingId → Finding
         own place: a static init-only field stored to in an instance constructor is invalid too. \
         Where the instruction stands is input. A write through an address is not tested: ldflda of \
         an init-only field is already unverifiable, and the tracked type of the address does not \
-        show where it came from. By the note of §II.16.1.2 such a write is not valid either. The \
-        maintainer has not ruled."
+        show where it came from. A clause of stind and one of initobj say so. By the note of \
+        §II.16.1.2 such a write is not valid either. The maintainer has not ruled."
       alternatives :=
         [ { reading := "Both stores are unverifiable and not invalid: §II.16.1.2 is about the \
               contract of the field."
@@ -662,19 +673,34 @@ def FindingId.info : FindingId → Finding
         [ std .III [3, 62] "the instruction variant table (\"Store value of type int32 into memory at address\"), printed page 388"
         , std .III [3, 62] "Description (\"all of the other stind instructions are shortcuts for a stobj instruction that specifies the corresponding built-in value class\"; \"Type-safe operation requires that the stind instruction be used in a manner consistent with the type of the pointer.\")"
         , std .III [3, 62] "Correctness and Verifiability"
+        , std .III [4, 29] "Verifiability, last sentence (\"Finally, srcType shall be verifier-assignable-to typeTok.\")"
+        , std .I [12, 1, 1, 2] "paragraph 1 (\"references shall only be used on operations that indicate that they operate on reference types (e.g., ceq and ldind.ref), or on operations whose metadata indicates that references are allowed\")"
         , std .I [8, 7, 3] "rules 3-5" ]
       summary := "Neither the Correctness nor the Verifiability paragraph of stind mentions the type \
         that the form names. How is that type related to the value, and to the type T pointed to? \
-        Both authors raised this, and answered differently."
+        The Description calls the numeric forms shortcuts for stobj, and stobj compares the value \
+        with its type operand. §I.12.1.1.2 limits the operations that an object reference may be \
+        used on, and a numeric form indicates no reference type. Both authors raised this, and answered differently."
       workingChoice := "The value is compared with T only, as both paragraphs say. A native int \
         value stored by stind.i4 through an int32& is accepted, since native int is \
         verifier-assignable-to int32. The type that the form names is assignable-to T, and a \
-        failure is unverifiable, since the Description speaks of type-safe operation."
+        failure is unverifiable, since the Description speaks of type-safe operation. Through a \
+        native int nothing is compared, and stind.i4 of an object reference is only unverifiable \
+        there."
       alternatives :=
         [ { reading := "Author 1's rule: the value has the type that the variant table names, so \
               that stind.i4 of a native int is invalid. It is not taken, because the same table \
               says \"of type int8\" for stind.i1, and no value on the stack has that type."
             effect := .rejectsMore }
+        , { reading := "By the shortcut and §I.12.1.1.2: the value is also verifier-assignable-to the \
+              type that the form names, or the instruction is invalid, whatever the address is. \
+              stind.i4 of an object reference through a native int is then invalid, where the \
+              working choice makes it unverifiable. So is stind.i4 of an int64 through an int64&. A \
+              native int stored by stind.i4 stays accepted, since it is verifier-assignable-to \
+              int32. Nothing that the working choice accepts is rejected: there the value is \
+              verifier-assignable-to T, and T and the type of the form are assignable-to each \
+              other. That is argued."
+            effect := .verdictOnly }
         , { reading := "As the two paragraphs are printed, the type that the form names is not \
               related to T. stind.i4 of an int64 through an int64& is then accepted."
             effect := .acceptsMore } ] }
@@ -737,10 +763,14 @@ def FindingId.info : FindingId → Finding
       summary := "May newobj name a constructor of an abstract class? §II.10.1.4 and §II.11 say that \
         such a class \"shall not be instantiated\". §III.4.21 gives an exception for it, and \
         neither its Correctness nor its Verifiability paragraph states the condition, where the \
-        section of call has such a condition for a method. Both authors met the question, and \
-        answered differently."
-      workingChoice := "Invalid. The text gives no ground to choose, and by convention C-3 the \
-        reading that accepts less is taken. The maintainer has not ruled."
+        section of call has such a condition for a method. Author 2 raised this. Author 1's draft \
+        accepts the instruction, and notes the exception."
+      workingChoice := "Invalid. That is two decisions. The first is to reject the instruction and \
+        not to accept it: the text gives no ground to choose, and by convention C-3 the reading \
+        that accepts less is taken. The second is that the rejection is invalid and not \
+        unverifiable. C-3 does not decide that. It rests on the words \"shall not be \
+        instantiated\" of §II.10.1.4 and §II.11, which say nothing of verification. The maintainer \
+        has not ruled."
       convention := some .C3
       alternatives :=
         [ { reading := "Author 1's: the instruction is accepted, and throws an exception when it is \
@@ -772,17 +802,28 @@ def FindingId.info : FindingId → Finding
       kind := .conflict
       about :=
         [ std .III [4, 21] "Verifiability of interface dispatch delegate creation for static and instance methods, items 1 and 6"
-        , std .III [3, 19] "Verifiability, the paragraph on a non-final virtual method (\"When using the call opcode to call a non-final virtual method on an instance other than a boxed value type\")" ]
+        , std .III [3, 19] "Verifiability, the paragraph on a non-final virtual method (\"When using the call opcode to call a non-final virtual method on an instance other than a boxed value type\")"
+        , std .II [14, 5] "paragraph 1, sentence 2 (\"A pointer to a static or instance method is obtained with the ldftn instruction, while a pointer to a virtual method is obtained with the ldvirtftn instruction.\")"
+        , std .II [15, 2] "the paragraph on abstract virtual methods (\"the address of an abstract virtual method shall be computed with the ldvirtftn instruction, and the ldftn instruction shall not be used\"), and the rationale after it"
+        , .augment "Static Interface Methods" "II.15.2 Static, Instance and Virtual Methods (page 177)" .II [15, 2] ]
       summary := "For the sequence ldftn; newobj, item 1 asks that function be \"a methoddef, \
         methodref or methodspec metadata token for a static or non-virtual instance method\". \
-        Item 6 then has a condition \"when function is a non-final virtual method\", which item 1 \
-        excludes. May a delegate be made in this way for a virtual method? Both authors raised \
-        this, and answered differently."
+        Item 6 then has a condition \"when function is a non-final virtual method\". Item 1 \
+        excludes every virtual instance method. May a delegate be made in this way for one? Two \
+        passages elsewhere point in opposite directions. §II.14.5 gives ldftn for \"a static or \
+        instance method\" and ldvirtftn for \"a virtual method\", which speaks for item 1. \
+        §II.15.2 forbids ldftn only for an abstract virtual method, and its rationale supposes it \
+        for another: \"With a concrete virtual method there is always an implementation available \
+        from the class that contains the definition, thus there is no need at runtime to have an \
+        instance of a class available.\" That speaks for item 6. A static virtual method, which the \
+        augments document adds, is a static method, and passes item 1. Both authors raised the \
+        question, and answered differently."
       workingChoice := "Item 1 as printed: a virtual instance method makes the instruction \
         unverifiable. The text gives no ground to choose, and by convention C-3 the reading that \
         accepts less is taken. Item 6 is stated as well, for instance methods only: it mirrors the \
-        paragraph of §III.3.19, which is about a call on an instance, and a static method takes a \
-        null target. The maintainer has not ruled."
+        paragraph of §III.3.19, which is about a call on an instance. A static virtual method takes a \
+        null target, and the augments document says that a call of one \"doesn't involve any \
+        instance or `this` pointer\". The maintainer has not ruled."
       convention := some .C3
       alternatives :=
         [ { reading := "Every virtual instance method may pass item 1, and one that is not final is \
@@ -792,7 +833,12 @@ def FindingId.info : FindingId → Finding
             effect := .acceptsMore }
         , { reading := "Author 2's: a non-final virtual method passes by item 6, as an exception to \
               item 1, and a final virtual method is rejected by item 1."
-            effect := .acceptsMore } ] }
+            effect := .acceptsMore }
+        , { reading := "Author 1's, for static virtual methods: item 6 is taken by its letter, which \
+              does not say that the method is an instance method. A delegate for a static virtual \
+              method that is not final is then unverifiable, since its target is null and not \
+              argument 0."
+            effect := .rejectsMore } ] }
   | .delegatePointer =>
     { number := 168
       kind := .conflict
@@ -800,18 +846,30 @@ def FindingId.info : FindingId → Finding
         [ std .II [14, 6] "the list of the delegate methods, item 1 (\"the first having type System.Object, and the second having type System.IntPtr\"; \"the second argument shall be a method pointer to the method to be called\")"
         , std .II [14, 6, 1] "paragraph 2"
         , std .III [4, 21] "Correctness, and Verifiability (\"No other cases are verifiable.\")"
-        , std .III [3, 41] "Verifiability" ]
+        , std .III [3, 41] "Verifiability"
+        , std .III [1, 8, 1, 5] "the concluding note (\"See Partition II for the signature of delegates and a validity requirement regarding the signature of the method used in the constructor\")"
+        , std .II [14, 6] "the paragraph after the example, last sentence (\"with a signature that matches that of the delegate class being instantiated\")"
+        , std .II [14, 6, 1] "the sentence before the list of conditions (\"Delegates can only be verifiably bound to target methods where\")" ]
       summary := "The constructor of a delegate has a second parameter of type native int, and takes \
         a method pointer for it. The Correctness paragraph of newobj asks that each argument be \
         assignable-to its parameter, and no rule relates a method pointer to native int. Which \
         second arguments are correct, and does it matter whether the instructions form one of the \
         two sequences? Both authors raised the first question. Finding F-121 has the neighbouring \
-        question for the operand tables: there a method pointer is no native int."
+        question for the operand tables: there a method pointer is no native int. A second question \
+        is what a signature that does not fit makes the instruction. The last sentence of §II.14.6 \
+        asks for a method pointer whose signature \"matches\", and a note in §III.1.8.1.5 calls \
+        what Partition II asks of the signature \"a validity requirement\". §II.14.6.1 states the \
+        relation, and states it for a delegate that is \"verifiably bound\"."
       workingChoice := "A method pointer or a native int is correct for the parameter, in a sequence \
         or not. Outside the two sequences the instruction is unverifiable: \"No other cases are \
         verifiable.\" §II.14.6.1 has method pointers that come from other instructions than ldftn \
         and ldvirtftn (\"or one of the load IL instructions\"). Anything else is invalid. That \
-        includes an int32: it is assignable-to native int, but §II.14.6 asks for a method pointer."
+        includes an int32: it is assignable-to native int, but §II.14.6 asks for a method pointer. \
+        A signature that does not fit makes the instruction unverifiable. The only passages that \
+        say what fits are §II.14.6.1 and item 5 of the two lists of §III.4.21, and both are \
+        conditions of verification. \"Matches\" names no relation, and the passage with \"validity\" \
+        is a note. Outside the two sequences no signature is tested, since the state does not say \
+        which method the pointer is for."
       alternatives :=
         [ { reading := "Author 1's: a method pointer is correct only within a sequence, so a delegate \
               made from one that was stored and loaded again is invalid."
@@ -827,7 +885,7 @@ def FindingId.info : FindingId → Finding
             effect := .rejectsMore }
         , { reading := "Recorded by author 2, who did not take it: §II.14.6 also asks for a method \
               pointer \"with a signature that matches that of the delegate class being \
-              instantiated\", so a function whose signature is not delegate-assignable-to that of \
+              instantiated\", and the note of §III.1.8.1.5 speaks of validity, so a function whose signature is not delegate-assignable-to that of \
               the delegate makes the instruction invalid, and not only unverifiable."
             effect := .verdictOnly } ] }
   | .virtualOnType =>
@@ -835,7 +893,8 @@ def FindingId.info : FindingId → Finding
       kind := .ambiguous
       about :=
         [ std .III [4, 21] "Verifiability of virtual dispatch delegate creation, items 1, 2 and 6"
-        , std .II [14, 6] "the list of the delegate methods, item 1" ]
+        , std .II [14, 6] "the list of the delegate methods, item 1"
+        , std .II [11] "the last paragraph, on null (\"even though it is not an instance of any particular class\")" ]
       summary := "For the sequence dup; ldvirtftn; newobj, item 2 asks for \"a virtual method on type \
         T\", T being the type of the target. Is that a method that T declares, or one that T has? \
         Author 1 raised this. Author 2 takes it as a fact given as input, and asks besides that \
@@ -847,21 +906,29 @@ def FindingId.info : FindingId → Finding
         [ { reading := "One that T itself declares: a delegate for a virtual method that T inherits \
               is then unverifiable."
             effect := .rejectsMore }
-        , { reading := "Author 2's: a target that is not an instance of the class that defines the \
-              method makes the instruction invalid, and not only unverifiable."
-            effect := .verdictOnly } ] }
+        , { reading := "Author 2's: the target is an instance of the class that defines the method, \
+              or the instruction is invalid. A null is no instance of a class (§II.11), so a \
+              delegate with a target of the null type, which the working choice accepts (finding \
+              F-166), is rejected."
+            effect := .rejectsMore } ] }
   | .delegateBranch =>
     { number := 170
       kind := .ambiguous
       about :=
         [ std .III [4, 21] "Verifiability of virtual dispatch delegate creation, item 7 (\"no branch instructions target the ldvirtftn or newobj instructions within the sequence\")"
-        , std .III [1, 8, 1, 5] "paragraph 2 (\"The verification algorithm shall fail if a branch target is within these instruction sequences (other than at the start of the sequence).\")" ]
+        , std .III [1, 8, 1, 5] "paragraph 2 (\"The verification algorithm shall fail if a branch target is within these instruction sequences (other than at the start of the sequence).\")"
+        , std .III [1, 7, 3] "paragraph 1 (\"The starting address of a protected block, filter clause, or handler shall be a valid branch target\")"
+        , std .I [12, 4, 2, 8, 1] "the paragraphs on entry (\"it is not valid for control to fall through into such blocks\"; \"at which time the evaluation stack shall be empty\")" ]
       summary := "Which entries into a sequence that makes a delegate count as branch targets? \
         Author 2 raised this; author 1's draft gives the same answer without mentioning it."
       workingChoice := "The targets of branch instructions, as the numbered items say."
       alternatives :=
-        [ { reading := "The start of a protected block or a handler counts as well, and a sequence \
-              with one inside it is unverifiable."
+        [ { reading := "The start of a protected block, a filter or a handler counts as well, since \
+              §III.1.7.3 calls it a branch target. For the rule alone, a sequence with one inside it \
+              is then unverifiable. No valid method shows the difference. Inside a sequence the \
+              stack holds a target or a method pointer, and control falls through from one \
+              instruction to the next. By §I.12.4.2.8.1 control may not fall through into a filter \
+              or a handler, and into a protected block only with an empty stack."
             effect := .rejectsMore } ] }
   | .newobjResult =>
     { number := 171
@@ -902,9 +969,10 @@ def FindingId.info : FindingId → Finding
               array-element-compatible-with the element type. stelem.ref to an array of strings is \
               then invalid."
             effect := .rejectsMore }
-        , { reading := "Nothing is asked: stelem.ref to an array of int32 is only unverifiable, by \
-              the Verifiability paragraph."
-            effect := .verdictOnly } ] }
+        , { reading := "Nothing is asked. stelem.ref of a class to an array of int32 is then only \
+              unverifiable, by the Verifiability paragraph. And stelem.ref of a null to one, which \
+              fails no other condition, is accepted."
+            effect := .acceptsMore } ] }
   | .nullArray =>
     { number := 173
       kind := .ambiguous
@@ -948,6 +1016,24 @@ def FindingId.info : FindingId → Finding
               value to its base class and its interfaces. stelem.ref of a boxed int32 to an array of \
               object is then accepted."
             effect := .acceptsMore } ] }
+  | .literalHandle =>
+    { number := 175
+      kind := .ambiguous
+      about :=
+        [ std .I [8, 6, 1, 2] "the item on the literal constraint (\"Fields that are so marked are not permitted to be referenced from CIL (they shall be in-lined to their constant value at compile time), but are available using reflection and tools that directly deal with the metadata.\")"
+        , std .III [4, 17] "Description (\"The value pushed on the stack can be used in calls to reflection methods in the system class library\")"
+        , std .II [16, 1, 2] "the paragraph on literal (\"literal fields become part of the metadata, but cannot be accessed by the code.\")" ]
+      summary := "May ldtoken name a literal field? §I.8.6.1.2 says that such a field is \"not \
+        permitted to be referenced from CIL\", and that it is \"available using reflection\". \
+        ldtoken names the field in CIL, and pushes a handle that is for use by reflection. Neither \
+        author raised this. Neither draft has a condition, so both accept it."
+      workingChoice := "Accepted. ldtoken does not access the field: it gives the handle by which \
+        reflection reaches it, and §I.8.6.1.2 allows that. ldflda, ldsfld and stfld do access the \
+        field, and are invalid for a literal one."
+      alternatives :=
+        [ { reading := "§I.8.6.1.2 is taken by its letter: a token in the instruction is a reference \
+              from CIL, whatever it is used for. ldtoken of a literal field is then invalid."
+            effect := .rejectsMore } ] }
 
 instance : Findings FindingId where
   info := FindingId.info
@@ -958,7 +1044,7 @@ instance : Findings FindingId where
     , .refFieldStore, .storeUninitThis, .storedValue, .initOnlyStore, .storeSuffix
     , .byrefLikeElement, .constructorArguments, .abstractClass, .nullTarget, .ldftnVirtual
     , .delegatePointer, .virtualOnType, .delegateBranch, .newobjResult, .refElement, .nullArray
-    , .boxedElement ]
+    , .boxedElement, .literalHandle ]
 
 theorem findingsHaveReadings : Codicil.findingsHaveReadings FindingId = true := by decide
 theorem rulingsChooseAReading : Codicil.rulingsChooseAReading FindingId = true := by decide
@@ -1079,6 +1165,21 @@ def dereferenceLeftOut : String :=
    dereferenceable.\" (the augments document, on §III.1.1.5.2). Whether a pointer is one of these \
    is a property of the value when the program runs, like its alignment, and the state does not \
    carry it. A null pointer throws an exception."
+
+/-- For the clause that says that the origin of an address is not tested: a byref parameter. -/
+def parameterSources : List (Source Cited) :=
+  [ .text (std .I [12, 4, 1, 5, 2] "last paragraph (\"byref parameters shall only be passed to other methods or referenced via the appropriate stind or ldind instructions\"), and the list of instructions that support byref parameters")
+  , .finding (.own .byrefParameter) ]
+
+/-- For the same clause: the address of an init-only field. -/
+def initOnlyHomeSources : List (Source Cited) :=
+  [ .text (std .II [16, 1, 2] "the paragraph on initonly, and the note after it (\"However, such code is not valid.\")")
+  , .finding (.own .initOnlyStore) ]
+
+/-- Why the origin of an address is not tested. -/
+def originLeftOut : String :=
+  "The type of an address does not show where the address came from, and the state does not carry \
+   it."
 
 /-- What a token names is input. -/
 def tokenLeftOut : String :=
@@ -1380,7 +1481,8 @@ def objectsStated : List (Stated FindingId) :=
         , "Codicil.Objects.SignatureBox", "Codicil.Objects.SignatureBoxes"
         , "Codicil.Objects.SignatureTable", "Codicil.Objects.signatureTable"
         , "Codicil.Objects.signatureTable_iff", "Codicil.Objects.signatureTable_shaded"
-        , "Codicil.Objects.signatureNotes", "Codicil.Objects.notedCoercion"
+        , "Codicil.Objects.signatureNotes"
+        , "Codicil.Objects.signatureFurtherNotes", "Codicil.Objects.notedCoercion"
         , "Codicil.Objects.notedCoercion_printed" ]
       defines := "Table III.9, Signature Matching, with its notes, and the one example of a \
         difference that the augments document gives"

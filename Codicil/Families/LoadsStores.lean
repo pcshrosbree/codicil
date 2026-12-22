@@ -257,8 +257,12 @@ def FindingId.info : FindingId → Finding
         , .augment "Ref Fields" "I.8.6.1.2" .I [8, 6, 1, 2]
         , std .I [8, 6, 1, 3] "paragraph 3, last sentence"
         , .augment "Ref Fields" "I.8.6.1.3" .I [8, 6, 1, 3]
-        , .augment "Ref Fields" "II.23.2.12" .II [23, 2, 12] ]
-      summary := "May ldarga or ldloca take the address of a slot of type typedref? In the \
+        , .augment "Ref Fields" "II.23.2.12" .II [23, 2, 12]
+        , .augment "Ref Fields" "I.8.6.1.1" .I [8, 6, 1, 1]
+        , std .III [4, 11] "Verifiability, last sentence" ]
+      summary := "May ldarga or ldloca take the address of a slot of type typedref? The same \
+        question arises for ldflda and a field of that type, which the augments document allows \
+        (§I.8.6.1.1). In the \
         grammar of Type, §II.7.1 says of the row Type ‘&’ that \"Type shall not be a managed \
         pointer type or typedref\", and §I.8.6.1.3 that \"it is not possible to specify a byref \
         whose type is typed reference\". The augments document says that typed references are \
@@ -273,7 +277,7 @@ def FindingId.info : FindingId → Finding
       alternatives :=
         [ { reading := "The exclusion in the grammar still stands, and applies to the type an \
               instruction pushes as well as to a type written in a signature: the address of a \
-              slot of type typedref cannot be taken."
+              slot or of a field of type typedref cannot be taken."
             effect := .rejectsMore } ] }
   | .overwriteUninitThis =>
     { number := 108

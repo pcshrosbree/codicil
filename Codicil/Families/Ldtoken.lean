@@ -4,7 +4,8 @@ import Codicil.Families.Objects
 # ldtoken — load the runtime representation of a metadata token (§III.4.17)
 
 The rule asks that the token be of one of the kinds that the section lists and that it name
-something. It pushes the handle type for its kind, and reads nothing from the stack.
+something. It pushes the handle type for its kind, and reads nothing from the stack. A token for a
+literal field is accepted (finding F-175).
 
 The three handle types are value types of the class library, which `Program` does not name. They
 are inputs.
@@ -56,7 +57,7 @@ theorem handleFor_iff (h : Handles) (k : TokenKind) (t : Ty) :
 /-! ## Clauses -/
 
 inductive Clause where
-  | token | valid | noMore | result
+  | valid | token | noMore | literalField | result
   deriving DecidableEq, Repr
 
 open ClauseKind Verdict in
@@ -80,6 +81,14 @@ def Clause.info : Clause → ClauseInfo Cited
       text := "there is no further condition for verification"
       sources :=
         [ .text (std .III [4, 17] "Verifiability (\"There are no additional verification requirements.\")") ] }
+  | .literalField =>
+    { kind := allows
+      text := "a token may name a literal field"
+      sources :=
+        [ .text (std .III [4, 17] "Description, the list of tokens, and the sentence after it (\"The value pushed on the stack can be used in calls to reflection methods in the system class library\")")
+        , .text (std .I [8, 6, 1, 2] "the item on the literal constraint (\"but are available using reflection and tools that directly deal with the metadata\")")
+        , .finding (.own .literalHandle) ]
+      leftOut := some "Whether the field is literal is not an input of the rule." }
   | .result =>
     { kind := defines
       text := "the handle type for the kind of the token is pushed, and control falls through"
@@ -91,23 +100,25 @@ def Clause.info : Clause → ClauseInfo Cited
 
 instance : Clauses Clause Cited where
   info := Clause.info
-  all := [.token, .valid, .noMore, .result]
+  all := [.valid, .token, .noMore, .literalField, .result]
 
 /-! ## The rule -/
 
 def shape : Shape Clause :=
-  .bind .token <|
   .test .valid <|
+  .bind .token <|
   .note .noMore <|
+  .note .literalField <|
   .done .result
 
 /-- `h`: the three handle types; `kind`: the kind of the token; `valid`: it names something; `s`: the
 state before the instruction. -/
 def rule (h : Handles) (kind : TokenKind) (valid : Bool) (s : State Ty) :
     Rule Clause (Succ Ty) shape :=
-  .bind Clause.token (handleFor h kind) fun handle =>
   .test Clause.valid (valid = true) <|
+  .bind Clause.token (handleFor h kind) fun handle =>
   .note Clause.noMore <|
+  .note Clause.literalField <|
   .done Clause.result (.fallThrough (s.push handle))
 
 def family : Family Clause where
@@ -126,7 +137,7 @@ theorem sourced : family.sourced = true := by decide
 theorem wellKinded : shape.wellKinded = true := by decide
 theorem findingsCited :
     family.findingsCited
-      ([]) = true := by decide
+      ([ .own .literalHandle ]) = true := by decide
 
 /-- No validity clause of this rule needs a verifiability clause. -/
 theorem crossVerdict : shape.crossVerdict = [] := by decide
@@ -163,6 +174,10 @@ example : (run .other).failed = [.token] := by decide
 example : (run .other).verdict? = some .invalid := by decide
 example : (run .typeDef (valid := false)).failed = [.valid] := by decide
 example : (run .typeDef (valid := false)).verdict? = some .invalid := by decide
+example : (run .other (valid := false)).failed = [.valid, .token] := by decide
+
+-- An accepted ldtoken rests on what is said of a literal field (F-175).
+example : (run .fieldRef).restsOn shape = [.own .literalHandle] := by decide
 
 end Examples
 

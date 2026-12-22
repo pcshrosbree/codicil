@@ -12,6 +12,8 @@ declarations of the program, and are inputs. So is the mark for an uninitialized
 
 The token is looked up before the stack. Neither lookup depends on the other; the format puts one
 above the other, so an empty stack is not reported where the token names no type.
+The conditions on the operand alone stand above the lookup of the token, and are stated for the
+item on the stack, if there is one: they are reported even where the token names nothing.
 -/
 
 namespace Codicil.Box
@@ -25,7 +27,7 @@ private def std (p : Partition) (sect : List Nat) (para : String) : Place :=
 /-! ## Clauses -/
 
 inductive Clause where
-  | token | type | boxable | byrefLike | stack | notControlled | initialized | assignable
+  | token | notControlled | initialized | type | boxable | byrefLike | stack | assignable
   | result
   deriving DecidableEq, Repr
 
@@ -101,19 +103,19 @@ def Clause.info : Clause → ClauseInfo Cited
 instance : Clauses Clause Cited where
   info := Clause.info
   all :=
-    [ .token, .type, .boxable, .byrefLike, .stack, .notControlled, .initialized, .assignable
+    [ .token, .notControlled, .initialized, .type, .boxable, .byrefLike, .stack, .assignable
     , .result ]
 
 /-! ## The rule -/
 
 def shape : Shape Clause :=
   .test .token <|
+  .test .notControlled <|
+  .test .initialized <|
   .bind .type <|
   .test .boxable <|
   .test .byrefLike <|
   .bind .stack <|
-  .test .notControlled <|
-  .test .initialized <|
   .test .assignable <|
   .done .result
 
@@ -126,13 +128,13 @@ def rule (p : Program) (rd : Reading) (nullable : Ty → Option Ty) (byrefLike :
     (kind : TokenKind) (typeTok : Option Ty) (topIsUninitThis : Bool) (s : State Ty)
     [d : Decides p rd (verifies rd) s.stack.head? typeTok] : Rule Clause (Succ Ty) shape :=
   .test Clause.token (kind.isType = true) <|
+  .test Clause.notControlled (∀ v ∈ s.stack.head?, controlled v = false) <|
+  .test Clause.initialized (s.stack.head?.isSome = true → topIsUninitThis = false) <|
   .bind Clause.type typeTok.attach fun ⟨t, ht⟩ =>
   .test Clause.boxable (boxable t = true) <|
   .test Clause.byrefLike (byrefLike t = false) <|
   .bind Clause.stack s.stack.head?.attach fun ⟨v, hv⟩ =>
   letI : Decidable (VerifierIn p rd v t) := d ⟨v, hv⟩ ⟨t, ht⟩
-  .test Clause.notControlled (controlled v = false) <|
-  .test Clause.initialized (topIsUninitThis = false) <|
   .test Clause.assignable (VerifierIn p rd v t) <|
   .done Clause.result (.fallThrough (s.withStack (boxedForm nullable t :: s.stack.tail)))
 
@@ -199,6 +201,10 @@ example : (@rule program .working nullable byrefLike .typeDef none false ⟨[]�
     = [.type] := by decide
 example : (@rule program .working nullable byrefLike .typeDef none false ⟨[]⟩ noSecond).run.verdict?
     = some .invalid := by decide
+
+-- A bad token and a bad operand are both reported.
+example : (@rule program .working nullable byrefLike .typeDef none true ⟨[.controlled int32]⟩
+    noSecond).run.failed = [.notControlled, .initialized, .type] := by decide
 
 -- Types that are not boxable: a managed pointer, a typed reference, void, an unmanaged pointer.
 example : (run (.byref int32) (.byref int32)).failed = [.boxable] := by decide

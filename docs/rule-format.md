@@ -21,7 +21,7 @@
 > 2026-12-20, with changes required before the rules for the first slice of
 > instructions are written.** Those changes have now been made, one of them only in
 > part, and the maintainer approved them on 2026-12-20. The three conditions that the
-> maintainer set for writing those rules are met, and three of six batches of them are
+> maintainer set for writing those rules are met, and four of six batches of them are
 > written ([`process.md`](process.md), section 7). Section 14 gives the decisions and says
 > where each change is.
 
@@ -330,7 +330,8 @@ what a failure of the condition makes the code, and what it leaves out. The
 definitions of the types, the type relations, the merge and exception handling, which
 two blind authors drafted, are recorded in this way. The rules for the loads and stores
 use those on the types and the type relations. The rules for the numeric instructions use
-those on the types. No rule yet uses the merge or those on
+those on the types. The rules for the instructions on objects and addresses use those on the
+types and the type relations. No rule yet uses the merge or those on
 exception handling.
 A declaration added to them afterwards, to carry out a decision of the maintainer, is
 recorded as written by one author, and its entry on the definitions page says so.

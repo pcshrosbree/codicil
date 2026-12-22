@@ -774,22 +774,27 @@ def openPoints : List (String × List String) :=
          accepted is not settled (finding F-161). The rule makes it invalid for a static and for an \
          instance field. A write to such a field through its address is not tested."
       , "The working choice of finding F-160, that a value which does not suit the field is \
-         invalid, is to be settled with those of findings F-109 and F-001." ])
+         invalid, is to be settled with those of findings F-109, F-021 and F-001." ])
   , ("ldobj", [widthPoint "F-144"])
   , ("stind", [objectMarkPoint "F-140", widthPoint "F-144"])
   , ("newobj",
       [ objectMarkPoint "F-140"
       , "Whether newobj of a constructor of an abstract class is invalid, or is accepted and throws \
-         an exception, is not settled (finding F-165). The working choice rests on convention C-3."
-      , "Whether ldftn of a virtual method may make a delegate is not settled (finding F-167): \
-         item 1 of the conditions excludes it, and item 6 supposes it. The working choice rests on \
+         an exception, is not settled (finding F-165). That the rule rejects it rests on convention \
+         C-3. That the rejection is invalid rests on the words \"shall not be instantiated\"."
+      , "Whether ldftn of a virtual instance method may make a delegate is not settled (finding \
+         F-167): item 1 of the conditions excludes it, and item 6 supposes it. A static virtual \
+         method passes item 1. The working choice rests on \
          convention C-3."
       , "Delegate-assignable-to is defined with the directions that §II.14.6.1 prints. Whether they \
          are the ones that are meant is finding F-052."
       , "The instructions before newobj, what the function token names, and where the branches of \
          the method go are inputs, which the judgment on a whole method, not written yet, is to \
          supply." ])
-  , ("stelem", [objectMarkPoint "F-140"]) ]
+  , ("stelem", [objectMarkPoint "F-140"])
+  , ("ldtoken",
+      [ "Whether a token may name a literal field is not settled (finding F-175). The rule accepts \
+         one, and does not read whether the field is literal." ]) ]
 
 /-- Every list of open points is for a family that exists. -/
 theorem open_points_name_families :
@@ -1269,7 +1274,12 @@ def objectsAugmentNotes : List (List AugmentNote) :=
   , notesFor 1183
       "The text under this heading adds a way to lay out a type. What is cited here of §II.10.1 is \
         its section on generic parameters, §II.10.1.7, which the text leaves as it is."
-      [ "box", "newarr" ] ]
+      [ "box", "newarr" ]
+  , notesFor 1011
+      "The text under this heading adds the byref constraint to the list of location constraints. \
+        What is cited here of §I.8.6.1.2 is the item on the literal constraint, which the text \
+        leaves as it is."
+      [ "ldtoken" ] ]
 
 /-- The notes, in parts. A check looks through the parts one by one, so that its cost does not grow
 with the length of one list. -/
@@ -1340,7 +1350,7 @@ theorem augment_notes_needed :
     rcases h with rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> decide
   · refine all_flatten_of objectsAugmentNotes _ fun part h => ?_
     simp only [objectsAugmentNotes, List.mem_cons, List.not_mem_nil, or_false] at h
-    rcases h with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> decide
+    rcases h with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> decide
 
 /-- Every note gives a reason. -/
 theorem augment_note_reasons_given : (augmentNotes.all fun n => n.reason != "") = true := by

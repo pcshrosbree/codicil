@@ -11,6 +11,9 @@ the field. The rule pushes a managed pointer to the verification type of the fie
 
 What the token names is input: the class, the type and the attributes of the field, and whether it
 and the fields that overlap it are accessible. So is the mark for an uninitialized `this`.
+
+The conditions on the operand alone stand above the lookup of the token, and are stated for the
+item on the stack, if there is one: they are reported even where the token names nothing.
 -/
 
 namespace Codicil.Ldflda
@@ -23,8 +26,8 @@ private def std (p : Partition) (sect : List Nat) (para : String) : Place :=
 /-! ## Clauses -/
 
 inductive Clause where
-  | token | field | notLiteral | notReference | notInitOnly | notOverlapped | accessible | stack
-  | initialized | objKind | suits | notNative | has | result
+  | token | initialized | objKind | notNative | field | notLiteral | notReference | notInitOnly
+  | notOverlapped | accessible | stack | suits | has | origin | result
   deriving DecidableEq, Repr
 
 open ClauseKind Verdict in
@@ -60,7 +63,8 @@ def Clause.info : Clause → ClauseInfo Cited
         , .text (.augment "Ref Fields" "I.8.6.1.2" .I [8, 6, 1, 2])
         , .text (.augmentHeading "Ref Fields" "Ref Fields")
         , .finding (.own .refFieldAddress)
-        , .finding (.loads .methodPointerSlot) ] }
+        , .finding (.loads .methodPointerSlot)
+        , .finding (.loads .typedrefSlot) ] }
   | .notInitOnly =>
     { kind := requires unverifiable
       text := "the field is not init-only"
@@ -122,6 +126,11 @@ def Clause.info : Clause → ClauseInfo Cited
         , .text (std .I [8, 10, 1] "paragraph 1 (\"A derived object type inherits all of the non-static fields of its base object type.\"; \"Static fields are not inherited.\")")
         , .finding (.own .fieldHolder) ]
         ++ ownerFindings.map .finding }
+  | .origin =>
+    { kind := allows
+      text := "whether obj is a byref parameter is not tested"
+      sources := parameterSources
+      leftOut := some originLeftOut }
   | .result =>
     { kind := defines
       text := "obj is popped, a managed pointer to the verification type of the field is pushed, \
@@ -140,13 +149,16 @@ def Clause.info : Clause → ClauseInfo Cited
 instance : Clauses Clause Cited where
   info := Clause.info
   all :=
-    [ .token, .field, .notLiteral, .notReference, .notInitOnly, .notOverlapped, .accessible
-    , .stack, .initialized, .objKind, .suits, .notNative, .has, .result ]
+    [ .token, .initialized, .objKind, .notNative, .field, .notLiteral, .notReference
+    , .notInitOnly, .notOverlapped, .accessible, .stack, .suits, .has, .origin, .result ]
 
 /-! ## The rule -/
 
 def shape : Shape Clause :=
   .test .token <|
+  .test .initialized <|
+  .test .objKind <|
+  .test .notNative <|
   .bind .field <|
   .test .notLiteral <|
   .test .notReference <|
@@ -154,11 +166,9 @@ def shape : Shape Clause :=
   .test .notOverlapped <|
   .test .accessible <|
   .bind .stack <|
-  .test .initialized <|
-  .test .objKind <|
   .test .suits <|
-  .test .notNative <|
   .test .has <|
+  .note .origin <|
   .done .result
 
 /-- `p`: the program; `rd`: the reading of the shared definitions in force; `kind`: the kind of the
@@ -171,6 +181,10 @@ def rule (p : Program) (rd : Reading) (kind : TokenKind) (field : Option Field)
     [d : Decides p rd (verifies rd) (s.stack.head?.map holder) (field.map Field.owner)] :
     Rule Clause (Succ Ty) shape :=
   .test Clause.token (kind.isField = true) <|
+  .test Clause.initialized (s.stack.head?.isSome = true → topIsUninitThis = false) <|
+  .test Clause.objKind
+    (∀ obj ∈ s.stack.head?, Numeric.kindOf obj = some .object ∨ address obj = true) <|
+  .test Clause.notNative (∀ obj ∈ s.stack.head?, Numeric.kindOf obj ≠ some .nativeInt) <|
   .bind Clause.field field.attach fun ⟨f, hf⟩ =>
   .test Clause.notLiteral (f.literal = false) <|
   .test Clause.notReference (points f.type = none) <|
@@ -180,11 +194,9 @@ def rule (p : Program) (rd : Reading) (kind : TokenKind) (field : Option Field)
   .bind Clause.stack s.stack.head?.attach fun ⟨obj, ho⟩ =>
   letI : Decidable (ObjectSuits p rd obj f.owner) := decideSuits (c ⟨_, mapped ho⟩ ⟨_, mapped hf⟩)
   letI : Decidable (HasField p rd obj f) := decideHasField (d ⟨_, mapped ho⟩ ⟨_, mapped hf⟩)
-  .test Clause.initialized (topIsUninitThis = false) <|
-  .test Clause.objKind (Numeric.kindOf obj = some .object ∨ address obj = true) <|
   .test Clause.suits (ObjectSuits p rd obj f.owner) <|
-  .test Clause.notNative (Numeric.kindOf obj ≠ some .nativeInt) <|
   .test Clause.has (HasField p rd obj f) <|
+  .note Clause.origin <|
   .done Clause.result
     (.fallThrough (s.withStack (.byref (verificationIn rd f.type) :: s.stack.tail)))
 
@@ -206,7 +218,8 @@ theorem findingsCited :
     family.findingsCited
       ([ .own .fieldToken, .own .refFieldAddress, .own .fieldAccess, .own .addressUninitThis
        , .own .operandKind, .own .fieldObject, .own .nativeTarget, .own .fieldHolder
-       , .own .controlledField, .loads .methodPointerSlot, .numeric .methodPointer
+       , .own .controlledField, .own .byrefParameter, .loads .methodPointerSlot
+       , .loads .typedrefSlot, .numeric .methodPointer
        , .numeric .unmanagedKind, .numeric .genericOperand ]
         ++ ownerFindings ++ pushedFindings) = true := by decide
 
@@ -250,12 +263,15 @@ example : run { plain with owner := root } left = .ok (.fallThrough ⟨[.byref i
 example : run plain .null = .ok (.fallThrough ⟨[.byref int32, .null]⟩) := by decide
 
 -- The pointer is to the verification type of the field: int8 for a bool, native int for an int32*.
--- The address of a field of method pointer type may be taken (F-106).
+-- The address of a field of method pointer type may be taken (F-106), and so may that of a field of
+-- type typedref (F-107).
 example : run { plain with type := .boolean } left
     = .ok (.fallThrough ⟨[.byref int8, .null]⟩) := by decide
 example : run { plain with type := .unmanaged int32 } left
     = .ok (.fallThrough ⟨[.byref nativeInt, .null]⟩) := by decide
 example : run { plain with type := ftn } left = .ok (.fallThrough ⟨[.byref ftn, .null]⟩) := by decide
+example : run { plain with type := .typedref } left
+    = .ok (.fallThrough ⟨[.byref .typedref, .null]⟩) := by decide
 
 -- A fielddef is allowed as well (F-151); a token of another kind, and one that names nothing.
 example : (@rule program .working .fieldDef (some plain) false ⟨[left]⟩ pair pair).run
@@ -264,6 +280,15 @@ example : (@rule program .working .typeRef (some plain) false ⟨[left]⟩ pair 
     = [.token] := by decide
 example : (@rule program .working .fieldRef none false ⟨[left]⟩ noSecond noSecond).run.failed
     = [.field] := by decide
+
+-- A bad token and a bad operand are both reported.
+example : (@rule program .working .fieldRef none true ⟨[int32]⟩ noSecond noSecond).run.failed
+    = [.initialized, .objKind, .field] := by decide
+example : (@rule program .working .fieldRef none false ⟨[nativeInt]⟩ noSecond noSecond).run.failed
+    = [.notNative, .field] := by decide
+
+-- An accepted ldflda rests on what is said of a byref parameter (F-146).
+example : (run plain (.byref left)).restsOn shape |>.contains (.own .byrefParameter) := by decide
 
 -- A literal field, and a field of managed pointer type (F-157): invalid.
 example : (run { plain with literal := true } left).failed = [.notLiteral] := by decide

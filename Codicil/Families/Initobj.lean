@@ -8,6 +8,9 @@ address on the stack be a managed pointer to a type that `typeTok` is assignable
 address is correct and unverifiable. A controlled-mutability managed pointer is invalid.
 
 What is left out: whether the location is one that may be written, and what is written to it.
+
+The conditions on the operand alone stand above the lookup of the token, and are stated for the
+item on the stack, if there is one: they are reported even where the token names nothing.
 -/
 
 namespace Codicil.Initobj
@@ -35,8 +38,8 @@ theorem enumeration_iff (t : Ty) : Enumeration t ↔ enumeration t = true := by
 /-! ## Clauses -/
 
 inductive Clause where
-  | token | type | notVoid | notEnumeration | stack | address | notControlled | managed
-  | assignable | dereference | result
+  | token | address | notControlled | type | notVoid | notEnumeration | stack | managed
+  | assignable | dereference | origin | result
   deriving DecidableEq, Repr
 
 open ClauseKind Verdict in
@@ -98,36 +101,40 @@ def Clause.info : Clause → ClauseInfo Cited
       text := "whether dest is past the end of an object or an array is not tested"
       sources := dereferenceSources
       leftOut := some dereferenceLeftOut }
+  | .origin =>
+    { kind := allows
+      text := "whether dest is a byref parameter, or the address of an init-only field outside the \
+        initializer that may write to it, is not tested"
+      sources := parameterSources ++ initOnlyHomeSources
+      leftOut := some originLeftOut }
   | .result =>
     { kind := defines
       text := "dest is popped, and control falls through"
       sources :=
         [ .text (std .III [4, 5] "Stack Transition")
         , .text LoadsStores.fallsThrough ]
-      leftOut := some "The state does not record that the location was initialized. That the \
-        address may be that of an init-only field, outside the initializer that may write to it \
-        (§II.16.1.2), is not tested: the tracked type does not show where an address came from \
-        (finding F-161)." }
+      leftOut := some "The state does not record that the location was initialized." }
 
 instance : Clauses Clause Cited where
   info := Clause.info
   all :=
-    [ .token, .type, .notVoid, .notEnumeration, .stack, .address, .notControlled, .managed
-    , .assignable, .dereference, .result ]
+    [ .token, .address, .notControlled, .type, .notVoid, .notEnumeration, .stack, .managed
+    , .assignable, .dereference, .origin, .result ]
 
 /-! ## The rule -/
 
 def shape : Shape Clause :=
   .test .token <|
+  .test .address <|
+  .test .notControlled <|
   .bind .type <|
   .test .notVoid <|
   .test .notEnumeration <|
   .bind .stack <|
-  .test .address <|
-  .test .notControlled <|
   .bind .managed <|
   .test .assignable <|
   .note .dereference <|
+  .note .origin <|
   .done .result
 
 /-- `p`: the program; `rd`: the reading of the shared definitions in force; `kind`: the kind of the
@@ -137,16 +144,17 @@ def rule (p : Program) (rd : Reading) (kind : TokenKind) (typeTok : Option Ty) (
     [d : Decides p rd .assign typeTok (s.stack.head?.bind points)] :
     Rule Clause (Succ Ty) shape :=
   .test Clause.token (kind.isType = true) <|
+  .test Clause.address (∀ dest ∈ s.stack.head?, address dest = true) <|
+  .test Clause.notControlled (∀ dest ∈ s.stack.head?, controlled dest = false) <|
   .bind Clause.type typeTok.attach fun ⟨t, ht⟩ =>
   .test Clause.notVoid (t ≠ .void) <|
   .test Clause.notEnumeration (enumeration t = false) <|
   .bind Clause.stack s.stack.head?.attach fun ⟨dest, hd⟩ =>
-  .test Clause.address (address dest = true) <|
-  .test Clause.notControlled (controlled dest = false) <|
   .bind Clause.managed (points dest).attach fun ⟨destType, hp⟩ =>
   letI := d ⟨t, ht⟩ ⟨destType, found hd hp⟩
   .test Clause.assignable (Holds p rd (.assign t destType)) <|
   .note Clause.dereference <|
+  .note Clause.origin <|
   .done Clause.result (.fallThrough (s.withStack s.stack.tail))
 
 def family : Family Clause where
@@ -165,7 +173,7 @@ theorem sourced : family.sourced = true := by decide
 theorem wellKinded : shape.wellKinded = true := by decide
 theorem findingsCited :
     family.findingsCited
-      ([ .own .enumInit, .own .width, .own .pastEnd, .ldind .addressKind, .numeric .methodPointer
+      ([ .own .enumInit, .own .width, .own .pastEnd, .own .byrefParameter, .own .initOnlyStore, .ldind .addressKind, .numeric .methodPointer
        , .numeric .unmanagedKind ] ++ assignFindings) = true := by decide
 
 /-- No validity clause of this rule needs a verifiability clause. -/
@@ -203,6 +211,17 @@ example : (@rule program .working .typeDef none ⟨[.byref value]⟩ noFirst).ru
   decide
 example : (@rule program .working .typeSpec (some value) ⟨[.byref value]⟩ pair).run
     = .ok (.fallThrough ⟨[]⟩) := by decide
+
+-- A bad token and a bad operand are both reported.
+example : (@rule program .working .typeDef none ⟨[int32]⟩ noFirst).run.failed
+    = [.address, .type] := by decide
+example : (@rule program .working .typeDef none ⟨[.controlled value]⟩ noFirst).run.failed
+    = [.notControlled, .type] := by decide
+
+-- An accepted initobj rests on what is said of a byref parameter (F-146), and of the address of an
+-- init-only field (F-161).
+example : (run value (.byref value)).restsOn shape |>.contains (.own .byrefParameter) := by decide
+example : (run value (.byref value)).restsOn shape |>.contains (.own .initOnlyStore) := by decide
 
 -- void, and an enumeration (F-143): invalid. At the address of a location declared as an
 -- enumeration, which is tracked as int32&, the underlying type is accepted.

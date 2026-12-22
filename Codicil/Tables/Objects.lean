@@ -142,12 +142,18 @@ theorem signatureTable_shaded (r : SignatureRow) (c : StackColumn) :
     (signatureTable r c).shaded = true ↔ r = .byref ∧ c = .nativeInt := by
   cases r <;> cases c <;> decide
 
-/-- The notes of Table III.9, as printed under it. -/
+/-- The four numbered notes of Table III.9, as printed under it. -/
 def signatureNotes : List (String × String) :=
   [ ("1", "A value type in a signature cannot be the long form of a built-in type (§II.23.2.15).")
   , ("2", "The CLI’s stack can contain a value type. These can only be passed if the particular value type on the stack exactly matches the value type required by the corresponding parameter.")
   , ("3", "There are special instructions to construct and pass a RefAny.")
   , ("4", "The CLI is permitted to pass floating point arguments using its internal F type, see §III.1.1.1. CIL generators can, of course, include an explicit conv.r4, conv.r4.ovf, or similar instruction.") ]
+
+/-- The two further notes, printed after the numbered ones under "Further notes concerning this
+table:". "Table 8" is Table III.8. -/
+def signatureFurtherNotes : List String :=
+  [ "The meaning of Truncate is defined for Table 8 above; Nop means no conversion is performed."
+  , "“Start GC Tracking” means that, following the implicit conversion, the item’s value will be reported to any subsequent garbage-collection operations, and perhaps changed as a result of the item pointed-to being relocated in the heap." ]
 
 /-- The one example that the augments document gives of a coercion that "does not match with
 existing practice": the row, the column, the words as printed and what the document says in

@@ -7,6 +7,9 @@ The rule asks that `typeTok` name a type that an object can be an instance of, a
 on the stack be an object reference or null. It pushes the boxed form of the type, which for a
 reference type is the type itself. The type of the value is not compared with that of the token:
 the test is made when the program runs.
+
+The conditions on the operand alone stand above the lookup of the token, and are stated for the
+item on the stack, if there is one: they are reported even where the token names nothing.
 -/
 
 namespace Codicil.Isinst
@@ -19,7 +22,7 @@ private def std (p : Partition) (sect : List Nat) (para : String) : Place :=
 /-! ## Clauses -/
 
 inductive Clause where
-  | token | type | target | stack | initialized | object | result
+  | token | initialized | object | type | target | stack | result
   deriving DecidableEq, Repr
 
 open ClauseKind Verdict in
@@ -77,17 +80,17 @@ def Clause.info : Clause → ClauseInfo Cited
 
 instance : Clauses Clause Cited where
   info := Clause.info
-  all := [.token, .type, .target, .stack, .initialized, .object, .result]
+  all := [.token, .initialized, .object, .type, .target, .stack, .result]
 
 /-! ## The rule -/
 
 def shape : Shape Clause :=
   .test .token <|
+  .test .initialized <|
+  .test .object <|
   .bind .type <|
   .test .target <|
   .bind .stack <|
-  .test .initialized <|
-  .test .object <|
   .done .result
 
 /-- `nullable t`: `some a` where `t` is `System.Nullable<a>`; `kind`: the kind of the token;
@@ -96,11 +99,11 @@ state before the instruction. -/
 def rule (nullable : Ty → Option Ty) (kind : TokenKind) (typeTok : Option Ty)
     (topIsUninitThis : Bool) (s : State Ty) : Rule Clause (Succ Ty) shape :=
   .test Clause.token (kind.isType = true) <|
+  .test Clause.initialized (s.stack.head?.isSome = true → topIsUninitThis = false) <|
+  .test Clause.object (∀ obj ∈ s.stack.head?, Numeric.kindOf obj = some .object) <|
   .bind Clause.type typeTok fun t =>
   .test Clause.target (boxable t = true) <|
-  .bind Clause.stack (top1 s.stack) fun (obj, rest) =>
-  .test Clause.initialized (topIsUninitThis = false) <|
-  .test Clause.object (Numeric.kindOf obj = some .object) <|
+  .bind Clause.stack (top1 s.stack) fun (_, rest) =>
   .done Clause.result (.fallThrough (s.withStack (boxedForm nullable t :: rest)))
 
 def family : Family Clause where
@@ -157,6 +160,13 @@ example : run left (.boxed int32) = .ok (.fallThrough ⟨[left, .null]⟩) := by
 -- A token of another kind, and one that names nothing.
 example : (rule nullable .methodDef (some left) false ⟨[root]⟩).run.failed = [.token] := by decide
 example : (rule nullable .typeDef none false ⟨[root]⟩).run.failed = [.type] := by decide
+
+-- A bad token and a bad operand are both reported.
+example : (rule nullable .typeDef none true ⟨[int32]⟩).run.failed
+    = [.initialized, .object, .type] := by decide
+
+-- An accepted isinst rests on the type that it pushes (F-148).
+example : (run int32 root).restsOn shape |>.contains (.own .isinstResult) := by decide
 
 -- Types that no object is an instance of (F-147): invalid.
 example : (run (.byref int32) root).failed = [.target] := by decide

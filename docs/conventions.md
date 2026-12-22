@@ -117,7 +117,7 @@ transition diagrams name the operands without typing them.
   ([`differences/loads-stores.md`](differences/loads-stores.md)).
 - `stfld` of a value that does not suit the field is invalid, with the exception that `starg` has:
   a native int stored to a field of managed pointer type is correct and unverifiable. This is
-  the working choice of finding F-160, which is to be settled with F-109 and F-001.
+  the working choice of finding F-160, which is to be settled with F-109, F-021 and F-001.
 
 **What it costs.** Some code that a reader might call plainly wrong, such as storing a
 float into an `int32` local, is classed as unverifiable. The convention moves code
@@ -277,8 +277,9 @@ conditions.
   definition `Exceptions.RethrowAllowed`, which no rule uses yet.
 - F-165: `newobj` of a constructor of an abstract class is invalid. Another reading accepts it,
   since the section gives an exception for it and no condition. The advisor read the passages
-  independently and agrees that they do not decide the question. The clause is
-  `newobj.concrete`.
+  independently and agrees that they do not decide the question. C-3 decides only that the
+  instruction is rejected. That the rejection is invalid, and not unverifiable, rests on the
+  words "shall not be instantiated" of §II.10.1.4 and §II.11. The clause is `newobj.concrete`.
 - F-167: a delegate made by `ldftn` for a virtual instance method is unverifiable. Item 1 of the
   conditions in §III.4.21 excludes such a method, and item 6 supposes one. Two other readings
   accept more. The advisor read the passages independently and agrees that they give no ground
@@ -311,6 +312,6 @@ loads and stores, F-101 to F-114 and F-116 to F-119, are of these classes as wel
 the two exceptions given above: F-109 applies C-1 and F-105 applies C-2. The findings of
 the numeric instructions, F-120 to F-139, are of these classes too, except F-121 and
 F-129, which apply C-2. The findings of the instructions on objects and addresses, F-140 to
-F-174, are of these classes too, with seven exceptions: F-141, F-149 and F-160 apply C-1,
+F-175, are of these classes too, with seven exceptions: F-141, F-149 and F-160 apply C-1,
 F-147 and F-157 apply C-2, and F-165 and F-167 apply C-3. [The index by
 finding](generated/by-finding.md) gives each finding.

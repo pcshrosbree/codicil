@@ -5,7 +5,8 @@ import Codicil.Families.Objects
 
 The rule covers the forms `stind.i4` and `stind.i8`. It asks for a value and beneath it an address:
 a managed pointer or a native int. A native int is correct and unverifiable, and nothing is tested
-of what it points to. A controlled-mutability managed pointer is invalid. For a managed pointer to
+of what it points to. A controlled-mutability managed pointer is invalid, as the address and as the
+value. For a managed pointer to
 T, a value that is not verifier-assignable-to T makes the instruction invalid, and a T that the
 type named by the form is not assignable-to makes it unverifiable.
 
@@ -44,8 +45,8 @@ theorem type_from_table (f : Form) : typeOf stindVariants f.name = some (some f.
 /-! ## Clauses -/
 
 inductive Clause where
-  | stack | initialized | address | notControlled | correct | managed | suffix | dereference
-  | result
+  | stack | initialized | address | notControlled | valNotControlled | correct | managed | suffix
+  | dereference | origin | result
   deriving DecidableEq, Repr
 
 open ClauseKind Verdict in
@@ -69,6 +70,10 @@ def Clause.info : Clause → ClauseInfo Cited
     { kind := requires invalid
       text := "addr is not a controlled-mutability managed pointer"
       sources := [ .text LoadsStores.controlledUses ] }
+  | .valNotControlled =>
+    { kind := requires invalid
+      text := "val is not a controlled-mutability managed pointer"
+      sources := [ .text LoadsStores.controlledUses, .finding (.loads .controlledUse) ] }
   | .correct =>
     { kind := requires invalid
       text := "where addr is a managed pointer to T, val is verifier-assignable-to T"
@@ -106,22 +111,26 @@ def Clause.info : Clause → ClauseInfo Cited
       text := "whether addr is past the end of an object or an array is not tested"
       sources := dereferenceSources
       leftOut := some dereferenceLeftOut }
+  | .origin =>
+    { kind := allows
+      text := "whether addr is the address of an init-only field outside the initializer that may \
+        write to it is not tested"
+      sources := initOnlyHomeSources
+      leftOut := some originLeftOut }
   | .result =>
     { kind := defines
       text := "addr and val are popped, and control falls through"
       sources :=
         [ .text (std .III [3, 62] "Stack Transition")
         , .text LoadsStores.fallsThrough ]
-      leftOut := some "The state does not record that the location was written. That the address may \
-        be that of an init-only field, outside the initializer that may write to it (§II.16.1.2), \
-        is not tested: the tracked type does not show where an address came from (finding F-161). \
-        The alignment of the address (Description, paragraph 1) is not in the state either." }
+      leftOut := some "The state does not record that the location was written, nor the \
+        alignment of the address (Description, paragraph 1)." }
 
 instance : Clauses Clause Cited where
   info := Clause.info
   all :=
-    [ .stack, .initialized, .address, .notControlled, .correct, .managed, .suffix, .dereference
-    , .result ]
+    [ .stack, .initialized, .address, .notControlled, .valNotControlled, .correct, .managed
+    , .suffix, .dereference, .origin, .result ]
 
 /-! ## The rule -/
 
@@ -130,10 +139,12 @@ def shape : Shape Clause :=
   .test .initialized <|
   .test .address <|
   .test .notControlled <|
+  .test .valNotControlled <|
   .test .correct <|
   .bind .managed <|
   .test .suffix <|
   .note .dereference <|
+  .note .origin <|
   .done .result
 
 /-- `p`: the program; `rd`: the reading of the shared definitions in force; `form`: the form of the
@@ -151,11 +162,13 @@ def rule (p : Program) (rd : Reading) (form : Form) (topIsUninitThis belowIsUnin
   .test Clause.initialized (topIsUninitThis = false ∧ belowIsUninitThis = false) <|
   .test Clause.address (address addr = true) <|
   .test Clause.notControlled (controlled addr = false) <|
+  .test Clause.valNotControlled (controlled val = false) <|
   .test Clause.correct (∀ t ∈ points addr, VerifierIn p rd val t) <|
   .bind Clause.managed (points addr).attach fun ⟨t, ht⟩ =>
   letI := e ⟨form.type, rfl⟩ ⟨t, found (first2 hs).2 ht⟩
   .test Clause.suffix (Holds p rd (.assign form.type t)) <|
   .note Clause.dereference <|
+  .note Clause.origin <|
   .done Clause.result (.fallThrough (s.withStack rest))
 
 def family : Family Clause where
@@ -175,6 +188,7 @@ theorem wellKinded : shape.wellKinded = true := by decide
 theorem findingsCited :
     family.findingsCited
       ([ .own .uninitThis, .own .width, .own .nativeTarget, .own .storeSuffix, .own .pastEnd
+       , .own .initOnlyStore, .loads .controlledUse
        , .ldind .addressKind, .numeric .methodPointer, .numeric .unmanagedKind ]
         ++ relationFindings) = true := by decide
 
@@ -236,6 +250,17 @@ example : (run .i4 left nativeInt noSecond noSecond).failed = [.managed] := by d
 -- A controlled-mutability managed pointer.
 example : (run .i4 int32 (.controlled int32)).failed = [.notControlled] := by decide
 example : (run .i4 int32 (.controlled int32)).verdict? = some .invalid := by decide
+
+-- One as the value (F-116): invalid, whatever the address is.
+example : (run .i4 (.controlled int32) nativeInt noSecond noSecond).failed
+    = [.valNotControlled, .managed] := by decide
+example : (run .i4 (.controlled int32) nativeInt noSecond noSecond).verdict? = some .invalid := by
+  decide
+example : (run .i4 (.controlled int32) (.byref int32) (apart (controlled_not_int32 _))).failed
+    = [.valNotControlled, .correct] := by decide
+
+-- An accepted stind rests on what is said of the address of an init-only field (F-161).
+example : (run .i4 int32 (.byref int32)).restsOn shape |>.contains (.own .initOnlyStore) := by decide
 
 -- A value that is not verifier-assignable-to T: invalid.
 example : (run .i8 int32 (.byref int64) (apart int32_not_int64)).failed = [.correct] := by decide
