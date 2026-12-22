@@ -132,7 +132,8 @@ its own procedure is not complete without a condition, for the relations as stat
 program given by functions, and proved counterexamples. Author 2 also proved a limit on
 any procedure: no exact test can depend on finitely many of a program's declarations only
 (`Local.Chain.no_finite_observation`). The program that shows it has a chain of base
-classes without end.
+classes without end. The theorem is about a test that reads a program through finitely
+many of its declarations. It does not state a general model of computation.
 
 The passages of the standard that come nearest to such a condition are these.
 
