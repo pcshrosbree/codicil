@@ -18,8 +18,11 @@ III.8 by every conversion instruction. That is left for the rules of `conv.ovf.<
 `conv.ovf.<to type>.un` and the other forms of `conv`.
 
 The transcriptions are reconciled from the drafts of two authors, neither of whom saw the
-other's. The two agree with each other and with the printed tables in every box. They
-differ in how they read one box of Table III.4 for `cgt.un` (finding F-134).
+other's. The two agree with each other and with the printed tables in every box but one, that
+of Table III.4 for two object references. Author 1 has the list as printed, with the mark of
+footnote 2. Author 2 added `cgt.un` to the list, by that footnote. The table here keeps the
+printed list and the footnote mark. Whether `cgt.un` is admitted is finding F-134
+(`CompareBox.Admits`).
 
 **Two forms.** Each table is written as a relation, row by row as it is printed, and as a
 function, box by box, with a proof that the two agree. So is each reading of a table for one

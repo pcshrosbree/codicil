@@ -11,7 +11,7 @@
 
 > Generated from the Lean source by `scripts/docs.sh`. Do not edit.
 
-These are worked rules, written to show [the rule format](../rule-format.md). They are not yet the project's reading of these instructions. Each rule page says who wrote the rule and lists any open points against it: points raised that are not yet settled.
+The rules here are of two kinds, and the column *Written by* tells them apart. A rule by two blind authors was drafted twice, by authors who did not see each other's draft, and then reconciled. It is the project's reading of its instructions so far, and rests on working choices where the standard leaves a question open. A rule by one author is a worked rule, written to show [the rule format](../rule-format.md). It is not yet the project's reading of its instructions. No rule here is yet a reference for any instruction. Each rule page says who wrote the rule and lists any open points against it: points raised that are not yet settled.
 
 | Family | Forms covered | Written by |
 |---|---|---|

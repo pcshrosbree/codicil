@@ -6,9 +6,9 @@
 > pointer as an operand (question D), and in how they read one box of a table for `cgt.un`,
 > which has no rule yet (question E). Those two questions are put to the maintainer, who has not
 > decided them. Two more differences fall under decisions already made. The rest are
-> differences in the kind of a type, in scope and in form, settled as set out below. The rules
-> rest on twenty-one findings: twenty new ones, and one that the lead's earlier rule for `add`
-> had raised.
+> differences in the kind of a type, in scope and in form, settled as set out below. The batch
+> records twenty-one findings, twenty of them new. Its clauses cite thirteen of these, and one
+> earlier finding on unmanaged pointers, F-011.
 
 This page records how the lead compared and reconciled the two drafts of the batch
 `numeric` (step 4 of the project), by the procedure in [`docs/process.md`](../process.md),
@@ -66,8 +66,8 @@ agrees with them on all 36 pairs. The two drafts also agree on these points:
 - `int32` mixes with `native int` in `mul`, the bitwise operations and `ceq`, as the tables
   have it and against an informative passage (F-126).
 - No arithmetic is allowed on an object reference (F-125).
-- An integer minus a managed pointer is invalid. A managed pointer minus an integer, or minus
-  another, is unverifiable.
+- An integer minus a managed pointer is invalid. A managed pointer minus an `int32` or a `native
+  int`, or minus another managed pointer, is unverifiable.
 - A controlled-mutability managed pointer makes every one of the nine instructions invalid.
 - An unboxed generic parameter, a user-defined value type and a typed reference are invalid
   operands (F-129, F-007).
@@ -93,6 +93,16 @@ types of the operand type tables does it count as, if any?
 - §II.14.5, a note: "Like other pointers, method pointers are compatible with unsigned int64
   on 64-bit architectures, and with unsigned int32 and on 32-bit architectures. The preferred
   usage, however, is unsigned native int, which works on both 32- and 64-bit architectures."
+- §I.8.9, paragraph 1, which counts function pointers among pointers: "Implicit types (e.g.,
+  built-in types, arrays, and pointers including function pointers) are defined when they are
+  used."
+- §II.14.6, on the constructor of a delegate: it takes a second parameter "having type
+  System.IntPtr", and "the second argument shall be a method pointer to the method to be
+  called". Table I.1, in §I.8.2.2, gives `System.IntPtr` as the class library's name for
+  `native int`. §III.4.21, Correctness, asks of every constructor "that the arguments on the
+  stack are assignable-to (§I.8.7.3) the parameters of the constructor". Taken together,
+  correct CIL passes a method pointer for a parameter of type `native int`, although no rule
+  of §I.8.7.3 relates the two types.
 
 These speak against it:
 
@@ -104,6 +114,8 @@ These speak against it:
   address (as specified), a data structure that contains the address, or any value that can be
   used to compute the address". "Verification tracks the method signature (§I.8.6.1.5) of the
   value".
+- §III.3.20, on `calli`: verification checks that "the tracked type of ftn is a method
+  signature".
 - §I.8.9, a note, lists "Pointer types, function pointer types, and value types" apart.
 
 **What each draft says.** Author 1 counts a method pointer as a `native int`. Author 2 gives it
@@ -120,17 +132,20 @@ or `ceq`, both reject. Author 1 calls it unverifiable, and author 2 invalid.
 1. A method pointer is a `native int` for the tables. Each of the nine instructions accepts it
    wherever it accepts a `native int`. The result is what the table gives for a `native int`.
    It is not a method pointer.
-2. It is a `native int` for correctness, and every such use is unverifiable. This accepts less
-   than option 1.
+2. It is a `native int` for correctness, and every use that option 1 accepts is unverifiable. A
+   use that is invalid for a `native int` stays invalid. This accepts less than option 1.
 3. It is none of the six types. Every such use is invalid, by C-2. This accepts the same code
    as option 2, and classes the rejection differently.
 
 **The text each rests on.** Option 1 rests on the first group of passages: the tables are not
-read with verification's types, and the boxes for `native int` are not shaded. Option 2 rests on
-those passages for correctness. It takes the sentence of §III.3.41 on verification to mean that
-the value is not a `native int` there. Option 3 rests on the second group. The passage of
+read with verification's types, and the boxes that the three cases of request OR-023 use are not
+shaded. Option 2 rests on those passages for correctness. It takes the sentence of §III.3.41 on
+verification to mean that the value is not a `native int` there. Option 3 rests on the second group. The passage of
 §II.14.5 is a note. No passage says what arithmetic, comparison or conversion of a method
-pointer means.
+pointer means. Options 1 and 2 also rest on the constructor of a delegate, where correct CIL
+passes a method pointer as a `native int`. Whether that carries over to the operand tables is
+the question. §III.4.21 has verification rules of its own for the creation of a delegate, and
+the passages on it say nothing of arithmetic, comparison or conversion.
 
 **Recommendation.** Option 3. The lead first leaned to option 1. The advisor read the passages
 independently and found them ambiguous and not leaning to option 1, and the lead took that
@@ -158,6 +173,10 @@ first slice, depends on the answer.
   otherwise be a more obvious solution)".
 - §III.1.1.4: "the only comparison operations permitted are equality and inequality between
   two object references."
+- §III.3.23, on what `cgt.un` computes, has a case "for floating-point numbers" and a case "for
+  integer values, value1 is strictly greater than value2 when considered as unsigned numbers".
+  It then says: "Otherwise, 0 (of type int32) is pushed on the stack." It names no case for
+  object references.
 
 **What each draft says.** Author 2 admits `cgt.un`, by the footnote. Author 1 transcribes the
 list as printed and records the footnote beside it. Its finding leaves the question open, but its
@@ -179,7 +198,9 @@ only for the instructions listed, and on the words "equality and inequality" of 
 
 **Recommendation.** Option 1. The lead and the advisor both think that the text decides it. The
 footnote is not marked as a note. It also agrees with §III.1.1.4: it explains that `cgt.un` is
-how inequality with null is written.
+how inequality with null is written. The option settles whether the instruction is admitted, and
+not what it computes. For two object references of which neither is null, §III.3.23 does not say
+what the result means.
 
 **In the library meanwhile.** Option 1. The definition `CompareBox.Admits` in
 `Codicil/Tables/Numeric.lean` states it, and an example there checks it. The box keeps the
@@ -229,7 +250,9 @@ its remaining reading, the load gives a `native int`, and both drafts accept the
 2026-12-21. It already said that the reading which keeps the type makes such an `add`
 unverifiable, and request [OR-016](../../observations/requests/OR-016.md) has the case. The rules
 take author 2's clause, `addresses`, which rests on §III.1.1.5: "None of these operations is
-allowed in verifiable code." So they now state that effect.
+allowed in verifiable code." So they now state that effect. The clause reads only the types of
+the two operands, and stands above the clauses on their kinds and on the table. It is therefore
+reported also where one of those makes the instruction invalid.
 
 **The example.** `Codicil/Families/Add.lean` runs the rule on what a load of an `int32*` gives
 under each of the three readings of F-011. It is accepted under two and unverifiable under the
@@ -376,11 +399,15 @@ the PDF. And none of this shows that a rule reads the standard correctly.
 ## What is argued and not proved
 
 **F-127, its third other reading.** Under it, an `int32` shifted by a `native int` gives a `native
-int` and not an `int32`. The effect is recorded as "changes only the verdict". That rests on an
-argument about what later instructions do with the result, from their sections. For two of them the
-text does not settle the matter: `brtrue`, whose section speaks of "value (of type native int)"
-(§III.3.18), and `switch`, whose section gives no type for its value (§III.3.66). Both belong to
-the batch `branches`, and the question is to be checked again there.
+int` and not an `int32`. The effect is recorded as "rejects something the working choice accepts".
+That rests on an argument about what later instructions do with the result, from their sections.
+`endfilter` is the case that decides it. Its section says that the value "shall be of type int32",
+and that "The stack shall contain exactly one item (of type int32)." (§III.3.34). On those words as
+printed, the `native int` is rejected there and the `int32` is accepted. For the other instructions
+whose sections settle it, only the kind of rejection changes. For two the text does not settle the
+matter: `brtrue`, whose section speaks of "value (of type native int)" (§III.3.18), and `switch`,
+whose section gives no type for its value (§III.3.66). All three belong to the batch `branches`,
+and the question is to be checked again there.
 
 **The findings of the shared definitions.** The rules use the shared definitions on types, which
 rest on findings of their own. [`docs/rule-format.md`](../rule-format.md), section 6, says when a

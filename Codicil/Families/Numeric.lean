@@ -48,7 +48,8 @@ does, on an input that a valid program can supply or whose validity the sources 
 
 * **F-011** (is an unmanaged pointer on the stack a native int?): cited, by `add.addresses` and
   `sub.addresses`. Under the reading that keeps an unmanaged pointer type on the stack, `add` and
-  `sub` of such a pointer are unverifiable. Under the two others they are accepted. No other
+  `sub` of such a pointer are unverifiable. Under the two others the pointer is a native int, and
+  `add` and `sub` treat it as one, so that adding an int32 to it is accepted. No other
   clause depends on it. An unmanaged pointer type has the kind native int, so the other seven
   families give the same outcome whichever type a load has pushed.
 * **F-032** (do the rules of §I.8.7 for managed pointers apply to controlled-mutability managed
@@ -173,8 +174,13 @@ def FindingId.info : FindingId → Finding
         [ std .III [1, 5] "paragraph 1 (\"The types tracked by the CLI are: int32, int64, native int, F, O, and &.\")"
         , std .III [1, 1] "the list of basic CLI types (\"Pointer types ( native unsigned int and &) without distinction as to the type pointed to.\")"
         , std .II [14, 5] "the note"
+        , std .I [8, 9] "paragraph 1 (\"pointers including function pointers\")"
+        , std .II [14, 6] "the list of the delegate methods, item 1 (the instance constructor)"
+        , std .I [8, 2, 2] "Table I.1, the row of native int"
+        , std .III [4, 21] "Correctness, and Verifiability, the rules for creating a delegate"
         , std .III [3, 41] "Description, paragraph 1 and the note"
         , std .III [3, 41] "Verifiability"
+        , std .III [3, 20] "Verifiability, item a"
         , std .I [12, 1, 1, 1] "last paragraph"
         , std .I [8, 9] "the note after the list of explicit type definers"
         , std .III [1, 8, 1, 2, 1] "the informative table, row \"Method pointer\"" ]
@@ -187,12 +193,24 @@ def FindingId.info : FindingId → Finding
         informative, says: \"Like other pointers, method pointers are compatible with unsigned \
         int64 on 64-bit architectures, and with unsigned int32 and on 32-bit architectures. The \
         preferred usage, however, is unsigned native int, which works on both 32- and 64-bit \
-        architectures.\" Against it: the instruction pushes a pointer to native code \"or to \
+        architectures.\" §I.8.9 opens by counting function pointers among pointers: \"Implicit \
+        types (e.g., built-in types, arrays, and pointers including function pointers) are \
+        defined when they are used.\" And §II.14.6 gives the constructor of a delegate a second \
+        parameter \"having type System.IntPtr\", which Table I.1 gives as the name of native int \
+        in the class library, and says that \"the second argument shall be a method pointer to \
+        the method to be called\". The Correctness paragraph of newobj asks, of every \
+        constructor, \"that the arguments on the stack are assignable-to (§I.8.7.3) the \
+        parameters of the constructor\" (§III.4.21). Taken together, correct CIL passes a method \
+        pointer for a parameter of type native int, though no rule of §I.8.7.3 relates the two \
+        types. But §III.4.21 has verification rules of its own for the \
+        creation of a delegate. So the passage shows that a method pointer is passed where a \
+        native int is declared, and not what arithmetic on one means. Against it: the instruction pushes a pointer to native code \"or to \
         some other implementation-specific description of method\", and the note of §III.3.41 \
         says that this \"can be an address (as specified), a data structure that contains the \
         address, or any value that can be used to compute the address\"; the last paragraph of \
         §I.12.1.1.1 translates unmanaged pointers into native unsigned int and does not name \
-        method pointers; and the note in §I.8.9 lists \"Pointer types, function pointer types, \
+        method pointers; for calli, verification checks that \"the tracked type of ftn is a method \
+        signature\" (§III.3.20); and the note in §I.8.9 lists \"Pointer types, function pointer types, \
         and value types\" as three things. No passage says what arithmetic, comparison or \
         conversion of a method pointer means. The two authors answered differently."
       workingChoice := "It is none of the six. As an operand of these instructions it is \
@@ -247,7 +265,7 @@ def FindingId.info : FindingId → Finding
         it does. The unverifiable add is the effect that finding F-011 describes for that \
         reading, and observation request OR-016 has the case."
       workingChoice := "add and sub are unverifiable if the type of an operand is an unmanaged \
-        pointer type. The type of an operand that is a native int says nothing of where the \
+        pointer type, unless another clause makes them invalid. The type of an operand that is a native int says nothing of where the \
         value came from, and no clause asks. Author 2's draft has this condition."
       alternatives :=
         [ { reading := "Author 1's draft: the unshaded boxes of native int hold for such an \
@@ -356,13 +374,17 @@ def FindingId.info : FindingId → Finding
               families differ on the two only for ceq with a &: unverifiable for a native int, \
               invalid for an int32. A store to an argument of managed pointer type is likewise \
               correct for a native int only, and unverifiable. So is ldind, whose address may \
-              be a native int. newarr and stelem.ref name both types. In each case the \
-              difference is between invalid and unverifiable. That is argued, and not proved in \
-              the library. Two sections do not settle the matter for themselves: §III.3.18 says \
+              be a native int. newarr and stelem.ref name both types. In each of these cases the \
+              difference is between invalid and unverifiable. endfilter is the case that makes \
+              this reading reject more. §III.3.34 says that its value \"shall be of type int32\", \
+              and that \"The stack shall contain exactly one item (of type int32).\" On those \
+              words as printed, the native int that this reading has shl push is rejected there, \
+              where the int32 of the working choice is accepted. That is argued, and not proved in \
+              the library. The rule for endfilter is not written yet. Two sections do not settle the matter for themselves: §III.3.18 says \
               of brtrue \"value (of type native int)\", where §III.3.17 names both types for \
               brfalse, and §III.3.66 gives no type for the value that switch takes. The rules \
-              for them are not written."
-            effect := .verdictOnly }
+              for them are not written either."
+            effect := .rejectsMore }
         , { reading := "Only what both tables admit is allowed: every shift of an int64 is \
               invalid."
             effect := .rejectsMore } ] }
@@ -392,12 +414,15 @@ def FindingId.info : FindingId → Finding
         , std .I [12, 3, 2, 1] "the list of what the evaluation stack holds"
         , std .I [8, 7] "Definitions, \"A type T is a reference type if and only if\", and the note after it (\"generic parameters are not reference types\")"
         , std .III [1, 8, 1, 1] "the item on generic parameters, and the paragraph \"In the verification semantics\""
-        , std .III [4, 1] "Description, the paragraph on a generic parameter" ]
+        , std .III [4, 1] "Description, paragraph 1 and the paragraph on a generic parameter"
+        , std .I [8, 2, 4] "paragraph 1 (\"A boxed type is an object type and a boxed value is an object.\")"
+        , std .III [1, 1] "the list of basic CLI types (\"Object references (O) without distinction between the type of object referenced.\")" ]
       summary := "A value whose type is a generic parameter is on the stack with that type. When \
         the program runs it may be an int32, an object reference or a value of a value type. \
         The standard does not say which of the six types it counts as for the tables. The box \
         instruction turns it into a value of type \"boxed\" !0, which is an object reference \
-        whatever the instantiation: a new object, or the reference it was."
+        whatever the instantiation: a new object; or the reference it was; or, for a nullable type \
+        without a value, null (\"a null reference is pushed onto the stack\", §III.4.1)."
       workingChoice := "The unboxed value is none of the six, and as an operand it is invalid: \
         the sources do not say what the instruction would mean. The boxed value is an O."
       convention := some .C2
@@ -408,8 +433,11 @@ def FindingId.info : FindingId → Finding
         , { reading := "A generic parameter that its constraints show to be a reference type is \
               an O. ceq of two such values, or of one and a null, is then accepted."
             effect := .acceptsMore }
-        , { reading := "A boxed generic parameter is not known to be of an object class, and is \
-              no O either. ceq of one and a null is then rejected."
+        , { reading := "Recorded by author 2, who did not take it: a boxed generic parameter is \
+              not known to be of an object class, and is no O either. ceq of one and a null is then \
+              rejected. Against it, §I.8.2.4 says that \"A boxed type is an object type and a boxed \
+              value is an object\", and §III.1.1 lists \"Object references (O) without distinction \
+              between the type of object referenced\"."
             effect := .rejectsMore } ] }
   | .objectConversion =>
     { number := 130
@@ -496,10 +524,13 @@ def FindingId.info : FindingId → Finding
         , std .III [1, 5] "Table III.4, the box & by & and footnote 1"
         , std .III [1, 5] "the paragraph before Table III.4 (\"Boxes with a list of instructions are valid only for those instructions.\")"
         , std .III [1, 1, 4] "sentence 2 (\"the only comparison operations permitted are equality and inequality between two object references\")"
+        , std .III [3, 23] "Description"
         , std .I [12, 1, 5] "the list on managed pointers, item 3, informative" ]
       summary := "The box of Table III.4 for two object references lists beq, bne.un and ceq, and \
         a box with a list is valid only for the instructions listed. Its footnote says that \
-        cgt.un is allowed there too. §III.1.1.4 permits equality and inequality only. And the \
+        cgt.un is allowed there too. §III.1.1.4 permits equality and inequality only. §III.3.23 \
+        says what cgt.un computes \"for floating-point numbers\" and \"for integer values\", and \
+        names no case for object references. And the \
         box for two managed pointers has a check mark, for all the instructions, where the \
         informative §I.12.1.5 names only the unsigned ordered comparisons besides equality."
       workingChoice := "The footnote is part of the box it is attached to: cgt.un is admitted and \

@@ -22,7 +22,7 @@ private def std (p : Partition) (sect : List Nat) (para : String) : Place :=
 /-! ## Clauses -/
 
 inductive Clause where
-  | pop | initialized | notControlled | operands | table | addresses | verifiable | result
+  | pop | initialized | notControlled | addresses | operands | table | verifiable | result
   deriving DecidableEq, Repr
 
 open ClauseKind Verdict in
@@ -43,6 +43,18 @@ def Clause.info : Clause → ClauseInfo Numeric.Cited
     { kind := requires invalid
       text := "neither value1 nor value2 is a controlled-mutability managed pointer"
       sources := [ .text LoadsStores.controlledUses ] }
+  | .addresses =>
+    { kind := requires unverifiable
+      text := "neither value1 nor value2 has an unmanaged pointer type"
+      sources :=
+        [ .text (std .III [1, 1, 5] "the list, and the sentence after it (\"None of these operations is allowed in verifiable code.\")")
+        , .text (std .III [1, 1, 5] "the paragraph after that sentence (\"performing arithmetic on them can endanger the memory safety of the system (hence it is not verifiable)\")")
+        , .text (std .II [14, 4] "the list of arithmetic operations, items 2 and 3")
+        , .finding (.own .pointerArithmetic)
+        , .finding (.ldind .unmanagedPointer) ]
+      leftOut := some "A pointer that has become a native int on the stack is not told from \
+        another native int. Under the working choice of finding F-011 every unmanaged pointer \
+        loaded from a variable has, and this clause then rejects nothing." }
   | .operands =>
     { kind := requires invalid
       text := "value1 and value2 each have one of the six types tracked by the CLI (int32, \
@@ -60,18 +72,6 @@ def Clause.info : Clause → ClauseInfo Numeric.Cited
         , .text (std .III [1, 1, 4] "sentences 1-2 (\"There are no arithmetic instructions that allow object references as operands\")")
         , .finding (.own .mixedDifference)
         , .finding (.own .objectOffset) ] }
-  | .addresses =>
-    { kind := requires unverifiable
-      text := "neither value1 nor value2 has an unmanaged pointer type"
-      sources :=
-        [ .text (std .III [1, 1, 5] "the list, and the sentence after it (\"None of these operations is allowed in verifiable code.\")")
-        , .text (std .III [1, 1, 5] "the paragraph after that sentence (\"performing arithmetic on them can endanger the memory safety of the system (hence it is not verifiable)\")")
-        , .text (std .II [14, 4] "the list of arithmetic operations, items 2 and 3")
-        , .finding (.own .pointerArithmetic)
-        , .finding (.ldind .unmanagedPointer) ]
-      leftOut := some "A pointer that has become a native int on the stack is not told from \
-        another native int. Under the working choice of finding F-011 every unmanaged pointer \
-        loaded from a variable has, and this clause then rejects nothing." }
   | .verifiable =>
     { kind := requires unverifiable
       text := "that box of Table III.2 is not shaded; it gives the result type"
@@ -98,7 +98,7 @@ def Clause.info : Clause → ClauseInfo Numeric.Cited
 instance : Clauses Clause Numeric.Cited where
   info := Clause.info
   all :=
-    [ .pop, .initialized, .notControlled, .operands, .table, .addresses, .verifiable, .result ]
+    [ .pop, .initialized, .notControlled, .addresses, .operands, .table, .verifiable, .result ]
 
 /-! ## The rule -/
 
@@ -106,9 +106,9 @@ def shape : Shape Clause :=
   .bind .pop <|
   .test .initialized <|
   .test .notControlled <|
+  .test .addresses <|
   .bind .operands <|
   .bind .table <|
-  .test .addresses <|
   .bind .verifiable <|
   .done .result
 
@@ -119,9 +119,9 @@ def rule (topIsUninitThis belowIsUninitThis : Bool) (s : State Ty) :
   .bind Clause.pop (top2 s.stack) fun (value2, value1, rest) =>
   .test Clause.initialized (topIsUninitThis = false ∧ belowIsUninitThis = false) <|
   .test Clause.notControlled (controlled value1 = false ∧ controlled value2 = false) <|
+  .test Clause.addresses (explicitAddress value1 = false ∧ explicitAddress value2 = false) <|
   .bind Clause.operands (kindsOf value1 value2) fun (a, b) =>
   .bind Clause.table (binaryFor .sub a b) fun box =>
-  .test Clause.addresses (explicitAddress value1 = false ∧ explicitAddress value2 = false) <|
   .bind Clause.verifiable (white box) fun t =>
   .done Clause.result (.fallThrough (s.withStack (t :: rest)))
 
@@ -204,13 +204,28 @@ example : (run [ptr, ptr]).failed = [.verifiable] := by decide
 example : (run [ptr, ptr]).verdict? = some .unverifiable := by decide
 
 -- An unmanaged pointer kept as its own type (F-123): unverifiable, in either place. From a
--- managed pointer, by the shading as well; and a managed pointer from it is invalid (F-124).
+-- managed pointer, by the shading as well. A managed pointer from it is invalid too, by the
+-- table (F-124).
 example : (run [int32, star]).failed = [.addresses] := by decide
 example : (run [star, int32]).failed = [.addresses] := by decide
 example : (run [int32, star]).verdict? = some .unverifiable := by decide
 example : (run [star, star]).failed = [.addresses] := by decide
 example : (run [star, ptr]).failed = [.addresses, .verifiable] := by decide
-example : (run [ptr, star]).failed = [.table] := by decide
+example : (run [ptr, star]).failed = [.addresses, .table] := by decide
+example : (run [ptr, star]).verdict? = some .invalid := by decide
+
+-- The clause on unmanaged pointers reads only the two types, so it is reported beside a box
+-- marked ✗ and beside an operand that has no kind. The verdict is then invalid.
+example : (run [int64, star]).failed = [.addresses, .table] := by decide
+example : (run [int64, star]).verdict? = some .invalid := by decide
+example : (run [int64, star]).restsOn shape
+    = [ .own .pointerArithmetic, .ldind .unmanagedPointer, .own .mixedDifference
+      , .own .objectOffset ] := by decide
+example : (run [ftn, star]).failed = [.addresses, .operands] := by decide
+example : (run [ftn, star]).verdict? = some .invalid := by decide
+example : (run [ftn, star]).restsOn shape
+    = [ .own .pointerArithmetic, .ldind .unmanagedPointer, .own .untrackedOperand
+      , .own .methodPointer, .own .unmanagedKind, .own .genericOperand ] := by decide
 
 -- A method pointer (F-121), a value type and a typed reference (F-007), and a generic
 -- parameter (F-129) have no kind: invalid.

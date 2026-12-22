@@ -554,6 +554,11 @@ to an unmanaged pointer type, such as `int32*&`, has the verification type `nati
 last section of [`docs/differences/loads-stores.md`](docs/differences/loads-stores.md) gives
 the reason and the effect.
 
+The rules for `ldloca` and for `add` and `sub` have also been written since. `add` and `sub`
+state the condition that option 2 calls for, in their clause `addresses`, under finding
+F-123. Examples run `add` on what a load gives under each of the three readings:
+[`docs/differences/numeric.md`](docs/differences/numeric.md).
+
 #### Question 11. Which parts of a calling convention must match between two method signatures?
 
 This question is numbered 11 because an earlier version of this page listed it in
