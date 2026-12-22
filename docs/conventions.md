@@ -32,7 +32,8 @@ conventions, which the maintainer approved on 2026-12-20. The findings so far ar
 
 ## Class 1. A wrong operand type: invalid, or only unverifiable?
 
-**Findings in the class:** F-001, F-021, F-022, F-025, F-027 and F-109. F-007 is about an
+**Findings in the class:** F-001, F-021, F-022, F-025, F-027, F-109, F-141,
+F-149 and F-160. F-007 is about an
 operand type the tables do not list, so class 2 covers it. F-009 is about a metadata
 token, not an operand, and is not in this class; it belongs with the conflicts listed
 at the end.
@@ -75,7 +76,14 @@ transition diagrams name the operands without typing them.
 - `add` with one `int32` operand and one `int64` operand is invalid: Table III.2 marks
   the cell ✗.
 - `ldind` on an object reference is invalid: its Description gives the address
-  operand, addr, as "an unmanaged pointer, native int, or managed pointer".
+  operand, addr, as "an unmanaged pointer, native int, or managed pointer". The same holds
+  for `stind`, `initobj` and `ldobj` (finding F-022).
+- An object of `ldflda` or `stfld`, a count of `newarr`, and an index or a value of
+  `stelem.ref` are invalid where they are of another kind than the instruction's Description
+  names. This is finding F-149. A Verifiability paragraph that states the same condition again
+  does not make it a weaker one.
+- `box` of a value that is not verifier-assignable-to the type it names is unverifiable:
+  only the Verifiability paragraph states the condition. This is finding F-141.
 - `ldind.ref` through a pointer to a generic parameter is invalid: the Correctness
   paragraph says so, although a generic parameter is not one of the tracked types.
 - `stloc` of a value that is not verifier-assignable-to the local's type is
@@ -91,7 +99,10 @@ transition diagrams name the operands without typing them.
   state less than the first sentence of C-1 would allow: finding F-001 records the
   requirement that is left unstated, for `call` and `callvirt`, and the reading under
   which such a call would be invalid. Finding F-027 records the same two things for
-  `ldind`.
+  `ldind`: its rule has no clause of validity for "in a manner consistent with the type of the
+  pointer". The two authors who drafted that rule each made the sentence a condition of
+  validity, over different relations
+  ([`differences/objects.md`](differences/objects.md)).
 - `starg` of a value that is not verifier-assignable-to the argument's type is invalid,
   with one exception: a native int stored to an argument of managed pointer type is
   correct and unverifiable. This is the working choice of finding F-109. The Correctness
@@ -104,6 +115,9 @@ transition diagrams name the operands without typing them.
   does not say whether this sentence names every correct store, or only adds one. The
   two findings, F-001 and F-109, are to be ruled on together
   ([`differences/loads-stores.md`](differences/loads-stores.md)).
+- `stfld` of a value that does not suit the field is invalid, with the exception that `starg` has:
+  a native int stored to a field of managed pointer type is correct and unverifiable. This is
+  the working choice of finding F-160, which is to be settled with F-109 and F-001.
 
 **What it costs.** Some code that a reader might call plainly wrong, such as storing a
 float into an `int32` local, is classed as unverifiable. The convention moves code
@@ -119,9 +133,10 @@ against it.
 arithmetic operand of a type the operand tables do not list), F-026 (two different
 prefixes on one instruction), F-065 (a protected block or a handler that holds no
 instruction), F-105 (the address of an argument or a local variable whose type is a
-managed pointer type), F-121 (a method pointer as an operand of a numeric instruction) and
-F-129 (a value whose type is a generic parameter, as such an operand). Before convention C-2
-the working choices disagreed: F-003 accepted the repeated prefix, and F-007 rejected
+managed pointer type), F-121 (a method pointer as an operand of a numeric instruction),
+F-129 (a value whose type is a generic parameter, as such an operand), F-147 (`isinst` of a
+type that no object has) and F-157 (the address of a field whose type is a managed pointer
+type). Before convention C-2 the working choices disagreed: F-003 accepted the repeated prefix, and F-007 rejected
 the unlisted operand type.
 
 **The question.** When the standard neither permits nor forbids a use, does the
@@ -193,6 +208,15 @@ for `leave`. C-2 gives no ground for rejecting `leave`.
   families. The sources do not say what the instruction would mean. A boxed value of such a
   type is an object reference, and the finding does not make it invalid. The clauses are
   the same as for F-121.
+- F-121 and F-129 are also cited where an instruction on objects or addresses asks for the kind
+  of an operand. A method pointer is no address and no count, and a value of a generic parameter
+  is no object reference. `newarr.count` cites both, for example.
+- F-147: `isinst` of a type that no object is an instance of, such as a pointer type or `void`, is
+  invalid. The section reads a value type or a generic parameter as its boxed form, and says
+  nothing of these. The clause is `isinst.target`.
+- F-157: `ldflda` of a field whose type is a managed pointer type is invalid. As with F-105, the
+  instruction would push a managed pointer to a managed pointer. The clause is
+  `ldflda.notReference`.
 
 **What it costs.** The reading may reject, as invalid, code that every implementation
 runs. That is the direction the standard itself chooses for verification. Each such
@@ -203,7 +227,8 @@ and a shared definition on [the definitions page](generated/definitions.md).
 ## Class 3. The text gives no ground, and one reading accepts more
 
 **Findings in the class:** F-061 (a `rethrow` in a filter that lies within a catch
-handler). F-029 is not in the class as things stand: under the working choice of F-028
+handler), F-165 (`newobj` of a constructor of an abstract class) and F-167 (a delegate made by
+`ldftn` for a virtual method). F-029 is not in the class as things stand: under the working choice of F-028
 its two readings accept the same code, and the finding says so. It would join the
 class if F-028 were ruled for another reading.
 
@@ -250,6 +275,17 @@ conditions.
   other reading allows it. The advisor read the passages independently and agrees
   that they do not decide the question. The condition is part of the shared
   definition `Exceptions.RethrowAllowed`, which no rule uses yet.
+- F-165: `newobj` of a constructor of an abstract class is invalid. Another reading accepts it,
+  since the section gives an exception for it and no condition. The advisor read the passages
+  independently and agrees that they do not decide the question. The clause is
+  `newobj.concrete`.
+- F-167: a delegate made by `ldftn` for a virtual instance method is unverifiable. Item 1 of the
+  conditions in §III.4.21 excludes such a method, and item 6 supposes one. Two other readings
+  accept more. The advisor read the passages independently and agrees that they give no ground
+  to choose. The clauses are `newobj.direct` and `newobj.argument0`.
+
+F-165 and F-167 await the maintainer's decision
+([`differences/objects.md`](differences/objects.md), questions J and K).
 
 **What it costs.** Until the maintainer rules, the reading rejects code that the other
 reading accepts, with no text that requires the rejection.
@@ -274,5 +310,7 @@ shared definitions, F-030 and F-033 ([`RULINGS.md`](../RULINGS.md)). The finding
 loads and stores, F-101 to F-114 and F-116 to F-119, are of these classes as well, with
 the two exceptions given above: F-109 applies C-1 and F-105 applies C-2. The findings of
 the numeric instructions, F-120 to F-139, are of these classes too, except F-121 and
-F-129, which apply C-2. [The index by
+F-129, which apply C-2. The findings of the instructions on objects and addresses, F-140 to
+F-174, are of these classes too, with seven exceptions: F-141, F-149 and F-160 apply C-1,
+F-147 and F-157 apply C-2, and F-165 and F-167 apply C-3. [The index by
 finding](generated/by-finding.md) gives each finding.

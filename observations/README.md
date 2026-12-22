@@ -61,6 +61,16 @@ ruling is recorded as a divergence; it does not change the ruling by itself.
 | [OR-021](requests/OR-021.md) | F-011 | May the address of a local of unmanaged pointer type be stored to a local whose type is a managed pointer to that type, or a managed pointer to `native int`? |
 | [OR-022](requests/OR-022.md) | F-120 | Before the base constructor is called, may `this` be compared with null by `ceq`? |
 | [OR-023](requests/OR-023.md) | F-121 | May a method pointer be compared, added to or converted, as a `native int` may? |
+| [OR-024](requests/OR-024.md) | F-144 and F-027 | May `ldind`, `stind`, `initobj` or `ldobj` use more bytes than the location it is given has? |
+| [OR-025](requests/OR-025.md) | F-161 | May an init-only field be stored to outside the initializer of the class that declares it? |
+| [OR-026](requests/OR-026.md) | F-165 | May `newobj` name a constructor of an abstract class? |
+| [OR-027](requests/OR-027.md) | F-167 | May a delegate be made by `ldftn` for a virtual method? |
+| [OR-028](requests/OR-028.md) | F-164 | May a boxed value be passed to a constructor for a parameter of type `object`? |
+| [OR-029](requests/OR-029.md) | F-146 | May `ldobj` or `stfld` be used through a byref parameter? |
+| [OR-030](requests/OR-030.md) | F-152 | May `ldflda` or `stfld` reach a field through a boxed value type or a boxed generic parameter? |
+| [OR-031](requests/OR-031.md) | F-155 | Is the use of a field that is not accessible verifiable, by `ldsfld`, `ldflda` or `stfld`? |
+| [OR-032](requests/OR-032.md) | F-173 and F-174 | May the array of `stelem.ref` be null, and may the value be boxed? |
+| [OR-033](requests/OR-033.md) | F-154 and F-159 | Before the base constructor is called, may `ldflda` or `stfld` use `this`, or store it? |
 
 ## Findings without a request
 
@@ -78,9 +88,10 @@ ruling is recorded as a divergence; it does not change the ruling by itself.
   request is written for such a reading once its effect has been worked out.
 - **F-051.** A request is still to be written. A store of a method pointer of one
   type to a local of another, as in OR-018, would separate its readings.
-- **F-052 and F-053.** No rule written so far binds a delegate or checks an override,
-  so no method that separates their readings can be written yet with instructions that
-  have rules.
+- **F-052.** A request is still to be written. The rule for `newobj` now tests the relation
+  that the finding is about. A case needs `ldftn` as well, which has no rule yet.
+- **F-053.** No rule written so far checks an override, so no method that separates its
+  readings can be written yet with instructions that have rules.
 - **The other findings of the shared definitions,** F-029 to F-050 apart from F-030
   and F-044, and F-062 to F-080. The rules for the loads and stores use the
   definitions on types, and no rule uses those on exception handling yet. Requests
@@ -98,3 +109,10 @@ ruling is recorded as a divergence; it does not change the ruling by itself.
   - F-134, F-135 and F-136 are about instructions that have no rule yet.
   - F-132, F-133, F-137, F-138 and F-139: no clause cites them, and the effect of their other
     readings on a verdict is not established.
+- **The other findings of the instructions on objects and addresses,** F-140 to F-174 without a
+  row in the index:
+  - F-149, F-150 and F-160: requests are still to be written. The readings of each differ only
+    in the kind of rejection.
+  - F-171: no clause cites it, and no verdict is known to change under its other reading.
+  - F-140 to F-143, F-145, F-147, F-148, F-151, F-153, F-156 to F-158, F-162, F-163, F-166,
+    F-168 to F-170 and F-172: requests are still to be written.

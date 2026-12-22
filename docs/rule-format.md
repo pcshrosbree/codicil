@@ -15,7 +15,7 @@
 > clauses fail, the verdict, the executable checker, and the proofs that these agree
 > are all defined **once**, for every rule. An author writes a clause table, a rule
 > of about seven lines and its *shape* (the rule's lines with the conditions and the
-> result left out), and no proof that the checker agrees with the rule. Six worked
+> result left out), and no proof that the checker agrees with the rule. Five worked
 > rule families show the format, one of them for a prefix that changes what its
 > instruction requires. **Status: the design was approved by the maintainer on
 > 2026-12-20, with changes required before the rules for the first slice of
@@ -212,11 +212,11 @@ checked, and the verdict is *unverifiable* although the instruction might also h
 been *invalid*. Every such pair is therefore listed, with its reason, in a theorem of
 its family, `crossVerdict`, which states that the family's shape has exactly the
 pairs listed. The family's page prints the pairs, with the reason that the theorem's
-doc comment gives. The worked rules have one:
-
-| Validity clause | needs | Why |
-|---|---|---|
-| `ldind.refNotGeneric` | `ldind.managed` | The condition is about T, the type addr points to. T exists only when addr is a managed pointer. |
+doc comment gives. No rule has such a pair at present. A condition of validity on T, the type
+an address points to, could need the verifiability clause that the address is a managed
+pointer, since only then is there a T. The rules for `ldind` and `stind` avoid the pair: each
+states the condition first, for every T that the address points to. For a `native int` address
+there is none, and the condition holds.
 
 ## 6. Conventions and findings
 
@@ -287,12 +287,13 @@ of F-111, a managed pointer may not be copied into a local variable. The other s
 findings of the shared definitions that the clause on verifier-assignable-to cites: F-011,
 F-037, F-044, F-045, F-047, F-049 and F-051. Each has a reading that rejects some store the
 rule accepts. An accepted `leave` rests on F-020 and F-005. An
-accepted `volatile. ldind.i4` rests on F-027, for the same kind of reason as `stloc`,
-and on F-011, whose first other reading rejects some code that the working choice accepts,
-such as arithmetic on an unmanaged pointer. What an acceptance rests on is computed clause by
-clause, so F-011 is reported for every accepted `ldind`, although neither of its other
-readings would reject this one. The other findings its clauses cite, F-002, F-003 and F-022,
-have no reading that would reject anything the rule accepts. A rejection of `ldloc` for
+accepted `volatile. ldind.i4` rests on five. F-027 is there for the same kind of reason as for
+`stloc`. F-011, F-037 and F-122 are about how types are read, and F-145 is about a pointer past
+the end of an object or an array. Each has a reading that rejects some code that the working
+choice accepts. What an acceptance rests on is computed clause by clause, so these findings are
+reported for every accepted `ldind`, also where no other reading of them would reject the one at
+hand. The other findings its clauses cite, such as F-002, F-003 and F-022, have no reading that
+would reject anything the rule accepts. A rejection of `ldloc` for
 want of `localsinit` rests on F-006.
 The examples of each family, and those for instructions with prefixes, check such
 cases.
@@ -548,10 +549,11 @@ proof that the checker agrees with a rule.
 - **`call` and `callvirt` state no type condition of validity.** Their Correctness
   paragraphs ask for arguments of the correct type in general words. The rules state
   only the verifiability conditions; finding F-001 records why, and the other reading.
-  `ldind` likewise states no condition of validity for "in a manner consistent with
-  the type of the pointer"; finding F-027 records the question and the other readings,
-  and the clause `ldind.assignable` cites it. `ldind` also has no clause for the
-  alignment of the address, which the state does not record.
+  The rule for `ldind`, which is reconciled and no longer a worked rule, likewise states no
+  condition of validity for "in a manner consistent with the type of the pointer". Finding
+  F-027 records the question and the other readings, and the clauses `ldind.reference` and
+  `ldind.assignable` cite it. `ldind` also has no clause for the alignment of the address, which
+  the state does not record.
 - **`callvirt` has no condition about value types, and none that the method be
   virtual.** Partition II says that `callvirt` "shall not be used with unboxed value
   types" (finding F-018), and §I.12.4.1.3 says that the method token "shall refer to a
@@ -592,9 +594,9 @@ proof that the checker agrees with a rule.
 - **The blind authors see one worked family, `ldloc`.** Every worked instruction is in
   the first slice of instructions to be drafted. The two authors are given the format
   as `authoring/FORMAT.md` states it, the conventions in force and the `ldloc` family,
-  which is marked as not blind-authored. They are not given the other five worked
+  which is marked as not blind-authored. They are not given the other worked
   families, the groups of shared clauses, the predicates and tables those use, their
-  examples or the findings they state. For those five families the worked rule is a
+  examples or the findings they state. For each of those families the worked rule is a
   third draft when the two authors' drafts are reconciled, with the caveat that its
   author is also the reconciler; a difference from it is recorded like any other.
 

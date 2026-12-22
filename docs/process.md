@@ -362,8 +362,8 @@ specification library. Work on it starts when the first batch of rules for the f
 slice has been reconciled and the maintainer says so. It ships with milestone 2.
 
 **The batches of the first slice.** The rules for the first slice are to be drafted
-in six batches, each by two authors as in section 2. The first three have been drafted and
-reconciled. The other three have not. The
+in six batches, each by two authors as in section 2. Four have been drafted and reconciled:
+the first three and `objects`. The other two have not. The
 maintainer decided on 2026-12-20 that the batches may start once three things are
 true:
 
@@ -405,11 +405,15 @@ true:
 4. `branches`: `br`, the conditional branches, `switch`, `ret`, `leave`, `throw`,
    `rethrow`, `endfilter` and `endfinally`.
 5. `objects`: `box`, `initobj`, `isinst`, `ldflda`, `ldsfld`, `stfld`, `ldobj`, the
-   `ldind` and `stind` instructions, `newarr`, `newobj`, `stelem.ref` and `ldtoken`.
+   `ldind` and `stind` instructions, `newarr`, `newobj`, `stelem.ref` and `ldtoken`. Of the
+   `stind` instructions the first slice has `stind.i4` and `stind.i8`. **Drafted and
+   reconciled:** [the differences](differences/objects.md). Four questions of reading await the
+   maintainer's decision. As with `loads-stores`, the rule for an instruction with its prefixes
+   does not yet include these families.
 6. `calls-prefixes`: `call`, `callvirt` and the prefixes `constrained.`, `no.`,
    `readonly.`, `tail.`, `unaligned.` and `volatile.`.
 
-Each batch is reconciled as the first three were (section 3), and its questions of
+Each batch is reconciled as those four were (section 3), and its questions of
 reading go to the maintainer. A later batch does not wait for the answers unless it
 depends on one.
 
