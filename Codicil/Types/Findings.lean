@@ -335,8 +335,8 @@ def FindingId.info : FindingId → Finding
               type is the question of finding F-013."
             effect := .acceptsMore }
         , { reading := "Author 2's: every boxed type other than a boxed enumeration or generic parameter \
-              has System.ValueType as its base, so rule 6 gives System.ValueType for boxed C, and \
-              not B. What is said of the first reading holds of this one: \
+              has System.ValueType as its base, so rule 6 gives System.ValueType for boxed C, \
+              whatever class C extends. What is said of the first reading holds of this one: \
               it differs from the ruled reading only for such a value, no valid program supplies \
               one, and it adds relations and removes none (argued). The question of finding F-013 is \
               apart here too."
