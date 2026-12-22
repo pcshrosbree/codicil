@@ -333,13 +333,14 @@ def FindingId.info : FindingId → Finding
       summary := "The informative §I.12.1.4 says that binary operations other than add and sub \
         \"require that both operands be of the same type\". The tables admit int32 with native \
         int for mul, and, or, xor and ceq, native int with & for ceq, and a shift of any of the \
-        three integer types by an int32 or a native int."
+        three integer types by an int32 or a native int. The branches on two operands read the \
+        same table as ceq, and the question is the same for them."
       workingChoice := "The tables decide. Each instruction's section refers to its table, and \
         §III.1.1.1 agrees: \"Native-size integers can be combined with 4-byte integers using any \
         of the normal arithmetic instructions\"."
       alternatives :=
-        [ { reading := "Two operands of different types make mul, and, or, xor, shl and ceq \
-              invalid."
+        [ { reading := "Two operands of different types make mul, and, or, xor, shl, ceq and \
+              the branches on two operands invalid."
             effect := .rejectsMore } ] }
   | .shiftTable =>
     { number := 127
@@ -383,11 +384,11 @@ def FindingId.info : FindingId → Finding
               this reading reject more. §III.3.34 says that its value \"shall be of type int32\", \
               and that \"The stack shall contain exactly one item (of type int32).\" On those \
               words as printed, the native int that this reading has shl push is rejected there, \
-              where the int32 of the working choice is accepted. That is argued, and not proved in \
-              the library. The rule for endfilter is not written yet. Two sections do not settle the matter for themselves: §III.3.18 says \
+              where the int32 of the working choice is accepted. The rule for endfilter does so \
+              (`Endfilter.lean`). Two sections do not settle the matter for themselves: §III.3.18 says \
               of brtrue \"value (of type native int)\", where §III.3.17 names both types for \
               brfalse, and §III.3.66 gives no type for the value that switch takes. The rules \
-              for them are not written either."
+              for the three accept both types (findings F-204 and F-207)."
             effect := .rejectsMore }
         , { reading := "Only what both tables admit is allowed: every shift of an int64 is \
               invalid."
@@ -544,10 +545,9 @@ def FindingId.info : FindingId → Finding
         [ { reading := "The printed list alone: cgt.un on two object references is invalid. \
               Author 1's reading of the table for one instruction gave this."
             effect := .rejectsMore }
-        , { reading := "The signed ordered comparisons are not allowed on two managed pointers."
-            effect := .rejectsMore } ]
-      pending := some "No clause cites this finding. It is about cgt.un and the ordered \
-        comparisons, and the library has no rule for any of them. The box lists ceq." }
+        , { reading := "The signed ordered comparisons are not allowed on two managed pointers. \
+              The branches bge, bgt, ble and blt on two managed pointers are then invalid."
+            effect := .rejectsMore } ] }
   | .floatUnsigned =>
     { number := 135
       kind := .ambiguous

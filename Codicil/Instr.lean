@@ -37,6 +37,25 @@ import Codicil.Families.Newarr
 import Codicil.Families.Newobj
 import Codicil.Families.Stelem
 import Codicil.Families.Ldtoken
+import Codicil.Families.Br
+import Codicil.Families.Brfalse
+import Codicil.Families.Brtrue
+import Codicil.Families.Beq
+import Codicil.Families.Bge
+import Codicil.Families.BgeUn
+import Codicil.Families.Bgt
+import Codicil.Families.BgtUn
+import Codicil.Families.Ble
+import Codicil.Families.BleUn
+import Codicil.Families.Blt
+import Codicil.Families.BltUn
+import Codicil.Families.BneUn
+import Codicil.Families.Switch
+import Codicil.Families.Ret
+import Codicil.Families.Throw
+import Codicil.Families.Rethrow
+import Codicil.Families.Endfilter
+import Codicil.Families.Endfinally
 import Codicil.Families.Call
 import Codicil.Families.Callvirt
 import Codicil.Families.Leave
@@ -57,8 +76,9 @@ prefixes covers the worked families only so far: `ldloc`, `call`, `callvirt`,
 `leave` and `constrained. callvirt`. Those rules are stated over any type of
 types, and so is the rule for an instruction. The rules for the loads and stores
 (`Codicil/Families/LoadsStores.lean`), for the numeric instructions
-(`Codicil/Families/Numeric.lean`) and for the instructions on objects and addresses
-(`Codicil/Families/Objects.lean`), `ldind` among them, are stated over the types of
+(`Codicil/Families/Numeric.lean`), for the instructions on objects and addresses
+(`Codicil/Families/Objects.lean`), `ldind` among them, and for the branches and the other
+transfers of control (`Codicil/Families/Branches.lean`), but for `leave`, are stated over the types of
 `Codicil/Types/`, and are not among the operations here: their clauses are listed, and each
 rule is run in its own module.
 
@@ -77,12 +97,13 @@ inductive Prefix where
   deriving DecidableEq, Repr
 
 /-- The decoded instructions written so far. Short and long encodings decode to
-the same value: `ldloc.0`, `ldloc.s 0` and `ldloc 0` are all `ldloc 0`. -/
+the same value: `ldloc.0`, `ldloc.s 0` and `ldloc 0` are all `ldloc 0`. The exception is
+`leave`, which keeps its form, since the form limits the offset. -/
 inductive Op where
   | ldloc (index : Nat)
   | call (token : Nat)
   | callvirt (token : Nat)
-  | leave (target : Nat)
+  | leave (form : Branches.OffsetForm) (offset : Int)
   deriving DecidableEq, Repr
 
 /-- An instruction with its prefixes. "An instruction having one or more prefixes
@@ -112,12 +133,25 @@ structure Env (Ty : Type) where
   typeOf : Nat → Option Ty
   /-- What a metadata token refers to, when it refers to a method. -/
   callee : Nat → Option (Calls.Callee Ty)
-  /-- Is the address the first byte of an instruction of this method? -/
-  isInstr : Nat → Bool
+  /-- The addresses at which the instructions of this method begin. -/
+  code : Exceptions.Code
   /-- The method's exception table. -/
-  entries : List Leave.Entry
+  table : Exceptions.Table Nat
+  /-- The addresses within the sequences that create a delegate, other than the first of
+  each. -/
+  interior : List Nat
+  /-- The address of the instruction after the one at an address. -/
+  nextOf : Nat → Nat
 
 attribute [instance] Env.decVerifierAssignable
+
+/-- What `leave` reads, at address `pc`. -/
+def Env.site {Ty : Type} (E : Env Ty) (pc : Nat) : Branches.Site Nat where
+  code := E.code
+  table := E.table
+  interior := E.interior
+  address := pc
+  next := E.nextOf pc
 
 /-! ## One type of finding and one type of clause -/
 
@@ -130,6 +164,7 @@ inductive FindingId where
   | loadsStores (f : LoadsStores.FindingId)
   | numeric (f : Numeric.FindingId)
   | objects (f : Objects.FindingId)
+  | branches (f : Branches.FindingId)
   | call (f : Call.FindingId)
   | callvirt (f : Callvirt.FindingId)
   | leave (f : Leave.FindingId)
@@ -163,6 +198,14 @@ def FindingId.ofObjectsCited : Objects.Cited → FindingId
   | .loads f => .loadsStores f
   | .numeric f => .numeric f
 
+/-- A finding that a clause of one of the branches and other transfers of control cites, under
+the module that states it. -/
+def FindingId.ofBranchesCited : Branches.Cited → FindingId
+  | .own f => .branches f
+  | .numeric f => .numeric f
+  | .shared f => .ofCited f
+  | .exceptions f => .exceptions f
+
 /-- The findings of the library, in parts: those of each group of shared clauses,
 of each family, of the augments document, those no module owns yet, and those of
 the shared definitions of exception handling and of the types. The
@@ -176,6 +219,7 @@ def findingParts : List (List FindingId) :=
   , (Findings.all (F := LoadsStores.FindingId)).map .loadsStores
   , (Findings.all (F := Numeric.FindingId)).map .numeric
   , (Findings.all (F := Objects.FindingId)).map .objects
+  , (Findings.all (F := Branches.FindingId)).map .branches
   , (Findings.all (F := Call.FindingId)).map .call
   , (Findings.all (F := Callvirt.FindingId)).map .callvirt
   , (Findings.all (F := Leave.FindingId)).map .leave
@@ -194,6 +238,7 @@ instance : Findings FindingId where
     | .loadsStores f => Findings.info f
     | .numeric f => Findings.info f
     | .objects f => Findings.info f
+    | .branches f => Findings.info f
     | .call f => Findings.info f
     | .callvirt f => Findings.info f
     | .leave f => Findings.info f
@@ -241,6 +286,25 @@ inductive Clause where
   | newobj (c : Newobj.Clause)
   | stelem (c : Stelem.Clause)
   | ldtoken (c : Ldtoken.Clause)
+  | br (c : Br.Clause)
+  | brfalse (c : Brfalse.Clause)
+  | brtrue (c : Brtrue.Clause)
+  | beq (c : Beq.Clause)
+  | bge (c : Bge.Clause)
+  | bgeUn (c : BgeUn.Clause)
+  | bgt (c : Bgt.Clause)
+  | bgtUn (c : BgtUn.Clause)
+  | ble (c : Ble.Clause)
+  | bleUn (c : BleUn.Clause)
+  | blt (c : Blt.Clause)
+  | bltUn (c : BltUn.Clause)
+  | bneUn (c : BneUn.Clause)
+  | switch (c : Switch.Clause)
+  | ret (c : Ret.Clause)
+  | throw (c : Throw.Clause)
+  | rethrow (c : Rethrow.Clause)
+  | endfilter (c : Endfilter.Clause)
+  | endfinally (c : Endfinally.Clause)
   | call (c : Call.Clause)
   | callvirt (c : Callvirt.Clause)
   | leave (c : Leave.Clause)
@@ -293,6 +357,25 @@ def clauseParts : List (List Clause) :=
   , Clause.of .newobj
   , Clause.of .stelem
   , Clause.of .ldtoken
+  , Clause.of .br
+  , Clause.of .brfalse
+  , Clause.of .brtrue
+  , Clause.of .beq
+  , Clause.of .bge
+  , Clause.of .bgeUn
+  , Clause.of .bgt
+  , Clause.of .bgtUn
+  , Clause.of .ble
+  , Clause.of .bleUn
+  , Clause.of .blt
+  , Clause.of .bltUn
+  , Clause.of .bneUn
+  , Clause.of .switch
+  , Clause.of .ret
+  , Clause.of .throw
+  , Clause.of .rethrow
+  , Clause.of .endfilter
+  , Clause.of .endfinally
   , Clause.of .call
   , Clause.of .callvirt
   , Clause.of .leave
@@ -336,9 +419,29 @@ instance : Clauses Clause FindingId where
     | .newobj c => (Clauses.info c).map .ofObjectsCited
     | .stelem c => (Clauses.info c).map .ofObjectsCited
     | .ldtoken c => (Clauses.info c).map .ofObjectsCited
+    | .br c => (Clauses.info c).map .ofBranchesCited
+    | .brfalse c => (Clauses.info c).map .ofBranchesCited
+    | .brtrue c => (Clauses.info c).map .ofBranchesCited
+    | .beq c => (Clauses.info c).map .ofBranchesCited
+    | .bge c => (Clauses.info c).map .ofBranchesCited
+    | .bgeUn c => (Clauses.info c).map .ofBranchesCited
+    | .bgt c => (Clauses.info c).map .ofBranchesCited
+    | .bgtUn c => (Clauses.info c).map .ofBranchesCited
+    | .ble c => (Clauses.info c).map .ofBranchesCited
+    | .bleUn c => (Clauses.info c).map .ofBranchesCited
+    | .blt c => (Clauses.info c).map .ofBranchesCited
+    | .bltUn c => (Clauses.info c).map .ofBranchesCited
+    | .bneUn c => (Clauses.info c).map .ofBranchesCited
+    | .switch c => (Clauses.info c).map .ofBranchesCited
+    | .ret c => (Clauses.info c).map .ofBranchesCited
+    | .throw c => (Clauses.info c).map .ofBranchesCited
+    | .rethrow c => (Clauses.info c).map .ofBranchesCited
+    | .endfilter c => (Clauses.info c).map .ofBranchesCited
+    | .endfinally c => (Clauses.info c).map .ofBranchesCited
     | .call c => (Clauses.info c).map (WithGroup.elim FindingId.calls FindingId.call)
     | .callvirt c => (Clauses.info c).map (WithGroup.elim FindingId.calls FindingId.callvirt)
-    | .leave c => (Clauses.info c).map .leave
+    | .leave c =>
+      (Clauses.info c).map (WithGroup.elim FindingId.ofBranchesCited FindingId.leave)
     | .ldind c => (Clauses.info c).map .ofObjectsCited
     | .constrained c =>
       (Clauses.info c).map (WithGroup.elim FindingId.calls FindingId.constrained)
@@ -369,7 +472,7 @@ def Op.shape : Op → Shape Clause
   | .ldloc _ => Ldloc.shape.map .ldloc
   | .call _ => Call.shape.map .call
   | .callvirt _ => Callvirt.shape.map .callvirt
-  | .leave _ => Leave.shape.map .leave
+  | .leave _ _ => Leave.shape.map .leave
 
 def Base.shape : Base → Shape Clause
   | .plain op => op.shape
@@ -386,7 +489,7 @@ def opRule (pc : Nat) (s : State Ty) : (op : Op) → Rule Clause (Succ Ty) op.sh
   | .callvirt token =>
     (Callvirt.rule E.pointee E.VerifierAssignableTo E.intermediate (E.callee token) s).map
       Clause.callvirt
-  | .leave target => (Leave.rule E.isInstr E.entries pc target s).map Clause.leave
+  | .leave form offset => (Leave.rule form offset (E.site pc) s).map Clause.leave
 
 def baseRule (pc : Nat) (s : State Ty) : (b : Base) → Rule Clause (Succ Ty) b.shape
   | .plain op => opRule E pc s op
@@ -402,7 +505,7 @@ end
 of that section. Of the instructions with a rule, `ldind`, `stind`, `ldobj`, `stfld` and `ldsfld`
 are, and their rules are stated over the types of `Codicil/Types/`. -/
 def Op.volatileMayPrecede : Op → Bool
-  | .ldloc _ | .call _ | .callvirt _ | .leave _ => false
+  | .ldloc _ | .call _ | .callvirt _ | .leave _ _ => false
 
 /-- May `constrained.` precede the operation? Only `callvirt`, of the forms
 written so far. -/
@@ -561,8 +664,10 @@ def E : Env Toy where
   callee
     | 2 => some onObject
     | _ => none
-  isInstr _ := true
-  entries := []
+  code := ⟨List.range 8, 8⟩
+  table := []
+  interior := []
+  nextOf pc := pc + 1
 
 /-- The checker on an instruction with the given prefixes; the stack is written
 top first. -/
@@ -631,6 +736,11 @@ example :
 example :
     (run [.volatile, .constrained 1] (.callvirt 2) [.int32, .byref .value]).failed
       = [.prefixes (.permitted .volatile), .prefixes .together] := by decide
+
+-- leave reads the instructions of the method through the rule for an instruction: from the address 0
+-- to 6, and to 8, where none begins.
+example : run [] (.leave .short 5) [.int32] = .ok (.branchTo 6 ⟨[]⟩) := by decide
+example : (run [] (.leave .short 7) [.int32]).failed = [.leave .target] := by decide
 
 -- The order in which the prefixes stand is not read.
 example :

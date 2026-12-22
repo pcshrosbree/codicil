@@ -62,6 +62,25 @@ def families : List (Family Clause) :=
   , Newobj.family.map .newobj
   , Stelem.family.map .stelem
   , Ldtoken.family.map .ldtoken
+  , Br.family.map .br
+  , Brfalse.family.map .brfalse
+  , Brtrue.family.map .brtrue
+  , Beq.family.map .beq
+  , Bge.family.map .bge
+  , BgeUn.family.map .bgeUn
+  , Bgt.family.map .bgt
+  , BgtUn.family.map .bgtUn
+  , Ble.family.map .ble
+  , BleUn.family.map .bleUn
+  , Blt.family.map .blt
+  , BltUn.family.map .bltUn
+  , BneUn.family.map .bneUn
+  , Switch.family.map .switch
+  , Ret.family.map .ret
+  , Throw.family.map .throw
+  , Rethrow.family.map .rethrow
+  , Endfilter.family.map .endfilter
+  , Endfinally.family.map .endfinally
   , Call.family.map .call
   , Callvirt.family.map .callvirt
   , Leave.family.map .leave
@@ -264,6 +283,63 @@ theorem every_clause_listed (c : Clause) :
   | ldtoken c =>
     exact .inr (listed_of_part .ldtoken (by simp [clauseParts, Clause.of]) c
       (by cases c <;> (try (rename_i g; cases g)) <;> decide))
+  | br c =>
+    exact .inr (listed_of_part .br (by simp [clauseParts, Clause.of]) c
+      (by cases c <;> (try (rename_i g; cases g)) <;> decide))
+  | brfalse c =>
+    exact .inr (listed_of_part .brfalse (by simp [clauseParts, Clause.of]) c
+      (by cases c <;> (try (rename_i g; cases g)) <;> decide))
+  | brtrue c =>
+    exact .inr (listed_of_part .brtrue (by simp [clauseParts, Clause.of]) c
+      (by cases c <;> (try (rename_i g; cases g)) <;> decide))
+  | beq c =>
+    exact .inr (listed_of_part .beq (by simp [clauseParts, Clause.of]) c
+      (by cases c <;> (try (rename_i g; cases g)) <;> decide))
+  | bge c =>
+    exact .inr (listed_of_part .bge (by simp [clauseParts, Clause.of]) c
+      (by cases c <;> (try (rename_i g; cases g)) <;> decide))
+  | bgeUn c =>
+    exact .inr (listed_of_part .bgeUn (by simp [clauseParts, Clause.of]) c
+      (by cases c <;> (try (rename_i g; cases g)) <;> decide))
+  | bgt c =>
+    exact .inr (listed_of_part .bgt (by simp [clauseParts, Clause.of]) c
+      (by cases c <;> (try (rename_i g; cases g)) <;> decide))
+  | bgtUn c =>
+    exact .inr (listed_of_part .bgtUn (by simp [clauseParts, Clause.of]) c
+      (by cases c <;> (try (rename_i g; cases g)) <;> decide))
+  | ble c =>
+    exact .inr (listed_of_part .ble (by simp [clauseParts, Clause.of]) c
+      (by cases c <;> (try (rename_i g; cases g)) <;> decide))
+  | bleUn c =>
+    exact .inr (listed_of_part .bleUn (by simp [clauseParts, Clause.of]) c
+      (by cases c <;> (try (rename_i g; cases g)) <;> decide))
+  | blt c =>
+    exact .inr (listed_of_part .blt (by simp [clauseParts, Clause.of]) c
+      (by cases c <;> (try (rename_i g; cases g)) <;> decide))
+  | bltUn c =>
+    exact .inr (listed_of_part .bltUn (by simp [clauseParts, Clause.of]) c
+      (by cases c <;> (try (rename_i g; cases g)) <;> decide))
+  | bneUn c =>
+    exact .inr (listed_of_part .bneUn (by simp [clauseParts, Clause.of]) c
+      (by cases c <;> (try (rename_i g; cases g)) <;> decide))
+  | switch c =>
+    exact .inr (listed_of_part .switch (by simp [clauseParts, Clause.of]) c
+      (by cases c <;> (try (rename_i g; cases g)) <;> decide))
+  | ret c =>
+    exact .inr (listed_of_part .ret (by simp [clauseParts, Clause.of]) c
+      (by cases c <;> (try (rename_i g; cases g)) <;> decide))
+  | throw c =>
+    exact .inr (listed_of_part .throw (by simp [clauseParts, Clause.of]) c
+      (by cases c <;> (try (rename_i g; cases g)) <;> decide))
+  | rethrow c =>
+    exact .inr (listed_of_part .rethrow (by simp [clauseParts, Clause.of]) c
+      (by cases c <;> (try (rename_i g; cases g)) <;> decide))
+  | endfilter c =>
+    exact .inr (listed_of_part .endfilter (by simp [clauseParts, Clause.of]) c
+      (by cases c <;> (try (rename_i g; cases g)) <;> decide))
+  | endfinally c =>
+    exact .inr (listed_of_part .endfinally (by simp [clauseParts, Clause.of]) c
+      (by cases c <;> (try (rename_i g; cases g)) <;> decide))
   | callvirt c =>
     exact .inr (listed_of_part .callvirt (by simp [clauseParts, Clause.of]) c
       (by cases c <;> (try (rename_i g; cases g)) <;> decide))
@@ -298,6 +374,8 @@ theorem every_finding_listed (x : FindingId) : x ∈ Findings.all (F := FindingI
     exact finding_listed_of_part .numeric (by simp [findingParts]) x (by cases x <;> decide)
   | objects x =>
     exact finding_listed_of_part .objects (by simp [findingParts]) x (by cases x <;> decide)
+  | branches x =>
+    exact finding_listed_of_part .branches (by simp [findingParts]) x (by cases x <;> decide)
   | call x =>
     exact finding_listed_of_part .call (by simp [findingParts]) x (by cases x <;> decide)
   | callvirt x =>
@@ -341,7 +419,9 @@ theorem every_clause_has_a_line :
   simp only [clauseParts, List.mem_cons, List.not_mem_nil, or_false] at h
   rcases h with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
     | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-    | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+    | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+    | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+    | rfl | rfl | rfl
   · rw [List.all_eq_true]
     intro c hc
     simp only [Bool.or_eq_true]
@@ -380,6 +460,25 @@ theorem every_clause_has_a_line :
   · exact line_in_families _ (by simp [families]) _ (on_lines_part Newobj.family .newobj Newobj.eachClauseOnce)
   · exact line_in_families _ (by simp [families]) _ (on_lines_part Stelem.family .stelem Stelem.eachClauseOnce)
   · exact line_in_families _ (by simp [families]) _ (on_lines_part Ldtoken.family .ldtoken Ldtoken.eachClauseOnce)
+  · exact line_in_families _ (by simp [families]) _ (on_lines_part Br.family .br Br.eachClauseOnce)
+  · exact line_in_families _ (by simp [families]) _ (on_lines_part Brfalse.family .brfalse Brfalse.eachClauseOnce)
+  · exact line_in_families _ (by simp [families]) _ (on_lines_part Brtrue.family .brtrue Brtrue.eachClauseOnce)
+  · exact line_in_families _ (by simp [families]) _ (on_lines_part Beq.family .beq Beq.eachClauseOnce)
+  · exact line_in_families _ (by simp [families]) _ (on_lines_part Bge.family .bge Bge.eachClauseOnce)
+  · exact line_in_families _ (by simp [families]) _ (on_lines_part BgeUn.family .bgeUn BgeUn.eachClauseOnce)
+  · exact line_in_families _ (by simp [families]) _ (on_lines_part Bgt.family .bgt Bgt.eachClauseOnce)
+  · exact line_in_families _ (by simp [families]) _ (on_lines_part BgtUn.family .bgtUn BgtUn.eachClauseOnce)
+  · exact line_in_families _ (by simp [families]) _ (on_lines_part Ble.family .ble Ble.eachClauseOnce)
+  · exact line_in_families _ (by simp [families]) _ (on_lines_part BleUn.family .bleUn BleUn.eachClauseOnce)
+  · exact line_in_families _ (by simp [families]) _ (on_lines_part Blt.family .blt Blt.eachClauseOnce)
+  · exact line_in_families _ (by simp [families]) _ (on_lines_part BltUn.family .bltUn BltUn.eachClauseOnce)
+  · exact line_in_families _ (by simp [families]) _ (on_lines_part BneUn.family .bneUn BneUn.eachClauseOnce)
+  · exact line_in_families _ (by simp [families]) _ (on_lines_part Switch.family .switch Switch.eachClauseOnce)
+  · exact line_in_families _ (by simp [families]) _ (on_lines_part Ret.family .ret Ret.eachClauseOnce)
+  · exact line_in_families _ (by simp [families]) _ (on_lines_part Throw.family .throw Throw.eachClauseOnce)
+  · exact line_in_families _ (by simp [families]) _ (on_lines_part Rethrow.family .rethrow Rethrow.eachClauseOnce)
+  · exact line_in_families _ (by simp [families]) _ (on_lines_part Endfilter.family .endfilter Endfilter.eachClauseOnce)
+  · exact line_in_families _ (by simp [families]) _ (on_lines_part Endfinally.family .endfinally Endfinally.eachClauseOnce)
   · exact line_in_families _ (by simp [families]) _ (on_lines_part Call.family .call Call.eachClauseOnce)
   · exact line_in_families _ (by simp [families]) _ (on_lines_part Callvirt.family .callvirt Callvirt.eachClauseOnce)
   · exact line_in_families _ (by simp [families]) _ (on_lines_part Leave.family .leave Leave.eachClauseOnce)
@@ -408,7 +507,9 @@ theorem every_clause_sourced :
   simp only [clauseParts, List.mem_cons, List.not_mem_nil, or_false] at h
   rcases h with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
     | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-    | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+    | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+    | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+    | rfl | rfl | rfl
   · exact sourced_part .prefixes .prefixes (fun _ => rfl) Prefixes.sourced
   · exact sourced_part .ldloc .ldloc (fun _ => rfl) Ldloc.sourced
   · exact sourced_part .ldloca .ofCited (fun _ => rfl) Ldloca.sourced
@@ -444,9 +545,28 @@ theorem every_clause_sourced :
   · exact sourced_part .newobj .ofObjectsCited (fun _ => rfl) Newobj.sourced
   · exact sourced_part .stelem .ofObjectsCited (fun _ => rfl) Stelem.sourced
   · exact sourced_part .ldtoken .ofObjectsCited (fun _ => rfl) Ldtoken.sourced
+  · exact sourced_part .br .ofBranchesCited (fun _ => rfl) Br.sourced
+  · exact sourced_part .brfalse .ofBranchesCited (fun _ => rfl) Brfalse.sourced
+  · exact sourced_part .brtrue .ofBranchesCited (fun _ => rfl) Brtrue.sourced
+  · exact sourced_part .beq .ofBranchesCited (fun _ => rfl) Beq.sourced
+  · exact sourced_part .bge .ofBranchesCited (fun _ => rfl) Bge.sourced
+  · exact sourced_part .bgeUn .ofBranchesCited (fun _ => rfl) BgeUn.sourced
+  · exact sourced_part .bgt .ofBranchesCited (fun _ => rfl) Bgt.sourced
+  · exact sourced_part .bgtUn .ofBranchesCited (fun _ => rfl) BgtUn.sourced
+  · exact sourced_part .ble .ofBranchesCited (fun _ => rfl) Ble.sourced
+  · exact sourced_part .bleUn .ofBranchesCited (fun _ => rfl) BleUn.sourced
+  · exact sourced_part .blt .ofBranchesCited (fun _ => rfl) Blt.sourced
+  · exact sourced_part .bltUn .ofBranchesCited (fun _ => rfl) BltUn.sourced
+  · exact sourced_part .bneUn .ofBranchesCited (fun _ => rfl) BneUn.sourced
+  · exact sourced_part .switch .ofBranchesCited (fun _ => rfl) Switch.sourced
+  · exact sourced_part .ret .ofBranchesCited (fun _ => rfl) Ret.sourced
+  · exact sourced_part .throw .ofBranchesCited (fun _ => rfl) Throw.sourced
+  · exact sourced_part .rethrow .ofBranchesCited (fun _ => rfl) Rethrow.sourced
+  · exact sourced_part .endfilter .ofBranchesCited (fun _ => rfl) Endfilter.sourced
+  · exact sourced_part .endfinally .ofBranchesCited (fun _ => rfl) Endfinally.sourced
   · exact sourced_part .call (WithGroup.elim FindingId.calls FindingId.call) (fun _ => rfl) Call.sourced
   · exact sourced_part .callvirt (WithGroup.elim FindingId.calls FindingId.callvirt) (fun _ => rfl) Callvirt.sourced
-  · exact sourced_part .leave .leave (fun _ => rfl) Leave.sourced
+  · exact sourced_part .leave (WithGroup.elim FindingId.ofBranchesCited FindingId.leave) (fun _ => rfl) Leave.sourced
   · exact sourced_part .ldind .ofObjectsCited (fun _ => rfl) Ldind.sourced
   · exact sourced_part .constrained (WithGroup.elim FindingId.calls FindingId.constrained) (fun _ => rfl) Constrained.sourced
 
@@ -469,7 +589,7 @@ theorem pending_reasons_given :
   refine all_flatten_of findingParts _ fun part h => ?_
   simp only [findingParts, List.mem_cons, List.not_mem_nil, or_false] at h
   rcases h with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-    | rfl <;> decide
+    | rfl | rfl <;> decide
 
 /-- Every place in the augments document that a finding is about names a heading
 that is in the table, under its area, and, where it names a section, one that the
@@ -481,7 +601,7 @@ theorem finding_places_known :
   refine all_flatten_of findingParts _ fun part h => ?_
   simp only [findingParts, List.mem_cons, List.not_mem_nil, or_false] at h
   rcases h with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-    | rfl <;> decide
+    | rfl | rfl <;> decide
 
 /-- The clauses of the five families that can cite the findings of `LoadsStores.Cited`. -/
 def slotClauses : List Clause :=
@@ -500,7 +620,18 @@ def objectClauses : List Clause :=
     ++ Clause.of .stind ++ Clause.of .newarr ++ Clause.of .newobj ++ Clause.of .stelem
     ++ Clause.of .ldtoken
 
-/-- The clauses that can cite a finding. A clause's sources can name only the
+/-- The clauses of the ten branches on two operands, which read Table III.4. -/
+def compareBranchClauses : List Clause :=
+  Clause.of .beq ++ Clause.of .bge ++ Clause.of .bgeUn ++ Clause.of .bgt ++ Clause.of .bgtUn
+    ++ Clause.of .ble ++ Clause.of .bleUn ++ Clause.of .blt ++ Clause.of .bltUn ++ Clause.of .bneUn
+
+/-- The clauses of the other branches and transfers of control that can cite a finding on the kind
+of an operand. -/
+def operandClauses : List Clause :=
+  Clause.of .brfalse ++ Clause.of .brtrue ++ Clause.of .switch ++ Clause.of .throw
+    ++ Clause.of .endfilter
+
+/-- The clauses that can cite a finding, in parts. A clause's sources can name only the
 findings of its own family and of the groups its family uses, so a finding of a
 family can be cited only by that family's clauses, a finding of the group for calls
 only by the clauses of the families that use the group, and a finding of the loads and
@@ -510,31 +641,53 @@ findings of the shared definitions on types and those of `ldind` and `ldloc`. A 
 numeric instructions can be cited by the clauses of those nine families, and those of `add` and
 `sub` can also cite the findings of `ldind`. The clauses of the instructions on objects and
 addresses cite findings of the type `Objects.Cited`: their own, those of `ldind`, of the loads and
-stores, of the numeric instructions, and of the shared definitions on types. No clause can
-name a finding of the augments document, one that no module owns, or one of the shared
-definitions on exception handling. `citers_complete` proves that this leaves no citing
+stores, of the numeric instructions, and of the shared definitions on types. The clauses of the
+branches and the other transfers of control can cite the findings of
+`Codicil/Families/Branches.lean`; those of them that ask for the kind of an operand can cite the
+findings of the numeric instructions as well; those of `ret`, which tests verifier-assignable-to,
+the findings that this depends on; and those that read the exception table, the findings of the
+shared definitions on exception handling. No clause can
+name a finding of the augments document, or one that no module owns. `citers_complete` proves that this leaves no citing
 clause out. -/
-def FindingId.citers : FindingId → List Clause
-  | .prefixes _ => prefixClauses
-  | .calls _ => Clause.of .call ++ Clause.of .callvirt ++ Clause.of .constrained
-  | .ldloc _ => Clause.of .ldloc ++ slotClauses
+def FindingId.citerParts : FindingId → List (List Clause)
+  | .prefixes _ => [prefixClauses]
+  | .calls _ => [Clause.of .call, Clause.of .callvirt, Clause.of .constrained]
+  | .ldloc _ => [Clause.of .ldloc, slotClauses]
   | .loadsStores _ =>
-    slotClauses ++ Clause.of .ldcI4 ++ Clause.of .ldcI8 ++ Clause.of .ldnull
-      ++ Clause.of .ldstr ++ Clause.of .dup ++ Clause.of .pop ++ Clause.of .nop
-      ++ objectClauses
-  | .numeric _ => numericClauses ++ objectClauses
-  | .objects _ => objectClauses
-  | .call _ => Clause.of .call
-  | .callvirt _ => Clause.of .callvirt
-  | .leave _ => Clause.of .leave
-  | .ldind _ => objectClauses ++ slotClauses ++ Clause.of .add ++ Clause.of .sub
-  | .constrained _ => Clause.of .constrained
-  | .types _ => slotClauses ++ objectClauses
-  | .augments _ | .unowned _ | .exceptions _ => []
+    [ slotClauses
+    , Clause.of .ldcI4 ++ Clause.of .ldcI8 ++ Clause.of .ldnull ++ Clause.of .ldstr
+      ++ Clause.of .dup ++ Clause.of .pop ++ Clause.of .nop
+    , objectClauses ]
+  | .numeric _ => [numericClauses, objectClauses, compareBranchClauses, operandClauses]
+  | .objects _ => [objectClauses]
+  | .branches _ =>
+    [ compareBranchClauses, operandClauses
+    , Clause.of .br ++ Clause.of .ret ++ Clause.of .rethrow ++ Clause.of .endfinally
+      ++ Clause.of .leave ]
+  | .call _ => [Clause.of .call]
+  | .callvirt _ => [Clause.of .callvirt]
+  | .leave _ => [Clause.of .leave]
+  | .ldind _ => [objectClauses, slotClauses, Clause.of .add ++ Clause.of .sub, Clause.of .ret]
+  | .constrained _ => [Clause.of .constrained]
+  | .types _ => [slotClauses, objectClauses, Clause.of .ret]
+  | .exceptions _ =>
+    [ compareBranchClauses
+    , Clause.of .br ++ Clause.of .brfalse ++ Clause.of .brtrue ++ Clause.of .switch
+    , Clause.of .throw ++ Clause.of .rethrow ++ Clause.of .endfinally ++ Clause.of .leave ]
+  | .augments _ | .unowned _ => []
 
-/-- Does some clause cite the finding? -/
+/-- The clauses that can cite a finding, as one list. -/
+def FindingId.citers (x : FindingId) : List Clause := x.citerParts.flatten
+
+/-- Does some clause cite the finding? The parts are looked through one by one, so that the cost
+does not grow with the length of one list. -/
 def FindingId.cited (x : FindingId) : Bool :=
-  x.citers.any fun c => (Clauses.findingsOf c).contains x
+  x.citerParts.any fun part => part.any fun c => (Clauses.findingsOf c).contains x
+
+/-- `FindingId.cited` looks among all the clauses that can cite the finding. -/
+theorem FindingId.cited_eq (x : FindingId) :
+    x.cited = x.citers.any fun c => (Clauses.findingsOf c).contains x := by
+  simp only [FindingId.cited, FindingId.citers, List.any_flatten]
 
 /-- Every clause that cites a finding is among the clauses that can cite it.
 Proved for the clauses of each part. -/
@@ -545,7 +698,9 @@ theorem citers_complete :
   simp only [clauseParts, List.mem_cons, List.not_mem_nil, or_false] at h
   rcases h with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
     | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-    | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> decide
+    | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+    | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+    | rfl | rfl | rfl <;> decide
 
 /-- Every finding is cited by a clause, or says why none cites it yet; and none
 does both. Proved for the findings of each part, against the clauses that can
@@ -556,7 +711,7 @@ theorem findings_cited_or_pending :
   refine all_flatten_of findingParts _ fun part h => ?_
   simp only [findingParts, List.mem_cons, List.not_mem_nil, or_false] at h
   rcases h with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-    | rfl <;> decide
+    | rfl | rfl <;> decide
 
 /-- No clause cites a finding one of whose readings has an effect that is not
 established. When a rule first needs such a finding, the effect is worked out in
@@ -568,7 +723,7 @@ theorem cited_findings_have_established_effects :
   refine all_flatten_of findingParts _ fun part h => ?_
   simp only [findingParts, List.mem_cons, List.not_mem_nil, or_false] at h
   rcases h with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-    | rfl <;> decide
+    | rfl | rfl <;> decide
 
 /-! ## Rulings -/
 
@@ -631,6 +786,40 @@ def boxedParameterPoint : String :=
     ldflda. The note of §II.9.11 supposes that such an access is possible once the value is boxed. \
     Finding F-152."
 
+/-- The open point on the uninitialized `this`, for the branches and other transfers of control that
+take the mark. -/
+def uninitThisOpenPoint : String :=
+  "Whether an uninitialized this may be used here is not settled (finding F-202). The \
+   working choice follows the words \"No operations can be performed\" of §III.1.8.1.4. The \
+   state carries no mark for such a value: the rule takes the mark as an input, which the \
+   judgment on a whole method, not written yet, is to supply."
+
+/-- The open point on the method pointer, for the branches and `switch`. -/
+def methodPointerOpenPoint : String :=
+  "Whether a method pointer may be the operand here is not settled (finding F-121). The rule \
+   makes the instruction invalid. The drafts of both authors of this rule took the pointer as a \
+   native int."
+
+/-- The open point on fall through, for the conditional branches and `switch`. -/
+def fallThroughOpenPoint : String :=
+  "The rule does not state the conditions on fall through: that control does not fall into a \
+   filter or a handler, or out of a protected block, a filter or a handler, and that it falls \
+   into a protected block only with an empty stack (§I.12.4.2.8.1 and the last note of \
+   §I.12.4.2.8.2.7). They bind every instruction that falls through, and are for the judgment \
+   on a whole method, which is not written yet."
+
+/-- The open point on the sequences that create a delegate. -/
+def delegateOpenPoint : String :=
+  "Which addresses lie within a sequence that creates a delegate is an input of the rule. The \
+   judgment on a whole method, not written yet, is to read them off the instructions."
+
+/-- The points that are open for the eight ordering branches. -/
+def orderingOpenPoints : List String :=
+  [ methodPointerOpenPoint, fallThroughOpenPoint, delegateOpenPoint ]
+
+/-- The points that are open for `beq` and `bne.un`. -/
+def equalityOpenPoints : List String := uninitThisOpenPoint :: orderingOpenPoints
+
 /-- The open points against each family's rule, by the family's name. -/
 def openPoints : List (String × List String) :=
   [ ("stloc",
@@ -690,6 +879,7 @@ def openPoints : List (String × List String) :=
          leave within a filter, a fault handler or a finally handler. The rule follows \
          §I.12.4.2.8.2.8 alone and accepts such a leave when its target is within the same \
          region. Finding F-020."
+      , delegateOpenPoint
       , "Finding F-005 says that its readings of \"disjoint\" agree on every exception table \
          that §I.12.4.2.7 allows. That is argued in the finding and is not proved in the \
          library. The rule does not check the table against §I.12.4.2.7." ])
@@ -761,7 +951,7 @@ def openPoints : List (String × List String) :=
   , ("ceq", numericOpenPoints ++
       [ "Table III.4, which this rule reads for ceq, has a box for two object references whose \
          list leaves out cgt.un and whose footnote admits it. The table is read with the \
-         footnote. No rule depends on it yet. Finding F-134." ])
+         footnote. ceq does not depend on it. Finding F-134." ])
   , ("conv", numericOpenPoints)
   , ("box", [objectMarkPoint "F-140"])
   , ("initobj", [widthPoint "F-144"])
@@ -794,7 +984,45 @@ def openPoints : List (String × List String) :=
   , ("stelem", [objectMarkPoint "F-140"])
   , ("ldtoken",
       [ "Whether a token may name a literal field is not settled (finding F-175). The rule accepts \
-         one, and does not read whether the field is literal." ]) ]
+         one, and does not read whether the field is literal." ])
+  , ("br", [ delegateOpenPoint ])
+  , ("brfalse", equalityOpenPoints)
+  , ("brtrue",
+      [ "Which types the operand may have is not settled, and is a question for the maintainer \
+         (finding F-204). §III.3.18 names native int and O. The rule also takes an int32, which \
+         §III.3.5 needs. An int64 and a managed pointer, which §III.3.17 names for brfalse, are \
+         invalid by convention C-2." ] ++ equalityOpenPoints)
+  , ("beq", equalityOpenPoints)
+  , ("bne.un", equalityOpenPoints)
+  , ("bge", orderingOpenPoints)
+  , ("bge.un", orderingOpenPoints)
+  , ("bgt", orderingOpenPoints)
+  , ("bgt.un", orderingOpenPoints)
+  , ("ble", orderingOpenPoints)
+  , ("ble.un", orderingOpenPoints)
+  , ("blt", orderingOpenPoints)
+  , ("blt.un", orderingOpenPoints)
+  , ("switch", orderingOpenPoints)
+  , ("throw", [ uninitThisOpenPoint ])
+  , ("ret",
+      [ "Whether a managed pointer or a byref-like value may be returned verifiably is not \
+         settled: two passages of the standard speak against it, and others for it. The rule makes \
+         the instruction unverifiable. Finding F-210."
+      , "The rule does not say that this of a value type does not escape through the value \
+         returned, which the augments document asks of a module that opts in. That is for the \
+         judgment on a whole method, which is not written yet. Finding F-213."
+      , "Whether a value of the wrong type is invalid or only unverifiable is to be ruled on with \
+         the parallel questions for call, stloc and starg. Finding F-209."
+      , "Whether, in a constructor, another constructor has been called on this is an input of the \
+         rule, which the judgment on a whole method is to supply."
+      , uninitThisOpenPoint ])
+  , ("rethrow",
+      [ "A rethrow in a filter within a catch handler is invalid by convention C-3, and that is \
+         to be ruled on. Finding F-061." ])
+  , ("endfilter",
+      [ "§III.3.34 asks more of a filter than this rule states: that it end with an endfilter, \
+         and that it hold no try block. These are conditions on the method and its exception \
+         table, for the judgment on a whole method." ]) ]
 
 /-- Every list of open points is for a family that exists. -/
 theorem open_points_name_families :
@@ -811,9 +1039,9 @@ each of them in turn. -/
 
 /-- The shared definitions written so far, in parts: the operand type tables, with the
 definitions the numeric instructions share; the definitions of each module of `Codicil/Types/`
-and of `Codicil/Exceptions/`; the one the loads and stores share; the forms of `conv`; and those
-of the instructions on objects and addresses, with delegate-assignable-to. The checks below are
-proved part by part. -/
+and of `Codicil/Exceptions/`; the one the loads and stores share; the forms of `conv`; those of the
+instructions on objects and addresses, with delegate-assignable-to; and what the branches share and
+`ret` adds. The checks below are proved part by part. -/
 def definitionParts : List (List Definition) :=
   [ Numeric.numericStated.map Stated.toDefinition
   , Objects.objectsStated.map Stated.toDefinition
@@ -829,7 +1057,9 @@ def definitionParts : List (List Definition) :=
   , Exceptions.wellFormedStated.map Stated.toDefinition
   , Exceptions.flowStated.map Stated.toDefinition
   , LoadsStores.loadsStoresStated.map Stated.toDefinition
-  , Conv.convStated.map Stated.toDefinition ]
+  , Conv.convStated.map Stated.toDefinition
+  , Branches.branchesStated.map Stated.toDefinition
+  , Ret.retStated.map Stated.toDefinition ]
 
 /-- The shared definitions written so far. -/
 def definitions : List Definition := definitionParts.flatten
@@ -840,8 +1070,8 @@ theorem definition_findings_listed :
     (definitions.all fun d => d.findings.all fun n => findingNumbers.contains n) = true := by
   refine all_flatten_of definitionParts _ fun part h => ?_
   simp only [definitionParts, List.mem_cons, List.not_mem_nil, or_false] at h
-  rcases h with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-      | rfl | rfl <;> decide
+  rcases h with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+    | rfl | rfl | rfl <;> decide
 
 /-- What kind of thing cites the sources. -/
 inductive CitingKind where
@@ -1281,11 +1511,67 @@ def objectsAugmentNotes : List (List AugmentNote) :=
         leaves as it is."
       [ "ldtoken" ] ]
 
+/-- The notes for the branches and the other transfers of control, one list for each heading. -/
+def branchAugmentNotes : List (List AugmentNote) :=
+  [ notesFor 434
+      "In §III.2.1 the text under this heading extends the paragraph on the boxing that the \
+        constrained. prefix does. The rule cites the opening paragraph of §III.2, on branches to \
+        what follows a prefix, which the text leaves as it is."
+      [ "br", "brfalse", "brtrue", "beq", "bge", "bge.un", "bgt", "bgt.un", "ble", "ble.un", "blt"
+      , "blt.un", "bne.un", "switch", "leave" ]
+  , notesFor 802
+      "The text under this heading permits the constrained. prefix on call and ldftn. The rule \
+        cites the opening paragraph of §III.2, on branches to what follows a prefix, which holds \
+        for every prefix and which the text leaves as it is."
+      [ "br", "brfalse", "brtrue", "beq", "bge", "bge.un", "bgt", "bgt.un", "ble", "ble.un", "blt"
+      , "blt.un", "bne.un", "switch", "leave" ]
+  , notesFor 1078
+      "The text under this heading adds a case to what a call with the constrained. prefix does \
+        when it runs. The rule cites the opening paragraph of §III.2, on branches to what follows \
+        a prefix, which the text leaves as it is."
+      [ "br", "brfalse", "brtrue", "beq", "bge", "bge.un", "bgt", "bgt.un", "ble", "ble.un", "blt"
+      , "blt.un", "bne.un", "switch", "leave" ]
+  , notesFor 1169
+      "The text under this heading replaces the note in §III.4.21 on creating zero-based, \
+        one-dimensional arrays with newobj. The rule cites the verification rules for creating a \
+        delegate, which the text leaves as they are."
+      [ "br", "brfalse", "brtrue", "beq", "bge", "bge.un", "bgt", "bgt.un", "ble", "ble.un", "blt"
+      , "blt.un", "bne.un", "switch", "leave" ]
+  , notesFor 892
+      "The text under this heading adds a relation, covariant-return-compatible-with, that \
+        governs the overriding of methods. The definitions of the underlying type, the \
+        intermediate type and a reference type, which are what is cited here, stay as they are."
+      [ "brfalse", "brtrue", "beq", "bge", "bge.un", "bgt", "bgt.un", "ble", "ble.un", "blt"
+      , "blt.un", "bne.un", "switch", "throw", "endfilter" ]
+  , notesFor 955
+      "The text under this heading changes which part of a calling convention belongs to a \
+        function pointer type. It does not change the definitions of the underlying type, the \
+        intermediate type and a reference type, which are what is cited here."
+      [ "brfalse", "brtrue", "beq", "bge", "bge.un", "bgt", "bgt.un", "ble", "ble.un", "blt"
+      , "blt.un", "bne.un", "switch", "throw", "endfilter" ]
+  , notesFor 1019
+      "The text under this heading changes only the section from which the byref constraint is \
+        referenced. It does not change the definitions of the underlying type, the \
+        intermediate type and a reference type, which are what is cited here."
+      [ "brfalse", "brtrue", "beq", "bge", "bge.un", "bgt", "bgt.un", "ble", "ble.un", "blt"
+      , "blt.un", "bne.un", "switch", "throw", "endfilter" ]
+  , notesFor 1039
+      "The text under this heading changes what a managed pointer may point to, and permits a \
+        null managed pointer. A null managed pointer is still a managed pointer. The text \
+        leaves the list of basic CLI types (§III.1.1) as it is."
+      [ "brfalse", "brtrue", "beq", "bge", "bge.un", "bgt", "bgt.un", "ble", "ble.un", "blt"
+      , "blt.un", "bne.un", "switch", "throw", "endfilter" ]
+  , notesFor 1183
+      "The text under this heading adds a kind of layout for types, and changes §II.10.1 for the \
+        attribute that names it. It does not bear on the constraints of a generic parameter \
+        (§II.10.1.7), which are what is cited here."
+      [ "ret" ] ]
+
 /-- The notes, in parts. A check looks through the parts one by one, so that its cost does not grow
 with the length of one list. -/
 def augmentNoteParts : List (List AugmentNote) :=
   ruleAugmentNotes :: (typeAugmentNotes ++ loadStoreAugmentNotes ++ numericAugmentNotes
-    ++ objectsAugmentNotes)
+    ++ objectsAugmentNotes ++ branchAugmentNotes)
 
 /-- Every note. -/
 def augmentNotes : List AugmentNote := augmentNoteParts.flatten
@@ -1305,8 +1591,42 @@ theorem Citing.overlooked_eq (u : Citing) :
         && !(augmentNotes.any fun n => n.name == u.name && n.line == a.line)).map (·.line) := by
   simp only [Citing.overlooked, augmentNotes, List.any_flatten]
 
+/-- If the notes of one part cover every heading that touches a section it cites, nothing is
+overlooked. -/
+theorem overlooked_of_part (part : List AugmentNote) (hp : ∀ n ∈ part, n ∈ augmentNotes) (u : Citing)
+    (h : (augments.filter fun a =>
+      u.touchedBy a && !u.citesAugment a
+        && !(part.any fun n => n.name == u.name && n.line == a.line)).isEmpty = true) :
+    u.overlooked.isEmpty = true := by
+  rw [Citing.overlooked_eq]
+  simp only [List.isEmpty_iff, List.map_eq_nil_iff, List.filter_eq_nil_iff] at h ⊢
+  intro a ha hc
+  apply h a ha
+  simp only [Bool.and_eq_true, Bool.not_eq_true', List.any_eq_false] at hc ⊢
+  exact ⟨hc.1, fun n hn => hc.2 n (hp n hn)⟩
+
+/-- The notes for the branches are among the notes. -/
+theorem branch_notes_listed : ∀ n ∈ branchAugmentNotes.flatten, n ∈ augmentNotes := fun n h => by
+  simp only [augmentNotes, augmentNoteParts, List.flatten_cons, List.flatten_append, List.mem_append]
+  exact .inr (.inr h)
+
 /-- No two of the things that cite the sources share a name, so a note names one. -/
 theorem citing_names_distinct : distinct (citing.map (·.name)) = true := by decide
+
+/-- No family or group overlooks an amendment. -/
+theorem rules_overlook_nothing :
+    (citingRules.all fun u => u.overlooked.isEmpty) = true := by
+  simp only [citingRules, families, List.map_cons, List.map_nil, List.cons_append,
+    List.nil_append, List.all_cons, List.all_nil, Bool.and_true, Bool.and_eq_true]
+  repeat' apply And.intro
+  all_goals decide
+
+/-- No shared definition overlooks an amendment. Proved for the definitions of each part. -/
+theorem definitions_overlook_nothing (part : List Definition) (h : part ∈ definitionParts) :
+    (part.all fun d => d.citing.overlooked.isEmpty) = true := by
+  simp only [definitionParts, List.mem_cons, List.not_mem_nil, or_false] at h
+  rcases h with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+    | rfl | rfl | rfl <;> decide
 
 /-- **No amendment is overlooked.** Where the augments document touches a section
 that a family, a group of shared clauses or a shared definition cites, it cites
@@ -1314,15 +1634,8 @@ the heading, as an amendment of a section or for what the text under it says, or
 has a note for that heading. The check is by heading: it does not show that the
 citation is of the amended section itself. `augment_note_reasons_given` checks
 that the note gives a reason; whether the reason is a good one is for a reader. -/
-theorem no_augment_overlooked : (citing.all fun u => u.overlooked.isEmpty) = true := by
-  refine citing_all_of _ ?_ fun part h => ?_
-  · simp only [citingRules, families, List.map_cons, List.map_nil, List.cons_append,
-      List.nil_append, List.all_cons, List.all_nil, Bool.and_true, Bool.and_eq_true]
-    repeat' apply And.intro
-    all_goals decide
-  · simp only [definitionParts, List.mem_cons, List.not_mem_nil, or_false] at h
-    rcases h with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-      | rfl | rfl <;> decide
+theorem no_augment_overlooked : (citing.all fun u => u.overlooked.isEmpty) = true :=
+  citing_all_of _ rules_overlook_nothing definitions_overlook_nothing
 
 /-- Every note is for something that exists and a heading that exists, and is
 needed: the heading touches a section it cites, and it does not cite the
@@ -1335,7 +1648,7 @@ theorem augment_notes_needed :
       = true := by
   simp only [augmentNotes, augmentNoteParts, List.flatten_cons, List.flatten_append, List.all_append,
     Bool.and_eq_true]
-  refine ⟨?_, ⟨⟨⟨?_, ?_⟩, ?_⟩, ?_⟩⟩
+  refine ⟨?_, ⟨⟨⟨⟨?_, ?_⟩, ?_⟩, ?_⟩, ?_⟩⟩
   · simp only [ruleAugmentNotes, List.all_cons, List.all_nil, Bool.and_true, Bool.and_eq_true]
     repeat' apply And.intro
     all_goals decide
@@ -1351,6 +1664,9 @@ theorem augment_notes_needed :
   · refine all_flatten_of objectsAugmentNotes _ fun part h => ?_
     simp only [objectsAugmentNotes, List.mem_cons, List.not_mem_nil, or_false] at h
     rcases h with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> decide
+  · refine all_flatten_of branchAugmentNotes _ fun part h => ?_
+    simp only [branchAugmentNotes, List.mem_cons, List.not_mem_nil, or_false] at h
+    rcases h with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> decide
 
 /-- Every note gives a reason. -/
 theorem augment_note_reasons_given : (augmentNotes.all fun n => n.reason != "") = true := by
@@ -1360,8 +1676,9 @@ theorem augment_note_reasons_given : (augmentNotes.all fun n => n.reason != "") 
     fun parts h => all_flatten_of parts _ (List.all_eq_true.1 h)
   simp only [augmentNotes, augmentNoteParts, List.flatten_cons, List.flatten_append, List.all_append,
     Bool.and_eq_true]
-  exact ⟨by decide, ⟨⟨⟨h typeAugmentNotes (by decide), h loadStoreAugmentNotes (by decide)⟩,
-    h numericAugmentNotes (by decide)⟩, h objectsAugmentNotes (by decide)⟩⟩
+  exact ⟨by decide, ⟨⟨⟨⟨h typeAugmentNotes (by decide), h loadStoreAugmentNotes (by decide)⟩,
+    h numericAugmentNotes (by decide)⟩, h objectsAugmentNotes (by decide)⟩,
+    h branchAugmentNotes (by decide)⟩⟩
 
 /-- Every citation of the augments document by a family, a group of shared
 clauses or a shared definition names a heading that is in the table, under its
@@ -1375,7 +1692,7 @@ theorem augment_places_known :
     repeat' apply And.intro
     all_goals decide
   · simp only [definitionParts, List.mem_cons, List.not_mem_nil, or_false] at h
-    rcases h with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-      | rfl | rfl <;> decide
+    rcases h with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+      | rfl | rfl | rfl <;> decide
 
 end Codicil

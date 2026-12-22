@@ -11,8 +11,8 @@ raised when the drafts were reconciled; where only one author raised a finding, 
 says so, and the other author's draft took the same side without a finding unless
 the finding says otherwise.
 
-No rule written so far uses these definitions, so no clause cites these findings
-yet; each says so in `pending`.
+The rules that use these definitions cite these findings; a finding that no clause
+cites says why in `pending`.
 
 Three questions on this ground are findings the library already has, and are not
 repeated here:
@@ -33,7 +33,7 @@ repeated here:
 
 The library's F-004 (the Verifiability paragraph of `leave` says only "See
 §III.1.8 for details") bears on the verdict of the leave rules here as it does on
-the worked rule for `leave`.
+the rule for `leave`.
 
 Beside its definitions, each module of `Codicil/Exceptions/` lists what each rests
 on, as records of type `Codicil.Stated`: the places in the sources, the findings
@@ -47,8 +47,6 @@ open Codicil
 /-- A place in the standard. -/
 def std (p : Partition) (sect : List Nat) (para : String) : Place :=
   .standard p sect para
-
-private def noRule : Option String := some "No rule written so far uses this definition."
 
 /-! ## The findings -/
 
@@ -112,8 +110,7 @@ def FindingId.info : FindingId → Finding
         , { reading := "The innermost block enclosing the rethrow, of any kind, shall be a catch \
               handler, so that a protected block between the catch handler and the rethrow is \
               not allowed either."
-            effect := .rejectsMore } ]
-      pending := noRule }
+            effect := .rejectsMore } ] }
   | .rethrowFilterInCatch =>
     { number := 61
       kind := .conflict
@@ -149,8 +146,7 @@ def FindingId.info : FindingId → Finding
         [ { reading := "The rethrow is allowed, since the catch handler encloses it and a filter is \
               not a handler embedded in it, and rethrow throws (`RethrowAllowedNoEmbedded`, or \
               `RethrowAllowedPartitionI` if F-060 is ruled the other way too)."
-            effect := .acceptsMore } ]
-      pending := noRule }
+            effect := .acceptsMore } ] }
   | .handlersPerBlock =>
     { number := 62
       kind := .conflict
@@ -172,7 +168,8 @@ def FindingId.info : FindingId → Finding
         [ { reading := "No two entries may have the same protected block: the condition \
               “mutually protect” of §I.12.4.2.7 can then never be met."
             effect := .rejectsMore } ]
-      pending := noRule }
+      pending := some "No clause cites this finding. It bears on when a method's exception table is allowed, which is a condition on a whole \
+        method. The judgment on a whole method is not written yet." }
   | .payloadPerKind =>
     { number := 63
       kind := .ambiguous
@@ -193,7 +190,8 @@ def FindingId.info : FindingId → Finding
         [ { reading := "A catch handler without a type token, or a filtered handler without a \
               filter, is allowed."
             effect := .acceptsMore } ]
-      pending := noRule }
+      pending := some "No clause cites this finding. It bears on what an entry of an exception table holds, which the form of `Handler` fixes \
+        before any instruction is looked at." }
   | .boundaryAtEnd =>
     { number := 64
       kind := .ambiguous
@@ -213,7 +211,8 @@ def FindingId.info : FindingId → Finding
         [ { reading := "Only the address of an instruction is a boundary, as for a branch target, \
               so no region may end at the end of the method."
             effect := .rejectsMore } ]
-      pending := noRule }
+      pending := some "No clause cites this finding. It bears on when a method's exception table is allowed, which is a condition on a whole \
+        method. The judgment on a whole method is not written yet." }
   | .emptyRegions =>
     { number := 65
       kind := .silent
@@ -231,7 +230,8 @@ def FindingId.info : FindingId → Finding
       alternatives :=
         [ { reading := "A region of length 0 is allowed; it contains no address."
             effect := .acceptsMore } ]
-      pending := noRule }
+      pending := some "No clause cites this finding. It bears on when a method's exception table is allowed, which is a condition on a whole \
+        method. The judgment on a whole method is not written yet." }
   | .sharedEnds =>
     { number := 66
       kind := .ambiguous
@@ -255,8 +255,7 @@ def FindingId.info : FindingId → Finding
       alternatives :=
         [ { reading := "A region within another shall leave a margin at both ends, which makes \
               the table of Example 1 not well formed."
-            effect := .rejectsMore } ]
-      pending := noRule }
+            effect := .rejectsMore } ] }
   | .absentFilterNesting =>
     { number := 67
       kind := .ambiguous
@@ -275,7 +274,8 @@ def FindingId.info : FindingId → Finding
         [ { reading := "The test needs three actual regions in the inner entry, so that an entry \
               without a filter can never nest within another."
             effect := .rejectsMore } ]
-      pending := noRule }
+      pending := some "No clause cites this finding. It bears on when a method's exception table is allowed, which is a condition on a whole \
+        method. The judgment on a whole method is not written yet." }
   | .tableVerdict =>
     { number := 68
       kind := .silent
@@ -300,7 +300,8 @@ def FindingId.info : FindingId → Finding
       alternatives :=
         [ { reading := "Unverifiable: the method is correct CIL outside the verifiable subset."
             effect := .verdictOnly } ]
-      pending := noRule }
+      pending := some "No clause cites this finding. It bears on when a method's exception table is allowed, which is a condition on a whole \
+        method. The judgment on a whole method is not written yet." }
   | .orderingScope =>
     { number := 69
       kind := .ambiguous
@@ -325,7 +326,8 @@ def FindingId.info : FindingId → Finding
         , { reading := "It is a remark on how the search of §I.12.4.2.5 works and puts no \
               condition on the table."
             effect := .acceptsMore } ]
-      pending := noRule }
+      pending := some "No clause cites this finding. It bears on when a method's exception table is allowed, which is a condition on a whole \
+        method. The judgment on a whole method is not written yet." }
   | .handlerStarts =>
     { number := 70
       kind := .ambiguous
@@ -350,7 +352,8 @@ def FindingId.info : FindingId → Finding
         , { reading := "The sentence binds only assembler source (ilasm), and puts no condition \
               on the exception table."
             effect := .acceptsMore } ]
-      pending := noRule }
+      pending := some "No clause cites this finding. It bears on when a method's exception table is allowed, which is a condition on a whole \
+        method. The judgment on a whole method is not written yet." }
   | .fallThroughVerdict =>
     { number := 71
       kind := .silent
@@ -379,7 +382,9 @@ def FindingId.info : FindingId → Finding
         [ { reading := "Unverifiable, in the cases the question names; falling out of a \
               filter, or of a finally or fault handler, is invalid under both readings."
             effect := .verdictOnly } ]
-      pending := noRule }
+      pending := some "No clause cites this finding. It bears on the restrictions on fall through, which are about an instruction, the one after \
+        it and the blocks around the two, and so on a whole method. The judgment on a whole \
+        method is not written yet." }
   | .branchToTryStartStack =>
     { number := 72
       kind := .silent
@@ -396,8 +401,7 @@ def FindingId.info : FindingId → Finding
       alternatives :=
         [ { reading := "Entry to a protected block by a branch also requires an empty evaluation \
               stack."
-            effect := .rejectsMore } ]
-      pending := noRule }
+            effect := .rejectsMore } ] }
   | .branchIntoTry =>
     { number := 73
       kind := .conflict
@@ -420,8 +424,7 @@ def FindingId.info : FindingId → Finding
       alternatives :=
         [ { reading := "Partition III: no branch may enter a protected block, even at its first \
               instruction (`BranchNoEntryIII`)."
-            effect := .rejectsMore } ]
-      pending := noRule }
+            effect := .rejectsMore } ] }
   | .rethrowFilteredHandler =>
     { number := 74
       kind := .ambiguous
@@ -440,8 +443,7 @@ def FindingId.info : FindingId → Finding
         within a filtered handler and no catch handler is invalid."
       alternatives :=
         [ { reading := "A filtered handler is a catch handler for this rule."
-            effect := .acceptsMore } ]
-      pending := noRule }
+            effect := .acceptsMore } ] }
   | .innermost =>
     { number := 75
       kind := .silent
@@ -461,8 +463,7 @@ def FindingId.info : FindingId → Finding
               it differs from the working choice only for tables in which two enclosing blocks \
               overlap without one lying within the other, which the conditions on the table \
               reject."
-            effect := .acceptsMore } ]
-      pending := noRule }
+            effect := .acceptsMore } ] }
   | .enclosingProtectedBlock =>
     { number := 76
       kind := .silent
@@ -481,8 +482,7 @@ def FindingId.info : FindingId → Finding
               argument, not proved, it differs from the working choice only for tables in which \
               two protected blocks overlap without one lying within the other, which the \
               conditions on the table reject."
-            effect := .acceptsMore } ]
-      pending := noRule }
+            effect := .acceptsMore } ] }
   | .associatedHandler =>
     { number := 77
       kind := .ambiguous
@@ -497,7 +497,7 @@ def FindingId.info : FindingId → Finding
       summary := "When entries mutually protect, they have the same protected block and several \
         handlers. Is each of those handlers “the associated catch handler or filtered handler” of \
         the shared protected block, or only the handler of the same entry? Both authors raised \
-        this and answered alike; the worked rule for leave reads it the same way."
+        this and answered alike; the earlier worked rule for leave read it the same way."
       workingChoice := "Each of them: a handler is associated with every protected block whose \
         region is the protected region of the handler's entry. A protected block is identified \
         by its region."
@@ -506,8 +506,7 @@ def FindingId.info : FindingId → Finding
               for every enclosing protected block, and the shared block appears once per entry, \
               a leave from one of the handlers into the middle of the shared protected block then \
               fails for the other entries."
-            effect := .rejectsMore } ]
-      pending := noRule }
+            effect := .rejectsMore } ] }
   | .associatedTryPermission =>
     { number := 78
       kind := .ambiguous
@@ -528,8 +527,7 @@ def FindingId.info : FindingId → Finding
         [ { reading := "The permission has priority: a leave from a catch handler to any \
               instruction of its associated protected block is valid, which admits the leave at \
               EX4 of Example 3 and a leave into the middle of a nested protected block."
-            effect := .acceptsMore } ]
-      pending := noRule }
+            effect := .acceptsMore } ] }
   | .finallyLastInstruction =>
     { number := 79
       kind := .conflict
@@ -560,8 +558,7 @@ def FindingId.info : FindingId → Finding
             effect := .rejectsMore }
         , { reading := "§II.19.5 read lexically: the last instruction of a finally or fault \
               handler shall be endfinally, even where no path reaches it."
-            effect := .rejectsMore } ]
-      pending := noRule }
+            effect := .rejectsMore } ] }
   | .undefinedResults =>
     { number := 80
       kind := .ambiguous
@@ -590,8 +587,7 @@ def FindingId.info : FindingId → Finding
         , { reading := "A jmp out of a protected block, filter or handler is correct CIL with an \
               unspecified result. Since jmp “is never verifiable” (§III.3.37, Verifiability), \
               this changes only the verdict, from invalid to unverifiable."
-            effect := .verdictOnly } ]
-      pending := noRule }
+            effect := .verdictOnly } ] }
 
 def FindingId.all : List FindingId :=
   [ .rethrowEmbeddedHandler, .rethrowFilterInCatch, .handlersPerBlock, .payloadPerKind
@@ -614,10 +610,6 @@ theorem effectsEstablished :
 /-- The findings are numbered 60 to 80, in order. -/
 theorem numbered :
     FindingId.all.map (fun f => (FindingId.info f).number) = (List.range 21).map (· + 60) := by
-  decide
-
-/-- Every finding says why no clause cites it yet. -/
-theorem allPending : FindingId.all.all (fun f => (FindingId.info f).pending.isSome) = true := by
   decide
 
 end Codicil.Exceptions

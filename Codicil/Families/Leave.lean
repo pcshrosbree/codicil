@@ -1,223 +1,35 @@
-import Codicil.Family
-import Codicil.State
+import Codicil.Families.Branches
 
 /-!
 # leave — exit a protected region of code (§III.3.46)
 
-The conditions on `leave` are those of §I.12.4.2.8.2.8, over the method's
-exception table. Each is written twice, as a proposition that follows the
-standard's wording and as a function to `Bool`, with a proof that the two agree.
+The rule asks that the offset be one the form can hold; that the target be an instruction of the
+method, outside any sequence that creates a delegate but for its start; and the five conditions of
+§I.12.4.2.8.2.8, over the method's exception table. Those are the definitions `leaveSource1` to
+`leaveTarget2` of `Codicil/Exceptions/Flow.lean`, each written there twice, with a proof that the two
+forms agree. Control goes to the target only, with an empty stack.
 
-Written by one reader before the two authors' drafts, and not shown to them. It
-is compared with their drafts as a third reading.
+The rule was reconciled from the drafts of two authors, and compared with a third draft, written
+before theirs and not shown to them, whose place it takes. The third draft had its own exception
+table and its own form of the five conditions, took the target as an address, and had no clause on
+the offset or on the creation of a delegate. Author 1's draft had none on the latter either. The
+three drafts give the same answer on findings F-004, F-005, F-010 and F-020, which keep the numbers
+and the texts that the third draft gave them.
+
+The rule reads no type, and is stated over any type of types.
+
+What is left out: the finally handlers that run on the way to the target, and the merge of states
+there.
 -/
 
 namespace Codicil.Leave
 
 open Codicil
+open Codicil.Branches (OffsetForm Fits Site validTarget Page offsetInfo targetInfo delegateInfo
+  noFallThrough)
 
 private def std (p : Partition) (sect : List Nat) (para : String) : Place :=
   .standard p sect para
-
-/-! ## The exception table, as input
-
-One exception entry is one record: its protected block, its handler, and what
-kind of handler it is. So which handler goes with which protected block is read
-off the record and is not a search. -/
-
-/-- A run of addresses: `start` is the address of the first instruction and
-`stop` the address just past the last. -/
-structure Region where
-  start : Nat
-  stop : Nat
-  deriving DecidableEq, Repr
-
-/-- The address is within the region. "An instruction is considered to be within a
-block even if the source of the instruction is at the very start of that block"
-(§I.12.4.2.8.2). -/
-def Region.has (r : Region) (a : Nat) : Bool := r.start ≤ a && a < r.stop
-
-/-- `q.encloses r`: every address of `r` is an address of `q`. -/
-def Region.encloses (q r : Region) : Bool := q.start ≤ r.start && r.stop ≤ q.stop
-
-/-- The two regions share no address. -/
-def Region.disjoint (q r : Region) : Bool := q.stop ≤ r.start || r.stop ≤ q.start
-
-/-- The kinds of handler (§I.12.4.2.7, last paragraph). A filtered handler has a
-filter, which is a block of its own. -/
-inductive HandlerKind where
-  | catch
-  | filtered (filter : Region)
-  | finally
-  | fault
-  deriving DecidableEq, Repr
-
-/-- One exception entry (§I.12.4.2.7). `protected` is the protected block, "also
-called a try block". -/
-structure Entry where
-  «protected» : Region
-  handler : Region
-  kind : HandlerKind
-  deriving DecidableEq, Repr
-
-/-- Is the handler a catch handler or a filtered handler? -/
-def Entry.catching (e : Entry) : Bool :=
-  match e.kind with
-  | .catch | .filtered _ => true
-  | _ => false
-
-/-- The blocks of the entry that `leave` cannot exit: its filter, if it has one,
-and its handler, if that is a fault handler or a finally handler. -/
-def Entry.sealed (e : Entry) : List Region :=
-  match e.kind with
-  | .catch => []
-  | .filtered f => [f]
-  | .finally | .fault => [e.handler]
-
-/-- The filter, if any, and the handler of the entry. -/
-def Entry.filterAndHandler (e : Entry) : List Region :=
-  match e.kind with
-  | .filtered f => [f, e.handler]
-  | _ => [e.handler]
-
-/-- **Associated.** The handler of `e` is associated with the protected block `b`
-when it is a catch handler or filtered handler and `b` is the protected block of
-`e`. Two entries can have the same protected block ("they mutually protect",
-§I.12.4.2.7); the handlers of both are then associated with it. This is the one
-definition of the word; both rules that use it use this. -/
-def Entry.AssociatedWith (e : Entry) (b : Region) : Prop :=
-  e.catching = true ∧ e.protected = b
-
-def Entry.associatedWith (e : Entry) (b : Region) : Bool :=
-  e.catching && decide (e.protected = b)
-
-theorem Entry.associatedWith_iff (e : Entry) (b : Region) :
-    e.associatedWith b = true ↔ e.AssociatedWith b := by
-  simp [Entry.associatedWith, Entry.AssociatedWith]
-
-/-! ## The conditions of §I.12.4.2.8.2.8
-
-"For the source and each target of an instruction, consider each protected block,
-filter, or handler that encloses that address" (§I.12.4.2.8.2). Each condition
-therefore ranges over every entry of the table. -/
-
-/-- The address is not within any protected block. -/
-def InNoProtected (entries : List Entry) (a : Nat) : Prop :=
-  ∀ q ∈ entries, q.protected.has a = false
-
-/-- Source, rule 1: if the source is within a filter, fault handler or finally
-handler, the target is within the same one. -/
-def SrcSealed (entries : List Entry) (src tgt : Nat) : Prop :=
-  ∀ e ∈ entries, ∀ r ∈ e.sealed, r.has src = true → r.has tgt = true
-
-/-- Source, rule 2: if the source is within a protected block, the target is
-within the same protected block, within an enclosing protected block, the first
-instruction of a disjoint protected block, or not within any protected block. -/
-def SrcProtected (entries : List Entry) (src tgt : Nat) : Prop :=
-  ∀ e ∈ entries, e.protected.has src = true →
-      e.protected.has tgt = true
-    ∨ (∃ q ∈ entries, q.protected.encloses e.protected = true ∧ q.protected.has tgt = true)
-    ∨ (∃ q ∈ entries, q.protected.disjoint e.protected = true ∧ q.protected.start = tgt)
-    ∨ InNoProtected entries tgt
-
-/-- Source, rule 3: if the source is within a catch handler or filtered handler,
-the target is within the same handler, within the associated protected block,
-within a protected block that encloses the handler, the first instruction of a
-disjoint protected block, or not within any protected block. -/
-def SrcCatch (entries : List Entry) (src tgt : Nat) : Prop :=
-  ∀ e ∈ entries, e.catching = true → e.handler.has src = true →
-      e.handler.has tgt = true
-    ∨ (∃ q ∈ entries, e.AssociatedWith q.protected ∧ q.protected.has tgt = true)
-    ∨ (∃ q ∈ entries, q.protected.encloses e.handler = true ∧ q.protected.has tgt = true)
-    ∨ (∃ q ∈ entries, q.protected.disjoint e.handler = true ∧ q.protected.start = tgt)
-    ∨ InNoProtected entries tgt
-
-/-- Target, rule 1: if the target is within a filter or handler, the source is
-within the same one. -/
-def TgtHandler (entries : List Entry) (src tgt : Nat) : Prop :=
-  ∀ e ∈ entries, ∀ r ∈ e.filterAndHandler, r.has tgt = true → r.has src = true
-
-/-- Target, rule 2: if the target is within a protected block and is not its
-first instruction, the source is within the same protected block or within its
-associated catch handler or filtered handler. -/
-def TgtProtected (entries : List Entry) (src tgt : Nat) : Prop :=
-  ∀ e ∈ entries, e.protected.has tgt = true → tgt ≠ e.protected.start →
-      e.protected.has src = true
-    ∨ (∃ h ∈ entries, h.AssociatedWith e.protected ∧ h.handler.has src = true)
-
-/-! ### The same conditions, computed -/
-
-def inNoProtected (entries : List Entry) (a : Nat) : Bool :=
-  entries.all fun q => !q.protected.has a
-
-def srcSealed (entries : List Entry) (src tgt : Nat) : Bool :=
-  entries.all fun e => e.sealed.all fun r => !r.has src || r.has tgt
-
-def srcProtected (entries : List Entry) (src tgt : Nat) : Bool :=
-  entries.all fun e =>
-    !e.protected.has src
-    || e.protected.has tgt
-    || entries.any (fun q => q.protected.encloses e.protected && q.protected.has tgt)
-    || entries.any (fun q => q.protected.disjoint e.protected && decide (q.protected.start = tgt))
-    || inNoProtected entries tgt
-
-def srcCatch (entries : List Entry) (src tgt : Nat) : Bool :=
-  entries.all fun e =>
-    !(e.catching && e.handler.has src)
-    || e.handler.has tgt
-    || entries.any (fun q => e.associatedWith q.protected && q.protected.has tgt)
-    || entries.any (fun q => q.protected.encloses e.handler && q.protected.has tgt)
-    || entries.any (fun q => q.protected.disjoint e.handler && decide (q.protected.start = tgt))
-    || inNoProtected entries tgt
-
-def tgtHandler (entries : List Entry) (src tgt : Nat) : Bool :=
-  entries.all fun e => e.filterAndHandler.all fun r => !r.has tgt || r.has src
-
-def tgtProtected (entries : List Entry) (src tgt : Nat) : Bool :=
-  entries.all fun e =>
-    !(e.protected.has tgt && decide (tgt ≠ e.protected.start))
-    || e.protected.has src
-    || entries.any (fun h => h.associatedWith e.protected && h.handler.has src)
-
-theorem inNoProtected_iff {entries : List Entry} {a : Nat} :
-    inNoProtected entries a = true ↔ InNoProtected entries a := by
-  simp [inNoProtected, InNoProtected]
-
-theorem srcSealed_iff {entries : List Entry} {src tgt : Nat} :
-    srcSealed entries src tgt = true ↔ SrcSealed entries src tgt := by
-  simp [srcSealed, SrcSealed]
-  grind
-
-theorem srcProtected_iff {entries : List Entry} {src tgt : Nat} :
-    srcProtected entries src tgt = true ↔ SrcProtected entries src tgt := by
-  simp [srcProtected, SrcProtected, inNoProtected_iff]
-  grind
-
-theorem srcCatch_iff {entries : List Entry} {src tgt : Nat} :
-    srcCatch entries src tgt = true ↔ SrcCatch entries src tgt := by
-  simp [srcCatch, SrcCatch, inNoProtected_iff, Entry.associatedWith_iff]
-  grind
-
-theorem tgtHandler_iff {entries : List Entry} {src tgt : Nat} :
-    tgtHandler entries src tgt = true ↔ TgtHandler entries src tgt := by
-  simp [tgtHandler, TgtHandler]
-  grind
-
-theorem tgtProtected_iff {entries : List Entry} {src tgt : Nat} :
-    tgtProtected entries src tgt = true ↔ TgtProtected entries src tgt := by
-  simp [tgtProtected, TgtProtected, Entry.associatedWith_iff]
-  grind
-
-instance (entries : List Entry) (src tgt : Nat) : Decidable (SrcSealed entries src tgt) :=
-  decidable_of_iff _ srcSealed_iff
-instance (entries : List Entry) (src tgt : Nat) : Decidable (SrcProtected entries src tgt) :=
-  decidable_of_iff _ srcProtected_iff
-instance (entries : List Entry) (src tgt : Nat) : Decidable (SrcCatch entries src tgt) :=
-  decidable_of_iff _ srcCatch_iff
-instance (entries : List Entry) (src tgt : Nat) : Decidable (TgtHandler entries src tgt) :=
-  decidable_of_iff _ tgtHandler_iff
-instance (entries : List Entry) (src tgt : Nat) : Decidable (TgtProtected entries src tgt) :=
-  decidable_of_iff _ tgtProtected_iff
 
 /-! ## Findings -/
 
@@ -335,28 +147,54 @@ instance : Findings FindingId where
   info := FindingId.info
   all := [.noVerifiability, .disjointFromWhat, .exitFilter, .withinHandler]
 
+/-- The findings that a clause of `leave` may cite: those above, and those that the branches
+share. -/
+abbrev Cited := WithGroup Branches.Cited FindingId
+
 /-! ## Clauses -/
 
+/-- The section, for the clause on the offset. -/
+private def page : Page := { sect := [3, 46], name := "leave" }
+
 inductive Clause where
-  | target | srcSealed | srcProtected | srcCatch | tgtHandler | tgtProtected | result
+  | offset | target | delegate | srcSealed | srcProtected | srcCatch | tgtHandler | tgtProtected
+  | result
   deriving DecidableEq, Repr
 
 open ClauseKind Verdict in
-def Clause.info : Clause → ClauseInfo FindingId
+def Clause.info : Clause → ClauseInfo Cited
+  | .offset => (offsetInfo page).map .group
   | .target =>
     { kind := requires invalid
-      text := "target is the first byte of an instruction of the method"
+      text := "the target, the address of the next instruction plus the offset, is the first byte \
+        of an instruction of the method; for an instruction with prefixes that is its first prefix"
       sources :=
-        [ .text (std .III [3, 46] "Correctness")
+        [ .text (std .III [3, 46] "Description, paragraph 1 (\"from the beginning of the instruction following the current instruction\")")
+        , .text (std .III [3, 46] "Description, last paragraph (\"If an instruction has one or more prefix codes, control can only be transferred to the first of these prefixes.\")")
+        , .text (std .III [3, 46] "Correctness (\"Correct CIL requires the computed destination lie within the current method.\")")
         , .text (std .III [1, 7, 6] "whole section")
-        , .text (std .III [1, 7, 2] "paragraph 1") ] }
+        , .text (std .III [1, 7, 2] "paragraphs 1-2")
+        , .text (std .III [1, 7, 1] "the paragraph beginning \"Instruction prefixes extend\"")
+        , .text (std .III [2] "paragraph 1 (\"It is not valid CIL to branch to the instruction following the prefix, but the prefix itself is a valid branch target.\")")
+        , .finding (.group (.own .targetVerdict)) ] }
+  | .delegate =>
+    let shared := delegateInfo.map .group
+    { shared with
+      sources := shared.sources ++
+        [ .text (std .III [3, 46] "Description, paragraph 2 (\"The leave instruction is similar to the br instruction\")")
+        , .finding (.group (.own .delegateLeave)) ] }
   | .srcSealed =>
     { kind := requires invalid
       text := "if the source is within a filter, fault handler or finally handler, the \
                target is within the same one"
       sources :=
         [ .text (std .I [12, 4, 2, 8, 2, 8] "source, rule 1")
-        , .finding .exitFilter, .finding .withinHandler, .finding .noVerifiability ] }
+        , .text (std .III [3, 46] "Description, paragraph 3 (\"It is not valid to use a leave instruction to exit a finally block.\")")
+        , .finding (.own .exitFilter), .finding (.own .withinHandler)
+        , .finding (.own .noVerifiability) ]
+      leftOut := some "That a leave within a filter, a finally handler or a fault handler is not \
+        valid wherever it goes, as §III.3.34 and §III.3.35 have it, is not stated: the working \
+        choice of finding F-020." }
   | .srcProtected =>
     { kind := requires invalid
       text := "if the source is within a protected block, the target is within the same \
@@ -364,7 +202,10 @@ def Clause.info : Clause → ClauseInfo FindingId
                of a disjoint protected block, or not within any protected block"
       sources :=
         [ .text (std .I [12, 4, 2, 8, 2, 8] "source, rule 2")
-        , .finding .disjointFromWhat, .finding .noVerifiability ] }
+        , .text (std .III [3, 46] "Description, paragraph 4 (\"The leave instruction can be used to exit multiple nested blocks\")")
+        , .finding (.own .disjointFromWhat), .finding (.own .noVerifiability)
+        , .finding (.group (.exceptions .enclosingProtectedBlock))
+        , .finding (.group (.exceptions .sharedEnds)) ] }
   | .srcCatch =>
     { kind := requires invalid
       text := "if the source is within a catch handler or filtered handler, the target is \
@@ -373,39 +214,53 @@ def Clause.info : Clause → ClauseInfo FindingId
                disjoint protected block, or not within any protected block"
       sources :=
         [ .text (std .I [12, 4, 2, 8, 2, 8] "source, rule 3")
-        , .finding .disjointFromWhat, .finding .noVerifiability ] }
+        , .text (std .III [3, 46] "Description, paragraph 3 (\"it is valid from within a catch block to use a leave instruction to transfer control to any instruction within the associated try block\")")
+        , .text (std .I [12, 4, 2, 8, 2, 9] "Examples 3 and 4")
+        , .finding (.own .disjointFromWhat), .finding (.own .noVerifiability)
+        , .finding (.group (.exceptions .enclosingProtectedBlock))
+        , .finding (.group (.exceptions .associatedHandler))
+        , .finding (.group (.exceptions .associatedTryPermission))
+        , .finding (.group (.exceptions .sharedEnds)) ] }
   | .tgtHandler =>
     { kind := requires invalid
       text := "if the target is within a filter or handler, the source is within the same one"
       sources :=
-        [ .text (std .I [12, 4, 2, 8, 2, 8] "target, rule 1"), .finding .noVerifiability ] }
+        [ .text (std .I [12, 4, 2, 8, 2, 8] "target, rule 1"), .finding (.own .noVerifiability) ] }
   | .tgtProtected =>
     { kind := requires invalid
       text := "if the target is within a protected block and is not its first instruction, \
                the source is within the same protected block or within its associated catch \
                handler or filtered handler"
       sources :=
-        [ .text (std .I [12, 4, 2, 8, 2, 8] "target, rule 2"), .finding .noVerifiability ] }
+        [ .text (std .I [12, 4, 2, 8, 2, 8] "target, rule 2, and the notes after it")
+        , .text (std .I [12, 4, 2, 8, 2, 9] "Examples 3 and 4")
+        , .finding (.own .noVerifiability)
+        , .finding (.group (.exceptions .associatedHandler))
+        , .finding (.group (.exceptions .associatedTryPermission)) ] }
   | .result =>
     { kind := defines
       text := "control goes to target with an empty stack; there is no fall-through"
       sources :=
-        [ .text (std .III [3, 46] "Description, paragraphs 1 and 2")
-        , .text (std .I [12, 4, 2, 8, 1] "the note beginning \"Most instructions can allow \
-            control to fall through\"") ] }
+        [ .text (std .III [3, 46] "Description, paragraphs 1 and 2 (\"The leave instruction empties the evaluation stack and ensures that the appropriate surrounding finally blocks are executed.\")")
+        , .text (std .I [12, 4, 2, 8, 2, 8] "the note after source, rule 3 (\"a leave from outside of exception handling acts like a branch, with the side-effect of emptying the evaluation stack\")")
+        , .text noFallThrough
+        , .finding (.group (.own .noPathAfter)) ]
+      leftOut := some "The finally handlers that run on the way are entered by the exception \
+        mechanism, and not by this instruction. The merge of the states that arrive at the target \
+        is for the judgment on a whole method (§III.1.8.1.3)." }
 
-instance : Clauses Clause FindingId where
+instance : Clauses Clause Cited where
   info := Clause.info
-  all := [.target, .srcSealed, .srcProtected, .srcCatch, .tgtHandler, .tgtProtected, .result]
+  all :=
+    [.offset, .target, .delegate, .srcSealed, .srcProtected, .srcCatch, .tgtHandler, .tgtProtected,
+     .result]
 
-/-! ## The rule
-
-`isInstr` says whether an address is the first byte of an instruction of the
-method. `entries` is the exception table. `pc` is the address of the `leave`
-instruction, its source, and `target` the address it names. -/
+/-! ## The rule -/
 
 def shape : Shape Clause :=
-  .test .target <|
+  .test .offset <|
+  .bind .target <|
+  .test .delegate <|
   .test .srcSealed <|
   .test .srcProtected <|
   .test .srcCatch <|
@@ -413,23 +268,28 @@ def shape : Shape Clause :=
   .test .tgtProtected <|
   .done .result
 
-def rule {Ty : Type} (isInstr : Nat → Bool) (entries : List Entry) (pc target : Nat)
-    (s : State Ty) : Rule Clause (Succ Ty) shape :=
-  .test Clause.target (isInstr target = true) <|
-  .test Clause.srcSealed (SrcSealed entries pc target) <|
-  .test Clause.srcProtected (SrcProtected entries pc target) <|
-  .test Clause.srcCatch (SrcCatch entries pc target) <|
-  .test Clause.tgtHandler (TgtHandler entries pc target) <|
-  .test Clause.tgtProtected (TgtProtected entries pc target) <|
+/-- `form`: the long or the short form; `offset`: the operand; `site`: the method's instructions and
+exception table, and the place of the `leave`, whose address is its source; `s`: the state before the
+instruction. The stack is not read, so nothing is hidden when the target is bad. -/
+def rule {Tok Ty : Type} (form : OffsetForm) (offset : Int) (site : Site Tok) (s : State Ty) :
+    Rule Clause (Succ Ty) shape :=
+  .test Clause.offset (Fits form offset) <|
+  .bind Clause.target (validTarget site.code site.next offset) fun target =>
+  .test Clause.delegate (target ∉ site.interior) <|
+  .test Clause.srcSealed (Exceptions.leaveSource1 site.table site.address target = true) <|
+  .test Clause.srcProtected (Exceptions.leaveSource2 site.table site.address target = true) <|
+  .test Clause.srcCatch (Exceptions.leaveSource3 site.table site.address target = true) <|
+  .test Clause.tgtHandler (Exceptions.leaveTarget1 site.table site.address target = true) <|
+  .test Clause.tgtProtected (Exceptions.leaveTarget2 site.table site.address target = true) <|
   .done Clause.result (.branchTo target (s.withStack []))
 
 def family : Family Clause where
   name := "leave"
   forms := ["leave target", "leave.s target"]
-  parameters := "the target address"
+  parameters := "the offset of the target, and the form (long or short)"
   describedIn := std .III [3, 46] "whole section"
   shape := shape
-  authorship := .thirdDraft
+  authorship := .blind
 
 /-! ## Checks on the form -/
 
@@ -437,7 +297,13 @@ theorem eachClauseOnce : family.eachClauseOnce = true := by decide
 theorem noStrayClause : family.noStrayClause = true := by decide
 theorem sourced : family.sourced = true := by decide
 theorem wellKinded : shape.wellKinded = true := by decide
-theorem findingsCited : family.findingsCited = true := by decide
+theorem findingsCited :
+    family.findingsCited
+      ((Findings.all (F := FindingId)).map .own ++
+        [ .group (.own .targetVerdict), .group (.own .delegateLeave), .group (.own .noPathAfter)
+        , .group (.exceptions .enclosingProtectedBlock), .group (.exceptions .associatedHandler)
+        , .group (.exceptions .associatedTryPermission), .group (.exceptions .sharedEnds) ])
+      = true := by decide
 theorem findingsHaveReadings : Codicil.findingsHaveReadings FindingId = true := by decide
 theorem rulingsChooseAReading : Codicil.rulingsChooseAReading FindingId = true := by decide
 
@@ -449,56 +315,99 @@ theorem crossVerdict : shape.crossVerdict = [] := by decide
 These run the checker on small exception tables, and Lean's kernel checks each by
 evaluation. They cover each arrangement of exception entries the standard defines
 (§I.12.4.2.7): nested, disjoint and mutually protecting. A passing example shows
-only that the checker agrees with what its author expected. -/
+only that the checker agrees with what its author expected. A block is written by its first and last
+address; an entry gives the start and the length of each. -/
 
 namespace Examples
 
-/-- One entry: a try block over addresses 4–8 with a finally handler over 8–12. -/
-def single : List Entry := [⟨⟨4, 8⟩, ⟨8, 12⟩, .finally⟩]
+open Codicil.Exceptions (Table)
 
-/-- **Mutually protecting:** two catch handlers, 8–12 and 12–16, on one try block
-4–8. -/
-def twoHandlers : List Entry := [⟨⟨4, 8⟩, ⟨8, 12⟩, .catch⟩, ⟨⟨4, 8⟩, ⟨12, 16⟩, .catch⟩]
+/-- One entry: a protected block over 4 to 7 with a finally handler over 8 to 11. -/
+def single : Table Nat := [⟨4, 4, 8, 4, .finally⟩]
 
-/-- **Nested:** an inner try 4–8 with a finally 8–12, inside an outer try 2–20 with
-a catch handler 20–24. -/
-def nested : List Entry := [⟨⟨4, 8⟩, ⟨8, 12⟩, .finally⟩, ⟨⟨2, 20⟩, ⟨20, 24⟩, .catch⟩]
+/-- The same with a fault handler. -/
+def fault : Table Nat := [⟨4, 4, 8, 4, .fault⟩]
 
-/-- **Disjoint:** a try 4–8 with a catch 8–12, and a try 16–20 with a catch 20–24. -/
-def disjoint : List Entry := [⟨⟨4, 8⟩, ⟨8, 12⟩, .catch⟩, ⟨⟨16, 20⟩, ⟨20, 24⟩, .catch⟩]
+/-- **Mutually protecting:** two catch handlers, over 8 to 11 and 12 to 15, on one protected block
+over 4 to 7. -/
+def twoHandlers : Table Nat := [⟨4, 4, 8, 4, .catch 0⟩, ⟨4, 4, 12, 4, .catch 1⟩]
 
-/-- A filtered handler: try 4–8, filter 8–12, handler 12–16. -/
-def filtered : List Entry := [⟨⟨4, 8⟩, ⟨12, 16⟩, .filtered ⟨8, 12⟩⟩]
+/-- **Nested:** an inner protected block over 4 to 7 with a finally handler over 8 to 11, inside an
+outer one over 2 to 19 with a catch handler over 20 to 23. -/
+def nested : Table Nat := [⟨4, 4, 8, 4, .finally⟩, ⟨2, 18, 20, 4, .catch 0⟩]
 
-/-- A table that §I.12.4.2.7 forbids: the second protected block, 10–14, overlaps
-the catch handler of the first entry, 12–16, and starts before it. -/
-def overlapsHandler : List Entry := [⟨⟨4, 8⟩, ⟨12, 16⟩, .catch⟩, ⟨⟨10, 14⟩, ⟨20, 24⟩, .catch⟩]
+/-- **Disjoint:** a protected block over 4 to 7 with a catch handler over 8 to 11, and one over 16 to
+19 with a catch handler over 20 to 23. -/
+def disjoint : Table Nat := [⟨4, 4, 8, 4, .catch 0⟩, ⟨16, 4, 20, 4, .catch 0⟩]
 
-/-- Another table that §I.12.4.2.7 forbids: the second protected block, 4–8, overlaps
-the protected block of the first entry, 6–10, and starts before it. -/
-def overlapsProtected : List Entry := [⟨⟨6, 10⟩, ⟨12, 16⟩, .catch⟩, ⟨⟨4, 8⟩, ⟨20, 24⟩, .catch⟩]
+/-- A filtered handler: a protected block over 4 to 7, a filter over 8 to 11, its handler over 12 to
+15. -/
+def filtered : Table Nat := [⟨4, 4, 12, 4, .filtered 8⟩]
 
-/-- Every address below 40 is an instruction. -/
-def run (entries : List Entry) (pc target : Nat) : Result Clause (Succ Unit) :=
-  (rule (fun a => a < 40) entries pc target ⟨[]⟩).run
+/-- A table that §I.12.4.2.7 forbids: the second protected block, 10 to 13, overlaps
+the catch handler of the first entry, 12 to 15, and starts before it. -/
+def overlapsHandler : Table Nat := [⟨4, 4, 12, 4, .catch 0⟩, ⟨10, 4, 20, 4, .catch 0⟩]
 
--- Out of a try block to an address in no protected block.
+/-- Another table that §I.12.4.2.7 forbids: the second protected block, 4 to 7, overlaps
+the protected block of the first entry, 6 to 9, and starts before it. -/
+def overlapsProtected : Table Nat := [⟨6, 4, 12, 4, .catch 0⟩, ⟨4, 4, 20, 4, .catch 0⟩]
+
+/-- An instruction at `address`, in a method with one at every address below 40. The address 33 is
+within a sequence that creates a delegate. -/
+def site (table : Table Nat) (address : Nat) : Site Nat :=
+  ⟨⟨List.range 40, 40⟩, table, [33], address, address + 1⟩
+
+/-- A leave at `address` to `target`, with one item on the stack. -/
+def run (table : Table Nat) (address target : Nat) (form : OffsetForm := .long) :
+    Result Clause (Succ Unit) :=
+  (rule form ((target : Int) - (address + 1 : Nat)) (site table address) ⟨[()]⟩).run
+
+-- Out of a protected block to an address in no protected block. The stack is emptied.
 example : run single 5 30 = .ok (.branchTo 30 ⟨[]⟩) := by decide
+example : run single 5 30 (form := .short) = .ok (.branchTo 30 ⟨[]⟩) := by decide
+
+-- Outside every block, forward and back.
+example : run [] 5 30 = .ok (.branchTo 30 ⟨[]⟩) := by decide
+example : run [] 5 0 = .ok (.branchTo 0 ⟨[]⟩) := by decide
+
+-- The limits of the offset, on both sides, for each form.
+example : (rule .short 127 (site [] 0) (⟨[]⟩ : State Unit)).run.failed = [.target] := by decide
+example : (rule .short 128 (site [] 0) (⟨[]⟩ : State Unit)).run.failed = [.offset, .target] := by
+  decide
+example : (rule .long 128 (site [] 0) (⟨[]⟩ : State Unit)).run.failed = [.target] := by decide
+example : (rule .long 2147483648 (site [] 0) (⟨[]⟩ : State Unit)).run.failed
+    = [.offset, .target] := by decide
+example : (rule .long 2147483648 (site [] 0) (⟨[]⟩ : State Unit)).run.verdict?
+    = some .invalid := by decide
 
 -- The target must be an instruction: 39 is, 40 is not.
 example : (run single 5 39).failed = [] := by decide
 example : (run single 5 40).failed = [.target] := by decide
+example : (run single 5 40).verdict? = some .invalid := by decide
+
+-- To an address within a sequence that creates a delegate: unverifiable (finding F-218).
+example : (run single 5 33).failed = [.delegate] := by decide
+example : (run single 5 33).verdict? = some .unverifiable := by decide
+example : (run single 5 33).restsOn shape = [.group (.own .delegateLeave)] := by decide
 
 -- Out of a finally handler: not allowed. Its last address is 11; 12 is outside.
 example : (run single 11 30).failed = [.srcSealed] := by decide
+example : (run single 11 30).verdict? = some .invalid := by decide
 example : (run single 12 30).failed = [] := by decide
+
+-- Out of a fault handler: not allowed. Within a finally handler: allowed, by the working choice of
+-- finding F-020.
+example : (run fault 9 30).failed = [.srcSealed] := by decide
+example : (run single 9 11).failed = [] := by decide
 
 -- Into a handler from outside: not allowed.
 example : (run single 5 9).failed = [.tgtHandler] := by decide
+example : (run single 5 9).verdict? = some .invalid := by decide
 
 -- Into a try block: its first instruction, 4, is allowed; 5 is not.
 example : (run single 30 4).failed = [] := by decide
 example : (run single 30 5).failed = [.tgtProtected] := by decide
+example : (run single 30 5).verdict? = some .invalid := by decide
 
 -- Mutually protecting: from either catch handler back into the shared try block.
 example : (run twoHandlers 9 5).failed = [] := by decide
@@ -514,9 +423,12 @@ example : (run nested 15 4).failed = [] := by decide
 -- to its second instruction, 17, is not.
 example : (run disjoint 5 16).failed = [] := by decide
 example : (run disjoint 5 17).failed = [.srcProtected, .tgtProtected] := by decide
+example : (run disjoint 5 17).verdict? = some .invalid := by decide
 
 -- From a catch handler to the first instruction of a disjoint protected block.
 example : (run disjoint 9 16).failed = [] := by decide
+-- From a catch handler into the middle of a protected block that is not its own.
+example : (run disjoint 9 17).failed = [.srcCatch, .tgtProtected] := by decide
 
 -- The readings of "disjoint" in finding F-005 can differ only on a table that
 -- §I.12.4.2.7 forbids. The rule follows the working choice: the block is disjoint from
@@ -524,6 +436,7 @@ example : (run disjoint 9 16).failed = [] := by decide
 -- overlaps it: rejected. The reading "disjoint from the associated protected block"
 -- would accept this leave.
 example : (run overlapsHandler 15 10).failed = [.srcCatch] := by decide
+example : (run overlapsHandler 15 10).verdict? = some .invalid := by decide
 -- From the handler to the first instruction of the block that overlaps the associated
 -- protected block: accepted. Both other readings would reject this leave.
 example : (run overlapsProtected 13 4).failed = [] := by decide
@@ -532,14 +445,17 @@ example : (run overlapsProtected 13 4).failed = [] := by decide
 example : (run filtered 9 30).failed = [.srcSealed] := by decide
 example :
     (run filtered 9 30).restsOn shape
-      = [.exitFilter, .withinHandler, .noVerifiability] := by decide
+      = [.own .exitFilter, .own .withinHandler, .own .noVerifiability] := by decide
 
 -- An accepted leave rests on the findings that have a reading which would reject
--- more: the one about a leave within a handler, and the one about "disjoint". The
--- list is made from the clauses of the rule, so it names the first although this
--- leave's source is in no handler.
+-- more: the ones about a leave within a handler, about "disjoint", about blocks that share a start
+-- or an end, about the handlers of a shared protected block, and about a path to the next
+-- instruction. The list is made from the clauses of the rule, so it names the first
+-- although this leave's source is in no handler.
 example :
-    (run single 5 30).restsOn shape = [.withinHandler, .disjointFromWhat] := by decide
+    (run single 5 30).restsOn shape
+      = [ .own .withinHandler, .own .disjointFromWhat, .group (.exceptions .sharedEnds)
+        , .group (.exceptions .associatedHandler), .group (.own .noPathAfter) ] := by decide
 
 end Examples
 
