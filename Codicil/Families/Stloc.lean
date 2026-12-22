@@ -1,122 +1,140 @@
-import Codicil.Family
-import Codicil.State
-import Codicil.Stack
+import Codicil.Families.LoadsStores
 
 /-!
 # stloc — pop value from stack to local variable (§III.3.63)
 
-Written by one reader before the two authors' drafts, and not shown to them. It
-is compared with their drafts as a third reading.
+The rule asks that the operand be at most 65534 and the index of a local variable, that the
+stack hold a value, and that the value's type be verifier-assignable-to the variable's type.
+A value that fails the last condition makes the instruction unverifiable. Unlike the section
+on `starg`, §III.3.63 names no store that is correct and not verifiable. The rule also
+rejects a controlled-mutability managed pointer and an uninitialized `this`; the mark for
+the second is an input.
+
+Verifier-assignable-to is `VerifierIn` of `Codicil/Types/Relations.lean`, under the reading
+the rule is given; the rule takes a decision of it for the two types it looks up. Finding
+F-011 and the findings of `Codicil/Types/Findings.lean` on the relations bear on it.
+
+The stack is looked up before the local variable. Neither lookup depends on the other; the
+format puts one above the other, so on an empty stack a bad index is not reported.
+
+What is left out: the state has no record of which local variables have been assigned. That
+a verifiable method has its `localsinit` flag set (§III.1.8.1.1, paragraph 2) is a condition
+on a whole method, which §III.3.63 does not repeat.
+
+The rule was reconciled from the drafts of two authors, and compared with a third draft,
+written before theirs and not shown to them.
 -/
 
 namespace Codicil.Stloc
 
-open Codicil
+open Codicil Codicil.Types
+open Codicil.LoadsStores (controlled Decision)
 
 private def std (p : Partition) (sect : List Nat) (para : String) : Place :=
   .standard p sect para
 
-/-! ## Findings -/
-
-inductive FindingId where
-  | shallMatch
-  deriving DecidableEq, Repr
-
-def FindingId.info : FindingId → Finding
-  | .shallMatch =>
-    { number := 21
-      kind := .ambiguous
-      about :=
-        [ std .III [3, 63] "Description, paragraph 1, sentence 2"
-        , std .III [3, 63] "Verifiability"
-        , std .III [1, 8] "paragraph 5" ]
-      summary := "The Description of stloc says that \"The type of value shall match the type \
-        of the local variable as specified in the current method’s locals signature.\" It \
-        does not say what it is for two types to match, or whether a mismatch makes the \
-        instruction invalid. The Verifiability paragraph states a condition of its own, with \
-        verifier-assignable-to."
-      workingChoice := "\"Shall match\" creates no condition of validity. The only condition \
-        on the type of value is the one in the Verifiability paragraph, and a value that \
-        fails it makes the instruction unverifiable."
-      convention := some .C1
-      alternatives :=
-        [ { reading := "\"Shall match\" is a condition of validity, and a type matches the \
-              type of the local variable at least wherever it is verifier-assignable-to it. \
-              A value whose type does not match, in a sense of match that the standard \
-              leaves undefined, makes the instruction invalid."
-            effect := .verdictOnly }
-        , { reading := "\"Shall match\" is a condition of validity, and match is narrower \
-              than verifier-assignable-to: for example, the two types must be the same. A \
-              value whose type is verifier-assignable-to the type of the local variable \
-              without matching it then makes the instruction invalid, where the working \
-              choice accepts it. Against this reading, §III.1.8 says that verification tests \
-              the requirements for correct CIL as well, and the Verifiability paragraph of \
-              stloc tests only verifier-assignable-to."
-            effect := .rejectsMore } ] }
-
-instance : Findings FindingId where
-  info := FindingId.info
-  all := [.shallMatch]
-
 /-! ## Clauses -/
 
 inductive Clause where
-  | range | stack | index | assignable | result
+  | range | sourceThis | transport | stack | notControlled | index | verifiable | result
   deriving DecidableEq, Repr
 
 open ClauseKind Verdict in
-def Clause.info : Clause → ClauseInfo FindingId
+def Clause.info : Clause → ClauseInfo LoadsStores.FindingId
   | .range =>
     { kind := requires invalid
       text := "indx is at most 65534"
-      sources := [.text (std .III [3, 63] "Correctness, sentence 2")] }
+      sources := [ .text (std .III [3, 63] "Correctness, sentence 2") ] }
+  | .sourceThis =>
+    { kind := requires unverifiable
+      text := "the value is not an uninitialized this"
+      sources := [ .text LoadsStores.uninitThis, .finding .storeUninitThis ]
+      leftOut := some "That the value is an uninitialized this is an input of the rule. The \
+        state does not carry it: a stack slot would have to be marked when ldarg loads one." }
+  | .transport =>
+    { kind := allows
+      text := "a byref or a typed reference may be stored to a local variable"
+      sources :=
+        [ .text (std .III [1, 1, 5, 2] "the item \"Managed pointers can be passed as arguments and stored in local variables.\"")
+        , .text (std .I [12, 4, 1, 5, 2] "last paragraph")
+        , .text (std .I [12, 4, 1, 5, 3] "the paragraph beginning \"Like a regular byref parameter\"")
+        , .finding .byrefTransport ]
+      leftOut := some "What is done with the pointer in the end, and whether it outlives what \
+        it points to, would take a record of where each address came from, which the state does \
+        not carry." }
   | .stack =>
     { kind := requires invalid
-      text := "the stack holds at least one item, value"
+      text := "the stack holds a value"
       sources :=
         [ .text (std .III [3, 63] "Stack Transition")
-        , .text (std .III [1, 8] "paragraph 5 (\"Correct CIL generation always requires \
-            guaranteeing that the top items on the stack correspond to the types shown in the \
-            stack transition diagram.\")") ] }
+        , .text LoadsStores.diagram
+        , .text LoadsStores.stackHolds ] }
+  | .notControlled =>
+    { kind := requires invalid
+      text := "the value is not a controlled-mutability managed pointer"
+      sources := [ .text LoadsStores.controlledUses, .finding .controlledUse ] }
   | .index =>
     { kind := requires invalid
       text := "indx is the index of a local variable of the method"
-      sources := [.text (std .III [3, 63] "Correctness, sentence 1")] }
-  | .assignable =>
+      sources :=
+        [ .text (std .III [3, 63] "Correctness, sentence 1")
+        , .text (std .III [3, 63] "Description, paragraph 1, sentence 1")
+        , .text (std .I [12, 3, 2, 2] "paragraph 1 (\"Both arrays start at 0\")") ] }
+  | .verifiable =>
     { kind := requires unverifiable
-      text := "the type of value is verifier-assignable-to the type of the local variable"
+      text := "the value's type is verifier-assignable-to the local variable's type"
       sources :=
         [ .text (std .III [3, 63] "Verifiability")
-        , .finding .shallMatch ] }
+        , .text (std .III [3, 63] "Description, paragraph 1, sentence 2")
+        , .text (std .III [1, 8, 1, 2, 3] "paragraph 2 and rules 1-9")
+        , .text (std .I [12, 3, 2] "the item \"A local variable array\" (\"a particular slot shall be used in a type consistent way\")")
+        , .text (std .I [8, 3, 1] "sentence 1")
+        , .finding .stlocMatch ] }
   | .result =>
     { kind := defines
-      text := "value is popped"
-      sources := [.text (std .III [3, 63] "Stack Transition")] }
+      text := "the value is popped, and control falls through"
+      sources :=
+        [ .text (std .III [3, 63] "Stack Transition")
+        , .text (std .III [3, 63] "Description, paragraph 1, sentence 1")
+        , .text LoadsStores.fallsThrough ]
+      leftOut := some "The state does not record that the local variable has been assigned, \
+        which a definite-assignment analysis would need (finding F-006 of ldloc), where an \
+        address stored in it came from, or that it now holds this. The truncation and rounding \
+        of the value (Description, paragraph 2, and §III.1.1.1) are dynamic." }
 
-instance : Clauses Clause FindingId where
+instance : Clauses Clause LoadsStores.FindingId where
   info := Clause.info
-  all := [.range, .stack, .index, .assignable, .result]
+  all :=
+    [.range, .sourceThis, .transport, .stack, .notControlled, .index, .verifiable, .result]
 
-/-! ## The rule
-
-The rule takes the relation verifier-assignable-to (§III.1.8.1.2.3), the types of
-the method's local variables, the index `indx`, and the state before the
-instruction. -/
+/-! ## The rule -/
 
 def shape : Shape Clause :=
   .test .range <|
+  .test .sourceThis <|
+  .note .transport <|
   .bind .stack <|
+  .test .notControlled <|
   .bind .index <|
-  .test .assignable <|
+  .test .verifiable <|
   .done .result
 
-def rule {Ty : Type} (VerifierAssignableTo : Ty → Ty → Prop) [DecidableRel VerifierAssignableTo]
-    (locals : List Ty) (indx : Nat) (s : State Ty) : Rule Clause (Succ Ty) shape :=
+/-- `p`: the program; `rd`: the reading of the shared definitions in force; `locals`: the
+types of the method's local variables; `indx`: the operand; `topIsUninitThis`: the value on
+top of the stack is an uninitialized `this`; `s`: the state before the instruction; `d`: a
+decision of verifier-assignable-to for the value and the local variable. -/
+def rule (p : Program) (rd : Reading) (locals : List Ty) (indx : Nat)
+    (topIsUninitThis : Bool) (s : State Ty) [d : Decision p rd s.stack.head? locals[indx]?] :
+    Rule Clause (Succ Ty) shape :=
   .test Clause.range (indx ≤ 65534) <|
-  .bind Clause.stack (top1 s.stack) fun (value, rest) =>
-  .bind Clause.index locals[indx]? fun t =>
-  .test Clause.assignable (VerifierAssignableTo value t) <|
-  .done Clause.result (.fallThrough (s.withStack rest))
+  .test Clause.sourceThis (s.stack = [] ∨ topIsUninitThis = false) <|
+  .note Clause.transport <|
+  .bind Clause.stack s.stack.head?.attach fun ⟨v, hv⟩ =>
+  .test Clause.notControlled (controlled v = false) <|
+  .bind Clause.index locals[indx]?.attach fun ⟨t, ht⟩ =>
+  letI := d ⟨v, hv⟩ ⟨t, ht⟩
+  .test Clause.verifiable (VerifierIn p rd v t) <|
+  .done Clause.result (.fallThrough (s.withStack s.stack.tail))
 
 def family : Family Clause where
   name := "stloc"
@@ -124,7 +142,7 @@ def family : Family Clause where
   parameters := "the index of the local variable"
   describedIn := std .III [3, 63] "whole section"
   shape := shape
-  authorship := .thirdDraft
+  authorship := .blind
 
 /-! ## Checks on the form -/
 
@@ -132,85 +150,91 @@ theorem eachClauseOnce : family.eachClauseOnce = true := by decide
 theorem noStrayClause : family.noStrayClause = true := by decide
 theorem sourced : family.sourced = true := by decide
 theorem wellKinded : shape.wellKinded = true := by decide
-theorem findingsCited : family.findingsCited = true := by decide
-theorem findingsHaveReadings : Codicil.findingsHaveReadings FindingId = true := by decide
-theorem rulingsChooseAReading : Codicil.rulingsChooseAReading FindingId = true := by decide
+theorem findingsCited :
+    family.findingsCited [.storeUninitThis, .byrefTransport, .stlocMatch, .controlledUse]
+      = true := by decide
 
 /-- No validity clause of this rule needs a verifiability clause. -/
 theorem crossVerdict : shape.crossVerdict = [] := by decide
 
-/-! ## The rule restated as an inference rule
-
-A tree can be restated in the usual form, premises above and conclusion below,
-and the restatement proved. -/
-
-theorem accepts_iff {Ty : Type} {VA : Ty → Ty → Prop} [DecidableRel VA] {locals : List Ty}
-    {indx : Nat} {s : State Ty} {σ : Succ Ty} :
-    (rule VA locals indx s).Accepts σ ↔
-      ∃ value rest t,
-        indx ≤ 65534
-        ∧ s.stack = value :: rest
-        ∧ locals[indx]? = some t
-        ∧ VA value t
-        ∧ σ = .fallThrough (s.withStack rest) := by
-  simp only [rule, Rule.Accepts]
-  constructor
-  · rintro ⟨h1, ⟨value, rest⟩, h2, t, h3, h4, h5⟩
-    refine ⟨value, rest, t, h1, ?_, h3, h4, h5⟩
-    cases hs : s.stack with
-    | nil => simp [hs, top1] at h2
-    | cons a as =>
-      simp only [hs, top1, Option.some.injEq, Prod.mk.injEq] at h2
-      obtain ⟨rfl, rfl⟩ := h2
-      rfl
-  · rintro ⟨value, rest, t, h1, h2, h3, h4, h5⟩
-    exact ⟨h1, (value, rest), by simp [h2, top1], t, h3, h4, h5⟩
-
 /-! ## Examples
 
-These run the checker on a toy type system, and Lean's kernel checks each by
-evaluation. A passing example shows only that the checker agrees with what its
-author expected. -/
+They run the checker on the program `Siblings.program` of `Codicil/Types/Laws.lean`, in which
+two classes, `left` and `right`, extend System.Object, here `root`. Each takes a decision of
+verifier-assignable-to that is built from a proof. Lean's kernel checks each by evaluation. A
+passing example shows only that the checker agrees with what its author expected. -/
 
 namespace Examples
 
-inductive Toy where
-  | int32 | object | string
-  deriving DecidableEq, Repr
+open Siblings LoadsStores.Examples
 
-/-- A toy relation: a type to itself, and `string` to `object`. It is not a
-reading of verifier-assignable-to. -/
-def ToyAssignable (t u : Toy) : Prop := t = u ∨ (t = .string ∧ u = .object)
+/-- A store to local variable 0, whose type is `var`, of the value `v`, over a null. -/
+def run (var v : Ty) (d : Decision program .working (some v) (some var))
+    (topIsUninitThis : Bool := false) : Result Clause (Succ Ty) :=
+  (@rule program .working [var] 0 topIsUninitThis ⟨[v, .null]⟩ d).run
 
-instance : DecidableRel ToyAssignable := fun t u => by unfold ToyAssignable; infer_instance
+-- A class to its base class, null to a class, an int32 to a bool, a byref to a byref.
+example : run root left (yes upper.1) = .ok (.fallThrough ⟨[.null]⟩) := by decide
+example : run root .null (yes (.nullRef rfl)) = .ok (.fallThrough ⟨[.null]⟩) := by decide
+example : run .boolean (.integer .w32 false) (yes (.assignment (.representation rfl)))
+    = .ok (.fallThrough ⟨[.null]⟩) := by decide
+example : run (.byref left) (.byref left) (yes .equal) = .ok (.fallThrough ⟨[.null]⟩) := by decide
 
-/-- A method with two locals, `int32` and `object`. -/
-def run (indx : Nat) (stack : List Toy) : Result Clause (Succ Toy) :=
-  (rule ToyAssignable [Toy.int32, Toy.object] indx ⟨stack⟩).run
+-- A class to an unrelated class: unverifiable, by the working choice of finding F-115.
+example : (run right left (no incomparable.1)).failed = [.verifiable] := by decide
+example : (run right left (no incomparable.1)).verdict? = some .unverifiable := by decide
+example : (run right left (no incomparable.1)).restsOn shape = [.stlocMatch] := by decide
 
-example : run 1 [.string, .int32] = .ok (.fallThrough ⟨[.int32]⟩) := by decide
+-- A native int to a managed pointer variable: unverifiable, like any other mismatch.
+example : (run (.byref left) (.integer .native false) (no (native_not_byref left))).failed
+    = [.verifiable] := by decide
 
-example : (run 0 [.string]).failed = [.assignable] := by decide
-example : (run 0 [.string]).verdict? = some .unverifiable := by decide
+-- An accepted store rests on the two findings that have a reading which rejects more.
+example : (run root left (yes upper.1)).restsOn shape = [.byrefTransport, .stlocMatch] := by decide
 
-example : (run 0 []).failed = [.stack] := by decide
+-- A controlled-mutability managed pointer to a managed pointer variable: invalid (F-116).
+-- The third draft had no clause on these pointers, and gave unverifiable.
+example : (run (.byref left) (.controlled left)
+      (no (controlled_not_verifier_byref program left left))).failed
+    = [.notControlled, .verifiable] := by decide
+example : (run (.byref left) (.controlled left)
+      (no (controlled_not_verifier_byref program left left))).verdict? = some .invalid := by decide
 
--- The limit on the index, on both sides.
-example : (run 65534 [.int32]).failed = [.index] := by decide
-example : (run 65535 [.int32]).failed = [.range, .index] := by decide
+-- The store of an uninitialized this (F-110). Without the mark, which is what the other
+-- reading would come to, the same store is accepted: it is the first example above.
+example : (run root left (yes upper.1) (topIsUninitThis := true)).failed = [.sourceThis] := by
+  decide
+example : (run root left (yes upper.1) (topIsUninitThis := true)).verdict?
+    = some .unverifiable := by decide
+example : (run root left (yes upper.1) (topIsUninitThis := true)).restsOn shape
+    = [.storeUninitThis] := by decide
+
+/-- A value type. -/
+def v : Ty := .named .value 9 .nil
+
+-- What ldarg.0 pushes in a virtual method of the value type, stored to a local variable of
+-- type v&, under the two answers to finding F-102: a managed pointer to the value is
+-- accepted, and its boxed form is unverifiable.
+example : run (.byref v) (.byref v) (yes .equal) = .ok (.fallThrough ⟨[.null]⟩) := by decide
+example : (run (.byref v) (.boxed v) (no (boxed_not_byref v v))).failed = [.verifiable] := by
+  decide
+
+-- An empty stack, whatever the mark on the value says.
+example : (@rule program .working [left] 0 true ⟨[]⟩ (noTop _)).run.failed = [.stack] := by decide
+example : (@rule program .working [left] 0 false ⟨[]⟩ (noTop _)).run.failed = [.stack] := by decide
+example : (@rule program .working [left] 0 false ⟨[]⟩ (noTop _)).run.verdict?
+    = some .invalid := by decide
+
+-- The limit on the index, on both sides: 65534 is in range, 65535 and 65536 are not.
+example : (@rule program .working [] 65534 false ⟨[left]⟩ (noSlot _)).run.failed
+    = [.index] := by decide
+example : (@rule program .working [] 65535 false ⟨[left]⟩ (noSlot _)).run.failed
+    = [.range, .index] := by decide
+example : (@rule program .working [] 65536 false ⟨[left]⟩ (noSlot _)).run.failed
+    = [.range, .index] := by decide
 
 -- On an empty stack a bad index is not reported: the index line needs the stack line.
-example : (run 2 []).failed = [.stack] := by decide
-
--- A rejection for the type of value rests on the finding about "shall match".
-example : (run 0 [.string]).restsOn shape = [.shallMatch] := by decide
-example : (run 0 [.string]).basis shape = .workingChoice := by decide
-
--- An accepted store rests on the finding too. Under one of its readings, "match" is
--- narrower than verifier-assignable-to, and a string stored to an object local is
--- invalid.
-example : (run 1 [.string, .int32]).restsOn shape = [.shallMatch] := by decide
-example : (run 1 [.string, .int32]).basis shape = .workingChoice := by decide
+example : (@rule program .working [] 0 false ⟨[]⟩ (noTop _)).run.failed = [.stack] := by decide
 
 end Examples
 

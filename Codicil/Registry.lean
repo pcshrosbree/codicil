@@ -28,7 +28,18 @@ def Family.map {C D : Type} (g : C → D) (f : Family C) : Family D where
 /-- Every family written so far, in the order of their pages. -/
 def families : List (Family Clause) :=
   [ Ldloc.family.map .ldloc
+  , Ldloca.family.map .ldloca
   , Stloc.family.map .stloc
+  , Ldarg.family.map .ldarg
+  , Ldarga.family.map .ldarga
+  , Starg.family.map .starg
+  , LdcI4.family.map .ldcI4
+  , LdcI8.family.map .ldcI8
+  , Ldnull.family.map .ldnull
+  , Ldstr.family.map .ldstr
+  , Dup.family.map .dup
+  , Pop.family.map .pop
+  , Nop.family.map .nop
   , Add.family.map .add
   , Call.family.map .call
   , Callvirt.family.map .callvirt
@@ -133,8 +144,41 @@ theorem every_clause_listed (c : Clause) :
   | ldloc c =>
     exact .inr (listed_of_part .ldloc (by simp [clauseParts, Clause.of]) c
       (by cases c <;> (try (rename_i g; cases g)) <;> decide))
+  | ldloca c =>
+    exact .inr (listed_of_part .ldloca (by simp [clauseParts, Clause.of]) c
+      (by cases c <;> (try (rename_i g; cases g)) <;> decide))
   | stloc c =>
     exact .inr (listed_of_part .stloc (by simp [clauseParts, Clause.of]) c
+      (by cases c <;> (try (rename_i g; cases g)) <;> decide))
+  | ldarg c =>
+    exact .inr (listed_of_part .ldarg (by simp [clauseParts, Clause.of]) c
+      (by cases c <;> (try (rename_i g; cases g)) <;> decide))
+  | ldarga c =>
+    exact .inr (listed_of_part .ldarga (by simp [clauseParts, Clause.of]) c
+      (by cases c <;> (try (rename_i g; cases g)) <;> decide))
+  | starg c =>
+    exact .inr (listed_of_part .starg (by simp [clauseParts, Clause.of]) c
+      (by cases c <;> (try (rename_i g; cases g)) <;> decide))
+  | ldcI4 c =>
+    exact .inr (listed_of_part .ldcI4 (by simp [clauseParts, Clause.of]) c
+      (by cases c <;> (try (rename_i g; cases g)) <;> decide))
+  | ldcI8 c =>
+    exact .inr (listed_of_part .ldcI8 (by simp [clauseParts, Clause.of]) c
+      (by cases c <;> (try (rename_i g; cases g)) <;> decide))
+  | ldnull c =>
+    exact .inr (listed_of_part .ldnull (by simp [clauseParts, Clause.of]) c
+      (by cases c <;> (try (rename_i g; cases g)) <;> decide))
+  | ldstr c =>
+    exact .inr (listed_of_part .ldstr (by simp [clauseParts, Clause.of]) c
+      (by cases c <;> (try (rename_i g; cases g)) <;> decide))
+  | dup c =>
+    exact .inr (listed_of_part .dup (by simp [clauseParts, Clause.of]) c
+      (by cases c <;> (try (rename_i g; cases g)) <;> decide))
+  | pop c =>
+    exact .inr (listed_of_part .pop (by simp [clauseParts, Clause.of]) c
+      (by cases c <;> (try (rename_i g; cases g)) <;> decide))
+  | nop c =>
+    exact .inr (listed_of_part .nop (by simp [clauseParts, Clause.of]) c
       (by cases c <;> (try (rename_i g; cases g)) <;> decide))
   | add c =>
     exact .inr (listed_of_part .add (by simp [clauseParts, Clause.of]) c
@@ -167,8 +211,8 @@ theorem every_finding_listed (x : FindingId) : x ∈ Findings.all (F := FindingI
     exact finding_listed_of_part .calls (by simp [findingParts]) x (by cases x <;> decide)
   | ldloc x =>
     exact finding_listed_of_part .ldloc (by simp [findingParts]) x (by cases x <;> decide)
-  | stloc x =>
-    exact finding_listed_of_part .stloc (by simp [findingParts]) x (by cases x <;> decide)
+  | loadsStores x =>
+    exact finding_listed_of_part .loadsStores (by simp [findingParts]) x (by cases x <;> decide)
   | add x =>
     exact finding_listed_of_part .add (by simp [findingParts]) x (by cases x <;> decide)
   | call x =>
@@ -212,13 +256,24 @@ theorem every_clause_has_a_line :
       families.any (fun f => f.shape.clauses.contains c) || prefixClauses.contains c) = true := by
   refine all_flatten_of clauseParts _ fun part h => ?_
   simp only [clauseParts, List.mem_cons, List.not_mem_nil, or_false] at h
-  rcases h with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+  rcases h with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
   · rw [List.all_eq_true]
     intro c hc
     simp only [Bool.or_eq_true]
     exact Or.inr (by simpa using hc)
   · exact line_in_families _ (by simp [families]) _ (on_lines_part Ldloc.family .ldloc Ldloc.eachClauseOnce)
+  · exact line_in_families _ (by simp [families]) _ (on_lines_part Ldloca.family .ldloca Ldloca.eachClauseOnce)
   · exact line_in_families _ (by simp [families]) _ (on_lines_part Stloc.family .stloc Stloc.eachClauseOnce)
+  · exact line_in_families _ (by simp [families]) _ (on_lines_part Ldarg.family .ldarg Ldarg.eachClauseOnce)
+  · exact line_in_families _ (by simp [families]) _ (on_lines_part Ldarga.family .ldarga Ldarga.eachClauseOnce)
+  · exact line_in_families _ (by simp [families]) _ (on_lines_part Starg.family .starg Starg.eachClauseOnce)
+  · exact line_in_families _ (by simp [families]) _ (on_lines_part LdcI4.family .ldcI4 LdcI4.eachClauseOnce)
+  · exact line_in_families _ (by simp [families]) _ (on_lines_part LdcI8.family .ldcI8 LdcI8.eachClauseOnce)
+  · exact line_in_families _ (by simp [families]) _ (on_lines_part Ldnull.family .ldnull Ldnull.eachClauseOnce)
+  · exact line_in_families _ (by simp [families]) _ (on_lines_part Ldstr.family .ldstr Ldstr.eachClauseOnce)
+  · exact line_in_families _ (by simp [families]) _ (on_lines_part Dup.family .dup Dup.eachClauseOnce)
+  · exact line_in_families _ (by simp [families]) _ (on_lines_part Pop.family .pop Pop.eachClauseOnce)
+  · exact line_in_families _ (by simp [families]) _ (on_lines_part Nop.family .nop Nop.eachClauseOnce)
   · exact line_in_families _ (by simp [families]) _ (on_lines_part Add.family .add Add.eachClauseOnce)
   · exact line_in_families _ (by simp [families]) _ (on_lines_part Call.family .call Call.eachClauseOnce)
   · exact line_in_families _ (by simp [families]) _ (on_lines_part Callvirt.family .callvirt Callvirt.eachClauseOnce)
@@ -246,10 +301,21 @@ theorem every_clause_sourced :
     ((Clauses.all (C := Clause)).all fun c => !(Clauses.info c).sources.isEmpty) = true := by
   refine all_flatten_of clauseParts _ fun part h => ?_
   simp only [clauseParts, List.mem_cons, List.not_mem_nil, or_false] at h
-  rcases h with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+  rcases h with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
   · exact sourced_part .prefixes .prefixes (fun _ => rfl) Prefixes.sourced
   · exact sourced_part .ldloc .ldloc (fun _ => rfl) Ldloc.sourced
-  · exact sourced_part .stloc .stloc (fun _ => rfl) Stloc.sourced
+  · exact sourced_part .ldloca (WithGroup.elim FindingId.ldloc FindingId.loadsStores) (fun _ => rfl) Ldloca.sourced
+  · exact sourced_part .stloc .loadsStores (fun _ => rfl) Stloc.sourced
+  · exact sourced_part .ldarg .loadsStores (fun _ => rfl) Ldarg.sourced
+  · exact sourced_part .ldarga .loadsStores (fun _ => rfl) Ldarga.sourced
+  · exact sourced_part .starg .loadsStores (fun _ => rfl) Starg.sourced
+  · exact sourced_part .ldcI4 .loadsStores (fun _ => rfl) LdcI4.sourced
+  · exact sourced_part .ldcI8 .loadsStores (fun _ => rfl) LdcI8.sourced
+  · exact sourced_part .ldnull .loadsStores (fun _ => rfl) Ldnull.sourced
+  · exact sourced_part .ldstr .loadsStores (fun _ => rfl) Ldstr.sourced
+  · exact sourced_part .dup .loadsStores (fun _ => rfl) Dup.sourced
+  · exact sourced_part .pop .loadsStores (fun _ => rfl) Pop.sourced
+  · exact sourced_part .nop .loadsStores (fun _ => rfl) Nop.sourced
   · exact sourced_part .add .add (fun _ => rfl) Add.sourced
   · exact sourced_part .call (WithGroup.elim FindingId.calls FindingId.call) (fun _ => rfl) Call.sourced
   · exact sourced_part .callvirt (WithGroup.elim FindingId.calls FindingId.callvirt) (fun _ => rfl) Callvirt.sourced
@@ -290,16 +356,22 @@ theorem finding_places_known :
 
 /-- The clauses that can cite a finding. A clause's sources can name only the
 findings of its own family and of the groups its family uses, so a finding of a
-family can be cited only by that family's clauses, and a finding of the group for
-calls only by the clauses of the families that use the group. No clause can name
+family can be cited only by that family's clauses, a finding of the group for calls
+only by the clauses of the families that use the group, and a finding of the loads and
+stores only by the clauses of those families. The one exception is the finding of `ldloc`,
+which the clauses of `ldloca` can cite too. No clause can name
 a finding of the augments document, one that no module owns, or one of the shared
-definitions, which no rule uses yet.
+definitions. The rules for the loads and stores use the shared definitions on types; which
+findings bear on them is said in `openPoints` and in each module's comment.
 `citers_complete` proves that this leaves no citing clause out. -/
 def FindingId.citers : FindingId → List Clause
   | .prefixes _ => prefixClauses
   | .calls _ => Clause.of .call ++ Clause.of .callvirt ++ Clause.of .constrained
-  | .ldloc _ => Clause.of .ldloc
-  | .stloc _ => Clause.of .stloc
+  | .ldloc _ => Clause.of .ldloc ++ Clause.of .ldloca
+  | .loadsStores _ =>
+    Clause.of .ldloca ++ Clause.of .stloc ++ Clause.of .ldarg ++ Clause.of .ldarga
+      ++ Clause.of .starg ++ Clause.of .ldcI4 ++ Clause.of .ldcI8 ++ Clause.of .ldnull
+      ++ Clause.of .ldstr ++ Clause.of .dup ++ Clause.of .pop ++ Clause.of .nop
   | .add _ => Clause.of .add
   | .call _ => Clause.of .call
   | .callvirt _ => Clause.of .callvirt
@@ -319,7 +391,7 @@ theorem citers_complete :
       (Clauses.findingsOf c).all fun x => x.citers.contains c) = true := by
   refine all_flatten_of clauseParts _ fun part h => ?_
   simp only [clauseParts, List.mem_cons, List.not_mem_nil, or_false] at h
-  rcases h with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> decide
+  rcases h with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> decide
 
 /-- Every finding is cited by a clause, or says why none cites it yet; and none
 does both. Proved for the findings of each part, against the clauses that can
@@ -373,10 +445,63 @@ on the family's page, and is to be taken up when the rule is drafted again. -/
 
 /-- The open points against each family's rule, by the family's name. -/
 def openPoints : List (String × List String) :=
-  [ ("stloc", [ "§III.1.8.1.2.2 allows a controlled-mutability managed pointer only in certain \
-         operand positions and calls every other use invalid. The placeholder types do \
-         not tell such a pointer from another managed pointer, so the rule states no \
-         such condition." ])
+  [ ("ldloca",
+      [ "Findings on the shared definitions of types bear on the type pushed: F-011, F-032 and F-037. No clause \
+         cites them, so they are not counted in what an outcome rests on." ])
+  , ("stloc",
+      [ "Whether an uninitialized this may be used here is not settled (finding F-110). The \
+         working choice follows the words \"No operations can be performed\" of \
+         §III.1.8.1.4. The state carries no mark for such a value: the rule takes the mark as an input, which \
+         the judgment on a whole method, not written yet, is to supply."
+      , "Findings on the shared definitions of types bear on verifier-assignable-to: F-011, F-030 to F-033 and F-036 to F-051. No clause \
+         cites them, so they are not counted in what an outcome rests on." ])
+  , ("ldarg",
+      [ "Whether an uninitialized this may be used here is not settled (finding F-103). The \
+         working choice follows the words \"No operations can be performed\" of \
+         §III.1.8.1.4. The state carries no mark for such a value, so ldarg does not say that it pushes \
+         one. The judgment on a whole method, not written yet, is to supply the mark to \
+         the rules that read it."
+      , "The type of argument 0 in a virtual method of a value type is not settled: §I.8.6.1.5 \
+         and §I.8.9.7 contradict §II.13.3. The rule reads the type from its input, so \
+         no outcome is reported as resting on it. Finding F-102."
+      , "Findings on the shared definitions of types bear on the type pushed: F-011, F-032, F-037 and F-042. No clause \
+         cites them, so they are not counted in what an outcome rests on." ])
+  , ("ldarga",
+      [ "Whether an uninitialized this may be used here is not settled (finding F-104). The \
+         working choice follows the words \"No operations can be performed\" of \
+         §III.1.8.1.4. The state carries no mark for such a value: the rule takes the mark as an input, which \
+         the judgment on a whole method, not written yet, is to supply."
+      , "The type of argument 0 in a virtual method of a value type is not settled: §I.8.6.1.5 \
+         and §I.8.9.7 contradict §II.13.3. The rule reads the type from its input, so \
+         no outcome is reported as resting on it. Finding F-102."
+      , "Findings on the shared definitions of types bear on the type pushed: F-011, F-032 and F-037. No clause \
+         cites them, so they are not counted in what an outcome rests on." ])
+  , ("starg",
+      [ "Whether an uninitialized this may be used here is not settled (findings F-108 and F-110). The \
+         working choice follows the words \"No operations can be performed\" of \
+         §III.1.8.1.4. The state carries no mark for such a value: the rule takes the mark as an input, which \
+         the judgment on a whole method, not written yet, is to supply."
+      , "The type of argument 0 in a virtual method of a value type is not settled: §I.8.6.1.5 \
+         and §I.8.9.7 contradict §II.13.3. The rule reads the type from its input, so \
+         no outcome is reported as resting on it. Finding F-102."
+      , "The working choice of finding F-109, that a store starg's Correctness paragraph \
+         does not name is invalid, is the opposite of that of finding F-001 on the \
+         parallel sentence for call."
+      , "Findings on the shared definitions of types bear on verifier-assignable-to: F-011, F-030 to F-033 and F-036 to F-051. No clause \
+         cites them, so they are not counted in what an outcome rests on." ])
+  , ("ldstr",
+      [ "Which tokens are valid string literal tokens is an input. That a token with \
+         offset 0 is not one is a choice about that input. Finding F-119." ])
+  , ("dup",
+      [ "Whether an uninitialized this may be used here is not settled (finding F-117). The \
+         working choice follows the words \"No operations can be performed\" of \
+         §III.1.8.1.4. The state carries no mark for such a value: the rule takes the mark as an input, which \
+         the judgment on a whole method, not written yet, is to supply." ])
+  , ("pop",
+      [ "Whether an uninitialized this may be used here is not settled (finding F-117). The \
+         working choice follows the words \"No operations can be performed\" of \
+         §III.1.8.1.4. The state carries no mark for such a value: the rule takes the mark as an input, which \
+         the judgment on a whole method, not written yet, is to supply." ])
   , ("add", [ "§III.1.8.1.2.2 allows a controlled-mutability managed pointer only in certain \
          operand positions and calls every other use invalid. The placeholder types do \
          not tell such a pointer from another managed pointer, so the rule states no \
@@ -461,8 +586,9 @@ them is listed here with the places it cites. The checks below are proved for
 each of them in turn. -/
 
 /-- The shared definitions written so far, in parts: the table of binary numeric
-operations, and the definitions of each module of `Codicil/Types/` and of
-`Codicil/Exceptions/`. The checks below are proved part by part. -/
+operations, the definitions of each module of `Codicil/Types/` and of
+`Codicil/Exceptions/`, and the one the loads and stores share. The checks below are proved
+part by part. -/
 def definitionParts : List (List Definition) :=
   [ [addTable]
   , Types.typesStated.map Stated.toDefinition
@@ -473,7 +599,8 @@ def definitionParts : List (List Definition) :=
   , Exceptions.tableStated.map Stated.toDefinition
   , Exceptions.regionsStated.map Stated.toDefinition
   , Exceptions.wellFormedStated.map Stated.toDefinition
-  , Exceptions.flowStated.map Stated.toDefinition ]
+  , Exceptions.flowStated.map Stated.toDefinition
+  , LoadsStores.loadsStoresStated.map Stated.toDefinition ]
 
 /-- The shared definitions written so far. -/
 def definitions : List Definition := definitionParts.flatten
@@ -484,7 +611,7 @@ theorem definition_findings_listed :
     (definitions.all fun d => d.findings.all fun n => findingNumbers.contains n) = true := by
   refine all_flatten_of definitionParts _ fun part h => ?_
   simp only [definitionParts, List.mem_cons, List.not_mem_nil, or_false] at h
-  rcases h with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> decide
+  rcases h with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> decide
 
 /-- What kind of thing cites the sources. -/
 inductive CitingKind where
@@ -735,8 +862,46 @@ def typeAugmentNotes : List (List AugmentNote) :=
       [ "Codicil.Types.Verification"
       , "Codicil.Types.unmanaged_loaded_as" ] ]
 
+/-- The notes for the families of loads and stores, one list for each heading. -/
+def loadStoreAugmentNotes : List (List AugmentNote) :=
+  [ notesFor 846
+      "The text under this heading changes the second paragraph of the Description of call, \
+        and an item of its list, to cover virtual static methods. The rule cites the sentence \
+        that numbers the arguments on the callee side, which the text leaves as it is."
+      [ "ldarg", "ldarga", "starg" ]
+  , notesFor 892
+      "The text under this heading adds a relation, covariant-return-compatible-with, that \
+        governs the overriding of methods. The rule cites the definitions of the \
+        verification type and the intermediate type, which the text leaves as they are."
+      [ "ldarg", "ldarga", "ldloca" ]
+  , notesFor 955
+      "The text under this heading changes which part of a calling convention belongs to a \
+        function pointer type. It does not change the definitions of the verification type \
+        and the intermediate type, which the rule cites."
+      [ "ldarg", "ldarga", "ldloca" ]
+  , notesFor 1019
+      "The text under this heading changes only the section from which the byref constraint \
+        is referenced. It does not change the definitions of the verification type and the \
+        intermediate type, which the rule cites."
+      [ "ldarg", "ldarga", "ldloca" ]
+  , notesFor 1039
+      "The text under this heading changes what a managed pointer may point to by adding \
+        addresses past the end of a field, and permits a null managed pointer. It leaves the \
+        item the rule cites as it is."
+      [ "ldarga", "starg", "ldloca", "stloc" ]
+  , notesFor 1163
+      "The text deletes what §I.12.3.2.1 says of transient pointers. The rule cites \
+        §I.12.3.2 for its item on the local variable array, which the text leaves as it is."
+      [ "stloc" ]
+  , notesFor 1224
+      "The text under this heading says that implicit argument coercion as defined in \
+        §III.1.6 does not match existing practice. It gives one example and no replacement \
+        wording, so there is nothing to apply. Findings F-109 and F-112 cite it."
+      [ "starg" ] ]
+
 /-- Every note. -/
-def augmentNotes : List AugmentNote := ruleAugmentNotes ++ typeAugmentNotes.flatten
+def augmentNotes : List AugmentNote :=
+  ruleAugmentNotes ++ typeAugmentNotes.flatten ++ loadStoreAugmentNotes.flatten
 
 /-- The headings that touch a section it cites, and that it neither cites nor
 has a note for. By line. -/
@@ -761,7 +926,7 @@ theorem no_augment_overlooked : (citing.all fun u => u.overlooked.isEmpty) = tru
     repeat' apply And.intro
     all_goals decide
   · simp only [definitionParts, List.mem_cons, List.not_mem_nil, or_false] at h
-    rcases h with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> decide
+    rcases h with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> decide
 
 /-- Every note is for something that exists and a heading that exists, and is
 needed: the heading touches a section it cites, and it does not cite the
@@ -773,13 +938,16 @@ theorem augment_notes_needed :
           && augments.any fun a => a.line == n.line && u.touchedBy a && !u.citesAugment a)
       = true := by
   simp only [augmentNotes, List.all_append, Bool.and_eq_true]
-  constructor
+  refine ⟨⟨?_, ?_⟩, ?_⟩
   · simp only [ruleAugmentNotes, List.all_cons, List.all_nil, Bool.and_true, Bool.and_eq_true]
     repeat' apply And.intro
     all_goals decide
   · refine all_flatten_of typeAugmentNotes _ fun part h => ?_
     simp only [typeAugmentNotes, List.mem_cons, List.not_mem_nil, or_false] at h
     rcases h with rfl | rfl | rfl | rfl | rfl | rfl <;> decide
+  · refine all_flatten_of loadStoreAugmentNotes _ fun part h => ?_
+    simp only [loadStoreAugmentNotes, List.mem_cons, List.not_mem_nil, or_false] at h
+    rcases h with rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> decide
 
 /-- Every note gives a reason. -/
 theorem augment_note_reasons_given : (augmentNotes.all fun n => n.reason != "") = true := by
@@ -797,6 +965,6 @@ theorem augment_places_known :
     repeat' apply And.intro
     all_goals decide
   · simp only [definitionParts, List.mem_cons, List.not_mem_nil, or_false] at h
-    rcases h with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> decide
+    rcases h with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> decide
 
 end Codicil

@@ -85,6 +85,12 @@ def findingKindId : FindingKind → String
 
 def opt (s : Option String) : Json := match s with | some x => Json.str x | none => Json.null
 
+/-- The last part of the name of a family's module and namespace, from the family's name:
+each part of the name between dots is capitalised, and the parts are joined. `ldloc` gives
+`Ldloc`, and `ldc.i4` gives `LdcI4`. -/
+def moduleOfFamily (family : String) : String :=
+  String.join ((family.splitOn ".").map String.capitalize)
+
 /-- The file a library module is written in. -/
 def fileOfModule (m : Name) : System.FilePath :=
   System.FilePath.mk ("/".intercalate (m.components.map fun part => part.toString) ++ ".lean")
@@ -230,7 +236,7 @@ def whereStated (c : Clause) : List Name × String :=
   | ["prefixes", ctor, _] => (builders "prefixes", s!"(emb (.{ctor} k))")
   | ["prefixes", ctor] => (builders "prefixes", s!"(emb .{ctor})")
   | [_, "calls", ctor] => (builders "calls", s!"(emb .{ctor})")
-  | [family, ctor] => ([Name.mkStr (Name.mkStr `Codicil family.capitalize) "rule"], s!"Clause.{ctor}")
+  | [family, ctor] => ([Name.mkStr (Name.mkStr `Codicil (moduleOfFamily family)) "rule"], s!"Clause.{ctor}")
   | _ => ([], "")
 
 /-- The Lean line that states the clause. A clause of the group for calls is
@@ -240,7 +246,7 @@ def leanLine (c : Clause) : CommandElabM String := do
   let (found, token) := whereStated c
   let decls ← match words c with
     | [family, "calls", _] => do
-      let used ← usedBy [Name.mkStr (Name.mkStr `Codicil family.capitalize) "rule"]
+      let used ← usedBy [Name.mkStr (Name.mkStr `Codicil (moduleOfFamily family)) "rule"]
       pure (found.filter used.contains)
     | _ => pure found
   for d in decls do
@@ -286,7 +292,7 @@ def collect : CommandElabM Json := do
       | none => used := used.push (d, [user])
     return used
   for f in families do
-    let space := Name.mkStr `Codicil f.name.capitalize
+    let space := Name.mkStr `Codicil (moduleOfFamily f.name)
     let ruleName := Name.mkStr space "rule"
     let some ruleText ← sourceOf ruleName
       | throwError "no source found for the rule {ruleName}"
