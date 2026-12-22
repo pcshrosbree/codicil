@@ -646,7 +646,7 @@ def FindingId.info : FindingId → Finding
         static and instance fields alike that \"after initialization, no value can be stored in \
         the location\". §II.10.5.1 and §II.10.5.3 say that constructors and type initializers can \
         write to such fields, and set constructors apart from other methods in this. The note of §III.4.28 \
-        says that a store elsewhere \"is not tested by verification\". The augments document \
+        says of a static field that a store elsewhere \"is not tested by verification\". The augments document \
         replaces the note with \"Changing the value of a static, init-only field outside the body \
         of the class initializer can compromise memory integrity and type safety\", and adds \
         \"Init-only instance fields are not affected.\" Is a stfld elsewhere invalid, \
@@ -667,10 +667,10 @@ def FindingId.info : FindingId → Finding
               they were. The reading has to assume besides that the passages of Partitions I and \
               II on instance fields put no condition on stfld."
             effect := .acceptsMore }
-        , { reading := "Author 1's: both are accepted, as the note of §III.4.28 says, which the \
+        , { reading := "Author 1's: both are accepted, by the note of §III.4.28, which the \
               augments document replaces. The note is about static fields and about verification. \
-              The reading has to extend it to instance fields, and to assume that the passages of \
-              Partitions I and II put no condition on stfld."
+              The reading has to extend it to both kinds of field, and to assume that the passages of \
+              Partitions I and II put no condition on a store to either."
             effect := .acceptsMore }
         , { reading := "Author 2's, for a write through an address: stind or initobj at the address \
               of an init-only field, elsewhere than in the initializer, is invalid, on a fact \
@@ -880,10 +880,13 @@ def FindingId.info : FindingId → Finding
         includes an int32: it is assignable-to native int, but §II.14.6 asks for a method pointer. \
         In a sequence the instruction before newobj pushes a method pointer, so no valid program \
         has another second argument there. The rule takes the sequence and the stack as separate \
-        inputs, does not compare them, and accepts a native int with a sequence. \
-        A signature that does not fit makes the instruction unverifiable. The only passages that \
+        inputs. It relates the target on the stack to the function of the sequence. It does not check \
+        that the second argument is the method pointer that the sequence produced, and accepts a \
+        native int with a sequence. \
+        A signature that does not fit makes the instruction unverifiable. The passages that \
         say what fits are §II.14.6.1 and item 5 of the two lists of §III.4.21, and both are \
-        conditions of verification. \"Matches\" names no relation, and the passage with \"validity\" \
+        conditions of verification. §I.8.9.3 also asks that a method be delegate-assignable-to the \
+        signature of the delegate, and refers to §II.14.6.1. The word \"matches\" names no relation, and the passage with \"validity\" \
         is a note. Outside the two sequences no signature is tested, since the state does not say \
         which method the pointer is for."
       alternatives :=
@@ -896,8 +899,8 @@ def FindingId.info : FindingId → Finding
               the rule alone, a native int given with a sequence is accepted by the working choice \
               and rejected here. No valid program supplies that input."
             effect := .rejectsMore }
-        , { reading := "Every argument that is assignable-to native int is correct, an int32 \
-              included. Outside a sequence only the verdict changes: the instruction is unverifiable \
+        , { reading := "A method pointer is correct, and so is every argument that is \
+              assignable-to native int, an int32 included. Outside a sequence only the verdict changes: the instruction is unverifiable \
               and not invalid. For the rule alone, an int32 given with a sequence is rejected by \
               the working choice and accepted here. No valid program supplies that input."
             effect := .acceptsMore }

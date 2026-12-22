@@ -61,6 +61,7 @@ Found by following the rule's own references: [`LoadsStores.controlled`](../defi
 Points raised against this rule that are not settled. Each is to be taken up when the rule is drafted again.
 
 - Whether an uninitialized this may be used here is not settled (finding F-140). The working choice follows the words "No operations can be performed" of §III.1.8.1.4, and what they except. The state carries no mark for such a value: the rule takes the mark as an input, which the judgment on a whole method, not written yet, is to supply.
+- Whether the type named can be boxed is tested by a shared definition (`Boxable`), which follows ruling R-002: a typed reference has none. The clause does not cite finding F-033, on which the ruling was made. The citation waits for the next revision of the findings of the shared definitions.
 
 ## Findings
 

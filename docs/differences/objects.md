@@ -6,7 +6,8 @@
 > an access through an address may be (G), a store to an init-only field (H), `newobj` of a
 > constructor of an abstract class (J), and a delegate made by `ldftn` for a virtual method (K).
 > The others are settled below, by the text, by decisions already made or by the project's
-> conventions. The library follows a working choice for each question meanwhile. The batch
+> conventions. The exceptions are findings F-160 and F-164, which are to be settled together with
+> earlier findings. The library follows a working choice for each question meanwhile. The batch
 > records thirty-six new findings, F-140 to F-175. Clauses cite all but one of them.
 
 This page records how the lead compared and reconciled the two drafts of the batch `objects` (step 4
@@ -111,8 +112,11 @@ More points bear on it:
   that the suffix type be assignable-to T, and an unmet condition is unverifiable (F-162).
 - **`stobj` speaks for another reading of F-162.** The same Description calls the numeric forms
   "shortcuts for a stobj instruction that specifies the corresponding built-in value class". For
-  `stobj`, §III.4.29 asks that the value be "verifier-assignable-to typeTok". By that reading the
-  value must suit the suffix type as well as T. It changes only the verdict of some rejections.
+  `stobj`, §III.4.29 asks that the value be "verifier-assignable-to typeTok". That sentence is one
+  of verification. The reading makes the like a condition of validity: the value must suit the
+  suffix type as well as T, or the instruction is invalid. For that it rests on §I.12.1.1.2 too,
+  which says that references "shall only be used on operations that indicate that they operate on
+  reference types". Some instructions that the working choice makes unverifiable are then invalid.
 - **The equality in §III.4.5 does not follow.** The text calls it an implication of subtyping. By
   rule 3 of assignable-to, as printed, two different types can be assignable-to each other.
 - **`ldobj` has the same printed rule.** The two drafts did not differ on it. §III.3.42 says that the
@@ -134,10 +138,10 @@ type be the very type pointed to, or the instruction is unverifiable. For `ldobj
 assignable-to.
 
 **An input on which they differ.** `ldind.i4` through an `int8&`: accepted for author 1 and for the
-third draft, invalid for author 2. `stind.i4` through an `int8&`: accepted for author 1, invalid for
-author 2. `initobj bool` at the address of a local variable of type `bool`: accepted for author 1
-and unverifiable for author 2. `ldloca` tracks that address as `int8&`, and `bool` is not the type
-`int8`.
+third draft, invalid for author 2. `stind.i4` of an `int32` value through an `int8&`: accepted for
+author 1, invalid for author 2. `initobj bool` at the address of a local variable of type `bool`:
+accepted for author 1 and unverifiable for author 2. `ldloca` tracks that address as `int8&`, and
+`bool` is not the type `int8`.
 
 **The options, and what each changes.**
 
@@ -219,10 +223,10 @@ valid" in the note of §II.16.1.2. Option 2 takes those passages to be about the
 field, and not about the validity of an instruction. Option 3 rests on the augments document: its
 note is about static fields, and its last sentence says that instance fields are not affected. That
 sentence leaves instance fields as they were, and does not itself allow a store. So option 3 must
-also assume that the passages of Partitions I and II put no condition on `stfld`. Option 4 rests on
-the note of §III.4.28 as the 6th edition prints it. The note is about static fields and about
-verification. So option 4 must extend it to instance fields, and must make the same assumption as
-option 3.
+also assume that the passages of Partitions I and II put no condition on a store to an instance
+field. Option 4 rests on the note of §III.4.28 as the 6th edition prints it. The note is about
+static fields and about verification. So option 4 must extend it to both kinds of field, and must
+assume that the passages of Partitions I and II put no condition on a store to either.
 
 **A write through an address.** Author 2 also makes `stind` and `initobj` invalid at the address of an
 init-only field, on a fact given as input. The library does not test this. The type of an address
@@ -444,7 +448,7 @@ count, the boxed form of a class, which the maintainer's ruling R-002 excludes
 before it. An unmanaged pointer as a count can arise only under one reading of F-011.
 
 One more difference could be confirmed only in part (F-169). For a delegate made after `ldvirtftn`,
-author 2 takes two facts as inputs.
+author 2 takes two facts as inputs. What follows is about the rule for `newobj` alone.
 
 - *The target is an instance of the class that defines the method.* This can be false where the target
   suits the method. A null target is the case: §II.11 says that null "is not an instance of any
@@ -592,10 +596,10 @@ checked. Author 2 quotes nothing. It names the place.
 
 ## What was checked mechanically
 
-Lean proves that the two forms of each of the batch's helper definitions agree. It also proves that
-the two forms of Table III.9 agree. To see whether the examples would notice a wrong rule, each
-condition of each rule, and each helper that a rule reads, was changed one at a time. Each change
-was run against that family's examples.
+For the batch's helper definitions that have two forms, Lean proves that the two agree. It also
+proves that the two forms of Table III.9 agree. To see whether the examples would notice a wrong
+rule, each condition of each rule, and each helper that a rule reads, was changed one at a time.
+Each change was run against that family's examples.
 
 | Family | Examples | Changes | Noticed by an example |
 |---|---|---|---|
@@ -616,8 +620,8 @@ was run against that family's examples.
 
 In the first run seven changes were noticed by no example, two in `initobj` and five in `stfld`. An
 example was added for each. After the two reads described below, the changes were run again for the
-nine families whose rules had changed, with twenty-seven more changes and as many more examples. An
-example noticed every change. The counts above are those after the reads.
+nine families whose rules had changed, with twenty-seven more changes and as many more examples. For
+every change, at least one example noticed it. The counts above are those after the reads.
 
 **What a reader can check, and what this page only reports.** The examples and the theorems are in
 the repository. Building the library checks them, and the examples can be counted there. The
@@ -642,7 +646,7 @@ in each reader's copy, to see whether a wrong rule would be noticed. Each reader
 planted faults were never in the library.
 
 The readers raised twenty-one more points of their own. Each was checked against the text before it was
-acted on. All twenty-one led to a change. In one of them, a passage was read otherwise than the
+acted on. All twenty-one were taken. In one of them, a passage was read otherwise than the
 reader read it. The main ones:
 
 - **A rule was wrong for one operand.** `stind` of a controlled-mutability managed pointer as the value,
@@ -650,9 +654,10 @@ reader read it. The main ones:
   the value.
 - **Some failures were not reported.** In eight families a condition stood below a lookup that it does
   not use, so it was not reported when the lookup failed. These conditions now stand above it. No
-  instruction is accepted or rejected otherwise than before. Two tests stay below a lookup that they
-  do not read. They are the tests of the mark for an uninitialized `this` among the arguments of
-  `newobj`, and as the object of `stfld`. The mark is about a value that the instruction takes, so it
+  instruction is accepted or rejected otherwise than before. The tests of
+  the marks for an uninitialized `this` in `newobj`, `stfld`, `stind` and `stelem` stay below the
+  lookup that finds the operands, though they do not read what it finds. (In `stfld` this is the mark
+  for the object.) A mark is about a value that the instruction takes, so it
   means something only where the lookup finds that value.
 - **Choices to accept that no clause recorded.** F-146, F-161 for a write through an address, and F-107
   for a field are now cited by the clauses concerned.
@@ -688,17 +693,19 @@ the assembly in two of the requests.
 - **F-171.** That the name of the type `newobj` pushes changes no verdict.
 - **F-174.** That it makes no difference which of two relations the words
   "(array-element-)compatible-with" mean, for a value of a reference type.
-- **The findings of the shared definitions that no clause cites.** F-032, F-033, F-039, F-042, F-048
-  and F-050 have readings that change no verdict of the loads, the stores and the numeric rules.
-  Their texts say why. The table argues the same for these thirteen families.
-
-| Finding | Why its other readings change no verdict here |
-|---|---|
-| F-032, F-039 | They change only how a controlled-mutability pointer is related to another such pointer, alone or inside a method signature. These rules compare a value or a type with the type that a token names, the type of a field, a parameter or an element, or the type an address points to. No such type has a controlled-mutability pointer in it, since those pointers occur only on the stack. |
-| F-033 | They differ on the boxed form of a class or a typed reference. `box` and `isinst` push a boxed form only of a value type or a generic parameter, and `box` of a typed reference is invalid. The maintainer has also ruled on the finding (R-002). |
-| F-042 | The reading names the stack type of a floating-point value `float64` and not F. The two are related to the same types and have the same kind. So a load pushes another name, and no condition changes. |
-| F-048 | The reading takes the types that occur only on the stack out of the relations of §I.8.7. All that is lost, outside method signatures, is that such a type is related to itself. Where these rules use those relations directly, the second type is one that a location can have. Where they use verifier-assignable-to, its rule 1 gives the identity. No method signature that these rules compare has such a type in it. |
-| F-050 | The reading has an effect only if a declaration in the class library makes a built-in type an enumeration. No admitted text has such a declaration. |
+- **The findings of the shared definitions that no clause cites.** The texts of F-032, F-033, F-039,
+  F-042, F-048 and F-050 argue that none of their readings changes a verdict of the loads, the stores
+  and the numeric rules. **For these thirteen families that has not been worked out.** This is what is
+  known:
+  - *F-033.* `box` and `isinst` test whether the type named can be boxed (`Boxable`), and for a typed
+    reference only that test fails. So the two clauses depend on the answer to F-033. The maintainer
+    has ruled on it (R-002): a typed reference has no boxed form. No clause cites F-033 yet, and that
+    is an open point of the two rules.
+  - *F-042.* For a floating-point value and a vector of `float64`, one condition of `stelem.ref` would
+    come out differently under the other reading. The instruction is invalid under both.
+  - *F-048.* For a delegate, `newobj` compares the result type of the delegate with that of the target
+    by assignable-to. A result type may be `void`, which no location has. F-047 has that question.
+  - *F-032, F-039 and F-050.* No such case was found. That is a search, and not an argument.
 
 ## Two points that are open
 
@@ -715,7 +722,7 @@ accepts it. Examples in `Ldflda.lean` and `Stfld.lean` check the rejection. Requ
 [OR-030](../../observations/requests/OR-030.md) has cases for this point, and for a boxed value type.
 
 **An `int32` as the second argument of a delegate's constructor (F-168).** The rule makes it
-invalid. In a program this can happen only outside the two sequences of instructions, since `ldftn`
+invalid. On a path that executes either sequence of instructions this cannot happen, since `ldftn`
 and `ldvirtftn` push a method pointer. §II.14.6 says that "the second argument shall be a method
 pointer". But the parameter has type `native int`, and `int32` is assignable-to `native int` by rule
 4 of §I.8.7.3. By the Correctness paragraph of `newobj` alone, the argument is correct. The
