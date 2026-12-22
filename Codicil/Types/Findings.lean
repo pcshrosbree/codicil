@@ -210,8 +210,9 @@ def FindingId.info : FindingId → Finding
         of §I.8.7.3 and adds no rule. Against this reading, three normative sentences name \
         assignable-to and its section. One qualification: rule 8 relates boxed X to the \
         constraint as it is declared, and verifier-assignable-to compares verification types. \
-        So where a constraint is not its own verification type, boxed X is not \
-        verifier-assignable-to it under this choice; the other reading below gives the case."
+        So a constraint that is not its own verification type does not by itself make boxed \
+        X verifier-assignable-to it under this choice. The other reading below gives a case \
+        in which boxed X is not: a parameter whose only constraint is unsigned int32."
       alternatives :=
         [ { reading := "Author 2's: the sentence adds a rule to assignable-to (`BoxedConstraintRule`), \
               for a boxed generic parameter only; the rule does not add the null type to \
@@ -497,8 +498,9 @@ def FindingId.info : FindingId → Finding
       summary := "Rule 8 of verifier-assignable-to reads \"T is boxed X for a generic parameter \
         X and V is a generic constraint declared on parameter X.\" V is bound nowhere, and U \
         does not occur. Both authors raised this and answered alike."
-      workingChoice := "V is read as U: boxed X is verifier-assignable-to each type constraint \
-        declared on X."
+      workingChoice := "V is read as U: rule 8 relates boxed X to each type constraint declared \
+        on X. Boxed X is then verifier-assignable-to each declared constraint that is its own \
+        verification type, as a class or an interface is; finding F-031 has the other case."
       alternatives :=
         [ { reading := "As written: the rule holds for every U as soon as X has a declared constraint. A \
               value of type boxed X, for X constrained to a class C, may then be stored to a \

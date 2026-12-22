@@ -1299,7 +1299,7 @@ theorem vector_compatible_general_vectorsInRule6 (p : Program) (v : Ty) :
 
 **With.** `Types.stuck_only_itself`.
 
-**Defines.** under the working choices a boxed generic parameter, and a controlled-mutability pointer, are assignable-to only themselves; a boxed generic parameter is verifier-assignable-to its constraint.
+**Defines.** under the working choices a boxed generic parameter, and a controlled-mutability pointer, are assignable-to only themselves; a boxed generic parameter is verifier-assignable-to a constraint that is its own verification type.
 
 **Written from.**
 
@@ -1312,8 +1312,8 @@ theorem vector_compatible_general_vectorsInRule6 (p : Program) (v : Ty) :
 
 ```lean
 /-- Finding F-031, working choice: a boxed generic parameter is not assignable-to its
-constraint, though it is verifier-assignable-to it by rule 8, and the rule of author 2's
-reading relates the two. -/
+constraint, though it is verifier-assignable-to it by rule 8 where the constraint is its
+own verification type, and the rule of author 2's reading relates the two. -/
 theorem boxed_param_not_assignable (p : Program) (n : Nat) (u : Ty) (hu : u ∈ p.constraints n)
     (hv : verification u = u) (hne : u ≠ .boxed (.param n)) :
     ¬ Assignable p (.boxed (.param n)) u ∧ Verifier p (.boxed (.param n)) u ∧
