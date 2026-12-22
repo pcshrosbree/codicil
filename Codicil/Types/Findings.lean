@@ -297,7 +297,7 @@ def FindingId.info : FindingId → Finding
         [ std .III [1, 8, 1, 2, 3] "rules 6 and 7"
         , std .I [8, 2, 4] "paragraph 1, sentence 1 (\"For every value type, the CTS defines a corresponding reference type called the boxed type.\")"
         , std .III [4, 1] "Description (\"If typeTok is a reference type, the box instruction does returns val unchanged as obj.\")"
-        , std .III [4, 1] "Verifiability, sentences 2-3"
+        , std .III [4, 1] "Verifiability, sentences 2-3, and the last sentence (\"The type operand typeTok shall not be a byref-like type.\")"
         , std .III [1, 8, 1, 1] "the paragraph \"In the verification semantics\""
         , std .I [8, 2, 4] "the list of boxable types, item 1 (\"A value type (including instantiations of generic value types) excluding typed references\")"
         , std .I [8, 6, 1, 3] "paragraph 4 (\"It shall not be boxed\")"
@@ -335,8 +335,8 @@ def FindingId.info : FindingId → Finding
               type is the question of finding F-013."
             effect := .acceptsMore }
         , { reading := "Author 2's: every boxed type other than a boxed enumeration or generic parameter \
-              has System.ValueType as its base, so boxed C is verifier-assignable-to \
-              System.ValueType and not to B. What is said of the first reading holds of this one: \
+              has System.ValueType as its base, so rule 6 gives System.ValueType for boxed C, and \
+              not B. What is said of the first reading holds of this one: \
               it differs from the ruled reading only for such a value, no valid program supplies \
               one, and it adds relations and removes none (argued). The question of finding F-013 is \
               apart here too."
