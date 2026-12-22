@@ -38,8 +38,9 @@ procedure. Where a step has not been carried out yet, it says so.
   format.
 - **The advisor** reviews each deliverable before it is published. It is an AI model of
   a different family from the lead.
-- **An operator**, who takes no part in writing or reconciling the rules, starts the
-  author processes.
+- **An operator**, who takes no part in writing or reconciling the rules, started the
+  author processes of the first four batches. From the batch `numeric` on, the lead
+  starts them (section 2, *Who starts an author*).
 - **Observers**, who take no part in writing the rules, run small cases on
   implementations (section 5).
 
@@ -167,6 +168,44 @@ After an author has finished, `python3 scripts/author_copy.py verify` compares i
 folder with the record made when the folder was built. A file the author was given
 must be unchanged. Anything new must be the draft, the author's notes file `NOTES.md`,
 or what Lean's build writes.
+
+### Who starts an author
+
+For the first four batches an operator started each author process by hand, after
+checking the batch against the lead's request. On 2026-12-21 the maintainer decided that
+the lead starts the author processes from the next batch on, and that nothing else
+changes: the sandbox, the saved output of its start-up test, the one prompt, the
+advisor's approval of each brief, and the record of how each draft was confined.
+
+From the batch `numeric` on, the lead writes a request for the batch and hands it to a
+queue. The request names the commit, the two folders with their records, the two models,
+the prompt and the brief, and gives the SHA-256 of the prompt and of the brief. The lead
+gives the queue the SHA-256 of the request itself. The request is checked when it is
+handed in, and again by the service that runs it, before any author starts. Among the
+checks:
+
+- the request is the one whose SHA-256 was given;
+- the prompt is the fixed prompt with the name of the batch and the list of files filled
+  in, and nothing else changed;
+- each folder holds exactly the files of its record, an empty folder for the draft, and
+  the brief that the request names;
+- no record of an earlier run of the batch exists.
+
+A request that fails a check is refused, and nothing runs. Otherwise the service starts
+the same two author processes as before, each in its sandbox. The process of author 2 was
+changed in one respect: it runs a copy of its model's command-line program that is kept
+apart from the installed one, because the installed program had updated itself. The copy
+is the same file, by its SHA-256, as in that author's runs of `relations-decide` and
+`loads-stores`.
+
+The queue and its service run under the same account, on the same machine, as the lead.
+The machine puts no barrier between the lead and them. What it enforces is the
+confinement of each author in its sandbox, as before.
+
+Before a real batch, a small batch that asks each author for one trivial theorem was run
+through the queue. Both runs saved the output of the start-up test, and it differed from
+that of the runs of `loads-stores` only in its time stamps and in the size of one answer.
+The advisor audited both records.
 
 ## 3. Reconciling two drafts
 
