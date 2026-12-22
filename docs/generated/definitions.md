@@ -3630,9 +3630,7 @@ theorem local_iff (h : conclusive p r f = true) :
 
 ### Shared definitions in `Codicil/Exceptions/Table.lean`
 
-<a id="Codicil.Exceptions.HandlerKind"></a>
-
-#### `Exceptions.HandlerKind`
+#### [`Exceptions.HandlerKind`](definitions.md#Codicil.Exceptions.HandlerKind)
 
 **With.** `Exceptions.Handler`.
 
@@ -3651,30 +3649,7 @@ theorem local_iff (h : conclusive p r f = true) :
 
 **Written by.** Two blind authors: each drafted the definition from the sources without seeing the other's draft, and the two drafts were reconciled.
 
-```lean
-/-- The four kinds of handler region (§I.12.4.2.7, paragraph 2, bullet 3;
-§I.12.4.2, paragraph 2). A *filtered handler* is "the code that runs if the filter
-evaluates to true". -/
-inductive HandlerKind where
-  | catch | filtered | finally | fault
-  deriving DecidableEq, Repr
-
-/-- The handler of an entry, with the optional datum of §I.12.4.2.7, paragraph 2,
-bullet 1: a catch handler has a type token, a filtered handler a filterstart, and a
-finally or fault handler neither (F-063). The form makes true what §I.12.4.2.7,
-paragraph 7 says the file format guarantees: "only a filtered handler (not a catch
-handler, fault handler or finally handler) can have a filter". -/
-inductive Handler (Tok : Type) where
-  | catch (classToken : Tok)
-  | filtered (filterStart : Nat)
-  | finally
-  | fault
-  deriving DecidableEq, Repr
-```
-
-<a id="Codicil.Exceptions.Entry"></a>
-
-#### `Exceptions.Entry`
+#### [`Exceptions.Entry`](definitions.md#Codicil.Exceptions.Entry)
 
 **Defines.** an exception entry: protected block, handler region, handler.
 
@@ -3688,24 +3663,7 @@ inductive Handler (Tok : Type) where
 
 **Written by.** Two blind authors: each drafted the definition from the sources without seeing the other's draft, and the two drafts were reconciled.
 
-```lean
-/-- One exception entry (§I.12.4.2.7, paragraphs 1 and 2): its protected block,
-given by trystart and trylength, its handler region, given by handlerstart and
-handlerlength, and its handler with the optional datum. Its filter is not given
-separately: it runs from filterstart up to handlerstart (§I.12.4.2.7, paragraph 3,
-sentence 2). -/
-structure Entry (Tok : Type) where
-  tryStart : Nat
-  tryLength : Nat
-  handlerStart : Nat
-  handlerLength : Nat
-  handler : Handler Tok
-  deriving DecidableEq, Repr
-```
-
-<a id="Codicil.Exceptions.Table"></a>
-
-#### `Exceptions.Table`
+#### [`Exceptions.Table`](definitions.md#Codicil.Exceptions.Table)
 
 **Defines.** a method's exception table, as an ordered list of entries.
 
@@ -3721,15 +3679,7 @@ structure Entry (Tok : Type) where
 
 **Written by.** Two blind authors: each drafted the definition from the sources without seeing the other's draft, and the two drafts were reconciled.
 
-```lean
-/-- A method's exception table: its entries, in order. One handler belongs to each
-entry, and several entries may share a protected block (F-062). -/
-abbrev Table (Tok : Type) := List (Entry Tok)
-```
-
-<a id="Codicil.Exceptions.Code"></a>
-
-#### `Exceptions.Code`
+#### [`Exceptions.Code`](definitions.md#Codicil.Exceptions.Code)
 
 **Defines.** the instruction starts and the length of the instruction block, given.
 
@@ -3740,23 +3690,9 @@ abbrev Table (Tok : Type) := List (Entry Tok)
 
 **Written by.** Two blind authors: each drafted the definition from the sources without seeing the other's draft, and the two drafts were reconciled.
 
-```lean
-/-- What is given about the method's code: the addresses at which an instruction
-begins (§III.1.7.1; §III.1.7.2: "The set of addresses composed of the first byte
-of each instruction … defines the only valid instruction targets"), and the length
-of the instruction block (§III.1.7.1, paragraph 1). An instruction with prefixes
-begins at its first prefix (§III.1.7.1). -/
-structure Code where
-  starts : List Nat
-  size : Nat
-  deriving DecidableEq, Repr
-```
-
 ### Shared definitions in `Codicil/Exceptions/Regions.lean`
 
-<a id="Codicil.Exceptions.Region"></a>
-
-#### `Exceptions.Region`
+#### [`Exceptions.Region`](definitions.md#Codicil.Exceptions.Region)
 
 **With.** `Exceptions.Region.stop`.
 
@@ -3770,21 +3706,7 @@ structure Code where
 
 **Written by.** Two blind authors: each drafted the definition from the sources without seeing the other's draft, and the two drafts were reconciled.
 
-```lean
-/-- A region: an address and a length (§I.12.4.2.7, paragraph 1). -/
-structure Region where
-  start : Nat
-  length : Nat
-  deriving DecidableEq, Repr
-
-/-- The address immediately following the region's last instruction: the tryend
-or handlerend of §I.12.4.2.7, paragraph 1. -/
-def Region.stop (r : Region) : Nat := r.start + r.length
-```
-
-<a id="Codicil.Exceptions.Within"></a>
-
-#### `Exceptions.Within`
+#### [`Exceptions.Within`](definitions.md#Codicil.Exceptions.Within)
 
 **With.** `Exceptions.RegionWithin`.
 
@@ -3800,16 +3722,6 @@ def Region.stop (r : Region) : Nat := r.start + r.length
 **Depends on.** [F-066](by-finding.md#f-066).
 
 **Written by.** Two blind authors: each drafted the definition from the sources without seeing the other's draft, and the two drafts were reconciled.
-
-```lean
-/-- Address `a` is within region `r`: from its start, inclusive, up to its end,
-exclusive (F-066). A lookup; it is decidable. -/
-def Within (a : Nat) (r : Region) : Prop := r.start ≤ a ∧ a < r.stop
-
-/-- Region `r` is within region `s`: every address within `r` is within `s`
-(F-066). The two may share their start and their end. -/
-def RegionWithin (r s : Region) : Prop := ∀ a, Within a r → Within a s
-```
 
 <a id="Codicil.Exceptions.Overlap"></a>
 
@@ -3835,9 +3747,7 @@ def Overlap (r s : Region) : Prop := ∃ a, Within a r ∧ Within a s
 def Disjoint (r s : Region) : Prop := ¬ Overlap r s
 ```
 
-<a id="Codicil.Exceptions.Entry.tryRegion"></a>
-
-#### `Exceptions.Entry.tryRegion`
+#### [`Exceptions.Entry.tryRegion`](definitions.md#Codicil.Exceptions.Entry.tryRegion)
 
 **With.** `Exceptions.Entry.handlerRegion`, `Exceptions.Entry.filterRegion`, `Exceptions.Entry.regions`.
 
@@ -3853,31 +3763,7 @@ def Disjoint (r s : Region) : Prop := ¬ Overlap r s
 
 **Written by.** Two blind authors: each drafted the definition from the sources without seeing the other's draft, and the two drafts were reconciled.
 
-```lean
-/-- The protected block (try block) of an entry. -/
-def Entry.tryRegion (e : Entry Tok) : Region := ⟨e.tryStart, e.tryLength⟩
-
-/-- The handler region of an entry. -/
-def Entry.handlerRegion (e : Entry Tok) : Region := ⟨e.handlerStart, e.handlerLength⟩
-
-/-- The filter of an entry: from filterstart up to, not including, handlerstart
-(§I.12.4.2.7, paragraph 3, sentence 2). "If there is no filterstart then the filter
-is empty (hence it does not overlap with any region)" (sentence 4): it is then the
-empty region at handlerstart (F-067). If filterstart does not precede handlerstart,
-which the conditions on the table forbid, the region is empty too. -/
-def Entry.filterRegion (e : Entry Tok) : Region :=
-  match e.handler with
-  | .filtered fs => ⟨fs, e.handlerStart - fs⟩
-  | _ => ⟨e.handlerStart, 0⟩
-
-/-- The three regions of an entry (§I.12.4.2.7, paragraph 4: "protected block,
-filter, handler region"), the filter being empty when there is none. -/
-def Entry.regions (e : Entry Tok) : List Region := [e.tryRegion, e.filterRegion, e.handlerRegion]
-```
-
-<a id="Codicil.Exceptions.BlockKind"></a>
-
-#### `Exceptions.BlockKind`
+#### [`Exceptions.BlockKind`](definitions.md#Codicil.Exceptions.BlockKind)
 
 **With.** `Exceptions.Block`, `Exceptions.Table.blocks`, `Exceptions.Block.region`, `Exceptions.blocksFrom`, `Exceptions.Block.IsProtected`, `Exceptions.Block.IsFilter`, `Exceptions.Block.IsHandler`, `Exceptions.Block.IsHandlerOf`, `Exceptions.Block.IsFilterOrHandler`, `Exceptions.Block.IsCatchOrFiltered`.
 
@@ -3890,61 +3776,7 @@ def Entry.regions (e : Entry Tok) : List Region := [e.tryRegion, e.filterRegion,
 
 **Written by.** Two blind authors: each drafted the definition from the sources without seeing the other's draft, and the two drafts were reconciled.
 
-```lean
-/-- Which region of its entry a block is. -/
-inductive BlockKind where
-  | protectedBlock | filter | handler
-  deriving DecidableEq, Repr
-
-/-- An exception-handling block: the `index`-th entry of the table, and which of its
-regions. -/
-structure Block (Tok : Type) where
-  index : Nat
-  entry : Entry Tok
-  kind : BlockKind
-  deriving DecidableEq, Repr
-
-/-- Every exception-handling block of a table. -/
-def Table.blocks (t : Table Tok) : List (Block Tok) := blocksFrom 0 t
-
-/-- The region of a block. -/
-def Block.region (b : Block Tok) : Region :=
-  match b.kind with
-  | .protectedBlock => b.entry.tryRegion
-  | .filter => b.entry.filterRegion
-  | .handler => b.entry.handlerRegion
-
-/-- The blocks of the entries from the `i`-th on: for each entry, its protected
-block, its filter if it has one, and its handler. -/
-def blocksFrom : Nat → List (Entry Tok) → List (Block Tok)
-  | _, [] => []
-  | i, e :: es =>
-    ⟨i, e, .protectedBlock⟩ ::
-      ((if e.hasFilter then [⟨i, e, .filter⟩] else []) ++ ⟨i, e, .handler⟩ :: blocksFrom (i + 1) es)
-
-def Block.IsProtected (b : Block Tok) : Prop := b.kind = .protectedBlock
-
-def Block.IsFilter (b : Block Tok) : Prop := b.kind = .filter
-
-def Block.IsHandler (b : Block Tok) : Prop := b.kind = .handler
-
-/-- A handler region whose handler is of kind `k`. -/
-def Block.IsHandlerOf (k : HandlerKind) (b : Block Tok) : Prop :=
-  b.kind = .handler ∧ b.entry.handler.kind = k
-
-/-- A filter or a handler: the blocks that only the exception system may enter
-(§I.12.4.2.8.1). -/
-def Block.IsFilterOrHandler (b : Block Tok) : Prop := b.IsFilter ∨ b.IsHandler
-
-/-- A catch handler or a filtered handler: the handlers of leave source rule 3. The
-filter of a filtered handler is not part of it. -/
-def Block.IsCatchOrFiltered (b : Block Tok) : Prop :=
-  b.IsHandlerOf .catch ∨ b.IsHandlerOf .filtered
-```
-
-<a id="Codicil.Exceptions.Encloses"></a>
-
-#### `Exceptions.Encloses`
+#### [`Exceptions.Encloses`](definitions.md#Codicil.Exceptions.Encloses)
 
 **With.** `Exceptions.WithinAnyBlock`, `Exceptions.WithinAnyProtected`.
 
@@ -3957,19 +3789,6 @@ def Block.IsCatchOrFiltered (b : Block Tok) : Prop :=
 - §I.12.4.2.8.2.8, source, rules 2 and 3 (“not within any protected block”) ([§I.12.4.2.8.2.8](by-section.md#I.12.4.2.8.2.8))
 
 **Written by.** Two blind authors: each drafted the definition from the sources without seeing the other's draft, and the two drafts were reconciled.
-
-```lean
-/-- Block `b` encloses address `a`: `a` is within the block's region
-(§I.12.4.2.8.2, paragraph 2). A lookup; it is decidable. -/
-def Encloses (b : Block Tok) (a : Nat) : Prop := Within a b.region
-
-/-- Address `a` is within some protected block, filter or handler of the table. -/
-def WithinAnyBlock (t : Table Tok) (a : Nat) : Prop := ∃ b ∈ t.blocks, Encloses b a
-
-/-- Address `a` is within some protected block of the table. -/
-def WithinAnyProtected (t : Table Tok) (a : Nat) : Prop :=
-  ∃ b ∈ t.blocks, b.IsProtected ∧ Encloses b a
-```
 
 <a id="Codicil.Exceptions.InnermostEnclosing"></a>
 
@@ -3995,9 +3814,7 @@ def InnermostEnclosing (t : Table Tok) (a : Nat) (b : Block Tok) : Prop :=
   Encloses b a ∧ ∀ b' ∈ t.blocks, Encloses b' a → RegionWithin b.region b'.region
 ```
 
-<a id="Codicil.Exceptions.Block.associatedProtected"></a>
-
-#### `Exceptions.Block.associatedProtected`
+#### [`Exceptions.Block.associatedProtected`](definitions.md#Codicil.Exceptions.Block.associatedProtected)
 
 **With.** `Exceptions.AssociatedCatchOrFiltered`.
 
@@ -4013,18 +3830,6 @@ def InnermostEnclosing (t : Table Tok) (a : Nat) (b : Block Tok) : Prop :=
 **Depends on.** [F-077](by-finding.md#f-077).
 
 **Written by.** Two blind authors: each drafted the definition from the sources without seeing the other's draft, and the two drafts were reconciled.
-
-```lean
-/-- The associated protected block of a handler or filter: the protected block of
-its entry. As a region, so that entries that mutually protect share it (F-077). -/
-def Block.associatedProtected (h : Block Tok) : Region := h.entry.tryRegion
-
-/-- `h` is an associated catch handler or filtered handler of protected block `p`
-(F-077): it is a catch or filtered handler, and the protected block of its entry is
-the region of `p`. A lookup; it is decidable. -/
-def AssociatedCatchOrFiltered (p h : Block Tok) : Prop :=
-  h.IsCatchOrFiltered ∧ h.entry.tryRegion = p.region
-```
 
 <a id="Codicil.Exceptions.EnclosingProtected"></a>
 
@@ -4069,9 +3874,7 @@ that encloses the source), which both authors took as well. -/
 def DisjointProtected (b q : Block Tok) : Prop := q.IsProtected ∧ Disjoint b.region q.region
 ```
 
-<a id="Codicil.Exceptions.IsFirstInstruction"></a>
-
-#### `Exceptions.IsFirstInstruction`
+#### [`Exceptions.IsFirstInstruction`](definitions.md#Codicil.Exceptions.IsFirstInstruction)
 
 **Defines.** an address is the first instruction of a block.
 
@@ -4081,13 +3884,6 @@ def DisjointProtected (b q : Block Tok) : Prop := q.IsProtected ∧ Disjoint b.r
 - §I.12.4.2.8.2.7, target, rule 1 (“except the first instruction of that protected block”) ([§I.12.4.2.8.2.7](by-section.md#I.12.4.2.8.2.7))
 
 **Written by.** Two blind authors: each drafted the definition from the sources without seeing the other's draft, and the two drafts were reconciled.
-
-```lean
-/-- Address `a` is the first instruction of block `q`: it is the block's start
-(§I.12.4.2.7, paragraph 1: "the trystart is the address of the first instruction to
-be protected"). A lookup; it is decidable. -/
-def IsFirstInstruction (a : Nat) (q : Block Tok) : Prop := a = q.region.start
-```
 
 ### Shared definitions in `Codicil/Exceptions/WellFormed.lean`
 
@@ -4924,7 +4720,7 @@ def LeaveSource2 (t : Table Tok) (src tgt : Nat) : Prop :=
 - §I.12.4.2.8.2.9, Examples 3 and 4 (the catch handlers) ([§I.12.4.2.8.2.9](by-section.md#I.12.4.2.8.2.9))
 - §III.3.46, Description, the sentence beginning “To ease code generation” ([§III.3.46](by-section.md#III.3.46))
 
-**Depends on.** [F-005](by-finding.md#f-005), [F-077](by-finding.md#f-077), [F-076](by-finding.md#f-076), [F-078](by-finding.md#f-078).
+**Depends on.** [F-005](by-finding.md#f-005), [F-078](by-finding.md#f-078).
 
 **If it fails.** The code is invalid.
 
@@ -4935,7 +4731,7 @@ def LeaveSource2 (t : Table Tok) (src tgt : Nat) : Prop :=
 handler, the target shall be within the same catch handler or filtered handler,
 within the associated protected block, within a protected block that encloses the
 catch handler or filtered handler, the first instruction of a disjoint protected
-block, or not within any protected block." (F-077; the library's F-005.) The
+block, or not within any protected block." (The library's F-005.) The
 permission of §III.3.46 to reach any instruction of the associated try block does
 not override the rules for the other enclosing blocks (F-078). -/
 def LeaveSource3 (t : Table Tok) (src tgt : Nat) : Prop :=
@@ -5342,9 +5138,804 @@ theorem pushes (rd : Reading) :
   -- proved in the file
 ```
 
+### Shared definitions in `Codicil/Families/Branches.lean`
+
+<a id="Codicil.Branches.ValidTarget"></a>
+
+#### `Branches.ValidTarget`
+
+**With.** `Branches.validTarget`, `Branches.validTarget_iff`, `Branches.ValidTargets`, `Branches.validTargets`, `Branches.validTargets_iff`.
+
+**Defines.** the address that an offset names, if an instruction of the method begins there.
+
+**Written from.**
+
+- §III.1.7.1, the paragraph beginning "Instruction prefixes extend" ([§III.1.7.1](by-section.md#III.1.7.1))
+- §III.1.7.2, paragraphs 1-2 ([§III.1.7.2](by-section.md#III.1.7.2))
+
+**Depends on.** [F-200](by-finding.md#f-200).
+
+**Written by.** Two blind authors: each drafted the definition from the sources without seeing the other's draft, and the two drafts were reconciled.
+
+```lean
+/-- `ValidTarget code next offset target`: an offset counted from the address `next`, "the byte
+following the branch instruction" (§III.1.7.2, paragraph 2), names the address `target`, and an
+instruction of the method begins there. An instruction with prefixes begins at the first of them
+(§III.1.7.1), so an address past a prefix is not a target. -/
+def ValidTarget (code : Code) (next : Nat) (offset : Int) (target : Nat) : Prop :=
+  (next : Int) + offset = (target : Int) ∧ target ∈ code.starts
+
+/-- The executable form of `ValidTarget`: the target, if it is valid. -/
+def validTarget (code : Code) (next : Nat) (offset : Int) : Option Nat :=
+  if 0 ≤ (next : Int) + offset ∧ ((next : Int) + offset).toNat ∈ code.starts then
+    some ((next : Int) + offset).toNat
+  else none
+
+theorem validTarget_iff (code : Code) (next : Nat) (offset : Int) (target : Nat) :
+    ValidTarget code next offset target ↔ validTarget code next offset = some target
+  -- proved in the file
+
+/-- The targets of a `switch`: one valid target for each offset, in order. -/
+def ValidTargets (code : Code) (next : Nat) : List Int → List Nat → Prop
+  | [], [] => True
+  | offset :: offsets, target :: targets =>
+    ValidTarget code next offset target ∧ ValidTargets code next offsets targets
+  | _, _ => False
+
+/-- The executable form of `ValidTargets`: the targets, if every one is valid. -/
+def validTargets (code : Code) (next : Nat) : List Int → Option (List Nat)
+  | [] => some []
+  | offset :: offsets =>
+    match validTarget code next offset, validTargets code next offsets with
+    | some target, some targets => some (target :: targets)
+    | _, _ => none
+
+theorem validTargets_iff (code : Code) (next : Nat) (offsets : List Int) (targets : List Nat) :
+    ValidTargets code next offsets targets ↔ validTargets code next offsets = some targets
+  -- proved in the file
+```
+
+#### [`Branches.Fits`](definitions.md#Codicil.Branches.Fits)
+
+**With.** `Branches.OffsetForm`.
+
+**Defines.** whether an offset is one that the long or the short form can hold.
+
+**Written from.**
+
+- §III.1.7.2, paragraphs 2-3 ([§III.1.7.2](by-section.md#III.1.7.2))
+
+**Written by.** Two blind authors: each drafted the definition from the sources without seeing the other's draft, and the two drafts were reconciled.
+
+<a id="Codicil.Branches.KindIn"></a>
+
+#### `Branches.KindIn`
+
+**With.** `Branches.kindIn`, `Branches.kindIn_iff`, `Branches.brfalseKinds`, `Branches.brtrueKinds`, `Branches.switchKinds`.
+
+**Defines.** whether the type of an operand has one of a list of kinds, and the lists for brfalse, brtrue and switch.
+
+**Written from.**
+
+- §III.3.17, Description, sentence 1 ([§III.3.17](by-section.md#III.3.17))
+- §III.3.18, Description, paragraphs 1 and 2 ([§III.3.18](by-section.md#III.3.18))
+- §III.3.66, Description, paragraph 2 ([§III.3.66](by-section.md#III.3.66))
+
+**Depends on.** [F-121](by-finding.md#f-121), [F-122](by-finding.md#f-122), [F-129](by-finding.md#f-129), [F-201](by-finding.md#f-201), [F-204](by-finding.md#f-204), [F-207](by-finding.md#f-207).
+
+**Written by.** Two blind authors: each drafted the definition from the sources without seeing the other's draft, and the two drafts were reconciled.
+
+```lean
+/-- The type has one of the kinds `ks` (`Numeric.KindOf`). -/
+def KindIn (ks : List Kind) (t : Ty) : Prop := ∃ k, KindOf t k ∧ k ∈ ks
+
+/-- The executable form of `KindIn`. -/
+def kindIn (ks : List Kind) (t : Ty) : Bool :=
+  match kindOf t with
+  | some k => ks.contains k
+  | none => false
+
+theorem kindIn_iff (ks : List Kind) (t : Ty) : KindIn ks t ↔ kindIn ks t = true
+  -- proved in the file
+
+/-- The kinds that brfalse takes: "int32, int64, object reference, managed pointer, unmanaged
+pointer or native int" (§III.3.17). An unmanaged pointer has the kind native int. -/
+def brfalseKinds : List Kind := [.int32, .int64, .nativeInt, .object, .managed]
+
+/-- The kinds that brtrue takes, by the working choice of finding F-204. -/
+def brtrueKinds : List Kind := [.int32, .nativeInt, .object]
+
+/-- The kinds that switch takes, by the working choice of finding F-207. -/
+def switchKinds : List Kind := [.int32, .int64, .nativeInt]
+```
+
+#### [`Branches.exits`](definitions.md#Codicil.Branches.exits)
+
+**With.** `Branches.fallThroughOrEach`.
+
+**Defines.** the successors of an instruction that leaves the method or goes to the exception mechanism, and of switch.
+
+**Written from.**
+
+- §III.1.8.1.1, the paragraph beginning "With the exception of the unconditional branch instructions" ([§III.1.8.1.1](by-section.md#III.1.8.1.1))
+- §I.12.4.2.8.1, the note beginning "Most instructions can allow control to fall through" ([§I.12.4.2.8.1](by-section.md#I.12.4.2.8.1))
+
+**Depends on.** [F-217](by-finding.md#f-217).
+
+**Written by.** Two blind authors: each drafted the definition from the sources without seeing the other's draft, and the two drafts were reconciled.
+
+### Shared definitions in `Codicil/Families/Ret.lean`
+
+<a id="Codicil.Ret.Returned"></a>
+
+#### `Ret.Returned`
+
+**With.** `Ret.valueReturned`, `Ret.returned`, `Ret.returned_iff`, `Ret.returned_value`.
+
+**Defines.** the value that ret takes from the stack, and what it leaves.
+
+**Written from.**
+
+- §III.3.57, Stack Transition, and Description, paragraph 1, sentence 2 ([§III.3.57](by-section.md#III.3.57))
+
+**Written by.** Two blind authors: each drafted the definition from the sources without seeing the other's draft, and the two drafts were reconciled.
+
+```lean
+/-- `Returned retType stack v rest`: a method that returns `retType` returns the value `v` from a
+stack, and leaves `rest`. A method that returns void returns no value, and leaves the whole
+stack. -/
+def Returned (retType : Ty) (stack : List Ty) (v : Option Ty) (rest : List Ty) : Prop :=
+  (retType = .void ∧ v = none ∧ rest = stack) ∨
+    (retType ≠ .void ∧ ∃ x, v = some x ∧ stack = x :: rest)
+
+/-- The value that a method with the return type returns from the stack, if there is one. -/
+def valueReturned (retType : Ty) (stack : List Ty) : Option Ty :=
+  match retType with
+  | .void => none
+  | _ => stack.head?
+
+/-- The executable form of `Returned`: `none` if there has to be a value and the stack is empty. -/
+def returned (retType : Ty) (stack : List Ty) : Option (Option Ty × List Ty) :=
+  match retType, stack with
+  | .void, stack => some (none, stack)
+  | _, x :: rest => some (some x, rest)
+  | _, [] => none
+
+theorem returned_iff (retType : Ty) (stack : List Ty) (v : Option Ty) (rest : List Ty) :
+    Returned retType stack v rest ↔ returned retType stack = some (v, rest)
+  -- proved in the file
+
+theorem returned_value {retType : Ty} {stack : List Ty} {x : Option Ty × List Ty}
+    (h : x ∈ returned retType stack) : x.1 = valueReturned retType stack
+  -- proved in the file
+```
+
+<a id="Codicil.Ret.HoldsAddress"></a>
+
+#### `Ret.HoldsAddress`
+
+**With.** `Ret.holdsAddress`, `Ret.holdsAddress_iff`.
+
+**Defines.** whether a return type is a managed pointer or a byref-like type.
+
+**Written from.**
+
+- §I.8.2.1.1, paragraph 1, last sentence ([§I.8.2.1.1](by-section.md#I.8.2.1.1))
+- Augments, Ref Fields, “I.8.2.1.1 Managed pointers and related types”, amending §I.8.2.1.1 ([§I.8.2.1.1](by-section.md#I.8.2.1.1))
+- Augments, ByRefLike types in generics, “II.10.1.7”, amending §II.10.1.7 ([§II.10.1.7](by-section.md#II.10.1.7))
+
+**Depends on.** [F-210](by-finding.md#f-210).
+
+**Written by.** Two blind authors: each drafted the definition from the sources without seeing the other's draft, and the two drafts were reconciled.
+
+```lean
+/-- The return type is a managed pointer, a typed reference or, as the input says, another byref-like
+type. -/
+def HoldsAddress (retType : Ty) (otherByrefLike : Bool) : Prop :=
+  (∃ v, retType = .byref v) ∨ retType = .typedref ∨ otherByrefLike = true
+
+/-- The executable form of `HoldsAddress`. -/
+def holdsAddress (retType : Ty) (otherByrefLike : Bool) : Bool :=
+  match retType with
+  | .byref _ | .typedref => true
+  | _ => otherByrefLike
+
+theorem holdsAddress_iff (retType : Ty) (otherByrefLike : Bool) :
+    HoldsAddress retType otherByrefLike ↔ holdsAddress retType otherByrefLike = true
+  -- proved in the file
+```
+
 ## Every definition the rules use
 
 A clause is one named condition or step of a rule, and a rule's shape gives the clauses it uses, in order, and the kind of line each stands on (`bind`, `test`, `note` or `done`). Below is every predicate, function, table and structure that a rule or a group of shared clauses mentions, as it is written in the library, found by following the rules' own references. How a rule is read (when it accepts, which clauses fail, the verdict) is defined once, for every rule, in `Codicil/Tree.lean`.
+
+### `Codicil/Exceptions/Flow.lean`
+
+<a id="Codicil.Exceptions.rethrowSource"></a>
+
+```lean
+/-- `RethrowSource`, computed. -/
+def rethrowSource (t : Table Tok) (src : Nat) : Bool :=
+  t.blocks.any fun b => decide (b.IsHandlerOf .catch ∧ Encloses b src)
+```
+
+<a id="Codicil.Exceptions.retSource"></a>
+
+```lean
+/-- `RetSource`, computed. -/
+def retSource (t : Table Tok) (src : Nat) : Bool := !withinAnyBlock t src
+```
+
+<a id="Codicil.Exceptions.endfilterSource"></a>
+
+```lean
+/-- `EndfilterSource`, computed. -/
+def endfilterSource (t : Table Tok) (src next : Nat) : Bool :=
+  t.blocks.any fun b => decide (b.IsFilter ∧ Encloses b src ∧ next = b.region.stop)
+```
+
+<a id="Codicil.Exceptions.endfinallySource"></a>
+
+```lean
+/-- `EndfinallySource`, computed. -/
+def endfinallySource (t : Table Tok) (src : Nat) : Bool :=
+  t.blocks.any fun b =>
+    innermostEnclosing t src b && decide (b.IsHandlerOf .finally ∨ b.IsHandlerOf .fault)
+```
+
+<a id="Codicil.Exceptions.branchSource"></a>
+
+```lean
+/-- `BranchSource`, computed. -/
+def branchSource (t : Table Tok) (src tgt : Nat) : Bool :=
+  t.blocks.all fun b => decide (Encloses b src → Encloses b tgt)
+```
+
+<a id="Codicil.Exceptions.branchTarget1"></a>
+
+```lean
+/-- `BranchTarget1`, computed. -/
+def branchTarget1 (t : Table Tok) (src tgt : Nat) : Bool :=
+  t.blocks.all fun b =>
+    decide (b.IsProtected → Encloses b tgt → ¬ IsFirstInstruction tgt b → Encloses b src)
+```
+
+<a id="Codicil.Exceptions.branchTarget2"></a>
+
+```lean
+/-- `BranchTarget2`, computed. -/
+def branchTarget2 (t : Table Tok) (src tgt : Nat) : Bool :=
+  t.blocks.all fun b => decide (b.IsFilterOrHandler → Encloses b tgt → Encloses b src)
+```
+
+<a id="Codicil.Exceptions.leaveSource1"></a>
+
+```lean
+/-- `LeaveSource1`, computed. -/
+def leaveSource1 (t : Table Tok) (src tgt : Nat) : Bool :=
+  t.blocks.all fun b =>
+    decide ((b.IsFilter ∨ b.IsHandlerOf .fault ∨ b.IsHandlerOf .finally) →
+      Encloses b src → Encloses b tgt)
+```
+
+<a id="Codicil.Exceptions.leaveOutward"></a>
+
+```lean
+/-- `LeaveOutward`, computed. -/
+def leaveOutward (t : Table Tok) (b : Block Tok) (tgt : Nat) : Bool :=
+  (t.blocks.any fun q => enclosingProtected b q && decide (Encloses q tgt)) ||
+    (t.blocks.any fun q => disjointProtected b q && decide (IsFirstInstruction tgt q)) ||
+    !withinAnyProtected t tgt
+```
+
+<a id="Codicil.Exceptions.leaveSource2"></a>
+
+```lean
+/-- `LeaveSource2`, computed. -/
+def leaveSource2 (t : Table Tok) (src tgt : Nat) : Bool :=
+  t.blocks.all fun b =>
+    !decide (b.IsProtected ∧ Encloses b src) || decide (Encloses b tgt) || leaveOutward t b tgt
+```
+
+<a id="Codicil.Exceptions.leaveSource3"></a>
+
+```lean
+/-- `LeaveSource3`, computed. -/
+def leaveSource3 (t : Table Tok) (src tgt : Nat) : Bool :=
+  t.blocks.all fun b =>
+    !decide (b.IsCatchOrFiltered ∧ Encloses b src) || decide (Encloses b tgt) ||
+      decide (Within tgt b.associatedProtected) || leaveOutward t b tgt
+```
+
+<a id="Codicil.Exceptions.leaveTarget1"></a>
+
+```lean
+/-- `LeaveTarget1`, computed. -/
+def leaveTarget1 (t : Table Tok) (src tgt : Nat) : Bool :=
+  t.blocks.all fun b => decide (b.IsFilterOrHandler → Encloses b tgt → Encloses b src)
+```
+
+<a id="Codicil.Exceptions.leaveTarget2"></a>
+
+```lean
+/-- `LeaveTarget2`, computed. -/
+def leaveTarget2 (t : Table Tok) (src tgt : Nat) : Bool :=
+  t.blocks.all fun b =>
+    !decide (b.IsProtected ∧ Encloses b tgt ∧ ¬ IsFirstInstruction tgt b) ||
+      decide (Encloses b src) ||
+      t.blocks.any fun h => decide (AssociatedCatchOrFiltered b h ∧ Encloses h src)
+```
+
+<a id="Codicil.Exceptions.rethrowNotInEmbeddedHandler"></a>
+
+```lean
+/-- `RethrowNotInEmbeddedHandler`, computed. -/
+def rethrowNotInEmbeddedHandler (t : Table Tok) (src : Nat) : Bool :=
+  t.blocks.any fun c =>
+    decide (c.IsHandlerOf .catch ∧ Encloses c src) &&
+      t.blocks.all fun h =>
+        !(decide (h.IsHandler ∧ h.index ≠ c.index) && regionWithin h.region c.region) ||
+          decide (¬ Encloses h src)
+```
+
+<a id="Codicil.Exceptions.rethrowNotInFilterWithinCatch"></a>
+
+```lean
+/-- `RethrowNotInFilterWithinCatch`, computed. -/
+def rethrowNotInFilterWithinCatch (t : Table Tok) (src : Nat) : Bool :=
+  t.blocks.all fun c =>
+    !decide (c.IsHandlerOf .catch ∧ Encloses c src) ||
+      t.blocks.all fun f =>
+        !(decide f.IsFilter && regionWithin f.region c.region) || decide (¬ Encloses f src)
+```
+
+### `Codicil/Exceptions/Regions.lean`
+
+<a id="Codicil.Exceptions.Region"></a>
+
+```lean
+/-- A region: an address and a length (§I.12.4.2.7, paragraph 1). -/
+structure Region where
+  start : Nat
+  length : Nat
+  deriving DecidableEq, Repr
+```
+
+<a id="Codicil.Exceptions.Region.stop"></a>
+
+```lean
+/-- The address immediately following the region's last instruction: the tryend
+or handlerend of §I.12.4.2.7, paragraph 1. -/
+def Region.stop (r : Region) : Nat := r.start + r.length
+```
+
+<a id="Codicil.Exceptions.Within"></a>
+
+```lean
+/-- Address `a` is within region `r`: from its start, inclusive, up to its end,
+exclusive (F-066). A lookup; it is decidable. -/
+def Within (a : Nat) (r : Region) : Prop := r.start ≤ a ∧ a < r.stop
+```
+
+<a id="Codicil.Exceptions.overlaps"></a>
+
+```lean
+/-- `Overlap`, computed. -/
+def overlaps (r s : Region) : Bool :=
+  decide (0 < r.length ∧ 0 < s.length ∧ r.start < s.stop ∧ s.start < r.stop)
+```
+
+<a id="Codicil.Exceptions.regionWithin"></a>
+
+```lean
+/-- `RegionWithin`, computed. An empty region is within every region. -/
+def regionWithin (r s : Region) : Bool :=
+  decide (r.length = 0 ∨ (s.start ≤ r.start ∧ r.stop ≤ s.stop))
+```
+
+<a id="Codicil.Exceptions.Entry.tryRegion"></a>
+
+```lean
+/-- The protected block (try block) of an entry. -/
+def Entry.tryRegion (e : Entry Tok) : Region := ⟨e.tryStart, e.tryLength⟩
+```
+
+<a id="Codicil.Exceptions.Entry.handlerRegion"></a>
+
+```lean
+/-- The handler region of an entry. -/
+def Entry.handlerRegion (e : Entry Tok) : Region := ⟨e.handlerStart, e.handlerLength⟩
+```
+
+<a id="Codicil.Exceptions.Entry.filterRegion"></a>
+
+```lean
+/-- The filter of an entry: from filterstart up to, not including, handlerstart
+(§I.12.4.2.7, paragraph 3, sentence 2). "If there is no filterstart then the filter
+is empty (hence it does not overlap with any region)" (sentence 4): it is then the
+empty region at handlerstart (F-067). If filterstart does not precede handlerstart,
+which the conditions on the table forbid, the region is empty too. -/
+def Entry.filterRegion (e : Entry Tok) : Region :=
+  match e.handler with
+  | .filtered fs => ⟨fs, e.handlerStart - fs⟩
+  | _ => ⟨e.handlerStart, 0⟩
+```
+
+<a id="Codicil.Exceptions.Entry.hasFilter"></a>
+
+```lean
+/-- Whether the entry has a filter (a filterstart). -/
+def Entry.hasFilter (e : Entry Tok) : Bool := e.handler.filterStart?.isSome
+```
+
+<a id="Codicil.Exceptions.BlockKind"></a>
+
+```lean
+/-- Which region of its entry a block is. -/
+inductive BlockKind where
+  | protectedBlock | filter | handler
+  deriving DecidableEq, Repr
+```
+
+<a id="Codicil.Exceptions.Block"></a>
+
+```lean
+/-- An exception-handling block: the `index`-th entry of the table, and which of its
+regions. -/
+structure Block (Tok : Type) where
+  index : Nat
+  entry : Entry Tok
+  kind : BlockKind
+  deriving DecidableEq, Repr
+```
+
+<a id="Codicil.Exceptions.Block.region"></a>
+
+```lean
+/-- The region of a block. -/
+def Block.region (b : Block Tok) : Region :=
+  match b.kind with
+  | .protectedBlock => b.entry.tryRegion
+  | .filter => b.entry.filterRegion
+  | .handler => b.entry.handlerRegion
+```
+
+<a id="Codicil.Exceptions.blocksFrom"></a>
+
+```lean
+/-- The blocks of the entries from the `i`-th on: for each entry, its protected
+block, its filter if it has one, and its handler. -/
+def blocksFrom : Nat → List (Entry Tok) → List (Block Tok)
+  | _, [] => []
+  | i, e :: es =>
+    ⟨i, e, .protectedBlock⟩ ::
+      ((if e.hasFilter then [⟨i, e, .filter⟩] else []) ++ ⟨i, e, .handler⟩ :: blocksFrom (i + 1) es)
+```
+
+<a id="Codicil.Exceptions.Table.blocks"></a>
+
+```lean
+/-- Every exception-handling block of a table. -/
+def Table.blocks (t : Table Tok) : List (Block Tok) := blocksFrom 0 t
+```
+
+<a id="Codicil.Exceptions.Block.IsProtected"></a>
+
+```lean
+def Block.IsProtected (b : Block Tok) : Prop := b.kind = .protectedBlock
+```
+
+<a id="Codicil.Exceptions.Block.IsFilter"></a>
+
+```lean
+def Block.IsFilter (b : Block Tok) : Prop := b.kind = .filter
+```
+
+<a id="Codicil.Exceptions.Block.IsHandler"></a>
+
+```lean
+def Block.IsHandler (b : Block Tok) : Prop := b.kind = .handler
+```
+
+<a id="Codicil.Exceptions.Block.IsHandlerOf"></a>
+
+```lean
+/-- A handler region whose handler is of kind `k`. -/
+def Block.IsHandlerOf (k : HandlerKind) (b : Block Tok) : Prop :=
+  b.kind = .handler ∧ b.entry.handler.kind = k
+```
+
+<a id="Codicil.Exceptions.Block.IsFilterOrHandler"></a>
+
+```lean
+/-- A filter or a handler: the blocks that only the exception system may enter
+(§I.12.4.2.8.1). -/
+def Block.IsFilterOrHandler (b : Block Tok) : Prop := b.IsFilter ∨ b.IsHandler
+```
+
+<a id="Codicil.Exceptions.Block.IsCatchOrFiltered"></a>
+
+```lean
+/-- A catch handler or a filtered handler: the handlers of leave source rule 3. The
+filter of a filtered handler is not part of it. -/
+def Block.IsCatchOrFiltered (b : Block Tok) : Prop :=
+  b.IsHandlerOf .catch ∨ b.IsHandlerOf .filtered
+```
+
+<a id="Codicil.Exceptions.Encloses"></a>
+
+```lean
+/-- Block `b` encloses address `a`: `a` is within the block's region
+(§I.12.4.2.8.2, paragraph 2). A lookup; it is decidable. -/
+def Encloses (b : Block Tok) (a : Nat) : Prop := Within a b.region
+```
+
+<a id="Codicil.Exceptions.withinAnyBlock"></a>
+
+```lean
+/-- `WithinAnyBlock`, computed. -/
+def withinAnyBlock (t : Table Tok) (a : Nat) : Bool := t.blocks.any fun b => decide (Encloses b a)
+```
+
+<a id="Codicil.Exceptions.withinAnyProtected"></a>
+
+```lean
+/-- `WithinAnyProtected`, computed. -/
+def withinAnyProtected (t : Table Tok) (a : Nat) : Bool :=
+  t.blocks.any fun b => decide (b.IsProtected ∧ Encloses b a)
+```
+
+<a id="Codicil.Exceptions.innermostEnclosing"></a>
+
+```lean
+/-- `InnermostEnclosing`, computed. -/
+def innermostEnclosing (t : Table Tok) (a : Nat) (b : Block Tok) : Bool :=
+  decide (Encloses b a) &&
+    t.blocks.all fun b' => !decide (Encloses b' a) || regionWithin b.region b'.region
+```
+
+<a id="Codicil.Exceptions.Block.associatedProtected"></a>
+
+```lean
+/-- The associated protected block of a handler or filter: the protected block of
+its entry. As a region, so that entries that mutually protect share it (F-077). -/
+def Block.associatedProtected (h : Block Tok) : Region := h.entry.tryRegion
+```
+
+<a id="Codicil.Exceptions.AssociatedCatchOrFiltered"></a>
+
+```lean
+/-- `h` is an associated catch handler or filtered handler of protected block `p`
+(F-077): it is a catch or filtered handler, and the protected block of its entry is
+the region of `p`. A lookup; it is decidable. -/
+def AssociatedCatchOrFiltered (p h : Block Tok) : Prop :=
+  h.IsCatchOrFiltered ∧ h.entry.tryRegion = p.region
+```
+
+<a id="Codicil.Exceptions.enclosingProtected"></a>
+
+```lean
+/-- `EnclosingProtected`, computed. -/
+def enclosingProtected (b q : Block Tok) : Bool :=
+  decide q.IsProtected && regionWithin b.region q.region
+```
+
+<a id="Codicil.Exceptions.disjointProtected"></a>
+
+```lean
+/-- `DisjointProtected`, computed. -/
+def disjointProtected (b q : Block Tok) : Bool :=
+  decide q.IsProtected && !overlaps b.region q.region
+```
+
+<a id="Codicil.Exceptions.IsFirstInstruction"></a>
+
+```lean
+/-- Address `a` is the first instruction of block `q`: it is the block's start
+(§I.12.4.2.7, paragraph 1: "the trystart is the address of the first instruction to
+be protected"). A lookup; it is decidable. -/
+def IsFirstInstruction (a : Nat) (q : Block Tok) : Prop := a = q.region.start
+```
+
+### `Codicil/Exceptions/Table.lean`
+
+<a id="Codicil.Exceptions.HandlerKind"></a>
+
+```lean
+/-- The four kinds of handler region (§I.12.4.2.7, paragraph 2, bullet 3;
+§I.12.4.2, paragraph 2). A *filtered handler* is "the code that runs if the filter
+evaluates to true". -/
+inductive HandlerKind where
+  | catch | filtered | finally | fault
+  deriving DecidableEq, Repr
+```
+
+<a id="Codicil.Exceptions.Handler"></a>
+
+```lean
+/-- The handler of an entry, with the optional datum of §I.12.4.2.7, paragraph 2,
+bullet 1: a catch handler has a type token, a filtered handler a filterstart, and a
+finally or fault handler neither (F-063). The form makes true what §I.12.4.2.7,
+paragraph 7 says the file format guarantees: "only a filtered handler (not a catch
+handler, fault handler or finally handler) can have a filter". -/
+inductive Handler (Tok : Type) where
+  | catch (classToken : Tok)
+  | filtered (filterStart : Nat)
+  | finally
+  | fault
+  deriving DecidableEq, Repr
+```
+
+<a id="Codicil.Exceptions.Handler.kind"></a>
+
+```lean
+/-- The kind of a handler. -/
+def Handler.kind {Tok : Type} : Handler Tok → HandlerKind
+  | .catch _ => .catch
+  | .filtered _ => .filtered
+  | .finally => .finally
+  | .fault => .fault
+```
+
+<a id="Codicil.Exceptions.Handler.filterStart?"></a>
+
+```lean
+/-- The filterstart of a filtered handler. -/
+def Handler.filterStart? {Tok : Type} : Handler Tok → Option Nat
+  | .filtered fs => some fs
+  | _ => none
+```
+
+<a id="Codicil.Exceptions.Entry"></a>
+
+```lean
+/-- One exception entry (§I.12.4.2.7, paragraphs 1 and 2): its protected block,
+given by trystart and trylength, its handler region, given by handlerstart and
+handlerlength, and its handler with the optional datum. Its filter is not given
+separately: it runs from filterstart up to handlerstart (§I.12.4.2.7, paragraph 3,
+sentence 2). -/
+structure Entry (Tok : Type) where
+  tryStart : Nat
+  tryLength : Nat
+  handlerStart : Nat
+  handlerLength : Nat
+  handler : Handler Tok
+  deriving DecidableEq, Repr
+```
+
+<a id="Codicil.Exceptions.Table"></a>
+
+```lean
+/-- A method's exception table: its entries, in order. One handler belongs to each
+entry, and several entries may share a protected block (F-062). -/
+abbrev Table (Tok : Type) := List (Entry Tok)
+```
+
+<a id="Codicil.Exceptions.Code"></a>
+
+```lean
+/-- What is given about the method's code: the addresses at which an instruction
+begins (§III.1.7.1; §III.1.7.2: "The set of addresses composed of the first byte
+of each instruction … defines the only valid instruction targets"), and the length
+of the instruction block (§III.1.7.1, paragraph 1). An instruction with prefixes
+begins at its first prefix (§III.1.7.1). -/
+structure Code where
+  starts : List Nat
+  size : Nat
+  deriving DecidableEq, Repr
+```
+
+### `Codicil/Families/Branches.lean`
+
+<a id="Codicil.Branches.OffsetForm"></a>
+
+```lean
+/-- The two forms of a branch: the long form, with an offset of 4 bytes, and the short form,
+`.s`, with one of 1 byte. -/
+inductive OffsetForm where
+  | long | short
+  deriving DecidableEq, Repr
+```
+
+<a id="Codicil.Branches.Fits"></a>
+
+```lean
+/-- The offset is one that the form can hold: a signed integer of 4 bytes or of 1 byte
+(§III.1.7.2, paragraphs 2 and 3). -/
+def Fits (form : OffsetForm) (offset : Int) : Prop :=
+  match form with
+  | .long => -2147483648 ≤ offset ∧ offset ≤ 2147483647
+  | .short => -128 ≤ offset ∧ offset ≤ 127
+```
+
+<a id="Codicil.Branches.validTarget"></a>
+
+```lean
+/-- The executable form of `ValidTarget`: the target, if it is valid. -/
+def validTarget (code : Code) (next : Nat) (offset : Int) : Option Nat :=
+  if 0 ≤ (next : Int) + offset ∧ ((next : Int) + offset).toNat ∈ code.starts then
+    some ((next : Int) + offset).toNat
+  else none
+```
+
+<a id="Codicil.Branches.validTargets"></a>
+
+```lean
+/-- The executable form of `ValidTargets`: the targets, if every one is valid. -/
+def validTargets (code : Code) (next : Nat) : List Int → Option (List Nat)
+  | [] => some []
+  | offset :: offsets =>
+    match validTarget code next offset, validTargets code next offsets with
+    | some target, some targets => some (target :: targets)
+    | _, _ => none
+```
+
+<a id="Codicil.Branches.Site"></a>
+
+```lean
+/-- What a branch reads about the method and about its own place in it. All of it is given. -/
+structure Site (Tok : Type) where
+  /-- The addresses at which the instructions of the method begin. -/
+  code : Code
+  /-- The method's exception table. -/
+  table : Table Tok
+  /-- The addresses within the sequences that create a delegate, other than the first of each:
+  those of the `ldvirtftn` and the `newobj` in `dup; ldvirtftn; newobj`, and that of the `newobj`
+  in `ldftn; newobj` (§III.4.21). -/
+  interior : List Nat
+  /-- The address of the instruction, its source. -/
+  address : Nat
+  /-- The address of the instruction after it. -/
+  next : Nat
+```
+
+<a id="Codicil.Branches.exits"></a>
+
+```lean
+/-- Control goes to no instruction of the method that the rule can name: it leaves the method, or
+goes to the exception mechanism. -/
+def exits {α : Type} : Succ α := ⟨none, []⟩
+```
+
+<a id="Codicil.Branches.fallThroughOrEach"></a>
+
+```lean
+/-- Control falls through in state `s`, or goes to any of `targets` in the same state. -/
+def fallThroughOrEach {α : Type} (targets : List Nat) (s : State α) : Succ α :=
+  ⟨some s, targets.map fun target => (target, s)⟩
+```
+
+<a id="Codicil.Branches.kindIn"></a>
+
+```lean
+/-- The executable form of `KindIn`. -/
+def kindIn (ks : List Kind) (t : Ty) : Bool :=
+  match kindOf t with
+  | some k => ks.contains k
+  | none => false
+```
+
+<a id="Codicil.Branches.brfalseKinds"></a>
+
+```lean
+/-- The kinds that brfalse takes: "int32, int64, object reference, managed pointer, unmanaged
+pointer or native int" (§III.3.17). An unmanaged pointer has the kind native int. -/
+def brfalseKinds : List Kind := [.int32, .int64, .nativeInt, .object, .managed]
+```
+
+<a id="Codicil.Branches.brtrueKinds"></a>
+
+```lean
+/-- The kinds that brtrue takes, by the working choice of finding F-204. -/
+def brtrueKinds : List Kind := [.int32, .nativeInt, .object]
+```
+
+<a id="Codicil.Branches.switchKinds"></a>
+
+```lean
+/-- The kinds that switch takes, by the working choice of finding F-207. -/
+def switchKinds : List Kind := [.int32, .int64, .nativeInt]
+```
 
 ### `Codicil/Families/Call.lean`
 
@@ -5489,242 +6080,6 @@ def handleFor (h : Handles) : TokenKind → Option Ty
   | .typeDef | .typeRef | .typeSpec => some h.type
   | .fieldDef | .fieldRef => some h.field
   | .other => none
-```
-
-### `Codicil/Families/Leave.lean`
-
-<a id="Codicil.Leave.Region"></a>
-
-```lean
-/-- A run of addresses: `start` is the address of the first instruction and
-`stop` the address just past the last. -/
-structure Region where
-  start : Nat
-  stop : Nat
-  deriving DecidableEq, Repr
-```
-
-<a id="Codicil.Leave.Region.has"></a>
-
-```lean
-/-- The address is within the region. "An instruction is considered to be within a
-block even if the source of the instruction is at the very start of that block"
-(§I.12.4.2.8.2). -/
-def Region.has (r : Region) (a : Nat) : Bool := r.start ≤ a && a < r.stop
-```
-
-<a id="Codicil.Leave.Region.encloses"></a>
-
-```lean
-/-- `q.encloses r`: every address of `r` is an address of `q`. -/
-def Region.encloses (q r : Region) : Bool := q.start ≤ r.start && r.stop ≤ q.stop
-```
-
-<a id="Codicil.Leave.Region.disjoint"></a>
-
-```lean
-/-- The two regions share no address. -/
-def Region.disjoint (q r : Region) : Bool := q.stop ≤ r.start || r.stop ≤ q.start
-```
-
-<a id="Codicil.Leave.HandlerKind"></a>
-
-```lean
-/-- The kinds of handler (§I.12.4.2.7, last paragraph). A filtered handler has a
-filter, which is a block of its own. -/
-inductive HandlerKind where
-  | catch
-  | filtered (filter : Region)
-  | finally
-  | fault
-  deriving DecidableEq, Repr
-```
-
-<a id="Codicil.Leave.Entry"></a>
-
-```lean
-/-- One exception entry (§I.12.4.2.7). `protected` is the protected block, "also
-called a try block". -/
-structure Entry where
-  «protected» : Region
-  handler : Region
-  kind : HandlerKind
-  deriving DecidableEq, Repr
-```
-
-<a id="Codicil.Leave.Entry.catching"></a>
-
-```lean
-/-- Is the handler a catch handler or a filtered handler? -/
-def Entry.catching (e : Entry) : Bool :=
-  match e.kind with
-  | .catch | .filtered _ => true
-  | _ => false
-```
-
-<a id="Codicil.Leave.Entry.sealed"></a>
-
-```lean
-/-- The blocks of the entry that `leave` cannot exit: its filter, if it has one,
-and its handler, if that is a fault handler or a finally handler. -/
-def Entry.sealed (e : Entry) : List Region :=
-  match e.kind with
-  | .catch => []
-  | .filtered f => [f]
-  | .finally | .fault => [e.handler]
-```
-
-<a id="Codicil.Leave.Entry.filterAndHandler"></a>
-
-```lean
-/-- The filter, if any, and the handler of the entry. -/
-def Entry.filterAndHandler (e : Entry) : List Region :=
-  match e.kind with
-  | .filtered f => [f, e.handler]
-  | _ => [e.handler]
-```
-
-<a id="Codicil.Leave.Entry.AssociatedWith"></a>
-
-```lean
-/-- **Associated.** The handler of `e` is associated with the protected block `b`
-when it is a catch handler or filtered handler and `b` is the protected block of
-`e`. Two entries can have the same protected block ("they mutually protect",
-§I.12.4.2.7); the handlers of both are then associated with it. This is the one
-definition of the word; both rules that use it use this. -/
-def Entry.AssociatedWith (e : Entry) (b : Region) : Prop :=
-  e.catching = true ∧ e.protected = b
-```
-
-<a id="Codicil.Leave.Entry.associatedWith"></a>
-
-```lean
-def Entry.associatedWith (e : Entry) (b : Region) : Bool :=
-  e.catching && decide (e.protected = b)
-```
-
-<a id="Codicil.Leave.InNoProtected"></a>
-
-```lean
-/-- The address is not within any protected block. -/
-def InNoProtected (entries : List Entry) (a : Nat) : Prop :=
-  ∀ q ∈ entries, q.protected.has a = false
-```
-
-<a id="Codicil.Leave.SrcSealed"></a>
-
-```lean
-/-- Source, rule 1: if the source is within a filter, fault handler or finally
-handler, the target is within the same one. -/
-def SrcSealed (entries : List Entry) (src tgt : Nat) : Prop :=
-  ∀ e ∈ entries, ∀ r ∈ e.sealed, r.has src = true → r.has tgt = true
-```
-
-<a id="Codicil.Leave.SrcProtected"></a>
-
-```lean
-/-- Source, rule 2: if the source is within a protected block, the target is
-within the same protected block, within an enclosing protected block, the first
-instruction of a disjoint protected block, or not within any protected block. -/
-def SrcProtected (entries : List Entry) (src tgt : Nat) : Prop :=
-  ∀ e ∈ entries, e.protected.has src = true →
-      e.protected.has tgt = true
-    ∨ (∃ q ∈ entries, q.protected.encloses e.protected = true ∧ q.protected.has tgt = true)
-    ∨ (∃ q ∈ entries, q.protected.disjoint e.protected = true ∧ q.protected.start = tgt)
-    ∨ InNoProtected entries tgt
-```
-
-<a id="Codicil.Leave.SrcCatch"></a>
-
-```lean
-/-- Source, rule 3: if the source is within a catch handler or filtered handler,
-the target is within the same handler, within the associated protected block,
-within a protected block that encloses the handler, the first instruction of a
-disjoint protected block, or not within any protected block. -/
-def SrcCatch (entries : List Entry) (src tgt : Nat) : Prop :=
-  ∀ e ∈ entries, e.catching = true → e.handler.has src = true →
-      e.handler.has tgt = true
-    ∨ (∃ q ∈ entries, e.AssociatedWith q.protected ∧ q.protected.has tgt = true)
-    ∨ (∃ q ∈ entries, q.protected.encloses e.handler = true ∧ q.protected.has tgt = true)
-    ∨ (∃ q ∈ entries, q.protected.disjoint e.handler = true ∧ q.protected.start = tgt)
-    ∨ InNoProtected entries tgt
-```
-
-<a id="Codicil.Leave.TgtHandler"></a>
-
-```lean
-/-- Target, rule 1: if the target is within a filter or handler, the source is
-within the same one. -/
-def TgtHandler (entries : List Entry) (src tgt : Nat) : Prop :=
-  ∀ e ∈ entries, ∀ r ∈ e.filterAndHandler, r.has tgt = true → r.has src = true
-```
-
-<a id="Codicil.Leave.TgtProtected"></a>
-
-```lean
-/-- Target, rule 2: if the target is within a protected block and is not its
-first instruction, the source is within the same protected block or within its
-associated catch handler or filtered handler. -/
-def TgtProtected (entries : List Entry) (src tgt : Nat) : Prop :=
-  ∀ e ∈ entries, e.protected.has tgt = true → tgt ≠ e.protected.start →
-      e.protected.has src = true
-    ∨ (∃ h ∈ entries, h.AssociatedWith e.protected ∧ h.handler.has src = true)
-```
-
-<a id="Codicil.Leave.inNoProtected"></a>
-
-```lean
-def inNoProtected (entries : List Entry) (a : Nat) : Bool :=
-  entries.all fun q => !q.protected.has a
-```
-
-<a id="Codicil.Leave.srcSealed"></a>
-
-```lean
-def srcSealed (entries : List Entry) (src tgt : Nat) : Bool :=
-  entries.all fun e => e.sealed.all fun r => !r.has src || r.has tgt
-```
-
-<a id="Codicil.Leave.srcProtected"></a>
-
-```lean
-def srcProtected (entries : List Entry) (src tgt : Nat) : Bool :=
-  entries.all fun e =>
-    !e.protected.has src
-    || e.protected.has tgt
-    || entries.any (fun q => q.protected.encloses e.protected && q.protected.has tgt)
-    || entries.any (fun q => q.protected.disjoint e.protected && decide (q.protected.start = tgt))
-    || inNoProtected entries tgt
-```
-
-<a id="Codicil.Leave.srcCatch"></a>
-
-```lean
-def srcCatch (entries : List Entry) (src tgt : Nat) : Bool :=
-  entries.all fun e =>
-    !(e.catching && e.handler.has src)
-    || e.handler.has tgt
-    || entries.any (fun q => e.associatedWith q.protected && q.protected.has tgt)
-    || entries.any (fun q => q.protected.encloses e.handler && q.protected.has tgt)
-    || entries.any (fun q => q.protected.disjoint e.handler && decide (q.protected.start = tgt))
-    || inNoProtected entries tgt
-```
-
-<a id="Codicil.Leave.tgtHandler"></a>
-
-```lean
-def tgtHandler (entries : List Entry) (src tgt : Nat) : Bool :=
-  entries.all fun e => e.filterAndHandler.all fun r => !r.has tgt || r.has src
-```
-
-<a id="Codicil.Leave.tgtProtected"></a>
-
-```lean
-def tgtProtected (entries : List Entry) (src tgt : Nat) : Bool :=
-  entries.all fun e =>
-    !(e.protected.has tgt && decide (tgt ≠ e.protected.start))
-    || e.protected.has src
-    || entries.any (fun h => h.associatedWith e.protected && h.handler.has src)
 ```
 
 ### `Codicil/Families/LoadsStores.lean`
@@ -6451,6 +6806,55 @@ abbrev verifies (rd : Reading) (q r : Ty) : Fact :=
   else decidable_of_iff (VerifierIn p rd (holder obj) f.owner) (by simp [HasField, h])
 ```
 
+### `Codicil/Families/Ret.lean`
+
+<a id="Codicil.Ret.valueReturned"></a>
+
+```lean
+/-- The value that a method with the return type returns from the stack, if there is one. -/
+def valueReturned (retType : Ty) (stack : List Ty) : Option Ty :=
+  match retType with
+  | .void => none
+  | _ => stack.head?
+```
+
+<a id="Codicil.Ret.returned"></a>
+
+```lean
+/-- The executable form of `Returned`: `none` if there has to be a value and the stack is empty. -/
+def returned (retType : Ty) (stack : List Ty) : Option (Option Ty × List Ty) :=
+  match retType, stack with
+  | .void, stack => some (none, stack)
+  | _, x :: rest => some (some x, rest)
+  | _, [] => none
+```
+
+<a id="Codicil.Ret.decideReturned"></a>
+
+```lean
+/-- Whether the value `v`, if there is one, is verifier-assignable-to the return type: decided from
+a decision for the value `w`, which is the same. -/
+@[instance_reducible] def decideReturned {p : Program} {rd : Reading} {retType : Ty}
+    {v w : Option Ty} (e : v = w) (d : Decision p rd w (some retType)) :
+    Decidable (∀ t ∈ v, VerifierIn p rd t retType) :=
+  match v, e with
+  | none, _ => isTrue fun _ h => nomatch h
+  | some x, e =>
+    match d ⟨x, e.symm⟩ ⟨retType, rfl⟩ with
+    | isTrue h => isTrue fun t ht => by cases ht; exact h
+    | isFalse h => isFalse fun g => h (g x rfl)
+```
+
+<a id="Codicil.Ret.holdsAddress"></a>
+
+```lean
+/-- The executable form of `HoldsAddress`. -/
+def holdsAddress (retType : Ty) (otherByrefLike : Bool) : Bool :=
+  match retType with
+  | .byref _ | .typedref => true
+  | _ => otherByrefLike
+```
+
 ### `Codicil/Families/Stelem.lean`
 
 <a id="Codicil.Stelem.vectorElement"></a>
@@ -6641,12 +7045,13 @@ inductive Prefix where
 
 ```lean
 /-- The decoded instructions written so far. Short and long encodings decode to
-the same value: `ldloc.0`, `ldloc.s 0` and `ldloc 0` are all `ldloc 0`. -/
+the same value: `ldloc.0`, `ldloc.s 0` and `ldloc 0` are all `ldloc 0`. The exception is
+`leave`, which keeps its form, since the form limits the offset. -/
 inductive Op where
   | ldloc (index : Nat)
   | call (token : Nat)
   | callvirt (token : Nat)
-  | leave (target : Nat)
+  | leave (form : Branches.OffsetForm) (offset : Int)
   deriving DecidableEq, Repr
 ```
 
@@ -6700,7 +7105,7 @@ def Instr.base (i : Instr) : Base :=
 of that section. Of the instructions with a rule, `ldind`, `stind`, `ldobj`, `stfld` and `ldsfld`
 are, and their rules are stated over the types of `Codicil/Types/`. -/
 def Op.volatileMayPrecede : Op → Bool
-  | .ldloc _ | .call _ | .callvirt _ | .leave _ => false
+  | .ldloc _ | .call _ | .callvirt _ | .leave _ _ => false
 ```
 
 <a id="Codicil.Op.constrainedMayPrecede"></a>
@@ -6856,6 +7261,14 @@ def Succ.fallThrough {Ty : Type} (s : State Ty) : Succ Ty := ⟨some s, []⟩
 ```lean
 /-- Control goes to `target` only, in state `s`. -/
 def Succ.branchTo {Ty : Type} (target : Nat) (s : State Ty) : Succ Ty := ⟨none, [(target, s)]⟩
+```
+
+<a id="Codicil.Succ.fallThroughOr"></a>
+
+```lean
+/-- Control falls through in state `s`, or goes to `target` in the same state. -/
+def Succ.fallThroughOr {Ty : Type} (target : Nat) (s : State Ty) : Succ Ty :=
+  ⟨some s, [(target, s)]⟩
 ```
 
 ### `Codicil/Tables/Numeric.lean`

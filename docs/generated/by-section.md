@@ -15,7 +15,7 @@ Cited by: Codicil.Exceptions.RethrowNotInEmbeddedHandler.
 
 ## §I.8.2.1.1
 
-Cited by: newarr, Codicil.Types.Ty.
+Cited by: newarr, ret, Codicil.Types.Ty, Codicil.Ret.HoldsAddress.
 
 - Augments, line 1000, Ref Fields, “I.8.2.1.1 Managed pointers and related types”.
 
@@ -37,7 +37,7 @@ Cited by: Codicil.Types.ObjectType.
 
 ## §I.8.2.4
 
-Cited by: ceq, conv, box, isinst, ldflda, stfld, stelem, Codicil.Numeric.KindOf, Codicil.Objects.Parameter, Codicil.Types.BoxableValue, Codicil.Types.ValueType, Codicil.Types.DirectBase, Codicil.Types.Verifier, Codicil.Types.ObjectType, Codicil.Types.typedref_no_boxed_form.
+Cited by: ceq, conv, box, isinst, ldflda, stfld, stelem, brfalse, brtrue, beq, bge, bge.un, bgt, bgt.un, ble, ble.un, blt, blt.un, bne.un, throw, Codicil.Numeric.KindOf, Codicil.Objects.Parameter, Codicil.Types.BoxableValue, Codicil.Types.ValueType, Codicil.Types.DirectBase, Codicil.Types.Verifier, Codicil.Types.ObjectType, Codicil.Types.typedref_no_boxed_form.
 
 
 <a id="I.8.3.1"></a>
@@ -92,21 +92,21 @@ Cited by: ldarg, ldarga, starg.
 
 ## §I.8.7
 
-Cited by: ldloca, ldarg, ldarga, add, sub, mul, and, or, xor, shl, ceq, conv, initobj, ldflda, ldsfld, stfld, ldobj, newarr, stelem, ldind, Codicil.Numeric.KindOf, Codicil.Types.Ty, Codicil.Types.ArityOk, Codicil.Types.Reading, Codicil.Types.Underlying, Codicil.Types.Reduced, Codicil.Types.Pointee, Codicil.Types.Verification, Codicil.Types.Intermediate, Codicil.Types.DirectBase, Codicil.Types.Interfaces, Codicil.Types.Reference, Codicil.Types.Compatible, Codicil.Types.Assignable, Codicil.Types.Verifier, Codicil.Types.Closest, Codicil.Types.verifier_refl, Codicil.Types.unmanaged_loaded_as, Codicil.Types.unmanaged_byref_verification, Codicil.Types.verifier_working_of_other, Codicil.Types.controlled_assignable_differs, Codicil.Types.Vectors.array_not_least.
+Cited by: ldloca, ldarg, ldarga, add, sub, mul, and, or, xor, shl, ceq, conv, initobj, ldflda, ldsfld, stfld, ldobj, newarr, stelem, brfalse, brtrue, beq, bge, bge.un, bgt, bgt.un, ble, ble.un, blt, blt.un, bne.un, switch, throw, endfilter, ldind, Codicil.Numeric.KindOf, Codicil.Types.Ty, Codicil.Types.ArityOk, Codicil.Types.Reading, Codicil.Types.Underlying, Codicil.Types.Reduced, Codicil.Types.Pointee, Codicil.Types.Verification, Codicil.Types.Intermediate, Codicil.Types.DirectBase, Codicil.Types.Interfaces, Codicil.Types.Reference, Codicil.Types.Compatible, Codicil.Types.Assignable, Codicil.Types.Verifier, Codicil.Types.Closest, Codicil.Types.verifier_refl, Codicil.Types.unmanaged_loaded_as, Codicil.Types.unmanaged_byref_verification, Codicil.Types.verifier_working_of_other, Codicil.Types.controlled_assignable_differs, Codicil.Types.Vectors.array_not_least.
 
 - Augments, line 892, Covariant Return Types, “I.8.7.1 Assignment compatibility for signature types”.
   - ldloca, ldarg, ldarga: The text under this heading adds a relation, covariant-return-compatible-with, that governs the overriding of methods. The rule cites the definitions of the verification type and the intermediate type, which the text leaves as they are.
-  - add, sub, mul, and, or, xor, shl, ceq, conv, Codicil.Numeric.KindOf: The text under this heading adds a relation, covariant-return-compatible-with, that governs the overriding of methods. The definitions of the underlying type, the intermediate type and a reference type, which are what is cited here, stay as they are.
+  - add, sub, mul, and, or, xor, shl, ceq, conv, brfalse, brtrue, beq, bge, bge.un, bgt, bgt.un, ble, ble.un, blt, blt.un, bne.un, switch, throw, endfilter, Codicil.Numeric.KindOf: The text under this heading adds a relation, covariant-return-compatible-with, that governs the overriding of methods. The definitions of the underlying type, the intermediate type and a reference type, which are what is cited here, stay as they are.
   - initobj, ldflda, ldsfld, stfld, ldobj, newarr, stelem, ldind: The text under this heading adds a relation, covariant-return-compatible-with, that governs the overriding of methods. The definitions of §I.8.7 and the relations of §I.8.7.1 that are cited here stay as they are.
   - Codicil.Types.Ty, Codicil.Types.ArityOk, Codicil.Types.Reading, Codicil.Types.Underlying, Codicil.Types.Reduced, Codicil.Types.Pointee, Codicil.Types.Verification, Codicil.Types.Intermediate, Codicil.Types.DirectBase, Codicil.Types.Interfaces, Codicil.Types.Reference, Codicil.Types.Assignable, Codicil.Types.Verifier, Codicil.Types.Closest, Codicil.Types.verifier_refl, Codicil.Types.unmanaged_loaded_as, Codicil.Types.unmanaged_byref_verification, Codicil.Types.verifier_working_of_other, Codicil.Types.controlled_assignable_differs, Codicil.Types.Vectors.array_not_least: The text under this heading adds a relation, covariant-return-compatible-with, that governs the overriding of methods. It changes no rule of the relations of §I.8.7.1, and no definition under `Codicil/Types/` uses the new relation, which the library does not define.
 - Augments, line 955, Function Pointer Type Identity, “I.8.7 Assignment compatibility”.
   - ldloca, ldarg, ldarga: The text under this heading changes which part of a calling convention belongs to a function pointer type. It does not change the definitions of the verification type and the intermediate type, which the rule cites.
-  - add, sub, mul, and, or, xor, shl, ceq, conv, Codicil.Numeric.KindOf: The text under this heading changes which part of a calling convention belongs to a function pointer type. It does not change the definitions of the underlying type, the intermediate type and a reference type, which are what is cited here.
+  - add, sub, mul, and, or, xor, shl, ceq, conv, brfalse, brtrue, beq, bge, bge.un, bgt, bgt.un, ble, ble.un, blt, blt.un, bne.un, switch, throw, endfilter, Codicil.Numeric.KindOf: The text under this heading changes which part of a calling convention belongs to a function pointer type. It does not change the definitions of the underlying type, the intermediate type and a reference type, which are what is cited here.
   - initobj, ldflda, ldsfld, stfld, ldobj, newarr, stelem, ldind: The text under this heading changes which part of a calling convention belongs to a function pointer type, which the library's relations take into account (finding F-044). It does not change the definitions of §I.8.7 that are cited here, nor what is said there of void and of literal fields.
   - Codicil.Types.ArityOk, Codicil.Types.Reading, Codicil.Types.Underlying, Codicil.Types.Reduced, Codicil.Types.Pointee, Codicil.Types.Verification, Codicil.Types.Intermediate, Codicil.Types.DirectBase, Codicil.Types.Interfaces, Codicil.Types.Reference, Codicil.Types.Assignable, Codicil.Types.Verifier, Codicil.Types.Closest, Codicil.Types.verifier_refl, Codicil.Types.unmanaged_loaded_as, Codicil.Types.unmanaged_byref_verification, Codicil.Types.verifier_working_of_other, Codicil.Types.controlled_assignable_differs, Codicil.Types.Vectors.array_not_least: The text under this heading changes item iv of the list on determining a type from a signature: only whether a calling convention is managed or unmanaged is part of a function pointer type. The model of method signature types (`Codicil.Types.Ty`) and the rules of compatible-with (`Codicil.Types.Compatible`, finding F-044) cite it. This definition takes method signature types as that model gives them, and the text changes nothing else that §I.8.7 defines.
 - Augments, line 1019, Ref Fields, “I.8.7”.
   - ldloca, ldarg, ldarga: The text under this heading changes only the section from which the byref constraint is referenced. It does not change the definitions of the verification type and the intermediate type, which the rule cites.
-  - add, sub, mul, and, or, xor, shl, ceq, conv, Codicil.Numeric.KindOf: The text under this heading changes only the section from which the byref constraint is referenced. It does not change the definitions of the underlying type, the intermediate type and a reference type, which are what is cited here.
+  - add, sub, mul, and, or, xor, shl, ceq, conv, brfalse, brtrue, beq, bge, bge.un, bgt, bgt.un, ble, ble.un, blt, blt.un, bne.un, switch, throw, endfilter, Codicil.Numeric.KindOf: The text under this heading changes only the section from which the byref constraint is referenced. It does not change the definitions of the underlying type, the intermediate type and a reference type, which are what is cited here.
   - initobj, ldflda, ldsfld, stfld, ldobj, newarr, stelem, ldind: The text under this heading changes only the section from which the byref constraint is referenced. It does not change the definitions of §I.8.7 that are cited here, nor what is said there of void and of literal fields.
   - Codicil.Types.ArityOk, Codicil.Types.Reading, Codicil.Types.Underlying, Codicil.Types.Reduced, Codicil.Types.Pointee, Codicil.Types.Verification, Codicil.Types.Intermediate, Codicil.Types.DirectBase, Codicil.Types.Interfaces, Codicil.Types.Reference, Codicil.Types.Compatible, Codicil.Types.Assignable, Codicil.Types.Verifier, Codicil.Types.Closest, Codicil.Types.verifier_refl, Codicil.Types.unmanaged_loaded_as, Codicil.Types.unmanaged_byref_verification, Codicil.Types.verifier_working_of_other, Codicil.Types.controlled_assignable_differs, Codicil.Types.Vectors.array_not_least: The text under this heading changes only the section from which the byref constraint is referenced, in the list on determining a type from a signature. It changes no definition of §I.8.7.
 
@@ -224,21 +224,21 @@ Cited by: ldflda, stfld, Codicil.Objects.Holder.
 
 ## §I.12.1
 
-Cited by: add, sub, mul, and, or, xor, shl, ceq, conv, Codicil.Numeric.KindOf.
+Cited by: add, sub, mul, and, or, xor, shl, ceq, conv, brfalse, brtrue, beq, bge, bge.un, bgt, bgt.un, ble, ble.un, blt, blt.un, bne.un, switch, throw, endfilter, Codicil.Numeric.KindOf.
 
 
 <a id="I.12.1.1.1"></a>
 
 ## §I.12.1.1.1
 
-Cited by: add, sub, mul, and, or, xor, shl, ceq, conv, initobj, ldflda, stfld, ldobj, stind, newarr, stelem, ldind, Codicil.Numeric.KindOf, Codicil.Types.Reading, Codicil.Types.Pointee, Codicil.Types.Verification, Codicil.Types.Intermediate, Codicil.Types.unmanaged_native_both, Codicil.Types.unmanaged_loaded_as, Codicil.Types.unmanaged_byref_verification.
+Cited by: add, sub, mul, and, or, xor, shl, ceq, conv, initobj, ldflda, stfld, ldobj, stind, newarr, stelem, brfalse, brtrue, beq, bge, bge.un, bgt, bgt.un, ble, ble.un, blt, blt.un, bne.un, switch, throw, endfilter, ldind, Codicil.Numeric.KindOf, Codicil.Types.Reading, Codicil.Types.Pointee, Codicil.Types.Verification, Codicil.Types.Intermediate, Codicil.Types.unmanaged_native_both, Codicil.Types.unmanaged_loaded_as, Codicil.Types.unmanaged_byref_verification.
 
 
 <a id="I.12.1.1.2"></a>
 
 ## §I.12.1.1.2
 
-Cited by: ceq, conv, Codicil.Numeric.KindOf.
+Cited by: ceq, conv, brfalse, brtrue, beq, bge, bge.un, bgt, bgt.un, ble, ble.un, blt, blt.un, bne.un, throw, Codicil.Numeric.KindOf.
 
 
 <a id="I.12.1.4"></a>
@@ -268,7 +268,7 @@ Cited by: stloc.
 
 ## §I.12.3.2.1
 
-Cited by: add, sub, mul, and, or, xor, shl, ceq, conv, Codicil.Numeric.KindOf, Codicil.Types.Verification.
+Cited by: add, sub, mul, and, or, xor, shl, ceq, conv, brfalse, brtrue, beq, bge, bge.un, bgt, bgt.un, ble, ble.un, blt, blt.un, bne.un, switch, throw, endfilter, Codicil.Numeric.KindOf, Codicil.Types.Verification.
 
 - Augments, line 1163, Transient pointers, “Transient pointers”.
 
@@ -290,7 +290,7 @@ Cited by: ldarg, ldarga, starg.
 
 ## §I.12.4
 
-Cited by: Codicil.Exceptions.NoFallThroughIntoFilterOrHandler, Codicil.Exceptions.BranchTarget2, Codicil.Exceptions.LeaveTarget1.
+Cited by: ret, Codicil.Exceptions.NoFallThroughIntoFilterOrHandler, Codicil.Exceptions.BranchTarget2, Codicil.Exceptions.LeaveTarget1.
 
 
 <a id="I.12.4.1.5.2"></a>
@@ -332,35 +332,35 @@ Cited by: Codicil.Exceptions.HandlerKind, Codicil.Exceptions.Entry, Codicil.Exce
 
 ## §I.12.4.2.8.1
 
-Cited by: leave, Codicil.Exceptions.FallThroughClass, Codicil.Exceptions.NoFilterOrHandlerAtMethodStart, Codicil.Exceptions.NoFallThroughIntoFilterOrHandler, Codicil.Exceptions.FallThroughEntryStackEmpty, Codicil.Exceptions.NoFallThroughExit, Codicil.Exceptions.FallThroughAllowed.
+Cited by: br, ret, throw, rethrow, endfilter, endfinally, leave, Codicil.Exceptions.FallThroughClass, Codicil.Exceptions.NoFilterOrHandlerAtMethodStart, Codicil.Exceptions.NoFallThroughIntoFilterOrHandler, Codicil.Exceptions.FallThroughEntryStackEmpty, Codicil.Exceptions.NoFallThroughExit, Codicil.Exceptions.FallThroughAllowed, Codicil.Branches.exits.
 
 
 <a id="I.12.4.2.8.2"></a>
 
 ## §I.12.4.2.8.2
 
-Cited by: Codicil.Exceptions.Within, Codicil.Exceptions.Encloses, Codicil.Exceptions.BranchSource, Codicil.Exceptions.BranchTarget1, Codicil.Exceptions.BranchTarget2, Codicil.Exceptions.BranchAllowed, Codicil.Exceptions.LeaveTarget1, Codicil.Exceptions.LeaveTarget2, Codicil.Exceptions.LeaveAllowed, Codicil.Exceptions.LeaveNotInFilterFinallyOrFault.
+Cited by: br, brfalse, brtrue, beq, bge, bge.un, bgt, bgt.un, ble, ble.un, blt, blt.un, bne.un, switch, Codicil.Exceptions.Within, Codicil.Exceptions.Encloses, Codicil.Exceptions.BranchSource, Codicil.Exceptions.BranchTarget1, Codicil.Exceptions.BranchTarget2, Codicil.Exceptions.BranchAllowed, Codicil.Exceptions.LeaveTarget1, Codicil.Exceptions.LeaveTarget2, Codicil.Exceptions.LeaveAllowed, Codicil.Exceptions.LeaveNotInFilterFinallyOrFault.
 
 
 <a id="I.12.4.2.8.2.1"></a>
 
 ## §I.12.4.2.8.2.1
 
-Cited by: Codicil.Exceptions.ThrowSource.
+Cited by: throw, Codicil.Exceptions.ThrowSource.
 
 
 <a id="I.12.4.2.8.2.2"></a>
 
 ## §I.12.4.2.8.2.2
 
-Cited by: Codicil.Exceptions.RethrowSource, Codicil.Exceptions.RethrowAllowed.
+Cited by: rethrow, Codicil.Exceptions.RethrowSource, Codicil.Exceptions.RethrowAllowed.
 
 
 <a id="I.12.4.2.8.2.3"></a>
 
 ## §I.12.4.2.8.2.3
 
-Cited by: Codicil.Exceptions.Encloses, Codicil.Exceptions.RetSource, Codicil.Exceptions.TailCallSource.
+Cited by: ret, Codicil.Exceptions.Encloses, Codicil.Exceptions.RetSource, Codicil.Exceptions.TailCallSource.
 
 
 <a id="I.12.4.2.8.2.4"></a>
@@ -374,21 +374,21 @@ Cited by: Codicil.Exceptions.JmpSource.
 
 ## §I.12.4.2.8.2.5
 
-Cited by: Codicil.Exceptions.InnermostEnclosing, Codicil.Exceptions.EndfilterSource.
+Cited by: endfilter, Codicil.Exceptions.InnermostEnclosing, Codicil.Exceptions.EndfilterSource.
 
 
 <a id="I.12.4.2.8.2.6"></a>
 
 ## §I.12.4.2.8.2.6
 
-Cited by: Codicil.Exceptions.InnermostEnclosing, Codicil.Exceptions.EndfinallySource, Codicil.Exceptions.HandlerEndsNormally.
+Cited by: endfinally, Codicil.Exceptions.InnermostEnclosing, Codicil.Exceptions.EndfinallySource, Codicil.Exceptions.HandlerEndsNormally.
 
 
 <a id="I.12.4.2.8.2.7"></a>
 
 ## §I.12.4.2.8.2.7
 
-Cited by: Codicil.Exceptions.IsFirstInstruction, Codicil.Exceptions.FallThroughAllowed, Codicil.Exceptions.BranchSource, Codicil.Exceptions.BranchTarget1, Codicil.Exceptions.BranchTarget2, Codicil.Exceptions.BranchAllowed.
+Cited by: br, brfalse, brtrue, beq, bge, bge.un, bgt, bgt.un, ble, ble.un, blt, blt.un, bne.un, switch, Codicil.Exceptions.IsFirstInstruction, Codicil.Exceptions.FallThroughAllowed, Codicil.Exceptions.BranchSource, Codicil.Exceptions.BranchTarget1, Codicil.Exceptions.BranchTarget2, Codicil.Exceptions.BranchAllowed.
 
 
 <a id="I.12.4.2.8.2.8"></a>
@@ -402,7 +402,7 @@ Cited by: leave, Codicil.Exceptions.Encloses, Codicil.Exceptions.Block.associate
 
 ## §I.12.4.2.8.2.9
 
-Cited by: Codicil.Exceptions.Within, Codicil.Exceptions.DisjointProtected, Codicil.Exceptions.BranchTarget1, Codicil.Exceptions.LeaveOutward, Codicil.Exceptions.LeaveSource3, Codicil.Exceptions.LeaveTarget2.
+Cited by: br, brfalse, brtrue, beq, bge, bge.un, bgt, bgt.un, ble, ble.un, blt, blt.un, bne.un, switch, leave, Codicil.Exceptions.Within, Codicil.Exceptions.DisjointProtected, Codicil.Exceptions.BranchTarget1, Codicil.Exceptions.LeaveOutward, Codicil.Exceptions.LeaveSource3, Codicil.Exceptions.LeaveTarget2.
 
 
 <a id="II.3"></a>
@@ -432,11 +432,12 @@ Cited by: newobj.
 
 ## §II.10.1.7
 
-Cited by: box, newarr.
+Cited by: box, newarr, ret.
 
 - Augments, line 1066, ByRefLike types in generics, “II.10.1.7”.
 - Augments, line 1183, Extended Layout, “Extended Layout”.
   - box, newarr: The text under this heading adds a way to lay out a type. What is cited here of §II.10.1 is its section on generic parameters, §II.10.1.7, which the text leaves as it is.
+  - ret: The text under this heading adds a kind of layout for types, and changes §II.10.1 for the attribute that names it. It does not bear on the constraints of a generic parameter (§II.10.1.7), which are what is cited here.
 
 <a id="II.10.5.1"></a>
 
@@ -570,25 +571,26 @@ Cited by: ldstr.
 
 ## §III.1.1
 
-Cited by: add, sub, mul, and, or, xor, shl, ceq, conv, initobj, isinst, ldflda, stfld, ldobj, stind, newarr, stelem, ldind, Codicil.Numeric.KindOf, Codicil.Types.Verification.
+Cited by: add, sub, mul, and, or, xor, shl, ceq, conv, initobj, isinst, ldflda, stfld, ldobj, stind, newarr, stelem, brfalse, brtrue, beq, bge, bge.un, bgt, bgt.un, ble, ble.un, blt, blt.un, bne.un, switch, throw, endfilter, ldind, Codicil.Numeric.KindOf, Codicil.Types.Verification.
 
 - Augments, line 1039, Ref Fields, “III.1.1.5.2”.
   - add, sub, mul, and, or, xor, shl, ceq, Codicil.Numeric.KindOf: The text under this heading changes what a managed pointer may point to, and permits a null managed pointer. A null managed pointer is still a managed pointer. The text leaves the list of basic CLI types (§III.1.1) and what §III.1.1.5 says of arithmetic on pointers as they are.
   - isinst, ldflda, newarr, stelem: The text under this heading changes what a managed pointer may point to, and permits a null managed pointer. It leaves the list of basic CLI types (§III.1.1) as it is, and the item of §III.1.1.5.2 that a managed pointer cannot point to another managed pointer.
+  - brfalse, brtrue, beq, bge, bge.un, bgt, bgt.un, ble, ble.un, blt, blt.un, bne.un, switch, throw, endfilter: The text under this heading changes what a managed pointer may point to, and permits a null managed pointer. A null managed pointer is still a managed pointer. The text leaves the list of basic CLI types (§III.1.1) as it is.
   - Codicil.Types.Verification: The text under this heading changes what a managed pointer may point to, and permits a null managed pointer. It does not bear on the verification type or the intermediate type of any type, or on the arithmetic on pointers that §III.1.1.5 lists.
 
 <a id="III.1.1.1"></a>
 
 ## §III.1.1.1
 
-Cited by: add, sub, mul, and, or, xor, shl, ceq, conv, Codicil.Numeric.KindOf.
+Cited by: add, sub, mul, and, or, xor, shl, ceq, conv, brfalse, brtrue, beq, bge, bge.un, bgt, bgt.un, ble, ble.un, blt, blt.un, bne.un, switch, throw, endfilter, Codicil.Numeric.KindOf.
 
 
 <a id="III.1.1.4"></a>
 
 ## §III.1.1.4
 
-Cited by: add, sub, ceq, conv.
+Cited by: add, sub, ceq, conv, beq, bge, bge.un, bgt, bgt.un, ble, ble.un, blt, blt.un, bne.un.
 
 
 <a id="III.1.1.5"></a>
@@ -605,7 +607,7 @@ Cited by: add, sub, Codicil.Types.unmanaged_loaded_as.
 
 ## §III.1.1.5.1
 
-Cited by: add, sub, mul, and, or, xor, shl, ceq, conv, initobj, ldobj, stind, ldind, Codicil.Numeric.KindOf, Codicil.Numeric.ExplicitAddress, Codicil.Types.Verification.
+Cited by: add, sub, mul, and, or, xor, shl, ceq, conv, initobj, ldobj, stind, brfalse, brtrue, beq, bge, bge.un, bgt, bgt.un, ble, ble.un, blt, blt.un, bne.un, switch, throw, endfilter, ldind, Codicil.Numeric.KindOf, Codicil.Numeric.ExplicitAddress, Codicil.Types.Verification.
 
 
 <a id="III.1.1.5.2"></a>
@@ -622,14 +624,14 @@ Cited by: ldloca, stloc, ldarga, starg, conv, ldflda.
 
 ## §III.1.3
 
-Cited by: stloc, starg, dup, pop, add, sub, mul, and, or, xor, shl, ceq, conv, box, initobj, isinst, ldflda, stfld, ldobj, stind, newarr, newobj, stelem, ldind.
+Cited by: stloc, starg, dup, pop, add, sub, mul, and, or, xor, shl, ceq, conv, box, initobj, isinst, ldflda, stfld, ldobj, stind, newarr, newobj, stelem, brfalse, brtrue, beq, bge, bge.un, bgt, bgt.un, ble, ble.un, blt, blt.un, bne.un, switch, throw, endfilter, ldind.
 
 
 <a id="III.1.5"></a>
 
 ## §III.1.5
 
-Cited by: add, sub, mul, and, or, xor, shl, ceq, conv, Codicil.Numeric.BinaryTable, Codicil.Numeric.ComparisonTable, Codicil.Numeric.IntegerTable, Codicil.Numeric.ShiftTable, Codicil.Numeric.ConversionTable, Codicil.Numeric.KindOf, Codicil.Numeric.White, Codicil.Conv.Destination.
+Cited by: add, sub, mul, and, or, xor, shl, ceq, conv, brfalse, brtrue, beq, bge, bge.un, bgt, bgt.un, ble, ble.un, blt, blt.un, bne.un, switch, throw, endfilter, Codicil.Numeric.BinaryTable, Codicil.Numeric.ComparisonTable, Codicil.Numeric.IntegerTable, Codicil.Numeric.ShiftTable, Codicil.Numeric.ConversionTable, Codicil.Numeric.KindOf, Codicil.Numeric.White, Codicil.Conv.Destination.
 
 
 <a id="III.1.6"></a>
@@ -648,14 +650,14 @@ Cited by: starg, stfld, newobj, call, calls, Codicil.Objects.SignatureRow, Codic
 
 ## §III.1.7.1
 
-Cited by: prefixes, Codicil.Exceptions.Code, Codicil.Exceptions.NoFilterOrHandlerAtMethodStart.
+Cited by: br, brfalse, brtrue, beq, bge, bge.un, bgt, bgt.un, ble, ble.un, blt, blt.un, bne.un, switch, leave, prefixes, Codicil.Exceptions.Code, Codicil.Exceptions.NoFilterOrHandlerAtMethodStart, Codicil.Branches.ValidTarget.
 
 
 <a id="III.1.7.2"></a>
 
 ## §III.1.7.2
 
-Cited by: leave, Codicil.Exceptions.Code, Codicil.Exceptions.BeginsOnInstruction.
+Cited by: br, brfalse, brtrue, beq, bge, bge.un, bgt, bgt.un, ble, ble.un, blt, blt.un, bne.un, switch, leave, Codicil.Exceptions.Code, Codicil.Exceptions.BeginsOnInstruction, Codicil.Branches.ValidTarget, Codicil.Branches.Fits.
 
 
 <a id="III.1.7.3"></a>
@@ -669,21 +671,21 @@ Cited by: Codicil.Exceptions.BeginsOnInstruction, Codicil.Exceptions.EndsOnBound
 
 ## §III.1.7.6
 
-Cited by: leave.
+Cited by: br, brfalse, brtrue, beq, bge, bge.un, bgt, bgt.un, ble, ble.un, blt, blt.un, bne.un, switch, leave.
 
 
 <a id="III.1.8"></a>
 
 ## §III.1.8
 
-Cited by: stloc, starg, dup, pop, add, sub, mul, and, or, xor, shl, ceq, conv, box, initobj, isinst, ldflda, stfld, ldobj, stind, newarr, newobj, stelem, ldind.
+Cited by: stloc, starg, dup, pop, add, sub, mul, and, or, xor, shl, ceq, conv, box, initobj, isinst, ldflda, stfld, ldobj, stind, newarr, newobj, stelem, brfalse, brtrue, beq, bge, bge.un, bgt, bgt.un, ble, ble.un, blt, blt.un, bne.un, switch, ret, throw, endfilter, ldind.
 
 
 <a id="III.1.8.1.1"></a>
 
 ## §III.1.8.1.1
 
-Cited by: ldloc, ldloca, stloc, ldarg, ldarga, starg, ldc.i4, ldc.i8, ldnull, ldstr, dup, pop, nop, add, sub, mul, and, or, xor, shl, ceq, conv, box, initobj, isinst, ldflda, ldsfld, stfld, ldobj, stind, newarr, newobj, stelem, ldtoken, ldind, Codicil.Numeric.KindOf, Codicil.Types.Ty, Codicil.Types.ValueType, Codicil.Types.BoxedConstraintRule, Codicil.Types.ObjectType, Codicil.Types.StackMerge, Codicil.Types.boxed_param_not_assignable, Codicil.Exceptions.FallThroughClass.
+Cited by: ldloc, ldloca, stloc, ldarg, ldarga, starg, ldc.i4, ldc.i8, ldnull, ldstr, dup, pop, nop, add, sub, mul, and, or, xor, shl, ceq, conv, box, initobj, isinst, ldflda, ldsfld, stfld, ldobj, stind, newarr, newobj, stelem, ldtoken, br, brfalse, brtrue, beq, bge, bge.un, bgt, bgt.un, ble, ble.un, blt, blt.un, bne.un, switch, ret, throw, rethrow, endfilter, ldind, Codicil.Numeric.KindOf, Codicil.Types.Ty, Codicil.Types.ValueType, Codicil.Types.BoxedConstraintRule, Codicil.Types.ObjectType, Codicil.Types.StackMerge, Codicil.Types.boxed_param_not_assignable, Codicil.Exceptions.FallThroughClass, Codicil.Branches.exits.
 
 
 <a id="III.1.8.1.2"></a>
@@ -697,21 +699,21 @@ Cited by: Codicil.Types.Merge.
 
 ## §III.1.8.1.2.1
 
-Cited by: ldnull, add, sub, mul, and, or, xor, shl, ceq, conv, isinst, ldflda, stfld, stelem, calls, Codicil.Numeric.KindOf, Codicil.Objects.Holder, Codicil.Types.Ty, Codicil.Types.Verification, Codicil.Types.Intermediate.
+Cited by: ldnull, add, sub, mul, and, or, xor, shl, ceq, conv, isinst, ldflda, stfld, stelem, brfalse, brtrue, beq, bge, bge.un, bgt, bgt.un, ble, ble.un, blt, blt.un, bne.un, switch, ret, throw, endfilter, calls, Codicil.Numeric.KindOf, Codicil.Objects.Holder, Codicil.Types.Ty, Codicil.Types.Verification, Codicil.Types.Intermediate.
 
 
 <a id="III.1.8.1.2.2"></a>
 
 ## §III.1.8.1.2.2
 
-Cited by: stloc, starg, dup, pop, add, sub, mul, and, or, xor, shl, ceq, conv, box, initobj, ldflda, stfld, ldobj, stind, newobj, ldind, Codicil.Numeric.KindOf, Codicil.Objects.Points, Codicil.Types.Ty, Codicil.Types.Reading, Codicil.Types.Verification, Codicil.Types.Location, Codicil.Types.Verifier, Codicil.Types.location_refl, Codicil.Types.controlled_not_verifier_byref, Codicil.LoadsStores.Controlled.
+Cited by: stloc, starg, dup, pop, add, sub, mul, and, or, xor, shl, ceq, conv, box, initobj, ldflda, stfld, ldobj, stind, newobj, brfalse, brtrue, beq, bge, bge.un, bgt, bgt.un, ble, ble.un, blt, blt.un, bne.un, ret, ldind, Codicil.Numeric.KindOf, Codicil.Objects.Points, Codicil.Types.Ty, Codicil.Types.Reading, Codicil.Types.Verification, Codicil.Types.Location, Codicil.Types.Verifier, Codicil.Types.location_refl, Codicil.Types.controlled_not_verifier_byref, Codicil.LoadsStores.Controlled.
 
 
 <a id="III.1.8.1.2.3"></a>
 
 ## §III.1.8.1.2.3
 
-Cited by: stloc, starg, box, stfld, stind, newobj, Codicil.Types.DirectBase, Codicil.Types.Verifier, Codicil.Types.certificate_iff, Codicil.Types.Merge, Codicil.Types.verifier_refl, Codicil.Types.verifier_working_of_other, Codicil.Types.boxed_param_unmanaged_constraint, Codicil.Types.typedref_no_boxed_form, Codicil.Types.boxed_param_not_assignable, Codicil.Types.controlled_merge, Codicil.Types.region_list, Codicil.Types.Decide.decide, Codicil.Types.Decide.Universe.judge, Codicil.Types.Decide.Local.answer, Codicil.Types.Decide.Local.test, Codicil.Types.Decide.Universe.UniverseCloses, Codicil.Types.Decide.Universe.Suffices, Codicil.Types.Decide.Universe.GoalsClose, Codicil.Types.Decide.Local.Adequate, Codicil.Types.Decide.Local.conclusive.
+Cited by: stloc, starg, box, stfld, stind, newobj, ret, Codicil.Types.DirectBase, Codicil.Types.Verifier, Codicil.Types.certificate_iff, Codicil.Types.Merge, Codicil.Types.verifier_refl, Codicil.Types.verifier_working_of_other, Codicil.Types.boxed_param_unmanaged_constraint, Codicil.Types.typedref_no_boxed_form, Codicil.Types.boxed_param_not_assignable, Codicil.Types.controlled_merge, Codicil.Types.region_list, Codicil.Types.Decide.decide, Codicil.Types.Decide.Universe.judge, Codicil.Types.Decide.Local.answer, Codicil.Types.Decide.Local.test, Codicil.Types.Decide.Universe.UniverseCloses, Codicil.Types.Decide.Universe.Suffices, Codicil.Types.Decide.Universe.GoalsClose, Codicil.Types.Decide.Local.Adequate, Codicil.Types.Decide.Local.conclusive.
 
 
 <a id="III.1.8.1.3"></a>
@@ -725,14 +727,14 @@ Cited by: Codicil.Types.ObjectType, Codicil.Types.Closest, Codicil.Types.Merge, 
 
 ## §III.1.8.1.4
 
-Cited by: stloc, ldarg, ldarga, starg, dup, pop, add, sub, mul, and, or, xor, shl, ceq, conv, box, isinst, ldflda, stfld, stind, newobj, stelem.
+Cited by: stloc, ldarg, ldarga, starg, dup, pop, add, sub, mul, and, or, xor, shl, ceq, conv, box, isinst, ldflda, stfld, stind, newobj, stelem, brfalse, brtrue, beq, bne.un, ret, throw.
 
 
 <a id="III.1.8.1.5"></a>
 
 ## §III.1.8.1.5
 
-Cited by: newobj.
+Cited by: newobj, br, brfalse, brtrue, beq, bge, bge.un, bgt, bgt.un, ble, ble.un, blt, blt.un, bne.un, switch, leave.
 
 
 <a id="III.1.9"></a>
@@ -746,12 +748,15 @@ Cited by: ldstr, box, initobj, isinst, ldobj, newarr, newobj, ldtoken.
 
 ## §III.2
 
-Cited by: prefixes.
+Cited by: br, brfalse, brtrue, beq, bge, bge.un, bgt, bgt.un, ble, ble.un, blt, blt.un, bne.un, switch, leave, prefixes.
 
 - Augments, line 434, Default Interface Methods, “Proposed specification change”.
+  - br, brfalse, brtrue, beq, bge, bge.un, bgt, bgt.un, ble, ble.un, blt, blt.un, bne.un, switch, leave: In §III.2.1 the text under this heading extends the paragraph on the boxing that the constrained. prefix does. The rule cites the opening paragraph of §III.2, on branches to what follows a prefix, which the text leaves as it is.
   - prefixes: In §III.2.1 the text extends the paragraph on the case where ptr, the managed pointer operand, is boxed. It changes nothing about which instruction a prefix may precede, or about how prefixes combine.
 - Augments, line 802, Static Interface Methods, “III.2.1, constrained. - (prefix) invoke a member on a value of a variable type (page 316)”.
+  - br, brfalse, brtrue, beq, bge, bge.un, bgt, bgt.un, ble, ble.un, blt, blt.un, bne.un, switch, leave: The text under this heading permits the constrained. prefix on call and ldftn. The rule cites the opening paragraph of §III.2, on branches to what follows a prefix, which holds for every prefix and which the text leaves as it is.
 - Augments, line 1078, ByRefLike types in generics, “III.2.1”.
+  - br, brfalse, brtrue, beq, bge, bge.un, bgt, bgt.un, ble, ble.un, blt, blt.un, bne.un, switch, leave: The text under this heading adds a case to what a call with the constrained. prefix does when it runs. The rule cites the opening paragraph of §III.2, on branches to what follows a prefix, which the text leaves as it is.
   - prefixes: The text adds a case to what a call with the constrained. prefix does when it runs. It changes nothing about which instruction a prefix may precede, or about how prefixes combine.
 
 <a id="III.2.1"></a>
@@ -797,11 +802,95 @@ Cited by: add.
 Cited by: and.
 
 
+<a id="III.3.5"></a>
+
+## §III.3.5
+
+Cited by: brtrue, beq.
+
+
+<a id="III.3.6"></a>
+
+## §III.3.6
+
+Cited by: bge.
+
+
+<a id="III.3.7"></a>
+
+## §III.3.7
+
+Cited by: bge.un.
+
+
+<a id="III.3.8"></a>
+
+## §III.3.8
+
+Cited by: bgt.
+
+
+<a id="III.3.9"></a>
+
+## §III.3.9
+
+Cited by: bgt.un.
+
+
+<a id="III.3.10"></a>
+
+## §III.3.10
+
+Cited by: ble.
+
+
+<a id="III.3.11"></a>
+
+## §III.3.11
+
+Cited by: ble.un.
+
+
+<a id="III.3.12"></a>
+
+## §III.3.12
+
+Cited by: blt.
+
+
+<a id="III.3.13"></a>
+
+## §III.3.13
+
+Cited by: blt.un.
+
+
+<a id="III.3.14"></a>
+
+## §III.3.14
+
+Cited by: bne.un.
+
+
 <a id="III.3.15"></a>
 
 ## §III.3.15
 
-Cited by: Codicil.Exceptions.BranchSource, Codicil.Exceptions.BranchTarget2, Codicil.Exceptions.BranchNoEntryIII.
+Cited by: br, Codicil.Exceptions.BranchSource, Codicil.Exceptions.BranchTarget2, Codicil.Exceptions.BranchNoEntryIII.
+
+
+<a id="III.3.17"></a>
+
+## §III.3.17
+
+Cited by: brfalse, Codicil.Branches.KindIn.
+
+
+<a id="III.3.18"></a>
+
+## §III.3.18
+
+Cited by: brtrue, Codicil.Branches.KindIn.
 
 
 <a id="III.3.19"></a>
@@ -819,7 +908,7 @@ Cited by: ldarg, ldarga, starg, newobj, call.
 
 ## §III.3.21
 
-Cited by: ceq.
+Cited by: ceq, brtrue.
 
 
 <a id="III.3.27"></a>
@@ -840,14 +929,14 @@ Cited by: dup.
 
 ## §III.3.34
 
-Cited by: Codicil.Exceptions.FilterEndsWithEndfilter, Codicil.Exceptions.SingleEndfilter, Codicil.Exceptions.NestsWithin, Codicil.Exceptions.WellFormed, Codicil.Exceptions.NoFallThroughIntoFilterOrHandler, Codicil.Exceptions.ThrowSource, Codicil.Exceptions.RetSource, Codicil.Exceptions.EndfilterSource, Codicil.Exceptions.LeaveNotInFilterFinallyOrFault, Codicil.Exceptions.RethrowNotInFilterWithinCatch.
+Cited by: ret, throw, rethrow, endfilter, Codicil.Exceptions.FilterEndsWithEndfilter, Codicil.Exceptions.SingleEndfilter, Codicil.Exceptions.NestsWithin, Codicil.Exceptions.WellFormed, Codicil.Exceptions.NoFallThroughIntoFilterOrHandler, Codicil.Exceptions.ThrowSource, Codicil.Exceptions.RetSource, Codicil.Exceptions.EndfilterSource, Codicil.Exceptions.LeaveNotInFilterFinallyOrFault, Codicil.Exceptions.RethrowNotInFilterWithinCatch.
 
 
 <a id="III.3.35"></a>
 
 ## §III.3.35
 
-Cited by: Codicil.Exceptions.NoFallThroughIntoFilterOrHandler, Codicil.Exceptions.NoFallThroughExit, Codicil.Exceptions.ThrowSource, Codicil.Exceptions.RetSource, Codicil.Exceptions.EndfinallySource, Codicil.Exceptions.HandlerEndsNormally, Codicil.Exceptions.LeaveNotInFilterFinallyOrFault.
+Cited by: ret, throw, endfinally, Codicil.Exceptions.NoFallThroughIntoFilterOrHandler, Codicil.Exceptions.NoFallThroughExit, Codicil.Exceptions.ThrowSource, Codicil.Exceptions.RetSource, Codicil.Exceptions.EndfinallySource, Codicil.Exceptions.HandlerEndsNormally, Codicil.Exceptions.LeaveNotInFilterFinallyOrFault.
 
 
 <a id="III.3.37"></a>
@@ -883,7 +972,7 @@ Cited by: ldc.i4, ldc.i8.
 
 ## §III.3.41
 
-Cited by: add, sub, mul, and, or, xor, shl, ceq, conv, Codicil.Numeric.KindOf.
+Cited by: add, sub, mul, and, or, xor, shl, ceq, conv, brfalse, brtrue, beq, bge, bge.un, bgt, bgt.un, ble, ble.un, blt, blt.un, bne.un, switch, throw, endfilter, Codicil.Numeric.KindOf.
 
 
 <a id="III.3.42"></a>
@@ -912,7 +1001,7 @@ Cited by: ldloca.
 
 ## §III.3.45
 
-Cited by: ldnull, ceq, conv, Codicil.Numeric.KindOf.
+Cited by: ldnull, ceq, conv, brfalse, brtrue, beq, bge, bge.un, bgt, bgt.un, ble, ble.un, blt, blt.un, bne.un, throw, Codicil.Numeric.KindOf.
 
 
 <a id="III.3.46"></a>
@@ -954,7 +1043,7 @@ Cited by: pop.
 
 ## §III.3.57
 
-Cited by: Codicil.Exceptions.RetSource.
+Cited by: ret, Codicil.Exceptions.RetSource, Codicil.Ret.Returned.
 
 
 <a id="III.3.58"></a>
@@ -996,7 +1085,7 @@ Cited by: sub.
 
 ## §III.3.66
 
-Cited by: Codicil.Exceptions.BranchNoEntryIII.
+Cited by: switch, Codicil.Exceptions.BranchNoEntryIII, Codicil.Branches.KindIn.
 
 
 <a id="III.3.67"></a>
@@ -1010,7 +1099,7 @@ Cited by: xor.
 
 ## §III.4.1
 
-Cited by: ceq, conv, box, Codicil.Numeric.KindOf, Codicil.Objects.Parameter, Codicil.Types.ValueType.
+Cited by: ceq, conv, box, brfalse, brtrue, beq, bge, bge.un, bgt, bgt.un, ble, ble.un, blt, blt.un, bne.un, throw, Codicil.Numeric.KindOf, Codicil.Objects.Parameter, Codicil.Types.ValueType.
 
 
 <a id="III.4.2"></a>
@@ -1084,16 +1173,17 @@ Cited by: newarr, Codicil.Objects.Points.
 
 ## §III.4.21
 
-Cited by: newobj, Codicil.Newobj.DelegateType.
+Cited by: newobj, br, brfalse, brtrue, beq, bge, bge.un, bgt, bgt.un, ble, ble.un, blt, blt.un, bne.un, switch, leave, Codicil.Newobj.DelegateType.
 
 - Augments, line 1169, Creating arrays using newobj, “Creating arrays using newobj”.
+  - br, brfalse, brtrue, beq, bge, bge.un, bgt, bgt.un, ble, ble.un, blt, blt.un, bne.un, switch, leave: The text under this heading replaces the note in §III.4.21 on creating zero-based, one-dimensional arrays with newobj. The rule cites the verification rules for creating a delegate, which the text leaves as they are.
   - Codicil.Newobj.DelegateType: The text under this heading replaces what §III.4.21 says of zero-based, one-dimensional arrays. What is cited here is what that section asks of the arguments.
 
 <a id="III.4.24"></a>
 
 ## §III.4.24
 
-Cited by: Codicil.Exceptions.RethrowSource, Codicil.Exceptions.RethrowNotInEmbeddedHandler, Codicil.Exceptions.RethrowNotInFilterWithinCatch, Codicil.Exceptions.RethrowAllowed.
+Cited by: rethrow, Codicil.Exceptions.RethrowSource, Codicil.Exceptions.RethrowNotInEmbeddedHandler, Codicil.Exceptions.RethrowNotInFilterWithinCatch, Codicil.Exceptions.RethrowAllowed.
 
 
 <a id="III.4.27"></a>
@@ -1111,4 +1201,11 @@ Cited by: stfld, Codicil.Objects.Holder.
 
 - Augments, line 1228, Init-only static fields, “Init-only static fields”.
   - Codicil.Objects.Holder: The text under this heading replaces a note of §III.4.28 on init-only fields. What is cited here of that section is what it says of the type of obj.
+
+<a id="III.4.31"></a>
+
+## §III.4.31
+
+Cited by: throw.
+
 

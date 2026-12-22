@@ -1,0 +1,58 @@
+# rethrow
+
+> Generated from the Lean source by `scripts/docs.sh`. Do not edit.
+
+| | |
+|---|---|
+| Forms covered | `rethrow` |
+| Parameterised by | none |
+| Described in | §III.4.24, whole section |
+| Written by | Two blind authors: each drafted the rule from the sources without seeing the other's draft, and the two drafts were reconciled. |
+
+## Clauses
+
+One row for each clause of the rule (a clause is one named condition or step), in the order of the rule. **Line** is how the clause stands in the rule: a `bind` line finds a value that later lines use, a `test` line states a condition, a `note` line states something that always holds, and the `done` line gives the result. **Needs** lists the clauses that must hold before this one is checked. If several conditions fail, the verdict is **invalid** if any of them is marked invalid, and **unverifiable** otherwise (section 5 of [the rule format](../../rule-format.md)). **Rests on** is the weakest ground among the clause's sources; a working choice is the reading the rules use while a finding is open, and findings are explained under **Findings** below. **Lean** is the line that states the clause; a clause shared with other rules is stated in its group.
+
+| Clause | Line | Kind | Needs | Statement | Sources | Rests on | Lean |
+|---|---|---|---|---|---|---|---|
+| <a id="rethrow.inCatch"></a>`rethrow.inCatch` | test | condition; **invalid** if it fails |  | the instruction is within a catch handler; a filtered handler is not one<br>**Left out.** The Correctness paragraph goes on: "If a rethrow occurs elsewhere, an exception will be thrown, but precisely which exception, is undefined". It says what happens when such code runs, and does not make the code correct (finding F-080). | §I.12.4.2.8.2.2, source, rule 1 ("Shall be enclosed in a catch handler") ([§I.12.4.2.8.2.2](../by-section.md#I.12.4.2.8.2.2))<br>§III.4.24, Description, sentence 1 ("The rethrow instruction is only permitted within the body of a catch handler") ([§III.4.24](../by-section.md#III.4.24))<br>§III.4.24, Correctness ("Correct CIL uses this instruction only within the body of a catch handler (not of any exception handlers embedded within that catch handler).") ([§III.4.24](../by-section.md#III.4.24))<br>Finding [F-074](../by-finding.md#f-074)<br>Finding [F-080](../by-finding.md#f-080) | a working choice under an open finding | `.test Clause.inCatch (Exceptions.rethrowSource table address = true) <\|` |
+| <a id="rethrow.notEmbedded"></a>`rethrow.notEmbedded` | test | condition; **invalid** if it fails |  | a catch handler holds the instruction, and no other handler within that catch handler does<br>**Left out.** The note says the contrary for a finally handler within a catch handler. The Correctness paragraph governs, by the working choice of finding F-060. | §III.4.24, Correctness ("Correct CIL uses this instruction only within the body of a catch handler (not of any exception handlers embedded within that catch handler).") ([§III.4.24](../by-section.md#III.4.24))<br>§I.12.4.2.8.2.2, the note after source, rule 1, informative ("the rethrow may be within a finally that is within a catch") ([§I.12.4.2.8.2.2](../by-section.md#I.12.4.2.8.2.2))<br>Finding [F-060](../by-finding.md#f-060)<br>Finding [F-074](../by-finding.md#f-074)<br>Finding [F-080](../by-finding.md#f-080)<br>Finding [F-066](../by-finding.md#f-066) | a working choice under an open finding | `.test Clause.notEmbedded (Exceptions.rethrowNotInEmbeddedHandler table address = true) <\|` |
+| <a id="rethrow.notInFilter"></a>`rethrow.notInFilter` | test | condition; **invalid** if it fails |  | no filter within a catch handler that holds the instruction holds it too | §III.4.24, Correctness ("Correct CIL uses this instruction only within the body of a catch handler (not of any exception handlers embedded within that catch handler).") ([§III.4.24](../by-section.md#III.4.24))<br>§III.4.24, Description, sentence 1 ([§III.4.24](../by-section.md#III.4.24))<br>§III.3.34, Description, paragraph 3 ("Control cannot be transferred out of a filter block except through the use of a throw instruction or executing the final endfilter instruction.") ([§III.3.34](../by-section.md#III.3.34))<br>Finding [F-061](../by-finding.md#f-061)<br>Finding [F-074](../by-finding.md#f-074)<br>Finding [F-080](../by-finding.md#f-080)<br>Finding [F-066](../by-finding.md#f-066) | a working choice under an open finding | `.test Clause.notInFilter (Exceptions.rethrowNotInFilterWithinCatch table address = true) <\|` |
+| <a id="rethrow.result"></a>`rethrow.result` | done | defines the result |  | control goes to the exception mechanism; there is no fall through<br>**Left out.** Which filter or handler control arrives at is for the judgment on a whole method; so is whether a path of the method may end with a rethrow (finding F-222). | §III.4.24, Stack Transition ([§III.4.24](../by-section.md#III.4.24))<br>§III.4.24, Description, sentence 2 ("It throws the same exception that was caught by this handler.") ([§III.4.24](../by-section.md#III.4.24))<br>§III.4.24, Verifiability ("There are no additional verification requirements.") ([§III.4.24](../by-section.md#III.4.24))<br>§I.12.4.2.8.2.2, target, rule 1 ([§I.12.4.2.8.2.2](../by-section.md#I.12.4.2.8.2.2))<br>§III.1.8.1.1, the paragraph beginning "With the exception of the unconditional branch instructions", sentence 1 ([§III.1.8.1.1](../by-section.md#III.1.8.1.1))<br>§I.12.4.2.8.1, the note beginning "Most instructions can allow control to fall through" ([§I.12.4.2.8.1](../by-section.md#I.12.4.2.8.1)) | the text | `.done Clause.result exits` |
+
+The limit on the depth of the stack (§III.1.7.4) is not a clause of this rule. It belongs to the judgment on a whole method, which is not yet written.
+
+## The rule as written
+
+Each row of the table is a line of this rule. Where the rule uses a group of shared clauses, one line below may stand for several rows: the group's own lines state them.
+
+```lean
+/-- `table`: the method's exception table; `address`: that of the instruction. The state is not
+read. -/
+def rule {Tok : Type} (table : Exceptions.Table Tok) (address : Nat) :
+    Rule Clause (Succ Ty) shape :=
+  .test Clause.inCatch (Exceptions.rethrowSource table address = true) <|
+  .test Clause.notEmbedded (Exceptions.rethrowNotInEmbeddedHandler table address = true) <|
+  .test Clause.notInFilter (Exceptions.rethrowNotInFilterWithinCatch table address = true) <|
+  .done Clause.result exits
+```
+
+## Definitions the rule uses
+
+Found by following the rule's own references: [`Exceptions.rethrowSource`](../definitions.md#Codicil.Exceptions.rethrowSource), [`Exceptions.rethrowNotInEmbeddedHandler`](../definitions.md#Codicil.Exceptions.rethrowNotInEmbeddedHandler), [`Exceptions.rethrowNotInFilterWithinCatch`](../definitions.md#Codicil.Exceptions.rethrowNotInFilterWithinCatch), [`Exceptions.Region`](../definitions.md#Codicil.Exceptions.Region), [`Exceptions.Region.stop`](../definitions.md#Codicil.Exceptions.Region.stop), [`Exceptions.Within`](../definitions.md#Codicil.Exceptions.Within), [`Exceptions.regionWithin`](../definitions.md#Codicil.Exceptions.regionWithin), [`Exceptions.Entry.tryRegion`](../definitions.md#Codicil.Exceptions.Entry.tryRegion), [`Exceptions.Entry.handlerRegion`](../definitions.md#Codicil.Exceptions.Entry.handlerRegion), [`Exceptions.Entry.filterRegion`](../definitions.md#Codicil.Exceptions.Entry.filterRegion), [`Exceptions.Entry.hasFilter`](../definitions.md#Codicil.Exceptions.Entry.hasFilter), [`Exceptions.BlockKind`](../definitions.md#Codicil.Exceptions.BlockKind), [`Exceptions.Block`](../definitions.md#Codicil.Exceptions.Block), [`Exceptions.Block.region`](../definitions.md#Codicil.Exceptions.Block.region), [`Exceptions.blocksFrom`](../definitions.md#Codicil.Exceptions.blocksFrom), [`Exceptions.Table.blocks`](../definitions.md#Codicil.Exceptions.Table.blocks), [`Exceptions.Block.IsFilter`](../definitions.md#Codicil.Exceptions.Block.IsFilter), [`Exceptions.Block.IsHandler`](../definitions.md#Codicil.Exceptions.Block.IsHandler), [`Exceptions.Block.IsHandlerOf`](../definitions.md#Codicil.Exceptions.Block.IsHandlerOf), [`Exceptions.Encloses`](../definitions.md#Codicil.Exceptions.Encloses), [`Exceptions.HandlerKind`](../definitions.md#Codicil.Exceptions.HandlerKind), [`Exceptions.Handler`](../definitions.md#Codicil.Exceptions.Handler), [`Exceptions.Handler.kind`](../definitions.md#Codicil.Exceptions.Handler.kind), [`Exceptions.Handler.filterStart?`](../definitions.md#Codicil.Exceptions.Handler.filterStart?), [`Exceptions.Entry`](../definitions.md#Codicil.Exceptions.Entry), [`Exceptions.Table`](../definitions.md#Codicil.Exceptions.Table), [`Branches.exits`](../definitions.md#Codicil.Branches.exits), [`State`](../definitions.md#Codicil.State), [`Succ`](../definitions.md#Codicil.Succ), [`Types.Width`](../definitions.md#Codicil.Types.Width), [`Types.TypeKind`](../definitions.md#Codicil.Types.TypeKind), [`Types.ArrayShape`](../definitions.md#Codicil.Types.ArrayShape), [`Types.ConventionKey`](../definitions.md#Codicil.Types.ConventionKey), [`Types.Receiver`](../definitions.md#Codicil.Types.Receiver), [`Types.Ty`](../definitions.md#Codicil.Types.Ty), [`Types.Args`](../definitions.md#Codicil.Types.Args).
+
+## Open points
+
+Points raised against this rule that are not settled. Each is to be taken up when the rule is drafted again.
+
+- A rethrow in a filter within a catch handler is invalid by convention C-3, and that is to be ruled on. Finding F-061.
+
+## Findings
+
+A finding is an open question about how to read the sources. The clauses of this rule cite these findings. A rejection rests on the findings of the clauses that failed. An acceptance rests on those marked, which have a reading that would reject more.
+
+- [F-074](../by-finding.md#f-074): No: only a catch handler (a typed handler) satisfies the rule; a rethrow within a filtered handler and no catch handler is invalid.
+- [F-080](../by-finding.md#f-080): Invalid. Each sentence stands beside a Correctness paragraph that asks correct CIL to obey the restriction, and the operation of a sequence that does not meet the correctness requirements is unspecified (§III.1.8); “undefined” says no more than that.
+- [F-060](../by-finding.md#f-060) (an acceptance rests on it): §III.4.24 applies as well: such a rethrow is not allowed. The rethrow is in the body of a catch handler and in no other handler embedded within that catch handler (`RethrowNotInEmbeddedHandler`, part of `RethrowAllowed`). The rule of Partition I says only “Shall be enclosed in a catch handler”; what allows the embedded case is a note, and notes are informative (§I.4.2), while the Correctness paragraph of §III.4.24 is normative. A rethrow within a protected block nested in the catch handler stays allowed: a protected block is not a handler.
+- [F-066](../by-finding.md#f-066) (an acceptance rests on it): An address is within a region from the region's start, inclusive, up to its end, exclusive. A region is within another when every address within the first is within the second, so the two may share their start, as the two protected blocks of Example 1 do, or their end, as the inner handler and the outer protected block of that example do.
+- [F-061](../by-finding.md#f-061): Not allowed: the rethrow is not within a filter that lies within the catch handler (`RethrowNotInFilterWithinCatch`, part of `RethrowAllowed`). This is taken under convention C-3: the text gives no ground to choose between the readings, the other reading accepts everything this one accepts and more, and the project's advisor, reading the passages independently, agrees that the text gives no ground.

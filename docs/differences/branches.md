@@ -1,0 +1,560 @@
+# Differences between the drafts of the batch `branches`
+
+> **TL;DR:** Two authors independently wrote the rules for twenty families of instructions that
+> transfer control, from the text of ECMA-335. The drafts differ in 22 places. One is a question that
+> awaits the maintainer's decision: which types the operand of `brtrue` may have (L). The others are
+> settled below, by the text, by decisions already made or by the project's conventions. In two places
+> the library goes against both drafts: a method pointer at a branch is invalid, and an uninitialized
+> `this` as an operand is unverifiable. The batch records twenty-four new findings, F-200 to F-223.
+> Clauses cite nineteen of them. The rules are the first to use the shared definitions on exception
+> handling, and cite twelve of the findings on those.
+
+This page records how the lead compared and reconciled the two drafts of the batch `branches` (step 4
+of the project), by the procedure in [`docs/process.md`](../process.md), section 3. The families are
+`br`, `brfalse`, `brtrue`, `beq`, `bge`, `bge.un`, `bgt`, `bgt.un`, `ble`, `ble.un`, `blt`, `blt.un`,
+`bne.un`, `switch`, `ret`, `leave`, `throw`, `rethrow`, `endfilter` and `endfinally`. The maintainer
+decides which readings to adopt.
+
+## How to read this page
+
+- **The drafts.** Each of two authors, **author 1** and **author 2**, worked in a sandbox. Neither saw
+  the other's draft. Before the drafts, the lead had written a rule for one of the twenty families,
+  `leave`, as a demonstration of the format. It is called **the third draft** here. It has no more
+  weight than either author's draft, and the reconciled rule replaces it.
+- **What the authors were given.** Both had the shared definitions on exception handling
+  (`Codicil/Exceptions/`) whole, by the maintainer's decision of 2026-12-21. Those modules say which
+  reading each definition follows, and name four findings of the third draft of `leave`.
+  [`docs/process.md`](../process.md), section 2, gives the ground of the decision. So where the two
+  drafts agree on where control may go, that is weaker evidence than an agreement reached from the
+  standard alone.
+- **How the drafts were written.** Both authors stayed within their sandboxes. The project's advisor
+  audited the records of both. Author 1's notes say that it knows of nothing the brief asked for that it
+  did not do. Author 2's notes say that it used scripts of its own to generate and revise the modules,
+  that one clean-up command was refused because it forced a removal, and that no family is unfinished.
+  Neither changed a file it was given.
+- **Kinds of difference.** A difference of *reading* is one where the two rules give different answers
+  on some input: one accepts and the other rejects. A difference of *verdict* is one where both reject
+  the same input, one as invalid and the other as unverifiable. A difference of *scope* is one where one
+  draft states a condition that the other leaves out. A difference of *form* changes no verdict. The 22
+  differences are 9 of reading, 1 of verdict, 2 of scope and 10 of form.
+- **Findings.** Each question the text leaves open is a finding, with a number, the reading the library
+  follows meanwhile (its *working choice*) and the other readings recorded for it. A *clause* is one
+  condition of a rule, or one statement about it, such as `leave.srcCatch`. It cites the findings that
+  it depends on. All are on [the page of findings](../generated/by-finding.md).
+- **The kind of a type.** The *kind* of a type on the stack is the one of the six types tracked by the
+  CLI that it counts as: `int32`, `int64`, `native int`, F (floating point), O (an object reference) or
+  & (a managed pointer). [The batch `numeric`](numeric.md), Part 3, defines it.
+- **Examples.** Where the page names a Lean module for an example, the example is there, and Lean's
+  kernel evaluates it. An example shows what the rule computes. It does not show that the rule reads the
+  standard correctly.
+
+## What the two drafts agree on
+
+**Table III.4.** Both authors transcribed the table of operand types for comparisons and branches from
+the PDF. The two transcriptions agree in all 36 boxes and in the shading. They also agree, box by box,
+with the table that the library has from the batch `numeric`, in `Codicil/Tables/Numeric.lean`. The
+rules read that one, and the table is not transcribed again.
+
+**The rules.** These are the main points on which the two drafts give the same answer:
+
+- The target of a branch, a `switch` or a `leave` is the first byte of an instruction of the method, or
+  the instruction is invalid (F-200).
+- A branch and a `switch` follow the rules of §I.12.4.2.8.2.7, and `leave` those of §I.12.4.2.8.2.8. A
+  failure is invalid.
+- `bgt.un` on two object references is invalid (F-205). So are the other seven ordering branches on them.
+- A `native int` with a managed pointer is unverifiable for `beq` and `bne.un`, and invalid for the
+  eight ordering branches.
+- The footnote of Table III.4 on pointers into one array adds no condition (F-206).
+- `switch` takes an `int32`, an `int64` or a `native int`, and nothing else (F-207).
+- `ret` is invalid within a protected block, a filter or a handler, and where anything but the returned
+  value is on the stack (F-208).
+- A `ret` in a constructor that has not called another constructor is unverifiable (F-211).
+- `throw` takes an object reference, the null type and boxed types included. It may stand anywhere.
+- `rethrow` stands in a catch handler, and in no handler and no filter nested in that catch handler
+  (F-060, F-061).
+- `endfilter` takes an `int32`. A `native int` is invalid (F-214). A second item on the stack is
+  unverifiable (F-215).
+- No path leads from `br`, `ret`, `leave`, `throw`, `rethrow`, `endfilter` or `endfinally` to the next
+  instruction (F-217 for three of them).
+- An unboxed generic parameter, a user-defined value type and a typed reference are the operand of no
+  branch, `switch`, `throw` or `endfilter`.
+
+## Part 1. The question for the maintainer
+
+The letter continues those of [the batch `objects`](objects.md), which asks questions G, H, J and K. The
+letter **M** is not used. It was kept for a candidate question, on returning a managed pointer, a typed
+reference or another byref-like value. The text settled that without the maintainer. It is finding F-210,
+in Part 4.
+
+### Question L. The operand of `brtrue` (finding F-204)
+
+**The question.** Which types may the operand of `brtrue` have?
+
+**The text.**
+
+- §III.3.18, on `brtrue`: "The brtrue instruction transfers control to target if value (of type native
+  int) is nonzero (true)." It goes on: "If the value is an object reference (type O) then brinst (an
+  alias for brtrue) transfers control if it represents an instance of an object". It names no other
+  type.
+- §III.3.17, on the opposite instruction, `brfalse`: "The brfalse instruction transfers control to
+  target if value (of type int32, int64, object reference, managed pointer, unmanaged pointer or native
+  int) is zero (false)."
+- §III.3.5, on `beq`: "The effect is identical to performing a ceq instruction followed by a brtrue
+  target." By §III.3.21, `ceq` pushes an `int32`.
+- The Correctness paragraphs of `brfalse` and `brtrue` ask only for "a minimum of one item on the
+  stack". Whether a wrong type is then invalid at all, and not only unverifiable, is finding F-203. It
+  applies to both instructions.
+
+**What each draft says.** Author 1 gives `brtrue` the list of `brfalse`. Author 2 accepts an `int32`, a
+`native int` and an object reference. Each records another reading, that only the two types §III.3.18
+names are allowed. Author 2 also records author 1's.
+
+**An input on which they differ.** `brtrue` on an `int64`, or on a managed pointer: accepted for author
+1, invalid for author 2.
+
+**The options, and what each changes.**
+
+1. `int32`, `native int` and O. An `int64`, a managed pointer and an F are invalid.
+2. The words of §III.3.18 as printed: `native int` and O. This rejects an `int32` too, such as the
+   result of `ceq` or of `ldc.i4.1`. It accepts less than option 1.
+3. The list of `brfalse`. An `int64` and a managed pointer are accepted as well. It accepts more than
+   option 1.
+
+An unmanaged pointer counts as a `native int` under all three (F-122).
+
+**The text each rests on.** Option 1 rests on §III.3.18 for the `native int` and the object reference,
+and on §III.3.5 with §III.3.21 for the `int32`. No sentence says that `brtrue` takes an `int64` or a
+managed pointer. By convention C-2 ([`docs/conventions.md`](../conventions.md)) a use that the sources
+do not define is invalid. Option 2 rests on §III.3.18 alone. Against it, §III.3.5 supposes a `brtrue` on
+the `int32` that `ceq` pushes. Option 3 rests on §III.3.17, and on the relation between the two
+instructions: one branches where the other does not. That relation is inferred. No sentence states that
+the two take the same types.
+
+**Recommendation.** Option 1, as the working choice. The advisor read the passages independently and
+agrees. It rests on the text and on C-2. Convention C-3, for a text that gives no ground to choose, is
+not used: each type that option 1 admits has a sentence for it, and the two that option 3 adds have none.
+Observation request [OR-034](../../observations/requests/OR-034.md) has cases that separate the three
+options.
+
+**In the library meanwhile.** Option 1. It stands until the maintainer decides and the cases have been
+observed. The clause `brtrue.operand` cites F-204. An example in `Codicil/Families/Brtrue.lean` checks
+each of the six kinds.
+
+## Part 2. Where the library goes against both drafts
+
+These are the two points on which the two authors gave the same answer and the library gives another.
+Each follows a choice that an earlier batch made for the same question.
+
+### A method pointer at a branch is invalid (finding F-121)
+
+**Both drafts** count a method pointer as a `native int`, and accept it wherever a branch or a `switch`
+accepts one. Each author recorded the question as a finding.
+
+**The library** gives a method pointer no kind. So every conditional branch and `switch` on one is
+invalid. This is the working choice of F-121, which is question D of [the batch `numeric`](numeric.md),
+and it awaits the maintainer's decision. The passages for and against are on that page. They are about
+the operand tables, and nothing in the sections of the branches adds to them. The question is the same
+one, so the answer has to be the same. If the maintainer decides question D for another option, these
+rules change with those of `numeric`.
+
+`throw` and `endfilter` reject a method pointer whatever its kind, since they reject a `native int`.
+
+Examples in the module of each conditional branch and of `switch` check the rejection. Request
+[OR-036](../../observations/requests/OR-036.md) has cases for `brfalse` and `beq`.
+
+### An uninitialized `this` as an operand is unverifiable (finding F-202)
+
+**Neither draft** has a condition on this. Author 1 does not mention the question. Author 2's notes leave
+it to the analysis of the whole method. So both rules accept `brfalse` on the `this` of a constructor
+before the base class constructor is called.
+
+**The library** has a clause, `initialized`, in six families: `brfalse`, `brtrue`, `beq`, `bne.un`,
+`throw` and `ret`. The lead added it. §III.1.8.1.4 says: "No operations can be performed on an
+uninitialized this except for storing into and loading from the object’s fields." The clause follows the
+working choice of question A of [the batch `loads-stores`](loads-stores.md): an instruction that takes
+the value as an operand is an operation on it. The maintainer decided on 2026-12-21 that this choice
+stands until its cases have been observed. `ceq` already follows it (F-120), and §III.3.5 says that `beq`
+has the effect of a `ceq` followed by a `brtrue`.
+
+The eight ordering branches, `switch` and `endfilter` need no such clause. They reject every object
+reference as invalid.
+
+**For `ret` the clause makes no difference to a valid method.** Only a constructor has an uninitialized
+`this`, and §II.10.5.1 says that an instance constructor "shall not return a value". The clause says so in
+its own record, and F-202 says so too. The clause is there so that the rule for `ret` treats its operand
+as the other rules treat theirs.
+
+F-202 records two other readings: that testing or throwing the reference is allowed, which is what the
+rules of both drafts do, and that the instruction is invalid. Examples in the six modules run each rule
+with the mark. Request [OR-037](../../observations/requests/OR-037.md) has cases for `brfalse` and
+`throw`.
+
+## Part 3. Differences that existing decisions cover
+
+### The verdict of a value that does not suit `ret` (finding F-209, with F-001, F-021 and F-109)
+
+**Why it is covered.** Findings F-001, on the arguments of a call, F-021, on `stloc`, and F-109, on
+`starg`, ask whether a value of the wrong type makes the instruction invalid or only unverifiable. They
+are to be ruled on together. `ret` raises the same question, and is to be settled with them.
+
+**What each draft says.** §III.3.57, Verifiability: "Verification requires that the type of retVal is
+verifier-assignable-to the declared return type of the current method." Author 1 has this one condition,
+and a failure is unverifiable. Author 2 has a second condition above it. The value must have the same
+basic type as the return type, apart from an `int32` for a `native int` and the reverse, or the
+instruction is invalid. Author 2 rests that on the Description, by which the return type "determines the
+type of value to be fetched from the top of the stack".
+
+**Inputs on which they differ.**
+
+- An `int64` returned from a method that returns `int32`: unverifiable for author 1, invalid for author 2.
+  This is the one difference of verdict in the batch.
+- A boxed generic parameter returned as its own constraint, where that constraint is `int8`: accepted for
+  author 1, invalid for author 2. This is a difference of reading. Author 2's second condition rejects
+  the value, although verifier-assignable-to holds.
+
+**The library** takes author 1's answer, by convention C-1. The words "determines the type of value" name
+no type, and no level of type at which the two must agree. F-209 records author 2's reading with both of
+its effects. Examples in `Codicil/Families/Ret.lean` check an unrelated class, a `native int` returned as
+a class, and the boxed parameter.
+
+### Operands of the types of locations (findings F-037 and F-042)
+
+Four differences of reading are about an operand whose type is a short integer, `bool` or `char`, an
+enumeration, or `float32` or `float64`. Author 1 gives each the kind that loading it gives. Author 2 gives
+none of them a kind, and says that it takes the stack to hold no such type. Under the working choices of
+the shared definitions no load leaves one there.
+
+The batch `numeric` met the same difference, and took author 1's answer. [Its page](numeric.md), Part 3,
+gives the reason. The rules here use its function from types to kinds. Examples in the modules of the
+conditional branches check a `bool`.
+
+## Part 4. Differences that the text or a convention settles
+
+| Input | Author 1 | Author 2 | The library, and why | Example in `Codicil/Families/` |
+|---|---|---|---|---|
+| `ret` of a managed pointer | accepted | unverifiable | Unverifiable (F-210), as below. | `Ret.lean` |
+| `ret` of a typed reference or of another byref-like value | accepted | unverifiable | The same. | `Ret.lean` |
+| `ret` that lets `this` of a value type escape, where the instance resides in storage that the text exempts | invalid | accepted | No condition (F-213), as Part 5 says. | none |
+| a branch, a `switch` or a `leave` into a sequence that creates a delegate, not at its start | no condition | unverifiable | Unverifiable, as below. | every branch, `Switch.lean`, `Leave.lean` |
+| a conditional branch or a `switch` that breaks a rule on fall through | no condition | invalid | No condition, as Part 5 says. | none |
+
+**Returning an address (F-210).** §I.8.2.1.1 says: "Using a managed pointer type for the return type of
+methods (§I.8.6.1.5) is not verifiable (§I.8.8)." The augments document replaces the sentence before this
+one, and leaves this one. Author 1 does not cite it.
+
+§III.1.8.1.2.1 says two things that do not fit easily: "calls upon such methods are not verifiable", and
+"When returning byrefs, verification is done at the return site, not at the call site." Its rationale
+says that some of these returns are "perfectly verifiable", and that tracking which ones "is a burden, and
+therefore not included in this standard". An unverifiable `ret` agrees with §I.8.2.1.1, with the second
+sentence and with the rationale. What the first sentence says of the call is for the batch
+`calls-prefixes`, and is finding F-023.
+
+For a typed reference two passages have to be read together. The 6th edition says that the type shall not
+be used as a "return value" (§I.8.6.1.3). The augments document removes that. Its new text for §I.8.6.1.1
+lists "return values" among the uses of the type. It also says that typed references "have the same
+restrictions as normal byref-like types", and those "have the same restrictions as byrefs". So the return
+is correct CIL, and unverifiable.
+
+The advisor read the passages independently, and agreed that the text gives ground for this. F-210 records
+three other readings: author 1's; that a pointer shown to outlive the method may be returned; and that the
+`ret` is invalid. Whether the return type is a byref-like type other than the typed reference is an input.
+Request [OR-035](../../observations/requests/OR-035.md) has cases.
+
+**A branch into the creation of a delegate.** §III.1.8.1.5 says: "The verification algorithm shall fail if
+a branch target is within these instruction sequences (other than at the start of the sequence)." Every
+instruction with a target has the clause `delegate`. Which addresses lie within such a sequence is an
+input. The rule for `newobj` states the same condition from the other end (`newobj.noBranch`). Whether a
+`leave` counts as a branch here is F-218. Author 2 raised that, and answered yes.
+
+## Part 5. What the rules do not test, and why
+
+- **The escape of `this` (F-213).** In a module that opts in, the augments document (§III.1.7.7.1) says
+  that `this` of an instance method of a value type shall not escape the method, unless one of two
+  conditions holds. Returning it is one way to escape. Whether a value comes from `this` is a fact about
+  the data flow of the whole method. The second condition is about where the instance resides, and that is
+  a fact of run time. Both authors took the escape as an input of `ret`. Author 1 does not count the
+  exemption by residence, and author 2 takes it as an input too. The library's rule takes no such input. A
+  clause of `ret` records the passage, and says that the question is not asked. The condition is for the
+  judgment on a whole method, which is not written yet.
+- **The rules on fall through.** A note in §I.12.4.2.8.2.7 says: "Since the conditional branches and switch
+  have a fall-through case, they shall also obey the rules for fall through." Author 2 states three of
+  those rules as clauses of these families. Author 1 leaves them to the judgment on a whole method. The
+  library does as author 1 does. The rules bind every instruction that can fall through, in the same way,
+  and no rule of the library states them. The clause on the result of each of these families says what is
+  left out.
+- **The marks.** Whether the operand is an uninitialized `this`, and whether a constructor has called
+  another constructor, are inputs. The state does not carry them. The judgment on a whole method is to
+  supply them.
+- **The exception table.** The rules take the table as given. They do not check it against §I.12.4.2.7.
+  This matters for F-005, F-075 and F-076 (Part 7).
+- **Values.** The rules do not ask which way a branch goes, whether the value of `endfilter` is 0 or 1
+  (F-216), or whether two managed pointers point into one array (F-206). The types on the stack do not
+  show it.
+
+## Part 6. The findings of the batch
+
+"Pending" means that no clause cites the finding; its text says why. "The ordering branches" are `bge`,
+`bgt`, `ble`, `blt` and their `.un` forms.
+
+| Finding | Question | Raised by | Cited by |
+|---|---|---|---|
+| F-200 | Is a branch to a bad target invalid? | both | every branch, `switch`, `leave` |
+| F-201 | May a value type or a typed reference be the operand, where no table is read? | author 1 | `brfalse`, `brtrue`, `switch` |
+| F-202 | May an uninitialized `this` be the operand? | the lead | `brfalse`, `brtrue`, `beq`, `bne.un`, `throw`, `ret` |
+| F-203 | Do the type lists of `brfalse` and `brtrue` bind correct CIL? | author 2 | `brfalse`, `brtrue` |
+| F-204 | Which types does `brtrue` take? (question L) | both | `brtrue` |
+| F-205 | Is `bgt.un` allowed on two object references? | both | `bgt.un` |
+| F-206 | Must two managed pointers point into one array? | both | the ordering branches |
+| F-207 | Which types does `switch` take? | both | `switch` |
+| F-208 | Is a `ret` that leaves items on the stack invalid? | author 1 | `ret` |
+| F-209 | Is a value of the wrong type at `ret` invalid? | both | `ret` |
+| F-210 | May verifiable code return a managed pointer or a byref-like value? | both | `ret` |
+| F-211 | Is a constructor that returns too early invalid? | both | `ret` |
+| F-212 | Is the constructor of `System.Object` exempt from that? | author 2 | `ret` |
+| F-213 | What does `ret` make of a `this` that escapes? | author 1 | `ret` |
+| F-214 | Is a value of `endfilter` that is no `int32` invalid? | author 1 | `endfilter` |
+| F-215 | What is an `endfilter` with more than one item on the stack? | both | `endfilter` |
+| F-216 | Must the value of `endfilter` be shown to be 0 or 1? | author 2 | `endfilter` |
+| F-217 | Is there a path to the instruction after `leave`, `endfilter` or `endfinally`? | both; `leave` by author 1 | `leave`, `endfilter`, `endfinally` |
+| F-218 | Is `leave` a branch, for the creation of a delegate? | author 2 | `leave` |
+| F-219 | Does §I.12.4, item 5, on the stack after an unconditional transfer, still stand? | both | pending |
+| F-220 | Is a short value truncated at `ret`? | author 2 | pending |
+| F-221 | Does `bge` compare integers by `clt` or by `clt.un`? | author 2 | pending |
+| F-222 | May a path end with a `rethrow`? | author 2 | pending |
+| F-223 | Are `bne` and `bne.s` names of `bne.un` and `bne.un.s`? | author 2 | pending |
+
+F-203, F-209 and F-214 name convention C-1. F-201, F-204 and F-207 name C-2. None names C-3.
+
+The clauses of the batch also cite earlier findings: the four of the third draft of `leave` (F-004, F-005,
+F-010 and F-020), six of the batch `numeric` (F-007, F-121, F-122, F-126, F-129 and F-134), and twelve on
+exception handling (Part 7). The clause of `ret` on verifier-assignable-to cites fifteen on the shared
+definitions of types.
+
+## Part 7. Findings of other modules that changed
+
+### Three findings of `numeric`
+
+- **F-126**, on operands of different types. It now covers the branches on two operands as well, since
+  they read the same table as `ceq`. Neither author of this batch raised it. The reconciled text adds it
+  so that `beq` and `ceq` rest on the same finding.
+- **F-127**, on the table that governs `shl`. One of its other readings gives a `native int` where the
+  working choice gives an `int32`. The effect turns on what later instructions make of the result. Its text
+  said that some of their rules were not written. It now says what they do. `endfilter` rejects the `native
+  int` and accepts the `int32`. `brfalse`, `brtrue` and `switch` accept both. `beq` and `bne.un` differ on
+  the two only with a managed pointer, as `ceq` does.
+- **F-134**, on two boxes of Table III.4. It was cited by no clause. It asks two questions. The first,
+  about `cgt.un`, is question E of [the batch `numeric`](numeric.md), and still no rule depends on it. The
+  second is whether the signed ordered comparisons are allowed on two managed pointers. `bge`, `bgt`,
+  `ble` and `blt` depend on that, and their clause `table` now cites the finding.
+
+### The findings on exception handling, F-060 to F-080
+
+These were recorded with the shared definitions. No rule used those definitions, so no clause cited them,
+and a theorem in the library said that all of them were uncited. It is no longer true, and it has been
+removed. A theorem over the whole library still checks that every finding is either cited or says why it is
+not, and never both.
+
+**Cited now:**
+
+| Finding | Question | Cited by |
+|---|---|---|
+| F-060 | May a `rethrow` stand in a handler nested in the catch handler? | `rethrow.notEmbedded` |
+| F-061 | May it stand in a filter within the catch handler? | `rethrow.notInFilter` |
+| F-066 | May a block within another share its start or its end? | `rethrow.notEmbedded`, `rethrow.notInFilter`, `endfinally.innermost`, `leave.srcProtected`, `leave.srcCatch` |
+| F-072 | Must the stack be empty where a branch enters a protected block? | the clause `protectedTarget` of every branch and of `switch` |
+| F-073 | May a branch enter a protected block at its first instruction? | the same |
+| F-074 | Is a filtered handler a catch handler for `rethrow`? | the three conditions of `rethrow` |
+| F-075 | What is the innermost enclosing block? | `endfinally.innermost` |
+| F-076 | What does an "enclosing protected block" enclose, in source rule 2 of `leave`? | `leave.srcProtected` |
+| F-077 | Which handlers are associated with a shared protected block? | `leave.tgtProtected` |
+| F-078 | Does the permission of §III.3.46 override the other rules for `leave`? | the five conditions of `leave` on exception handling |
+| F-079 | Must a finally or fault handler end in `endfinally`? | `throw.anywhere` |
+| F-080 | Is a `rethrow` outside a catch handler invalid? | the three conditions of `rethrow` |
+
+**Still uncited:**
+
+- F-062, F-064, F-065, F-067, F-068, F-069 and F-070 are about when a method's exception table is allowed.
+  That is a condition on a whole method.
+- F-063 is about what an entry of the table holds. The form of the data fixes that before any instruction
+  is looked at.
+- F-071 is about the restrictions on fall through, which are for the judgment on a whole method too.
+
+**F-078 and the five conditions of `leave`.** §III.3.46 says that "it is valid from within a catch block to
+use a leave instruction to transfer control to any instruction within the associated try block". The working
+choice is that this permission does not override the rules for the other blocks around the source or the
+target. Its other reading gives the permission priority. Read to the letter, that reading would accept a
+`leave` that any of the five conditions rejects. So all five clauses cite F-078. Two had the citation from the
+start, and the finding gives a case for each: the `leave` at EX4 of Example 3 in §I.12.4.2.8.2.9
+(`leave.srcCatch`), and one into the middle of a nested protected block (`leave.tgtProtected`). The other three
+were added after the third of the reads described below, each with a table on which that clause alone rejects.
+Those three tables meet the library's conditions on an exception table, which the examples in `Codicil/Families/Leave.lean`
+check too:
+
+| Clause | The `leave` that it alone rejects |
+|---|---|
+| `leave.srcProtected` | from a protected block nested in the catch handler, into the middle of the protected block associated with that handler |
+| `leave.tgtHandler` | from the catch handler, into a handler nested in its associated protected block |
+| `leave.srcSealed` | from a finally handler nested in the catch handler, to the protected block associated with that catch handler |
+
+For the third, the sentence just before the permission speaks against the other reading: "It is not valid to
+use a leave instruction to exit a finally block." The finding says so.
+
+**F-075 and F-076 are cited although no table that §I.12.4.2.7 allows is known to separate their readings.**
+By an argument of author 1 of the shared definitions, the readings of each differ only on tables in which
+two blocks overlap and neither lies within the other. §I.12.4.2.7 forbids such a table. A clause cites a
+finding where its readings differ on an input that a valid program can supply, or on one whose validity the
+sources do not settle ([`docs/rule-format.md`](../rule-format.md), section 6). This is the second case.
+Whether a table that breaks those rules makes the method invalid, or only unverifiable, is what F-068 leaves
+open. Each of the two findings now says so. The same holds of F-005, which `leave.srcCatch` cites. Examples in
+`Endfinally.lean` and `Leave.lean` show what the rules do on such tables.
+
+## Part 8. `leave`
+
+**What the reconciled rule replaces.** The third draft took the target as an address. It had an exception
+table and a form of the five conditions of its own. The reconciled rule takes the offset, and counts the
+target from the next instruction. It uses the library's exception table, and the definitions `leaveSource1`
+to `leaveTarget2` of `Codicil/Exceptions/Flow.lean`. It has two new clauses: `offset`, that the form can hold
+the offset, and `delegate`, on the creation of a delegate. The second makes `leave` unverifiable where the
+third draft and author 1 have no condition.
+
+**Its four findings.** F-004, F-005, F-010 and F-020 keep their numbers, and all three drafts take the working
+choice of each. F-010 and F-020 keep their texts. The texts of the other two were corrected after the reads
+described below:
+
+- **F-004**, on the verdict of the five conditions. Its working choice said that `leave` "has no further
+  verifiability condition". With the clause `delegate` that is not so. It now says that the finding is about
+  the five conditions alone, and names F-218 for the other.
+- **F-005**, on what a "disjoint" protected block is disjoint from. One reading was listed twice, once for each
+  of its two effects. It is now listed once, with both. The finding also names F-068, as said in Part 7. Its
+  working choice did not change.
+
+**Old and new conditions.** The examples of the third draft were written again for the library's table, and the
+rule gives the same outcome on each. That the old and the new form of the five conditions agree on every table
+is not proved. By reading, they can differ on a region that holds no instruction, which F-065 excludes.
+
+## Part 9. Differences of scope and form
+
+Rows 1 and 2 are the two differences of scope, and Part 4 has their inputs. The other ten are differences of
+form.
+
+| | What each author did | What the library has |
+|---|---|---|
+| 1 | A target within a sequence that creates a delegate. Author 1 has no condition. Author 2 has a clause. | Author 2's. |
+| 2 | The rules on fall through. Author 1 leaves them to the judgment on a whole method. Author 2 has three clauses. | Author 1's. |
+| 3 | A controlled-mutability managed pointer at a conditional branch. Author 1 rejects it by a clause of its own. Author 2 gives it no kind. | Author 1's. The verdict is invalid either way. |
+| 4 | A bad target. In author 1's rules it hides the conditions on the stack. Author 2 still checks everything below it, on a number that is no instruction. | The conditions on the stack stand above the target, so a bad target does not hide them. Only the conditions that read the target stand below it. |
+| 5 | The offset. Author 1 takes any integer and tests that the form can hold it. Author 2 takes a number of 8 or 32 bits. | Author 1's. |
+| 6 | The shaded boxes of Table III.4. Author 1 tests the shading in all ten branches on two operands. Author 2 tests it in `beq` and `bne.un`. | Author 2's. Lean proves that no box an ordering branch finds is shaded. |
+| 7 | The table itself. Author 1 records each box as printed. Author 2 records what the box means for each instruction. | The library's own, from `numeric`, which has the boxes as printed. |
+| 8 | The stack of `ret`. Author 1 has one clause for the value and one for what is beneath it. Author 2 has one for the depth. | Author 1's. |
+| 9 | `ret` in a constructor. Author 1 has one input. Author 2 has two, and a finding on `System.Object`. | One input, and the finding (F-212). |
+| 10 | `endfilter`. Author 1 says in the clause on the type that the value 0 or 1 is not tested. Author 2 has a clause and a finding for that. | A clause and a finding (F-216). |
+| 11 | How `ret` decides verifier-assignable-to. Author 1 asks for a decision for every type. Author 2 asks for one for the value on top of the stack. | A decision for the value returned. |
+| 12 | The number of targets of `switch`. Neither tests it. Author 1 argues that no method can hold too many. Author 2 leaves it to the decoder. | Author 1's reason, recorded with the clause on the offsets. |
+
+## Part 10. Slips in the drafts
+
+These are not readings. The reconciled text corrects them.
+
+- Author 1's finding on returning a managed pointer says that no text says what is verified there, beyond the
+  Verifiability paragraph of `ret`. §I.8.2.1.1 does. The draft and its notes do not cite that section.
+- Author 1 cites paragraph 6 of §III.1.8 for text in paragraph 5.
+- Author 1 calls one sentence of §III.1.8.1.1 a paragraph.
+- Author 2 cites the bans on `leave` in §III.3.34 and §III.3.35 as sources of a clause that does not enforce
+  them, and the clause does not say so.
+- Author 2 cites the amended §I.8.6.1.1 for making a returned typed reference unverifiable. That text lists
+  return values among the allowed uses.
+- Author 2 cites an informative list in §II.14.4.2 for the same clause. The list says that managed pointers can
+  be returned as values.
+- Author 2 rejects as invalid a returned value that its own condition on verifier-assignable-to accepts: the
+  boxed parameter of Part 3.
+- Author 2 names F-004, on the verdict of a failure, in a clause of `leave` that cannot fail.
+
+The comparison found no quotation in author 1's draft with a wrong word, among those that were checked. One
+stops before the end of its sentence, and two have a small letter where the standard has a capital. Author 2
+quotes very little. It names the place.
+
+## What was checked mechanically
+
+For the batch's helper definitions that have two forms, Lean proves that the two agree. It also proves that each branch on one or two operands has the rule it shares with its group.
+
+To see whether the examples would notice a wrong rule, each condition of each rule, and each helper, was changed
+one at a time. The library was built after each change.
+
+| Module | Examples | Changes | Noticed by an example |
+|---|---|---|---|
+| `br` | 31 | 10 | 10 |
+| `brfalse` | 46 | 14 | 14 |
+| `brtrue` | 46 | 14 | 14 |
+| `beq` | 57 | 19 | 19 |
+| `bne.un` | 57 | 19 | 19 |
+| `bge` | 51 | 16 | 16 |
+| `bge.un` | 51 | 16 | 16 |
+| `bgt` | 51 | 16 | 16 |
+| `bgt.un` | 53 | 16 | 16 |
+| `ble` | 51 | 16 | 16 |
+| `ble.un` | 51 | 16 | 16 |
+| `blt` | 51 | 16 | 16 |
+| `blt.un` | 51 | 16 | 16 |
+| `switch` | 35 | 10 | 10 |
+| `ret` | 40 | 14 | 14 |
+| `leave` | 51 | 12 | 12 |
+| `throw` | 20 | 4 | 4 |
+| `rethrow` | 14 | 4 | 4 |
+| `endfilter` | 21 | 6 | 6 |
+| `endfinally` | 10 | 2 | 2 |
+| the shared helpers | 15 | 28 | 28 |
+| the three shared rules | none | 3 | 0 |
+| **All** | **853** | **287** | **284** |
+
+- The three changes that no example noticed are changes to a shared rule. A proof fails for each: the one that a
+  family's rule is the shared rule. The examples run each family's own rule.
+- In the first run, one change to a helper broke only a proof. An example was added for it, and the change was run
+  again. The table has the second result.
+- The changes were run once, before the reads described below. No condition of a rule has changed since. The
+  examples are counted as they are now, with those added since.
+
+**What a reader can check, and what this page only reports.** The examples and the theorems are in the repository.
+Building the library checks them. The one-at-a-time changes, the reads and the audit of the authors' records are
+reported here, and the repository does not hold their records. None of this shows that a rule reads the standard
+correctly.
+
+## Four independent reads
+
+After the reconciliation two readers, who took no part in writing the rules, read them against the standard. One
+read the branches and `switch`. The other read `ret`, `leave`, `throw`, `rethrow`, `endfilter` and `endfinally`,
+the findings on exception handling and the registry. A third read followed the corrections that came of those two,
+and a fourth the corrections that came of the third. Five faults had been planted in each reader's copy, to see
+whether a wrong rule would be noticed. All twenty were found. The planted faults were never in the library.
+
+**No read found a fault in a condition of a rule.** The other points were about findings, citations, examples and
+comments. The main ones:
+
+- **Citations.** `throw` no longer cites F-201, since its own Correctness paragraph answers the question.
+  `endfilter` no longer cites it either. Three citations of `leave` were dropped, because the finding was about
+  another rule for `leave`: F-005 from `leave.srcProtected`, and F-076 and F-077 from `leave.srcCatch`. F-078 was
+  added to three clauses, as Part 7 says.
+- **Texts of findings.** F-004 and F-005, as Part 8 says. F-209 now names a case in which author 2's second
+  condition does reject what verifier-assignable-to accepts. F-210 now tells the ban of the 6th edition on
+  returning a typed reference apart from the amended text. F-213 now gives the exemption in full.
+- **Examples.** The method of the examples has instructions of one byte, which no branch is. The text now says so,
+  and `br`, `br.s` and `switch` have examples with true lengths.
+
+One proposal was not taken: to leave F-075 and F-076 uncited, since their readings differ only on tables that the
+standard forbids. Part 7 gives the reason.
+
+## What is argued and not proved
+
+- **The effects of the other readings.** Each finding says whether another reading accepts more, rejects more or
+  changes only the verdict. The library defines few of those readings, so most of these statements are argued.
+- **F-005, F-075 and F-076.** That their readings agree on every table that §I.12.4.2.7 allows.
+- **F-078.** That its other reading would accept the three `leave` instructions of Part 7. The library does not
+  define that reading. It is read from its words.
+- **`leave`.** That the third draft's five conditions and the library's agree, as Part 8 says.
+- **The boxed parameter at `ret`.** It is the only case found in which author 2's second condition rejects a value,
+  of a type that a load leaves on the stack, that verifier-assignable-to accepts. That there is no other is not
+  established.
+- **The findings of the shared definitions that no clause of `ret` cites.** The texts of F-032, F-033, F-039, F-042,
+  F-048 and F-050 say what has been worked out for the instructions of earlier batches. They do not mention `ret`.
+  Its clause tests the same relation as the stores do, so the arguments carry over by reading. That has not been
+  written into the findings.

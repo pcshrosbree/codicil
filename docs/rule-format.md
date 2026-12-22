@@ -15,13 +15,13 @@
 > clauses fail, the verdict, the executable checker, and the proofs that these agree
 > are all defined **once**, for every rule. An author writes a clause table, a rule
 > of about seven lines and its *shape* (the rule's lines with the conditions and the
-> result left out), and no proof that the checker agrees with the rule. Five worked
+> result left out), and no proof that the checker agrees with the rule. Four worked
 > rule families show the format, one of them for a prefix that changes what its
 > instruction requires. **Status: the design was approved by the maintainer on
 > 2026-12-20, with changes required before the rules for the first slice of
 > instructions are written.** Those changes have now been made, one of them only in
 > part, and the maintainer approved them on 2026-12-20. The three conditions that the
-> maintainer set for writing those rules are met, and four of six batches of them are
+> maintainer set for writing those rules are met, and five of six batches of them are
 > written ([`process.md`](process.md), section 7). Section 14 gives the decisions and says
 > where each change is.
 
@@ -286,7 +286,7 @@ than verifier-assignable-to, and some stores the rule accepts are invalid. Under
 of F-111, a managed pointer may not be copied into a local variable. The other seven are
 findings of the shared definitions that the clause on verifier-assignable-to cites: F-011,
 F-037, F-044, F-045, F-047, F-049 and F-051. Each has a reading that rejects some store the
-rule accepts. An accepted `leave` rests on F-020 and F-005. An
+rule accepts. An accepted `leave` rests on F-020, F-066, F-005, F-077 and F-217. An
 accepted `volatile. ldind.i4` rests on five. F-027 is there for the same kind of reason as for
 `stloc`. F-011, F-037 and F-122 are about how types are read, and F-145 is about a pointer past
 the end of an object or an array. Each has a reading that rejects some code that the working
@@ -317,7 +317,7 @@ not rulings. Their text is `Convention.statement` in `Codicil/Source.lean`.
 ## 7. Named predicates, functions and tables
 
 Much of the reading sits in what the conditions mention: `binaryTable` is Table III.2,
-`SrcProtected` is a rule of §I.12.4.2.8.2.8. Each family page prints, for each clause,
+`LeaveSource2` is a rule of §I.12.4.2.8.2.8. Each family page prints, for each clause,
 the Lean line that states it, and then the rule as written and the definitions it uses,
 found by following the rule's own references. Each group page lists the definitions
 its lines use. [`generated/definitions.md`](generated/definitions.md) prints each of
@@ -331,8 +331,9 @@ definitions of the types, the type relations, the merge and exception handling, 
 two blind authors drafted, are recorded in this way. The rules for the loads and stores
 use those on the types and the type relations. The rules for the numeric instructions use
 those on the types. The rules for the instructions on objects and addresses use those on the
-types and the type relations. No rule yet uses the merge or those on
-exception handling.
+types and the type relations. The rules for the branches and the other transfers of control use
+those on exception handling, and `ret` uses those on the types and the type relations. No rule yet
+uses the merge.
 A declaration added to them afterwards, to carry out a decision of the maintainer, is
 recorded as written by one author, and its entry on the definitions page says so.
 
@@ -539,8 +540,8 @@ proof that the checker agrees with a rule.
 - **Placeholder types.** The worked rules take the verification types and the type
   relations as a parameter. The definitions of both now exist, under `Codicil/Types/`,
   drafted by two blind authors and reconciled, and the worked rules do not use them
-  yet. Nor does the worked rule for `leave` use the definitions under
-  `Codicil/Exceptions/`: it keeps its own.
+  yet. The rule for `leave` is no longer a worked rule: it is reconciled from two authors'
+  drafts, and uses the definitions under `Codicil/Exceptions/`.
 - **`call` is partial.** It covers the "typical use" of §III.3.19, items (a) to (e).
   Constructors, `tail.`, the restriction on calling a non-final virtual method, and
   calls to virtual static methods, which the augments document adds, are not
@@ -677,9 +678,11 @@ with them made.
   which prefixes stand: the standard does not say that `volatile.` and `constrained.`
   can be combined, so the rules reject the two together, in either order, and no
   question of order arises.
-- *Exception entries: made.* "Associated" has one definition, `Entry.AssociatedWith`
-  in `Codicil/Families/Leave.lean`, used by both of the rules in which the word
-  appears.
+- *Exception entries: made.* "Associated" is defined once, in
+  `Codicil/Exceptions/Regions.lean`, from the two sides: `Block.associatedProtected`, the
+  protected block of a handler, and `AssociatedCatchOrFiltered`, the handlers of a protected
+  block. Both read the protected region of the handler's entry. Each of the two rules for `leave`
+  in which the word appears uses one of them.
 - *One module for each family: made.* Each module under `Codicil/Families/` holds its
   findings, clauses, shape, rule and examples, and the tree is generic in the type of
   clause. Each family proves the checks on its own form. The checks across the
@@ -706,6 +709,6 @@ with them made.
   `constrainedCallvirt?` are replaced by `Op.volatileMayPrecede`,
   `Op.constrainedMayPrecede` and `Instr.base`, in `Codicil/Instr.lean`, which are each
   written once. So are, among others, `thisCount` and
-  `arity` in the rule for `call`, and the functions on regions and entries in the rule
-  for `leave`. The library does not record whether each of these is more than a lookup
+  `arity` in the rule for `call`, and `Fits`, on the offset of a branch, which the rule for
+  `leave` uses too. The library does not record whether each of these is more than a lookup
   of input data.

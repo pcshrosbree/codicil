@@ -34,6 +34,11 @@ A request may be about a finding that is already ruled, since a ruling on the te
 not end observation. The request then gives the ruling. A result that differs from a
 ruling is recorded as a divergence; it does not change the ruling by itself.
 
+A request describes the library as it stood at the commit named in its "Recorded at" row.
+Requests OR-019 to OR-033 say that the project has no rule yet for `ret`. There is one since
+the batch `branches`. The requests of that batch, OR-034 to OR-037, say for which of their
+instructions the project now has a rule.
+
 ## Index
 
 | Request | Finding | Question |
@@ -71,6 +76,10 @@ ruling is recorded as a divergence; it does not change the ruling by itself.
 | [OR-031](requests/OR-031.md) | F-155 | Is the use of a field that is not accessible verifiable, by `ldsfld`, `ldflda` or `stfld`? |
 | [OR-032](requests/OR-032.md) | F-173 and F-174 | May the array of `stelem.ref` be null, and may the value be boxed? |
 | [OR-033](requests/OR-033.md) | F-154 and F-159 | Before the base constructor is called, may `ldflda` or `stfld` use `this`, or store it? |
+| [OR-034](requests/OR-034.md) | F-204 | Which types may the operand of `brtrue` have? |
+| [OR-035](requests/OR-035.md) | F-210 | May a method return a managed pointer or a typed reference verifiably? |
+| [OR-036](requests/OR-036.md) | F-121 | May a method pointer be the operand of a branch, as a `native int` may? |
+| [OR-037](requests/OR-037.md) | F-202 | Before the base constructor is called, may `this` be tested by `brfalse` or thrown by `throw`? |
 
 ## Findings without a request
 
@@ -94,7 +103,7 @@ ruling is recorded as a divergence; it does not change the ruling by itself.
   readings can be written yet with instructions that have rules.
 - **The other findings of the shared definitions,** F-029 to F-050 apart from F-030
   and F-044, and F-062 to F-080. The rules for the loads and stores use the
-  definitions on types, and no rule uses those on exception handling yet. Requests
+  definitions on types, and those for the branches use the ones on exception handling. Requests
   for the findings whose readings differ on valid code are still to be written.
 - **The other findings of the loads and stores:** F-101, F-105, F-106, F-107, F-109,
   F-111, F-112, F-113, F-114, F-116, F-118 and F-119. Requests are still to be
@@ -106,7 +115,9 @@ ruling is recorded as a divergence; it does not change the ruling by itself.
     F-122 differ only where a reading of F-011 keeps an unmanaged pointer type on the stack.
   - F-124, F-125, F-130 and F-131: requests are still to be written. The readings of each
     differ only in the kind of rejection.
-  - F-134, F-135 and F-136 are about instructions that have no rule yet.
+  - F-134: a request is still to be written, for `bge`, `bgt`, `ble` and `blt` on two managed
+    pointers. Its other question is about `cgt.un`, which has no rule yet.
+  - F-135 and F-136 are about instructions that have no rule yet.
   - F-132, F-133, F-137, F-138 and F-139: no clause cites them, and the effect of their other
     readings on a verdict is not established.
 - **The other findings of the instructions on objects and addresses,** F-140 to F-175 without a
@@ -117,3 +128,10 @@ ruling is recorded as a divergence; it does not change the ruling by itself.
   - F-171: no clause cites it, and no verdict is known to change under its other reading.
   - F-140 to F-143, F-145, F-147, F-148, F-151, F-153, F-156 to F-158, F-162, F-163, F-166,
     F-168, F-169, F-172 and F-175: requests are still to be written.
+- **The other findings of the branches and the other transfers of control,** F-200 to F-223 without a
+  row in the index:
+  - F-200, F-201, F-203, F-208, F-211 and F-214: requests are still to be written. The readings of
+    each differ only in the kind of rejection.
+  - F-213: the rule for `ret` states no condition on it. It is for the judgment on a whole method.
+  - F-219 to F-223: no clause cites them.
+  - F-205 to F-207, F-209, F-212 and F-215 to F-218: requests are still to be written.

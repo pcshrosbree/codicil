@@ -513,7 +513,7 @@ The operand type tables have rows and columns for six types. Neither a user-defi
 
 **Ruling.** None yet.
 
-**Clauses.** [`add.operands`](rules/add.md#add.operands), [`sub.operands`](rules/sub.md#sub.operands), [`mul.operands`](rules/mul.md#mul.operands), [`bitAnd.operands`](rules/and.md#bitAnd.operands), [`bitOr.operands`](rules/or.md#bitOr.operands), [`bitXor.operands`](rules/xor.md#bitXor.operands), [`shl.operands`](rules/shl.md#shl.operands), [`ceq.operands`](rules/ceq.md#ceq.operands), [`conv.operand`](rules/conv.md#conv.operand)
+**Clauses.** [`add.operands`](rules/add.md#add.operands), [`sub.operands`](rules/sub.md#sub.operands), [`mul.operands`](rules/mul.md#mul.operands), [`bitAnd.operands`](rules/and.md#bitAnd.operands), [`bitOr.operands`](rules/or.md#bitOr.operands), [`bitXor.operands`](rules/xor.md#bitXor.operands), [`shl.operands`](rules/shl.md#shl.operands), [`ceq.operands`](rules/ceq.md#ceq.operands), [`conv.operand`](rules/conv.md#conv.operand), [`beq.operands`](rules/beq.md#beq.operands), [`bge.operands`](rules/bge.md#bge.operands), [`bgeUn.operands`](rules/bge.un.md#bgeUn.operands), [`bgt.operands`](rules/bgt.md#bgt.operands), [`bgtUn.operands`](rules/bgt.un.md#bgtUn.operands), [`ble.operands`](rules/ble.md#ble.operands), [`bleUn.operands`](rules/ble.un.md#bleUn.operands), [`blt.operands`](rules/blt.md#blt.operands), [`bltUn.operands`](rules/blt.un.md#bltUn.operands), [`bneUn.operands`](rules/bne.un.md#bneUn.operands)
 
 **Shared definitions.** [`Numeric.KindOf`](definitions.md#Codicil.Numeric.KindOf)
 
@@ -553,9 +553,9 @@ ldftn pushes a method pointer, and "Verification tracks the method signature" of
 
 **Ruling.** None yet.
 
-**Clauses.** [`add.operands`](rules/add.md#add.operands), [`sub.operands`](rules/sub.md#sub.operands), [`mul.operands`](rules/mul.md#mul.operands), [`bitAnd.operands`](rules/and.md#bitAnd.operands), [`bitOr.operands`](rules/or.md#bitOr.operands), [`bitXor.operands`](rules/xor.md#bitXor.operands), [`shl.operands`](rules/shl.md#shl.operands), [`ceq.operands`](rules/ceq.md#ceq.operands), [`conv.operand`](rules/conv.md#conv.operand), [`initobj.address`](rules/initobj.md#initobj.address), [`ldflda.objKind`](rules/ldflda.md#ldflda.objKind), [`stfld.objKind`](rules/stfld.md#stfld.objKind), [`ldobj.address`](rules/ldobj.md#ldobj.address), [`stind.address`](rules/stind.md#stind.address), [`newarr.count`](rules/newarr.md#newarr.count), [`stelem.index`](rules/stelem.md#stelem.index), [`ldind.address`](rules/ldind.md#ldind.address)
+**Clauses.** [`add.operands`](rules/add.md#add.operands), [`sub.operands`](rules/sub.md#sub.operands), [`mul.operands`](rules/mul.md#mul.operands), [`bitAnd.operands`](rules/and.md#bitAnd.operands), [`bitOr.operands`](rules/or.md#bitOr.operands), [`bitXor.operands`](rules/xor.md#bitXor.operands), [`shl.operands`](rules/shl.md#shl.operands), [`ceq.operands`](rules/ceq.md#ceq.operands), [`conv.operand`](rules/conv.md#conv.operand), [`initobj.address`](rules/initobj.md#initobj.address), [`ldflda.objKind`](rules/ldflda.md#ldflda.objKind), [`stfld.objKind`](rules/stfld.md#stfld.objKind), [`ldobj.address`](rules/ldobj.md#ldobj.address), [`stind.address`](rules/stind.md#stind.address), [`newarr.count`](rules/newarr.md#newarr.count), [`stelem.index`](rules/stelem.md#stelem.index), [`brfalse.operand`](rules/brfalse.md#brfalse.operand), [`brtrue.operand`](rules/brtrue.md#brtrue.operand), [`beq.operands`](rules/beq.md#beq.operands), [`bge.operands`](rules/bge.md#bge.operands), [`bgeUn.operands`](rules/bge.un.md#bgeUn.operands), [`bgt.operands`](rules/bgt.md#bgt.operands), [`bgtUn.operands`](rules/bgt.un.md#bgtUn.operands), [`ble.operands`](rules/ble.md#ble.operands), [`bleUn.operands`](rules/ble.un.md#bleUn.operands), [`blt.operands`](rules/blt.md#blt.operands), [`bltUn.operands`](rules/blt.un.md#bltUn.operands), [`bneUn.operands`](rules/bne.un.md#bneUn.operands), [`switch.operand`](rules/switch.md#switch.operand), [`ldind.address`](rules/ldind.md#ldind.address)
 
-**Shared definitions.** [`Numeric.KindOf`](definitions.md#Codicil.Numeric.KindOf)
+**Shared definitions.** [`Numeric.KindOf`](definitions.md#Codicil.Numeric.KindOf), [`Branches.KindIn`](definitions.md#Codicil.Branches.KindIn)
 
 ## F-122
 
@@ -574,9 +574,9 @@ Which row and column of the tables is that of an unmanaged pointer that is still
 
 **Ruling.** None yet.
 
-**Clauses.** [`add.operands`](rules/add.md#add.operands), [`sub.operands`](rules/sub.md#sub.operands), [`mul.operands`](rules/mul.md#mul.operands), [`bitAnd.operands`](rules/and.md#bitAnd.operands), [`bitOr.operands`](rules/or.md#bitOr.operands), [`bitXor.operands`](rules/xor.md#bitXor.operands), [`shl.operands`](rules/shl.md#shl.operands), [`ceq.operands`](rules/ceq.md#ceq.operands), [`conv.operand`](rules/conv.md#conv.operand), [`initobj.address`](rules/initobj.md#initobj.address), [`ldflda.objKind`](rules/ldflda.md#ldflda.objKind), [`stfld.objKind`](rules/stfld.md#stfld.objKind), [`ldobj.address`](rules/ldobj.md#ldobj.address), [`stind.address`](rules/stind.md#stind.address), [`newarr.count`](rules/newarr.md#newarr.count), [`stelem.index`](rules/stelem.md#stelem.index), [`ldind.address`](rules/ldind.md#ldind.address)
+**Clauses.** [`add.operands`](rules/add.md#add.operands), [`sub.operands`](rules/sub.md#sub.operands), [`mul.operands`](rules/mul.md#mul.operands), [`bitAnd.operands`](rules/and.md#bitAnd.operands), [`bitOr.operands`](rules/or.md#bitOr.operands), [`bitXor.operands`](rules/xor.md#bitXor.operands), [`shl.operands`](rules/shl.md#shl.operands), [`ceq.operands`](rules/ceq.md#ceq.operands), [`conv.operand`](rules/conv.md#conv.operand), [`initobj.address`](rules/initobj.md#initobj.address), [`ldflda.objKind`](rules/ldflda.md#ldflda.objKind), [`stfld.objKind`](rules/stfld.md#stfld.objKind), [`ldobj.address`](rules/ldobj.md#ldobj.address), [`stind.address`](rules/stind.md#stind.address), [`newarr.count`](rules/newarr.md#newarr.count), [`stelem.index`](rules/stelem.md#stelem.index), [`brtrue.operand`](rules/brtrue.md#brtrue.operand), [`beq.operands`](rules/beq.md#beq.operands), [`bge.operands`](rules/bge.md#bge.operands), [`bgeUn.operands`](rules/bge.un.md#bgeUn.operands), [`bgt.operands`](rules/bgt.md#bgt.operands), [`bgtUn.operands`](rules/bgt.un.md#bgtUn.operands), [`ble.operands`](rules/ble.md#ble.operands), [`bleUn.operands`](rules/ble.un.md#bleUn.operands), [`blt.operands`](rules/blt.md#blt.operands), [`bltUn.operands`](rules/blt.un.md#bltUn.operands), [`bneUn.operands`](rules/bne.un.md#bneUn.operands), [`switch.operand`](rules/switch.md#switch.operand), [`ldind.address`](rules/ldind.md#ldind.address)
 
-**Shared definitions.** [`Numeric.KindOf`](definitions.md#Codicil.Numeric.KindOf)
+**Shared definitions.** [`Numeric.KindOf`](definitions.md#Codicil.Numeric.KindOf), [`Branches.KindIn`](definitions.md#Codicil.Branches.KindIn)
 
 ## F-123
 
@@ -642,17 +642,17 @@ The informative §I.12.1.4 says: "Addition and subtraction allow an integer to b
 
 **About.** §I.12.1.4, paragraph 1, sentence 3, informative ("Binary operations other than addition and subtraction require that both operands be of the same type."); §III.1.1.1, the items "4-byte integers", "Native-size integers" and "8-byte integers"; §III.1.5, Tables III.2, III.4, III.5 and III.6, the boxes for two different types
 
-The informative §I.12.1.4 says that binary operations other than add and sub "require that both operands be of the same type". The tables admit int32 with native int for mul, and, or, xor and ceq, native int with & for ceq, and a shift of any of the three integer types by an int32 or a native int.
+The informative §I.12.1.4 says that binary operations other than add and sub "require that both operands be of the same type". The tables admit int32 with native int for mul, and, or, xor and ceq, native int with & for ceq, and a shift of any of the three integer types by an int32 or a native int. The branches on two operands read the same table as ceq, and the question is the same for them.
 
 **Working choice.** The tables decide. Each instruction's section refers to its table, and §III.1.1.1 agrees: "Native-size integers can be combined with 4-byte integers using any of the normal arithmetic instructions".
 
 **Other readings.**
 
-- Two operands of different types make mul, and, or, xor, shl and ceq invalid. *Effect: it rejects something the working choice accepts.*
+- Two operands of different types make mul, and, or, xor, shl, ceq and the branches on two operands invalid. *Effect: it rejects something the working choice accepts.*
 
 **Ruling.** None yet.
 
-**Clauses.** [`mul.table`](rules/mul.md#mul.table), [`bitAnd.table`](rules/and.md#bitAnd.table), [`bitOr.table`](rules/or.md#bitOr.table), [`bitXor.table`](rules/xor.md#bitXor.table), [`shl.table`](rules/shl.md#shl.table), [`ceq.table`](rules/ceq.md#ceq.table)
+**Clauses.** [`mul.table`](rules/mul.md#mul.table), [`bitAnd.table`](rules/and.md#bitAnd.table), [`bitOr.table`](rules/or.md#bitOr.table), [`bitXor.table`](rules/xor.md#bitXor.table), [`shl.table`](rules/shl.md#shl.table), [`ceq.table`](rules/ceq.md#ceq.table), [`beq.table`](rules/beq.md#beq.table), [`bge.table`](rules/bge.md#bge.table), [`bgeUn.table`](rules/bge.un.md#bgeUn.table), [`bgt.table`](rules/bgt.md#bgt.table), [`bgtUn.table`](rules/bgt.un.md#bgtUn.table), [`ble.table`](rules/ble.md#ble.table), [`bleUn.table`](rules/ble.un.md#bleUn.table), [`blt.table`](rules/blt.md#blt.table), [`bltUn.table`](rules/blt.un.md#bltUn.table), [`bneUn.table`](rules/bne.un.md#bneUn.table)
 
 ## F-127
 
@@ -668,7 +668,7 @@ The Description of shl sends the reader to Table III.6 for "which operand types 
 
 - Table III.5 decides which pairs are allowed: int64 shifted by an int32 or by a native int is invalid. *Effect: it rejects something the working choice accepts.*
 - Table III.5 decides which pairs are allowed: int64 shifted by an int64 is accepted, and gives int64. *Effect: it accepts something the working choice rejects.*
-- Table III.5 decides the result: int32 shifted by a native int gives a native int, and not an int32. shl itself is accepted alike. What a later instruction makes of the result was looked at for the instructions of this library and for those still to come in the first slice, from their sections. Wherever the condition is verifier-assignable-to or assignable-to, the two results do the same: each is assignable-to the other (`int32_native_both`), and the relations are transitive. So it is for the stores to an argument, a local variable or a field, for the arguments of a call and for ret. The tables of these families differ on the two only for ceq with a &: unverifiable for a native int, invalid for an int32. A store to an argument of managed pointer type is likewise correct for a native int only, and unverifiable. So is ldind, whose address may be a native int. newarr and stelem.ref name both types. In each of these cases the difference is between invalid and unverifiable. endfilter is the case that makes this reading reject more. §III.3.34 says that its value "shall be of type int32", and that "The stack shall contain exactly one item (of type int32)." On those words as printed, the native int that this reading has shl push is rejected there, where the int32 of the working choice is accepted. That is argued, and not proved in the library. The rule for endfilter is not written yet. Two sections do not settle the matter for themselves: §III.3.18 says of brtrue "value (of type native int)", where §III.3.17 names both types for brfalse, and §III.3.66 gives no type for the value that switch takes. The rules for them are not written either. *Effect: it rejects something the working choice accepts.*
+- Table III.5 decides the result: int32 shifted by a native int gives a native int, and not an int32. shl itself is accepted alike. What a later instruction makes of the result was looked at for the instructions of this library and for those still to come in the first slice, from their sections. Wherever the condition is verifier-assignable-to or assignable-to, the two results do the same: each is assignable-to the other (`int32_native_both`), and the relations are transitive. So it is for the stores to an argument, a local variable or a field, for the arguments of a call and for ret. The tables of these families differ on the two only for ceq, beq and bne.un with a &: unverifiable for a native int, invalid for an int32. A store to an argument of managed pointer type is likewise correct for a native int only, and unverifiable. So is ldind, whose address may be a native int. newarr and stelem.ref name both types. In each of these cases the difference is between invalid and unverifiable. endfilter is the case that makes this reading reject more. §III.3.34 says that its value "shall be of type int32", and that "The stack shall contain exactly one item (of type int32)." On those words as printed, the native int that this reading has shl push is rejected there, where the int32 of the working choice is accepted. The rule for endfilter does so (`Endfilter.lean`). Two sections do not settle the matter for themselves: §III.3.18 says of brtrue "value (of type native int)", where §III.3.17 names both types for brfalse, and §III.3.66 gives no type for the value that switch takes. The rules for the three accept both types (findings F-204 and F-207). *Effect: it rejects something the working choice accepts.*
 - Only what both tables admit is allowed: every shift of an int64 is invalid. *Effect: it rejects something the working choice accepts.*
 
 **Ruling.** None yet.
@@ -713,9 +713,9 @@ A value whose type is a generic parameter is on the stack with that type. When t
 
 **Ruling.** None yet.
 
-**Clauses.** [`add.operands`](rules/add.md#add.operands), [`sub.operands`](rules/sub.md#sub.operands), [`mul.operands`](rules/mul.md#mul.operands), [`bitAnd.operands`](rules/and.md#bitAnd.operands), [`bitOr.operands`](rules/or.md#bitOr.operands), [`bitXor.operands`](rules/xor.md#bitXor.operands), [`shl.operands`](rules/shl.md#shl.operands), [`ceq.operands`](rules/ceq.md#ceq.operands), [`conv.operand`](rules/conv.md#conv.operand), [`isinst.object`](rules/isinst.md#isinst.object), [`ldflda.objKind`](rules/ldflda.md#ldflda.objKind), [`stfld.objKind`](rules/stfld.md#stfld.objKind), [`newarr.count`](rules/newarr.md#newarr.count), [`stelem.index`](rules/stelem.md#stelem.index), [`stelem.object`](rules/stelem.md#stelem.object)
+**Clauses.** [`add.operands`](rules/add.md#add.operands), [`sub.operands`](rules/sub.md#sub.operands), [`mul.operands`](rules/mul.md#mul.operands), [`bitAnd.operands`](rules/and.md#bitAnd.operands), [`bitOr.operands`](rules/or.md#bitOr.operands), [`bitXor.operands`](rules/xor.md#bitXor.operands), [`shl.operands`](rules/shl.md#shl.operands), [`ceq.operands`](rules/ceq.md#ceq.operands), [`conv.operand`](rules/conv.md#conv.operand), [`isinst.object`](rules/isinst.md#isinst.object), [`ldflda.objKind`](rules/ldflda.md#ldflda.objKind), [`stfld.objKind`](rules/stfld.md#stfld.objKind), [`newarr.count`](rules/newarr.md#newarr.count), [`stelem.index`](rules/stelem.md#stelem.index), [`stelem.object`](rules/stelem.md#stelem.object), [`brfalse.operand`](rules/brfalse.md#brfalse.operand), [`brtrue.operand`](rules/brtrue.md#brtrue.operand), [`beq.operands`](rules/beq.md#beq.operands), [`bge.operands`](rules/bge.md#bge.operands), [`bgeUn.operands`](rules/bge.un.md#bgeUn.operands), [`bgt.operands`](rules/bgt.md#bgt.operands), [`bgtUn.operands`](rules/bgt.un.md#bgtUn.operands), [`ble.operands`](rules/ble.md#ble.operands), [`bleUn.operands`](rules/ble.un.md#bleUn.operands), [`blt.operands`](rules/blt.md#blt.operands), [`bltUn.operands`](rules/blt.un.md#bltUn.operands), [`bneUn.operands`](rules/bne.un.md#bneUn.operands), [`switch.operand`](rules/switch.md#switch.operand), [`throw.operand`](rules/throw.md#throw.operand), [`endfilter.operand`](rules/endfilter.md#endfilter.operand)
 
-**Shared definitions.** [`Numeric.KindOf`](definitions.md#Codicil.Numeric.KindOf)
+**Shared definitions.** [`Numeric.KindOf`](definitions.md#Codicil.Numeric.KindOf), [`Branches.KindIn`](definitions.md#Codicil.Branches.KindIn)
 
 ## F-130
 
@@ -809,11 +809,11 @@ The box of Table III.4 for two object references lists beq, bne.un and ceq, and 
 **Other readings.**
 
 - The printed list alone: cgt.un on two object references is invalid. Author 1's reading of the table for one instruction gave this. *Effect: it rejects something the working choice accepts.*
-- The signed ordered comparisons are not allowed on two managed pointers. *Effect: it rejects something the working choice accepts.*
+- The signed ordered comparisons are not allowed on two managed pointers. The branches bge, bgt, ble and blt on two managed pointers are then invalid. *Effect: it rejects something the working choice accepts.*
 
 **Ruling.** None yet.
 
-**Clauses.** None yet. No clause cites this finding. It is about cgt.un and the ordered comparisons, and the library has no rule for any of them. The box lists ceq.
+**Clauses.** [`bge.table`](rules/bge.md#bge.table), [`bgt.table`](rules/bgt.md#bgt.table), [`ble.table`](rules/ble.md#ble.table), [`blt.table`](rules/blt.md#blt.table)
 
 **Shared definitions.** [`Numeric.ComparisonTable`](definitions.md#Codicil.Numeric.ComparisonTable)
 
@@ -1616,6 +1616,460 @@ May ldtoken name a literal field? §I.8.6.1.2 says that such a field is "not per
 
 **Clauses.** [`ldtoken.literalField`](rules/ldtoken.md#ldtoken.literalField)
 
+## F-200
+
+**Kind.** ambiguous
+
+**About.** §III.1.7.2, paragraph 1, sentence 1; §III.1.7.6, the heading ("Branch verification constraints") and its one sentence; §III.2, paragraph 1, the sentence beginning "It is not valid CIL to branch"; §III.3.15, Description, paragraph 2, and Correctness; §III.3.46, Correctness
+
+The target of a branch, a switch or a leave is not the first byte of an instruction of the method. Is the instruction invalid, or only unverifiable? The sentence "The target of all branch instruction shall be a valid branch target (see§III.1.7.2) within the method holding that branch instruction" stands under the heading "Branch verification constraints". But §III.1.7.2 says that the first bytes of the instructions are "the only valid instruction targets"; §III.2 says that "It is not valid CIL to branch to the instruction following the prefix"; the Correctness paragraph of leave says that "Correct CIL requires the computed destination lie within the current method"; and those of the branches ask for "all of the control transfer rules specified above", the rule on prefixes among them.
+
+**Working choice.** Invalid, for every branch, switch and leave. Both authors answered so.
+
+**Other readings.**
+
+- Only unverifiable where no Correctness paragraph names the condition: a branch or a switch to an address outside the method, or within an instruction, is correct CIL that is not verifiable. *Effect: it changes only the verdict of a rejection (invalid or unverifiable).*
+
+**Ruling.** None yet.
+
+**Clauses.** [`br.target`](rules/br.md#br.target), [`brfalse.target`](rules/brfalse.md#brfalse.target), [`brtrue.target`](rules/brtrue.md#brtrue.target), [`beq.target`](rules/beq.md#beq.target), [`bge.target`](rules/bge.md#bge.target), [`bgeUn.target`](rules/bge.un.md#bgeUn.target), [`bgt.target`](rules/bgt.md#bgt.target), [`bgtUn.target`](rules/bgt.un.md#bgtUn.target), [`ble.target`](rules/ble.md#ble.target), [`bleUn.target`](rules/ble.un.md#bleUn.target), [`blt.target`](rules/blt.md#blt.target), [`bltUn.target`](rules/blt.un.md#bltUn.target), [`bneUn.target`](rules/bne.un.md#bneUn.target), [`switch.targets`](rules/switch.md#switch.targets), [`leave.target`](rules/leave.md#leave.target)
+
+**Shared definitions.** [`Branches.ValidTarget`](definitions.md#Codicil.Branches.ValidTarget)
+
+## F-201
+
+**Kind.** silent
+
+**About.** §III.3.17, Description, sentence 1; §III.3.18, Description, paragraphs 1 and 2; §III.3.66, Description, paragraph 2; §I.12.3.2.1, paragraph 3, the list of what the evaluation stack holds
+
+The stack can hold a value of a user-defined value type or a typed reference. The sections of brfalse and brtrue name the types of their operand among those the CLI tracks, that of switch names none, and none of the three speaks of these values. May one of them be the operand? Finding F-007 asks the same of the instructions that read an operand type table. For throw the question is not open: its Correctness paragraph says that "Correct CIL ensures that object is always either null or an object reference (i.e., of type O)" (§III.4.31), and by convention C-1 any other operand is invalid. Nor is it for endfilter, whose value "shall be of type int32" (§III.3.34); what a value of any other type makes the code is finding F-214. Author 1 raised the question for this batch. Author 2's draft gives the working choice and records no question.
+
+**Working choice.** No: the use is invalid. It is in none of the lists, and no source says what it would mean. This applies convention [C-2](../conventions.md).
+
+**Other readings.**
+
+- Such an operand makes brfalse, brtrue or switch unverifiable, and not invalid. *Effect: it changes only the verdict of a rejection (invalid or unverifiable).*
+
+**Ruling.** None yet.
+
+**Clauses.** [`brfalse.operand`](rules/brfalse.md#brfalse.operand), [`brtrue.operand`](rules/brtrue.md#brtrue.operand), [`switch.operand`](rules/switch.md#switch.operand)
+
+**Shared definitions.** [`Branches.KindIn`](definitions.md#Codicil.Branches.KindIn)
+
+## F-202
+
+**Kind.** ambiguous
+
+**About.** §III.1.8.1.4, paragraph 2; §III.3.5, Description, sentence 2 ("The effect is identical to performing a ceq instruction followed by a brtrue target."); §III.3.17, Description, sentence 1; §III.4.31, Verifiability; §III.3.57, Verifiability; §II.10.5.1, paragraph 1, sentence 3
+
+May an uninitialized this be the operand of one of these instructions? §III.1.8.1.4 says that "No operations can be performed on an uninitialized this except for storing into and loading from the object’s fields". The sections of the instructions state no exception for a constructor. The question decides whether brfalse, brtrue, beq and bne.un may test the reference, and whether throw may throw it. For ret it makes no difference to a valid method: only a constructor has an uninitialized this, and an instance constructor "shall not return a value" (§II.10.5.1). Neither draft has a clause on this. Author 1 does not mention the question, and author 2 leaves it to the analysis of the method. The project's lead added the clause, under the working choice that the maintainer let stand for the loads and stores and that finding F-120 follows for the numeric instructions.
+
+**Working choice.** Every instruction that takes the value as an operand is an operation on it, and is unverifiable. beq so agrees with ceq (finding F-120), as §III.3.5 says it does.
+
+**Other readings.**
+
+- Testing the reference does nothing to the object, and is allowed; so is throwing it. The rules of both drafts accept these uses. *Effect: it accepts something the working choice rejects.*
+- The prohibition is a condition of correct CIL: the instruction is invalid. *Effect: it changes only the verdict of a rejection (invalid or unverifiable).*
+
+**Ruling.** None yet.
+
+**Clauses.** [`brfalse.initialized`](rules/brfalse.md#brfalse.initialized), [`brtrue.initialized`](rules/brtrue.md#brtrue.initialized), [`beq.initialized`](rules/beq.md#beq.initialized), [`bneUn.initialized`](rules/bne.un.md#bneUn.initialized), [`ret.initialized`](rules/ret.md#ret.initialized), [`throw.initialized`](rules/throw.md#throw.initialized)
+
+## F-203
+
+**Kind.** ambiguous
+
+**About.** §III.3.17, Description, sentence 1, and Correctness; §III.3.18, Description, paragraphs 1 and 2, and Correctness; §III.1.8, paragraph 5
+
+The Description of brfalse lists the types of value, and that of brtrue names two. The Correctness paragraphs of both ask only for "a minimum of one item on the stack". Is an operand of another type, an F for example, invalid, or only unverifiable? Author 2 raised the question. Author 1's draft gives the working choice and records no question.
+
+**Working choice.** Invalid: the Description is normative text that names the types, among those the CLI tracks, that the operand has. This applies convention [C-1](../conventions.md).
+
+**Other readings.**
+
+- The Correctness paragraph is complete, and the types of the Description bind verification only: an operand of another type is unverifiable. *Effect: it changes only the verdict of a rejection (invalid or unverifiable).*
+
+**Ruling.** None yet.
+
+**Clauses.** [`brfalse.operand`](rules/brfalse.md#brfalse.operand), [`brtrue.operand`](rules/brtrue.md#brtrue.operand)
+
+## F-204
+
+**Kind.** ambiguous
+
+**About.** §III.3.18, Description, paragraphs 1 and 2; §III.3.17, Description, sentence 1; §III.3.5, Description, sentence 2; §III.3.21, Description, paragraph 1
+
+Which types may the operand of brtrue have? §III.3.18 says "value (of type native int)", and goes on: "If the value is an object reference (type O) then brinst (an alias for brtrue) transfers control if it represents an instance of an object". It names no other type. The section of the opposite instruction, brfalse, says "value (of type int32, int64, object reference, managed pointer, unmanaged pointer or native int)". And §III.3.5 says of beq that "The effect is identical to performing a ceq instruction followed by a brtrue target", where ceq pushes an int32 (§III.3.21). The two authors answered differently.
+
+**Working choice.** int32, native int and O, which is author 2's answer. The int32 is needed for what §III.3.5 says of beq. No sentence says that brtrue takes an int64 or a managed pointer, and either is invalid. The question is open for the maintainer. This applies convention [C-2](../conventions.md).
+
+**Other readings.**
+
+- The words of §III.3.18 as printed: native int and O only. brtrue of an int32, the result of ceq for example, is then invalid. *Effect: it rejects something the working choice accepts.*
+- Author 1's: the list of brfalse in §III.3.17, since brtrue is its opposite. An int64 and a managed pointer are then accepted too. *Effect: it accepts something the working choice rejects.*
+
+**Ruling.** None yet.
+
+**Clauses.** [`brtrue.operand`](rules/brtrue.md#brtrue.operand)
+
+**Shared definitions.** [`Branches.KindIn`](definitions.md#Codicil.Branches.KindIn)
+
+## F-205
+
+**Kind.** conflict
+
+**About.** §III.1.5, Table III.4, the box O by O and footnote 2; §III.3.9, Description, paragraph 1; §III.1.1.4, sentence 2
+
+The box of Table III.4 for two object references lists beq, bne.un and ceq, and its footnote adds cgt.un. §III.3.9 says of bgt.un that "The effect is identical to performing a cgt.un instruction followed by a brtrue target". Is bgt.un allowed on two object references? Both authors raised the question.
+
+**Working choice.** No. The list and its footnote name the instructions, and bgt.un is not among them. §III.1.1.4 agrees: "the only comparison operations permitted are equality and inequality between two object references".
+
+**Other readings.**
+
+- bgt.un of two object references is accepted, as the cgt.un and the brtrue that it is said to be identical to are. *Effect: it accepts something the working choice rejects.*
+
+**Ruling.** None yet.
+
+**Clauses.** [`bgtUn.table`](rules/bgt.un.md#bgtUn.table)
+
+## F-206
+
+**Kind.** ambiguous
+
+**About.** §III.1.5, Table III.4, the box & by & and footnote 1; §I.12.1.5, the paragraph beginning "Arithmetic operations upon managed pointers", informative
+
+The box of Table III.4 for two managed pointers has a check mark and is not shaded. Its footnote says that, except for the tests of equality, "these combinations make sense if both operands are known to be pointers to elements of the same array", and that "there is no security issue for a CLI that does not check this constraint". Is it a condition on an ordering branch that the two pointers point into one array? Both authors raised the question. That the informative §I.12.1.5 lists only the unsigned comparisons of managed pointers is in finding F-134.
+
+**Working choice.** No. The footnote says when the comparison makes sense, and that it need not be checked. Whether two pointers point into one array is a fact about values, and verification "does not take advantage of any data values" (§III.1.8.1.1).
+
+**Other readings.**
+
+- It is a condition of verifiability. The types do not show that it holds, so an ordering branch on two managed pointers is unverifiable. *Effect: it rejects something the working choice accepts.*
+
+**Ruling.** None yet.
+
+**Clauses.** [`bge.table`](rules/bge.md#bge.table), [`bgeUn.table`](rules/bge.un.md#bgeUn.table), [`bgt.table`](rules/bgt.md#bgt.table), [`bgtUn.table`](rules/bgt.un.md#bgtUn.table), [`ble.table`](rules/ble.md#ble.table), [`bleUn.table`](rules/ble.un.md#bleUn.table), [`blt.table`](rules/blt.md#blt.table), [`bltUn.table`](rules/blt.un.md#bltUn.table)
+
+## F-207
+
+**Kind.** silent
+
+**About.** §III.3.66, Stack Transition, Description, paragraphs 1 and 2, Correctness and Verifiability
+
+§III.3.66 names no type for the operand of switch. It says that switch "pops value off the stack and compares it, as an unsigned integer, to n", the number of targets, which is an unsigned int32 in the instruction stream. Which types may value have?
+
+**Working choice.** int32, int64 and native int, each of which can be compared as an unsigned integer. The section does not say what the comparison would mean for an F, an object reference or a managed pointer, and each is invalid. Both authors answered so. Author 2 named convention C-1. The section names no type, so it is C-2. This applies convention [C-2](../conventions.md).
+
+**Other readings.**
+
+- int32 only, the type of n. *Effect: it rejects something the working choice accepts.*
+- int32 and native int only, which can be combined with one another (§III.1.1.1), and not int64. *Effect: it rejects something the working choice accepts.*
+- A value that is no integer makes the switch unverifiable, and not invalid. *Effect: it changes only the verdict of a rejection (invalid or unverifiable).*
+
+**Ruling.** None yet.
+
+**Clauses.** [`switch.operand`](rules/switch.md#switch.operand)
+
+**Shared definitions.** [`Branches.KindIn`](definitions.md#Codicil.Branches.KindIn)
+
+## F-208
+
+**Kind.** ambiguous
+
+**About.** §III.3.57, Description, paragraph 1, last sentence; §III.3.57, Correctness; §I.12.4, the list of restrictions, item 3; §III.1.8, paragraph 5
+
+The stack "shall be empty except for the value to be returned" (§III.3.57), and "shall be empty after the return value is popped by a ret instruction" (§I.12.4). What is a ret that leaves something on the stack: invalid, or only unverifiable? The Correctness paragraph of ret speaks of "control constraints", and §III.1.8 asks for "the top items on the stack" only. Author 1 raised the question. Author 2's draft gives the working choice and records no question.
+
+**Working choice.** Invalid. Both sentences say what shall be, §I.12.4 gives its sentence among the restrictions that "shall be observed", and neither stands under Verifiability.
+
+**Other readings.**
+
+- Unverifiable: this is no control constraint, and the top of the stack is what the diagram shows. *Effect: it changes only the verdict of a rejection (invalid or unverifiable).*
+
+**Ruling.** None yet.
+
+**Clauses.** [`ret.rest`](rules/ret.md#ret.rest)
+
+## F-209
+
+**Kind.** ambiguous
+
+**About.** §III.3.57, Verifiability; §III.3.57, Description, paragraph 1, sentence 2; §III.1.8, paragraph 5
+
+The value returned is not verifier-assignable-to the declared return type. Is ret invalid, or only unverifiable? The Verifiability paragraph states the condition: "Verification requires that the type of retVal is verifier-assignable-to the declared return type of the current method." The Description says that the return type "determines the type of value to be fetched from the top of the stack". The two authors divided the matter differently.
+
+**Working choice.** Unverifiable, in every case, which is author 1's answer. The one condition on the type is stated with verifier-assignable-to in a Verifiability paragraph. The same question is open for the arguments of a call (F-001), for stloc (F-021) and for starg (F-109), and the four are to be ruled on together. This applies convention [C-1](../conventions.md).
+
+**Other readings.**
+
+- Author 2's: a value whose basic type differs from that of the return type is invalid, apart from an int32 for a native int and the reverse. Finer mismatches are unverifiable. An int64 returned from a method that returns int32 is then invalid. *Effect: it changes only the verdict of a rejection (invalid or unverifiable).*
+- The same division, as author 2's draft states it, with what follows for a generic parameter X: a value of type boxed X returned as a constraint of X that is its own verification type and is not a reference type, int8 for example, is rejected, as invalid, since boxed X is an object reference and the constraint is not, although the relation verifier-assignable-to holds ("a boxed generic parameter is assignable-to" its constraint types, §III.1.8.1.1). That it holds rests on the working choice of finding F-040, and finding F-031 has the case of a constraint that is not its own verification type. *Effect: it rejects something the working choice accepts.*
+- The basic types must be the same, and an int32 is not returned where a native int is declared, or the reverse. *Effect: it rejects something the working choice accepts.*
+
+**Ruling.** None yet.
+
+**Clauses.** [`ret.verifiable`](rules/ret.md#ret.verifiable)
+
+## F-210
+
+**Kind.** conflict
+
+**About.** §I.8.2.1.1, paragraph 1, last sentence, and the rationale after it; §III.1.8.1.2.1, the paragraph after the informative table, and its rationale; Augments, Ref Fields, “I.8.2.1.1 Managed pointers and related types”, amending §I.8.2.1.1; Augments, ByRefLike types in generics, “II.10.1.7”, amending §II.10.1.7; §I.8.6.1.3, the paragraph on the typed reference; Augments, Ref Fields, “I.8.6.1.1”, amending §I.8.6.1.1; Augments, Ref Fields, “I.8.6.1.3”, amending §I.8.6.1.3; §II.14.4.2, the list on managed pointers, item 1, informative
+
+May verifiable code return a managed pointer, a typed reference or a value of another byref-like type? §I.8.2.1.1 says: "Using a managed pointer type for the return type of methods (§I.8.6.1.5) is not verifiable (§I.8.8)." §III.1.8.1.2.1 says: "A method can be defined as returning a managed pointer, but calls upon such methods are not verifiable. When returning byrefs, verification is done at the return site, not at the call site." Its rationale says that some of these returns are "perfectly verifiable" and some not, and that telling them apart "is a burden, and therefore not included in this standard". The augments document says that "Byref-like types have the same restrictions as byrefs", and that a typed reference is a byref-like type. For the accepting reading speak the words "verification is done at the return site"; the informative §II.14.4.2, by which a managed pointer can be returned as a value; and, for a typed reference, the amended §I.8.6.1.1: "This type shall only be used for parameters, the type of a field, return values and local variables." The two authors answered differently.
+
+**Working choice.** No: such a ret is unverifiable, for all three. This is author 2's answer. A generic parameter that allows byref-like types counts as one of them. Whether the declared return type is a byref-like type other than the typed reference is an input.
+
+**Other readings.**
+
+- Author 1's: a managed pointer is returned like any other value, and the ret is verifiable if the value is verifier-assignable-to the return type. Verification rejects the call of such a method, and not the return. *Effect: it accepts something the working choice rejects.*
+- The ret is verifiable where the pointer is shown to outlive the method, such as one to a field of an object. *Effect: it accepts something the working choice rejects.*
+- The return is not correct CIL either, and the ret is invalid. For a managed pointer this rests on §I.8.2.1.1, by which managed pointer types "are only allowed for" the uses it lists. The augments document adds to the list instance fields of byref-like types, and not return types. For a typed reference the 6th edition had a prohibition by name: "nor shall it be used as the type of a field, element of an array, or return value" (§I.8.6.1.3). The augments document removes it, and its §I.8.6.1.1 lists return values among the uses of the type. What is left for this reading, for a typed reference as for any byref-like type, is that such types have "the same restrictions as byrefs" (§I.8.2.1.1, as amended). *Effect: it changes only the verdict of a rejection (invalid or unverifiable).*
+
+**Ruling.** None yet.
+
+**Clauses.** [`ret.holdsNoAddress`](rules/ret.md#ret.holdsNoAddress)
+
+**Shared definitions.** [`Ret.HoldsAddress`](definitions.md#Codicil.Ret.HoldsAddress)
+
+## F-211
+
+**Kind.** ambiguous
+
+**About.** §III.1.8.1.4, paragraph 2, sentence 1; §III.1.8.1, last paragraph
+
+"An object constructor shall not return unless a constructor for the base class or a different construct for the object’s class has been called on the newly constructed object." Is a ret that breaks this invalid, or only unverifiable? The sentence is in the description of the verification algorithm, and the section of ret does not repeat it. Both authors raised the question.
+
+**Working choice.** Unverifiable. The sentence says what verification asks, and §III.1.8.1 says that validity conditions are given with the instructions and in Partition II.
+
+**Other readings.**
+
+- Invalid: "shall not return" binds the constructor, and not only the verifier. *Effect: it changes only the verdict of a rejection (invalid or unverifiable).*
+
+**Ruling.** None yet.
+
+**Clauses.** [`ret.constructed`](rules/ret.md#ret.constructed)
+
+## F-212
+
+**Kind.** ambiguous
+
+**About.** §III.1.8.1.4, paragraph 2, sentence 1; §I.8.9.9, paragraph 1, sentence 1
+
+System.Object "does not inherit from any other object type" (§I.8.9.9), so its constructor has no constructor of a base class to call. Is it exempt from the condition that a constructor calls another before it returns? Author 2 raised the question. Author 1's draft makes no exemption and records no question.
+
+**Working choice.** No exemption: the text states none.
+
+**Other readings.**
+
+- The constructor of System.Object may return at once: there is nothing to call. *Effect: it accepts something the working choice rejects.*
+
+**Ruling.** None yet.
+
+**Clauses.** [`ret.constructed`](rules/ret.md#ret.constructed)
+
+## F-213
+
+**Kind.** ambiguous
+
+**About.** Augments, Ref Fields, “III.1.7.7 Opt-in restrictions › III.1.7.7.1 (Version 11 and above) Escaping `this` from value type instance methods”; §III.3.57, Description, paragraph 1
+
+In a module that opts in, with version 11 or above in its RefSafetyRulesAttribute, "Valid IL shall ensure that the `this` argument of an instance method on a value type does not escape the method" unless one of two conditions holds. The first is an annotation: "The method and any method it overrides are annotated with `System.Diagnostics.CodeAnalysis.UnscopedRefAttribute`. For a property accessor, the annotation may be applied to the property instead." The second is about where the instance is: "The value type instance resides in unmanaged memory, stack-allocated storage, or pinned GC heap storage." Returning the pointer, or one derived from it, is one way to escape. What does the rule for ret make of it? Whether a value comes from this is a fact about the data flow of the whole method, and where the instance resides is a fact of run time. Author 1's draft has one input, that the value escapes and the exemption by annotation does not hold, makes such a ret invalid, and does not count the exemption by residence. Author 2's draft has inputs for the escape and for each of the exemptions, and makes a ret invalid where the value escapes and no exemption holds.
+
+**Working choice.** The rule for ret states no condition and takes no input. It records the passage, and leaves the condition to the judgment on a whole method, which is not written yet.
+
+**Other readings.**
+
+- Author 1's: ret is invalid if the value returned is this, or is derived from it, unless the exemption by annotation holds in full (the method, any method it overrides, or the property of an accessor), wherever the instance resides. *Effect: it rejects something the working choice accepts.*
+- Author 2's: the same, unless the instance is given to reside in unmanaged memory, stack-allocated storage or pinned storage. *Effect: it rejects something the working choice accepts.*
+
+**Ruling.** None yet.
+
+**Clauses.** [`ret.escape`](rules/ret.md#ret.escape)
+
+## F-214
+
+**Kind.** ambiguous
+
+**About.** §III.3.34, Description, sentence 2; §III.3.34, Correctness and Verifiability
+
+The value that endfilter takes "shall be of type int32". Is one of another type invalid, or only unverifiable? The sentence is in the Description; the Correctness paragraph speaks only of "control transfer restrictions"; and the Verifiability paragraph names the type again. Author 1 raised the question. Author 2's draft gives the working choice and records no question.
+
+**Working choice.** Invalid, a native int included: normative text names the type, among those the CLI tracks, that the operand must have. This applies convention [C-1](../conventions.md).
+
+**Other readings.**
+
+- Unverifiable: the Verifiability paragraph states the condition, and the Correctness paragraph does not. *Effect: it changes only the verdict of a rejection (invalid or unverifiable).*
+
+**Ruling.** None yet.
+
+**Clauses.** [`endfilter.operand`](rules/endfilter.md#endfilter.operand)
+
+## F-215
+
+**Kind.** conflict
+
+**About.** §III.3.34, Stack Transition; §III.3.34, Verifiability; §III.1.8, paragraph 5
+
+The stack transition diagram of endfilter shows items beneath the value. Its Verifiability paragraph says that "The stack shall contain exactly one item (of type int32)." What is an endfilter with more than one item on the stack? Both authors raised the question.
+
+**Working choice.** Unverifiable. The condition is in the Verifiability paragraph, and the diagram allows the other items.
+
+**Other readings.**
+
+- Invalid: "The verifiability section specifies only requirements for correct CIL generation that are not captured in that diagram" (§III.1.8, paragraph 5), so the sentence is a requirement of correct CIL. *Effect: it changes only the verdict of a rejection (invalid or unverifiable).*
+- Accepted: the diagram governs, and the sentence is about the type of the item. Author 1 recorded this reading. *Effect: it accepts something the working choice rejects.*
+
+**Ruling.** None yet.
+
+**Clauses.** [`endfilter.onlyItem`](rules/endfilter.md#endfilter.onlyItem)
+
+## F-216
+
+**Kind.** ambiguous
+
+**About.** §III.3.34, Description, sentences 2 and 3, the list, and the sentence after it; §III.1.8.1.1, the paragraph on data values
+
+The value that endfilter takes shall be "one of a specific set of values", 0 or 1. "The result of using any other integer value is unspecified." Must verification know that the value is 0 or 1? Author 2 raised the question. Author 1's draft gives the working choice, and says so where it says what the clause on the type leaves out.
+
+**Working choice.** No. The types on the stack do not show the value, and verification "does not take advantage of any data values" (§III.1.8.1.1).
+
+**Other readings.**
+
+- Yes: an endfilter is unverifiable unless the value is shown to be 0 or 1. *Effect: it rejects something the working choice accepts.*
+
+**Ruling.** None yet.
+
+**Clauses.** [`endfilter.value`](rules/endfilter.md#endfilter.value)
+
+## F-217
+
+**Kind.** conflict
+
+**About.** §III.1.8.1.1, the paragraph beginning "With the exception of the unconditional branch instructions", sentence 1; §I.12.4.2.8.1, the note beginning "Most instructions can allow control to fall through"; §III.3.34, Description, paragraph 2, last sentence; §III.3.35, Description, paragraph 2, sentence 2; §III.3.46, Description, paragraph 1, sentence 1
+
+"With the exception of the unconditional branch instructions, throw, rethrow, and ret, there is a control flow path from every instruction to the subsequent instruction" (§III.1.8.1.1). The sentence does not name leave, endfilter or endfinally. The note in §I.12.4.2.8.1 names all three among the instructions that do not fall through. Is there a path from them to the next instruction? Both authors raised the question for endfilter and endfinally, and author 1 for leave too.
+
+**Working choice.** No. leave "unconditionally transfers control to target", so it is an unconditional branch; and the sections of endfilter and endfinally say that control goes back to the exception mechanism.
+
+**Other readings.**
+
+- Yes, by the words of §III.1.8.1.1: the state also goes to the next instruction, and has to be merged with the state there. A method that is accepted without that path can then be rejected. *Effect: it rejects something the working choice accepts.*
+
+**Ruling.** None yet.
+
+**Clauses.** [`endfilter.result`](rules/endfilter.md#endfilter.result), [`endfinally.result`](rules/endfinally.md#endfinally.result), [`leave.result`](rules/leave.md#leave.result)
+
+**Shared definitions.** [`Branches.exits`](definitions.md#Codicil.Branches.exits)
+
+## F-218
+
+**Kind.** ambiguous
+
+**About.** §III.1.8.1.5, paragraph 2; §III.4.21, Verifiability, item 7 of each list on the creation of a delegate; §III.3.46, Description, paragraphs 1 and 2; §I.12.4.2.8.2.7, the heading
+
+Verification fails "if a branch target is within these instruction sequences (other than at the start of the sequence)", those that create a delegate. Is the target of a leave a branch target in this sense? §I.12.4.2.8.2.7 has a heading "Branches" that does not list leave, which has a subclause of its own. Author 2 raised the question. Author 1's draft states no condition on these sequences for any instruction.
+
+**Working choice.** Yes: leave "is similar to the br instruction" and transfers control to its target, and the condition is about where control can arrive.
+
+**Other readings.**
+
+- No: leave is no branch, and a leave to an address within such a sequence is accepted. *Effect: it accepts something the working choice rejects.*
+
+**Ruling.** None yet.
+
+**Clauses.** [`leave.delegate`](rules/leave.md#leave.delegate)
+
+## F-219
+
+**Kind.** ambiguous
+
+**About.** §I.12.4, the list of restrictions, item 5; §III.1.7.5, paragraphs 1-3; Augments, Backward branch constraints, “Backward branch constraints”
+
+The augments document deletes the section "Backward branch constraints", and gives its number as II.1.7.5, for §III.1.7.5. Item 5 of the list in §I.12.4 makes a like demand: that the stack "shall normally be empty at the instruction following an unconditional control transfer instruction". The augments document does not mention it. Does it still stand? Both authors raised the question.
+
+**Working choice.** It stands: the deletion is of §III.1.7.5 only.
+
+**Other readings.**
+
+- The reason given for the deletion, that the constraints were not enforced, covers item 5 too, and it is no longer a condition. *Effect: it accepts something the working choice rejects.*
+
+**Ruling.** None yet.
+
+**Clauses.** None yet. No clause cites this finding. The demand is about the instruction that follows the transfer and about the branches before it, and so about a whole method. The judgment on a whole method is not written yet.
+
+## F-220
+
+**Kind.** conflict
+
+**About.** §III.3.57, Verifiability, the note; §III.1.1.1, the item "Short integers", the list of when a value is truncated
+
+The value returned is an int32 and the return type is a short integer. Is the value truncated? §III.1.1.1 counts the return from a method among the cases of truncation. The note in §III.3.57 says that "as the operation is stack-to-stack no representation changes occur". Author 2 raised the question.
+
+**Working choice.** It is truncated: the note is informative.
+
+**Other readings.**
+
+- It is not truncated, and the caller may find a value outside the range of the type. *Effect: it has no established effect on a verdict.*
+
+**Ruling.** None yet.
+
+**Clauses.** None yet. No clause cites this finding. It is about the value that the caller receives. The rule for ret tracks types, and gives the same outcome under both readings.
+
+## F-221
+
+**Kind.** conflict
+
+**About.** §III.3.6, Description, sentence 2, and the list after it
+
+The Description of bge says first that its effect "is identical to performing a clt.un instruction followed by a brfalse target", and then that for integers it is that of clt followed by brfalse. Which holds for integers? Author 2 raised the question.
+
+**Working choice.** clt: the list says so of integers by name.
+
+**Other readings.**
+
+- clt.un, for integers too. *Effect: it has no established effect on a verdict.*
+
+**Ruling.** None yet.
+
+**Clauses.** None yet. No clause cites this finding. It is about which way the branch goes, and the rule gives a successor for each way. The rows of Table III.4 are the same for clt and clt.un.
+
+## F-222
+
+**Kind.** conflict
+
+**About.** §I.12.4, the list of restrictions, item 6; §III.4.24, Description; §I.12.4.2.8.1, the note beginning "Most instructions can allow control to fall through"
+
+"All paths shall terminate with one of these instructions: ret, throw, jmp, or (tail. followed by call, calli, or callvirt)." The list leaves out rethrow. May a path end with one? Author 2 raised the question.
+
+**Working choice.** Yes: a rethrow throws, and control does not go on to the next instruction.
+
+**Other readings.**
+
+- No: the list is complete, and a method with a path that ends in a rethrow is not valid. *Effect: it rejects something the working choice accepts.*
+
+**Ruling.** None yet.
+
+**Clauses.** None yet. No clause cites this finding. It is about how the paths of a method end, for the judgment on a whole method, which is not written yet.
+
+## F-223
+
+**Kind.** ambiguous
+
+**About.** §I.12.1.5, the list on object references, item 3, informative ("beq, beq.s, bne, bne.s, ceq"); §III.3.14, the Format table
+
+The informative §I.12.1.5 names the instructions bne and bne.s. §III.3.14 has bne.un and bne.un.s only. Are bne and bne.s further names of these? Author 2 raised the question.
+
+**Working choice.** No: they are a loose way of writing bne.un and bne.un.s.
+
+**Other readings.**
+
+- Yes, an assembler accepts both spellings. *Effect: it accepts something the working choice rejects.*
+
+**Ruling.** None yet.
+
+**Clauses.** None yet. No clause cites this finding. It is about the text form of the instruction, and the rules take the decoded one.
+
 ## F-009
 
 **Kind.** ambiguous
@@ -1678,7 +2132,7 @@ Partition II says that "Abstract virtual methods (which shall only be defined in
 
 The Verifiability paragraph of leave says only "See §III.1.8 for details", and §III.1.8 does not mention leave. The conditions on leave are in §I.12.4.2.8.2.8. The subclause above it, §I.12.4.2.8.2, says that an instruction which satisfies all such rules is valid with respect to exception handling.
 
-**Working choice.** Every condition of §I.12.4.2.8.2.8 is a validity condition; leave has no further verifiability condition.
+**Working choice.** Every condition of §I.12.4.2.8.2.8 is a validity condition. The finding is about these alone. leave has one condition of verifiability beside them, on the sequences of instructions that create a delegate (§III.1.8.1.5), which is under finding F-218.
 
 **Other readings.**
 
@@ -1696,19 +2150,18 @@ The Verifiability paragraph of leave says only "See §III.1.8 for details", and 
 
 **About.** §I.12.4.2.8.2.8, source, rules 2 and 3
 
-The phrase "the first instruction of a disjoint protected block" does not say what the block is disjoint from. In source rule 2 of §I.12.4.2.8.2.8, the block is presumably disjoint from the protected block that contains the source, the leave instruction. In source rule 3 the source is in a handler, and the candidates are that handler, its associated protected block, or the whole exception entry. §I.12.4.2.7 defines "disjoint" for pairs of exception entries, not for pairs of blocks. The candidates give different results only for a protected block that overlaps the handler, or its associated protected block, without lying within it. §I.12.4.2.7 allows no such block. By its rules for pairs of exception entries, a protected block that shares an address with one of those two regions lies within it, or is the associated protected block itself, or encloses the whole entry. In the first two cases the target is within the handler or within the associated protected block, which rule 3 allows in any case; in the third no candidate calls the block disjoint. So the candidates agree on every exception table that §I.12.4.2.7 allows. That is argued here; it is not a theorem of the library. The rule takes the exception table as given and does not check it against §I.12.4.2.7, so on a table that subclause forbids the candidates can differ.
+The phrase "the first instruction of a disjoint protected block" does not say what the block is disjoint from. In source rule 2 of §I.12.4.2.8.2.8, the block is presumably disjoint from the protected block that contains the source, the leave instruction. In source rule 3 the source is in a handler, and the candidates are that handler, its associated protected block, or the whole exception entry. §I.12.4.2.7 defines "disjoint" for pairs of exception entries, not for pairs of blocks. The candidates give different results only for a protected block that overlaps the handler, or its associated protected block, without lying within it. §I.12.4.2.7 allows no such block. By its rules for pairs of exception entries, a protected block that shares an address with one of those two regions lies within it, or is the associated protected block itself, or encloses the whole entry. In the first two cases the target is within the handler or within the associated protected block, which rule 3 allows in any case; in the third no candidate calls the block disjoint. So the candidates agree on every exception table that §I.12.4.2.7 allows. That is argued here; it is not a theorem of the library. The rule takes the exception table as given and does not check it against §I.12.4.2.7, so on a table that subclause forbids the candidates can differ. Whether such a table is valid is finding F-068.
 
 **Working choice.** The protected block in that phrase is disjoint from the block that contains the source: in rule 2 the protected block that contains it, and in rule 3 the handler that contains it. Two blocks are disjoint when they share no address.
 
 **Other readings.**
 
-- In rule 3 the block is disjoint from the handler's associated protected block. On a table that §I.12.4.2.7 forbids, a leave from the handler to the first instruction of a protected block that overlaps the handler, starts before it and shares no address with the associated protected block is then accepted. *Effect: it accepts something the working choice rejects.*
-- In rule 3 the block is disjoint from the handler's associated protected block; this is the reading above, with its other effect. On a table that §I.12.4.2.7 forbids, a leave from the handler to the first instruction of a protected block that overlaps the associated protected block, starts before it and shares no address with the handler is then rejected. *Effect: it rejects something the working choice accepts.*
+- In rule 3 the block is disjoint from the handler's associated protected block. The reading changes the answer both ways, on tables that §I.12.4.2.7 forbids. It accepts a leave from the handler to the first instruction of a protected block that overlaps the handler, starts before it and shares no address with the associated protected block. It rejects a leave from the handler to the first instruction of a protected block that overlaps the associated protected block, starts before it and shares no address with the handler. *Effect: it rejects something the working choice accepts.*
 - In rule 3 the block is disjoint from the whole exception entry: from the handler and from its associated protected block. On a table that §I.12.4.2.7 forbids, a leave from the handler to the first instruction of a protected block that overlaps the associated protected block, starts before it and shares no address with the handler is then rejected. *Effect: it rejects something the working choice accepts.*
 
 **Ruling.** None yet.
 
-**Clauses.** [`leave.srcProtected`](rules/leave.md#leave.srcProtected), [`leave.srcCatch`](rules/leave.md#leave.srcCatch)
+**Clauses.** [`leave.srcCatch`](rules/leave.md#leave.srcCatch)
 
 **Shared definitions.** [`Exceptions.DisjointProtected`](definitions.md#Codicil.Exceptions.DisjointProtected), [`Exceptions.LeaveOutward`](definitions.md#Codicil.Exceptions.LeaveOutward), [`Exceptions.LeaveSource3`](definitions.md#Codicil.Exceptions.LeaveSource3)
 
@@ -1769,7 +2222,7 @@ The description of ldind gives addr as "an unmanaged pointer, native int, or man
 
 **Ruling.** None yet.
 
-**Clauses.** [`ldloca.result`](rules/ldloca.md#ldloca.result), [`stloc.verifiable`](rules/stloc.md#stloc.verifiable), [`ldarg.result`](rules/ldarg.md#ldarg.result), [`ldarga.result`](rules/ldarga.md#ldarga.result), [`starg.correct`](rules/starg.md#starg.correct), [`starg.verifiable`](rules/starg.md#starg.verifiable), [`add.addresses`](rules/add.md#add.addresses), [`sub.addresses`](rules/sub.md#sub.addresses), [`box.assignable`](rules/box.md#box.assignable), [`initobj.assignable`](rules/initobj.md#initobj.assignable), [`ldflda.result`](rules/ldflda.md#ldflda.result), [`ldsfld.result`](rules/ldsfld.md#ldsfld.result), [`stfld.correct`](rules/stfld.md#stfld.correct), [`stfld.verifiable`](rules/stfld.md#stfld.verifiable), [`ldobj.assignable`](rules/ldobj.md#ldobj.assignable), [`ldobj.result`](rules/ldobj.md#ldobj.result), [`stind.correct`](rules/stind.md#stind.correct), [`stind.suffix`](rules/stind.md#stind.suffix), [`newobj.signature`](rules/newobj.md#newobj.signature), [`newobj.correct`](rules/newobj.md#newobj.correct), [`newobj.verifiable`](rules/newobj.md#newobj.verifiable), [`ldind.assignable`](rules/ldind.md#ldind.assignable)
+**Clauses.** [`ldloca.result`](rules/ldloca.md#ldloca.result), [`stloc.verifiable`](rules/stloc.md#stloc.verifiable), [`ldarg.result`](rules/ldarg.md#ldarg.result), [`ldarga.result`](rules/ldarga.md#ldarga.result), [`starg.correct`](rules/starg.md#starg.correct), [`starg.verifiable`](rules/starg.md#starg.verifiable), [`add.addresses`](rules/add.md#add.addresses), [`sub.addresses`](rules/sub.md#sub.addresses), [`box.assignable`](rules/box.md#box.assignable), [`initobj.assignable`](rules/initobj.md#initobj.assignable), [`ldflda.result`](rules/ldflda.md#ldflda.result), [`ldsfld.result`](rules/ldsfld.md#ldsfld.result), [`stfld.correct`](rules/stfld.md#stfld.correct), [`stfld.verifiable`](rules/stfld.md#stfld.verifiable), [`ldobj.assignable`](rules/ldobj.md#ldobj.assignable), [`ldobj.result`](rules/ldobj.md#ldobj.result), [`stind.correct`](rules/stind.md#stind.correct), [`stind.suffix`](rules/stind.md#stind.suffix), [`newobj.signature`](rules/newobj.md#newobj.signature), [`newobj.correct`](rules/newobj.md#newobj.correct), [`newobj.verifiable`](rules/newobj.md#newobj.verifiable), [`ret.verifiable`](rules/ret.md#ret.verifiable), [`ldind.assignable`](rules/ldind.md#ldind.assignable)
 
 **Shared definitions.** [`Numeric.ExplicitAddress`](definitions.md#Codicil.Numeric.ExplicitAddress), [`Types.Reading`](definitions.md#Codicil.Types.Reading), [`Types.Pointee`](definitions.md#Codicil.Types.Pointee), [`Types.Verification`](definitions.md#Codicil.Types.Verification), [`Types.Intermediate`](definitions.md#Codicil.Types.Intermediate), [`Types.unmanaged_native_both`](definitions.md#Codicil.Types.unmanaged_native_both), [`Types.unmanaged_loaded_as`](definitions.md#Codicil.Types.unmanaged_loaded_as), [`Types.unmanaged_byref_verification`](definitions.md#Codicil.Types.unmanaged_byref_verification), [`Types.unmanaged_byref_pointer`](definitions.md#Codicil.Types.unmanaged_byref_pointer), [`Types.verifier_working_of_other`](definitions.md#Codicil.Types.verifier_working_of_other), [`Types.boxed_param_unmanaged_constraint`](definitions.md#Codicil.Types.boxed_param_unmanaged_constraint)
 
@@ -1955,7 +2408,7 @@ Partition I allows a rethrow within a finally handler that is within a catch han
 
 **Ruling.** None yet.
 
-**Clauses.** None yet. No rule written so far uses this definition.
+**Clauses.** [`rethrow.notEmbedded`](rules/rethrow.md#rethrow.notEmbedded)
 
 **Shared definitions.** [`Exceptions.RethrowSource`](definitions.md#Codicil.Exceptions.RethrowSource), [`Exceptions.RethrowNotInEmbeddedHandler`](definitions.md#Codicil.Exceptions.RethrowNotInEmbeddedHandler), [`Exceptions.RethrowAllowed`](definitions.md#Codicil.Exceptions.RethrowAllowed)
 
@@ -1975,7 +2428,7 @@ An exception entry may nest within the handler of another, so a filter may lie w
 
 **Ruling.** None yet.
 
-**Clauses.** None yet. No rule written so far uses this definition.
+**Clauses.** [`rethrow.notInFilter`](rules/rethrow.md#rethrow.notInFilter)
 
 **Shared definitions.** [`Exceptions.RethrowSource`](definitions.md#Codicil.Exceptions.RethrowSource), [`Exceptions.RethrowNotInFilterWithinCatch`](definitions.md#Codicil.Exceptions.RethrowNotInFilterWithinCatch), [`Exceptions.RethrowAllowed`](definitions.md#Codicil.Exceptions.RethrowAllowed)
 
@@ -1995,7 +2448,7 @@ An exception entry may nest within the handler of another, so a filter may lie w
 
 **Ruling.** None yet.
 
-**Clauses.** None yet. No rule written so far uses this definition.
+**Clauses.** None yet. No clause cites this finding. It bears on when a method's exception table is allowed, which is a condition on a whole method. The judgment on a whole method is not written yet.
 
 **Shared definitions.** [`Exceptions.Entry`](definitions.md#Codicil.Exceptions.Entry), [`Exceptions.Table`](definitions.md#Codicil.Exceptions.Table), [`Exceptions.NestsWithin`](definitions.md#Codicil.Exceptions.NestsWithin)
 
@@ -2015,7 +2468,7 @@ An exception entry may nest within the handler of another, so a filter may lie w
 
 **Ruling.** None yet.
 
-**Clauses.** None yet. No rule written so far uses this definition.
+**Clauses.** None yet. No clause cites this finding. It bears on what an entry of an exception table holds, which the form of `Handler` fixes before any instruction is looked at.
 
 **Shared definitions.** [`Exceptions.HandlerKind`](definitions.md#Codicil.Exceptions.HandlerKind)
 
@@ -2035,7 +2488,7 @@ An exception entry may nest within the handler of another, so a filter may lie w
 
 **Ruling.** None yet.
 
-**Clauses.** None yet. No rule written so far uses this definition.
+**Clauses.** None yet. No clause cites this finding. It bears on when a method's exception table is allowed, which is a condition on a whole method. The judgment on a whole method is not written yet.
 
 **Shared definitions.** [`Exceptions.EndsOnBoundary`](definitions.md#Codicil.Exceptions.EndsOnBoundary)
 
@@ -2055,7 +2508,7 @@ The texts describe a protected region and a handler region by their first and la
 
 **Ruling.** None yet.
 
-**Clauses.** None yet. No rule written so far uses this definition.
+**Clauses.** None yet. No clause cites this finding. It bears on when a method's exception table is allowed, which is a condition on a whole method. The judgment on a whole method is not written yet.
 
 **Shared definitions.** [`Exceptions.NonEmpty`](definitions.md#Codicil.Exceptions.NonEmpty)
 
@@ -2075,7 +2528,7 @@ The standard uses “within” and “encloses” without defining them. Is an a
 
 **Ruling.** None yet.
 
-**Clauses.** None yet. No rule written so far uses this definition.
+**Clauses.** [`rethrow.notEmbedded`](rules/rethrow.md#rethrow.notEmbedded), [`rethrow.notInFilter`](rules/rethrow.md#rethrow.notInFilter), [`endfinally.innermost`](rules/endfinally.md#endfinally.innermost), [`leave.srcProtected`](rules/leave.md#leave.srcProtected), [`leave.srcCatch`](rules/leave.md#leave.srcCatch)
 
 **Shared definitions.** [`Exceptions.Within`](definitions.md#Codicil.Exceptions.Within), [`Exceptions.NestsWithin`](definitions.md#Codicil.Exceptions.NestsWithin)
 
@@ -2095,7 +2548,7 @@ Two entries nest when “all three regions” of one are within a single region 
 
 **Ruling.** None yet.
 
-**Clauses.** None yet. No rule written so far uses this definition.
+**Clauses.** None yet. No clause cites this finding. It bears on when a method's exception table is allowed, which is a condition on a whole method. The judgment on a whole method is not written yet.
 
 **Shared definitions.** [`Exceptions.Entry.tryRegion`](definitions.md#Codicil.Exceptions.Entry.tryRegion), [`Exceptions.NestsWithin`](definitions.md#Codicil.Exceptions.NestsWithin)
 
@@ -2115,7 +2568,7 @@ The conditions on an exception table in §I.12.4.2.7, §I.12.4.2.5, §II.19 and 
 
 **Ruling.** None yet.
 
-**Clauses.** None yet. No rule written so far uses this definition.
+**Clauses.** None yet. No clause cites this finding. It bears on when a method's exception table is allowed, which is a condition on a whole method. The judgment on a whole method is not written yet.
 
 **Shared definitions.** [`Exceptions.BeginsOnInstruction`](definitions.md#Codicil.Exceptions.BeginsOnInstruction), [`Exceptions.NonEmpty`](definitions.md#Codicil.Exceptions.NonEmpty), [`Exceptions.FilterPrecedesHandler`](definitions.md#Codicil.Exceptions.FilterPrecedesHandler), [`Exceptions.FilterEndsWithEndfilter`](definitions.md#Codicil.Exceptions.FilterEndsWithEndfilter), [`Exceptions.SingleEndfilter`](definitions.md#Codicil.Exceptions.SingleEndfilter), [`Exceptions.RegionsOfEntryDisjoint`](definitions.md#Codicil.Exceptions.RegionsOfEntryDisjoint), [`Exceptions.NestsWithin`](definitions.md#Codicil.Exceptions.NestsWithin), [`Exceptions.InnerTryBlocksFirst`](definitions.md#Codicil.Exceptions.InnerTryBlocksFirst), [`Exceptions.HandlerStartsDistinct`](definitions.md#Codicil.Exceptions.HandlerStartsDistinct), [`Exceptions.WellFormed`](definitions.md#Codicil.Exceptions.WellFormed)
 
@@ -2137,7 +2590,7 @@ Which pairs of entries does the ordering condition bind, and is it a condition a
 
 **Ruling.** None yet.
 
-**Clauses.** None yet. No rule written so far uses this definition.
+**Clauses.** None yet. No clause cites this finding. It bears on when a method's exception table is allowed, which is a condition on a whole method. The judgment on a whole method is not written yet.
 
 **Shared definitions.** [`Exceptions.InnerTryBlocksFirst`](definitions.md#Codicil.Exceptions.InnerTryBlocksFirst)
 
@@ -2158,7 +2611,7 @@ Which pairs of entries does the ordering condition bind, and is it a condition a
 
 **Ruling.** None yet.
 
-**Clauses.** None yet. No rule written so far uses this definition.
+**Clauses.** None yet. No clause cites this finding. It bears on when a method's exception table is allowed, which is a condition on a whole method. The judgment on a whole method is not written yet.
 
 **Shared definitions.** [`Exceptions.HandlerStartsDistinct`](definitions.md#Codicil.Exceptions.HandlerStartsDistinct)
 
@@ -2178,7 +2631,7 @@ Of the restrictions on fall through in §I.12.4.2.8.1, only the one on entering 
 
 **Ruling.** None yet.
 
-**Clauses.** None yet. No rule written so far uses this definition.
+**Clauses.** None yet. No clause cites this finding. It bears on the restrictions on fall through, which are about an instruction, the one after it and the blocks around the two, and so on a whole method. The judgment on a whole method is not written yet.
 
 **Shared definitions.** [`Exceptions.FallThroughEntryStackEmpty`](definitions.md#Codicil.Exceptions.FallThroughEntryStackEmpty), [`Exceptions.NoFallThroughExit`](definitions.md#Codicil.Exceptions.NoFallThroughExit), [`Exceptions.FallThroughAllowed`](definitions.md#Codicil.Exceptions.FallThroughAllowed)
 
@@ -2198,7 +2651,7 @@ A protected block may be entered by fall through only with an empty evaluation s
 
 **Ruling.** None yet.
 
-**Clauses.** None yet. No rule written so far uses this definition.
+**Clauses.** [`br.protectedTarget`](rules/br.md#br.protectedTarget), [`brfalse.protectedTarget`](rules/brfalse.md#brfalse.protectedTarget), [`brtrue.protectedTarget`](rules/brtrue.md#brtrue.protectedTarget), [`beq.protectedTarget`](rules/beq.md#beq.protectedTarget), [`bge.protectedTarget`](rules/bge.md#bge.protectedTarget), [`bgeUn.protectedTarget`](rules/bge.un.md#bgeUn.protectedTarget), [`bgt.protectedTarget`](rules/bgt.md#bgt.protectedTarget), [`bgtUn.protectedTarget`](rules/bgt.un.md#bgtUn.protectedTarget), [`ble.protectedTarget`](rules/ble.md#ble.protectedTarget), [`bleUn.protectedTarget`](rules/ble.un.md#bleUn.protectedTarget), [`blt.protectedTarget`](rules/blt.md#blt.protectedTarget), [`bltUn.protectedTarget`](rules/blt.un.md#bltUn.protectedTarget), [`bneUn.protectedTarget`](rules/bne.un.md#bneUn.protectedTarget), [`switch.protectedTarget`](rules/switch.md#switch.protectedTarget)
 
 **Shared definitions.** [`Exceptions.FallThroughEntryStackEmpty`](definitions.md#Codicil.Exceptions.FallThroughEntryStackEmpty), [`Exceptions.BranchTarget1`](definitions.md#Codicil.Exceptions.BranchTarget1)
 
@@ -2218,7 +2671,7 @@ Partition I allows a branch from outside a protected block to its first instruct
 
 **Ruling.** None yet.
 
-**Clauses.** None yet. No rule written so far uses this definition.
+**Clauses.** [`br.protectedTarget`](rules/br.md#br.protectedTarget), [`brfalse.protectedTarget`](rules/brfalse.md#brfalse.protectedTarget), [`brtrue.protectedTarget`](rules/brtrue.md#brtrue.protectedTarget), [`beq.protectedTarget`](rules/beq.md#beq.protectedTarget), [`bge.protectedTarget`](rules/bge.md#bge.protectedTarget), [`bgeUn.protectedTarget`](rules/bge.un.md#bgeUn.protectedTarget), [`bgt.protectedTarget`](rules/bgt.md#bgt.protectedTarget), [`bgtUn.protectedTarget`](rules/bgt.un.md#bgtUn.protectedTarget), [`ble.protectedTarget`](rules/ble.md#ble.protectedTarget), [`bleUn.protectedTarget`](rules/ble.un.md#bleUn.protectedTarget), [`blt.protectedTarget`](rules/blt.md#blt.protectedTarget), [`bltUn.protectedTarget`](rules/blt.un.md#bltUn.protectedTarget), [`bneUn.protectedTarget`](rules/bne.un.md#bneUn.protectedTarget), [`switch.protectedTarget`](rules/switch.md#switch.protectedTarget)
 
 **Shared definitions.** [`Exceptions.BranchTarget1`](definitions.md#Codicil.Exceptions.BranchTarget1), [`Exceptions.BranchAllowed`](definitions.md#Codicil.Exceptions.BranchAllowed), [`Exceptions.BranchNoEntryIII`](definitions.md#Codicil.Exceptions.BranchNoEntryIII)
 
@@ -2238,7 +2691,7 @@ Does “catch handler” in the rule for rethrow include a filtered handler? §I
 
 **Ruling.** None yet.
 
-**Clauses.** None yet. No rule written so far uses this definition.
+**Clauses.** [`rethrow.inCatch`](rules/rethrow.md#rethrow.inCatch), [`rethrow.notEmbedded`](rules/rethrow.md#rethrow.notEmbedded), [`rethrow.notInFilter`](rules/rethrow.md#rethrow.notInFilter)
 
 **Shared definitions.** [`Exceptions.RethrowSource`](definitions.md#Codicil.Exceptions.RethrowSource)
 
@@ -2248,7 +2701,7 @@ Does “catch handler” in the rule for rethrow include a filtered handler? §I
 
 **About.** §I.12.4.2.8.2.6, source, rule 1 (“The innermost enclosing protected block, filter, or handler shall be a finally or fault handler”); §I.12.4.2.8.2.5, the second note (“the innermost exception-handling block enclosing an endfilter instruction shall be a filter”)
 
-“Innermost enclosing” block is not defined. Author 1 raised this; author 2 took the same reading under its finding on shared ends.
+“Innermost enclosing” block is not defined. Author 1 raised this; author 2 took the same reading under its finding on shared ends. By author 1's argument, not proved, the readings differ only on tables that break the nesting rules of §I.12.4.2.7, and whether such a table is valid is finding F-068.
 
 **Working choice.** A block that encloses the address and whose region lies within the region of every block that encloses the address (a least block under inclusion of regions). Where no such block exists, there is no innermost block and the rule fails.
 
@@ -2258,7 +2711,7 @@ Does “catch handler” in the rule for rethrow include a filtered handler? §I
 
 **Ruling.** None yet.
 
-**Clauses.** None yet. No rule written so far uses this definition.
+**Clauses.** [`endfinally.innermost`](rules/endfinally.md#endfinally.innermost)
 
 **Shared definitions.** [`Exceptions.InnermostEnclosing`](definitions.md#Codicil.Exceptions.InnermostEnclosing), [`Exceptions.EndfinallySource`](definitions.md#Codicil.Exceptions.EndfinallySource), [`Exceptions.HandlerEndsNormally`](definitions.md#Codicil.Exceptions.HandlerEndsNormally)
 
@@ -2268,7 +2721,7 @@ Does “catch handler” in the rule for rethrow include a filtered handler? §I
 
 **About.** §I.12.4.2.8.2.8, source, rule 2 (“within an enclosing protected block”); §I.12.4.2.8.2.8, source, rule 3 (“within a protected block that encloses the catch handler or filtered handler”)
 
-In leave source rule 2, an “enclosing protected block” is not said to enclose anything in particular: the protected block under consideration, or the source of the leave? Author 1 raised this; author 2 took the same side without a finding.
+In leave source rule 2, an “enclosing protected block” is not said to enclose anything in particular: the protected block under consideration, or the source of the leave? Author 1 raised this; author 2 took the same side without a finding. By author 1's argument, not proved, the readings differ only on tables that break the nesting rules of §I.12.4.2.7, and whether such a table is valid is finding F-068.
 
 **Working choice.** A protected block whose region contains the region of the protected block under consideration (the one that encloses the source), as rule 3 says outright for a catch handler (“a protected block that encloses the catch handler”).
 
@@ -2278,9 +2731,9 @@ In leave source rule 2, an “enclosing protected block” is not said to enclos
 
 **Ruling.** None yet.
 
-**Clauses.** None yet. No rule written so far uses this definition.
+**Clauses.** [`leave.srcProtected`](rules/leave.md#leave.srcProtected)
 
-**Shared definitions.** [`Exceptions.EnclosingProtected`](definitions.md#Codicil.Exceptions.EnclosingProtected), [`Exceptions.LeaveOutward`](definitions.md#Codicil.Exceptions.LeaveOutward), [`Exceptions.LeaveSource3`](definitions.md#Codicil.Exceptions.LeaveSource3)
+**Shared definitions.** [`Exceptions.EnclosingProtected`](definitions.md#Codicil.Exceptions.EnclosingProtected), [`Exceptions.LeaveOutward`](definitions.md#Codicil.Exceptions.LeaveOutward)
 
 ## F-077
 
@@ -2288,7 +2741,7 @@ In leave source rule 2, an “enclosing protected block” is not said to enclos
 
 **About.** §I.12.4.2.8.2.8, source, rule 3 (“within the associated protected block”) and target, rule 2 (“within the associated catch handler or filtered handler”); §I.12.4.2.7, paragraph 6, bullet 3 (“They mutually protect: the protected blocks are the same”); §III.3.46, Description, the sentence “To ease code generation for exception handlers it is valid from within a catch block to use a leave instruction to transfer control to any instruction within the associated try block.”
 
-When entries mutually protect, they have the same protected block and several handlers. Is each of those handlers “the associated catch handler or filtered handler” of the shared protected block, or only the handler of the same entry? Both authors raised this and answered alike; the worked rule for leave reads it the same way.
+When entries mutually protect, they have the same protected block and several handlers. Is each of those handlers “the associated catch handler or filtered handler” of the shared protected block, or only the handler of the same entry? Both authors raised this and answered alike; the earlier worked rule for leave read it the same way.
 
 **Working choice.** Each of them: a handler is associated with every protected block whose region is the protected region of the handler's entry. A protected block is identified by its region.
 
@@ -2298,9 +2751,9 @@ When entries mutually protect, they have the same protected block and several ha
 
 **Ruling.** None yet.
 
-**Clauses.** None yet. No rule written so far uses this definition.
+**Clauses.** [`leave.tgtProtected`](rules/leave.md#leave.tgtProtected)
 
-**Shared definitions.** [`Exceptions.Block.associatedProtected`](definitions.md#Codicil.Exceptions.Block.associatedProtected), [`Exceptions.LeaveSource3`](definitions.md#Codicil.Exceptions.LeaveSource3), [`Exceptions.LeaveTarget2`](definitions.md#Codicil.Exceptions.LeaveTarget2)
+**Shared definitions.** [`Exceptions.Block.associatedProtected`](definitions.md#Codicil.Exceptions.Block.associatedProtected), [`Exceptions.LeaveTarget2`](definitions.md#Codicil.Exceptions.LeaveTarget2)
 
 ## F-078
 
@@ -2314,11 +2767,11 @@ When entries mutually protect, they have the same protected block and several ha
 
 **Other readings.**
 
-- The permission has priority: a leave from a catch handler to any instruction of its associated protected block is valid, which admits the leave at EX4 of Example 3 and a leave into the middle of a nested protected block. *Effect: it accepts something the working choice rejects.*
+- The permission has priority: a leave from a catch handler to any instruction of its associated protected block is valid, which admits the leave at EX4 of Example 3 and a leave into the middle of a nested protected block. Read to the letter, it also admits a leave to a handler nested in that protected block, and a leave out of a finally handler that is nested in the catch handler, although the sentence before the permission in §III.3.46 says “It is not valid to use a leave instruction to exit a finally block.” *Effect: it accepts something the working choice rejects.*
 
 **Ruling.** None yet.
 
-**Clauses.** None yet. No rule written so far uses this definition.
+**Clauses.** [`leave.srcSealed`](rules/leave.md#leave.srcSealed), [`leave.srcProtected`](rules/leave.md#leave.srcProtected), [`leave.srcCatch`](rules/leave.md#leave.srcCatch), [`leave.tgtHandler`](rules/leave.md#leave.tgtHandler), [`leave.tgtProtected`](rules/leave.md#leave.tgtProtected)
 
 **Shared definitions.** [`Exceptions.LeaveSource3`](definitions.md#Codicil.Exceptions.LeaveSource3), [`Exceptions.LeaveAllowed`](definitions.md#Codicil.Exceptions.LeaveAllowed)
 
@@ -2339,7 +2792,7 @@ When entries mutually protect, they have the same protected block and several ha
 
 **Ruling.** None yet.
 
-**Clauses.** None yet. No rule written so far uses this definition.
+**Clauses.** [`throw.anywhere`](rules/throw.md#throw.anywhere)
 
 **Shared definitions.** [`Exceptions.ThrowSource`](definitions.md#Codicil.Exceptions.ThrowSource), [`Exceptions.HandlerEndsNormally`](definitions.md#Codicil.Exceptions.HandlerEndsNormally)
 
@@ -2360,7 +2813,7 @@ Both authors made a rethrow outside a catch handler, and a jmp out of a protecte
 
 **Ruling.** None yet.
 
-**Clauses.** None yet. No rule written so far uses this definition.
+**Clauses.** [`rethrow.inCatch`](rules/rethrow.md#rethrow.inCatch), [`rethrow.notEmbedded`](rules/rethrow.md#rethrow.notEmbedded), [`rethrow.notInFilter`](rules/rethrow.md#rethrow.notInFilter)
 
 **Shared definitions.** [`Exceptions.RethrowSource`](definitions.md#Codicil.Exceptions.RethrowSource), [`Exceptions.JmpSource`](definitions.md#Codicil.Exceptions.JmpSource)
 
@@ -2421,7 +2874,7 @@ Rule 6 of compatible-with reads "T is an array with rank r and element type V, a
 
 **Ruling.** [R-001](../../RULINGS.md#r-001).
 
-**Clauses.** [`stloc.verifiable`](rules/stloc.md#stloc.verifiable), [`starg.correct`](rules/starg.md#starg.correct), [`starg.verifiable`](rules/starg.md#starg.verifiable), [`box.assignable`](rules/box.md#box.assignable), [`initobj.assignable`](rules/initobj.md#initobj.assignable), [`stfld.correct`](rules/stfld.md#stfld.correct), [`stfld.verifiable`](rules/stfld.md#stfld.verifiable), [`ldobj.assignable`](rules/ldobj.md#ldobj.assignable), [`stind.correct`](rules/stind.md#stind.correct), [`newobj.signature`](rules/newobj.md#newobj.signature), [`newobj.correct`](rules/newobj.md#newobj.correct), [`newobj.verifiable`](rules/newobj.md#newobj.verifiable), [`newobj.virtualTarget`](rules/newobj.md#newobj.virtualTarget), [`newobj.directTarget`](rules/newobj.md#newobj.directTarget), [`stelem.compatible`](rules/stelem.md#stelem.compatible)
+**Clauses.** [`stloc.verifiable`](rules/stloc.md#stloc.verifiable), [`starg.correct`](rules/starg.md#starg.correct), [`starg.verifiable`](rules/starg.md#starg.verifiable), [`box.assignable`](rules/box.md#box.assignable), [`initobj.assignable`](rules/initobj.md#initobj.assignable), [`stfld.correct`](rules/stfld.md#stfld.correct), [`stfld.verifiable`](rules/stfld.md#stfld.verifiable), [`ldobj.assignable`](rules/ldobj.md#ldobj.assignable), [`stind.correct`](rules/stind.md#stind.correct), [`newobj.signature`](rules/newobj.md#newobj.signature), [`newobj.correct`](rules/newobj.md#newobj.correct), [`newobj.verifiable`](rules/newobj.md#newobj.verifiable), [`newobj.virtualTarget`](rules/newobj.md#newobj.virtualTarget), [`newobj.directTarget`](rules/newobj.md#newobj.directTarget), [`stelem.compatible`](rules/stelem.md#stelem.compatible), [`ret.verifiable`](rules/ret.md#ret.verifiable)
 
 **Shared definitions.** [`Types.Reading`](definitions.md#Codicil.Types.Reading), [`Types.Compatible`](definitions.md#Codicil.Types.Compatible), [`Types.vector_not_compatible_general`](definitions.md#Codicil.Types.vector_not_compatible_general)
 
@@ -2441,7 +2894,7 @@ Rule 6 of compatible-with reads "T is an array with rank r and element type V, a
 
 **Ruling.** None yet.
 
-**Clauses.** [`stloc.verifiable`](rules/stloc.md#stloc.verifiable), [`starg.correct`](rules/starg.md#starg.correct), [`starg.verifiable`](rules/starg.md#starg.verifiable), [`box.assignable`](rules/box.md#box.assignable), [`stfld.correct`](rules/stfld.md#stfld.correct), [`stfld.verifiable`](rules/stfld.md#stfld.verifiable), [`stind.correct`](rules/stind.md#stind.correct), [`newobj.correct`](rules/newobj.md#newobj.correct), [`newobj.verifiable`](rules/newobj.md#newobj.verifiable)
+**Clauses.** [`stloc.verifiable`](rules/stloc.md#stloc.verifiable), [`starg.correct`](rules/starg.md#starg.correct), [`starg.verifiable`](rules/starg.md#starg.verifiable), [`box.assignable`](rules/box.md#box.assignable), [`stfld.correct`](rules/stfld.md#stfld.correct), [`stfld.verifiable`](rules/stfld.md#stfld.verifiable), [`stind.correct`](rules/stind.md#stind.correct), [`newobj.correct`](rules/newobj.md#newobj.correct), [`newobj.verifiable`](rules/newobj.md#newobj.verifiable), [`ret.verifiable`](rules/ret.md#ret.verifiable)
 
 **Shared definitions.** [`Types.Assignable`](definitions.md#Codicil.Types.Assignable), [`Types.BoxedConstraintRule`](definitions.md#Codicil.Types.BoxedConstraintRule), [`Types.boxed_param_unmanaged_constraint`](definitions.md#Codicil.Types.boxed_param_unmanaged_constraint), [`Types.boxed_param_not_assignable`](definitions.md#Codicil.Types.boxed_param_not_assignable)
 
@@ -2544,7 +2997,7 @@ Do two types that have a least upper bound under verifier-assignable-to always m
 
 **Ruling.** None yet.
 
-**Clauses.** [`stloc.verifiable`](rules/stloc.md#stloc.verifiable), [`starg.correct`](rules/starg.md#starg.correct), [`starg.verifiable`](rules/starg.md#starg.verifiable), [`box.boxable`](rules/box.md#box.boxable), [`box.assignable`](rules/box.md#box.assignable), [`isinst.target`](rules/isinst.md#isinst.target), [`stfld.correct`](rules/stfld.md#stfld.correct), [`stfld.verifiable`](rules/stfld.md#stfld.verifiable), [`stind.correct`](rules/stind.md#stind.correct), [`newobj.correct`](rules/newobj.md#newobj.correct), [`newobj.verifiable`](rules/newobj.md#newobj.verifiable), [`stelem.element`](rules/stelem.md#stelem.element), [`stelem.reference`](rules/stelem.md#stelem.reference), [`stelem.compatible`](rules/stelem.md#stelem.compatible)
+**Clauses.** [`stloc.verifiable`](rules/stloc.md#stloc.verifiable), [`starg.correct`](rules/starg.md#starg.correct), [`starg.verifiable`](rules/starg.md#starg.verifiable), [`box.boxable`](rules/box.md#box.boxable), [`box.assignable`](rules/box.md#box.assignable), [`isinst.target`](rules/isinst.md#isinst.target), [`stfld.correct`](rules/stfld.md#stfld.correct), [`stfld.verifiable`](rules/stfld.md#stfld.verifiable), [`stind.correct`](rules/stind.md#stind.correct), [`newobj.correct`](rules/newobj.md#newobj.correct), [`newobj.verifiable`](rules/newobj.md#newobj.verifiable), [`stelem.element`](rules/stelem.md#stelem.element), [`stelem.reference`](rules/stelem.md#stelem.reference), [`stelem.compatible`](rules/stelem.md#stelem.compatible), [`ret.verifiable`](rules/ret.md#ret.verifiable)
 
 **Shared definitions.** [`Types.Reference`](definitions.md#Codicil.Types.Reference), [`Types.Compatible`](definitions.md#Codicil.Types.Compatible), [`Types.Verifier`](definitions.md#Codicil.Types.Verifier)
 
@@ -2564,7 +3017,7 @@ Rule 2 of the reduced type reads "Otherwise, the reduced type is itself." For an
 
 **Ruling.** None yet.
 
-**Clauses.** [`ldloca.result`](rules/ldloca.md#ldloca.result), [`stloc.verifiable`](rules/stloc.md#stloc.verifiable), [`ldarg.result`](rules/ldarg.md#ldarg.result), [`ldarga.result`](rules/ldarga.md#ldarga.result), [`starg.correct`](rules/starg.md#starg.correct), [`starg.verifiable`](rules/starg.md#starg.verifiable), [`box.assignable`](rules/box.md#box.assignable), [`initobj.assignable`](rules/initobj.md#initobj.assignable), [`ldflda.result`](rules/ldflda.md#ldflda.result), [`ldsfld.result`](rules/ldsfld.md#ldsfld.result), [`stfld.correct`](rules/stfld.md#stfld.correct), [`stfld.verifiable`](rules/stfld.md#stfld.verifiable), [`ldobj.assignable`](rules/ldobj.md#ldobj.assignable), [`ldobj.result`](rules/ldobj.md#ldobj.result), [`stind.correct`](rules/stind.md#stind.correct), [`stind.suffix`](rules/stind.md#stind.suffix), [`newobj.signature`](rules/newobj.md#newobj.signature), [`newobj.correct`](rules/newobj.md#newobj.correct), [`newobj.verifiable`](rules/newobj.md#newobj.verifiable), [`stelem.compatible`](rules/stelem.md#stelem.compatible), [`ldind.assignable`](rules/ldind.md#ldind.assignable)
+**Clauses.** [`ldloca.result`](rules/ldloca.md#ldloca.result), [`stloc.verifiable`](rules/stloc.md#stloc.verifiable), [`ldarg.result`](rules/ldarg.md#ldarg.result), [`ldarga.result`](rules/ldarga.md#ldarga.result), [`starg.correct`](rules/starg.md#starg.correct), [`starg.verifiable`](rules/starg.md#starg.verifiable), [`box.assignable`](rules/box.md#box.assignable), [`initobj.assignable`](rules/initobj.md#initobj.assignable), [`ldflda.result`](rules/ldflda.md#ldflda.result), [`ldsfld.result`](rules/ldsfld.md#ldsfld.result), [`stfld.correct`](rules/stfld.md#stfld.correct), [`stfld.verifiable`](rules/stfld.md#stfld.verifiable), [`ldobj.assignable`](rules/ldobj.md#ldobj.assignable), [`ldobj.result`](rules/ldobj.md#ldobj.result), [`stind.correct`](rules/stind.md#stind.correct), [`stind.suffix`](rules/stind.md#stind.suffix), [`newobj.signature`](rules/newobj.md#newobj.signature), [`newobj.correct`](rules/newobj.md#newobj.correct), [`newobj.verifiable`](rules/newobj.md#newobj.verifiable), [`stelem.compatible`](rules/stelem.md#stelem.compatible), [`ret.verifiable`](rules/ret.md#ret.verifiable), [`ldind.assignable`](rules/ldind.md#ldind.assignable)
 
 **Shared definitions.** [`Types.Reduced`](definitions.md#Codicil.Types.Reduced), [`Types.Pointee`](definitions.md#Codicil.Types.Pointee), [`Types.Verification`](definitions.md#Codicil.Types.Verification)
 
@@ -2584,7 +3037,7 @@ Only compatible-with is said to be the smallest relation closed under its rules.
 
 **Ruling.** None yet.
 
-**Clauses.** [`stloc.verifiable`](rules/stloc.md#stloc.verifiable), [`starg.correct`](rules/starg.md#starg.correct), [`starg.verifiable`](rules/starg.md#starg.verifiable), [`box.assignable`](rules/box.md#box.assignable), [`initobj.assignable`](rules/initobj.md#initobj.assignable), [`ldflda.suits`](rules/ldflda.md#ldflda.suits), [`ldflda.has`](rules/ldflda.md#ldflda.has), [`stfld.suits`](rules/stfld.md#stfld.suits), [`stfld.correct`](rules/stfld.md#stfld.correct), [`stfld.has`](rules/stfld.md#stfld.has), [`stfld.verifiable`](rules/stfld.md#stfld.verifiable), [`ldobj.assignable`](rules/ldobj.md#ldobj.assignable), [`stind.correct`](rules/stind.md#stind.correct), [`stind.suffix`](rules/stind.md#stind.suffix), [`newobj.signature`](rules/newobj.md#newobj.signature), [`newobj.correct`](rules/newobj.md#newobj.correct), [`newobj.verifiable`](rules/newobj.md#newobj.verifiable), [`newobj.virtualTarget`](rules/newobj.md#newobj.virtualTarget), [`newobj.directTarget`](rules/newobj.md#newobj.directTarget), [`stelem.compatible`](rules/stelem.md#stelem.compatible), [`ldind.assignable`](rules/ldind.md#ldind.assignable)
+**Clauses.** [`stloc.verifiable`](rules/stloc.md#stloc.verifiable), [`starg.correct`](rules/starg.md#starg.correct), [`starg.verifiable`](rules/starg.md#starg.verifiable), [`box.assignable`](rules/box.md#box.assignable), [`initobj.assignable`](rules/initobj.md#initobj.assignable), [`ldflda.suits`](rules/ldflda.md#ldflda.suits), [`ldflda.has`](rules/ldflda.md#ldflda.has), [`stfld.suits`](rules/stfld.md#stfld.suits), [`stfld.correct`](rules/stfld.md#stfld.correct), [`stfld.has`](rules/stfld.md#stfld.has), [`stfld.verifiable`](rules/stfld.md#stfld.verifiable), [`ldobj.assignable`](rules/ldobj.md#ldobj.assignable), [`stind.correct`](rules/stind.md#stind.correct), [`stind.suffix`](rules/stind.md#stind.suffix), [`newobj.signature`](rules/newobj.md#newobj.signature), [`newobj.correct`](rules/newobj.md#newobj.correct), [`newobj.verifiable`](rules/newobj.md#newobj.verifiable), [`newobj.virtualTarget`](rules/newobj.md#newobj.virtualTarget), [`newobj.directTarget`](rules/newobj.md#newobj.directTarget), [`stelem.compatible`](rules/stelem.md#stelem.compatible), [`ret.verifiable`](rules/ret.md#ret.verifiable), [`ldind.assignable`](rules/ldind.md#ldind.assignable)
 
 **Shared definitions.** [`Types.Compatible`](definitions.md#Codicil.Types.Compatible), [`Types.Assignable`](definitions.md#Codicil.Types.Assignable), [`Types.Verifier`](definitions.md#Codicil.Types.Verifier), [`Types.Decide.decide`](definitions.md#Codicil.Types.Decide.decide), [`Types.Decide.Universe.judge`](definitions.md#Codicil.Types.Decide.Universe.judge), [`Types.Decide.Local.answer`](definitions.md#Codicil.Types.Decide.Local.answer), [`Types.Decide.Local.test`](definitions.md#Codicil.Types.Decide.Local.test), [`Types.Decide.Universe.UniverseCloses`](definitions.md#Codicil.Types.Decide.Universe.UniverseCloses), [`Types.Decide.Universe.Suffices`](definitions.md#Codicil.Types.Decide.Universe.Suffices), [`Types.Decide.Universe.GoalsClose`](definitions.md#Codicil.Types.Decide.Universe.GoalsClose), [`Types.Decide.Universe.UpsFlat`](definitions.md#Codicil.Types.Decide.Universe.UpsFlat), [`Types.Decide.Local.Adequate`](definitions.md#Codicil.Types.Decide.Local.Adequate), [`Types.Decide.Local.conclusive`](definitions.md#Codicil.Types.Decide.Local.conclusive)
 
@@ -2626,7 +3079,7 @@ Rule 8 of verifier-assignable-to reads "T is boxed X for a generic parameter X a
 
 **Ruling.** None yet.
 
-**Clauses.** [`stloc.verifiable`](rules/stloc.md#stloc.verifiable), [`starg.correct`](rules/starg.md#starg.correct), [`starg.verifiable`](rules/starg.md#starg.verifiable), [`box.assignable`](rules/box.md#box.assignable), [`ldflda.has`](rules/ldflda.md#ldflda.has), [`stfld.correct`](rules/stfld.md#stfld.correct), [`stfld.has`](rules/stfld.md#stfld.has), [`stfld.verifiable`](rules/stfld.md#stfld.verifiable), [`stind.correct`](rules/stind.md#stind.correct), [`newobj.correct`](rules/newobj.md#newobj.correct), [`newobj.verifiable`](rules/newobj.md#newobj.verifiable), [`newobj.virtualTarget`](rules/newobj.md#newobj.virtualTarget), [`newobj.directTarget`](rules/newobj.md#newobj.directTarget)
+**Clauses.** [`stloc.verifiable`](rules/stloc.md#stloc.verifiable), [`starg.correct`](rules/starg.md#starg.correct), [`starg.verifiable`](rules/starg.md#starg.verifiable), [`box.assignable`](rules/box.md#box.assignable), [`ldflda.has`](rules/ldflda.md#ldflda.has), [`stfld.correct`](rules/stfld.md#stfld.correct), [`stfld.has`](rules/stfld.md#stfld.has), [`stfld.verifiable`](rules/stfld.md#stfld.verifiable), [`stind.correct`](rules/stind.md#stind.correct), [`newobj.correct`](rules/newobj.md#newobj.correct), [`newobj.verifiable`](rules/newobj.md#newobj.verifiable), [`newobj.virtualTarget`](rules/newobj.md#newobj.virtualTarget), [`newobj.directTarget`](rules/newobj.md#newobj.directTarget), [`ret.verifiable`](rules/ret.md#ret.verifiable)
 
 **Shared definitions.** [`Types.Verifier`](definitions.md#Codicil.Types.Verifier)
 
@@ -2646,7 +3099,7 @@ A generic parameter has no direct base class and no directly implemented interfa
 
 **Ruling.** None yet.
 
-**Clauses.** [`stloc.verifiable`](rules/stloc.md#stloc.verifiable), [`starg.correct`](rules/starg.md#starg.correct), [`starg.verifiable`](rules/starg.md#starg.verifiable), [`box.assignable`](rules/box.md#box.assignable), [`stfld.correct`](rules/stfld.md#stfld.correct), [`stfld.verifiable`](rules/stfld.md#stfld.verifiable), [`stind.correct`](rules/stind.md#stind.correct), [`newobj.correct`](rules/newobj.md#newobj.correct), [`newobj.verifiable`](rules/newobj.md#newobj.verifiable), [`newobj.virtualTarget`](rules/newobj.md#newobj.virtualTarget), [`newobj.directTarget`](rules/newobj.md#newobj.directTarget)
+**Clauses.** [`stloc.verifiable`](rules/stloc.md#stloc.verifiable), [`starg.correct`](rules/starg.md#starg.correct), [`starg.verifiable`](rules/starg.md#starg.verifiable), [`box.assignable`](rules/box.md#box.assignable), [`stfld.correct`](rules/stfld.md#stfld.correct), [`stfld.verifiable`](rules/stfld.md#stfld.verifiable), [`stind.correct`](rules/stind.md#stind.correct), [`newobj.correct`](rules/newobj.md#newobj.correct), [`newobj.verifiable`](rules/newobj.md#newobj.verifiable), [`newobj.virtualTarget`](rules/newobj.md#newobj.virtualTarget), [`newobj.directTarget`](rules/newobj.md#newobj.directTarget), [`ret.verifiable`](rules/ret.md#ret.verifiable)
 
 **Shared definitions.** [`Types.Verifier`](definitions.md#Codicil.Types.Verifier)
 
@@ -2686,7 +3139,7 @@ Rule 3 of method-signature compatible-with relates "each parameter type of P of 
 
 **Ruling.** None yet.
 
-**Clauses.** [`stloc.verifiable`](rules/stloc.md#stloc.verifiable), [`starg.correct`](rules/starg.md#starg.correct), [`starg.verifiable`](rules/starg.md#starg.verifiable), [`box.assignable`](rules/box.md#box.assignable), [`initobj.assignable`](rules/initobj.md#initobj.assignable), [`stfld.correct`](rules/stfld.md#stfld.correct), [`stfld.verifiable`](rules/stfld.md#stfld.verifiable), [`ldobj.assignable`](rules/ldobj.md#ldobj.assignable), [`stind.correct`](rules/stind.md#stind.correct), [`newobj.signature`](rules/newobj.md#newobj.signature), [`newobj.correct`](rules/newobj.md#newobj.correct), [`newobj.verifiable`](rules/newobj.md#newobj.verifiable), [`stelem.compatible`](rules/stelem.md#stelem.compatible)
+**Clauses.** [`stloc.verifiable`](rules/stloc.md#stloc.verifiable), [`starg.correct`](rules/starg.md#starg.correct), [`starg.verifiable`](rules/starg.md#starg.verifiable), [`box.assignable`](rules/box.md#box.assignable), [`initobj.assignable`](rules/initobj.md#initobj.assignable), [`stfld.correct`](rules/stfld.md#stfld.correct), [`stfld.verifiable`](rules/stfld.md#stfld.verifiable), [`ldobj.assignable`](rules/ldobj.md#ldobj.assignable), [`stind.correct`](rules/stind.md#stind.correct), [`newobj.signature`](rules/newobj.md#newobj.signature), [`newobj.correct`](rules/newobj.md#newobj.correct), [`newobj.verifiable`](rules/newobj.md#newobj.verifiable), [`stelem.compatible`](rules/stelem.md#stelem.compatible), [`ret.verifiable`](rules/ret.md#ret.verifiable)
 
 **Shared definitions.** [`Newobj.Each`](definitions.md#Codicil.Newobj.Each), [`Types.Compatible`](definitions.md#Codicil.Types.Compatible)
 
@@ -2707,7 +3160,7 @@ The augments document changes item iv of §I.8.7 so that only whether a calling 
 
 **Ruling.** None yet.
 
-**Clauses.** [`stloc.verifiable`](rules/stloc.md#stloc.verifiable), [`starg.correct`](rules/starg.md#starg.correct), [`starg.verifiable`](rules/starg.md#starg.verifiable), [`box.assignable`](rules/box.md#box.assignable), [`initobj.assignable`](rules/initobj.md#initobj.assignable), [`stfld.correct`](rules/stfld.md#stfld.correct), [`stfld.verifiable`](rules/stfld.md#stfld.verifiable), [`ldobj.assignable`](rules/ldobj.md#ldobj.assignable), [`stind.correct`](rules/stind.md#stind.correct), [`newobj.signature`](rules/newobj.md#newobj.signature), [`newobj.correct`](rules/newobj.md#newobj.correct), [`newobj.verifiable`](rules/newobj.md#newobj.verifiable), [`stelem.compatible`](rules/stelem.md#stelem.compatible)
+**Clauses.** [`stloc.verifiable`](rules/stloc.md#stloc.verifiable), [`starg.correct`](rules/starg.md#starg.correct), [`starg.verifiable`](rules/starg.md#starg.verifiable), [`box.assignable`](rules/box.md#box.assignable), [`initobj.assignable`](rules/initobj.md#initobj.assignable), [`stfld.correct`](rules/stfld.md#stfld.correct), [`stfld.verifiable`](rules/stfld.md#stfld.verifiable), [`ldobj.assignable`](rules/ldobj.md#ldobj.assignable), [`stind.correct`](rules/stind.md#stind.correct), [`newobj.signature`](rules/newobj.md#newobj.signature), [`newobj.correct`](rules/newobj.md#newobj.correct), [`newobj.verifiable`](rules/newobj.md#newobj.verifiable), [`stelem.compatible`](rules/stelem.md#stelem.compatible), [`ret.verifiable`](rules/ret.md#ret.verifiable)
 
 **Shared definitions.** [`Newobj.Each`](definitions.md#Codicil.Newobj.Each), [`Types.Ty`](definitions.md#Codicil.Types.Ty), [`Types.Compatible`](definitions.md#Codicil.Types.Compatible)
 
@@ -2728,7 +3181,7 @@ Rule 6 of verifier-assignable-to reads "T is boxed V and U is the immediate base
 
 **Ruling.** None yet.
 
-**Clauses.** [`stloc.verifiable`](rules/stloc.md#stloc.verifiable), [`starg.correct`](rules/starg.md#starg.correct), [`starg.verifiable`](rules/starg.md#starg.verifiable), [`box.assignable`](rules/box.md#box.assignable), [`stfld.correct`](rules/stfld.md#stfld.correct), [`stfld.verifiable`](rules/stfld.md#stfld.verifiable), [`stind.correct`](rules/stind.md#stind.correct), [`newobj.correct`](rules/newobj.md#newobj.correct), [`newobj.verifiable`](rules/newobj.md#newobj.verifiable), [`newobj.virtualTarget`](rules/newobj.md#newobj.virtualTarget), [`newobj.directTarget`](rules/newobj.md#newobj.directTarget)
+**Clauses.** [`stloc.verifiable`](rules/stloc.md#stloc.verifiable), [`starg.correct`](rules/starg.md#starg.correct), [`starg.verifiable`](rules/starg.md#starg.verifiable), [`box.assignable`](rules/box.md#box.assignable), [`stfld.correct`](rules/stfld.md#stfld.correct), [`stfld.verifiable`](rules/stfld.md#stfld.verifiable), [`stind.correct`](rules/stind.md#stind.correct), [`newobj.correct`](rules/newobj.md#newobj.correct), [`newobj.verifiable`](rules/newobj.md#newobj.verifiable), [`newobj.virtualTarget`](rules/newobj.md#newobj.virtualTarget), [`newobj.directTarget`](rules/newobj.md#newobj.directTarget), [`ret.verifiable`](rules/ret.md#ret.verifiable)
 
 **Shared definitions.** [`Types.DirectBase`](definitions.md#Codicil.Types.DirectBase), [`Types.Verifier`](definitions.md#Codicil.Types.Verifier)
 
@@ -2748,7 +3201,7 @@ The note to rule 1 of method-signature compatible-with says that variables whose
 
 **Ruling.** None yet.
 
-**Clauses.** [`stloc.verifiable`](rules/stloc.md#stloc.verifiable), [`starg.correct`](rules/starg.md#starg.correct), [`starg.verifiable`](rules/starg.md#starg.verifiable), [`box.assignable`](rules/box.md#box.assignable), [`initobj.assignable`](rules/initobj.md#initobj.assignable), [`stfld.correct`](rules/stfld.md#stfld.correct), [`stfld.verifiable`](rules/stfld.md#stfld.verifiable), [`ldobj.assignable`](rules/ldobj.md#ldobj.assignable), [`stind.correct`](rules/stind.md#stind.correct), [`newobj.signature`](rules/newobj.md#newobj.signature), [`newobj.correct`](rules/newobj.md#newobj.correct), [`newobj.verifiable`](rules/newobj.md#newobj.verifiable), [`stelem.compatible`](rules/stelem.md#stelem.compatible)
+**Clauses.** [`stloc.verifiable`](rules/stloc.md#stloc.verifiable), [`starg.correct`](rules/starg.md#starg.correct), [`starg.verifiable`](rules/starg.md#starg.verifiable), [`box.assignable`](rules/box.md#box.assignable), [`initobj.assignable`](rules/initobj.md#initobj.assignable), [`stfld.correct`](rules/stfld.md#stfld.correct), [`stfld.verifiable`](rules/stfld.md#stfld.verifiable), [`ldobj.assignable`](rules/ldobj.md#ldobj.assignable), [`stind.correct`](rules/stind.md#stind.correct), [`newobj.signature`](rules/newobj.md#newobj.signature), [`newobj.correct`](rules/newobj.md#newobj.correct), [`newobj.verifiable`](rules/newobj.md#newobj.verifiable), [`stelem.compatible`](rules/stelem.md#stelem.compatible), [`ret.verifiable`](rules/ret.md#ret.verifiable)
 
 **Shared definitions.** [`Types.Ty`](definitions.md#Codicil.Types.Ty), [`Types.Compatible`](definitions.md#Codicil.Types.Compatible)
 
@@ -2768,7 +3221,7 @@ Rule 4 of method-signature compatible-with compares the return types by assignab
 
 **Ruling.** None yet.
 
-**Clauses.** [`stloc.verifiable`](rules/stloc.md#stloc.verifiable), [`starg.correct`](rules/starg.md#starg.correct), [`starg.verifiable`](rules/starg.md#starg.verifiable), [`box.assignable`](rules/box.md#box.assignable), [`initobj.assignable`](rules/initobj.md#initobj.assignable), [`stfld.correct`](rules/stfld.md#stfld.correct), [`stfld.verifiable`](rules/stfld.md#stfld.verifiable), [`ldobj.assignable`](rules/ldobj.md#ldobj.assignable), [`stind.correct`](rules/stind.md#stind.correct), [`newobj.signature`](rules/newobj.md#newobj.signature), [`newobj.correct`](rules/newobj.md#newobj.correct), [`newobj.verifiable`](rules/newobj.md#newobj.verifiable), [`stelem.compatible`](rules/stelem.md#stelem.compatible)
+**Clauses.** [`stloc.verifiable`](rules/stloc.md#stloc.verifiable), [`starg.correct`](rules/starg.md#starg.correct), [`starg.verifiable`](rules/starg.md#starg.verifiable), [`box.assignable`](rules/box.md#box.assignable), [`initobj.assignable`](rules/initobj.md#initobj.assignable), [`stfld.correct`](rules/stfld.md#stfld.correct), [`stfld.verifiable`](rules/stfld.md#stfld.verifiable), [`ldobj.assignable`](rules/ldobj.md#ldobj.assignable), [`stind.correct`](rules/stind.md#stind.correct), [`newobj.signature`](rules/newobj.md#newobj.signature), [`newobj.correct`](rules/newobj.md#newobj.correct), [`newobj.verifiable`](rules/newobj.md#newobj.verifiable), [`stelem.compatible`](rules/stelem.md#stelem.compatible), [`ret.verifiable`](rules/ret.md#ret.verifiable)
 
 **Shared definitions.** [`Types.Ty`](definitions.md#Codicil.Types.Ty), [`Types.Compatible`](definitions.md#Codicil.Types.Compatible)
 
@@ -2808,7 +3261,7 @@ The informative text says that method signatures are not storage types. How does
 
 **Ruling.** None yet.
 
-**Clauses.** [`stloc.verifiable`](rules/stloc.md#stloc.verifiable), [`starg.correct`](rules/starg.md#starg.correct), [`starg.verifiable`](rules/starg.md#starg.verifiable), [`box.assignable`](rules/box.md#box.assignable), [`initobj.assignable`](rules/initobj.md#initobj.assignable), [`stfld.correct`](rules/stfld.md#stfld.correct), [`stfld.verifiable`](rules/stfld.md#stfld.verifiable), [`ldobj.assignable`](rules/ldobj.md#ldobj.assignable), [`stind.correct`](rules/stind.md#stind.correct), [`newobj.signature`](rules/newobj.md#newobj.signature), [`newobj.correct`](rules/newobj.md#newobj.correct), [`newobj.verifiable`](rules/newobj.md#newobj.verifiable), [`stelem.compatible`](rules/stelem.md#stelem.compatible)
+**Clauses.** [`stloc.verifiable`](rules/stloc.md#stloc.verifiable), [`starg.correct`](rules/starg.md#starg.correct), [`starg.verifiable`](rules/starg.md#starg.verifiable), [`box.assignable`](rules/box.md#box.assignable), [`initobj.assignable`](rules/initobj.md#initobj.assignable), [`stfld.correct`](rules/stfld.md#stfld.correct), [`stfld.verifiable`](rules/stfld.md#stfld.verifiable), [`ldobj.assignable`](rules/ldobj.md#ldobj.assignable), [`stind.correct`](rules/stind.md#stind.correct), [`newobj.signature`](rules/newobj.md#newobj.signature), [`newobj.correct`](rules/newobj.md#newobj.correct), [`newobj.verifiable`](rules/newobj.md#newobj.verifiable), [`stelem.compatible`](rules/stelem.md#stelem.compatible), [`ret.verifiable`](rules/ret.md#ret.verifiable)
 
 **Shared definitions.** [`Types.Location`](definitions.md#Codicil.Types.Location)
 
@@ -2850,7 +3303,7 @@ The built-in value types of Table I.1 are types of the class library. The texts 
 
 **Ruling.** None yet.
 
-**Clauses.** [`stloc.verifiable`](rules/stloc.md#stloc.verifiable), [`starg.correct`](rules/starg.md#starg.correct), [`starg.verifiable`](rules/starg.md#starg.verifiable), [`box.assignable`](rules/box.md#box.assignable), [`initobj.assignable`](rules/initobj.md#initobj.assignable), [`stfld.correct`](rules/stfld.md#stfld.correct), [`stfld.verifiable`](rules/stfld.md#stfld.verifiable), [`ldobj.assignable`](rules/ldobj.md#ldobj.assignable), [`stind.correct`](rules/stind.md#stind.correct), [`newobj.signature`](rules/newobj.md#newobj.signature), [`newobj.correct`](rules/newobj.md#newobj.correct), [`newobj.verifiable`](rules/newobj.md#newobj.verifiable), [`stelem.compatible`](rules/stelem.md#stelem.compatible)
+**Clauses.** [`stloc.verifiable`](rules/stloc.md#stloc.verifiable), [`starg.correct`](rules/starg.md#starg.correct), [`starg.verifiable`](rules/starg.md#starg.verifiable), [`box.assignable`](rules/box.md#box.assignable), [`initobj.assignable`](rules/initobj.md#initobj.assignable), [`stfld.correct`](rules/stfld.md#stfld.correct), [`stfld.verifiable`](rules/stfld.md#stfld.verifiable), [`ldobj.assignable`](rules/ldobj.md#ldobj.assignable), [`stind.correct`](rules/stind.md#stind.correct), [`newobj.signature`](rules/newobj.md#newobj.signature), [`newobj.correct`](rules/newobj.md#newobj.correct), [`newobj.verifiable`](rules/newobj.md#newobj.verifiable), [`stelem.compatible`](rules/stelem.md#stelem.compatible), [`ret.verifiable`](rules/ret.md#ret.verifiable)
 
 **Shared definitions.** [`Types.Compatible`](definitions.md#Codicil.Types.Compatible)
 

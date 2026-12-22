@@ -175,7 +175,8 @@ separate the three options.
 **The question.** Table III.4 has a box for two object references. Its list does not name
 `cgt.un`, and its footnote does. Is `cgt.un` allowed there? No rule of this batch
 depends on the answer. Nor does any rule of the first slice, the first group of instructions the
-project covers.
+project covers. (The branches `bge`, `bgt`, `ble` and `blt` of the later batch
+[`branches`](branches.md) cite F-134, for the other question it asks, on two managed pointers.)
 
 **The text.** The box lists `beq[.s]`, `bne.un[.s]` and `ceq`, with the mark 2.
 
@@ -217,9 +218,11 @@ admitted. It does not settle what the instruction computes. If neither object re
 
 **In the library meanwhile.** Option 1. The definition `CompareBox.Admits` in
 `Codicil/Tables/Numeric.lean` states it, and an example there checks it. The box keeps the
-printed list and the footnote mark as data. F-134 is not cited by any clause, because no rule
-reads the box for `cgt.un`. The finding also asks whether the signed ordered comparisons are
-allowed on two managed pointers, and records a narrower reading of the box for them.
+printed list and the footnote mark as data. No clause cites F-134 for `cgt.un`, because no rule
+reads the box for that instruction. The finding also asks whether the signed ordered comparisons are
+allowed on two managed pointers, and records a narrower reading of the box for them. The branches
+`bge`, `bgt`, `ble` and `blt`, written since, depend on that, and their clause `table` cites the
+finding.
 
 ## Part 2. Two differences that existing decisions cover
 
@@ -361,7 +364,7 @@ no clause cites the finding; its text says why.
 | F-131 | May a managed pointer be converted other than by `conv.u`? | author 2 | `conv` |
 | F-132 | Does `conv.u2` extend by zeros or by the sign? | both | pending |
 | F-133 | Is a shift by exactly the width unspecified? | author 2 | pending |
-| F-134 | Is `cgt.un` allowed on two object references, and are the signed ordered comparisons allowed on two managed pointers? | both | pending |
+| F-134 | Is `cgt.un` allowed on two object references, and are the signed ordered comparisons allowed on two managed pointers? | both | none in this batch; `bge`, `bgt`, `ble` and `blt` of the batch `branches` |
 | F-135 | May `conv.r.un` take a floating-point value? | author 2 | pending |
 | F-136 | Does "Sign extend" in Table III.8 hold for `conv.ovf.i8.un`? | author 2 | pending |
 | F-137 | Can `conv.u` of a managed pointer throw? | author 2 | pending |
@@ -432,7 +435,9 @@ stack shall contain exactly one item (of type int32)." (§III.3.34). On those wo
 whose sections settle it, only the kind of rejection changes. For two the text does not settle the
 matter: `brtrue`, whose section speaks of "value (of type native int)" (§III.3.18), and `switch`,
 whose section gives no type for its value (§III.3.66). `endfilter`, `brtrue` and `switch` all belong
-to the batch `branches`, and the question is to be checked again there.
+to the batch `branches`. The question has been checked again there, against the rules for the three:
+`endfilter` rejects the `native int` and accepts the `int32`, and `brtrue` and `switch` accept both
+([the batch `branches`, Part 7](branches.md#three-findings-of-numeric)).
 
 **The findings of the shared definitions.** The rules use the shared definitions on types, which
 rest on findings of their own. [`docs/rule-format.md`](../rule-format.md), section 6, says when a

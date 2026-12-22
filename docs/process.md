@@ -109,7 +109,9 @@ The ground of the decision: the two authors of the definitions on exception hand
 wrote where a `leave` may go without seeing those findings or the worked rule, each met
 the question of F-020 alone, and it became question 8 of
 [`DIFFERENCES.md`](../DIFFERENCES.md). What the rule for `leave` says beyond where it may
-go, no author has written yet.
+go, the authors of `branches` have now written, without seeing that worked rule. The rule
+reconciled from their drafts has replaced it ([the differences](differences/branches.md),
+Part 8).
 
 The authors of the batch `calls-prefixes` are given the same five modules, so that a rule
 can say whether an instruction lies in a protected block, a filter or a handler. They
@@ -362,8 +364,8 @@ specification library. Work on it starts when the first batch of rules for the f
 slice has been reconciled and the maintainer says so. It ships with milestone 2.
 
 **The batches of the first slice.** The rules for the first slice are to be drafted
-in six batches, each by two authors as in section 2. Four have been drafted and reconciled:
-the first three and `objects`. The other two have not. The
+in six batches, each by two authors as in section 2. Five have been drafted and reconciled: all
+but `calls-prefixes`. The
 maintainer decided on 2026-12-20 that the batches may start once three things are
 true:
 
@@ -403,7 +405,10 @@ true:
    `loads-stores`, the rule for an instruction with its prefixes does not yet include
    these families.
 4. `branches`: `br`, the conditional branches, `switch`, `ret`, `leave`, `throw`,
-   `rethrow`, `endfilter` and `endfinally`.
+   `rethrow`, `endfilter` and `endfinally`: twenty families. **Drafted and reconciled:**
+   [the differences](differences/branches.md). One question of reading awaits the maintainer's
+   decision. The rule for an instruction with its prefixes includes `leave`, whose rule reads no type.
+   As with `loads-stores`, it does not yet include the other nineteen.
 5. `objects`: `box`, `initobj`, `isinst`, `ldflda`, `ldsfld`, `stfld`, `ldobj`, the
    `ldind` and `stind` instructions, `newarr`, `newobj`, `stelem.ref` and `ldtoken`. Of the
    `stind` instructions the first slice has `stind.i4` and `stind.i8`. **Drafted and
@@ -413,7 +418,7 @@ true:
 6. `calls-prefixes`: `call`, `callvirt` and the prefixes `constrained.`, `no.`,
    `readonly.`, `tail.`, `unaligned.` and `volatile.`.
 
-Each batch is reconciled as those four were (section 3), and its questions of
+Each batch is reconciled as those five were (section 3), and its questions of
 reading go to the maintainer. A later batch does not wait for the answers unless it
 depends on one.
 

@@ -1,11 +1,11 @@
 Codicil audit
 Lean 4.37.1
 
-Declarations checked: 12568 (5338 theorems, compiler-generated ones included).
-Source files scanned: 82.
+Declarations checked: 14515 (6000 theorems, compiler-generated ones included).
+Source files scanned: 102.
 Allowed axioms: [propext, Classical.choice, Quot.sound].
 
-#print axioms, for each of the 795 theorems written in the source:
+#print axioms, for each of the 928 theorems written in the source:
 
 'Codicil.Add.crossVerdict' depends on axioms: [propext]
 'Codicil.Add.eachClauseOnce' depends on axioms: [propext]
@@ -13,6 +13,41 @@ Allowed axioms: [propext, Classical.choice, Quot.sound].
 'Codicil.Add.noStrayClause' depends on axioms: [propext]
 'Codicil.Add.sourced' depends on axioms: [propext]
 'Codicil.Add.wellKinded' depends on axioms: [propext, Classical.choice]
+'Codicil.Beq.crossVerdict' depends on axioms: [propext]
+'Codicil.Beq.eachClauseOnce' depends on axioms: [propext]
+'Codicil.Beq.findingsCited' depends on axioms: [propext]
+'Codicil.Beq.noStrayClause' depends on axioms: [propext]
+'Codicil.Beq.rule_shared' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Codicil.Beq.sourced' depends on axioms: [propext]
+'Codicil.Beq.wellKinded' depends on axioms: [propext, Classical.choice]
+'Codicil.Bge.crossVerdict' depends on axioms: [propext]
+'Codicil.Bge.eachClauseOnce' depends on axioms: [propext]
+'Codicil.Bge.findingsCited' depends on axioms: [propext]
+'Codicil.Bge.noStrayClause' depends on axioms: [propext]
+'Codicil.Bge.rule_shared' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Codicil.Bge.sourced' depends on axioms: [propext]
+'Codicil.Bge.wellKinded' depends on axioms: [propext, Classical.choice]
+'Codicil.BgeUn.crossVerdict' depends on axioms: [propext]
+'Codicil.BgeUn.eachClauseOnce' depends on axioms: [propext]
+'Codicil.BgeUn.findingsCited' depends on axioms: [propext]
+'Codicil.BgeUn.noStrayClause' depends on axioms: [propext]
+'Codicil.BgeUn.rule_shared' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Codicil.BgeUn.sourced' depends on axioms: [propext]
+'Codicil.BgeUn.wellKinded' depends on axioms: [propext, Classical.choice]
+'Codicil.Bgt.crossVerdict' depends on axioms: [propext]
+'Codicil.Bgt.eachClauseOnce' depends on axioms: [propext]
+'Codicil.Bgt.findingsCited' depends on axioms: [propext]
+'Codicil.Bgt.noStrayClause' depends on axioms: [propext]
+'Codicil.Bgt.rule_shared' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Codicil.Bgt.sourced' depends on axioms: [propext]
+'Codicil.Bgt.wellKinded' depends on axioms: [propext, Classical.choice]
+'Codicil.BgtUn.crossVerdict' depends on axioms: [propext]
+'Codicil.BgtUn.eachClauseOnce' depends on axioms: [propext]
+'Codicil.BgtUn.findingsCited' depends on axioms: [propext]
+'Codicil.BgtUn.noStrayClause' depends on axioms: [propext]
+'Codicil.BgtUn.rule_shared' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Codicil.BgtUn.sourced' depends on axioms: [propext]
+'Codicil.BgtUn.wellKinded' depends on axioms: [propext, Classical.choice]
 'Codicil.BitAnd.crossVerdict' depends on axioms: [propext]
 'Codicil.BitAnd.eachClauseOnce' depends on axioms: [propext]
 'Codicil.BitAnd.findingsCited' depends on axioms: [propext]
@@ -31,12 +66,74 @@ Allowed axioms: [propext, Classical.choice, Quot.sound].
 'Codicil.BitXor.noStrayClause' depends on axioms: [propext]
 'Codicil.BitXor.sourced' depends on axioms: [propext]
 'Codicil.BitXor.wellKinded' depends on axioms: [propext, Classical.choice]
+'Codicil.Ble.crossVerdict' depends on axioms: [propext]
+'Codicil.Ble.eachClauseOnce' depends on axioms: [propext]
+'Codicil.Ble.findingsCited' depends on axioms: [propext]
+'Codicil.Ble.noStrayClause' depends on axioms: [propext]
+'Codicil.Ble.rule_shared' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Codicil.Ble.sourced' depends on axioms: [propext]
+'Codicil.Ble.wellKinded' depends on axioms: [propext, Classical.choice]
+'Codicil.BleUn.crossVerdict' depends on axioms: [propext]
+'Codicil.BleUn.eachClauseOnce' depends on axioms: [propext]
+'Codicil.BleUn.findingsCited' depends on axioms: [propext]
+'Codicil.BleUn.noStrayClause' depends on axioms: [propext]
+'Codicil.BleUn.rule_shared' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Codicil.BleUn.sourced' depends on axioms: [propext]
+'Codicil.BleUn.wellKinded' depends on axioms: [propext, Classical.choice]
+'Codicil.Blt.crossVerdict' depends on axioms: [propext]
+'Codicil.Blt.eachClauseOnce' depends on axioms: [propext]
+'Codicil.Blt.findingsCited' depends on axioms: [propext]
+'Codicil.Blt.noStrayClause' depends on axioms: [propext]
+'Codicil.Blt.rule_shared' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Codicil.Blt.sourced' depends on axioms: [propext]
+'Codicil.Blt.wellKinded' depends on axioms: [propext, Classical.choice]
+'Codicil.BltUn.crossVerdict' depends on axioms: [propext]
+'Codicil.BltUn.eachClauseOnce' depends on axioms: [propext]
+'Codicil.BltUn.findingsCited' depends on axioms: [propext]
+'Codicil.BltUn.noStrayClause' depends on axioms: [propext]
+'Codicil.BltUn.rule_shared' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Codicil.BltUn.sourced' depends on axioms: [propext]
+'Codicil.BltUn.wellKinded' depends on axioms: [propext, Classical.choice]
+'Codicil.BneUn.crossVerdict' depends on axioms: [propext]
+'Codicil.BneUn.eachClauseOnce' depends on axioms: [propext]
+'Codicil.BneUn.findingsCited' depends on axioms: [propext]
+'Codicil.BneUn.noStrayClause' depends on axioms: [propext]
+'Codicil.BneUn.rule_shared' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Codicil.BneUn.sourced' depends on axioms: [propext]
+'Codicil.BneUn.wellKinded' depends on axioms: [propext, Classical.choice]
 'Codicil.Box.crossVerdict' does not depend on any axioms
 'Codicil.Box.eachClauseOnce' does not depend on any axioms
 'Codicil.Box.findingsCited' does not depend on any axioms
 'Codicil.Box.noStrayClause' does not depend on any axioms
 'Codicil.Box.sourced' does not depend on any axioms
 'Codicil.Box.wellKinded' depends on axioms: [propext, Classical.choice]
+'Codicil.Br.crossVerdict' depends on axioms: [propext]
+'Codicil.Br.eachClauseOnce' depends on axioms: [propext]
+'Codicil.Br.findingsCited' depends on axioms: [propext]
+'Codicil.Br.noStrayClause' depends on axioms: [propext]
+'Codicil.Br.sourced' depends on axioms: [propext]
+'Codicil.Br.wellKinded' depends on axioms: [propext, Classical.choice]
+'Codicil.Branches.findingsHaveReadings' does not depend on any axioms
+'Codicil.Branches.kindIn_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Codicil.Branches.ordering_not_shaded' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Codicil.Branches.ordering_rejects_objects' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Codicil.Branches.rulingsChooseAReading' does not depend on any axioms
+'Codicil.Branches.validTarget_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Codicil.Branches.validTargets_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Codicil.Brfalse.crossVerdict' depends on axioms: [propext]
+'Codicil.Brfalse.eachClauseOnce' depends on axioms: [propext]
+'Codicil.Brfalse.findingsCited' depends on axioms: [propext]
+'Codicil.Brfalse.noStrayClause' depends on axioms: [propext]
+'Codicil.Brfalse.rule_shared' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Codicil.Brfalse.sourced' depends on axioms: [propext]
+'Codicil.Brfalse.wellKinded' depends on axioms: [propext, Classical.choice]
+'Codicil.Brtrue.crossVerdict' depends on axioms: [propext]
+'Codicil.Brtrue.eachClauseOnce' depends on axioms: [propext]
+'Codicil.Brtrue.findingsCited' depends on axioms: [propext]
+'Codicil.Brtrue.noStrayClause' depends on axioms: [propext]
+'Codicil.Brtrue.rule_shared' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Codicil.Brtrue.sourced' depends on axioms: [propext]
+'Codicil.Brtrue.wellKinded' depends on axioms: [propext, Classical.choice]
 'Codicil.Call.crossVerdict' does not depend on any axioms
 'Codicil.Call.eachClauseOnce' does not depend on any axioms
 'Codicil.Call.findingsCited' does not depend on any axioms
@@ -84,6 +181,18 @@ Allowed axioms: [propext, Classical.choice, Quot.sound].
 'Codicil.Dup.noStrayClause' does not depend on any axioms
 'Codicil.Dup.sourced' does not depend on any axioms
 'Codicil.Dup.wellKinded' depends on axioms: [propext, Classical.choice]
+'Codicil.Endfilter.crossVerdict' does not depend on any axioms
+'Codicil.Endfilter.eachClauseOnce' does not depend on any axioms
+'Codicil.Endfilter.findingsCited' does not depend on any axioms
+'Codicil.Endfilter.noStrayClause' does not depend on any axioms
+'Codicil.Endfilter.sourced' does not depend on any axioms
+'Codicil.Endfilter.wellKinded' depends on axioms: [propext, Classical.choice]
+'Codicil.Endfinally.crossVerdict' does not depend on any axioms
+'Codicil.Endfinally.eachClauseOnce' does not depend on any axioms
+'Codicil.Endfinally.findingsCited' does not depend on any axioms
+'Codicil.Endfinally.noStrayClause' does not depend on any axioms
+'Codicil.Endfinally.sourced' does not depend on any axioms
+'Codicil.Endfinally.wellKinded' depends on axioms: [propext, Classical.choice]
 'Codicil.Exceptions.Examples.q10_noEmbedded' depends on axioms: [propext, Classical.choice]
 'Codicil.Exceptions.Examples.q10_partitionI' depends on axioms: [propext, Classical.choice]
 'Codicil.Exceptions.Examples.q10_working' depends on axioms: [propext, Classical.choice]
@@ -95,7 +204,6 @@ Allowed axioms: [propext, Classical.choice, Quot.sound].
 'Codicil.Exceptions.Examples.q9_partitionI' depends on axioms: [propext, Classical.choice]
 'Codicil.Exceptions.Examples.q9_working' depends on axioms: [propext, Classical.choice]
 'Codicil.Exceptions.allInvalid' does not depend on any axioms
-'Codicil.Exceptions.allPending' does not depend on any axioms
 'Codicil.Exceptions.allStated_sourced' does not depend on any axioms
 'Codicil.Exceptions.beginsOnInstruction_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Codicil.Exceptions.branchAllowed_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -161,6 +269,7 @@ Allowed axioms: [propext, Classical.choice, Quot.sound].
 'Codicil.Exceptions.wellFormed_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Codicil.Exceptions.withinAnyBlock_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Codicil.Exceptions.withinAnyProtected_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Codicil.FindingId.cited_eq' depends on axioms: [propext]
 'Codicil.Initobj.crossVerdict' does not depend on any axioms
 'Codicil.Initobj.eachClauseOnce' does not depend on any axioms
 'Codicil.Initobj.enumeration_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -260,20 +369,13 @@ Allowed axioms: [propext, Classical.choice, Quot.sound].
 'Codicil.Ldtoken.noStrayClause' does not depend on any axioms
 'Codicil.Ldtoken.sourced' does not depend on any axioms
 'Codicil.Ldtoken.wellKinded' depends on axioms: [propext, Classical.choice]
-'Codicil.Leave.Entry.associatedWith_iff' depends on axioms: [propext, Classical.choice]
-'Codicil.Leave.crossVerdict' does not depend on any axioms
-'Codicil.Leave.eachClauseOnce' does not depend on any axioms
-'Codicil.Leave.findingsCited' does not depend on any axioms
+'Codicil.Leave.crossVerdict' depends on axioms: [propext]
+'Codicil.Leave.eachClauseOnce' depends on axioms: [propext]
+'Codicil.Leave.findingsCited' depends on axioms: [propext]
 'Codicil.Leave.findingsHaveReadings' does not depend on any axioms
-'Codicil.Leave.inNoProtected_iff' depends on axioms: [propext, Quot.sound]
-'Codicil.Leave.noStrayClause' does not depend on any axioms
+'Codicil.Leave.noStrayClause' depends on axioms: [propext]
 'Codicil.Leave.rulingsChooseAReading' does not depend on any axioms
-'Codicil.Leave.sourced' does not depend on any axioms
-'Codicil.Leave.srcCatch_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Codicil.Leave.srcProtected_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Codicil.Leave.srcSealed_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Codicil.Leave.tgtHandler_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Codicil.Leave.tgtProtected_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Codicil.Leave.sourced' depends on axioms: [propext]
 'Codicil.Leave.wellKinded' depends on axioms: [propext, Classical.choice]
 'Codicil.LoadsStores.Examples.boxed_not_byref' depends on axioms: [propext, Classical.choice]
 'Codicil.LoadsStores.Examples.byref_not_byref' depends on axioms: [propext, Classical.choice]
@@ -385,6 +487,21 @@ Allowed axioms: [propext, Classical.choice, Quot.sound].
 'Codicil.Result.addFailure_ne_ok' depends on axioms: [propext]
 'Codicil.Result.failed_addFailure' does not depend on any axioms
 'Codicil.Result.mapClauses_addFailure' does not depend on any axioms
+'Codicil.Ret.crossVerdict' depends on axioms: [propext]
+'Codicil.Ret.eachClauseOnce' depends on axioms: [propext]
+'Codicil.Ret.findingsCited' depends on axioms: [propext]
+'Codicil.Ret.holdsAddress_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Codicil.Ret.noStrayClause' depends on axioms: [propext]
+'Codicil.Ret.returned_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Codicil.Ret.returned_value' depends on axioms: [propext, Classical.choice]
+'Codicil.Ret.sourced' depends on axioms: [propext]
+'Codicil.Ret.wellKinded' depends on axioms: [propext, Classical.choice]
+'Codicil.Rethrow.crossVerdict' does not depend on any axioms
+'Codicil.Rethrow.eachClauseOnce' does not depend on any axioms
+'Codicil.Rethrow.findingsCited' does not depend on any axioms
+'Codicil.Rethrow.noStrayClause' does not depend on any axioms
+'Codicil.Rethrow.sourced' does not depend on any axioms
+'Codicil.Rethrow.wellKinded' depends on axioms: [propext, Classical.choice]
 'Codicil.Rule.accepts_not_fails' depends on axioms: [propext, Quot.sound]
 'Codicil.Rule.accepts_unique' depends on axioms: [propext, Quot.sound]
 'Codicil.Rule.map_accepts' depends on axioms: [propext, Quot.sound]
@@ -445,6 +562,18 @@ Allowed axioms: [propext, Classical.choice, Quot.sound].
 'Codicil.Sub.noStrayClause' depends on axioms: [propext]
 'Codicil.Sub.sourced' depends on axioms: [propext]
 'Codicil.Sub.wellKinded' depends on axioms: [propext, Classical.choice]
+'Codicil.Switch.crossVerdict' depends on axioms: [propext]
+'Codicil.Switch.eachClauseOnce' depends on axioms: [propext]
+'Codicil.Switch.findingsCited' depends on axioms: [propext]
+'Codicil.Switch.noStrayClause' depends on axioms: [propext]
+'Codicil.Switch.sourced' depends on axioms: [propext]
+'Codicil.Switch.wellKinded' depends on axioms: [propext, Classical.choice]
+'Codicil.Throw.crossVerdict' does not depend on any axioms
+'Codicil.Throw.eachClauseOnce' does not depend on any axioms
+'Codicil.Throw.findingsCited' does not depend on any axioms
+'Codicil.Throw.noStrayClause' does not depend on any axioms
+'Codicil.Throw.sourced' does not depend on any axioms
+'Codicil.Throw.wellKinded' depends on axioms: [propext, Classical.choice]
 'Codicil.Types.BoxableValue.valueType' depends on axioms: [propext, Classical.choice]
 'Codicil.Types.Certificate.sound' depends on axioms: [propext, Classical.choice]
 'Codicil.Types.Decide.Examples.ladder_judge' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -765,11 +894,13 @@ Allowed axioms: [propext, Classical.choice, Quot.sound].
 'Codicil.augment_places_known' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Codicil.augments_count' does not depend on any axioms
 'Codicil.augments_in_order' does not depend on any axioms
+'Codicil.branch_notes_listed' depends on axioms: [propext]
 'Codicil.cited_findings_have_established_effects' depends on axioms: [propext]
 'Codicil.citers_complete' depends on axioms: [propext]
 'Codicil.citing_all_of' depends on axioms: [propext, Classical.choice]
 'Codicil.citing_names_distinct' depends on axioms: [propext, Classical.choice]
 'Codicil.definition_findings_listed' depends on axioms: [propext]
+'Codicil.definitions_overlook_nothing' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Codicil.every_clause_has_a_line' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Codicil.every_clause_listed' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Codicil.every_clause_sourced' depends on axioms: [propext, Quot.sound]
@@ -791,11 +922,13 @@ Allowed axioms: [propext, Classical.choice, Quot.sound].
 'Codicil.observed_rulings_name_the_observation' does not depend on any axioms
 'Codicil.on_lines_part' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Codicil.open_points_name_families' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Codicil.overlooked_of_part' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Codicil.pending_reasons_given' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Codicil.popCall_iff' depends on axioms: [propext, Classical.choice]
 'Codicil.popN_iff' depends on axioms: [propext]
 'Codicil.prefix_lines_well_kinded' depends on axioms: [propext, Classical.choice]
 'Codicil.rejected_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Codicil.rules_overlook_nothing' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Codicil.ruling_numbers_distinct' does not depend on any axioms
 'Codicil.rulings_choose_a_reading' does not depend on any axioms
 'Codicil.sourced_part' depends on axioms: [propext, Quot.sound]
@@ -803,7 +936,7 @@ Allowed axioms: [propext, Classical.choice, Quot.sound].
 'Codicil.step_ok_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Codicil.step_total' depends on axioms: [propext, Classical.choice, Quot.sound]
 
-Generated by the Lean compiler and listed in ALLOWED.md (288):
+Generated by the Lean compiler and listed in ALLOWED.md (338):
 
   Codicil.Add.Clause.ctorIdx: constructor index, with a compiled replacement
   Codicil.Add.Clause.ctorIdx._impl: the compiled replacement of a constructor index, unsafe
@@ -815,14 +948,54 @@ Generated by the Lean compiler and listed in ALLOWED.md (288):
   Codicil.Base.ctorIdx._impl: the compiled replacement of a constructor index, unsafe
   Codicil.Basis.ctorIdx: constructor index, with a compiled replacement
   Codicil.Basis.ctorIdx._impl: the compiled replacement of a constructor index, unsafe
+  Codicil.Beq.Clause.ctorIdx: constructor index, with a compiled replacement
+  Codicil.Beq.Clause.ctorIdx._impl: the compiled replacement of a constructor index, unsafe
+  Codicil.Bge.Clause.ctorIdx: constructor index, with a compiled replacement
+  Codicil.Bge.Clause.ctorIdx._impl: the compiled replacement of a constructor index, unsafe
+  Codicil.BgeUn.Clause.ctorIdx: constructor index, with a compiled replacement
+  Codicil.BgeUn.Clause.ctorIdx._impl: the compiled replacement of a constructor index, unsafe
+  Codicil.Bgt.Clause.ctorIdx: constructor index, with a compiled replacement
+  Codicil.Bgt.Clause.ctorIdx._impl: the compiled replacement of a constructor index, unsafe
+  Codicil.BgtUn.Clause.ctorIdx: constructor index, with a compiled replacement
+  Codicil.BgtUn.Clause.ctorIdx._impl: the compiled replacement of a constructor index, unsafe
   Codicil.BitAnd.Clause.ctorIdx: constructor index, with a compiled replacement
   Codicil.BitAnd.Clause.ctorIdx._impl: the compiled replacement of a constructor index, unsafe
   Codicil.BitOr.Clause.ctorIdx: constructor index, with a compiled replacement
   Codicil.BitOr.Clause.ctorIdx._impl: the compiled replacement of a constructor index, unsafe
   Codicil.BitXor.Clause.ctorIdx: constructor index, with a compiled replacement
   Codicil.BitXor.Clause.ctorIdx._impl: the compiled replacement of a constructor index, unsafe
+  Codicil.Ble.Clause.ctorIdx: constructor index, with a compiled replacement
+  Codicil.Ble.Clause.ctorIdx._impl: the compiled replacement of a constructor index, unsafe
+  Codicil.BleUn.Clause.ctorIdx: constructor index, with a compiled replacement
+  Codicil.BleUn.Clause.ctorIdx._impl: the compiled replacement of a constructor index, unsafe
+  Codicil.Blt.Clause.ctorIdx: constructor index, with a compiled replacement
+  Codicil.Blt.Clause.ctorIdx._impl: the compiled replacement of a constructor index, unsafe
+  Codicil.BltUn.Clause.ctorIdx: constructor index, with a compiled replacement
+  Codicil.BltUn.Clause.ctorIdx._impl: the compiled replacement of a constructor index, unsafe
+  Codicil.BneUn.Clause.ctorIdx: constructor index, with a compiled replacement
+  Codicil.BneUn.Clause.ctorIdx._impl: the compiled replacement of a constructor index, unsafe
   Codicil.Box.Clause.ctorIdx: constructor index, with a compiled replacement
   Codicil.Box.Clause.ctorIdx._impl: the compiled replacement of a constructor index, unsafe
+  Codicil.Br.Clause.ctorIdx: constructor index, with a compiled replacement
+  Codicil.Br.Clause.ctorIdx._impl: the compiled replacement of a constructor index, unsafe
+  Codicil.Branches.Cited.ctorIdx: constructor index, with a compiled replacement
+  Codicil.Branches.Cited.ctorIdx._impl: the compiled replacement of a constructor index, unsafe
+  Codicil.Branches.EqualityClause.ctorIdx: constructor index, with a compiled replacement
+  Codicil.Branches.EqualityClause.ctorIdx._impl: the compiled replacement of a constructor index, unsafe
+  Codicil.Branches.FindingId.ctorIdx: constructor index, with a compiled replacement
+  Codicil.Branches.FindingId.ctorIdx._impl: the compiled replacement of a constructor index, unsafe
+  Codicil.Branches.OffsetForm.ctorIdx: constructor index, with a compiled replacement
+  Codicil.Branches.OffsetForm.ctorIdx._impl: the compiled replacement of a constructor index, unsafe
+  Codicil.Branches.OrderingClause.ctorIdx: constructor index, with a compiled replacement
+  Codicil.Branches.OrderingClause.ctorIdx._impl: the compiled replacement of a constructor index, unsafe
+  Codicil.Branches.UnaryClause.ctorIdx: constructor index, with a compiled replacement
+  Codicil.Branches.UnaryClause.ctorIdx._impl: the compiled replacement of a constructor index, unsafe
+  Codicil.Branches.ValidTargets._unsafe_rec: the compiled copy of a recursive definition, partial
+  Codicil.Branches.validTargets._unsafe_rec: the compiled copy of a recursive definition, partial
+  Codicil.Brfalse.Clause.ctorIdx: constructor index, with a compiled replacement
+  Codicil.Brfalse.Clause.ctorIdx._impl: the compiled replacement of a constructor index, unsafe
+  Codicil.Brtrue.Clause.ctorIdx: constructor index, with a compiled replacement
+  Codicil.Brtrue.Clause.ctorIdx._impl: the compiled replacement of a constructor index, unsafe
   Codicil.Call.Clause.ctorIdx: constructor index, with a compiled replacement
   Codicil.Call.Clause.ctorIdx._impl: the compiled replacement of a constructor index, unsafe
   Codicil.Call.Examples.Toy.ctorIdx: constructor index, with a compiled replacement
@@ -868,6 +1041,10 @@ Generated by the Lean compiler and listed in ALLOWED.md (288):
   Codicil.Dup.Clause.ctorIdx._impl: the compiled replacement of a constructor index, unsafe
   Codicil.Effect.ctorIdx: constructor index, with a compiled replacement
   Codicil.Effect.ctorIdx._impl: the compiled replacement of a constructor index, unsafe
+  Codicil.Endfilter.Clause.ctorIdx: constructor index, with a compiled replacement
+  Codicil.Endfilter.Clause.ctorIdx._impl: the compiled replacement of a constructor index, unsafe
+  Codicil.Endfinally.Clause.ctorIdx: constructor index, with a compiled replacement
+  Codicil.Endfinally.Clause.ctorIdx._impl: the compiled replacement of a constructor index, unsafe
   Codicil.Exceptions.BlockKind.ctorIdx: constructor index, with a compiled replacement
   Codicil.Exceptions.BlockKind.ctorIdx._impl: the compiled replacement of a constructor index, unsafe
   Codicil.Exceptions.Condition.ctorIdx: constructor index, with a compiled replacement
@@ -932,8 +1109,6 @@ Generated by the Lean compiler and listed in ALLOWED.md (288):
   Codicil.Leave.Clause.ctorIdx._impl: the compiled replacement of a constructor index, unsafe
   Codicil.Leave.FindingId.ctorIdx: constructor index, with a compiled replacement
   Codicil.Leave.FindingId.ctorIdx._impl: the compiled replacement of a constructor index, unsafe
-  Codicil.Leave.HandlerKind.ctorIdx: constructor index, with a compiled replacement
-  Codicil.Leave.HandlerKind.ctorIdx._impl: the compiled replacement of a constructor index, unsafe
   Codicil.LoadsStores.Cited.ctorIdx: constructor index, with a compiled replacement
   Codicil.LoadsStores.Cited.ctorIdx._impl: the compiled replacement of a constructor index, unsafe
   Codicil.LoadsStores.FindingId.ctorIdx: constructor index, with a compiled replacement
@@ -1000,6 +1175,10 @@ Generated by the Lean compiler and listed in ALLOWED.md (288):
   Codicil.Prefixes.Kind.ctorIdx._impl: the compiled replacement of a constructor index, unsafe
   Codicil.Result.ctorIdx: constructor index, with a compiled replacement
   Codicil.Result.ctorIdx._impl: the compiled replacement of a constructor index, unsafe
+  Codicil.Ret.Clause.ctorIdx: constructor index, with a compiled replacement
+  Codicil.Ret.Clause.ctorIdx._impl: the compiled replacement of a constructor index, unsafe
+  Codicil.Rethrow.Clause.ctorIdx: constructor index, with a compiled replacement
+  Codicil.Rethrow.Clause.ctorIdx._impl: the compiled replacement of a constructor index, unsafe
   Codicil.Rule.Accepts._unsafe_rec: the compiled copy of a recursive definition, partial
   Codicil.Rule.Fails._unsafe_rec: the compiled copy of a recursive definition, partial
   Codicil.Rule.ctorIdx: constructor index, with a compiled replacement
@@ -1037,6 +1216,10 @@ Generated by the Lean compiler and listed in ALLOWED.md (288):
   Codicil.Stloc.Clause.ctorIdx._impl: the compiled replacement of a constructor index, unsafe
   Codicil.Sub.Clause.ctorIdx: constructor index, with a compiled replacement
   Codicil.Sub.Clause.ctorIdx._impl: the compiled replacement of a constructor index, unsafe
+  Codicil.Switch.Clause.ctorIdx: constructor index, with a compiled replacement
+  Codicil.Switch.Clause.ctorIdx._impl: the compiled replacement of a constructor index, unsafe
+  Codicil.Throw.Clause.ctorIdx: constructor index, with a compiled replacement
+  Codicil.Throw.Clause.ctorIdx._impl: the compiled replacement of a constructor index, unsafe
   Codicil.Types.Args.ctorIdx: constructor index, with a compiled replacement
   Codicil.Types.Args.ctorIdx._impl: the compiled replacement of a constructor index, unsafe
   Codicil.Types.Args.length._unsafe_rec: the compiled copy of a recursive definition, partial

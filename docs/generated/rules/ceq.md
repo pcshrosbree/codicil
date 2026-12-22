@@ -53,7 +53,7 @@ Points raised against this rule that are not settled. Each is to be taken up whe
 
 - Whether an uninitialized this may be used here is not settled (finding F-120). The working choice follows the words "No operations can be performed" of §III.1.8.1.4. The state carries no mark for such a value: the rule takes the mark as an input, which the judgment on a whole method, not written yet, is to supply.
 - Whether a method pointer may be an operand here is not settled (finding F-121). The rule makes the instruction invalid; another reading takes the pointer as a native int.
-- Table III.4, which this rule reads for ceq, has a box for two object references whose list leaves out cgt.un and whose footnote admits it. The table is read with the footnote. No rule depends on it yet. Finding F-134.
+- Table III.4, which this rule reads for ceq, has a box for two object references whose list leaves out cgt.un and whose footnote admits it. The table is read with the footnote. ceq does not depend on it. Finding F-134.
 
 ## Findings
 

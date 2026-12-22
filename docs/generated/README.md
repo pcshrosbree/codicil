@@ -49,9 +49,28 @@ The rules here are of two kinds, and the column *Written by* tells them apart. A
 | [newobj](rules/newobj.md) | `newobj ctor` | two blind authors |
 | [stelem](rules/stelem.md) | `stelem.ref` | two blind authors |
 | [ldtoken](rules/ldtoken.md) | `ldtoken token` | two blind authors |
+| [br](rules/br.md) | `br target`, `br.s target` | two blind authors |
+| [brfalse](rules/brfalse.md) | `brfalse target`, `brfalse.s target`, `brnull target`, `brnull.s target`, `brzero target`, `brzero.s target` | two blind authors |
+| [brtrue](rules/brtrue.md) | `brtrue target`, `brtrue.s target`, `brinst target`, `brinst.s target` | two blind authors |
+| [beq](rules/beq.md) | `beq target`, `beq.s target` | two blind authors |
+| [bge](rules/bge.md) | `bge target`, `bge.s target` | two blind authors |
+| [bge.un](rules/bge.un.md) | `bge.un target`, `bge.un.s target` | two blind authors |
+| [bgt](rules/bgt.md) | `bgt target`, `bgt.s target` | two blind authors |
+| [bgt.un](rules/bgt.un.md) | `bgt.un target`, `bgt.un.s target` | two blind authors |
+| [ble](rules/ble.md) | `ble target`, `ble.s target` | two blind authors |
+| [ble.un](rules/ble.un.md) | `ble.un target`, `ble.un.s target` | two blind authors |
+| [blt](rules/blt.md) | `blt target`, `blt.s target` | two blind authors |
+| [blt.un](rules/blt.un.md) | `blt.un target`, `blt.un.s target` | two blind authors |
+| [bne.un](rules/bne.un.md) | `bne.un target`, `bne.un.s target` | two blind authors |
+| [switch](rules/switch.md) | `switch (t1, t2 … tN)` | two blind authors |
+| [ret](rules/ret.md) | `ret` | two blind authors |
+| [throw](rules/throw.md) | `throw` | two blind authors |
+| [rethrow](rules/rethrow.md) | `rethrow` | two blind authors |
+| [endfilter](rules/endfilter.md) | `endfilter` | two blind authors |
+| [endfinally](rules/endfinally.md) | `endfinally`, `endfault` | two blind authors |
 | [call](rules/call.md) | `call method` | one author so far; to be compared with two independent drafts |
 | [callvirt](rules/callvirt.md) | `callvirt method` | one author so far; to be compared with two independent drafts |
-| [leave](rules/leave.md) | `leave target`, `leave.s target` | one author so far; to be compared with two independent drafts |
+| [leave](rules/leave.md) | `leave target`, `leave.s target` | two blind authors |
 | [ldind](rules/ldind.md) | `ldind.i1`, `ldind.i2`, `ldind.i4`, `ldind.i8`, `ldind.u1`, `ldind.u2`, `ldind.u4`, `ldind.r4`, `ldind.u8`, `ldind.r8`, `ldind.i`, `ldind.ref` | two blind authors |
 | [constrained](rules/constrained.md) | `constrained. thisType callvirt method` | one author so far; to be compared with two independent drafts |
 
@@ -69,7 +88,7 @@ Other indexes and reference pages:
 - [the definitions the rules use](definitions.md)
 - [the axiom audit](axiom-audit.txt): the axioms the proofs depend on
 
-39 families of instructions, 2 groups of shared clauses, 287 clauses and 148 findings.
+58 families of instructions, 2 groups of shared clauses, 468 clauses and 172 findings.
 
 Section 10 of [the rule format](../rule-format.md) lists what is proved about the form of the rules whenever the library is built. Those proofs check the form of the rules and of what is recorded about them, such as their sources and findings, not whether a rule reads the standard correctly.
 

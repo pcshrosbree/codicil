@@ -33,7 +33,7 @@ conventions, which the maintainer approved on 2026-12-20. The findings so far ar
 ## Class 1. A wrong operand type: invalid, or only unverifiable?
 
 **Findings in the class:** F-001, F-021, F-022, F-025, F-027, F-109, F-141,
-F-149 and F-160. F-007 is about an
+F-149, F-160, F-203, F-209 and F-214. F-007 is about an
 operand type the tables do not list, so class 2 covers it. F-009 is about a metadata
 token, not an operand, and is not in this class; it belongs with the conflicts listed
 at the end.
@@ -119,6 +119,18 @@ transition diagrams name the operands without typing them.
 - `stfld` of a value that does not suit the field is invalid, with the exception that `starg` has:
   a native int stored to a field of managed pointer type is correct and unverifiable. This is
   the working choice of finding F-160, which is to be settled with F-109, F-021 and F-001.
+- `brfalse` and `brtrue` on an operand of another type than their Descriptions name, such as an F, are
+  invalid (finding F-203). Their Correctness paragraphs ask only for an item on the stack.
+- `endfilter` of a value that is no `int32` is invalid (finding F-214). The Description says that the
+  value "shall be of type int32". The Verifiability paragraph names the type again, which does not
+  make the condition a weaker one.
+- `throw` of an operand that is no object reference is invalid: its Correctness paragraph says so. No
+  finding is needed.
+- `ret` of a value that is not verifier-assignable-to the declared return type is unverifiable. The
+  Description says that the return type "determines the type of value to be fetched from the top of the
+  stack". Like "shall match" for `stloc`, that does not say at which level of type. This is the working
+  choice of finding F-209, which is to be ruled on with F-001, F-021 and F-109
+  ([`differences/branches.md`](differences/branches.md)).
 
 **What it costs.** Some code that a reader might call plainly wrong, such as storing a
 float into an `int32` local, is classed as unverifiable. The convention moves code
@@ -136,8 +148,10 @@ prefixes on one instruction), F-065 (a protected block or a handler that holds n
 instruction), F-105 (the address of an argument or a local variable whose type is a
 managed pointer type), F-121 (a method pointer as an operand of a numeric instruction),
 F-129 (a value whose type is a generic parameter, as such an operand), F-147 (`isinst` of a
-type that no object has) and F-157 (the address of a field whose type is a managed pointer
-type). Before convention C-2 the working choices disagreed: F-003 accepted the repeated prefix, and F-007 rejected
+type that no object has), F-157 (the address of a field whose type is a managed pointer
+type), F-201 (a value type or a typed reference as the operand of `brfalse`, `brtrue` or `switch`),
+F-204 (an `int64` or a managed pointer as the operand of `brtrue`) and F-207 (an operand of `switch`
+that is no integer). Before convention C-2 the working choices disagreed: F-003 accepted the repeated prefix, and F-007 rejected
 the unlisted operand type.
 
 **The question.** When the standard neither permits nor forbids a use, does the
@@ -180,7 +194,8 @@ for `leave`. C-2 gives no ground for rejecting `leave`.
 **How it applies.**
 
 - F-007 is unchanged: `add` on a user-defined value type is invalid. The finding now covers
-  nine families: `add`, `sub`, `mul`, `and`, `or`, `xor`, `shl`, `ceq` and `conv`.
+  nineteen families: `add`, `sub`, `mul`, `and`, `or`, `xor`, `shl`, `ceq` and `conv`, and the ten
+  branches on two operands (`beq`, `bne.un`, and `bge`, `bgt`, `ble` and `blt` with their `.un` forms).
 - F-003 changed: a repeated prefix is invalid. The clause `volatile_repeat` used to
   record that a repeated `volatile.` prefix is accepted. In its place is now a
   condition, `prefixes.once.volatile`, that the prefix appears only once. The text already leans
@@ -199,16 +214,18 @@ for `leave`. C-2 gives no ground for rejecting `leave`.
   pointer, and §III.1.1.5.2 says: "A managed pointer cannot point to another managed
   pointer". No passage says what the instruction then means. The clauses are
   `ldarga.notPointer` and `ldloca.notPointer`.
-- F-121: a method pointer as an operand of any of the nine families just named is invalid.
+- F-121: a method pointer as an operand of any family named under F-007 is invalid, and so it is for
+  `brfalse`, `brtrue` and `switch`.
   No passage says what arithmetic, comparison or conversion of a method pointer means. The
   finding is recorded as ambiguous, because some passages can be read as making the pointer
   a `native int`. It is a question for the maintainer
   ([`differences/numeric.md`](differences/numeric.md)). The clauses are `conv.operand` and,
-  in each of the other eight families, the clause `operands`, such as `add.operands`.
+  in each of the others that take two operands, the clause `operands`, such as `add.operands`. For
+  `brfalse`, `brtrue` and `switch` it is the clause `operand`.
 - F-129: a value whose type is a generic parameter is invalid as an operand of the same
   families. The sources do not say what the instruction would mean. A boxed value of such a
   type is an object reference, and the finding does not make it invalid. The clauses are
-  the same as for F-121.
+  the same as for F-121, with `throw.operand` and `endfilter.operand`.
 - F-121 and F-129 are also cited where an instruction on objects or addresses asks for the kind
   of an operand. A method pointer is no address and no count, and a value of a generic parameter
   is no object reference. `newarr.count` cites both, for example.
@@ -218,6 +235,15 @@ for `leave`. C-2 gives no ground for rejecting `leave`.
 - F-157: `ldflda` of a field whose type is a managed pointer type is invalid. As with F-105, the
   instruction would push a managed pointer to a managed pointer. The clause is
   `ldflda.notReference`.
+- F-201: `brfalse`, `brtrue` or `switch` on a user-defined value type or a typed reference is invalid.
+  These three read no operand type table, so F-007 does not reach them. Their sections do not mention
+  such an operand. The clause of each is `operand`.
+- F-204: `brtrue` on an `int64` or a managed pointer is invalid. Its section names a `native int` and an
+  object reference, and another section needs an `int32`. No sentence says that it takes the other two,
+  though the section on `brfalse` names both for that instruction. It is a question for the maintainer
+  ([`differences/branches.md`](differences/branches.md), question L). The clause is `brtrue.operand`.
+- F-207: `switch` on an F, an object reference or a managed pointer is invalid. §III.3.66 compares the
+  value "as an unsigned integer" and names no type for it. The clause is `switch.operand`.
 
 **What it costs.** The reading may reject, as invalid, code that every implementation
 runs. That is the direction the standard itself chooses for verification. Each such
@@ -274,8 +300,8 @@ conditions.
 
 - F-061: a `rethrow` in a filter that lies within a catch handler is invalid. The
   other reading allows it. The advisor read the passages independently and agrees
-  that they do not decide the question. The condition is part of the shared
-  definition `Exceptions.RethrowAllowed`, which no rule uses yet.
+  that they do not decide the question. The condition is the shared definition
+  `Exceptions.RethrowNotInFilterWithinCatch`. The clause is `rethrow.notInFilter`.
 - F-165: `newobj` of a constructor of an abstract class is invalid. Another reading accepts it,
   since the section gives an exception for it and no condition. The advisor read the passages
   independently and agrees that they do not decide the question. §I.8.9.6.2, which was cited later,
@@ -315,5 +341,7 @@ the two exceptions given above: F-109 applies C-1 and F-105 applies C-2. The fin
 the numeric instructions, F-120 to F-139, are of these classes too, except F-121 and
 F-129, which apply C-2. The findings of the instructions on objects and addresses, F-140 to
 F-175, are of these classes too, with seven exceptions: F-141, F-149 and F-160 apply C-1,
-F-147 and F-157 apply C-2, and F-165 and F-167 apply C-3. [The index by
+F-147 and F-157 apply C-2, and F-165 and F-167 apply C-3. The findings of the branches and the other
+transfers of control, F-200 to F-223, are of these classes too, with six exceptions: F-203, F-209 and
+F-214 apply C-1, and F-201, F-204 and F-207 apply C-2. [The index by
 finding](generated/by-finding.md) gives each finding.
