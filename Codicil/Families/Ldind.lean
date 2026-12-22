@@ -102,9 +102,9 @@ def FindingId.info : FindingId → Finding
         other readings is said of a program in which no type is declared to implement, as an \
         interface, an unmanaged pointer type or a managed pointer to one. The library's type \
         of programs admits such a declaration, and no interface is such a type. There is one \
-        exception besides: each other reading accepts a store that this choice rejects if a \
-        generic parameter X is constrained to an unmanaged pointer type, or to a managed pointer \
-        to one. Take X whose only constraint is \
+        exception besides: where a generic parameter X is constrained to an unmanaged pointer \
+        type, or to a managed pointer to one, another reading may accept a store that this \
+        choice rejects. An example: take X whose only constraint is \
         int32*, and a store of boxed X to a slot of type int32*. Under each other reading int32* \
         is its own verification type, and rule 8 of verifier-assignable-to takes boxed X to it. \
         Under this choice the slot has the verification type native int, and no rule takes \
@@ -149,7 +149,7 @@ def FindingId.info : FindingId → Finding
               not be stored as a managed pointer to another. So this reading too rejects some \
               stores that the working choice accepts. It accepts none that the working choice \
               rejects, in a program of the same kind and with the same exception \
-              (`verifier_working_of_other`)."
+              (`verifier_working_of_other` and `pushed_alike`)."
             effect := .rejectsMore } ] }
   | .addressKind =>
     { number := 22

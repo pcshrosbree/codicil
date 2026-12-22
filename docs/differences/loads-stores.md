@@ -481,16 +481,20 @@ of a program in which no type is declared to implement, as an interface, an unma
 pointer type or a managed pointer to one. The library's type of programs admits such a
 declaration, and no interface is such a type. In such a program each other reading accepts no
 store that the working choice rejects, with one exception. The exception needs a generic
-parameter constrained to an unmanaged pointer type, or to a managed pointer to one. Take a
-parameter `X` whose only constraint is `int32*`, and a store of boxed `X` to a slot of type
-`int32*`. Each other reading accepts it, by rule 8 of
+parameter constrained to an unmanaged pointer type, or to a managed pointer to one; not
+every such constraint gives one. An example: take a parameter `X` whose only constraint is
+`int32*`, and a store of boxed `X` to a slot of type `int32*`. Each other reading accepts it,
+by rule 8 of
 verifier-assignable-to. The working choice rejects it, because the slot has the verification
 type `native int` (`boxed_param_unmanaged_constraint` in `Codicil/Types/Laws.lean`). Whether a
 program may declare such a constraint is not settled, as for F-031 above. For a program that
 declares no such constraint, and no such type as an interface, the library proves that
 whatever is verifier-assignable-to a type under one of the other readings is so under the
-working choice (`verifier_working_of_other`). It also proves that the working choice does not
-tell apart what the three readings make a load push (`pushed_alike`).
+working choice (`verifier_working_of_other`). That theorem compares one value and one slot
+under two readings, and a load may push a different type under each. So the library also
+proves that the working choice does not tell apart what the three readings make a load push,
+nor the addresses they give for a slot whose type is not a managed pointer type
+(`pushed_alike`). The rules for `ldarga` and `ldloca` push the address of no other slot.
 
 The reading in the last row also rejects the store of a `native int` to a slot of type
 `int32*`, which the working choice and the reading in the row above it accept.
