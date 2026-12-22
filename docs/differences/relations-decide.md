@@ -132,8 +132,10 @@ The pair `int32` and `int64` is an example. With fuel 10, in a program that decl
 nothing of its own, `decide` answers `doesNotHold` for compatible-with, for compatible-with
 on location types and for assignable-to. For verifier-assignable-to it answers
 `undecided`, where the search of the universe answers `noDerivation`. A rule that tests
-verifier-assignable-to can meet this, through the decision it is given, on types that are
-not named, such as these two.
+verifier-assignable-to takes a decision of it as an input, and a decision is a proof or
+a refutation: it has no third answer. So whoever supplies the decision from `decide` can
+meet `undecided` on types that are not named, such as these two, and must then find the
+decision another way or leave the instruction unsettled.
 
 ## What the batch found about the standard
 

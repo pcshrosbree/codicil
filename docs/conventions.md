@@ -175,12 +175,12 @@ for `leave`. C-2 gives no ground for rejecting `leave`.
   says that they can be combined. The clause is `prefixes.together`.
 - F-065: a protected block or a handler region of length 0 is invalid. This
   application is a shared definition, `Exceptions.NonEmpty`, which no rule uses yet.
+  The clause of the first rule that uses it will cite the finding too.
 - F-105: `ldarga` or `ldloca` of an argument or a local variable whose type is a managed
   pointer type is invalid. The instruction would push a managed pointer to a managed
   pointer, and §III.1.1.5.2 says: "A managed pointer cannot point to another managed
   pointer". No passage says what the instruction then means. The clauses are
   `ldarga.notPointer` and `ldloca.notPointer`.
-  The clause of the first rule that uses it will cite the finding too.
 
 **What it costs.** The reading may reject, as invalid, code that every implementation
 runs. That is the direction the standard itself chooses for verification. Each such

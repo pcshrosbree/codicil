@@ -140,12 +140,12 @@ def FindingId.info : FindingId → Finding
         be coded to expect\", and that the CLI converts a boxed value to it. The judgment on a \
         whole method is to supply the list of argument types so."
       alternatives :=
-        [ { reading := "Partition I governs inside the body as well: argument 0 has type boxed \
-              V. ldarga 0 is then accepted, where it is invalid with V&."
-            effect := .acceptsMore }
-        , { reading := "The same reading also loses something. With V&, ldarg.0 followed by a \
-              stloc to a local variable of type V& is verifiable; with boxed V the stloc is \
-              unverifiable, since boxed V is not verifier-assignable-to V&."
+        [ { reading := "§I.8.6.1.5 and the second paragraph of §I.8.9.7, item 1, govern inside the \
+              body as well: argument 0 has type boxed V. The reading accepts some code that \
+              the working choice rejects, and rejects some that it accepts. ldarga 0 is then \
+              accepted, where it is invalid with V&. With V&, ldarg.0 followed by a stloc to a \
+              local variable of type V& is verifiable; with boxed V the stloc is unverifiable, \
+              since boxed V is not verifier-assignable-to V&."
             effect := .rejectsMore } ]
       pending := some "The list of argument types is an input of the rules, so no clause \
         states this choice. It belongs to the judgment on a whole method, which supplies the \

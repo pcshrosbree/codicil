@@ -301,8 +301,10 @@ true:
    reconciled:** [the differences](differences/relations-decide.md). The library keeps
    both authors' procedures and one combined answer. All are proved sound, and none is
    complete for every program. The conditions under which each is proved complete are not
-   conditions on a program's declarations. Whether the standard implies them is open, and
-   is listed with the conditions on the input
+   conditions on a program's declarations. The standard's passages on the hierarchy of
+   classes do not imply the condition of the search from the goal: an example in the
+   library meets them and not the condition. Whether they imply the conditions of the
+   search of a universe is open, and is listed with the conditions on the input
    ([`shared-conditions.md`](shared-conditions.md), section 2.3).
 2. `loads-stores`: `ldarg`, `ldarga`, `starg`, `ldloc`, `ldloca`, `stloc`, `ldc.i4`,
    `ldc.i8`, `ldnull`, `ldstr`, `dup`, `pop` and `nop`. The floating-point constants,

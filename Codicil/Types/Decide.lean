@@ -233,9 +233,9 @@ end
 
 /-! ## Examples: where the two procedures differ
 
-Lean's kernel checks each by evaluation, except `ladder_judge`, which is proved. An
-example shows what the procedures compute, not
-that the relations read the standard correctly. -/
+Lean's kernel checks most of them by evaluation. `ladder_judge` is proved by induction, and
+the example after it and `ladder_not_adequate` are proved from theorems. An example shows
+what the procedures compute, not that the relations read the standard correctly. -/
 
 namespace Examples
 

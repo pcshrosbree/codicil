@@ -208,7 +208,10 @@ def FindingId.info : FindingId → Finding
         bullet before it, \"a \
         generic parameter is only assignable-to (§I.8.7.3) itself\", restates a consequence \
         of §I.8.7.3 and adds no rule. Against this reading, three normative sentences name \
-        assignable-to and its section."
+        assignable-to and its section. One qualification: rule 8 relates boxed X to the \
+        constraint as it is declared, and verifier-assignable-to compares verification types. \
+        So where a constraint is not its own verification type, boxed X is not \
+        verifier-assignable-to it under this choice; the other reading below gives the case."
       alternatives :=
         [ { reading := "Author 2's: the sentence adds a rule to assignable-to (`BoxedConstraintRule`), \
               for a boxed generic parameter only; the rule does not add the null type to \
@@ -520,7 +523,10 @@ def FindingId.info : FindingId → Finding
       workingChoice := "No: boxed X is verifier-assignable-to its declared type constraints, \
         and to what they are verifier-assignable-to, only. The special constraints name no \
         target, and the default of §II.9.11 is not read as a declared constraint. What a \
-        program gives as the constraints of a parameter is input (`Program.constraints`)."
+        program gives as the constraints of a parameter is input (`Program.constraints`). \
+        That boxed X is verifier-assignable-to a declared constraint holds where the \
+        constraint is its own verification type, as a class or an interface is; finding \
+        F-031 says what rule 8 gives for one that is not."
       alternatives :=
         [ { reading := "Boxed X is always verifier-assignable-to System.Object, as the default of \
               §II.9.11 suggests, and to System.ValueType under a value-type constraint. A value \
