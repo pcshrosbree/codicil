@@ -61,7 +61,7 @@ ruling is recorded as a divergence; it does not change the ruling by itself.
 | [OR-021](requests/OR-021.md) | F-011 | May the address of a local of unmanaged pointer type be stored to a local whose type is a managed pointer to that type, or a managed pointer to `native int`? |
 | [OR-022](requests/OR-022.md) | F-120 | Before the base constructor is called, may `this` be compared with null by `ceq`? |
 | [OR-023](requests/OR-023.md) | F-121 | May a method pointer be compared, added to or converted, as a `native int` may? |
-| [OR-024](requests/OR-024.md) | F-144 and F-027 | May `ldind`, `stind`, `initobj` or `ldobj` use more bytes than the location it is given has? |
+| [OR-024](requests/OR-024.md) | F-144 and F-027 | May `ldind`, `stind`, `initobj` or `ldobj` name a type wider than the type its managed pointer points to, such as a four-byte type through an `int8&`? |
 | [OR-025](requests/OR-025.md) | F-161 | May an init-only field be stored to outside the initializer of the class that declares it? |
 | [OR-026](requests/OR-026.md) | F-165 | May `newobj` name a constructor of an abstract class? |
 | [OR-027](requests/OR-027.md) | F-167 | May a delegate be made by `ldftn` for a virtual method? |
@@ -89,7 +89,7 @@ ruling is recorded as a divergence; it does not change the ruling by itself.
 - **F-051.** A request is still to be written. A store of a method pointer of one
   type to a local of another, as in OR-018, would separate its readings.
 - **F-052.** A request is still to be written. The rule for `newobj` now tests the relation
-  that the finding is about. A case needs `ldftn` as well, which has no rule yet.
+  that the finding is about. A case needs `ldftn` or `ldvirtftn` as well, and neither has a rule yet.
 - **F-053.** No rule written so far checks an override, so no method that separates its
   readings can be written yet with instructions that have rules.
 - **The other findings of the shared definitions,** F-029 to F-050 apart from F-030

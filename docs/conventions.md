@@ -78,9 +78,10 @@ transition diagrams name the operands without typing them.
 - `ldind` on an object reference is invalid: its Description gives the address
   operand, addr, as "an unmanaged pointer, native int, or managed pointer". The same holds
   for `stind`, `initobj` and `ldobj` (finding F-022).
-- An object of `ldflda` or `stfld`, a count of `newarr`, and an index or a value of
-  `stelem.ref` are invalid where they are of another kind than the instruction's Description
-  names. This is finding F-149. A Verifiability paragraph that states the same condition again
+- An object of `ldflda` or `stfld`, a count of `newarr`, and an index of `stelem.ref` are invalid
+  where they are of another kind than the instruction's Description names. So is a value of
+  `stelem.ref` that is no object reference: there the variant table names the kind, "the ref value
+  on the stack". This is finding F-149. A Verifiability paragraph that states the same condition again
   does not make it a weaker one.
 - `box` of a value that is not verifier-assignable-to the type it names is unverifiable:
   only the Verifiability paragraph states the condition. This is finding F-141.
@@ -277,7 +278,8 @@ conditions.
   definition `Exceptions.RethrowAllowed`, which no rule uses yet.
 - F-165: `newobj` of a constructor of an abstract class is invalid. Another reading accepts it,
   since the section gives an exception for it and no condition. The advisor read the passages
-  independently and agrees that they do not decide the question. C-3 decides only that the
+  independently and agrees that they do not decide the question. §I.8.9.6.2, which was cited later,
+  calls the attempt to create an instance "an error", and does not say of what kind. C-3 decides only that the
   instruction is rejected. That the rejection is invalid, and not unverifiable, rests on the
   words "shall not be instantiated" of §II.10.1.4 and §II.11. The clause is `newobj.concrete`.
 - F-167: a delegate made by `ldftn` for a virtual instance method is unverifiable. Item 1 of the
