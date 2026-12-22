@@ -73,7 +73,7 @@ example : judge bare Reading.controlledAsOrdinary 20 (.loc (.controlled i32) (.c
 example : verifierQ bare 20 i32 nat = .holds := by decide
 example : verifierQ bare 20 nat i32 = .holds := by decide
 
--- `unmanaged_native_both`, under the working choice and the other reading of F-011.
+-- `unmanaged_native_both`, under the working choice and the second other reading of F-011.
 example : verifierQ bare 20 (.unmanaged i32) nat = .holds := by decide
 example : verifierQ bare 20 nat (.unmanaged i32) = .holds := by decide
 example : verifierQ bare 20 (.unmanaged i32) (.unmanaged .f64) = .holds := by decide

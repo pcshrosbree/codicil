@@ -61,6 +61,7 @@ def FindingId.info : FindingId → Finding
         , std .III [3, 62] "Description, paragraph 1"
         , std .I [12, 1, 1, 1] "last paragraph"
         , std .I [8, 7] "the definitions of reduced type and verification type"
+        , std .III [3, 44] "Verifiability, sentence 1"
         , std .III [1, 1, 5] "paragraph 1 and the sentence after its list (\"None of these operations is allowed in verifiable code.\")"
         , std .III [1, 8] "the paragraph beginning \"It is perfectly acceptable to generate correct CIL code that is not verifiable\"" ]
       summary := "The description of ldind gives addr as \"an unmanaged pointer, native int, \
@@ -70,22 +71,49 @@ def FindingId.info : FindingId → Finding
         of the metadata that \"these types are translated into type native unsigned int for \
         use by the VES\", and §I.8.7 gives native unsigned int the reduced type native int, \
         which is also its verification type."
-      workingChoice := "An unmanaged pointer on the stack has type native int, as stind says \
-        and as §I.12.1.1.1 and §I.8.7 together imply. ldind accepts as an address a managed \
-        pointer or a native int."
+      workingChoice := "An unmanaged pointer on the stack has type native int, as stind says and as \
+        §I.12.1.1.1 and §I.8.7 together imply. ldind accepts as an address a managed pointer or \
+        a native int. Under this choice native int is the verification type of an unmanaged \
+        pointer type. The choice has a consequence for managed pointers to such a type. Rule 2 \
+        of the verification type (§I.8.7) is for \"a managed pointer type S&\" where the \
+        reduced type of S is one of the types it lists, and int32* is not one of them. So rule \
+        3 applies, \"Otherwise, the verification type is itself\", and int32*& is its own \
+        verification type. But ldloca pushes a managed pointer to \"the verification type \
+        (§I.8.7) of the local variable\" (§III.3.44), which for a local variable of type int32* \
+        is native int&. So with local variable 0 of type int32* and local variable 1 of type \
+        int32*&, ldloca 0 followed by stloc 1 is unverifiable under this choice, and both other \
+        readings accept it. The same address stored to a local variable of type native int& is \
+        accepted under this choice only. ldarga and starg behave alike, except that starg makes \
+        the rejected store invalid. Whether the translation of §I.12.1.1.1 reaches the element \
+        of a managed pointer type is not settled."
       alternatives :=
-        [ { reading := "An unmanaged pointer is a stack type of its own, distinct from native \
-              int, and ldind accepts an address of that type as correct CIL. This reading has \
-              only the punctuation of the description of ldind for it; §I.12.1.1.1 and \
-              §I.8.7 are against it. Its effect on arithmetic: under the working choice a \
-              value loaded from a location of unmanaged pointer type is a native int, and \
-              adding an int32 or a native int to it is verifiable (Table III.2). Under this \
-              reading a rule can tell that the operand is a pointer, and §III.1.1.5 says of \
-              adding an integer to a pointer that \"None of these operations is allowed in \
-              verifiable code\"; §III.1.8 names \"the pointer arithmetic versions of add\" \
-              among the uses that are not verifiable. So this reading makes unverifiable an \
-              add that the working choice accepts. No rule for add under this reading is \
-              written."
+        [ { reading := "An unmanaged pointer is a stack type of its own, distinct from native int, and \
+              ldind accepts an address of that type as correct CIL. This reading has only the \
+              punctuation of the description of ldind for it; §I.12.1.1.1 and §I.8.7 are \
+              against it. Its effect on arithmetic: under the working choice a value loaded \
+              from a location of unmanaged pointer type is a native int, and adding an int32 or \
+              a native int to it is verifiable (Table III.2). Under this reading a rule can \
+              tell that the operand is a pointer, and §III.1.1.5 says of adding an integer to a \
+              pointer that \"None of these operations is allowed in verifiable code\"; §III.1.8 \
+              names \"the pointer arithmetic versions of add\" among the uses that are not \
+              verifiable. So this reading makes unverifiable an add that the working choice \
+              accepts. No rule for add under this reading is written. Its effect on the loads \
+              and stores (`Reading.unmanagedAsOwnType`): ldarg of an int32* argument pushes \
+              int32*, and ldarga and ldloca of an int32* slot push int32*&. The store of a \
+              native int to a slot of type int32*, which the working choice accepts, is \
+              rejected, and so is the store of an int32*& that ldloca pushed to a slot of type \
+              native int&. The store of that address to a slot of type int32*&, which the \
+              working choice rejects, is accepted. So the reading rejects some stores that the \
+              working choice accepts and accepts others that it rejects."
+            effect := .rejectsMore }
+        , { reading := "An unmanaged pointer type is its own verification type, by rule 3 of the \
+              definition in §I.8.7, and only its intermediate type is native int \
+              (`Reading.unmanagedNativeAtIntermediate`). ldarg of an int32* argument then \
+              pushes native int, as under the working choice, and a native int may be stored to \
+              an int32* slot. ldarga and ldloca of an int32* slot push int32*& and not native \
+              int&. So the store of that address to a slot of type int32*&, which the working \
+              choice rejects, is accepted, and its store to a slot of type native int&, which \
+              the working choice accepts, is rejected."
             effect := .rejectsMore } ] }
   | .addressKind =>
     { number := 22
@@ -353,9 +381,9 @@ example : (run .i4 [.nativeInt]).restsOn shape = [] := by decide
 -- An accepted load rests on the finding about "consistent with the type of the
 -- pointer": under one of its readings that relation is narrower than assignable-to.
 -- It also rests on the finding about unmanaged pointers, which the clause on the kind
--- of address cites. What an acceptance rests on is computed clause by clause: the
+-- of address cites. What an acceptance rests on is computed clause by clause: each
 -- other reading of that finding rejects some code that the working choice accepts
--- (arithmetic on an unmanaged pointer), though not this load.
+-- (such as arithmetic on an unmanaged pointer, under the first), though not this load.
 example : (run .i4 [.byref .int32]).restsOn shape = [.unmanagedPointer, .consistentUse] := by
   decide
 

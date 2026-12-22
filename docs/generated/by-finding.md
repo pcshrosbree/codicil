@@ -656,19 +656,20 @@ The description of endfilter says that "it is not valid to execute a ret or leav
 
 **Kind.** ambiguous
 
-**About.** §III.3.42, Description, paragraph 1; §III.3.62, Description, paragraph 1; §I.12.1.1.1, last paragraph; §I.8.7, the definitions of reduced type and verification type; §III.1.1.5, paragraph 1 and the sentence after its list ("None of these operations is allowed in verifiable code."); §III.1.8, the paragraph beginning "It is perfectly acceptable to generate correct CIL code that is not verifiable"
+**About.** §III.3.42, Description, paragraph 1; §III.3.62, Description, paragraph 1; §I.12.1.1.1, last paragraph; §I.8.7, the definitions of reduced type and verification type; §III.3.44, Verifiability, sentence 1; §III.1.1.5, paragraph 1 and the sentence after its list ("None of these operations is allowed in verifiable code."); §III.1.8, the paragraph beginning "It is perfectly acceptable to generate correct CIL code that is not verifiable"
 
 The description of ldind gives addr as "an unmanaged pointer, native int, or managed pointer, &", as if an unmanaged pointer and a native int were different stack types. The description of stind gives it as "an unmanaged pointer, type native int, or managed pointer, type &". §I.12.1.1.1 says of the unmanaged pointer types of the metadata that "these types are translated into type native unsigned int for use by the VES", and §I.8.7 gives native unsigned int the reduced type native int, which is also its verification type.
 
-**Working choice.** An unmanaged pointer on the stack has type native int, as stind says and as §I.12.1.1.1 and §I.8.7 together imply. ldind accepts as an address a managed pointer or a native int.
+**Working choice.** An unmanaged pointer on the stack has type native int, as stind says and as §I.12.1.1.1 and §I.8.7 together imply. ldind accepts as an address a managed pointer or a native int. Under this choice native int is the verification type of an unmanaged pointer type. The choice has a consequence for managed pointers to such a type. Rule 2 of the verification type (§I.8.7) is for "a managed pointer type S&" where the reduced type of S is one of the types it lists, and int32* is not one of them. So rule 3 applies, "Otherwise, the verification type is itself", and int32*& is its own verification type. But ldloca pushes a managed pointer to "the verification type (§I.8.7) of the local variable" (§III.3.44), which for a local variable of type int32* is native int&. So with local variable 0 of type int32* and local variable 1 of type int32*&, ldloca 0 followed by stloc 1 is unverifiable under this choice, and both other readings accept it. The same address stored to a local variable of type native int& is accepted under this choice only. ldarga and starg behave alike, except that starg makes the rejected store invalid. Whether the translation of §I.12.1.1.1 reaches the element of a managed pointer type is not settled.
 
 **Other readings.**
 
-- An unmanaged pointer is a stack type of its own, distinct from native int, and ldind accepts an address of that type as correct CIL. This reading has only the punctuation of the description of ldind for it; §I.12.1.1.1 and §I.8.7 are against it. Its effect on arithmetic: under the working choice a value loaded from a location of unmanaged pointer type is a native int, and adding an int32 or a native int to it is verifiable (Table III.2). Under this reading a rule can tell that the operand is a pointer, and §III.1.1.5 says of adding an integer to a pointer that "None of these operations is allowed in verifiable code"; §III.1.8 names "the pointer arithmetic versions of add" among the uses that are not verifiable. So this reading makes unverifiable an add that the working choice accepts. No rule for add under this reading is written. *Effect: it rejects something the working choice accepts.*
+- An unmanaged pointer is a stack type of its own, distinct from native int, and ldind accepts an address of that type as correct CIL. This reading has only the punctuation of the description of ldind for it; §I.12.1.1.1 and §I.8.7 are against it. Its effect on arithmetic: under the working choice a value loaded from a location of unmanaged pointer type is a native int, and adding an int32 or a native int to it is verifiable (Table III.2). Under this reading a rule can tell that the operand is a pointer, and §III.1.1.5 says of adding an integer to a pointer that "None of these operations is allowed in verifiable code"; §III.1.8 names "the pointer arithmetic versions of add" among the uses that are not verifiable. So this reading makes unverifiable an add that the working choice accepts. No rule for add under this reading is written. Its effect on the loads and stores (`Reading.unmanagedAsOwnType`): ldarg of an int32* argument pushes int32*, and ldarga and ldloca of an int32* slot push int32*&. The store of a native int to a slot of type int32*, which the working choice accepts, is rejected, and so is the store of an int32*& that ldloca pushed to a slot of type native int&. The store of that address to a slot of type int32*&, which the working choice rejects, is accepted. So the reading rejects some stores that the working choice accepts and accepts others that it rejects. *Effect: it rejects something the working choice accepts.*
+- An unmanaged pointer type is its own verification type, by rule 3 of the definition in §I.8.7, and only its intermediate type is native int (`Reading.unmanagedNativeAtIntermediate`). ldarg of an int32* argument then pushes native int, as under the working choice, and a native int may be stored to an int32* slot. ldarga and ldloca of an int32* slot push int32*& and not native int&. So the store of that address to a slot of type int32*&, which the working choice rejects, is accepted, and its store to a slot of type native int&, which the working choice accepts, is rejected. *Effect: it rejects something the working choice accepts.*
 
 **Ruling.** None yet.
 
-**Clauses.** [`ldind.address`](rules/ldind.md#ldind.address)
+**Clauses.** [`ldloca.result`](rules/ldloca.md#ldloca.result), [`stloc.verifiable`](rules/stloc.md#stloc.verifiable), [`ldarg.result`](rules/ldarg.md#ldarg.result), [`ldarga.result`](rules/ldarga.md#ldarga.result), [`starg.correct`](rules/starg.md#starg.correct), [`starg.verifiable`](rules/starg.md#starg.verifiable), [`ldind.address`](rules/ldind.md#ldind.address)
 
 **Shared definitions.** [`Types.Reading`](definitions.md#Codicil.Types.Reading), [`Types.Verification`](definitions.md#Codicil.Types.Verification), [`Types.Intermediate`](definitions.md#Codicil.Types.Intermediate), [`Types.unmanaged_native_both`](definitions.md#Codicil.Types.unmanaged_native_both), [`Types.unmanaged_loaded_as`](definitions.md#Codicil.Types.unmanaged_loaded_as)
 
@@ -1280,7 +1281,7 @@ Rule 3 of the merge reads "Otherwise, if S and T are both object types, then let
 
 **Ruling.** None yet.
 
-**Clauses.** None yet. No clause cites this finding yet. The rules that use the shared definitions on types take the program and the reading as inputs; the open points of each such family name the findings that bear on its rule.
+**Clauses.** None yet. No clause cites this finding yet. It is about the merge of stack states, which no rule uses yet.
 
 **Shared definitions.** [`Types.Closest`](definitions.md#Codicil.Types.Closest), [`Types.Merge`](definitions.md#Codicil.Types.Merge), [`Types.StackMerge`](definitions.md#Codicil.Types.StackMerge), [`Types.mergeLeast_isLUB`](definitions.md#Codicil.Types.mergeLeast_isLUB), [`Types.Siblings.typeCounterexample`](definitions.md#Codicil.Types.Siblings.typeCounterexample), [`Types.Siblings.mergedLeast`](definitions.md#Codicil.Types.Siblings.mergedLeast), [`Types.Vectors.array_not_least`](definitions.md#Codicil.Types.Vectors.array_not_least)
 
@@ -1300,7 +1301,7 @@ Is the boxed form of a generic parameter an object type for rule 3 of the merge?
 
 **Ruling.** None yet.
 
-**Clauses.** None yet. No clause cites this finding yet. The rules that use the shared definitions on types take the program and the reading as inputs; the open points of each such family name the findings that bear on its rule.
+**Clauses.** None yet. No clause cites this finding yet. It is about the merge of stack states, which no rule uses yet.
 
 **Shared definitions.** [`Types.ObjectType`](definitions.md#Codicil.Types.ObjectType), [`Types.Merge`](definitions.md#Codicil.Types.Merge)
 
@@ -1316,11 +1317,11 @@ Rule 6 of compatible-with reads "T is an array with rank r and element type V, a
 
 **Other readings.**
 
-- Author 2's (`Reading.vectorsInRule6`): rule 6 relates any two arrays of the same rank. int32[] and a general array of rank 1 of int32 are each compatible-with the other, and through rule 7 such a general array is compatible-with IList<int32>. *Effect: it accepts something the working choice rejects.*
+- Author 2's (`Reading.vectorsInRule6`): rule 6 relates any two arrays of the same rank. int32[] and a general array of rank 1 of int32 are each compatible-with the other, and through rule 7 such a general array is compatible-with IList<int32>. So the store of an int32[] to a slot whose type is the general array of rank 1 of int32 is accepted, where the working choice rejects it. *Effect: it accepts something the working choice rejects.*
 
 **Ruling.** [R-001](../../RULINGS.md#r-001).
 
-**Clauses.** None yet. No clause cites this finding yet. The rules that use the shared definitions on types take the program and the reading as inputs; the open points of each such family name the findings that bear on its rule.
+**Clauses.** [`stloc.verifiable`](rules/stloc.md#stloc.verifiable), [`starg.correct`](rules/starg.md#starg.correct), [`starg.verifiable`](rules/starg.md#starg.verifiable)
 
 **Shared definitions.** [`Types.Reading`](definitions.md#Codicil.Types.Reading), [`Types.Compatible`](definitions.md#Codicil.Types.Compatible), [`Types.vector_not_compatible_general`](definitions.md#Codicil.Types.vector_not_compatible_general)
 
@@ -1336,11 +1337,11 @@ Rule 6 of compatible-with reads "T is an array with rank r and element type V, a
 
 **Other readings.**
 
-- Author 2's: the sentence adds a rule to assignable-to (`BoxedConstraintRule`), for a boxed generic parameter only; the rule does not add the null type to assignable-to. On the example both readings make boxed X verifier-assignable-to its constraint. That the two give the same answers of verifier-assignable-to everywhere is not proved: the rule for method signatures compares parameters by assignable-to, so a change to assignable-to can reach verifier-assignable-to through method signature types. No rule written so far tests assignable-to on a boxed type. *Effect: it has no established effect on a verdict.*
+- Author 2's: the sentence adds a rule to assignable-to (`BoxedConstraintRule`), for a boxed generic parameter only; the rule does not add the null type to assignable-to. Where every constraint of X is its own verification type, as a class is, the reading adds no store. That is argued here, and not proved in the library. Each pair the rule adds starts at boxed X, and verifier-assignable-to already takes boxed X to its constraints, by rule 8. The rule for method signatures does compare parameters and return types by assignable-to. But a signature with a boxed generic parameter in it is none that a program can write, since the boxed forms of generic parameters "cannot be explicitly specified using metadata signatures" (§III.1.8.1.1), and none that ldftn pushes. Where a constraint is not its own verification type, as with unsigned int32 or an enumeration, the reading accepts more. Take X constrained to unsigned int32, and a store of boxed X to a slot of type unsigned int32. The verification type of the slot is int32. Under this reading boxed X is assignable-to unsigned int32, and unsigned int32 is assignable-to int32 by rule 3 of §I.8.7.3; so boxed X is assignable-to int32, and the store is accepted. Under the working choice rule 8 takes boxed X to unsigned int32 only, which is the verification type of no slot, and no other rule takes boxed X to another type; the store is rejected. Whether a program may declare such a constraint is not settled. §II.9.11 says that a generic parameter "can be constrained by one or more types", and a note there says: "There are no other restrictions on generic parameter constraints." But what follows the note speaks only of inheriting from a base class and of implementing interfaces. *Effect: it accepts something the working choice rejects.*
 
 **Ruling.** None yet.
 
-**Clauses.** None yet. No clause cites this finding yet. The rules that use the shared definitions on types take the program and the reading as inputs; the open points of each such family name the findings that bear on its rule.
+**Clauses.** [`stloc.verifiable`](rules/stloc.md#stloc.verifiable), [`starg.correct`](rules/starg.md#starg.correct), [`starg.verifiable`](rules/starg.md#starg.verifiable)
 
 **Shared definitions.** [`Types.Assignable`](definitions.md#Codicil.Types.Assignable), [`Types.BoxedConstraintRule`](definitions.md#Codicil.Types.BoxedConstraintRule), [`Types.boxed_param_not_assignable`](definitions.md#Codicil.Types.boxed_param_not_assignable)
 
@@ -1356,12 +1357,12 @@ Do the rules of §I.8.7 for managed pointer types, rule 2 of the verification ty
 
 **Other readings.**
 
-- Author 2's (`Reading.controlledAsOrdinary`): the element of a controlled-mutability pointer is reduced as rule 2 says, and the pointer counts as a managed pointer type for §I.8.7.2. A controlled pointer to unsigned int32 is then assignable-to one to int32, and no rule relates a controlled pointer to itself as a location type (`location_not_refl_controlledAsOrdinary`): author 2's rule for two managed pointers is written for ordinary ones only. On these examples verifier-assignable-to gives the same answers, by its rules 4 and 5; that it does everywhere is not proved, since the rule for method signatures compares parameters by assignable-to. *Effect: it has no established effect on a verdict.*
-- The rules of §I.8.7 apply to both kinds of managed pointer, each kind kept apart: the element is reduced as rule 2 says, and two controlled-mutability pointers are compatible-with each other as location types when their verification types are identical. A controlled pointer is then compatible-with itself, and never with an ordinary pointer. Neither author took this reading, and the library does not define it. *Effect: it has no established effect on a verdict.*
+- Author 2's (`Reading.controlledAsOrdinary`): the element of a controlled-mutability pointer is reduced as rule 2 says, and the pointer counts as a managed pointer type for §I.8.7.2. A controlled pointer to unsigned int32 is then assignable-to one to int32, and no rule relates a controlled pointer to itself as a location type (`location_not_refl_controlledAsOrdinary`): author 2's rule for two managed pointers is written for ordinary ones only. On these examples verifier-assignable-to gives the same answers, by its rules 4 and 5; that it does everywhere is not proved, since the rule for method signatures compares parameters by assignable-to. For the loads and stores it changes nothing. A judgment that it changes either relates two controlled-mutability pointers or compares method signatures that have one in them, and no argument or local variable has a type of either kind. That is argued, and not proved in the library. *Effect: it has no established effect on a verdict.*
+- The rules of §I.8.7 apply to both kinds of managed pointer, each kind kept apart: the element is reduced as rule 2 says, and two controlled-mutability pointers are compatible-with each other as location types when their verification types are identical. A controlled pointer is then compatible-with itself, and never with an ordinary pointer. Neither author took this reading, and the library does not define it. For the loads and stores it changes nothing, for the reason given under the first reading; that too is argued. *Effect: it has no established effect on a verdict.*
 
 **Ruling.** None yet.
 
-**Clauses.** None yet. No clause cites this finding yet. The rules that use the shared definitions on types take the program and the reading as inputs; the open points of each such family name the findings that bear on its rule.
+**Clauses.** None yet. No clause cites this finding. Its readings differ only in how a controlled-mutability pointer is related to another, alone or inside a method signature. Such a pointer can occur only on the stack (the note after the rules of §III.1.8.1.2.3), so no argument or local variable has a type with one in it, and what a load pushes and which stores are accepted do not depend on the reading. Where the value stored is such a pointer, starg and stloc reject it under every reading, by the clause that cites finding F-116.
 
 **Shared definitions.** [`Types.Reading`](definitions.md#Codicil.Types.Reading), [`Types.Verification`](definitions.md#Codicil.Types.Verification), [`Types.Location`](definitions.md#Codicil.Types.Location), [`Types.location_refl`](definitions.md#Codicil.Types.location_refl), [`Types.location_not_refl_controlledAsOrdinary`](definitions.md#Codicil.Types.location_not_refl_controlledAsOrdinary), [`Types.boxed_param_not_assignable`](definitions.md#Codicil.Types.boxed_param_not_assignable), [`Types.controlled_assignable_differs`](definitions.md#Codicil.Types.controlled_assignable_differs), [`Types.controlled_not_verifier_byref`](definitions.md#Codicil.Types.controlled_not_verifier_byref)
 
@@ -1377,13 +1378,13 @@ Rules 6 and 7 of verifier-assignable-to speak of "boxed V". What is the boxed fo
 
 **Other readings.**
 
-- Author 1's: rule 6 takes the base class of whatever V is, so boxed C, for a class C extending B, is verifier-assignable-to B. No instruction produces the boxed form of a class, so whether a verdict changes depends on how a rule forms "a boxed thisType" for a reference type (finding F-013); no rule uses these definitions yet. *Effect: it has no established effect on a verdict.*
-- Author 2's: every boxed type other than a boxed enumeration or generic parameter has System.ValueType as its base, so boxed C is verifier-assignable-to System.ValueType and not to B. The same holds of its effect. *Effect: it has no established effect on a verdict.*
-- A typed reference has a boxed form like any other value type, with the base System.ValueType, as "For every value type" in §I.8.2.4 says when read alone. The definitions were written so before the ruling. No box instruction may be applied to a typed reference, so whether a verdict changes is not established. *Effect: it has no established effect on a verdict.*
+- Author 1's: rule 6 takes the base class of whatever V is, so boxed C, for a class C extending B, is verifier-assignable-to B. No instruction produces the boxed form of a class, so whether a verdict changes depends on how a rule forms "a boxed thisType" for a reference type (finding F-013). For the loads and stores it changes nothing: rule 6 applies only to a value whose own type is boxed C, and no load or store meets one. That is argued, and not proved in the library. *Effect: it has no established effect on a verdict.*
+- Author 2's: every boxed type other than a boxed enumeration or generic parameter has System.ValueType as its base, so boxed C is verifier-assignable-to System.ValueType and not to B. The same holds of its effect, on the loads and stores and elsewhere. *Effect: it has no established effect on a verdict.*
+- A typed reference has a boxed form like any other value type, with the base System.ValueType, as "For every value type" in §I.8.2.4 says when read alone. The definitions were written so before the ruling. No box instruction may be applied to a typed reference, so no load or store meets a value of that type, and for them the reading changes nothing (argued). Whether a verdict of another rule changes is not established. *Effect: it has no established effect on a verdict.*
 
 **Ruling.** [R-002](../../RULINGS.md#r-002).
 
-**Clauses.** None yet. No clause cites this finding yet. The rules that use the shared definitions on types take the program and the reading as inputs; the open points of each such family name the findings that bear on its rule.
+**Clauses.** None yet. No clause cites this finding. Its readings differ only for a value on the stack whose type is the boxed form of a class or of a typed reference, and no instruction pushes one: boxing a reference type gives the type itself (§III.4.1), and a typed reference shall not be boxed. Rules 6 and 7 do not reach inside a method signature, whose parameters are compared by assignable-to. So no load or store depends on the reading. What constrained. does with a reference type is the question of finding F-013.
 
 **Shared definitions.** [`Types.BoxableValue`](definitions.md#Codicil.Types.BoxableValue), [`Types.ValueType`](definitions.md#Codicil.Types.ValueType), [`Types.DirectBase`](definitions.md#Codicil.Types.DirectBase), [`Types.Verifier`](definitions.md#Codicil.Types.Verifier), [`Types.ObjectType`](definitions.md#Codicil.Types.ObjectType), [`Types.typedref_no_boxed_form`](definitions.md#Codicil.Types.typedref_no_boxed_form)
 
@@ -1403,7 +1404,7 @@ Is a successful merge a least upper bound, under verifier-assignable-to, of the 
 
 **Ruling.** None yet.
 
-**Clauses.** None yet. No clause cites this finding yet. The rules that use the shared definitions on types take the program and the reading as inputs; the open points of each such family name the findings that bear on its rule.
+**Clauses.** None yet. No clause cites this finding yet. It is about the merge of stack states, which no rule uses yet.
 
 **Shared definitions.** [`Types.Siblings.typeCounterexample`](definitions.md#Codicil.Types.Siblings.typeCounterexample)
 
@@ -1423,7 +1424,7 @@ Do two types that have a least upper bound under verifier-assignable-to always m
 
 **Ruling.** None yet.
 
-**Clauses.** None yet. No clause cites this finding yet. The rules that use the shared definitions on types take the program and the reading as inputs; the open points of each such family name the findings that bear on its rule.
+**Clauses.** None yet. No clause cites this finding yet. It is about the merge of stack states, which no rule uses yet.
 
 **Shared definitions.** [`Types.merge_not_complete`](definitions.md#Codicil.Types.merge_not_complete)
 
@@ -1439,11 +1440,11 @@ Do two types that have a least upper bound under verifier-assignable-to always m
 
 **Other readings.**
 
-- Pointer types and boxed types are reference types too. Rule 9 then makes the null type verifier-assignable-to those of them that are their own verification type, such as a boxed type or a managed pointer to a class. Under the working choice of finding F-011 the verification type of an unmanaged pointer type is native int, which no reading counts as a reference type. *Effect: it accepts something the working choice rejects.*
+- Pointer types and boxed types are reference types too. Rule 9 then makes the null type verifier-assignable-to those of them that are their own verification type, such as a boxed type or a managed pointer to a class. Under the working choice of finding F-011 the verification type of an unmanaged pointer type is native int, which no reading counts as a reference type. The null type pushed by ldnull may then be stored to a slot of type C&, for a class C, which the working choice rejects. *Effect: it accepts something the working choice rejects.*
 
 **Ruling.** None yet.
 
-**Clauses.** None yet. No clause cites this finding yet. The rules that use the shared definitions on types take the program and the reading as inputs; the open points of each such family name the findings that bear on its rule.
+**Clauses.** [`stloc.verifiable`](rules/stloc.md#stloc.verifiable), [`starg.correct`](rules/starg.md#starg.correct), [`starg.verifiable`](rules/starg.md#starg.verifiable)
 
 **Shared definitions.** [`Types.Reference`](definitions.md#Codicil.Types.Reference), [`Types.Compatible`](definitions.md#Codicil.Types.Compatible), [`Types.Verifier`](definitions.md#Codicil.Types.Verifier)
 
@@ -1459,11 +1460,11 @@ Rule 2 of the reduced type reads "Otherwise, the reduced type is itself." For an
 
 **Other readings.**
 
-- "Itself" is T: such an enumeration is its own reduced, verification and intermediate type, and is not assignable-to bool, char or int32. *Effect: it rejects something the working choice accepts.*
+- "Itself" is T: such an enumeration is its own reduced, verification and intermediate type, and is not assignable-to bool, char or int32. Take a slot of a type E, an enumeration over bool. The store of an int32 to it is then rejected, where the working choice accepts it. ldarg of the slot pushes E, where the working choice pushes int32, and ldarga and ldloca push E&, where it pushes int8&. *Effect: it rejects something the working choice accepts.*
 
 **Ruling.** None yet.
 
-**Clauses.** None yet. No clause cites this finding yet. The rules that use the shared definitions on types take the program and the reading as inputs; the open points of each such family name the findings that bear on its rule.
+**Clauses.** [`ldloca.result`](rules/ldloca.md#ldloca.result), [`stloc.verifiable`](rules/stloc.md#stloc.verifiable), [`ldarg.result`](rules/ldarg.md#ldarg.result), [`ldarga.result`](rules/ldarga.md#ldarga.result), [`starg.correct`](rules/starg.md#starg.correct), [`starg.verifiable`](rules/starg.md#starg.verifiable)
 
 **Shared definitions.** [`Types.Reduced`](definitions.md#Codicil.Types.Reduced), [`Types.Verification`](definitions.md#Codicil.Types.Verification)
 
@@ -1479,11 +1480,11 @@ Only compatible-with is said to be the smallest relation closed under its rules.
 
 **Other readings.**
 
-- A larger relation that satisfies the rules is allowed, so that pairs no finite use of the rules relates may be related. *Effect: it accepts something the working choice rejects.*
+- A larger relation that satisfies the rules is allowed, so that pairs no finite use of the rules relates may be related. For example, a value of one class could be stored to a slot of an unrelated class: with T for V, rule 2 of verifier-assignable-to gives a pair from the pair itself. The reading does not say which pairs a larger relation has. *Effect: it accepts something the working choice rejects.*
 
 **Ruling.** None yet.
 
-**Clauses.** None yet. No clause cites this finding yet. The rules that use the shared definitions on types take the program and the reading as inputs; the open points of each such family name the findings that bear on its rule.
+**Clauses.** [`stloc.verifiable`](rules/stloc.md#stloc.verifiable), [`starg.correct`](rules/starg.md#starg.correct), [`starg.verifiable`](rules/starg.md#starg.verifiable)
 
 **Shared definitions.** [`Types.Compatible`](definitions.md#Codicil.Types.Compatible), [`Types.Assignable`](definitions.md#Codicil.Types.Assignable), [`Types.Verifier`](definitions.md#Codicil.Types.Verifier), [`Types.Decide.decide`](definitions.md#Codicil.Types.Decide.decide), [`Types.Decide.Universe.judge`](definitions.md#Codicil.Types.Decide.Universe.judge), [`Types.Decide.Local.answer`](definitions.md#Codicil.Types.Decide.Local.answer), [`Types.Decide.Local.test`](definitions.md#Codicil.Types.Decide.Local.test), [`Types.Decide.Universe.UniverseCloses`](definitions.md#Codicil.Types.Decide.Universe.UniverseCloses), [`Types.Decide.Universe.Suffices`](definitions.md#Codicil.Types.Decide.Universe.Suffices), [`Types.Decide.Universe.GoalsClose`](definitions.md#Codicil.Types.Decide.Universe.GoalsClose), [`Types.Decide.Universe.UpsFlat`](definitions.md#Codicil.Types.Decide.Universe.UpsFlat), [`Types.Decide.Local.Adequate`](definitions.md#Codicil.Types.Decide.Local.Adequate), [`Types.Decide.Local.conclusive`](definitions.md#Codicil.Types.Decide.Local.conclusive)
 
@@ -1505,7 +1506,7 @@ Rules 4 and 5 of verifier-assignable-to use "V is pointer-element-assignable-to 
 
 **Ruling.** None yet.
 
-**Clauses.** None yet. No clause cites this finding yet. The rules that use the shared definitions on types take the program and the reading as inputs; the open points of each such family name the findings that bear on its rule.
+**Clauses.** None yet. No clause cites this finding. Rules 4 and 5 lead only to a controlled-mutability pointer, and such a pointer is verifier-assignable-to nothing but such pointers. No argument or local variable has such a type (the note after the rules of §III.1.8.1.2.3), so no store depends on how the two rules are read. The effects given are those on the relation.
 
 **Shared definitions.** [`Types.Verifier`](definitions.md#Codicil.Types.Verifier)
 
@@ -1521,11 +1522,11 @@ Rule 8 of verifier-assignable-to reads "T is boxed X for a generic parameter X a
 
 **Other readings.**
 
-- As written: the rule holds for every U as soon as X has a declared constraint. *Effect: it accepts something the working choice rejects.*
+- As written: the rule holds for every U as soon as X has a declared constraint. A value of type boxed X, for X constrained to a class C, may then be stored to a slot of a class unrelated to C. *Effect: it accepts something the working choice rejects.*
 
 **Ruling.** None yet.
 
-**Clauses.** None yet. No clause cites this finding yet. The rules that use the shared definitions on types take the program and the reading as inputs; the open points of each such family name the findings that bear on its rule.
+**Clauses.** [`stloc.verifiable`](rules/stloc.md#stloc.verifiable), [`starg.correct`](rules/starg.md#starg.correct), [`starg.verifiable`](rules/starg.md#starg.verifiable)
 
 **Shared definitions.** [`Types.Verifier`](definitions.md#Codicil.Types.Verifier)
 
@@ -1541,11 +1542,11 @@ A generic parameter has no direct base class and no directly implemented interfa
 
 **Other readings.**
 
-- Boxed X is always verifier-assignable-to System.Object, as the default of §II.9.11 suggests, and to System.ValueType under a value-type constraint. *Effect: it accepts something the working choice rejects.*
+- Boxed X is always verifier-assignable-to System.Object, as the default of §II.9.11 suggests, and to System.ValueType under a value-type constraint. A value of type boxed X, for X with no constraint, may then be stored to a slot of type System.Object. *Effect: it accepts something the working choice rejects.*
 
 **Ruling.** None yet.
 
-**Clauses.** None yet. No clause cites this finding yet. The rules that use the shared definitions on types take the program and the reading as inputs; the open points of each such family name the findings that bear on its rule.
+**Clauses.** [`stloc.verifiable`](rules/stloc.md#stloc.verifiable), [`starg.correct`](rules/starg.md#starg.correct), [`starg.verifiable`](rules/starg.md#starg.verifiable)
 
 **Shared definitions.** [`Types.Verifier`](definitions.md#Codicil.Types.Verifier)
 
@@ -1561,11 +1562,11 @@ The intermediate type of float32 and float64 is F (§I.8.7); the informative tab
 
 **Other readings.**
 
-- float64 is the stack type of both. Both readings map float32 and float64 to one stack type, so the relations relate the same pairs; only the name of the type pushed differs. *Effect: it has no established effect on a verdict.*
+- float64 is the stack type of both. Both readings map float32 and float64 to one stack type, so the relations relate the same pairs; only the name of the type pushed differs. For the loads and stores this has been worked out: ldarg of a float32 or a float64 argument pushes float64 and not F, and no verdict changes. *Effect: it has no established effect on a verdict.*
 
 **Ruling.** None yet.
 
-**Clauses.** None yet. No clause cites this finding yet. The rules that use the shared definitions on types take the program and the reading as inputs; the open points of each such family name the findings that bear on its rule.
+**Clauses.** None yet. No clause cites this finding. Its other reading changes the name of the type that ldarg pushes for a floating-point argument, and no verdict of a load or a store. F and float64 have the same intermediate type, so each is assignable-to the other by rule 3 of §I.8.7.3, and by transitivity the two are verifier-assignable-to the same types.
 
 **Shared definitions.** [`Types.Intermediate`](definitions.md#Codicil.Types.Intermediate)
 
@@ -1581,11 +1582,11 @@ Rule 3 of method-signature compatible-with relates "each parameter type of P of 
 
 **Other readings.**
 
-- Only the parameters that have a counterpart are compared, or the numbers of generic parameters are not compared. *Effect: it accepts something the working choice rejects.*
+- Only the parameters that have a counterpart are compared, or the numbers of generic parameters are not compared. The address of a static method void M(int32, int32), pushed by ldftn, may then be stored to a slot of type method void *(int32). *Effect: it accepts something the working choice rejects.*
 
 **Ruling.** None yet.
 
-**Clauses.** None yet. No clause cites this finding yet. The rules that use the shared definitions on types take the program and the reading as inputs; the open points of each such family name the findings that bear on its rule.
+**Clauses.** [`stloc.verifiable`](rules/stloc.md#stloc.verifiable), [`starg.correct`](rules/starg.md#starg.correct), [`starg.verifiable`](rules/starg.md#starg.verifiable)
 
 **Shared definitions.** [`Types.Compatible`](definitions.md#Codicil.Types.Compatible)
 
@@ -1601,12 +1602,12 @@ The augments document changes item iv of §I.8.7 so that only whether a calling 
 
 **Other readings.**
 
-- Author 1's: only whether the convention is managed is part of the type, so two signatures that differ in a variable argument list can be compatible. *Effect: it accepts something the working choice rejects.*
-- The whole convention is compared, unmanaged variants included, as rule 2 says. *Effect: it rejects something the working choice accepts.*
+- Author 1's: only whether the convention is managed is part of the type, so two signatures that differ in a variable argument list can be compatible. The address of a static vararg method void M(int32), pushed by ldftn, may then be stored to a slot of type method void *(int32), which the working choice rejects. *Effect: it accepts something the working choice rejects.*
+- The whole convention is compared, unmanaged variants included, as rule 2 says. If a method pointer type can carry an unmanaged convention (see the summary), a value of type method unmanaged cdecl void *() may then not be stored to a slot of type method unmanaged stdcall void *(), which the working choice accepts. *Effect: it rejects something the working choice accepts.*
 
 **Ruling.** None yet.
 
-**Clauses.** None yet. No clause cites this finding yet. The rules that use the shared definitions on types take the program and the reading as inputs; the open points of each such family name the findings that bear on its rule.
+**Clauses.** [`stloc.verifiable`](rules/stloc.md#stloc.verifiable), [`starg.correct`](rules/starg.md#starg.correct), [`starg.verifiable`](rules/starg.md#starg.verifiable)
 
 **Shared definitions.** [`Types.Ty`](definitions.md#Codicil.Types.Ty), [`Types.Compatible`](definitions.md#Codicil.Types.Compatible)
 
@@ -1622,12 +1623,12 @@ Rule 6 of verifier-assignable-to reads "T is boxed V and U is the immediate base
 
 **Other readings.**
 
-- Author 1's: the direct base class by rule 3, what the value type is declared to extend. For a declaration that §I.8.9.10 allows the two give the same answers. *Effect: it has no established effect on a verdict.*
-- The note read alone: an unboxed value type has no base class, so rule 6 never applies to a boxed value type. *Effect: it rejects something the working choice accepts.*
+- Author 1's: the direct base class by rule 3, what the value type is declared to extend. For a declaration that §I.8.9.10 allows, the two give the same base class. They differ for a value type declared to extend some other type. No valid program has such a declaration: "Boxed value types shall inherit directly from System.ValueType unless they are enumerations". Take a value type V declared to extend a class B whose own base class is System.Object. This reading accepts the store of a boxed V to a slot of type B, which the working choice rejects, and rejects its store to a slot of type System.ValueType, which the working choice accepts. The effect recorded is what the reading does with such a declaration; on a valid program it changes nothing. *Effect: it rejects something the working choice accepts.*
+- The note read alone: an unboxed value type has no base class, so rule 6 never applies to a boxed value type. The value that box int32 pushes may then not be stored to a slot of type System.ValueType, where the working choice accepts the store. *Effect: it rejects something the working choice accepts.*
 
 **Ruling.** None yet.
 
-**Clauses.** None yet. No clause cites this finding yet. The rules that use the shared definitions on types take the program and the reading as inputs; the open points of each such family name the findings that bear on its rule.
+**Clauses.** [`stloc.verifiable`](rules/stloc.md#stloc.verifiable), [`starg.correct`](rules/starg.md#starg.correct), [`starg.verifiable`](rules/starg.md#starg.verifiable)
 
 **Shared definitions.** [`Types.DirectBase`](definitions.md#Codicil.Types.DirectBase), [`Types.Verifier`](definitions.md#Codicil.Types.Verifier)
 
@@ -1643,11 +1644,11 @@ The note to rule 1 of method-signature compatible-with says that variables whose
 
 **Other readings.**
 
-- Rule 1 alone: such a signature carries the type of this and is compared like any other. *Effect: it accepts something the working choice rejects.*
+- Rule 1 alone: such a signature carries the type of this and is compared like any other. The address of an instance method void M() of a class C, pushed by ldftn, may then be stored to a slot of type method instance explicit void *(class C). *Effect: it accepts something the working choice rejects.*
 
 **Ruling.** None yet.
 
-**Clauses.** None yet. No clause cites this finding yet. The rules that use the shared definitions on types take the program and the reading as inputs; the open points of each such family name the findings that bear on its rule.
+**Clauses.** [`stloc.verifiable`](rules/stloc.md#stloc.verifiable), [`starg.correct`](rules/starg.md#starg.correct), [`starg.verifiable`](rules/starg.md#starg.verifiable)
 
 **Shared definitions.** [`Types.Ty`](definitions.md#Codicil.Types.Ty), [`Types.Compatible`](definitions.md#Codicil.Types.Compatible)
 
@@ -1663,11 +1664,11 @@ Rule 4 of method-signature compatible-with compares the return types by assignab
 
 **Other readings.**
 
-- Rule 4 needs location types: two signatures that return nothing are not method-signature compatible-with each other. *Effect: it rejects something the working choice accepts.*
+- Rule 4 needs location types: two signatures that return nothing are not method-signature compatible-with each other. The address of a static method void M(int32) may then not be stored to a slot of type method void *(unsigned int32), where the working choice accepts the store. Two identical signatures are still related, by identity. *Effect: it rejects something the working choice accepts.*
 
 **Ruling.** None yet.
 
-**Clauses.** None yet. No clause cites this finding yet. The rules that use the shared definitions on types take the program and the reading as inputs; the open points of each such family name the findings that bear on its rule.
+**Clauses.** [`stloc.verifiable`](rules/stloc.md#stloc.verifiable), [`starg.correct`](rules/starg.md#starg.correct), [`starg.verifiable`](rules/starg.md#starg.verifiable)
 
 **Shared definitions.** [`Types.Ty`](definitions.md#Codicil.Types.Ty), [`Types.Compatible`](definitions.md#Codicil.Types.Compatible)
 
@@ -1683,11 +1684,11 @@ Compatible-with is defined on signature types and assignable-to on location type
 
 **Other readings.**
 
-- Compatible-with and assignable-to do not hold of transient types at all. Rule 1 of verifier-assignable-to still gives identity. *Effect: it has no established effect on a verdict.*
+- Compatible-with and assignable-to do not hold of transient types at all. Rule 1 of verifier-assignable-to still gives identity. For the loads and stores the reading changes nothing. The relations of §I.8.7 relate a transient type to itself only, and rule 1 restores that. The other judgments lost compare method signatures with a transient type in them, and no argument or local variable has such a type. That is argued, and not proved in the library. *Effect: it has no established effect on a verdict.*
 
 **Ruling.** None yet.
 
-**Clauses.** None yet. No clause cites this finding yet. The rules that use the shared definitions on types take the program and the reading as inputs; the open points of each such family name the findings that bear on its rule.
+**Clauses.** None yet. No clause cites this finding. Its other reading removes from the relations of §I.8.7 only that a transient type is related to itself, which rule 1 of verifier-assignable-to restores, and judgments on method signatures with a transient type in them, which no argument or local variable can have. So no store depends on the reading.
 
 **Shared definitions.** [`Types.Assignable`](definitions.md#Codicil.Types.Assignable)
 
@@ -1703,11 +1704,11 @@ The informative text says that method signatures are not storage types. How does
 
 **Other readings.**
 
-- Method pointers are compared by identity alone as locations, so two compatible but different signatures are not assignable-to each other. *Effect: it rejects something the working choice accepts.*
+- Method pointers are compared by identity alone as locations, so two compatible but different signatures are not assignable-to each other. The address of a static method void M(int32) may then not be stored to a slot of type method void *(unsigned int32), where the working choice accepts the store. *Effect: it rejects something the working choice accepts.*
 
 **Ruling.** None yet.
 
-**Clauses.** None yet. No clause cites this finding yet. The rules that use the shared definitions on types take the program and the reading as inputs; the open points of each such family name the findings that bear on its rule.
+**Clauses.** [`stloc.verifiable`](rules/stloc.md#stloc.verifiable), [`starg.correct`](rules/starg.md#starg.correct), [`starg.verifiable`](rules/starg.md#starg.verifiable)
 
 **Shared definitions.** [`Types.Location`](definitions.md#Codicil.Types.Location)
 
@@ -1723,11 +1724,11 @@ The built-in value types of Table I.1 are types of the class library. The texts 
 
 **Other readings.**
 
-- A built-in type is an enumeration where its declaration in the library says so. No admitted text declares one so. *Effect: it has no established effect on a verdict.*
+- A built-in type is an enumeration where its declaration in the library says so. No admitted text declares one so. On the admitted texts it therefore changes no load or store. *Effect: it has no established effect on a verdict.*
 
 **Ruling.** None yet.
 
-**Clauses.** None yet. No clause cites this finding yet. The rules that use the shared definitions on types take the program and the reading as inputs; the open points of each such family name the findings that bear on its rule.
+**Clauses.** None yet. No clause cites this finding. Its other reading has an effect only if a declaration of the class library makes a built-in type an enumeration. No admitted text has such a declaration, so no input on which a load or a store would differ is known.
 
 **Shared definitions.** [`Types.Ty`](definitions.md#Codicil.Types.Ty)
 
@@ -1743,13 +1744,13 @@ The built-in value types of Table I.1 are types of the class library. The texts 
 
 **Other readings.**
 
-- The directions are the reverse of those printed: each parameter type of the pointer type is assignable-to the method's, and the method's return type is assignable-to the pointer type's. That is what a call through the pointer needs where the types are reference types. It relates other pairs of signatures than the working choice does: it accepts some that the working choice rejects and rejects some that it accepts. It keeps the question of width, since rules 3 and 4 of assignable-to hold in both directions. *Effect: it rejects something the working choice accepts.*
-- The reversed directions, with compatible-with in place of assignable-to. Value types are then related by identity alone, so no value changes width. It too accepts some pairs that the working choice rejects and rejects others. *Effect: it rejects something the working choice accepts.*
-- The two signatures are identical apart from the HASTHIS and EXPLICITTHIS flags, as the Correctness paragraph of calli says. *Effect: it rejects something the working choice accepts.*
+- The directions are the reverse of those printed: each parameter type of the pointer type is assignable-to the method's, and the method's return type is assignable-to the pointer type's. That is what a call through the pointer needs where the types are reference types. It relates other pairs of signatures than the working choice does: it accepts some that the working choice rejects and rejects some that it accepts. It keeps the question of width, since rules 3 and 4 of assignable-to hold in both directions. For example, the store of the address of a static method void M(string) to a slot of type method void *(object) is accepted under the working choice and rejected here. The store of the address of void M(object) to a slot of type method void *(string) is rejected under the working choice and accepted here. *Effect: it rejects something the working choice accepts.*
+- The reversed directions, with compatible-with in place of assignable-to. Value types are then related by identity alone, so no value changes width. It too accepts some pairs that the working choice rejects and rejects others. The two stores of the first reading's example come out here as they do there. The store of the address of a static method void M(int32) to a slot of type method void *(unsigned int32), which the working choice accepts, is rejected. *Effect: it rejects something the working choice accepts.*
+- The two signatures are identical apart from the HASTHIS and EXPLICITTHIS flags, as the Correctness paragraph of calli says. The store of the address of a static method void M(int32) to a slot of type method void *(unsigned int32), which the working choice accepts, is then rejected. *Effect: it rejects something the working choice accepts.*
 
 **Ruling.** None yet.
 
-**Clauses.** None yet. No clause cites this finding yet. The rules that use the shared definitions on types take the program and the reading as inputs; the open points of each such family name the findings that bear on its rule.
+**Clauses.** [`stloc.verifiable`](rules/stloc.md#stloc.verifiable), [`starg.correct`](rules/starg.md#starg.correct), [`starg.verifiable`](rules/starg.md#starg.verifiable)
 
 **Shared definitions.** [`Types.Compatible`](definitions.md#Codicil.Types.Compatible)
 

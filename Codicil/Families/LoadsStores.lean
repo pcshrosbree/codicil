@@ -1,6 +1,8 @@
 import Codicil.Family
 import Codicil.State
 import Codicil.Types.Laws
+import Codicil.Families.Ldind
+import Codicil.Families.Ldloc
 
 /-!
 # What the families of loads and stores share
@@ -13,6 +15,10 @@ two authors, neither of whom saw the other's. This module holds
   several families is one finding that each of them can cite. They are F-101 to F-114,
   F-116 to F-119, and F-021, which the lead's earlier rule for `stloc` had raised and
   which keeps its number;
+* `Cited`, the findings that a clause of `ldarg`, `ldarga`, `starg`, `ldloca` or `stloc` may
+  cite: those above, those of the shared definitions on types, and those that `ldind` and
+  `ldloc` state. The other seven families read no program and no reading of the shared
+  definitions, and cite findings of this module only;
 * the predicate "is a controlled-mutability managed pointer", written twice;
 * the places in the standard that several families cite;
 * `Decision`, the form in which `starg` and `stloc` take the fact that
@@ -580,6 +586,51 @@ instance : Findings FindingId where
 theorem findingsHaveReadings : Codicil.findingsHaveReadings FindingId = true := by decide
 theorem rulingsChooseAReading : Codicil.rulingsChooseAReading FindingId = true := by decide
 
+/-! ## Citing the findings of the shared definitions
+
+A clause cites a finding of the shared definitions when some reading of the finding changes
+what the clause does, on an input that a valid program can supply or on one whose validity
+the sources do not settle: whether the condition holds, or the type pushed, where some
+load or store tells the two types apart. `docs/rule-format.md`, section 6, gives the rule,
+and the `pending` text of each finding that is not cited gives the reason. -/
+
+/-- The findings that a clause of `ldarg`, `ldarga`, `starg`, `ldloca` or `stloc` may
+cite. -/
+inductive Cited where
+  /-- A finding of the loads and stores. -/
+  | own (f : FindingId)
+  /-- A finding of `Codicil/Types/Findings.lean`. -/
+  | types (f : Types.FindingId)
+  /-- A finding that `ldind` states: F-011. -/
+  | ldind (f : Ldind.FindingId)
+  /-- A finding that `ldloc` states: F-006. -/
+  | ldloc (f : Ldloc.FindingId)
+  deriving DecidableEq, Repr
+
+instance : Findings Cited where
+  info
+    | .own f => Findings.info f
+    | .types f => Findings.info f
+    | .ldind f => Findings.info f
+    | .ldloc f => Findings.info f
+  all :=
+    (Findings.all (F := FindingId)).map .own ++ (Findings.all (F := Types.FindingId)).map .types
+      ++ (Findings.all (F := Ldind.FindingId)).map .ldind
+      ++ (Findings.all (F := Ldloc.FindingId)).map .ldloc
+
+/-- The findings that a test of verifier-assignable-to depends on, in the order of their
+numbers: F-011, F-030, F-031, F-036, F-037, F-038, F-040, F-041, F-043 to F-047, F-049 and
+F-051. -/
+def relationFindings : List Cited :=
+  [ .ldind .unmanagedPointer, .types .vectorsInRule6, .types .boxedParamAssignable
+  , .types .referenceTypes, .types .reducedItself, .types .leastRelation
+  , .types .constraintVariable, .types .unconstrainedBoxedParam, .types .parameterCount
+  , .types .callingConvention, .types .immediateBaseClass, .types .explicitReceiver
+  , .types .voidResult, .types .methodPointerLocations, .types .signatureDirections ]
+
+/-- The findings that the type a load pushes depends on: F-011 and F-037. -/
+def pushedFindings : List Cited := [ .ldind .unmanagedPointer, .types .reducedItself ]
+
 /-! ## Places that several families cite -/
 
 /-- The path from an instruction to the next. -/
@@ -644,9 +695,9 @@ namespace Examples
 
 open Siblings
 
-/-- The decision for a pair that is related. -/
-@[instance_reducible] def yes {x y : Ty} (h : Verifier program x y) :
-    Decision program .working (some x) (some y) := by
+/-- The decision for a pair that is related, under the reading given. -/
+@[instance_reducible] def yes {rd : Reading} {x y : Ty} (h : VerifierIn program rd x y) :
+    Decision program rd (some x) (some y) := by
   rintro ⟨a, ha⟩ ⟨b, hb⟩
   change some x = some a at ha
   change some y = some b at hb
@@ -654,9 +705,9 @@ open Siblings
   cases Option.some.inj hb
   exact isTrue h
 
-/-- The decision for a pair that is not related. -/
-@[instance_reducible] def no {x y : Ty} (h : ¬ Verifier program x y) :
-    Decision program .working (some x) (some y) := by
+/-- The decision for a pair that is not related, under the reading given. -/
+@[instance_reducible] def no {rd : Reading} {x y : Ty} (h : ¬ VerifierIn program rd x y) :
+    Decision program rd (some x) (some y) := by
   rintro ⟨a, ha⟩ ⟨b, hb⟩
   change some x = some a at ha
   change some y = some b at hb
@@ -672,76 +723,163 @@ open Siblings
 @[instance_reducible] def noSlot (src : Option Ty) : Decision program .working src none :=
   fun _ y => nomatch y.property
 
-theorem verification_byref {t x : Ty} (h : verificationIn Reading.working t = .byref x) :
+/-- Only a managed pointer type has a managed pointer type as its verification type. -/
+theorem verification_byref {rd : Reading} {t x : Ty} (h : verificationIn rd t = .byref x) :
     ∃ y, t = .byref y := by
+  obtain ⟨_, c, d⟩ := rd
   cases t with
   | byref y => exact ⟨y, rfl⟩
-  | integer w s => cases w <;> cases h
-  | enumeration n w s => cases w <;> cases h
-  | _ => cases h
+  | integer w s => cases w <;> cases c <;> cases d <;> cases h
+  | enumeration n w s => cases w <;> cases c <;> cases d <;> cases h
+  | _ => cases c <;> cases d <;> cases h
 
-theorem intermediate_byref {t x : Ty} (h : intermediateIn Reading.working t = .byref x) :
+/-- Only a managed pointer type has a managed pointer type as its intermediate type. -/
+theorem intermediate_byref {rd : Reading} {t x : Ty} (h : intermediateIn rd t = .byref x) :
     ∃ y, t = .byref y := by
+  obtain ⟨_, c, d⟩ := rd
   cases t with
   | byref y => exact ⟨y, rfl⟩
-  | integer w s => cases w <;> cases h
-  | enumeration n w s => cases w <;> cases h
-  | _ => cases h
+  | integer w s => cases w <;> cases c <;> cases d <;> cases h
+  | enumeration n w s => cases w <;> cases c <;> cases d <;> cases h
+  | _ => cases c <;> cases d <;> cases h
 
-/-- In `Siblings.program`, only a managed pointer is related to a managed pointer. -/
-theorem only_byref_to_byref {f : Fact} (h : Holds program .working f) :
+/-- In `Siblings.program`, under every `Reading`, only a managed pointer is related to a
+managed pointer, and the two have the same verification type. -/
+theorem only_byref_to_byref {rd : Reading} {f : Fact} (h : Holds program rd f) :
     match f with
-    | .assign a b | .ver a b | .loc a b => (∃ y, b = .byref y) → ∃ x, a = .byref x
+    | .assign a b | .ver a b | .loc a b => ∀ y, b = .byref y →
+        ∃ x, a = .byref x ∧ verificationIn rd (.byref x) = verificationIn rd (.byref y)
     | _ => True := by
   induction h with
-  | ordinary _ hu _ _ => rintro ⟨y, rfl⟩; cases hu
-  | pointers => intro; exact ⟨_, rfl⟩
-  | identity => exact id
-  | chain _ _ ih1 ih2 => intro hb; exact ih1 (ih2 hb)
+  | ordinary _ hu _ _ => rintro y rfl; cases hu
+  | pointers h =>
+    intro y hy
+    cases hy
+    cases h with
+    | pointerEq e => exact ⟨_, rfl, e⟩
+  | identity | equal => rintro y rfl; exact ⟨y, rfl, rfl⟩
+  | chain _ _ ih1 ih2 =>
+    intro y hy
+    obtain ⟨x1, h1, e1⟩ := ih2 y hy
+    obtain ⟨x2, h2, e2⟩ := ih1 x1 h1
+    exact ⟨x2, h2, e2.trans e1⟩
   | @representation t u e =>
-    rintro ⟨y, rfl⟩
-    exact intermediate_byref (x := scalar (reduced y)) e
-  | native32 _ e => rintro ⟨y, rfl⟩; cases e
-  | toNative _ e => rintro ⟨y, rfl⟩; cases e
+    rintro y rfl
+    obtain ⟨x, rfl⟩ := intermediate_byref (x := scalar (reduced y)) e
+    exact ⟨x, rfl, e⟩
+  | native32 _ e => rintro y rfl; cases e
+  | toNative _ e => rintro y rfl; cases e
   | compatible _ ih => exact ih
-  | equal => exact id
   | @via t v u _ _ ih1 ih2 =>
-    rintro ⟨y, rfl⟩
-    obtain ⟨x1, h1⟩ := ih2 ⟨_, rfl⟩
-    obtain ⟨x2, h2⟩ := ih1 ⟨x1, h1⟩
-    exact verification_byref h2
+    rintro y rfl
+    obtain ⟨x1, h1, e1⟩ := ih2 (scalar (reduced y)) rfl
+    obtain ⟨x2, h2, e2⟩ := ih1 x1 h1
+    obtain ⟨x, rfl⟩ := verification_byref h2
+    exact ⟨x, rfl, (verification_fixed rd (.byref x)).symm.trans ((congrArg _ h2).trans
+      (e2.trans (e1.trans (verification_fixed rd (.byref y)))))⟩
   | assignment _ ih => exact ih
-  | controlled => rintro ⟨y, h⟩; cases h
-  | restrict => rintro ⟨y, h⟩; cases h
+  | controlled => intro y h; cases h
+  | restrict => intro y h; cases h
   | @boxParent v u e =>
-    rintro ⟨y, rfl⟩
+    rintro y rfl
     cases v <;> simp [directBase] at e <;> (try (split at e <;> cases e))
   | @boxInterface v u _ hu =>
-    rintro ⟨y, rfl⟩
+    rintro y rfl
     have h := mem_interfaces hu
     simp only [program] at h
     split at h <;> simp [shared] at h
-  | constraintType hu => rintro ⟨y, rfl⟩; simp [program] at hu
-  | nullRef hr => rintro ⟨y, rfl⟩; cases hr
+  | constraintType hu => rintro y rfl; simp [program] at hu
+  | nullRef hr => rintro y rfl; cases hr
   | _ => trivial
 
-/-- A native int is not verifier-assignable-to a managed pointer, in `Siblings.program`. -/
-theorem native_not_byref (t : Ty) : ¬ Verifier program (.integer .native false) (.byref t) := by
+/-- Two managed pointers with different verification types are not related, in
+`Siblings.program`. -/
+theorem byref_not_byref {rd : Reading} {x y : Ty}
+    (hne : verificationIn rd (.byref x) ≠ verificationIn rd (.byref y)) :
+    ¬ VerifierIn program rd (.byref x) (.byref y) := by
   intro h
-  obtain ⟨x, hx⟩ := only_byref_to_byref h ⟨_, rfl⟩
+  obtain ⟨z, hz, e⟩ := only_byref_to_byref h (scalar (reduced y)) rfl
+  exact hne ((verification_fixed rd (.byref x)).symm.trans ((congrArg _ hz).trans
+    (e.trans (verification_fixed rd (.byref y)))))
+
+/-- A native int is not verifier-assignable-to a managed pointer, in `Siblings.program`. -/
+theorem native_not_byref {rd : Reading} (t : Ty) :
+    ¬ VerifierIn program rd (.integer .native false) (.byref t) := by
+  intro h
+  obtain ⟨x, hx, _⟩ := only_byref_to_byref h _ rfl
+  obtain ⟨x, hx⟩ := verification_byref hx
   cases hx
 
 /-- A boxed value is not verifier-assignable-to a managed pointer, in `Siblings.program`. -/
-theorem boxed_not_byref (v t : Ty) : ¬ Verifier program (.boxed v) (.byref t) := by
+theorem boxed_not_byref {rd : Reading} (v t : Ty) :
+    ¬ VerifierIn program rd (.boxed v) (.byref t) := by
   intro h
-  obtain ⟨x, hx⟩ := only_byref_to_byref h ⟨_, rfl⟩
+  obtain ⟨x, hx, _⟩ := only_byref_to_byref h _ rfl
+  obtain ⟨x, hx⟩ := verification_byref hx
   cases hx
 
-/-- In `Siblings.program`, whatever a type with intermediate type native int or int32 is
-related to has intermediate type native int or int32. -/
-theorem numeric_closed {f : Fact} (h : Holds program .working f) :
-    let R := fun t => intermediate t = .integer .native false ∨
-      intermediate t = .integer .w32 false
+/-- A controlled-mutability managed pointer is not verifier-assignable-to a managed pointer,
+in `Siblings.program`, under every `Reading`. -/
+theorem controlled_not_byref {rd : Reading} (v t : Ty) :
+    ¬ VerifierIn program rd (.controlled v) (.byref t) := by
+  intro h
+  obtain ⟨x, hx, _⟩ := only_byref_to_byref h _ rfl
+  obtain ⟨x, hx⟩ := verification_byref hx
+  cases hx
+
+/-- In `Siblings.program`, under every `Reading`, whatever a type with intermediate type
+native int or int32 is related to has intermediate type native int or int32. -/
+theorem numeric_closed {rd : Reading} {f : Fact} (h : Holds program rd f) :
+    let R := fun t => intermediateIn rd t = .integer .native false ∨
+      intermediateIn rd t = .integer .w32 false
+    match f with
+    | .sig x y | .method x y | .loc x y | .assign x y | .ver x y => R x → R y
+    | _ => True := by
+  dsimp only
+  have fixed : ∀ t, intermediateIn rd (verificationIn rd t) = intermediateIn rd t := by
+    intro t; simp only [intermediateIn, verification_fixed]
+  induction h with
+  | same | identity | equal => exact id
+  | through _ _ a b | chain _ _ a b => exact fun e => b (a e)
+  | methods _ a | ordinary _ _ _ a | compatible _ a | assignment _ a => exact a
+  | representation e => simp only [e]; exact id
+  | native32 _ e => exact fun _ => .inr e
+  | toNative _ e => exact fun _ => .inl e
+  | @via t v u _ _ a b =>
+    simp only [fixed] at a b
+    exact fun e => b (a e)
+  | @parent t _ hr _ | @implements t _ hr _ =>
+    intro e
+    exfalso
+    clear fixed
+    obtain ⟨_, c, d⟩ := rd
+    cases t <;> first
+      | (cases hr; done)
+      | (cases c <;> cases d <;> rcases e with e | e <;> cases e)
+  | vectors | arrays | list | variant | signature | pointers | controlled | restrict
+  | boxParent | boxInterface | constraintType | nullRef =>
+    intro e
+    clear fixed
+    obtain ⟨_, c, d⟩ := rd
+    cases c <;> cases d <;> rcases e with e | e <;> cases e
+  | _ => trivial
+
+/-- A native int is not verifier-assignable-to the class `left`, in `Siblings.program`. -/
+theorem native_not_left : ¬ Verifier program (.integer .native false) left := by
+  intro h
+  rcases numeric_closed h (Or.inl rfl) with e | e <;> cases e
+
+/-- Under the reading of finding F-011 that keeps an unmanaged pointer type apart, a native
+int is not verifier-assignable-to one, in `Siblings.program`. -/
+theorem native_not_unmanaged (t : Ty) :
+    ¬ VerifierIn program .unmanagedAsOwnType (.integer .native false) (.unmanaged t) := by
+  intro h
+  rcases numeric_closed h (Or.inl rfl) with e | e <;> cases e
+
+/-- In `Siblings.program`, under the working choices, a vector is related only to vectors
+and to named types. -/
+theorem from_vector {f : Fact} (h : Holds program .working f) :
+    let R := fun t => (∃ v, t = .array .vector v) ∨ ∃ k n a, t = .named k n a
     match f with
     | .sig x y | .method x y | .loc x y | .assign x y | .ver x y => R x → R y
     | _ => True := by
@@ -750,25 +888,54 @@ theorem numeric_closed {f : Fact} (h : Holds program .working f) :
   | same | identity | equal => exact id
   | through _ _ a b | chain _ _ a b => exact fun e => b (a e)
   | methods _ a | ordinary _ _ _ a | compatible _ a | assignment _ a => exact a
-  | representation e => simp only [intermediate, e]; exact id
-  | native32 _ e => exact fun _ => .inr e
-  | toNative _ e => exact fun _ => .inl e
+  | @parent t u hr e =>
+    intro _; right
+    rcases directBase_named_or_declared hr e with h | ⟨n, a, h⟩
+    · exact h
+    · simp only [program] at h
+      split at h <;> cases h <;> exact ⟨_, _, _, rfl⟩
+  | @implements t u _ e =>
+    intro _; right
+    have h := mem_interfaces e
+    simp only [program] at h
+    split at h <;> simp [shared] at h <;> exact ⟨_, _, _, h⟩
+  | vectors => intro; exact .inl ⟨_, rfl⟩
+  | @arrays s z v w hs _ _ =>
+    rintro (⟨x, h⟩ | ⟨k, n, a, h⟩)
+    · cases h; simp [Rule6Shapes, Reading.working] at hs
+    · cases h
+  | list | variant => intro; exact .inr ⟨_, _, _, rfl⟩
+  | @representation t u e =>
+    rintro (⟨x, rfl⟩ | ⟨k, n, a, rfl⟩)
+    · cases u with
+      | integer w _ => cases w <;> cases e
+      | enumeration _ w _ => cases w <;> cases e
+      | array => cases e; exact .inl ⟨_, rfl⟩
+      | _ => cases e
+    · exact .inr ⟨k, n, a, eq_of_intermediate_named e.symm⟩
+  | native32 e | toNative e => rintro (⟨x, rfl⟩ | ⟨k, n, a, rfl⟩) <;> cases e
   | @via t v u _ _ a b =>
-    simp only [intermediate, intermediateIn, verification_fixed] at a b ⊢
-    exact fun e => b (a e)
-  | @parent t _ hr _ | @implements t _ hr _ =>
-    cases t <;> simp [reference, intermediate, intermediateIn, verificationIn, Reading.working,
-      scalar, reduced, underlying] at hr ⊢
-  | vectors | arrays | list | variant | signature | pointers | controlled | restrict
-  | boxParent | boxInterface | constraintType | nullRef =>
-    intro e
-    rcases e with e | e <;> cases e
+    intro hR
+    have h1 : (∃ v, verification t = .array .vector v) ∨
+        ∃ k n a, verification t = .named k n a := by
+      rcases hR with ⟨x, rfl⟩ | ⟨k, n, a, rfl⟩
+      · exact .inl ⟨_, rfl⟩
+      · exact .inr ⟨_, _, _, rfl⟩
+    rcases b (a h1) with ⟨x, e⟩ | ⟨k, n, a, e⟩
+    · cases u with
+      | array => cases e; exact .inl ⟨_, rfl⟩
+      | _ => cases e
+    · exact .inr ⟨k, n, a, eq_of_verification_named e⟩
+  | signature | pointers | controlled | restrict | boxParent | boxInterface | constraintType
+  | nullRef => rintro (⟨x, h⟩ | ⟨k, n, a, h⟩) <;> cases h
   | _ => trivial
 
-/-- A native int is not verifier-assignable-to the class `left`, in `Siblings.program`. -/
-theorem native_not_left : ¬ Verifier program (.integer .native false) left := by
+/-- Under the working choice of finding F-030, a vector is not verifier-assignable-to a
+general array, in `Siblings.program`. -/
+theorem vector_not_general (v w : Ty) (n : Nat) :
+    ¬ Verifier program (.array .vector v) (.array (.general n) w) := by
   intro h
-  rcases numeric_closed h (Or.inl rfl) with e | e <;> cases e
+  rcases from_vector h (.inl ⟨_, rfl⟩) with ⟨x, e⟩ | ⟨k, m, a, e⟩ <;> cases e
 
 end Examples
 

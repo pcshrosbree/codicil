@@ -1,4 +1,3 @@
-import Codicil.Families.Ldloc
 import Codicil.Families.LoadsStores
 
 /-!
@@ -16,7 +15,8 @@ transient pointers, among them that `ldloca` produces one, and adds a note to th
 The result is the managed pointer of the Verifiability paragraph.
 
 The type pointed to is `verificationIn` of `Codicil/Types/Functions.lean`, under the reading
-the rule is given. Findings F-011, F-032 and F-037 bear on it.
+the rule is given. The clause on the result cites the two findings that the type depends
+on, F-011 and F-037.
 
 What is left out: the state has no record of which local variables have been assigned.
 -/
@@ -28,10 +28,6 @@ open Codicil Codicil.Types
 private def std (p : Partition) (sect : List Nat) (para : String) : Place :=
   .standard p sect para
 
-/-- The findings a clause of this family may cite: those of `ldloc`, and those of the loads
-and stores. -/
-abbrev Cited := WithGroup Ldloc.FindingId LoadsStores.FindingId
-
 /-! ## Clauses -/
 
 inductive Clause where
@@ -39,7 +35,7 @@ inductive Clause where
   deriving DecidableEq, Repr
 
 open ClauseKind Verdict in
-def Clause.info : Clause → ClauseInfo Cited
+def Clause.info : Clause → ClauseInfo LoadsStores.Cited
   | .range =>
     { kind := requires invalid
       text := "indx is at most 65534"
@@ -52,7 +48,7 @@ def Clause.info : Clause → ClauseInfo Cited
         , .text (std .III [3, 44] "Exceptions")
         , .text (std .III [1, 8, 1, 1]
             "paragraph 2 (\"verifiable methods shall have the localsinit bit set\")")
-        , .finding (.group .definiteAssignment)
+        , .finding (.ldloc .definiteAssignment)
         , .finding (.own .valueTypeInit) ]
       leftOut := some "The Verifiability paragraph also accepts an initialization \"by previous \
         instructions (where the CLI performs definite-assignment analysis)\". The rule makes no \
@@ -99,11 +95,12 @@ def Clause.info : Clause → ClauseInfo Cited
         , .text (.augment "Transient pointers" "Transient pointers" .III [3, 44])
         , .text (.augment "Transient pointers" "Transient pointers" .I [12, 3, 2, 1])
         , .text LoadsStores.fallsThrough ]
+        ++ LoadsStores.pushedFindings.map .finding
       leftOut := some "The state does not record which slot the address points to, or that it \
         is not to be used after the method returns. That the address is aligned, and can be \
         converted without pinning, concerns execution." }
 
-instance : Clauses Clause Cited where
+instance : Clauses Clause LoadsStores.Cited where
   info := Clause.info
   all := [.range, .init, .method, .typed, .index, .notPointer, .result]
 
@@ -147,8 +144,9 @@ theorem sourced : family.sourced = true := by decide
 theorem wellKinded : shape.wellKinded = true := by decide
 theorem findingsCited :
     family.findingsCited
-      [ .group .definiteAssignment, .own .valueTypeInit, .own .pointerToPointer
-      , .own .methodPointerSlot, .own .typedrefSlot ] = true := by decide
+      ([ .ldloc .definiteAssignment, .own .valueTypeInit, .own .pointerToPointer
+       , .own .methodPointerSlot, .own .typedrefSlot ] ++ LoadsStores.pushedFindings)
+      = true := by decide
 
 /-- No validity clause of this rule needs a verifiability clause. -/
 theorem crossVerdict : shape.crossVerdict = [] := by decide
@@ -186,7 +184,27 @@ example : (run true 2).restsOn shape = [.own .pointerToPointer] := by decide
 example : (run false 1).failed = [.init] := by decide
 example : (run false 1).verdict? = some .unverifiable := by decide
 example : (run false 1).restsOn shape
-    = [.group .definiteAssignment, .own .valueTypeInit] := by decide
+    = [.ldloc .definiteAssignment, .own .valueTypeInit] := by decide
+
+-- An accepted load rests on the findings that have a reading which rejects more: two on the
+-- type of the slot (F-106 and F-107), the one on value types (F-114), and the two that the
+-- type pushed depends on (F-011 and F-037).
+example : (run true 1).restsOn shape
+    = [ .own .valueTypeInit, .own .methodPointerSlot, .own .typedrefSlot
+      , .ldind .unmanagedPointer, .types .reducedItself ] := by decide
+
+-- The address of a local variable of type int32*, under the three readings of finding F-011.
+-- The examples of `Stloc.lean` store each of these addresses.
+example : (rule .working [.unmanaged (.integer .w32 false)] true 0 ⟨[]⟩).run
+    = .ok (.fallThrough ⟨[.byref (.integer .native false)]⟩) := by decide
+example : (rule .unmanagedNativeAtIntermediate [.unmanaged (.integer .w32 false)] true 0 ⟨[]⟩).run
+    = .ok (.fallThrough ⟨[.byref (.unmanaged (.integer .w32 false))]⟩) := by decide
+example : (rule .unmanagedAsOwnType [.unmanaged (.integer .w32 false)] true 0 ⟨[]⟩).run
+    = .ok (.fallThrough ⟨[.byref (.unmanaged (.integer .w32 false))]⟩) := by decide
+
+-- Finding F-037: the address of a local variable whose type is an enumeration over bool.
+example : (rule .working [.boolEnum 9] true 0 ⟨[]⟩).run
+    = .ok (.fallThrough ⟨[.byref (.integer .w8 false)]⟩) := by decide
 
 -- The limit on the index, on both sides: 65534 is in range, 65535 and 65536 are not.
 example : (run true 65534).failed = [.index] := by decide

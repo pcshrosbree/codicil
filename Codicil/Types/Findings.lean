@@ -24,11 +24,18 @@ Three questions are already findings of the library, and are not repeated here:
 * F-013 (`Codicil/Families/Constrained.lean`): "subclass" in the rule for
   `constrained.` read as verifier-assignable-to; it bears on finding F-033 here.
 
-No clause cites these findings yet. The rules for the loads and stores
-(`Codicil/Families/LoadsStores.lean`) use the definitions: they take the program and the
-reading as inputs, and the open points of each such family name the findings that bear
-on its rule. The effect of some readings on those rules has not been worked out, and a
-clause may not cite a finding that has such a reading.
+The first rules to use the definitions are those for the loads and stores
+(`Codicil/Families/LoadsStores.lean`). Three clauses of `starg` and `stloc` test
+verifier-assignable-to. They cite F-011 and the fourteen findings here of which some
+reading changes a store: F-030, F-031, F-036 to F-038, F-040, F-041, F-043 to F-047,
+F-049 and F-051. The clauses that say what `ldarg`, `ldarga` and `ldloca` push cite F-011
+and F-037. The other twelve findings are cited by no clause, and the `pending` text of
+each says why (`findings_pending` lists them). F-028, F-029, F-034 and F-035 are about the
+merge, which no rule uses yet. F-032, F-033, F-039, F-042, F-048 and F-050 have readings
+that change no verdict of a load or a store. F-052 and F-053 are about relations that the
+library does not define. A reading marked `notEstablished` in one of the six says what was
+worked out for the loads and stores. Where a finding says that a statement is argued, the
+library has no proof of it.
 
 Beside its definitions and laws, each module of `Codicil/Types/` lists what each rests
 on, as records of type `Codicil.Stated`: the declarations a record covers, the places
@@ -72,9 +79,8 @@ inductive FindingId where
   | covariantReturnRule
   deriving DecidableEq, Repr
 
-private def unused : Option String := some "No clause cites this finding yet. The rules \
-  that use the shared definitions on types take the program and the reading as inputs; the \
-  open points of each such family name the findings that bear on its rule."
+private def unused : Option String := some "No clause cites this finding yet. It is about \
+  the merge of stack states, which no rule uses yet."
 
 def FindingId.info : FindingId → Finding
   | .closestSupertype =>
@@ -156,10 +162,11 @@ def FindingId.info : FindingId → Finding
         that rule 6 does not, and the standard treats a vector and a general array of rank 1 \
         as different types."
       alternatives :=
-        [ { reading := "Author 2's (`Reading.vectorsInRule6`): rule 6 relates any two arrays of \
-              the same rank. int32[] and a general array of rank 1 of int32 are each \
-              compatible-with the other, and through rule 7 such a general array is \
-              compatible-with IList<int32>."
+        [ { reading := "Author 2's (`Reading.vectorsInRule6`): rule 6 relates any two arrays of the same \
+              rank. int32[] and a general array of rank 1 of int32 are each compatible-with the \
+              other, and through rule 7 such a general array is compatible-with IList<int32>. \
+              So the store of an int32[] to a slot whose type is the general array of rank 1 of \
+              int32 is accepted, where the working choice rejects it."
             effect := .acceptsMore } ]
       ruling := some
         { number := 1
@@ -168,8 +175,7 @@ def FindingId.info : FindingId → Finding
           basis := .text
           note := "The maintainer's words: \"Rule 6 does not cover vectors.\" A ruling on \
             the text does not end observation; a result that differs from it is recorded as a \
-            divergence and does not by itself change the ruling." }
-      pending := unused }
+            divergence and does not by itself change the ruling." } }
   | .boxedParamAssignable =>
     { number := 31
       kind := .conflict
@@ -204,16 +210,30 @@ def FindingId.info : FindingId → Finding
         of §I.8.7.3 and adds no rule. Against this reading, three normative sentences name \
         assignable-to and its section."
       alternatives :=
-        [ { reading := "Author 2's: the sentence adds a rule to assignable-to \
-              (`BoxedConstraintRule`), for a boxed generic parameter only; the rule does not \
-              add the null type to assignable-to. On the example both readings make boxed X \
-              verifier-assignable-to its constraint. That the two give the same answers of \
-              verifier-assignable-to everywhere is not proved: the rule for method signatures \
-              compares parameters by assignable-to, so a change to assignable-to can reach \
-              verifier-assignable-to through method signature types. No rule written so far \
-              tests assignable-to on a boxed type."
-            effect := .notEstablished } ]
-      pending := unused }
+        [ { reading := "Author 2's: the sentence adds a rule to assignable-to (`BoxedConstraintRule`), \
+              for a boxed generic parameter only; the rule does not add the null type to \
+              assignable-to. Where every constraint of X is its own verification type, as a \
+              class is, the reading adds no store. That is argued here, and not proved in the \
+              library. Each pair the rule adds starts at boxed X, and verifier-assignable-to \
+              already takes boxed X to its constraints, by rule 8. The rule for method \
+              signatures does compare parameters and return types by assignable-to. But a \
+              signature with a boxed generic parameter in it is none that a program can write, \
+              since the boxed forms of generic parameters \"cannot be explicitly specified \
+              using metadata signatures\" (§III.1.8.1.1), and none that ldftn pushes. Where a \
+              constraint is not its own verification type, as with unsigned int32 or an \
+              enumeration, the reading accepts more. Take X constrained to unsigned int32, and \
+              a store of boxed X to a slot of type unsigned int32. The verification type of the \
+              slot is int32. Under this reading boxed X is assignable-to unsigned int32, and \
+              unsigned int32 is assignable-to int32 by rule 3 of §I.8.7.3; so boxed X is \
+              assignable-to int32, and the store is accepted. Under the working choice rule 8 \
+              takes boxed X to unsigned int32 only, which is the verification type of no slot, \
+              and no other rule takes boxed X to another type; the store is rejected. Whether a \
+              program may declare such a constraint is not settled. §II.9.11 says that a \
+              generic parameter \"can be constrained by one or more types\", and a note there \
+              says: \"There are no other restrictions on generic parameter constraints.\" But \
+              what follows the note speaks only of inheriting from a base class and of \
+              implementing interfaces."
+            effect := .acceptsMore } ] }
   | .controlledPointers =>
     { number := 32
       kind := .ambiguous
@@ -236,20 +256,30 @@ def FindingId.info : FindingId → Finding
               controlled-mutability pointer is reduced as rule 2 says, and the pointer counts \
               as a managed pointer type for §I.8.7.2. A controlled pointer to unsigned int32 is \
               then assignable-to one to int32, and no rule relates a controlled pointer to \
-              itself as a location type (`location_not_refl_controlledAsOrdinary`): author \
-              2's rule for two managed pointers is written for ordinary ones only. On these \
+              itself as a location type (`location_not_refl_controlledAsOrdinary`): author 2's \
+              rule for two managed pointers is written for ordinary ones only. On these \
               examples verifier-assignable-to gives the same answers, by its rules 4 and 5; \
               that it does everywhere is not proved, since the rule for method signatures \
-              compares parameters by assignable-to."
+              compares parameters by assignable-to. For the loads and stores it changes \
+              nothing. A judgment that it changes either relates two controlled-mutability \
+              pointers or compares method signatures that have one in them, and no argument or \
+              local variable has a type of either kind. That is argued, and not proved in the \
+              library."
             effect := .notEstablished }
-        , { reading := "The rules of §I.8.7 apply to both kinds of managed pointer, each kind \
-              kept apart: the element is reduced as rule 2 says, and two controlled-mutability \
-              pointers are compatible-with each other as location types when their \
-              verification types are identical. A controlled pointer is then compatible-with \
-              itself, and never with an ordinary pointer. Neither author took this reading, \
-              and the library does not define it."
+        , { reading := "The rules of §I.8.7 apply to both kinds of managed pointer, each kind kept \
+              apart: the element is reduced as rule 2 says, and two controlled-mutability \
+              pointers are compatible-with each other as location types when their verification \
+              types are identical. A controlled pointer is then compatible-with itself, and \
+              never with an ordinary pointer. Neither author took this reading, and the library \
+              does not define it. For the loads and stores it changes nothing, for the reason \
+              given under the first reading; that too is argued."
             effect := .notEstablished } ]
-      pending := unused }
+      pending := some "No clause cites this finding. Its readings differ only in how a controlled-mutability \
+        pointer is related to another, alone or inside a method signature. Such a pointer can \
+        occur only on the stack (the note after the rules of §III.1.8.1.2.3), so no argument or \
+        local variable has a type with one in it, and what a load pushes and which stores are \
+        accepted do not depend on the reading. Where the value stored is such a pointer, starg \
+        and stloc reject it under every reading, by the clause that cites finding F-116." }
   | .boxedForm =>
     { number := 33
       kind := .ambiguous
@@ -285,21 +315,24 @@ def FindingId.info : FindingId → Finding
         resulting type is “boxed” T.\" and, of a reference type, \"the resulting type is \
         typeTok.\""
       alternatives :=
-        [ { reading := "Author 1's: rule 6 takes the base class of whatever V is, so boxed C, \
-              for a class C extending B, is verifier-assignable-to B. No instruction produces \
-              the boxed form of a class, so whether a verdict changes depends on how a rule \
-              forms \"a boxed thisType\" for a reference type (finding F-013); no rule uses \
-              these definitions yet."
+        [ { reading := "Author 1's: rule 6 takes the base class of whatever V is, so boxed C, for a \
+              class C extending B, is verifier-assignable-to B. No instruction produces the \
+              boxed form of a class, so whether a verdict changes depends on how a rule forms \
+              \"a boxed thisType\" for a reference type (finding F-013). For the loads and \
+              stores it changes nothing: rule 6 applies only to a value whose own type is boxed \
+              C, and no load or store meets one. That is argued, and not proved in the library."
             effect := .notEstablished }
-        , { reading := "Author 2's: every boxed type other than a boxed enumeration or generic \
-              parameter has System.ValueType as its base, so boxed C is verifier-assignable-to \
-              System.ValueType and not to B. The same holds of its effect."
+        , { reading := "Author 2's: every boxed type other than a boxed enumeration or generic parameter \
+              has System.ValueType as its base, so boxed C is verifier-assignable-to \
+              System.ValueType and not to B. The same holds of its effect, on the loads and \
+              stores and elsewhere."
             effect := .notEstablished }
-        , { reading := "A typed reference has a boxed form like any other value type, with the \
-              base System.ValueType, as \"For every value type\" in §I.8.2.4 says when read \
-              alone. The definitions were written so before the ruling. No box instruction \
-              may be applied to a typed reference, so whether a verdict changes is not \
-              established."
+        , { reading := "A typed reference has a boxed form like any other value type, with the base \
+              System.ValueType, as \"For every value type\" in §I.8.2.4 says when read alone. \
+              The definitions were written so before the ruling. No box instruction may be \
+              applied to a typed reference, so no load or store meets a value of that type, and \
+              for them the reading changes nothing (argued). Whether a verdict of another rule \
+              changes is not established."
             effect := .notEstablished } ]
       ruling := some
         { number := 2
@@ -310,7 +343,12 @@ def FindingId.info : FindingId → Finding
             gives the type itself (§III.4.1).\" The ruling also asked that a typed reference \
             have no boxed form if §I.8.2.4 excludes typed references from the boxable types. \
             It does, and the definitions were changed (`BoxableValue`)." }
-      pending := unused }
+      pending := some "No clause cites this finding. Its readings differ only for a value on the stack whose \
+        type is the boxed form of a class or of a typed reference, and no instruction pushes \
+        one: boxing a reference type gives the type itself (§III.4.1), and a typed reference \
+        shall not be boxed. Rules 6 and 7 do not reach inside a method signature, whose \
+        parameters are compared by assignable-to. So no load or store depends on the reading. \
+        What constrained. does with a reference type is the question of finding F-013." }
   | .mergeNotLeast =>
     { number := 34
       kind := .failedLaw
@@ -372,13 +410,14 @@ def FindingId.info : FindingId → Finding
         interfaces, and arrays. Pointer types, boxed types, generic parameters and the null \
         type are not reference types."
       alternatives :=
-        [ { reading := "Pointer types and boxed types are reference types too. Rule 9 then makes \
-              the null type verifier-assignable-to those of them that are their own \
-              verification type, such as a boxed type or a managed pointer to a class. Under \
-              the working choice of finding F-011 the verification type of an unmanaged \
-              pointer type is native int, which no reading counts as a reference type."
-            effect := .acceptsMore } ]
-      pending := unused }
+        [ { reading := "Pointer types and boxed types are reference types too. Rule 9 then makes the \
+              null type verifier-assignable-to those of them that are their own verification \
+              type, such as a boxed type or a managed pointer to a class. Under the working \
+              choice of finding F-011 the verification type of an unmanaged pointer type is \
+              native int, which no reading counts as a reference type. The null type pushed by \
+              ldnull may then be stored to a slot of type C&, for a class C, which the working \
+              choice rejects."
+            effect := .acceptsMore } ] }
   | .reducedItself =>
     { number := 37
       kind := .conflict
@@ -395,10 +434,13 @@ def FindingId.info : FindingId → Finding
       workingChoice := "\"Itself\" is the underlying type of T (`Reduced`): an enumeration over \
         bool or char reduces to bool or char, and its verification type is int8 or int16."
       alternatives :=
-        [ { reading := "\"Itself\" is T: such an enumeration is its own reduced, verification \
-              and intermediate type, and is not assignable-to bool, char or int32."
-            effect := .rejectsMore } ]
-      pending := unused }
+        [ { reading := "\"Itself\" is T: such an enumeration is its own reduced, verification and \
+              intermediate type, and is not assignable-to bool, char or int32. Take a slot of a \
+              type E, an enumeration over bool. The store of an int32 to it is then rejected, \
+              where the working choice accepts it. ldarg of the slot pushes E, where the \
+              working choice pushes int32, and ldarga and ldloca push E&, where it pushes \
+              int8&."
+            effect := .rejectsMore } ] }
   | .leastRelation =>
     { number := 38
       kind := .ambiguous
@@ -413,10 +455,12 @@ def FindingId.info : FindingId → Finding
       workingChoice := "Yes: each relation is the least closed under its rules, an inductive \
         definition (`Holds`), with finite derivations."
       alternatives :=
-        [ { reading := "A larger relation that satisfies the rules is allowed, so that pairs no \
-              finite use of the rules relates may be related."
-            effect := .acceptsMore } ]
-      pending := unused }
+        [ { reading := "A larger relation that satisfies the rules is allowed, so that pairs no finite \
+              use of the rules relates may be related. For example, a value of one class could \
+              be stored to a slot of an unrelated class: with T for V, rule 2 of \
+              verifier-assignable-to gives a pair from the pair itself. The reading does not \
+              say which pairs a larger relation has."
+            effect := .acceptsMore } ] }
   | .pointerElementAssignable =>
     { number := 39
       kind := .silent
@@ -438,7 +482,11 @@ def FindingId.info : FindingId → Finding
         , { reading := "Rules 4 and 5 are unusable, the term being undefined; the merge of the \
               last paragraph of §III.1.8.1.3 still holds by its own sentence."
             effect := .rejectsMore } ]
-      pending := unused }
+      pending := some "No clause cites this finding. Rules 4 and 5 lead only to a controlled-mutability \
+        pointer, and such a pointer is verifier-assignable-to nothing but such pointers. No \
+        argument or local variable has such a type (the note after the rules of \
+        §III.1.8.1.2.3), so no store depends on how the two rules are read. The effects given \
+        are those on the relation." }
   | .constraintVariable =>
     { number := 40
       kind := .ambiguous
@@ -449,10 +497,10 @@ def FindingId.info : FindingId → Finding
       workingChoice := "V is read as U: boxed X is verifier-assignable-to each type constraint \
         declared on X."
       alternatives :=
-        [ { reading := "As written: the rule holds for every U as soon as X has a declared \
-              constraint."
-            effect := .acceptsMore } ]
-      pending := unused }
+        [ { reading := "As written: the rule holds for every U as soon as X has a declared constraint. A \
+              value of type boxed X, for X constrained to a class C, may then be stored to a \
+              slot of a class unrelated to C."
+            effect := .acceptsMore } ] }
   | .unconstrainedBoxedParam =>
     { number := 41
       kind := .silent
@@ -474,10 +522,11 @@ def FindingId.info : FindingId → Finding
         target, and the default of §II.9.11 is not read as a declared constraint. What a \
         program gives as the constraints of a parameter is input (`Program.constraints`)."
       alternatives :=
-        [ { reading := "Boxed X is always verifier-assignable-to System.Object, as the default \
-              of §II.9.11 suggests, and to System.ValueType under a value-type constraint."
-            effect := .acceptsMore } ]
-      pending := unused }
+        [ { reading := "Boxed X is always verifier-assignable-to System.Object, as the default of \
+              §II.9.11 suggests, and to System.ValueType under a value-type constraint. A value \
+              of type boxed X, for X with no constraint, may then be stored to a slot of type \
+              System.Object."
+            effect := .acceptsMore } ] }
   | .floatStackType =>
     { number := 42
       kind := .conflict
@@ -498,11 +547,15 @@ def FindingId.info : FindingId → Finding
         does not tell float32 from float64 on the stack, which F gives too; the table is \
         informative."
       alternatives :=
-        [ { reading := "float64 is the stack type of both. Both readings map float32 and \
-              float64 to one stack type, so the relations relate the same pairs; only the name \
-              of the type pushed differs."
+        [ { reading := "float64 is the stack type of both. Both readings map float32 and float64 to one \
+              stack type, so the relations relate the same pairs; only the name of the type \
+              pushed differs. For the loads and stores this has been worked out: ldarg of a \
+              float32 or a float64 argument pushes float64 and not F, and no verdict changes."
             effect := .notEstablished } ]
-      pending := unused }
+      pending := some "No clause cites this finding. Its other reading changes the name of the type that \
+        ldarg pushes for a floating-point argument, and no verdict of a load or a store. F and \
+        float64 have the same intermediate type, so each is assignable-to the other by rule 3 \
+        of §I.8.7.3, and by transitivity the two are verifier-assignable-to the same types." }
   | .parameterCount =>
     { number := 43
       kind := .silent
@@ -517,10 +570,11 @@ def FindingId.info : FindingId → Finding
         the other to the end of both lists), and, as author 2 records it, the same number of \
         generic parameters."
       alternatives :=
-        [ { reading := "Only the parameters that have a counterpart are compared, or the numbers \
-              of generic parameters are not compared."
-            effect := .acceptsMore } ]
-      pending := unused }
+        [ { reading := "Only the parameters that have a counterpart are compared, or the numbers of \
+              generic parameters are not compared. The address of a static method void M(int32, \
+              int32), pushed by ldftn, may then be stored to a slot of type method void \
+              *(int32)."
+            effect := .acceptsMore } ] }
   | .callingConvention =>
     { number := 44
       kind := .ambiguous
@@ -554,13 +608,16 @@ def FindingId.info : FindingId → Finding
         managed, the number of generic parameters and where a variable argument list starts \
         are compared; which unmanaged convention is not."
       alternatives :=
-        [ { reading := "Author 1's: only whether the convention is managed is part of the type, \
-              so two signatures that differ in a variable argument list can be compatible."
+        [ { reading := "Author 1's: only whether the convention is managed is part of the type, so two \
+              signatures that differ in a variable argument list can be compatible. The address \
+              of a static vararg method void M(int32), pushed by ldftn, may then be stored to a \
+              slot of type method void *(int32), which the working choice rejects."
             effect := .acceptsMore }
-        , { reading := "The whole convention is compared, unmanaged variants included, as rule 2 \
-              says."
-            effect := .rejectsMore } ]
-      pending := unused }
+        , { reading := "The whole convention is compared, unmanaged variants included, as rule 2 says. \
+              If a method pointer type can carry an unmanaged convention (see the summary), a \
+              value of type method unmanaged cdecl void *() may then not be stored to a slot of \
+              type method unmanaged stdcall void *(), which the working choice accepts."
+            effect := .rejectsMore } ] }
   | .immediateBaseClass =>
     { number := 45
       kind := .conflict
@@ -579,14 +636,22 @@ def FindingId.info : FindingId → Finding
         boxed type, System.Enum for an enumeration and System.ValueType otherwise \
         (§I.8.9.10)."
       alternatives :=
-        [ { reading := "Author 1's: the direct base class by rule 3, what the value type is \
-              declared to extend. For a declaration that §I.8.9.10 allows the two give the \
-              same answers."
-            effect := .notEstablished }
-        , { reading := "The note read alone: an unboxed value type has no base class, so rule 6 \
-              never applies to a boxed value type."
-            effect := .rejectsMore } ]
-      pending := unused }
+        [ { reading := "Author 1's: the direct base class by rule 3, what the value type is declared to \
+              extend. For a declaration that §I.8.9.10 allows, the two give the same base \
+              class. They differ for a value type declared to extend some other type. No valid \
+              program has such a declaration: \"Boxed value types shall inherit directly from \
+              System.ValueType unless they are enumerations\". Take a value type V declared to \
+              extend a class B whose own base class is System.Object. This reading accepts the \
+              store of a boxed V to a slot of type B, which the working choice rejects, and \
+              rejects its store to a slot of type System.ValueType, which the working choice \
+              accepts. The effect recorded is what the reading does with such a declaration; on \
+              a valid program it changes nothing."
+            effect := .rejectsMore }
+        , { reading := "The note read alone: an unboxed value type has no base class, so rule 6 never \
+              applies to a boxed value type. The value that box int32 pushes may then not be \
+              stored to a slot of type System.ValueType, where the working choice accepts the \
+              store."
+            effect := .rejectsMore } ] }
   | .explicitReceiver =>
     { number := 46
       kind := .ambiguous
@@ -600,10 +665,10 @@ def FindingId.info : FindingId → Finding
       workingChoice := "Author 2's: a signature whose `this` is an explicit variable, or not \
         known, is method-signature compatible-with nothing (`Receiver`)."
       alternatives :=
-        [ { reading := "Rule 1 alone: such a signature carries the type of this and is compared \
-              like any other."
-            effect := .acceptsMore } ]
-      pending := unused }
+        [ { reading := "Rule 1 alone: such a signature carries the type of this and is compared like any \
+              other. The address of an instance method void M() of a class C, pushed by ldftn, \
+              may then be stored to a slot of type method instance explicit void *(class C)."
+            effect := .acceptsMore } ] }
   | .voidResult =>
     { number := 47
       kind := .ambiguous
@@ -618,9 +683,11 @@ def FindingId.info : FindingId → Finding
         of assignable-to and to nothing else."
       alternatives :=
         [ { reading := "Rule 4 needs location types: two signatures that return nothing are not \
-              method-signature compatible-with each other."
-            effect := .rejectsMore } ]
-      pending := unused }
+              method-signature compatible-with each other. The address of a static method void \
+              M(int32) may then not be stored to a slot of type method void *(unsigned int32), \
+              where the working choice accepts the store. Two identical signatures are still \
+              related, by identity."
+            effect := .rejectsMore } ] }
   | .transientDomains =>
     { number := 48
       kind := .silent
@@ -638,10 +705,17 @@ def FindingId.info : FindingId → Finding
         included; their rules relate a transient type to another only through rules 4 to 9 of \
         verifier-assignable-to."
       alternatives :=
-        [ { reading := "Compatible-with and assignable-to do not hold of transient types at all. \
-              Rule 1 of verifier-assignable-to still gives identity."
+        [ { reading := "Compatible-with and assignable-to do not hold of transient types at all. Rule 1 \
+              of verifier-assignable-to still gives identity. For the loads and stores the \
+              reading changes nothing. The relations of §I.8.7 relate a transient type to \
+              itself only, and rule 1 restores that. The other judgments lost compare method \
+              signatures with a transient type in them, and no argument or local variable has \
+              such a type. That is argued, and not proved in the library."
             effect := .notEstablished } ]
-      pending := unused }
+      pending := some "No clause cites this finding. Its other reading removes from the relations of §I.8.7 \
+        only that a transient type is related to itself, which rule 1 of verifier-assignable-to \
+        restores, and judgments on method signatures with a transient type in them, which no \
+        argument or local variable can have. So no store depends on the reading." }
   | .methodPointerLocations =>
     { number := 49
       kind := .ambiguous
@@ -659,10 +733,11 @@ def FindingId.info : FindingId → Finding
       workingChoice := "A method signature types a method pointer, and rule 9 of \
         compatible-with applies to it through rule 1 of §I.8.7.2."
       alternatives :=
-        [ { reading := "Method pointers are compared by identity alone as locations, so two \
-              compatible but different signatures are not assignable-to each other."
-            effect := .rejectsMore } ]
-      pending := unused }
+        [ { reading := "Method pointers are compared by identity alone as locations, so two compatible \
+              but different signatures are not assignable-to each other. The address of a \
+              static method void M(int32) may then not be stored to a slot of type method void \
+              *(unsigned int32), where the working choice accepts the store."
+            effect := .rejectsMore } ] }
   | .builtinEnumeration =>
     { number := 50
       kind := .silent
@@ -675,10 +750,13 @@ def FindingId.info : FindingId → Finding
         this; author 2 takes the same side."
       workingChoice := "No built-in type is an enumeration; only a declared type is."
       alternatives :=
-        [ { reading := "A built-in type is an enumeration where its declaration in the library \
-              says so. No admitted text declares one so."
+        [ { reading := "A built-in type is an enumeration where its declaration in the library says so. \
+              No admitted text declares one so. On the admitted texts it therefore changes no \
+              load or store."
             effect := .notEstablished } ]
-      pending := unused }
+      pending := some "No clause cites this finding. Its other reading has an effect only if a declaration of \
+        the class library makes a built-in type an enumeration. No admitted text has such a \
+        declaration, so no input on which a load or a store would differ is known." }
   | .signatureDirections =>
     { number := 51
       kind := .conflict
@@ -736,23 +814,30 @@ def FindingId.info : FindingId → Finding
         that of T. The maintainer asked for this finding; the rule stays as printed until it \
         is ruled on."
       alternatives :=
-        [ { reading := "The directions are the reverse of those printed: each parameter type of \
-              the pointer type is assignable-to the method's, and the method's return type is \
+        [ { reading := "The directions are the reverse of those printed: each parameter type of the \
+              pointer type is assignable-to the method's, and the method's return type is \
               assignable-to the pointer type's. That is what a call through the pointer needs \
               where the types are reference types. It relates other pairs of signatures than \
               the working choice does: it accepts some that the working choice rejects and \
               rejects some that it accepts. It keeps the question of width, since rules 3 and 4 \
-              of assignable-to hold in both directions."
+              of assignable-to hold in both directions. For example, the store of the address \
+              of a static method void M(string) to a slot of type method void *(object) is \
+              accepted under the working choice and rejected here. The store of the address of \
+              void M(object) to a slot of type method void *(string) is rejected under the \
+              working choice and accepted here."
             effect := .rejectsMore }
-        , { reading := "The reversed directions, with compatible-with in place of \
-              assignable-to. Value types are then related by identity alone, so no value \
-              changes width. It too accepts some pairs that the working choice rejects and \
-              rejects others."
+        , { reading := "The reversed directions, with compatible-with in place of assignable-to. Value \
+              types are then related by identity alone, so no value changes width. It too \
+              accepts some pairs that the working choice rejects and rejects others. The two \
+              stores of the first reading's example come out here as they do there. The store \
+              of the address of a static method void M(int32) to a slot of type method void \
+              *(unsigned int32), which the working choice accepts, is rejected."
             effect := .rejectsMore }
-        , { reading := "The two signatures are identical apart from the HASTHIS and \
-              EXPLICITTHIS flags, as the Correctness paragraph of calli says."
-            effect := .rejectsMore } ]
-      pending := unused }
+        , { reading := "The two signatures are identical apart from the HASTHIS and EXPLICITTHIS flags, \
+              as the Correctness paragraph of calli says. The store of the address of a static \
+              method void M(int32) to a slot of type method void *(unsigned int32), which the \
+              working choice accepts, is then rejected."
+            effect := .rejectsMore } ] }
   | .delegateDirections =>
     { number := 52
       kind := .conflict
@@ -840,8 +925,15 @@ theorem findings_numbered :
 /-- Every finding gives at least one other reading. -/
 theorem findings_have_readings : findingsHaveReadings FindingId = true := by decide
 
-/-- Every finding says why no clause cites it yet. -/
-theorem findings_pending : (FindingId.all.all fun f => (FindingId.info f).pending.isSome) = true := by
+/-- The findings that say why no clause cites them. A clause of the loads and stores cites
+each of the other fourteen; `findings_cited_or_pending` in `Codicil/Registry.lean` checks
+that. -/
+theorem findings_pending :
+    (FindingId.all.filter fun f => (FindingId.info f).pending.isSome)
+      = [ .closestSupertype, .boxedParamObjectType, .controlledPointers, .boxedForm
+        , .mergeNotLeast, .mergeNotComplete, .pointerElementAssignable, .floatStackType
+        , .transientDomains, .builtinEnumeration, .delegateDirections
+        , .covariantReturnRule ] := by
   decide
 
 end Codicil.Types

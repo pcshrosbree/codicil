@@ -8,9 +8,9 @@
 > method of a value type. One author chooses an answer, and the other leaves it open.
 > Those two are questions for the maintainer. The rest are differences of scope and
 > form, settled as set out below. Nineteen findings are recorded: eighteen new ones,
-> and one that the lead's earlier rule for `stloc` had already raised. One piece of work
-> is not done: the effect on these rules of two earlier findings, F-031 and F-032 (see
-> the last section).
+> and one that the lead's earlier rule for `stloc` had already raised. The rules also cite
+> fifteen earlier findings, on the shared definitions of types that they use. The last
+> section says which, and why the others are not cited.
 
 This page records how the lead compared and reconciled the two drafts of the batch
 `loads-stores` (step 4 of the project), by the procedure in
@@ -363,28 +363,91 @@ These are not readings. The reconciled text corrects them.
 The comparison found no inexact quotation of the standard in either draft. Author 2
 quotes very little. It mostly names the section or paragraph without quoting it.
 
-## What the rules do not yet cite
+## The findings of the shared definitions that these rules cite
 
 The rules of this batch use the shared definitions on types. Those definitions rest on
-findings of their own, and the readings of those findings can affect these rules:
+findings of their own. When the rules were first reconciled, no clause cited those
+findings, and the effect of some of their readings on these rules had not been worked out.
+This section records that work.
 
-| Rule | What it uses | Findings that bear on it |
-|---|---|---|
-| `starg`, `stloc` | verifier-assignable-to | F-011, F-030 to F-033 and F-036 to F-051 |
-| `ldarg` | the intermediate type | F-011, F-032, F-037 and F-042 |
-| `ldarga`, `ldloca` | the verification type | F-011, F-032 and F-037 |
+**When a clause cites such a finding.** A clause cites it when some reading of the finding
+changes what the clause does, on an input that a valid program can supply or on one whose
+validity the sources do not settle. [`docs/rule-format.md`](../rule-format.md), section 6,
+gives the rule in full.
 
-**No clause of this batch cites any of these findings.** Some of them have a reading
-whose effect on a verdict is not established: F-031, F-032, F-033, F-042, F-045, F-048
-and F-050. A clause may not cite such a finding, and the library does not build if one
-does. The clauses also have no way yet to cite the others.
+**What cites what.**
 
-With each outcome of a rule, the library reports the findings the outcome rests on. For
-these rules the report leaves out the findings behind the shared definitions. For
-example, an accepted `starg` is reported to rest on F-111 and F-112. It rests on the
-working choices of the shared definitions as well, and the report does not say so. The
-open points on the page of each of these rules name the findings.
+| Clause | Findings of the shared definitions that it cites |
+|---|---|
+| `starg.correct`, `starg.verifiable`, `stloc.verifiable`: verifier-assignable-to | F-011, F-030, F-031, F-036, F-037, F-038, F-040, F-041, F-043, F-044, F-045, F-046, F-047, F-049 and F-051 |
+| `ldarg.result`: the intermediate type. `ldarga.result` and `ldloca.result`: the verification type | F-011 and F-037 |
 
-The maintainer's decisions on F-031 and F-032 say that their effect is to be worked out
-when a rule first needs the finding ([`DIFFERENCES.md`](../../DIFFERENCES.md), the table
-at its top). These rules are the first to need them. **That work has not been done.**
+The other seven families read no program and no reading of the definitions, so none of
+these findings bears on them.
+
+An outcome now reports these findings among those it rests on. An accepted `starg` rests on
+F-111 and F-112, as before, and on the seven of the fifteen that have a reading which
+rejects something the working choice accepts: F-011, F-037, F-044, F-045, F-047, F-049 and
+F-051.
+
+**What is not cited, and why.** The text of each finding gives the reason in full, and
+says what is argued and not proved.
+
+| Finding | Why no clause cites it |
+|---|---|
+| F-028, F-029, F-034, F-035 | They are about the merge of stack states, which no rule uses yet. |
+| F-032, F-039 | Their readings change only how controlled-mutability pointers are related, alone or inside a method signature. No argument or local variable has a type with such a pointer in it. |
+| F-033 | Its readings need the boxed form of a class or of a typed reference on the stack. No instruction pushes one. |
+| F-042 | Its other reading changes the name of the type that `ldarg` pushes for a floating-point argument, F or `float64`. The two are verifier-assignable-to the same types, so no verdict changes. |
+| F-048 | Its other reading removes the identity of a transient type from the relations of §I.8.7, and rule 1 of verifier-assignable-to restores it. The other judgments it removes are on method signatures with a transient type in them, which no argument or local variable has. |
+| F-050 | Its other reading has an effect only if a declaration of the class library makes a built-in type an enumeration. No admitted text has such a declaration. |
+| F-052, F-053 | The library does not define the relations they are about. |
+
+**F-031 and F-032.** The maintainer's decisions on these two asked for their effect to be
+worked out when a rule first needs them ([`DIFFERENCES.md`](../../DIFFERENCES.md), the
+table at its top). These rules are the first.
+
+- *F-031* asks whether a boxed generic parameter is assignable-to its constraints. Where
+  each constraint is its own verification type, as a class is, the other reading accepts no
+  further store. That is argued in the finding, and not proved in the library. Where a
+  constraint is not, the reading accepts more. Take a parameter `X` constrained to
+  `unsigned int32`, and a store of boxed `X` to a slot of that type. The slot has the
+  verification type `int32`. The working choice rejects the store, because rule 8 of
+  verifier-assignable-to gives boxed `X` only `unsigned int32` itself. The other reading
+  accepts it, because `unsigned int32` is assignable-to `int32`. The sources do not settle
+  whether a program may declare such a constraint. §II.9.11 says that a parameter "can be
+  constrained by one or more types", and a note there says that "There are no other
+  restrictions on generic parameter constraints". But it goes on to speak only of a base
+  class and of interfaces. So the effect is recorded as "accepts more", and the clauses cite
+  the finding.
+- *F-032* asks whether the rules for managed pointers apply to a controlled-mutability
+  pointer. Neither other reading changes a load or a store, for the reason in the table.
+  An example in `Codicil/Families/Stloc.lean` stores such a pointer under the working choice
+  and under one of the other readings, and the same clauses fail.
+
+**F-011: a consequence of the working choice.** Under the working choice an unmanaged
+pointer type has the verification type `native int`. The finding used to record one other
+reading, and only that it rejects more. It now records two, and each accepts some stores
+that the working choice rejects.
+
+Take a method with local variable 0 of type `int32*` and local variable 1 of type
+`int32*&`, and the instructions `ldloca 0` and `stloc 1`. `ldloca` pushes "a managed pointer
+to the verification type (§I.8.7) of the local variable" (§III.3.44), which is `native int&`
+under the working choice. But `int32*&` is its own verification type. Rule 2 of the
+verification type (§I.8.7) reduces the element of a managed pointer only if it has one of
+the reduced types that the rule lists, and `int32*` has not. So:
+
+| Reading of F-011 | `ldloca 0` pushes | then `stloc` to an `int32*&` | then `stloc` to a `native int&` |
+|---|---|---|---|
+| The working choice: `native int` is the verification type of an unmanaged pointer type | `native int&` | unverifiable | accepted |
+| `native int` is its intermediate type only | `int32*&` | accepted | unverifiable |
+| An unmanaged pointer type is a type of its own on the stack | `int32*&` | accepted | unverifiable |
+
+Examples in `Codicil/Families/Ldloca.lean` and `Stloc.lean` check each entry. Whether the
+translation of §I.12.1.1.1 ("these types are translated into type native unsigned int for
+use by the VES") reaches the element of a managed pointer is not settled. It is an open
+point on the pages of `ldloca`, `ldarga`, `stloc` and `starg`. The working choice stands
+meanwhile.
+
+The reading in the last row also rejects the store of a `native int` to a slot of type
+`int32*`, which the working choice and the reading in the row above it accept.

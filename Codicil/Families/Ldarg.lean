@@ -14,7 +14,9 @@ the short form an unsigned int8, so a decoded index is at most 65535, and §III.
 the sections of the instructions on local variables, sets no lower limit.
 
 The type pushed is `intermediateIn` of `Codicil/Types/Functions.lean`, under the reading the
-rule is given. Findings F-011, F-032, F-037 and F-042 bear on it.
+rule is given. The clause on the result cites the two findings that the type depends on,
+F-011 and F-037. Finding F-042 changes only the name of the type pushed for a
+floating-point argument, and is not cited.
 
 What is left out: the state has no mark for an uninitialized `this`, and does not record
 that a value was loaded from argument 0.
@@ -34,11 +36,11 @@ inductive Clause where
   deriving DecidableEq, Repr
 
 open ClauseKind Verdict in
-def Clause.info : Clause → ClauseInfo LoadsStores.FindingId
+def Clause.info : Clause → ClauseInfo LoadsStores.Cited
   | .receiver =>
     { kind := allows
       text := "an uninitialized this may be loaded"
-      sources := [ .text LoadsStores.uninitThis, .finding .loadUninitThis ]
+      sources := [ .text LoadsStores.uninitThis, .finding (.own .loadUninitThis) ]
       leftOut := some "The value pushed is then an uninitialized this. The state has no mark \
         for one, so the rule cannot record it. To check later uses, the state would have to \
         carry the mark on a stack slot, and whether the base class constructor has been called \
@@ -54,7 +56,7 @@ def Clause.info : Clause → ClauseInfo LoadsStores.FindingId
         , .text (std .I [12, 3, 2, 2] "paragraph 1 (\"Both arrays start at 0\")")
         , .text (std .I [12, 3, 2, 3] "last paragraph (\"only these can be accessed directly using the ldarg, starg, and ldarga instructions\")")
         , .text (std .I [8, 6, 1, 5] "the note on argument numbering")
-        , .finding .varargIndex ] }
+        , .finding (.own .varargIndex) ] }
   | .result =>
     { kind := defines
       text := "the intermediate type of the argument's type is pushed, and control falls through"
@@ -64,13 +66,14 @@ def Clause.info : Clause → ClauseInfo LoadsStores.FindingId
         , .text (std .III [3, 38] "Verifiability")
         , .text (std .I [8, 7] "Definitions, \"The intermediate type of a type T\"")
         , .text LoadsStores.fallsThrough ]
+        ++ LoadsStores.pushedFindings.map .finding
       leftOut := some "The state does not record that the value came from argument 0. The \
         Verifiability paragraph of call (§III.3.19) and item 6 of that of newobj for a delegate \
         (§III.4.21) ask whether an instance reference \"is the result of ldarg.s 0, ldarg 0 or \
         ldarg.0\". Nor does it record where an address came from or how long it lives. The \
         conversion of the value to its intermediate type is a matter of execution, not of types." }
 
-instance : Clauses Clause LoadsStores.FindingId where
+instance : Clauses Clause LoadsStores.Cited where
   info := Clause.info
   all := [.receiver, .index, .result]
 
@@ -104,7 +107,9 @@ theorem eachClauseOnce : family.eachClauseOnce = true := by decide
 theorem noStrayClause : family.noStrayClause = true := by decide
 theorem sourced : family.sourced = true := by decide
 theorem wellKinded : shape.wellKinded = true := by decide
-theorem findingsCited : family.findingsCited [.varargIndex, .loadUninitThis] = true := by decide
+theorem findingsCited :
+    family.findingsCited
+      ([.own .varargIndex, .own .loadUninitThis] ++ LoadsStores.pushedFindings) = true := by decide
 
 /-- No validity clause of this rule needs a verifiability clause. -/
 theorem crossVerdict : shape.crossVerdict = [] := by decide
@@ -130,15 +135,24 @@ example : run 2 = .ok (.fallThrough ⟨[.floating, .null]⟩) := by decide
 -- list it may fall in the variable part, so the verdict rests on finding F-101.
 example : (run 3).failed = [.index] := by decide
 example : (run 3).verdict? = some .invalid := by decide
-example : (run 3).restsOn shape = [.varargIndex] := by decide
+example : (run 3).restsOn shape = [.own .varargIndex] := by decide
 example : (run 65535).failed = [.index] := by decide
 
 -- An accepted load rests on finding F-103: under its other reading the load of an
--- uninitialized this is rejected, and the rule cannot tell such a load from another.
-example : (run 0).restsOn shape = [.loadUninitThis] := by decide
+-- uninitialized this is rejected, and the rule cannot tell such a load from another. It
+-- rests as well on the two findings that the type pushed depends on, F-011 and F-037: each
+-- has a reading under which some later store of the value is rejected.
+example : (run 0).restsOn shape
+    = [.own .loadUninitThis, .ldind .unmanagedPointer, .types .reducedItself] := by decide
 
--- An unmanaged pointer, under two readings of finding F-011.
+-- Finding F-037: an argument whose type is an enumeration over bool is pushed as int32.
+example : (rule .working [.boolEnum 9] 0 ⟨[]⟩).run
+    = .ok (.fallThrough ⟨[.integer .w32 false]⟩) := by decide
+
+-- An unmanaged pointer, under the three readings of finding F-011.
 example : (rule .working [.unmanaged .boolean] 0 ⟨[]⟩).run
+    = .ok (.fallThrough ⟨[.integer .native false]⟩) := by decide
+example : (rule .unmanagedNativeAtIntermediate [.unmanaged .boolean] 0 ⟨[]⟩).run
     = .ok (.fallThrough ⟨[.integer .native false]⟩) := by decide
 example : (rule .unmanagedAsOwnType [.unmanaged .boolean] 0 ⟨[]⟩).run
     = .ok (.fallThrough ⟨[.unmanaged .boolean]⟩) := by decide

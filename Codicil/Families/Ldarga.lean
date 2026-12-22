@@ -17,7 +17,8 @@ transient pointers, among them that `ldarga` produces one, and adds a note to th
 The result is the managed pointer of the Verifiability paragraph.
 
 The type pointed to is `verificationIn` of `Codicil/Types/Functions.lean`, under the reading
-the rule is given. Findings F-011, F-032 and F-037 bear on it.
+the rule is given. The clause on the result cites the two findings that the type depends
+on, F-011 and F-037.
 
 What is left out: that the body of a method contains no `ldarga 0` where the rules for
 `call` and `newobj` ask it, which is a condition on a whole method.
@@ -37,11 +38,11 @@ inductive Clause where
   deriving DecidableEq, Repr
 
 open ClauseKind Verdict in
-def Clause.info : Clause → ClauseInfo LoadsStores.FindingId
+def Clause.info : Clause → ClauseInfo LoadsStores.Cited
   | .early =>
     { kind := requires unverifiable
       text := "the argument is not an uninitialized this"
-      sources := [ .text LoadsStores.uninitThis, .finding .addressUninitThis ]
+      sources := [ .text LoadsStores.uninitThis, .finding (.own .addressUninitThis) ]
       leftOut := some "That argument 0 is an uninitialized this is an input of the rule. The \
         state does not carry it: it would have to record, along each path of a constructor, \
         whether the base class constructor has been called." }
@@ -50,7 +51,7 @@ def Clause.info : Clause → ClauseInfo LoadsStores.FindingId
       text := "the address of an argument of method pointer type may be loaded"
       sources :=
         [ .text (std .III [3, 39] "Verifiability")
-        , .finding .methodPointerSlot ] }
+        , .finding (.own .methodPointerSlot) ] }
   | .typed =>
     { kind := allows
       text := "the address of an argument of type typedref may be loaded"
@@ -58,7 +59,7 @@ def Clause.info : Clause → ClauseInfo LoadsStores.FindingId
         [ .text (.augment "Ref Fields" "I.8.2.1.1 Managed pointers and related types" .I [8, 2, 1, 1])
         , .text (std .I [8, 6, 1, 2] "the list of location constraints, to which the augments document adds the byref constraint")
         , .text (.augment "Ref Fields" "I.8.6.1.2" .I [8, 6, 1, 2])
-        , .finding .typedrefSlot ] }
+        , .finding (.own .typedrefSlot) ] }
   | .index =>
     { kind := requires invalid
       text := "argNum is the index of an argument the method's signature declares, this first; \
@@ -70,7 +71,7 @@ def Clause.info : Clause → ClauseInfo LoadsStores.FindingId
         , .text (std .I [12, 3, 2, 2] "paragraph 1 (\"Both arrays start at 0\")")
         , .text (std .I [12, 3, 2, 3] "last paragraph (\"only these can be accessed directly using the ldarg, starg, and ldarga instructions\")")
         , .text (std .I [8, 6, 1, 5] "the note on argument numbering")
-        , .finding .varargIndex ] }
+        , .finding (.own .varargIndex) ] }
   | .notPointer =>
     { kind := requires invalid
       text := "the argument's type is not a managed pointer type"
@@ -79,7 +80,7 @@ def Clause.info : Clause → ClauseInfo LoadsStores.FindingId
         , .text (std .I [8, 6, 1, 2] "the list of location constraints, to which the augments document adds the byref constraint")
         , .text (.augment "Ref Fields" "I.8.6.1.2" .I [8, 6, 1, 2])
         , .text (std .I [12, 1, 6, 1] "Table I.8, row Argument")
-        , .finding .pointerToPointer ] }
+        , .finding (.own .pointerToPointer) ] }
   | .result =>
     { kind := defines
       text := "a managed pointer to the verification type of the argument's type is pushed, and \
@@ -92,6 +93,7 @@ def Clause.info : Clause → ClauseInfo LoadsStores.FindingId
         , .text (.augment "Transient pointers" "Transient pointers" .III [3, 39])
         , .text (.augment "Transient pointers" "Transient pointers" .I [12, 3, 2, 1])
         , .text LoadsStores.fallsThrough ]
+        ++ LoadsStores.pushedFindings.map .finding
       leftOut := some "The state does not record which slot the address points to, or that it \
         is not to be used after the method returns. The Verifiability paragraph of call \
         (§III.3.19) and item 6 of that of newobj for a delegate (§III.4.21) ask that the body \
@@ -99,7 +101,7 @@ def Clause.info : Clause → ClauseInfo LoadsStores.FindingId
         a whole method. That the address is aligned, and can be converted without pinning, \
         concerns execution." }
 
-instance : Clauses Clause LoadsStores.FindingId where
+instance : Clauses Clause LoadsStores.Cited where
   info := Clause.info
   all := [.early, .method, .typed, .index, .notPointer, .result]
 
@@ -142,7 +144,8 @@ theorem sourced : family.sourced = true := by decide
 theorem wellKinded : shape.wellKinded = true := by decide
 theorem findingsCited :
     family.findingsCited
-      [.varargIndex, .addressUninitThis, .pointerToPointer, .methodPointerSlot, .typedrefSlot]
+      ([ .own .varargIndex, .own .addressUninitThis, .own .pointerToPointer
+       , .own .methodPointerSlot, .own .typedrefSlot ] ++ LoadsStores.pushedFindings)
       = true := by decide
 
 /-- No validity clause of this rule needs a verifiability clause. -/
@@ -172,14 +175,14 @@ example : (run false 3).verdict? = some .invalid := by decide
 -- An argument that is itself a managed pointer: invalid, by a working choice (F-105).
 example : (run false 2).failed = [.notPointer] := by decide
 example : (run false 2).verdict? = some .invalid := by decide
-example : (run false 2).restsOn shape = [.pointerToPointer] := by decide
+example : (run false 2).restsOn shape = [.own .pointerToPointer] := by decide
 
 -- The uninitialized this of a constructor: unverifiable, by the working choice of finding
 -- F-104. Without the mark, which is what its other reading would come to, the same
 -- instruction is accepted. The mark concerns argument 0 only.
 example : (run true 0).failed = [.early] := by decide
 example : (run true 0).verdict? = some .unverifiable := by decide
-example : (run true 0).restsOn shape = [.addressUninitThis] := by decide
+example : (run true 0).restsOn shape = [.own .addressUninitThis] := by decide
 example : run false 0 = .ok (.fallThrough ⟨[.byref (.named .classType 9 .nil), .null]⟩) := by
   decide
 example : (run true 1).failed = [] := by decide
@@ -190,7 +193,17 @@ example : (rule .working [.typedref] false 0 ⟨[]⟩).run
 example : (rule .working [.method ⟨true, 0, none⟩ .staticMethod .nil .void] false 0 ⟨[]⟩).run
     = .ok (.fallThrough ⟨[.byref (.method ⟨true, 0, none⟩ .staticMethod .nil .void)]⟩) := by
   decide
-example : (run false 1).restsOn shape = [.methodPointerSlot, .typedrefSlot] := by decide
+example : (run false 1).restsOn shape
+    = [ .own .methodPointerSlot, .own .typedrefSlot, .ldind .unmanagedPointer
+      , .types .reducedItself ] := by decide
+
+-- The address of an argument of type int32*, under the three readings of finding F-011.
+example : (rule .working [.unmanaged (.integer .w32 false)] false 0 ⟨[]⟩).run
+    = .ok (.fallThrough ⟨[.byref (.integer .native false)]⟩) := by decide
+example : (rule .unmanagedNativeAtIntermediate [.unmanaged (.integer .w32 false)] false 0 ⟨[]⟩).run
+    = .ok (.fallThrough ⟨[.byref (.unmanaged (.integer .w32 false))]⟩) := by decide
+example : (rule .unmanagedAsOwnType [.unmanaged (.integer .w32 false)] false 0 ⟨[]⟩).run
+    = .ok (.fallThrough ⟨[.byref (.unmanaged (.integer .w32 false))]⟩) := by decide
 
 -- this in a virtual method of a value type (name 9), under the two answers to finding
 -- F-102. As a managed pointer to the value it makes ldarga 0 invalid; as the boxed value

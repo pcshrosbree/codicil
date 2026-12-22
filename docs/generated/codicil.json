@@ -2576,13 +2576,16 @@
      "kind": "standard",
      "cite": "§I.12.4.2.8.2, the sentence in parentheses beginning \"Obviously\""}]},
   {"workingChoice":
-   "An unmanaged pointer on the stack has type native int, as stind says and as §I.12.1.1.1 and §I.8.7 together imply. ldind accepts as an address a managed pointer or a native int.",
+   "An unmanaged pointer on the stack has type native int, as stind says and as §I.12.1.1.1 and §I.8.7 together imply. ldind accepts as an address a managed pointer or a native int. Under this choice native int is the verification type of an unmanaged pointer type. The choice has a consequence for managed pointers to such a type. Rule 2 of the verification type (§I.8.7) is for \"a managed pointer type S&\" where the reduced type of S is one of the types it lists, and int32* is not one of them. So rule 3 applies, \"Otherwise, the verification type is itself\", and int32*& is its own verification type. But ldloca pushes a managed pointer to \"the verification type (§I.8.7) of the local variable\" (§III.3.44), which for a local variable of type int32* is native int&. So with local variable 0 of type int32* and local variable 1 of type int32*&, ldloca 0 followed by stloc 1 is unverifiable under this choice, and both other readings accept it. The same address stored to a local variable of type native int& is accepted under this choice only. ldarga and starg behave alike, except that starg makes the rejected store invalid. Whether the translation of §I.12.1.1.1 reaches the element of a managed pointer type is not settled.",
    "summary":
    "The description of ldind gives addr as \"an unmanaged pointer, native int, or managed pointer, &\", as if an unmanaged pointer and a native int were different stack types. The description of stind gives it as \"an unmanaged pointer, type native int, or managed pointer, type &\". §I.12.1.1.1 says of the unmanaged pointer types of the metadata that \"these types are translated into type native unsigned int for use by the VES\", and §I.8.7 gives native unsigned int the reduced type native int, which is also its verification type.",
    "ruling": null,
    "readings":
    [{"reading":
-     "An unmanaged pointer is a stack type of its own, distinct from native int, and ldind accepts an address of that type as correct CIL. This reading has only the punctuation of the description of ldind for it; §I.12.1.1.1 and §I.8.7 are against it. Its effect on arithmetic: under the working choice a value loaded from a location of unmanaged pointer type is a native int, and adding an int32 or a native int to it is verifiable (Table III.2). Under this reading a rule can tell that the operand is a pointer, and §III.1.1.5 says of adding an integer to a pointer that \"None of these operations is allowed in verifiable code\"; §III.1.8 names \"the pointer arithmetic versions of add\" among the uses that are not verifiable. So this reading makes unverifiable an add that the working choice accepts. No rule for add under this reading is written.",
+     "An unmanaged pointer is a stack type of its own, distinct from native int, and ldind accepts an address of that type as correct CIL. This reading has only the punctuation of the description of ldind for it; §I.12.1.1.1 and §I.8.7 are against it. Its effect on arithmetic: under the working choice a value loaded from a location of unmanaged pointer type is a native int, and adding an int32 or a native int to it is verifiable (Table III.2). Under this reading a rule can tell that the operand is a pointer, and §III.1.1.5 says of adding an integer to a pointer that \"None of these operations is allowed in verifiable code\"; §III.1.8 names \"the pointer arithmetic versions of add\" among the uses that are not verifiable. So this reading makes unverifiable an add that the working choice accepts. No rule for add under this reading is written. Its effect on the loads and stores (`Reading.unmanagedAsOwnType`): ldarg of an int32* argument pushes int32*, and ldarga and ldloca of an int32* slot push int32*&. The store of a native int to a slot of type int32*, which the working choice accepts, is rejected, and so is the store of an int32*& that ldloca pushed to a slot of type native int&. The store of that address to a slot of type int32*&, which the working choice rejects, is accepted. So the reading rejects some stores that the working choice accepts and accepts others that it rejects.",
+     "effect": "rejectsMore"},
+    {"reading":
+     "An unmanaged pointer type is its own verification type, by rule 3 of the definition in §I.8.7, and only its intermediate type is native int (`Reading.unmanagedNativeAtIntermediate`). ldarg of an int32* argument then pushes native int, as under the working choice, and a native int may be stored to an int32* slot. ldarga and ldloca of an int32* slot push int32*& and not native int&. So the store of that address to a slot of type int32*&, which the working choice rejects, is accepted, and its store to a slot of type native int&, which the working choice accepts, is rejected.",
      "effect": "rejectsMore"}],
    "pending": null,
    "number": 11,
@@ -2590,7 +2593,14 @@
    "id": "F-011",
    "couldReject": true,
    "convention": null,
-   "clauses": ["ldind.address"],
+   "clauses":
+   ["ldloca.result",
+    "stloc.verifiable",
+    "ldarg.result",
+    "ldarga.result",
+    "starg.correct",
+    "starg.verifiable",
+    "ldind.address"],
    "about":
    [{"section": "III.3.42",
      "locator": "Description, paragraph 1",
@@ -2608,6 +2618,10 @@
      "locator": "the definitions of reduced type and verification type",
      "kind": "standard",
      "cite": "§I.8.7, the definitions of reduced type and verification type"},
+    {"section": "III.3.44",
+     "locator": "Verifiability, sentence 1",
+     "kind": "standard",
+     "cite": "§III.3.44, Verifiability, sentence 1"},
     {"section": "III.1.1.5",
      "locator":
      "paragraph 1 and the sentence after its list (\"None of these operations is allowed in verifiable code.\")",
@@ -3595,7 +3609,7 @@
      "Any minimal common supertype, where there are several: the merge is then not a function. Neither author takes it. It can give an interface or a class, and so accepts some later uses and rejects others.",
      "effect": "rejectsMore"}],
    "pending":
-   "No clause cites this finding yet. The rules that use the shared definitions on types take the program and the reading as inputs; the open points of each such family name the findings that bear on its rule.",
+   "No clause cites this finding yet. It is about the merge of stack states, which no rule uses yet.",
    "number": 28,
    "kind": "silent",
    "id": "F-028",
@@ -3629,7 +3643,7 @@
      "Author 1's: every boxed type is an object type, the boxed form of a generic parameter included (`ObjectTypeWithBoxedParams`). Under author 1's reading of finding F-028, a boxed X constrained to an interface I merges with a class D that implements I, to I. Under the working choice of F-028 a boxed generic parameter has no base class, so the merge fails either way. The reading accepts more only together with author 1's reading of F-028 or with the reading that takes any minimal common supertype, so its own effect is recorded as not established.",
      "effect": "notEstablished"}],
    "pending":
-   "No clause cites this finding yet. The rules that use the shared definitions on types take the program and the reading as inputs; the open points of each such family name the findings that bear on its rule.",
+   "No clause cites this finding yet. It is about the merge of stack states, which no rule uses yet.",
    "number": 29,
    "kind": "ambiguous",
    "id": "F-029",
@@ -3672,16 +3686,15 @@
    "ruling": "R-001",
    "readings":
    [{"reading":
-     "Author 2's (`Reading.vectorsInRule6`): rule 6 relates any two arrays of the same rank. int32[] and a general array of rank 1 of int32 are each compatible-with the other, and through rule 7 such a general array is compatible-with IList<int32>.",
+     "Author 2's (`Reading.vectorsInRule6`): rule 6 relates any two arrays of the same rank. int32[] and a general array of rank 1 of int32 are each compatible-with the other, and through rule 7 such a general array is compatible-with IList<int32>. So the store of an int32[] to a slot whose type is the general array of rank 1 of int32 is accepted, where the working choice rejects it.",
      "effect": "acceptsMore"}],
-   "pending":
-   "No clause cites this finding yet. The rules that use the shared definitions on types take the program and the reading as inputs; the open points of each such family name the findings that bear on its rule.",
+   "pending": null,
    "number": 30,
    "kind": "ambiguous",
    "id": "F-030",
    "couldReject": false,
    "convention": null,
-   "clauses": [],
+   "clauses": ["stloc.verifiable", "starg.correct", "starg.verifiable"],
    "about":
    [{"section": "I.8.7.1",
      "locator": "rules 5 and 6",
@@ -3700,16 +3713,15 @@
    "ruling": null,
    "readings":
    [{"reading":
-     "Author 2's: the sentence adds a rule to assignable-to (`BoxedConstraintRule`), for a boxed generic parameter only; the rule does not add the null type to assignable-to. On the example both readings make boxed X verifier-assignable-to its constraint. That the two give the same answers of verifier-assignable-to everywhere is not proved: the rule for method signatures compares parameters by assignable-to, so a change to assignable-to can reach verifier-assignable-to through method signature types. No rule written so far tests assignable-to on a boxed type.",
-     "effect": "notEstablished"}],
-   "pending":
-   "No clause cites this finding yet. The rules that use the shared definitions on types take the program and the reading as inputs; the open points of each such family name the findings that bear on its rule.",
+     "Author 2's: the sentence adds a rule to assignable-to (`BoxedConstraintRule`), for a boxed generic parameter only; the rule does not add the null type to assignable-to. Where every constraint of X is its own verification type, as a class is, the reading adds no store. That is argued here, and not proved in the library. Each pair the rule adds starts at boxed X, and verifier-assignable-to already takes boxed X to its constraints, by rule 8. The rule for method signatures does compare parameters and return types by assignable-to. But a signature with a boxed generic parameter in it is none that a program can write, since the boxed forms of generic parameters \"cannot be explicitly specified using metadata signatures\" (§III.1.8.1.1), and none that ldftn pushes. Where a constraint is not its own verification type, as with unsigned int32 or an enumeration, the reading accepts more. Take X constrained to unsigned int32, and a store of boxed X to a slot of type unsigned int32. The verification type of the slot is int32. Under this reading boxed X is assignable-to unsigned int32, and unsigned int32 is assignable-to int32 by rule 3 of §I.8.7.3; so boxed X is assignable-to int32, and the store is accepted. Under the working choice rule 8 takes boxed X to unsigned int32 only, which is the verification type of no slot, and no other rule takes boxed X to another type; the store is rejected. Whether a program may declare such a constraint is not settled. §II.9.11 says that a generic parameter \"can be constrained by one or more types\", and a note there says: \"There are no other restrictions on generic parameter constraints.\" But what follows the note speaks only of inheriting from a base class and of implementing interfaces.",
+     "effect": "acceptsMore"}],
+   "pending": null,
    "number": 31,
    "kind": "conflict",
    "id": "F-031",
-   "couldReject": true,
+   "couldReject": false,
    "convention": null,
-   "clauses": [],
+   "clauses": ["stloc.verifiable", "starg.correct", "starg.verifiable"],
    "about":
    [{"section": "III.1.8.1.1",
      "locator":
@@ -3756,13 +3768,13 @@
    "ruling": null,
    "readings":
    [{"reading":
-     "Author 2's (`Reading.controlledAsOrdinary`): the element of a controlled-mutability pointer is reduced as rule 2 says, and the pointer counts as a managed pointer type for §I.8.7.2. A controlled pointer to unsigned int32 is then assignable-to one to int32, and no rule relates a controlled pointer to itself as a location type (`location_not_refl_controlledAsOrdinary`): author 2's rule for two managed pointers is written for ordinary ones only. On these examples verifier-assignable-to gives the same answers, by its rules 4 and 5; that it does everywhere is not proved, since the rule for method signatures compares parameters by assignable-to.",
+     "Author 2's (`Reading.controlledAsOrdinary`): the element of a controlled-mutability pointer is reduced as rule 2 says, and the pointer counts as a managed pointer type for §I.8.7.2. A controlled pointer to unsigned int32 is then assignable-to one to int32, and no rule relates a controlled pointer to itself as a location type (`location_not_refl_controlledAsOrdinary`): author 2's rule for two managed pointers is written for ordinary ones only. On these examples verifier-assignable-to gives the same answers, by its rules 4 and 5; that it does everywhere is not proved, since the rule for method signatures compares parameters by assignable-to. For the loads and stores it changes nothing. A judgment that it changes either relates two controlled-mutability pointers or compares method signatures that have one in them, and no argument or local variable has a type of either kind. That is argued, and not proved in the library.",
      "effect": "notEstablished"},
     {"reading":
-     "The rules of §I.8.7 apply to both kinds of managed pointer, each kind kept apart: the element is reduced as rule 2 says, and two controlled-mutability pointers are compatible-with each other as location types when their verification types are identical. A controlled pointer is then compatible-with itself, and never with an ordinary pointer. Neither author took this reading, and the library does not define it.",
+     "The rules of §I.8.7 apply to both kinds of managed pointer, each kind kept apart: the element is reduced as rule 2 says, and two controlled-mutability pointers are compatible-with each other as location types when their verification types are identical. A controlled pointer is then compatible-with itself, and never with an ordinary pointer. Neither author took this reading, and the library does not define it. For the loads and stores it changes nothing, for the reason given under the first reading; that too is argued.",
      "effect": "notEstablished"}],
    "pending":
-   "No clause cites this finding yet. The rules that use the shared definitions on types take the program and the reading as inputs; the open points of each such family name the findings that bear on its rule.",
+   "No clause cites this finding. Its readings differ only in how a controlled-mutability pointer is related to another, alone or inside a method signature. Such a pointer can occur only on the stack (the note after the rules of §III.1.8.1.2.3), so no argument or local variable has a type with one in it, and what a load pushes and which stores are accepted do not depend on the reading. Where the value stored is such a pointer, starg and stloc reject it under every reading, by the clause that cites finding F-116.",
    "number": 32,
    "kind": "ambiguous",
    "id": "F-032",
@@ -3795,16 +3807,16 @@
    "ruling": "R-002",
    "readings":
    [{"reading":
-     "Author 1's: rule 6 takes the base class of whatever V is, so boxed C, for a class C extending B, is verifier-assignable-to B. No instruction produces the boxed form of a class, so whether a verdict changes depends on how a rule forms \"a boxed thisType\" for a reference type (finding F-013); no rule uses these definitions yet.",
+     "Author 1's: rule 6 takes the base class of whatever V is, so boxed C, for a class C extending B, is verifier-assignable-to B. No instruction produces the boxed form of a class, so whether a verdict changes depends on how a rule forms \"a boxed thisType\" for a reference type (finding F-013). For the loads and stores it changes nothing: rule 6 applies only to a value whose own type is boxed C, and no load or store meets one. That is argued, and not proved in the library.",
      "effect": "notEstablished"},
     {"reading":
-     "Author 2's: every boxed type other than a boxed enumeration or generic parameter has System.ValueType as its base, so boxed C is verifier-assignable-to System.ValueType and not to B. The same holds of its effect.",
+     "Author 2's: every boxed type other than a boxed enumeration or generic parameter has System.ValueType as its base, so boxed C is verifier-assignable-to System.ValueType and not to B. The same holds of its effect, on the loads and stores and elsewhere.",
      "effect": "notEstablished"},
     {"reading":
-     "A typed reference has a boxed form like any other value type, with the base System.ValueType, as \"For every value type\" in §I.8.2.4 says when read alone. The definitions were written so before the ruling. No box instruction may be applied to a typed reference, so whether a verdict changes is not established.",
+     "A typed reference has a boxed form like any other value type, with the base System.ValueType, as \"For every value type\" in §I.8.2.4 says when read alone. The definitions were written so before the ruling. No box instruction may be applied to a typed reference, so no load or store meets a value of that type, and for them the reading changes nothing (argued). Whether a verdict of another rule changes is not established.",
      "effect": "notEstablished"}],
    "pending":
-   "No clause cites this finding yet. The rules that use the shared definitions on types take the program and the reading as inputs; the open points of each such family name the findings that bear on its rule.",
+   "No clause cites this finding. Its readings differ only for a value on the stack whose type is the boxed form of a class or of a typed reference, and no instruction pushes one: boxing a reference type gives the type itself (§III.4.1), and a typed reference shall not be boxed. Rules 6 and 7 do not reach inside a method signature, whose parameters are compared by assignable-to. So no load or store depends on the reading. What constrained. does with a reference type is the question of finding F-013.",
    "number": 33,
    "kind": "ambiguous",
    "id": "F-033",
@@ -3872,7 +3884,7 @@
      "Under author 1's reading of finding F-028 the law holds, for types and for stacks (`mergeLeast_isLUB`, `stackMergeLeast_isLUB`): Left and Right merge to Shared (`Siblings.mergedLeast`). The effect is that of finding F-028's first other reading.",
      "effect": "rejectsMore"}],
    "pending":
-   "No clause cites this finding yet. The rules that use the shared definitions on types take the program and the reading as inputs; the open points of each such family name the findings that bear on its rule.",
+   "No clause cites this finding yet. It is about the merge of stack states, which no rule uses yet.",
    "number": 34,
    "kind": "failedLaw",
    "id": "F-034",
@@ -3898,7 +3910,7 @@
      "Interface types count as object types in rule 3: under author 1's reading of finding F-028 the counterexample then merges, to I0.",
      "effect": "acceptsMore"}],
    "pending":
-   "No clause cites this finding yet. The rules that use the shared definitions on types take the program and the reading as inputs; the open points of each such family name the findings that bear on its rule.",
+   "No clause cites this finding yet. It is about the merge of stack states, which no rule uses yet.",
    "number": 35,
    "kind": "failedLaw",
    "id": "F-035",
@@ -3921,16 +3933,15 @@
    "ruling": null,
    "readings":
    [{"reading":
-     "Pointer types and boxed types are reference types too. Rule 9 then makes the null type verifier-assignable-to those of them that are their own verification type, such as a boxed type or a managed pointer to a class. Under the working choice of finding F-011 the verification type of an unmanaged pointer type is native int, which no reading counts as a reference type.",
+     "Pointer types and boxed types are reference types too. Rule 9 then makes the null type verifier-assignable-to those of them that are their own verification type, such as a boxed type or a managed pointer to a class. Under the working choice of finding F-011 the verification type of an unmanaged pointer type is native int, which no reading counts as a reference type. The null type pushed by ldnull may then be stored to a slot of type C&, for a class C, which the working choice rejects.",
      "effect": "acceptsMore"}],
-   "pending":
-   "No clause cites this finding yet. The rules that use the shared definitions on types take the program and the reading as inputs; the open points of each such family name the findings that bear on its rule.",
+   "pending": null,
    "number": 36,
    "kind": "conflict",
    "id": "F-036",
    "couldReject": false,
    "convention": null,
-   "clauses": [],
+   "clauses": ["stloc.verifiable", "starg.correct", "starg.verifiable"],
    "about":
    [{"section": "I.8.7",
      "locator": "Definitions, \"A type T is a reference type if and only if\", rules 1-2",
@@ -3959,16 +3970,21 @@
    "ruling": null,
    "readings":
    [{"reading":
-     "\"Itself\" is T: such an enumeration is its own reduced, verification and intermediate type, and is not assignable-to bool, char or int32.",
+     "\"Itself\" is T: such an enumeration is its own reduced, verification and intermediate type, and is not assignable-to bool, char or int32. Take a slot of a type E, an enumeration over bool. The store of an int32 to it is then rejected, where the working choice accepts it. ldarg of the slot pushes E, where the working choice pushes int32, and ldarga and ldloca push E&, where it pushes int8&.",
      "effect": "rejectsMore"}],
-   "pending":
-   "No clause cites this finding yet. The rules that use the shared definitions on types take the program and the reading as inputs; the open points of each such family name the findings that bear on its rule.",
+   "pending": null,
    "number": 37,
    "kind": "conflict",
    "id": "F-037",
    "couldReject": true,
    "convention": null,
-   "clauses": [],
+   "clauses":
+   ["ldloca.result",
+    "stloc.verifiable",
+    "ldarg.result",
+    "ldarga.result",
+    "starg.correct",
+    "starg.verifiable"],
    "about":
    [{"section": "I.8.7",
      "locator": "Definitions, \"The reduced type of a type T\", rule 2",
@@ -3999,16 +4015,15 @@
    "ruling": null,
    "readings":
    [{"reading":
-     "A larger relation that satisfies the rules is allowed, so that pairs no finite use of the rules relates may be related.",
+     "A larger relation that satisfies the rules is allowed, so that pairs no finite use of the rules relates may be related. For example, a value of one class could be stored to a slot of an unrelated class: with T for V, rule 2 of verifier-assignable-to gives a pair from the pair itself. The reading does not say which pairs a larger relation has.",
      "effect": "acceptsMore"}],
-   "pending":
-   "No clause cites this finding yet. The rules that use the shared definitions on types take the program and the reading as inputs; the open points of each such family name the findings that bear on its rule.",
+   "pending": null,
    "number": 38,
    "kind": "ambiguous",
    "id": "F-038",
    "couldReject": false,
    "convention": null,
-   "clauses": [],
+   "clauses": ["stloc.verifiable", "starg.correct", "starg.verifiable"],
    "about":
    [{"section": "I.8.7.1",
      "locator":
@@ -4040,7 +4055,7 @@
      "Rules 4 and 5 are unusable, the term being undefined; the merge of the last paragraph of §III.1.8.1.3 still holds by its own sentence.",
      "effect": "rejectsMore"}],
    "pending":
-   "No clause cites this finding yet. The rules that use the shared definitions on types take the program and the reading as inputs; the open points of each such family name the findings that bear on its rule.",
+   "No clause cites this finding. Rules 4 and 5 lead only to a controlled-mutability pointer, and such a pointer is verifier-assignable-to nothing but such pointers. No argument or local variable has such a type (the note after the rules of §III.1.8.1.2.3), so no store depends on how the two rules are read. The effects given are those on the relation.",
    "number": 39,
    "kind": "silent",
    "id": "F-039",
@@ -4062,16 +4077,16 @@
    "Rule 8 of verifier-assignable-to reads \"T is boxed X for a generic parameter X and V is a generic constraint declared on parameter X.\" V is bound nowhere, and U does not occur. Both authors raised this and answered alike.",
    "ruling": null,
    "readings":
-   [{"reading": "As written: the rule holds for every U as soon as X has a declared constraint.",
+   [{"reading":
+     "As written: the rule holds for every U as soon as X has a declared constraint. A value of type boxed X, for X constrained to a class C, may then be stored to a slot of a class unrelated to C.",
      "effect": "acceptsMore"}],
-   "pending":
-   "No clause cites this finding yet. The rules that use the shared definitions on types take the program and the reading as inputs; the open points of each such family name the findings that bear on its rule.",
+   "pending": null,
    "number": 40,
    "kind": "ambiguous",
    "id": "F-040",
    "couldReject": false,
    "convention": null,
-   "clauses": [],
+   "clauses": ["stloc.verifiable", "starg.correct", "starg.verifiable"],
    "about":
    [{"section": "III.1.8.1.2.3",
      "locator": "rule 8",
@@ -4084,16 +4099,15 @@
    "ruling": null,
    "readings":
    [{"reading":
-     "Boxed X is always verifier-assignable-to System.Object, as the default of §II.9.11 suggests, and to System.ValueType under a value-type constraint.",
+     "Boxed X is always verifier-assignable-to System.Object, as the default of §II.9.11 suggests, and to System.ValueType under a value-type constraint. A value of type boxed X, for X with no constraint, may then be stored to a slot of type System.Object.",
      "effect": "acceptsMore"}],
-   "pending":
-   "No clause cites this finding yet. The rules that use the shared definitions on types take the program and the reading as inputs; the open points of each such family name the findings that bear on its rule.",
+   "pending": null,
    "number": 41,
    "kind": "silent",
    "id": "F-041",
    "couldReject": false,
    "convention": null,
-   "clauses": [],
+   "clauses": ["stloc.verifiable", "starg.correct", "starg.verifiable"],
    "about":
    [{"section": "III.1.8.1.2.3",
      "locator": "rules 6-8",
@@ -4122,10 +4136,10 @@
    "ruling": null,
    "readings":
    [{"reading":
-     "float64 is the stack type of both. Both readings map float32 and float64 to one stack type, so the relations relate the same pairs; only the name of the type pushed differs.",
+     "float64 is the stack type of both. Both readings map float32 and float64 to one stack type, so the relations relate the same pairs; only the name of the type pushed differs. For the loads and stores this has been worked out: ldarg of a float32 or a float64 argument pushes float64 and not F, and no verdict changes.",
      "effect": "notEstablished"}],
    "pending":
-   "No clause cites this finding yet. The rules that use the shared definitions on types take the program and the reading as inputs; the open points of each such family name the findings that bear on its rule.",
+   "No clause cites this finding. Its other reading changes the name of the type that ldarg pushes for a floating-point argument, and no verdict of a load or a store. F and float64 have the same intermediate type, so each is assignable-to the other by rule 3 of §I.8.7.3, and by transitivity the two are verifier-assignable-to the same types.",
    "number": 42,
    "kind": "conflict",
    "id": "F-042",
@@ -4162,16 +4176,15 @@
    "ruling": null,
    "readings":
    [{"reading":
-     "Only the parameters that have a counterpart are compared, or the numbers of generic parameters are not compared.",
+     "Only the parameters that have a counterpart are compared, or the numbers of generic parameters are not compared. The address of a static method void M(int32, int32), pushed by ldftn, may then be stored to a slot of type method void *(int32).",
      "effect": "acceptsMore"}],
-   "pending":
-   "No clause cites this finding yet. The rules that use the shared definitions on types take the program and the reading as inputs; the open points of each such family name the findings that bear on its rule.",
+   "pending": null,
    "number": 43,
    "kind": "silent",
    "id": "F-043",
    "couldReject": false,
    "convention": null,
-   "clauses": [],
+   "clauses": ["stloc.verifiable", "starg.correct", "starg.verifiable"],
    "about":
    [{"section": "I.8.7.1",
      "locator": "method-signature compatible-with, rule 3",
@@ -4189,18 +4202,18 @@
    "ruling": null,
    "readings":
    [{"reading":
-     "Author 1's: only whether the convention is managed is part of the type, so two signatures that differ in a variable argument list can be compatible.",
+     "Author 1's: only whether the convention is managed is part of the type, so two signatures that differ in a variable argument list can be compatible. The address of a static vararg method void M(int32), pushed by ldftn, may then be stored to a slot of type method void *(int32), which the working choice rejects.",
      "effect": "acceptsMore"},
-    {"reading": "The whole convention is compared, unmanaged variants included, as rule 2 says.",
+    {"reading":
+     "The whole convention is compared, unmanaged variants included, as rule 2 says. If a method pointer type can carry an unmanaged convention (see the summary), a value of type method unmanaged cdecl void *() may then not be stored to a slot of type method unmanaged stdcall void *(), which the working choice accepts.",
      "effect": "rejectsMore"}],
-   "pending":
-   "No clause cites this finding yet. The rules that use the shared definitions on types take the program and the reading as inputs; the open points of each such family name the findings that bear on its rule.",
+   "pending": null,
    "number": 44,
    "kind": "ambiguous",
    "id": "F-044",
    "couldReject": true,
    "convention": null,
-   "clauses": [],
+   "clauses": ["stloc.verifiable", "starg.correct", "starg.verifiable"],
    "about":
    [{"section": "I.8.7",
      "locator": "\"For the purpose of type compatibility\", item iv",
@@ -4251,19 +4264,18 @@
    "ruling": null,
    "readings":
    [{"reading":
-     "Author 1's: the direct base class by rule 3, what the value type is declared to extend. For a declaration that §I.8.9.10 allows the two give the same answers.",
-     "effect": "notEstablished"},
+     "Author 1's: the direct base class by rule 3, what the value type is declared to extend. For a declaration that §I.8.9.10 allows, the two give the same base class. They differ for a value type declared to extend some other type. No valid program has such a declaration: \"Boxed value types shall inherit directly from System.ValueType unless they are enumerations\". Take a value type V declared to extend a class B whose own base class is System.Object. This reading accepts the store of a boxed V to a slot of type B, which the working choice rejects, and rejects its store to a slot of type System.ValueType, which the working choice accepts. The effect recorded is what the reading does with such a declaration; on a valid program it changes nothing.",
+     "effect": "rejectsMore"},
     {"reading":
-     "The note read alone: an unboxed value type has no base class, so rule 6 never applies to a boxed value type.",
+     "The note read alone: an unboxed value type has no base class, so rule 6 never applies to a boxed value type. The value that box int32 pushes may then not be stored to a slot of type System.ValueType, where the working choice accepts the store.",
      "effect": "rejectsMore"}],
-   "pending":
-   "No clause cites this finding yet. The rules that use the shared definitions on types take the program and the reading as inputs; the open points of each such family name the findings that bear on its rule.",
+   "pending": null,
    "number": 45,
    "kind": "conflict",
    "id": "F-045",
    "couldReject": true,
    "convention": null,
-   "clauses": [],
+   "clauses": ["stloc.verifiable", "starg.correct", "starg.verifiable"],
    "about":
    [{"section": "III.1.8.1.2.3",
      "locator": "rule 6",
@@ -4290,16 +4302,15 @@
    "ruling": null,
    "readings":
    [{"reading":
-     "Rule 1 alone: such a signature carries the type of this and is compared like any other.",
+     "Rule 1 alone: such a signature carries the type of this and is compared like any other. The address of an instance method void M() of a class C, pushed by ldftn, may then be stored to a slot of type method instance explicit void *(class C).",
      "effect": "acceptsMore"}],
-   "pending":
-   "No clause cites this finding yet. The rules that use the shared definitions on types take the program and the reading as inputs; the open points of each such family name the findings that bear on its rule.",
+   "pending": null,
    "number": 46,
    "kind": "ambiguous",
    "id": "F-046",
    "couldReject": false,
    "convention": null,
-   "clauses": [],
+   "clauses": ["stloc.verifiable", "starg.correct", "starg.verifiable"],
    "about":
    [{"section": "I.8.7.1",
      "locator": "method-signature compatible-with, rule 1 and the note to it",
@@ -4316,16 +4327,15 @@
    "ruling": null,
    "readings":
    [{"reading":
-     "Rule 4 needs location types: two signatures that return nothing are not method-signature compatible-with each other.",
+     "Rule 4 needs location types: two signatures that return nothing are not method-signature compatible-with each other. The address of a static method void M(int32) may then not be stored to a slot of type method void *(unsigned int32), where the working choice accepts the store. Two identical signatures are still related, by identity.",
      "effect": "rejectsMore"}],
-   "pending":
-   "No clause cites this finding yet. The rules that use the shared definitions on types take the program and the reading as inputs; the open points of each such family name the findings that bear on its rule.",
+   "pending": null,
    "number": 47,
    "kind": "ambiguous",
    "id": "F-047",
    "couldReject": true,
    "convention": null,
-   "clauses": [],
+   "clauses": ["stloc.verifiable", "starg.correct", "starg.verifiable"],
    "about":
    [{"section": "I.8.7.1",
      "locator": "method-signature compatible-with, rule 4",
@@ -4342,10 +4352,10 @@
    "ruling": null,
    "readings":
    [{"reading":
-     "Compatible-with and assignable-to do not hold of transient types at all. Rule 1 of verifier-assignable-to still gives identity.",
+     "Compatible-with and assignable-to do not hold of transient types at all. Rule 1 of verifier-assignable-to still gives identity. For the loads and stores the reading changes nothing. The relations of §I.8.7 relate a transient type to itself only, and rule 1 restores that. The other judgments lost compare method signatures with a transient type in them, and no argument or local variable has such a type. That is argued, and not proved in the library.",
      "effect": "notEstablished"}],
    "pending":
-   "No clause cites this finding yet. The rules that use the shared definitions on types take the program and the reading as inputs; the open points of each such family name the findings that bear on its rule.",
+   "No clause cites this finding. Its other reading removes from the relations of §I.8.7 only that a transient type is related to itself, which rule 1 of verifier-assignable-to restores, and judgments on method signatures with a transient type in them, which no argument or local variable can have. So no store depends on the reading.",
    "number": 48,
    "kind": "silent",
    "id": "F-048",
@@ -4376,16 +4386,15 @@
    "ruling": null,
    "readings":
    [{"reading":
-     "Method pointers are compared by identity alone as locations, so two compatible but different signatures are not assignable-to each other.",
+     "Method pointers are compared by identity alone as locations, so two compatible but different signatures are not assignable-to each other. The address of a static method void M(int32) may then not be stored to a slot of type method void *(unsigned int32), where the working choice accepts the store.",
      "effect": "rejectsMore"}],
-   "pending":
-   "No clause cites this finding yet. The rules that use the shared definitions on types take the program and the reading as inputs; the open points of each such family name the findings that bear on its rule.",
+   "pending": null,
    "number": 49,
    "kind": "ambiguous",
    "id": "F-049",
    "couldReject": true,
    "convention": null,
-   "clauses": [],
+   "clauses": ["stloc.verifiable", "starg.correct", "starg.verifiable"],
    "about":
    [{"section": "I.8.7",
      "locator": "Informative text, \"storage types\" and \"transient types\"",
@@ -4408,10 +4417,10 @@
    "ruling": null,
    "readings":
    [{"reading":
-     "A built-in type is an enumeration where its declaration in the library says so. No admitted text declares one so.",
+     "A built-in type is an enumeration where its declaration in the library says so. No admitted text declares one so. On the admitted texts it therefore changes no load or store.",
      "effect": "notEstablished"}],
    "pending":
-   "No clause cites this finding yet. The rules that use the shared definitions on types take the program and the reading as inputs; the open points of each such family name the findings that bear on its rule.",
+   "No clause cites this finding. Its other reading has an effect only if a declaration of the class library makes a built-in type an enumeration. No admitted text has such a declaration, so no input on which a load or a store would differ is known.",
    "number": 50,
    "kind": "silent",
    "id": "F-050",
@@ -4438,22 +4447,21 @@
    "ruling": null,
    "readings":
    [{"reading":
-     "The directions are the reverse of those printed: each parameter type of the pointer type is assignable-to the method's, and the method's return type is assignable-to the pointer type's. That is what a call through the pointer needs where the types are reference types. It relates other pairs of signatures than the working choice does: it accepts some that the working choice rejects and rejects some that it accepts. It keeps the question of width, since rules 3 and 4 of assignable-to hold in both directions.",
+     "The directions are the reverse of those printed: each parameter type of the pointer type is assignable-to the method's, and the method's return type is assignable-to the pointer type's. That is what a call through the pointer needs where the types are reference types. It relates other pairs of signatures than the working choice does: it accepts some that the working choice rejects and rejects some that it accepts. It keeps the question of width, since rules 3 and 4 of assignable-to hold in both directions. For example, the store of the address of a static method void M(string) to a slot of type method void *(object) is accepted under the working choice and rejected here. The store of the address of void M(object) to a slot of type method void *(string) is rejected under the working choice and accepted here.",
      "effect": "rejectsMore"},
     {"reading":
-     "The reversed directions, with compatible-with in place of assignable-to. Value types are then related by identity alone, so no value changes width. It too accepts some pairs that the working choice rejects and rejects others.",
+     "The reversed directions, with compatible-with in place of assignable-to. Value types are then related by identity alone, so no value changes width. It too accepts some pairs that the working choice rejects and rejects others. The two stores of the first reading's example come out here as they do there. The store of the address of a static method void M(int32) to a slot of type method void *(unsigned int32), which the working choice accepts, is rejected.",
      "effect": "rejectsMore"},
     {"reading":
-     "The two signatures are identical apart from the HASTHIS and EXPLICITTHIS flags, as the Correctness paragraph of calli says.",
+     "The two signatures are identical apart from the HASTHIS and EXPLICITTHIS flags, as the Correctness paragraph of calli says. The store of the address of a static method void M(int32) to a slot of type method void *(unsigned int32), which the working choice accepts, is then rejected.",
      "effect": "rejectsMore"}],
-   "pending":
-   "No clause cites this finding yet. The rules that use the shared definitions on types take the program and the reading as inputs; the open points of each such family name the findings that bear on its rule.",
+   "pending": null,
    "number": 51,
    "kind": "conflict",
    "id": "F-051",
    "couldReject": true,
    "convention": null,
-   "clauses": [],
+   "clauses": ["stloc.verifiable", "starg.correct", "starg.verifiable"],
    "about":
    [{"section": "I.8.7.1",
      "locator": "method-signature compatible-with, rules 3 and 4",
@@ -4590,10 +4598,10 @@
     "id": "Codicil.Ldloca.rule"},
    "parameters": "the index of the local variable",
    "openPoints":
-   ["Findings on the shared definitions of types bear on the type pushed: F-011, F-032 and F-037. No clause cites them, so they are not counted in what an outcome rests on."],
+   ["Whether the translation of unmanaged pointer types into native unsigned int (§I.12.1.1.1) reaches the element of a managed pointer type is not settled. Under the working choice of finding F-011 it does not. The address of a local variable of type int32* is then a native int&, which stloc does not accept in a local variable of type int32*&."],
    "id": "ldloca",
    "forms": ["ldloca indx", "ldloca.s indx"],
-   "findings": ["F-006", "F-114", "F-106", "F-107", "F-105"],
+   "findings": ["F-006", "F-114", "F-106", "F-107", "F-105", "F-011", "F-037"],
    "describedIn":
    {"section": "III.3.44",
     "locator": "whole section",
@@ -4617,10 +4625,30 @@
    "parameters": "the index of the local variable",
    "openPoints":
    ["Whether an uninitialized this may be used here is not settled (finding F-110). The working choice follows the words \"No operations can be performed\" of §III.1.8.1.4. The state carries no mark for such a value: the rule takes the mark as an input, which the judgment on a whole method, not written yet, is to supply.",
-    "Findings on the shared definitions of types bear on verifier-assignable-to: F-011, F-030 to F-033 and F-036 to F-051. No clause cites them, so they are not counted in what an outcome rests on."],
+    "Whether the translation of unmanaged pointer types into native unsigned int (§I.12.1.1.1) reaches the element of a managed pointer type is not settled. Under the working choice of finding F-011 it does not. The address of a local variable of type int32*, a native int& as ldloca pushes it, is then unverifiable when stored to a local variable of type int32*&.",
+    "Whether a generic parameter may be constrained to a type that is not its own verification type, such as unsigned int32, is not settled (§II.9.11). Where it may, the other reading of finding F-031 accepts a store that the rule rejects."],
    "id": "stloc",
    "forms": ["stloc indx", "stloc.s indx", "stloc.0", "stloc.1", "stloc.2", "stloc.3"],
-   "findings": ["F-110", "F-111", "F-116", "F-021"],
+   "findings":
+   ["F-110",
+    "F-111",
+    "F-116",
+    "F-021",
+    "F-011",
+    "F-030",
+    "F-031",
+    "F-036",
+    "F-037",
+    "F-038",
+    "F-040",
+    "F-041",
+    "F-043",
+    "F-044",
+    "F-045",
+    "F-046",
+    "F-047",
+    "F-049",
+    "F-051"],
    "describedIn":
    {"section": "III.3.63",
     "locator": "whole section",
@@ -4645,11 +4673,10 @@
    "parameters": "the index of the argument",
    "openPoints":
    ["Whether an uninitialized this may be used here is not settled (finding F-103). The working choice follows the words \"No operations can be performed\" of §III.1.8.1.4. The state carries no mark for such a value, so ldarg does not say that it pushes one. The judgment on a whole method, not written yet, is to supply the mark to the rules that read it.",
-    "The type of argument 0 in a virtual method of a value type is not settled: §I.8.6.1.5 and §I.8.9.7 contradict §II.13.3 and §I.12.1.6.2.4. The rule reads the type from its input, so no outcome is reported as resting on it. Finding F-102.",
-    "Findings on the shared definitions of types bear on the type pushed: F-011, F-032, F-037 and F-042. No clause cites them, so they are not counted in what an outcome rests on."],
+    "The type of argument 0 in a virtual method of a value type is not settled: §I.8.6.1.5 and §I.8.9.7 contradict §II.13.3 and §I.12.1.6.2.4. The rule reads the type from its input, so no outcome is reported as resting on it. Finding F-102."],
    "id": "ldarg",
    "forms": ["ldarg num", "ldarg.s num", "ldarg.0", "ldarg.1", "ldarg.2", "ldarg.3"],
-   "findings": ["F-103", "F-101"],
+   "findings": ["F-103", "F-101", "F-011", "F-037"],
    "describedIn":
    {"section": "III.3.38",
     "locator": "whole section",
@@ -4667,10 +4694,10 @@
    "openPoints":
    ["Whether an uninitialized this may be used here is not settled (finding F-104). The working choice follows the words \"No operations can be performed\" of §III.1.8.1.4. The state carries no mark for such a value: the rule takes the mark as an input, which the judgment on a whole method, not written yet, is to supply.",
     "The type of argument 0 in a virtual method of a value type is not settled: §I.8.6.1.5 and §I.8.9.7 contradict §II.13.3 and §I.12.1.6.2.4. The rule reads the type from its input, so no outcome is reported as resting on it. Finding F-102.",
-    "Findings on the shared definitions of types bear on the type pushed: F-011, F-032 and F-037. No clause cites them, so they are not counted in what an outcome rests on."],
+    "Whether the translation of unmanaged pointer types into native unsigned int (§I.12.1.1.1) reaches the element of a managed pointer type is not settled. Under the working choice of finding F-011 it does not. The address of an argument of type int32* is then a native int&, which starg does not accept in an argument of type int32*&."],
    "id": "ldarga",
    "forms": ["ldarga argNum", "ldarga.s argNum"],
-   "findings": ["F-104", "F-106", "F-107", "F-101", "F-105"],
+   "findings": ["F-104", "F-106", "F-107", "F-101", "F-105", "F-011", "F-037"],
    "describedIn":
    {"section": "III.3.39",
     "locator": "whole section",
@@ -4695,10 +4722,33 @@
    ["Whether an uninitialized this may be used here is not settled (findings F-108 and F-110). The working choice follows the words \"No operations can be performed\" of §III.1.8.1.4. The state carries no mark for such a value: the rule takes the mark as an input, which the judgment on a whole method, not written yet, is to supply.",
     "The type of argument 0 in a virtual method of a value type is not settled: §I.8.6.1.5 and §I.8.9.7 contradict §II.13.3 and §I.12.1.6.2.4. The rule reads the type from its input, so no outcome is reported as resting on it. Finding F-102.",
     "The working choice of finding F-109, that a store starg's Correctness paragraph does not name is invalid, is the opposite of that of finding F-001 on the parallel sentence for call.",
-    "Findings on the shared definitions of types bear on verifier-assignable-to: F-011, F-030 to F-033 and F-036 to F-051. No clause cites them, so they are not counted in what an outcome rests on."],
+    "Whether the translation of unmanaged pointer types into native unsigned int (§I.12.1.1.1) reaches the element of a managed pointer type is not settled. Under the working choice of finding F-011 it does not. The address of an argument of type int32*, a native int& as ldarga pushes it, is then invalid when stored to an argument of type int32*&.",
+    "Whether a generic parameter may be constrained to a type that is not its own verification type, such as unsigned int32, is not settled (§II.9.11). Where it may, the other reading of finding F-031 accepts a store that the rule rejects."],
    "id": "starg",
    "forms": ["starg num", "starg.s num"],
-   "findings": ["F-108", "F-110", "F-111", "F-116", "F-101", "F-109", "F-112"],
+   "findings":
+   ["F-108",
+    "F-110",
+    "F-111",
+    "F-116",
+    "F-101",
+    "F-109",
+    "F-112",
+    "F-011",
+    "F-030",
+    "F-031",
+    "F-036",
+    "F-037",
+    "F-038",
+    "F-040",
+    "F-041",
+    "F-043",
+    "F-044",
+    "F-045",
+    "F-046",
+    "F-047",
+    "F-049",
+    "F-051"],
    "describedIn":
    {"section": "III.3.61",
     "locator": "whole section",
@@ -7979,23 +8029,23 @@
   {"usedBy": ["ldind"],
    "lean":
    "/-- `IsAddress R addr`: addr is a managed pointer or a native int. -/\ndef IsAddress {Ty : Type} (R : Reads Ty) (addr : Ty) : Prop :=\n  (∃ t, R.pointee addr = some t) ∨ R.isNativeInt addr = true",
-   "last": 208,
+   "last": 236,
    "id": "Codicil.Ldind.IsAddress",
-   "first": 206,
+   "first": 234,
    "file": "Codicil/Families/Ldind.lean"},
   {"usedBy": ["ldind"],
    "lean":
    "/-- The executable form of `IsAddress`. -/\ndef isAddress {Ty : Type} (R : Reads Ty) (addr : Ty) : Bool :=\n  (R.pointee addr).isSome || R.isNativeInt addr",
-   "last": 212,
+   "last": 240,
    "id": "Codicil.Ldind.isAddress",
-   "first": 210,
+   "first": 238,
    "file": "Codicil/Families/Ldind.lean"},
   {"usedBy": ["ldind"],
    "lean":
    "/-- The executable form of `Pushes`. -/\ndef pushed {Ty : Type} (R : Reads Ty) (type : IndType) (t : Ty) : Ty :=\n  match type with\n  | .ref => R.verification t\n  | ty => R.intermediate (R.ofInd ty)",
-   "last": 235,
+   "last": 263,
    "id": "Codicil.Ldind.pushed",
-   "first": 231,
+   "first": 259,
    "file": "Codicil/Families/Ldind.lean"},
   {"usedBy": ["leave"],
    "lean":
@@ -8161,16 +8211,16 @@
   {"usedBy": ["stloc", "starg", "dup", "pop"],
    "lean":
    "/-- The executable form of `Controlled`. -/\ndef controlled : Ty → Bool\n  | .controlled _ => true\n  | _ => false",
-   "last": 618,
+   "last": 669,
    "id": "Codicil.LoadsStores.controlled",
-   "first": 615,
+   "first": 666,
    "file": "Codicil/Families/LoadsStores.lean"},
   {"usedBy": ["stloc", "starg"],
    "lean":
    "/-- A decision of verifier-assignable-to for the value `src` and the slot type `dst` that a\nstore finds, if it finds both. No other pair needs one. -/\nabbrev Decision (p : Program) (rd : Reading) (src dst : Option Ty) :=\n  ∀ (x : {t // t ∈ src}) (y : {t // t ∈ dst}), Decidable (VerifierIn p rd x.val y.val)",
-   "last": 636,
+   "last": 687,
    "id": "Codicil.LoadsStores.Decision",
-   "first": 633,
+   "first": 684,
    "file": "Codicil/Families/LoadsStores.lean"},
   {"usedBy": ["call", "callvirt", "constrained", "calls"],
    "lean":
@@ -8280,75 +8330,75 @@
   {"usedBy": ["prefixes"],
    "lean":
    "/-- What the prefix lines stand in front of: the operation's own rule, or, for a\n`callvirt` with a `constrained.` prefix, the rule for `constrained. callvirt`\nwith the prefix's type token and the method token. -/\ninductive Base where\n  | plain (op : Op)\n  | constrainedCallvirt (thisType method : Nat)\n  deriving DecidableEq, Repr",
-   "last": 271,
+   "last": 279,
    "id": "Codicil.Base",
-   "first": 265,
-   "file": "Codicil/Instr.lean"},
-  {"usedBy": ["prefixes"],
-   "lean":
-   "/-- The type token of the last `constrained.` prefix, if there is one. -/\ndef constrainedToken : List Prefix → Option Nat\n  | [] => none\n  | .constrained t :: rest => (constrainedToken rest).or (some t)\n  | .volatile :: rest => constrainedToken rest",
-   "last": 277,
-   "id": "Codicil.constrainedToken",
    "first": 273,
    "file": "Codicil/Instr.lean"},
   {"usedBy": ["prefixes"],
    "lean":
+   "/-- The type token of the last `constrained.` prefix, if there is one. -/\ndef constrainedToken : List Prefix → Option Nat\n  | [] => none\n  | .constrained t :: rest => (constrainedToken rest).or (some t)\n  | .volatile :: rest => constrainedToken rest",
+   "last": 285,
+   "id": "Codicil.constrainedToken",
+   "first": 281,
+   "file": "Codicil/Instr.lean"},
+  {"usedBy": ["prefixes"],
+   "lean":
    "def Instr.base (i : Instr) : Base :=\n  match i.op, constrainedToken i.prefixes with\n  | .callvirt method, some thisType => .constrainedCallvirt thisType method\n  | op, _ => .plain op",
-   "last": 282,
+   "last": 290,
    "id": "Codicil.Instr.base",
-   "first": 279,
+   "first": 287,
    "file": "Codicil/Instr.lean"},
   {"usedBy": ["prefixes"],
    "lean":
    "/-- May `volatile.` precede the operation (§III.2.6)? Of the operations written\nso far, only `ldind`. -/\ndef Op.volatileMayPrecede : Op → Bool\n  | .ldind _ => true\n  | _ => false",
-   "last": 325,
+   "last": 333,
    "id": "Codicil.Op.volatileMayPrecede",
-   "first": 321,
+   "first": 329,
    "file": "Codicil/Instr.lean"},
   {"usedBy": ["prefixes"],
    "lean":
    "/-- May `constrained.` precede the operation? Only `callvirt`, of the forms\nwritten so far. -/\ndef Op.constrainedMayPrecede : Op → Bool\n  | .callvirt _ => true\n  | _ => false",
-   "last": 331,
+   "last": 339,
    "id": "Codicil.Op.constrainedMayPrecede",
-   "first": 327,
+   "first": 335,
    "file": "Codicil/Instr.lean"},
   {"usedBy": ["prefixes"],
    "lean":
    "def Prefix.isConstrained : Prefix → Bool\n  | .constrained _ => true\n  | .volatile => false",
-   "last": 335,
+   "last": 343,
    "id": "Codicil.Prefix.isConstrained",
-   "first": 333,
-   "file": "Codicil/Instr.lean"},
-  {"usedBy": ["prefixes"],
-   "lean": "def Instr.volatiles (i : Instr) : Nat := i.prefixes.count .volatile",
-   "last": 337,
-   "id": "Codicil.Instr.volatiles",
-   "first": 337,
-   "file": "Codicil/Instr.lean"},
-  {"usedBy": ["prefixes"],
-   "lean": "def Instr.constraineds (i : Instr) : Nat := i.prefixes.countP Prefix.isConstrained",
-   "last": 339,
-   "id": "Codicil.Instr.constraineds",
-   "first": 339,
-   "file": "Codicil/Instr.lean"},
-  {"usedBy": ["prefixes"],
-   "lean": "def Instr.hasVolatile (i : Instr) : Bool := decide (0 < i.volatiles)",
-   "last": 341,
-   "id": "Codicil.Instr.hasVolatile",
    "first": 341,
    "file": "Codicil/Instr.lean"},
   {"usedBy": ["prefixes"],
+   "lean": "def Instr.volatiles (i : Instr) : Nat := i.prefixes.count .volatile",
+   "last": 345,
+   "id": "Codicil.Instr.volatiles",
+   "first": 345,
+   "file": "Codicil/Instr.lean"},
+  {"usedBy": ["prefixes"],
+   "lean": "def Instr.constraineds (i : Instr) : Nat := i.prefixes.countP Prefix.isConstrained",
+   "last": 347,
+   "id": "Codicil.Instr.constraineds",
+   "first": 347,
+   "file": "Codicil/Instr.lean"},
+  {"usedBy": ["prefixes"],
+   "lean": "def Instr.hasVolatile (i : Instr) : Bool := decide (0 < i.volatiles)",
+   "last": 349,
+   "id": "Codicil.Instr.hasVolatile",
+   "first": 349,
+   "file": "Codicil/Instr.lean"},
+  {"usedBy": ["prefixes"],
    "lean": "def Instr.hasConstrained (i : Instr) : Bool := decide (0 < i.constraineds)",
-   "last": 343,
+   "last": 351,
    "id": "Codicil.Instr.hasConstrained",
-   "first": 343,
+   "first": 351,
    "file": "Codicil/Instr.lean"},
   {"usedBy": ["prefixes"],
    "lean":
    "def prefixRule {σ : Type} (i : Instr) :\n    (v c : Bool) → {sh : Shape Clause} → Rule Clause σ sh → Rule Clause σ (prefixShape v c sh)\n  | false, false, _, r => r\n  | true, false, _, r =>\n    Prefixes.kindLines Clause.prefixes .volatile i.op.volatileMayPrecede i.volatiles <|\n    Prefixes.transparentLine Clause.prefixes r\n  | false, true, _, r =>\n    Prefixes.kindLines Clause.prefixes .constrained i.op.constrainedMayPrecede i.constraineds r\n  | true, true, _, r =>\n    Prefixes.kindLines Clause.prefixes .volatile i.op.volatileMayPrecede i.volatiles <|\n    Prefixes.kindLines Clause.prefixes .constrained i.op.constrainedMayPrecede i.constraineds <|\n    -- The standard says of no pair of the prefixes written so far that they can be combined.\n    Prefixes.togetherLine Clause.prefixes false <|\n    Prefixes.transparentLine Clause.prefixes r",
-   "last": 373,
+   "last": 381,
    "id": "Codicil.prefixRule",
-   "first": 360,
+   "first": 368,
    "file": "Codicil/Instr.lean"},
   {"usedBy": ["pop", "ldind"],
    "lean":
@@ -9160,7 +9210,9 @@
       "the paragraph beginning \"With the exception of the unconditional branch instructions\", sentence 1",
       "kind": "standard",
       "cite":
-      "§III.1.8.1.1, the paragraph beginning \"With the exception of the unconditional branch instructions\", sentence 1"}}],
+      "§III.1.8.1.1, the paragraph beginning \"With the exception of the unconditional branch instructions\", sentence 1"}},
+    {"finding": "F-011"},
+    {"finding": "F-037"}],
    "needs": ["ldloca.index"],
    "line": "done",
    "leftOut":
@@ -9168,7 +9220,7 @@
    "lean": ".done Clause.result (.fallThrough (s.push (.byref (verificationIn rd t))))",
    "kind": "defines",
    "id": "ldloca.result",
-   "basis": "the text"},
+   "basis": "a working choice under an open finding"},
   {"verdict": "invalid",
    "text": "indx is at most 65534",
    "sources":
@@ -9332,7 +9384,22 @@
       "locator": "sentence 1",
       "kind": "standard",
       "cite": "§I.8.3.1, sentence 1"}},
-    {"finding": "F-021"}],
+    {"finding": "F-021"},
+    {"finding": "F-011"},
+    {"finding": "F-030"},
+    {"finding": "F-031"},
+    {"finding": "F-036"},
+    {"finding": "F-037"},
+    {"finding": "F-038"},
+    {"finding": "F-040"},
+    {"finding": "F-041"},
+    {"finding": "F-043"},
+    {"finding": "F-044"},
+    {"finding": "F-045"},
+    {"finding": "F-046"},
+    {"finding": "F-047"},
+    {"finding": "F-049"},
+    {"finding": "F-051"}],
    "needs": ["stloc.stack", "stloc.index"],
    "line": "test",
    "leftOut": null,
@@ -9459,7 +9526,9 @@
       "the paragraph beginning \"With the exception of the unconditional branch instructions\", sentence 1",
       "kind": "standard",
       "cite":
-      "§III.1.8.1.1, the paragraph beginning \"With the exception of the unconditional branch instructions\", sentence 1"}}],
+      "§III.1.8.1.1, the paragraph beginning \"With the exception of the unconditional branch instructions\", sentence 1"}},
+    {"finding": "F-011"},
+    {"finding": "F-037"}],
    "needs": ["ldarg.index"],
    "line": "done",
    "leftOut":
@@ -9467,7 +9536,7 @@
    "lean": ".done Clause.result (.fallThrough (s.push (intermediateIn rd t)))",
    "kind": "defines",
    "id": "ldarg.result",
-   "basis": "the text"},
+   "basis": "a working choice under an open finding"},
   {"verdict": "unverifiable",
    "text": "the argument is not an uninitialized this",
    "sources":
@@ -9657,7 +9726,9 @@
       "the paragraph beginning \"With the exception of the unconditional branch instructions\", sentence 1",
       "kind": "standard",
       "cite":
-      "§III.1.8.1.1, the paragraph beginning \"With the exception of the unconditional branch instructions\", sentence 1"}}],
+      "§III.1.8.1.1, the paragraph beginning \"With the exception of the unconditional branch instructions\", sentence 1"}},
+    {"finding": "F-011"},
+    {"finding": "F-037"}],
    "needs": ["ldarga.index"],
    "line": "done",
    "leftOut":
@@ -9665,7 +9736,7 @@
    "lean": ".done Clause.result (.fallThrough (s.push (.byref (verificationIn rd t))))",
    "kind": "defines",
    "id": "ldarga.result",
-   "basis": "the text"},
+   "basis": "a working choice under an open finding"},
   {"verdict": "unverifiable",
    "text": "the argument stored to is not an uninitialized this",
    "sources":
@@ -9856,7 +9927,22 @@
       "kind": "standard",
       "cite": "§III.1.8.1.2.3, paragraph 2 and rules 1-9"}},
     {"finding": "F-109"},
-    {"finding": "F-112"}],
+    {"finding": "F-112"},
+    {"finding": "F-011"},
+    {"finding": "F-030"},
+    {"finding": "F-031"},
+    {"finding": "F-036"},
+    {"finding": "F-037"},
+    {"finding": "F-038"},
+    {"finding": "F-040"},
+    {"finding": "F-041"},
+    {"finding": "F-043"},
+    {"finding": "F-044"},
+    {"finding": "F-045"},
+    {"finding": "F-046"},
+    {"finding": "F-047"},
+    {"finding": "F-049"},
+    {"finding": "F-051"}],
    "needs": ["starg.stack", "starg.index"],
    "line": "test",
    "leftOut":
@@ -9897,7 +9983,22 @@
       "kind": "standard",
       "cite": "§I.8.3.1, sentence 1"}},
     {"finding": "F-109"},
-    {"finding": "F-112"}],
+    {"finding": "F-112"},
+    {"finding": "F-011"},
+    {"finding": "F-030"},
+    {"finding": "F-031"},
+    {"finding": "F-036"},
+    {"finding": "F-037"},
+    {"finding": "F-038"},
+    {"finding": "F-040"},
+    {"finding": "F-041"},
+    {"finding": "F-043"},
+    {"finding": "F-044"},
+    {"finding": "F-045"},
+    {"finding": "F-046"},
+    {"finding": "F-047"},
+    {"finding": "F-049"},
+    {"finding": "F-051"}],
    "needs": ["starg.stack", "starg.index"],
    "line": "test",
    "leftOut": null,

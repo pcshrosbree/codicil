@@ -15,8 +15,9 @@ uninitialized `this`. There is no clause on the size of the operand: a decoded i
 most 65535, and §III.3.61 sets no lower limit.
 
 Verifier-assignable-to is `VerifierIn` of `Codicil/Types/Relations.lean`, under the reading
-the rule is given; the rule takes a decision of it for the two types it looks up. Finding
-F-011 and the findings of `Codicil/Types/Findings.lean` on the relations bear on it.
+the rule is given; the rule takes a decision of it for the two types it looks up. The two
+clauses that test it cite the findings on the shared definitions that it depends on
+(`LoadsStores.relationFindings`).
 
 The stack is looked up before the argument. Neither lookup depends on the other; the format
 puts one above the other, so on an empty stack a bad index is not reported.
@@ -41,18 +42,18 @@ inductive Clause where
   deriving DecidableEq, Repr
 
 open ClauseKind Verdict in
-def Clause.info : Clause → ClauseInfo LoadsStores.FindingId
+def Clause.info : Clause → ClauseInfo LoadsStores.Cited
   | .early =>
     { kind := requires unverifiable
       text := "the argument stored to is not an uninitialized this"
-      sources := [ .text LoadsStores.uninitThis, .finding .overwriteUninitThis ]
+      sources := [ .text LoadsStores.uninitThis, .finding (.own .overwriteUninitThis) ]
       leftOut := some "That argument 0 is an uninitialized this is an input of the rule. The \
         state does not carry it: it would have to record, along each path of a constructor, \
         whether the base class constructor has been called." }
   | .sourceThis =>
     { kind := requires unverifiable
       text := "the value is not an uninitialized this"
-      sources := [ .text LoadsStores.uninitThis, .finding .storeUninitThis ]
+      sources := [ .text LoadsStores.uninitThis, .finding (.own .storeUninitThis) ]
       leftOut := some "That the value is an uninitialized this is an input of the rule. The \
         state does not carry it: a stack slot would have to be marked when ldarg loads one." }
   | .transport =>
@@ -62,7 +63,7 @@ def Clause.info : Clause → ClauseInfo LoadsStores.FindingId
         [ .text (std .III [1, 1, 5, 2] "the item \"Managed pointers can be passed as arguments and stored in local variables.\"")
         , .text (std .I [12, 4, 1, 5, 2] "last paragraph")
         , .text (std .I [12, 4, 1, 5, 3] "the paragraph beginning \"Like a regular byref parameter\"")
-        , .finding .byrefTransport ]
+        , .finding (.own .byrefTransport) ]
       leftOut := some "What is done with the pointer in the end, and whether it outlives what \
         it points to, would take a record of where each address came from, which the state does \
         not carry." }
@@ -76,7 +77,7 @@ def Clause.info : Clause → ClauseInfo LoadsStores.FindingId
   | .notControlled =>
     { kind := requires invalid
       text := "the value is not a controlled-mutability managed pointer"
-      sources := [ .text LoadsStores.controlledUses, .finding .controlledUse ] }
+      sources := [ .text LoadsStores.controlledUses, .finding (.own .controlledUse) ] }
   | .index =>
     { kind := requires invalid
       text := "num is the index of an argument the method's signature declares, this first; in \
@@ -88,7 +89,7 @@ def Clause.info : Clause → ClauseInfo LoadsStores.FindingId
         , .text (std .I [12, 3, 2, 2] "paragraph 1 (\"Both arrays start at 0\")")
         , .text (std .I [12, 3, 2, 3] "last paragraph (\"only these can be accessed directly using the ldarg, starg, and ldarga instructions\")")
         , .text (std .I [8, 6, 1, 5] "the note on argument numbering")
-        , .finding .varargIndex ] }
+        , .finding (.own .varargIndex) ] }
   | .correct =>
     { kind := requires invalid
       text := "the value's type is verifier-assignable-to the argument's type, or the value is \
@@ -99,8 +100,9 @@ def Clause.info : Clause → ClauseInfo LoadsStores.FindingId
         , .text (std .III [3, 61] "Verifiability")
         , .text (std .III [1, 6] "paragraph 2 (\"Correct CIL also allows a native int to be passed as a byref (&)\")")
         , .text (std .III [1, 8, 1, 2, 3] "paragraph 2 and rules 1-9")
-        , .finding .stargCorrectness
-        , .finding .typedrefTable ]
+        , .finding (.own .stargCorrectness)
+        , .finding (.own .typedrefTable) ]
+        ++ LoadsStores.relationFindings.map .finding
       leftOut := some "That the garbage collector then tracks the value is a matter of execution, not of types." }
   | .verifiable =>
     { kind := requires unverifiable
@@ -111,8 +113,9 @@ def Clause.info : Clause → ClauseInfo LoadsStores.FindingId
         , .text (std .III [1, 6] "paragraph 2 (\"as with the starg (§III.3.61) instruction, is determined by the verifier-assignable-to relation\")")
         , .text (std .III [1, 8, 1, 2, 3] "paragraph 2 and rules 1-9")
         , .text (std .I [8, 3, 1] "sentence 1")
-        , .finding .stargCorrectness
-        , .finding .typedrefTable ] }
+        , .finding (.own .stargCorrectness)
+        , .finding (.own .typedrefTable) ]
+        ++ LoadsStores.relationFindings.map .finding }
   | .result =>
     { kind := defines
       text := "the value is popped, and control falls through"
@@ -127,7 +130,7 @@ def Clause.info : Clause → ClauseInfo LoadsStores.FindingId
         condition on a whole method. The truncation and rounding of the value (Description, \
         paragraph 3, and §III.1.1.1) are matters of execution, not of types." }
 
-instance : Clauses Clause LoadsStores.FindingId where
+instance : Clauses Clause LoadsStores.Cited where
   info := Clause.info
   all :=
     [ .early, .sourceThis, .transport, .stack, .notControlled, .index, .correct, .verifiable
@@ -183,8 +186,9 @@ theorem sourced : family.sourced = true := by decide
 theorem wellKinded : shape.wellKinded = true := by decide
 theorem findingsCited :
     family.findingsCited
-      [ .varargIndex, .overwriteUninitThis, .stargCorrectness, .storeUninitThis
-      , .byrefTransport, .typedrefTable, .controlledUse ] = true := by decide
+      ([ .own .varargIndex, .own .overwriteUninitThis, .own .stargCorrectness
+       , .own .storeUninitThis, .own .byrefTransport, .own .typedrefTable, .own .controlledUse ]
+        ++ LoadsStores.relationFindings) = true := by decide
 
 /-- No validity clause of this rule needs a verifiability clause. -/
 theorem crossVerdict : shape.crossVerdict = [] := by decide
@@ -212,9 +216,13 @@ example : run .boolean (.integer .w32 false) (yes (.assignment (.representation 
     = .ok (.fallThrough ⟨[.null]⟩) := by decide
 example : run (.byref left) (.byref left) (yes .equal) = .ok (.fallThrough ⟨[.null]⟩) := by decide
 
--- A class to an unrelated class: invalid, by the working choice of finding F-109.
+-- A class to an unrelated class: invalid, by the working choice of finding F-109. The
+-- rejection rests on every finding that the two failed clauses cite, those on the shared
+-- definitions included.
 example : (run right left (no incomparable.1)).failed = [.correct, .verifiable] := by decide
 example : (run right left (no incomparable.1)).verdict? = some .invalid := by decide
+example : (run right left (no incomparable.1)).restsOn shape
+    = [.own .stargCorrectness, .own .typedrefTable] ++ LoadsStores.relationFindings := by decide
 
 -- A native int to a managed pointer argument: correct, and unverifiable.
 example : (run (.byref left) (.integer .native false) (no (native_not_byref left))).failed
@@ -227,10 +235,15 @@ example : (run left (.integer .native false) (no native_not_left)).failed
     = [.correct, .verifiable] := by decide
 
 -- A typed reference to an argument of type typedref: accepted (F-112). An accepted store
--- rests on the two findings that have a reading which rejects more.
+-- rests on the findings that have a reading which rejects more: two of the loads and stores
+-- (F-111 and F-112), and seven on the shared definitions (F-011, F-037, F-044, F-045, F-047,
+-- F-049 and F-051).
 example : run .typedref .typedref (yes .equal) = .ok (.fallThrough ⟨[.null]⟩) := by decide
 example : (run .typedref .typedref (yes .equal)).restsOn shape
-    = [.byrefTransport, .typedrefTable] := by decide
+    = [ .own .byrefTransport, .own .typedrefTable, .ldind .unmanagedPointer
+      , .types .reducedItself, .types .callingConvention, .types .immediateBaseClass
+      , .types .voidResult, .types .methodPointerLocations, .types .signatureDirections ] := by
+  decide
 
 -- A controlled-mutability managed pointer to a managed pointer argument (F-116).
 example : (run (.byref left) (.controlled left)
@@ -246,13 +259,27 @@ example : (run root left (yes upper.1) (uninitThis := true)).failed = [.early] :
 example : (run root left (yes upper.1) (uninitThis := true)).verdict? = some .unverifiable := by
   decide
 example : (run root left (yes upper.1) (uninitThis := true)).restsOn shape
-    = [.overwriteUninitThis] := by decide
+    = [.own .overwriteUninitThis] := by decide
 example : (run root left (yes upper.1) (topIsUninitThis := true)).failed = [.sourceThis] := by
   decide
 example : (run root left (yes upper.1) (topIsUninitThis := true)).verdict?
     = some .unverifiable := by decide
 example : (run root left (yes upper.1) (topIsUninitThis := true)).restsOn shape
-    = [.storeUninitThis] := by decide
+    = [.own .storeUninitThis] := by decide
+
+/-- `run` under the reading given, without the marks for an uninitialized `this`. -/
+def runIn (rd : Reading) (arg v : Ty) (d : Decision program rd (some v) (some arg)) :
+    Result Clause (Succ Ty) :=
+  (@rule program rd [arg] false 0 false ⟨[v, .null]⟩ d).run
+
+-- Finding F-011: a native int to an argument of type int32*, accepted under the working
+-- choice, and invalid under the reading that keeps an unmanaged pointer type apart.
+example : runIn .working (.unmanaged (.integer .w32 false)) (.integer .native false) (yes .equal)
+    = .ok (.fallThrough ⟨[.null]⟩) := by decide
+example : (runIn .unmanagedAsOwnType (.unmanaged (.integer .w32 false)) (.integer .native false)
+    (no (native_not_unmanaged _))).failed = [.correct, .verifiable] := by decide
+example : (runIn .unmanagedAsOwnType (.unmanaged (.integer .w32 false)) (.integer .native false)
+    (no (native_not_unmanaged _))).verdict? = some .invalid := by decide
 
 -- The mark on argument 0 does not concern a store to another argument.
 example : (@rule program .working [root, root] true 1 false ⟨[left]⟩ (yes upper.1)).run

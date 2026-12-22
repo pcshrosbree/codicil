@@ -305,11 +305,11 @@ theorem every_clause_sourced :
   rcases h with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
   · exact sourced_part .prefixes .prefixes (fun _ => rfl) Prefixes.sourced
   · exact sourced_part .ldloc .ldloc (fun _ => rfl) Ldloc.sourced
-  · exact sourced_part .ldloca (WithGroup.elim FindingId.ldloc FindingId.loadsStores) (fun _ => rfl) Ldloca.sourced
-  · exact sourced_part .stloc .loadsStores (fun _ => rfl) Stloc.sourced
-  · exact sourced_part .ldarg .loadsStores (fun _ => rfl) Ldarg.sourced
-  · exact sourced_part .ldarga .loadsStores (fun _ => rfl) Ldarga.sourced
-  · exact sourced_part .starg .loadsStores (fun _ => rfl) Starg.sourced
+  · exact sourced_part .ldloca .ofCited (fun _ => rfl) Ldloca.sourced
+  · exact sourced_part .stloc .ofCited (fun _ => rfl) Stloc.sourced
+  · exact sourced_part .ldarg .ofCited (fun _ => rfl) Ldarg.sourced
+  · exact sourced_part .ldarga .ofCited (fun _ => rfl) Ldarga.sourced
+  · exact sourced_part .starg .ofCited (fun _ => rfl) Starg.sourced
   · exact sourced_part .ldcI4 .loadsStores (fun _ => rfl) LdcI4.sourced
   · exact sourced_part .ldcI8 .loadsStores (fun _ => rfl) LdcI8.sourced
   · exact sourced_part .ldnull .loadsStores (fun _ => rfl) Ldnull.sourced
@@ -355,31 +355,36 @@ theorem finding_places_known :
   simp only [findingParts, List.mem_cons, List.not_mem_nil, or_false] at h
   rcases h with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> decide
 
+/-- The clauses of the five families that can cite the findings of `LoadsStores.Cited`. -/
+def slotClauses : List Clause :=
+  Clause.of .ldloca ++ Clause.of .stloc ++ Clause.of .ldarg ++ Clause.of .ldarga
+    ++ Clause.of .starg
+
 /-- The clauses that can cite a finding. A clause's sources can name only the
 findings of its own family and of the groups its family uses, so a finding of a
 family can be cited only by that family's clauses, a finding of the group for calls
 only by the clauses of the families that use the group, and a finding of the loads and
-stores only by the clauses of those families. The one exception is the finding of `ldloc`,
-which the clauses of `ldloca` can cite too. No clause can name
-a finding of the augments document, one that no module owns, or one of the shared
-definitions. The rules for the loads and stores use the shared definitions on types; which
-findings bear on them is said in `openPoints` and in each module's comment.
-`citers_complete` proves that this leaves no citing clause out. -/
+stores only by the clauses of those families. The exception is the five families among them
+whose clauses cite findings of the type `LoadsStores.Cited`. Their clauses can also cite the
+findings of the shared definitions on types and those of `ldind` and `ldloc`. No clause can
+name a finding of the augments document, one that no module owns, or one of the shared
+definitions on exception handling. `citers_complete` proves that this leaves no citing
+clause out. -/
 def FindingId.citers : FindingId → List Clause
   | .prefixes _ => prefixClauses
   | .calls _ => Clause.of .call ++ Clause.of .callvirt ++ Clause.of .constrained
-  | .ldloc _ => Clause.of .ldloc ++ Clause.of .ldloca
+  | .ldloc _ => Clause.of .ldloc ++ slotClauses
   | .loadsStores _ =>
-    Clause.of .ldloca ++ Clause.of .stloc ++ Clause.of .ldarg ++ Clause.of .ldarga
-      ++ Clause.of .starg ++ Clause.of .ldcI4 ++ Clause.of .ldcI8 ++ Clause.of .ldnull
+    slotClauses ++ Clause.of .ldcI4 ++ Clause.of .ldcI8 ++ Clause.of .ldnull
       ++ Clause.of .ldstr ++ Clause.of .dup ++ Clause.of .pop ++ Clause.of .nop
   | .add _ => Clause.of .add
   | .call _ => Clause.of .call
   | .callvirt _ => Clause.of .callvirt
   | .leave _ => Clause.of .leave
-  | .ldind _ => Clause.of .ldind
+  | .ldind _ => Clause.of .ldind ++ slotClauses
   | .constrained _ => Clause.of .constrained
-  | .augments _ | .unowned _ | .exceptions _ | .types _ => []
+  | .types _ => slotClauses
+  | .augments _ | .unowned _ | .exceptions _ => []
 
 /-- Does some clause cite the finding? -/
 def FindingId.cited (x : FindingId) : Bool :=
@@ -447,15 +452,24 @@ on the family's page, and is to be taken up when the rule is drafted again. -/
 /-- The open points against each family's rule, by the family's name. -/
 def openPoints : List (String × List String) :=
   [ ("ldloca",
-      [ "Findings on the shared definitions of types bear on the type pushed: F-011, F-032 and F-037. No clause \
-         cites them, so they are not counted in what an outcome rests on." ])
+      [ "Whether the translation of unmanaged pointer types into native unsigned int \
+         (§I.12.1.1.1) reaches the element of a managed pointer type is not settled. Under \
+         the working choice of finding F-011 it does not. The address of a local variable of \
+         type int32* is then a native int&, which stloc does not accept in a local variable of \
+         type int32*&." ])
   , ("stloc",
       [ "Whether an uninitialized this may be used here is not settled (finding F-110). The \
          working choice follows the words \"No operations can be performed\" of \
          §III.1.8.1.4. The state carries no mark for such a value: the rule takes the mark as an input, which \
          the judgment on a whole method, not written yet, is to supply."
-      , "Findings on the shared definitions of types bear on verifier-assignable-to: F-011, F-030 to F-033 and F-036 to F-051. No clause \
-         cites them, so they are not counted in what an outcome rests on." ])
+      , "Whether the translation of unmanaged pointer types into native unsigned int \
+         (§I.12.1.1.1) reaches the element of a managed pointer type is not settled. Under \
+         the working choice of finding F-011 it does not. The address of a local variable of \
+         type int32*, a native int& as ldloca pushes it, is then unverifiable when stored to a \
+         local variable of type int32*&."
+      , "Whether a generic parameter may be constrained to a type that is not its own \
+         verification type, such as unsigned int32, is not settled (§II.9.11). Where it may, \
+         the other reading of finding F-031 accepts a store that the rule rejects." ])
   , ("ldarg",
       [ "Whether an uninitialized this may be used here is not settled (finding F-103). The \
          working choice follows the words \"No operations can be performed\" of \
@@ -464,9 +478,7 @@ def openPoints : List (String × List String) :=
          the rules that read it."
       , "The type of argument 0 in a virtual method of a value type is not settled: §I.8.6.1.5 \
          and §I.8.9.7 contradict §II.13.3 and §I.12.1.6.2.4. The rule reads the type from its input, so \
-         no outcome is reported as resting on it. Finding F-102."
-      , "Findings on the shared definitions of types bear on the type pushed: F-011, F-032, F-037 and F-042. No clause \
-         cites them, so they are not counted in what an outcome rests on." ])
+         no outcome is reported as resting on it. Finding F-102." ])
   , ("ldarga",
       [ "Whether an uninitialized this may be used here is not settled (finding F-104). The \
          working choice follows the words \"No operations can be performed\" of \
@@ -475,8 +487,11 @@ def openPoints : List (String × List String) :=
       , "The type of argument 0 in a virtual method of a value type is not settled: §I.8.6.1.5 \
          and §I.8.9.7 contradict §II.13.3 and §I.12.1.6.2.4. The rule reads the type from its input, so \
          no outcome is reported as resting on it. Finding F-102."
-      , "Findings on the shared definitions of types bear on the type pushed: F-011, F-032 and F-037. No clause \
-         cites them, so they are not counted in what an outcome rests on." ])
+      , "Whether the translation of unmanaged pointer types into native unsigned int \
+         (§I.12.1.1.1) reaches the element of a managed pointer type is not settled. Under \
+         the working choice of finding F-011 it does not. The address of an argument of type \
+         int32* is then a native int&, which starg does not accept in an argument of type \
+         int32*&." ])
   , ("starg",
       [ "Whether an uninitialized this may be used here is not settled (findings F-108 and F-110). The \
          working choice follows the words \"No operations can be performed\" of \
@@ -488,8 +503,14 @@ def openPoints : List (String × List String) :=
       , "The working choice of finding F-109, that a store starg's Correctness paragraph \
          does not name is invalid, is the opposite of that of finding F-001 on the \
          parallel sentence for call."
-      , "Findings on the shared definitions of types bear on verifier-assignable-to: F-011, F-030 to F-033 and F-036 to F-051. No clause \
-         cites them, so they are not counted in what an outcome rests on." ])
+      , "Whether the translation of unmanaged pointer types into native unsigned int \
+         (§I.12.1.1.1) reaches the element of a managed pointer type is not settled. Under \
+         the working choice of finding F-011 it does not. The address of an argument of type \
+         int32*, a native int& as ldarga pushes it, is then invalid when stored to an argument \
+         of type int32*&."
+      , "Whether a generic parameter may be constrained to a type that is not its own \
+         verification type, such as unsigned int32, is not settled (§II.9.11). Where it may, \
+         the other reading of finding F-031 accepts a store that the rule rejects." ])
   , ("ldstr",
       [ "Which tokens are valid string literal tokens is an input. That a token with \
          offset 0 is not one is a choice about that input. Finding F-119." ])

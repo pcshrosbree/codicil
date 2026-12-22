@@ -141,6 +141,14 @@ inductive FindingId where
   | types (f : Types.FindingId)
   deriving DecidableEq, Repr
 
+/-- A finding that a clause of `ldarg`, `ldarga`, `starg`, `ldloca` or `stloc` cites, under
+the group, the family or the shared definitions that state it. -/
+def FindingId.ofCited : LoadsStores.Cited → FindingId
+  | .own f => .loadsStores f
+  | .types f => .types f
+  | .ldind f => .ldind f
+  | .ldloc f => .ldloc f
+
 /-- The findings of the library, in parts: those of each group of shared clauses,
 of each family, of the augments document, those no module owns yet, and those of
 the shared definitions of exception handling and of the types. The
@@ -239,11 +247,11 @@ instance : Clauses Clause FindingId where
   info
     | .prefixes c => (Clauses.info c).map .prefixes
     | .ldloc c => (Clauses.info c).map .ldloc
-    | .ldloca c => (Clauses.info c).map (WithGroup.elim FindingId.ldloc FindingId.loadsStores)
-    | .stloc c => (Clauses.info c).map .loadsStores
-    | .ldarg c => (Clauses.info c).map .loadsStores
-    | .ldarga c => (Clauses.info c).map .loadsStores
-    | .starg c => (Clauses.info c).map .loadsStores
+    | .ldloca c => (Clauses.info c).map .ofCited
+    | .stloc c => (Clauses.info c).map .ofCited
+    | .ldarg c => (Clauses.info c).map .ofCited
+    | .ldarga c => (Clauses.info c).map .ofCited
+    | .starg c => (Clauses.info c).map .ofCited
     | .ldcI4 c => (Clauses.info c).map .loadsStores
     | .ldcI8 c => (Clauses.info c).map .loadsStores
     | .ldnull c => (Clauses.info c).map .loadsStores

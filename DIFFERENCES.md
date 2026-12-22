@@ -96,8 +96,11 @@ does not change the ruling by itself.
   of its finding, the question says so. [The definitions
   page](docs/generated/definitions.md) lists each recorded definition with the passages it
   rests on. When this page was written, no rule used these definitions. The rules for
-  the loads and stores now use those on types
-  ([`docs/differences/loads-stores.md`](docs/differences/loads-stores.md)).
+  the loads and stores now use those on types. The effect on those rules of the readings
+  in questions 4, 5 and 6 has since been worked out, and so has that of a second
+  reading in question 7. The questions below are kept as they were put. The last section
+  of [`docs/differences/loads-stores.md`](docs/differences/loads-stores.md) gives the
+  results.
 - **A convention, proposed.** In questions 2 and 10 the lead finds no ground in the
   text for preferring a reading. After question 10 the lead proposes a third working
   convention for such cases, where one reading accepts more than the other: take the

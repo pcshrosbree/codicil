@@ -231,7 +231,8 @@ text, an observed behaviour, or a choice where the sources are silent.
 **An effect that is not established.** The fourth effect is for a reading whose effect
 on a verdict has not been worked out, or is none for the rules written so far. F-015
 and F-016 have such a reading: they are about misprinted references in the augments
-document, in passages that no rule written so far reads. No clause may cite a finding
+document, in passages that no rule written so far reads. F-032 has two: they have been
+worked out for the loads and stores, and change nothing there. No clause may cite a finding
 that has such a reading. When a rule first needs the finding, the effect is worked
 out in the same batch, and until it is the build fails
 (`cited_findings_have_established_effects`). The other reading of F-026 keeps the
@@ -249,20 +250,45 @@ also be an `allows` clause, which always holds; no worked rule has one at presen
 index by finding lists, for each finding, the clauses that cite it. A finding that no
 clause cites yet says why.
 
+**When a clause cites a finding of the shared definitions.** The rules for the loads
+and stores use the shared definitions on types, and those definitions rest on findings of
+their own. Three rules say which of them a clause cites.
+
+1. A clause cites the finding when some reading of it changes what the clause does: whether
+   its condition holds, or, for a clause that defines the result, the type pushed. The input
+   on which it does so must be one that a valid program can supply, or one whose validity the
+   sources do not settle. In the second case the finding says so. F-031 is such a case: its
+   other reading matters only if a generic parameter may be constrained to a type such as
+   `unsigned int32`. A reading that only gives another name to the type pushed, which no load
+   or store tells from the first, does not count: F-042 is not cited.
+2. A finding no reading of which does that is not cited. The finding says why, in a sentence
+   that a reader can check. If a rule uses the definition that the finding is about, each of
+   its readings that has the fourth effect says what has been worked out for that rule.
+3. A cited finding has no reading with the fourth effect. A reading of it may differ from the
+   working choice only on inputs that no valid program supplies. Its effect is then what it
+   does on those inputs, and its text says that no valid program supplies them. The first
+   other reading of F-045 is the case. A reading may also accept some code that the working
+   choice rejects and reject some that it accepts. Its effect is then "rejects something the
+   working choice accepts", so that an acceptance rests on it, and its text says both. F-011
+   and F-051 have such readings.
+
 **An outcome reports the open choices it rests on.** `Result.restsOn`, in
 `Codicil/Tree.lean`, is computed from the outcome. A rejection rests on the findings
 that its failed clauses cite. An acceptance rests only on those findings, among the
 ones its rule's clauses cite, that have a reading which would reject. `Result.basis`
 gives the weakest ground among them: the text, a ruling, or a working choice. An
-accepted `ldloc` rests on no finding. An accepted `stloc` rests on F-021 and F-111.
-Under one reading of F-021, "match" is narrower than verifier-assignable-to, and some
-stores the rule accepts are invalid. Under one reading of F-111, a managed pointer may
-not be copied into a local variable. An accepted `leave` rests on F-020 and F-005. An
+accepted `ldloc` rests on no finding. An accepted `stloc` rests on nine. Two are findings
+of the loads and stores, F-021 and F-111. Under one reading of F-021, "match" is narrower
+than verifier-assignable-to, and some stores the rule accepts are invalid. Under one reading
+of F-111, a managed pointer may not be copied into a local variable. The other seven are
+findings of the shared definitions that the clause on verifier-assignable-to cites: F-011,
+F-037, F-044, F-045, F-047, F-049 and F-051. Each has a reading that rejects some store the
+rule accepts. An accepted `leave` rests on F-020 and F-005. An
 accepted `volatile. ldind.i4` rests on F-027, for the same kind of reason as `stloc`,
-and on F-011, whose other reading rejects some code that the working choice accepts
-(arithmetic on an unmanaged pointer). What an acceptance rests on is computed clause by
-clause, so F-011 is reported for every accepted `ldind`, although its other reading
-would not reject this one. The other findings its clauses cite, F-002, F-003 and F-022,
+and on F-011, whose first other reading rejects some code that the working choice accepts,
+such as arithmetic on an unmanaged pointer. What an acceptance rests on is computed clause by
+clause, so F-011 is reported for every accepted `ldind`, although neither of its other
+readings would reject this one. The other findings its clauses cite, F-002, F-003 and F-022,
 have no reading that would reject anything the rule accepts. A rejection of `ldloc` for
 want of `localsinit` rests on F-006.
 The examples of each family, and those for instructions with prefixes, check such
@@ -298,7 +324,9 @@ with the places in the sources it is written from, and the same page lists those
 places. A shared definition may also record the findings its statement depends on,
 what a failure of the condition makes the code, and what it leaves out. The
 definitions of the types, the type relations, the merge and exception handling, which
-two blind authors drafted, are recorded in this way; no worked rule uses them yet.
+two blind authors drafted, are recorded in this way. The rules for the loads and stores
+use those on the types and the type relations. No rule yet uses the merge or those on
+exception handling.
 A declaration added to them afterwards, to carry out a decision of the maintainer, is
 recorded as written by one author, and its entry on the definitions page says so.
 

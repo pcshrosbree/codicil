@@ -11,8 +11,9 @@ rejects a controlled-mutability managed pointer and an uninitialized `this`; the
 the second is an input.
 
 Verifier-assignable-to is `VerifierIn` of `Codicil/Types/Relations.lean`, under the reading
-the rule is given; the rule takes a decision of it for the two types it looks up. Finding
-F-011 and the findings of `Codicil/Types/Findings.lean` on the relations bear on it.
+the rule is given; the rule takes a decision of it for the two types it looks up. The clause
+that tests it cites the findings on the shared definitions that it depends on
+(`LoadsStores.relationFindings`).
 
 The stack is looked up before the local variable. Neither lookup depends on the other; the
 format puts one above the other, so on an empty stack a bad index is not reported.
@@ -40,7 +41,7 @@ inductive Clause where
   deriving DecidableEq, Repr
 
 open ClauseKind Verdict in
-def Clause.info : Clause → ClauseInfo LoadsStores.FindingId
+def Clause.info : Clause → ClauseInfo LoadsStores.Cited
   | .range =>
     { kind := requires invalid
       text := "indx is at most 65534"
@@ -48,7 +49,7 @@ def Clause.info : Clause → ClauseInfo LoadsStores.FindingId
   | .sourceThis =>
     { kind := requires unverifiable
       text := "the value is not an uninitialized this"
-      sources := [ .text LoadsStores.uninitThis, .finding .storeUninitThis ]
+      sources := [ .text LoadsStores.uninitThis, .finding (.own .storeUninitThis) ]
       leftOut := some "That the value is an uninitialized this is an input of the rule. The \
         state does not carry it: a stack slot would have to be marked when ldarg loads one." }
   | .transport =>
@@ -58,7 +59,7 @@ def Clause.info : Clause → ClauseInfo LoadsStores.FindingId
         [ .text (std .III [1, 1, 5, 2] "the item \"Managed pointers can be passed as arguments and stored in local variables.\"")
         , .text (std .I [12, 4, 1, 5, 2] "last paragraph")
         , .text (std .I [12, 4, 1, 5, 3] "the paragraph beginning \"Like a regular byref parameter\"")
-        , .finding .byrefTransport ]
+        , .finding (.own .byrefTransport) ]
       leftOut := some "What is done with the pointer in the end, and whether it outlives what \
         it points to, would take a record of where each address came from, which the state does \
         not carry." }
@@ -72,7 +73,7 @@ def Clause.info : Clause → ClauseInfo LoadsStores.FindingId
   | .notControlled =>
     { kind := requires invalid
       text := "the value is not a controlled-mutability managed pointer"
-      sources := [ .text LoadsStores.controlledUses, .finding .controlledUse ] }
+      sources := [ .text LoadsStores.controlledUses, .finding (.own .controlledUse) ] }
   | .index =>
     { kind := requires invalid
       text := "indx is the index of a local variable of the method"
@@ -89,7 +90,8 @@ def Clause.info : Clause → ClauseInfo LoadsStores.FindingId
         , .text (std .III [1, 8, 1, 2, 3] "paragraph 2 and rules 1-9")
         , .text (std .I [12, 3, 2] "the item \"A local variable array\" (\"a particular slot shall be used in a type consistent way\")")
         , .text (std .I [8, 3, 1] "sentence 1")
-        , .finding .stlocMatch ] }
+        , .finding (.own .stlocMatch) ]
+        ++ LoadsStores.relationFindings.map .finding }
   | .result =>
     { kind := defines
       text := "the value is popped, and control falls through"
@@ -102,7 +104,7 @@ def Clause.info : Clause → ClauseInfo LoadsStores.FindingId
         address stored in it came from, or that it now holds this. The truncation and rounding \
         of the value (Description, paragraph 2, and §III.1.1.1) are matters of execution, not of types." }
 
-instance : Clauses Clause LoadsStores.FindingId where
+instance : Clauses Clause LoadsStores.Cited where
   info := Clause.info
   all :=
     [.range, .sourceThis, .transport, .stack, .notControlled, .index, .verifiable, .result]
@@ -151,8 +153,9 @@ theorem noStrayClause : family.noStrayClause = true := by decide
 theorem sourced : family.sourced = true := by decide
 theorem wellKinded : shape.wellKinded = true := by decide
 theorem findingsCited :
-    family.findingsCited [.storeUninitThis, .byrefTransport, .stlocMatch, .controlledUse]
-      = true := by decide
+    family.findingsCited
+      ([ .own .storeUninitThis, .own .byrefTransport, .own .stlocMatch, .own .controlledUse ]
+        ++ LoadsStores.relationFindings) = true := by decide
 
 /-- No validity clause of this rule needs a verifiability clause. -/
 theorem crossVerdict : shape.crossVerdict = [] := by decide
@@ -180,17 +183,26 @@ example : run .boolean (.integer .w32 false) (yes (.assignment (.representation 
     = .ok (.fallThrough ⟨[.null]⟩) := by decide
 example : run (.byref left) (.byref left) (yes .equal) = .ok (.fallThrough ⟨[.null]⟩) := by decide
 
--- A class to an unrelated class: unverifiable, by the working choice of finding F-021.
+-- A class to an unrelated class: unverifiable, by the working choice of finding F-021. The
+-- rejection rests on every finding that the failed clause cites, those on the shared
+-- definitions included.
 example : (run right left (no incomparable.1)).failed = [.verifiable] := by decide
 example : (run right left (no incomparable.1)).verdict? = some .unverifiable := by decide
-example : (run right left (no incomparable.1)).restsOn shape = [.stlocMatch] := by decide
+example : (run right left (no incomparable.1)).restsOn shape
+    = .own .stlocMatch :: LoadsStores.relationFindings := by decide
 
 -- A native int to a managed pointer variable: unverifiable, like any other mismatch.
 example : (run (.byref left) (.integer .native false) (no (native_not_byref left))).failed
     = [.verifiable] := by decide
 
--- An accepted store rests on the two findings that have a reading which rejects more.
-example : (run root left (yes upper.1)).restsOn shape = [.byrefTransport, .stlocMatch] := by decide
+-- An accepted store rests on the findings that have a reading which rejects more: two of the
+-- loads and stores (F-111 and F-021), and seven on the shared definitions (F-011, F-037,
+-- F-044, F-045, F-047, F-049 and F-051).
+example : (run root left (yes upper.1)).restsOn shape
+    = [ .own .byrefTransport, .own .stlocMatch, .ldind .unmanagedPointer
+      , .types .reducedItself, .types .callingConvention, .types .immediateBaseClass
+      , .types .voidResult, .types .methodPointerLocations, .types .signatureDirections ] := by
+  decide
 
 -- A controlled-mutability managed pointer to a managed pointer variable: invalid (F-116).
 -- The third draft had no clause on these pointers. Its types did not tell one from another
@@ -208,7 +220,7 @@ example : (run root left (yes upper.1) (topIsUninitThis := true)).failed = [.sou
 example : (run root left (yes upper.1) (topIsUninitThis := true)).verdict?
     = some .unverifiable := by decide
 example : (run root left (yes upper.1) (topIsUninitThis := true)).restsOn shape
-    = [.storeUninitThis] := by decide
+    = [.own .storeUninitThis] := by decide
 
 /-- A value type. -/
 def v : Ty := .named .value 9 .nil
@@ -219,6 +231,63 @@ def v : Ty := .named .value 9 .nil
 example : run (.byref v) (.byref v) (yes .equal) = .ok (.fallThrough ⟨[.null]⟩) := by decide
 example : (run (.byref v) (.boxed v) (no (boxed_not_byref v v))).failed = [.verifiable] := by
   decide
+
+/-- `run` under the reading given, without the mark for an uninitialized `this`. -/
+def runIn (rd : Reading) (var v : Ty) (d : Decision program rd (some v) (some var)) :
+    Result Clause (Succ Ty) :=
+  (@rule program rd [var] 0 false ⟨[v, .null]⟩ d).run
+
+/-- int32. -/
+def i32 : Ty := .integer .w32 false
+/-- native int. -/
+def native : Ty := .integer .native false
+
+-- Finding F-011: a native int to a local variable of type int32*. The working choice and the
+-- reading that translates at the intermediate type accept it; the reading that keeps an
+-- unmanaged pointer type apart does not.
+example : runIn .working (.unmanaged i32) native (yes .equal) = .ok (.fallThrough ⟨[.null]⟩) := by
+  decide
+example : runIn .unmanagedNativeAtIntermediate (.unmanaged i32) native
+    (yes (.assignment (.representation rfl))) = .ok (.fallThrough ⟨[.null]⟩) := by decide
+example : (runIn .unmanagedAsOwnType (.unmanaged i32) native (no (native_not_unmanaged _))).failed
+    = [.verifiable] := by decide
+
+-- Finding F-011: the address of a local variable of type int32*, as ldloca pushes it
+-- (`Ldloca.lean`), stored to a local variable of type int32*&. Under the working choice the
+-- address is a native int&, and the store is unverifiable. Under the two other readings it is
+-- an int32*&, and the store is accepted.
+example : (runIn .working (.byref (.unmanaged i32)) (.byref native)
+    (no (byref_not_byref (by decide)))).failed = [.verifiable] := by decide
+example : (runIn .working (.byref (.unmanaged i32)) (.byref native)
+    (no (byref_not_byref (by decide)))).verdict? = some .unverifiable := by decide
+example : runIn .unmanagedNativeAtIntermediate (.byref (.unmanaged i32)) (.byref (.unmanaged i32))
+    (yes .equal) = .ok (.fallThrough ⟨[.null]⟩) := by decide
+example : runIn .unmanagedAsOwnType (.byref (.unmanaged i32)) (.byref (.unmanaged i32))
+    (yes .equal) = .ok (.fallThrough ⟨[.null]⟩) := by decide
+
+-- The same address stored to a local variable of type native int&: the other way round.
+example : runIn .working (.byref native) (.byref native) (yes .equal)
+    = .ok (.fallThrough ⟨[.null]⟩) := by decide
+example : (runIn .unmanagedNativeAtIntermediate (.byref native) (.byref (.unmanaged i32))
+    (no (byref_not_byref (by decide)))).failed = [.verifiable] := by decide
+example : (runIn .unmanagedAsOwnType (.byref native) (.byref (.unmanaged i32))
+    (no (byref_not_byref (by decide)))).failed = [.verifiable] := by decide
+
+-- Finding F-030: an int32[] to a local variable whose type is the general array of rank 1 of
+-- int32. Unverifiable under the working choice, accepted where rule 6 covers vectors.
+example : (runIn .working (.array (.general 0) i32) (.array .vector i32)
+    (no (vector_not_general _ _ _))).failed = [.verifiable] := by decide
+example : runIn .vectorsInRule6 (.array (.general 0) i32) (.array .vector i32)
+    (yes (.assignment (.compatible (.ordinary rfl rfl (.arrays (by decide) (.bits rfl))))))
+    = .ok (.fallThrough ⟨[.null]⟩) := by decide
+
+-- Finding F-032, which no clause cites: a controlled-mutability pointer to a managed pointer
+-- variable fails the same clauses under the working choice and under the reading that treats
+-- it as an ordinary managed pointer.
+example : (runIn .working (.byref left) (.controlled left) (no (controlled_not_byref _ _))).failed
+    = [.notControlled, .verifiable] := by decide
+example : (runIn .controlledAsOrdinary (.byref left) (.controlled left)
+    (no (controlled_not_byref _ _))).failed = [.notControlled, .verifiable] := by decide
 
 -- An empty stack, whatever the mark on the value says.
 example : (@rule program .working [left] 0 true ⟨[]⟩ (noTop _)).run.failed = [.stack] := by decide
