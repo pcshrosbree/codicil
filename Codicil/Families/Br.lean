@@ -132,6 +132,14 @@ example : (run 2147483648).verdict? = some .invalid := by decide
 example : (rule .short 128 ⟨⟨[0, 2, 130], 131⟩, table, [], 0, 2⟩ ⟨[]⟩).run.failed = [.offset] := by
   decide
 
+-- The next address as the length of the instruction gives it. br.s is one byte of opcode and one of
+-- offset, so the next instruction is at 2; br has four bytes of offset, and the next one is at 5.
+-- Each branches over one instruction of one byte.
+example : (rule .short 1 ⟨⟨[0, 2, 3], 4⟩, [], [], 0, 2⟩ (Tok := Nat) ⟨[]⟩).run = .ok (.branchTo 3 ⟨[]⟩) := by
+  decide
+example : (rule .long 1 ⟨⟨[0, 5, 6], 7⟩, [], [], 0, 5⟩ (Tok := Nat) ⟨[]⟩).run
+    = .ok (.branchTo 6 ⟨[]⟩) := by decide
+
 -- The target: a branch back to the address 0, to itself, and one past the last instruction.
 example : run (-1) = .ok (.branchTo 0 ⟨[.null, .floating]⟩) := by decide
 example : (run (-2)).failed = [.target] := by decide

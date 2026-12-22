@@ -116,6 +116,12 @@ example : (run 1).verdict? = some .invalid := by decide
 example : (run 3).failed = [.innermost] := by decide
 example : (run 4).failed = [.innermost] := by decide
 
+-- The readings of finding F-075 differ only on a table that §I.12.4.2.7 forbids, as it does this
+-- one. The finally handler over 2 to 5 and the protected block over 4 to 7 overlap, and neither
+-- lies within the other. At 4 there is no innermost block: rejected. The other reading would accept.
+example : (rule (Tok := Nat) [⟨0, 2, 2, 4, .finally⟩, ⟨4, 4, 8, 2, .catch 0⟩] 4).run.failed
+    = [.innermost] := by decide
+
 -- An accepted endfinally rests on two readings that reject more: that a block within another leave a
 -- margin at both ends, and that there be a path to the next instruction.
 example : (run 2).restsOn shape = [.exceptions .sharedEnds, .own .noPathAfter] := by decide

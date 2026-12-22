@@ -54,8 +54,7 @@ def Clause.info : Clause → ClauseInfo Cited
         [ .text (std .III [3, 34] "Description, sentence 2 (\"value (which shall be of type int32 and one of a specific set of values) is returned from the filter clause\")")
         , .text (std .III [3, 34] "Verifiability (\"The stack shall contain exactly one item (of type int32).\")") ]
         ++ kindPlaces ++
-        [ .finding (.own .endfilterType), .finding (.own .untrackedOperand)
-        , .finding (.numeric .genericOperand) ] }
+        [ .finding (.own .endfilterType), .finding (.numeric .genericOperand) ] }
   | .onlyItem =>
     { kind := requires unverifiable
       text := "nothing is on the stack beneath value"
@@ -121,7 +120,7 @@ theorem sourced : family.sourced = true := by decide
 theorem wellKinded : shape.wellKinded = true := by decide
 theorem findingsCited :
     family.findingsCited
-      [ .own .endfilterType, .own .untrackedOperand, .numeric .genericOperand
+      [ .own .endfilterType, .numeric .genericOperand
       , .own .endfilterOnlyItem, .own .filterValue, .own .noPathAfter ] = true := by decide
 
 /-- No validity clause of this rule needs a verifiability clause. -/
@@ -177,7 +176,7 @@ example : (run [nativeInt]).failed = [.operand] := by decide
 example : (run [nativeInt, int32]).failed = [.operand, .onlyItem] := by decide
 example : (run [nativeInt, int32]).verdict? = some .invalid := by decide
 
--- A generic parameter (F-129), a value type (F-201) and a method pointer: invalid.
+-- A generic parameter (F-129), a value type and a method pointer: invalid.
 example : (run [.param 0]).failed = [.operand] := by decide
 example : (run [value]).failed = [.operand] := by decide
 example : (run [ftn]).failed = [.operand] := by decide

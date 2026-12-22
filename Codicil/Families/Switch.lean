@@ -185,6 +185,11 @@ def run (offsets : List Int) (stack : List Ty := [int32]) (address : Nat := 0) :
 example : run [8, 1, 8] [int32, .null] = .ok ⟨some ⟨[.null]⟩, [(9, ⟨[.null]⟩), (2, ⟨[.null]⟩), (9, ⟨[.null]⟩)]⟩ := by
   decide
 
+-- The next address as the length of the instruction gives it: one byte of opcode, four for the number
+-- of targets and four for each offset. With two targets the next instruction is at 13.
+example : (rule (Tok := Nat) [1, -13] ⟨⟨[0, 13, 14], 15⟩, [], [], 0, 13⟩ ⟨[int32]⟩).run
+    = .ok (fallThroughOrEach [14, 0] ⟨[]⟩) := by decide
+
 -- No targets: control only falls through.
 example : run [] = .ok (.fallThrough ⟨[]⟩) := by decide
 

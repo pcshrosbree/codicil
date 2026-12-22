@@ -4,7 +4,9 @@ import Codicil.Families.Branches
 # throw — throw an exception (§III.4.31)
 
 The rule asks for an object reference on the stack that is no uninitialized `this`. The null type
-and boxed types are among the object references. `throw` may stand anywhere in a method. Control goes
+and boxed types are among the object references. Its Correctness paragraph says so, and by convention
+C-1 any other operand is invalid: a value of a user-defined value type and a typed reference are, and
+finding F-201 does not ask the question for `throw`. `throw` may stand anywhere in a method. Control goes
 to the exception mechanism, and no instruction of the method follows that the rule can name.
 
 `throw` takes no managed pointer, so the rule has no clause on the controlled-mutability managed
@@ -55,7 +57,7 @@ def Clause.info : Clause → ClauseInfo Cited
         [ .text (std .III [4, 31] "Correctness (\"Correct CIL ensures that object is always either null or an object reference (i.e., of type O).\")")
         , .text (std .III [4, 31] "Description, sentence 1 (\"The throw instruction throws the exception object (type O) on the stack and empties the stack.\")") ]
         ++ kindPlaces ++ objectPlaces ++
-        [ .finding (.own .untrackedOperand), .finding (.numeric .genericOperand) ]
+        [ .finding (.numeric .genericOperand) ]
       leftOut := some "The note in the Description, that the CLS describes a class that shall be \
         used for language interoperability, is informative, and no condition of the CLI." }
   | .result =>
@@ -109,8 +111,7 @@ theorem sourced : family.sourced = true := by decide
 theorem wellKinded : shape.wellKinded = true := by decide
 theorem findingsCited :
     family.findingsCited
-      [ .exceptions .finallyLastInstruction, .own .uninitThis, .own .untrackedOperand
-      , .numeric .genericOperand ] = true := by decide
+      [ .exceptions .finallyLastInstruction, .own .uninitThis, .numeric .genericOperand ] = true := by decide
 
 /-- No validity clause of this rule needs a verifiability clause. -/
 theorem crossVerdict : shape.crossVerdict = [] := by decide
@@ -157,15 +158,14 @@ example : (rule true ⟨[cls]⟩).run.failed = [.initialized] := by decide
 example : (rule true ⟨[cls]⟩).run.verdict? = some .unverifiable := by decide
 example : (rule true ⟨[cls]⟩).run.restsOn shape = [.own .uninitThis] := by decide
 
--- A generic parameter (F-129), a value type and a typed reference (F-201), a method pointer and an
--- unmanaged pointer: invalid.
+-- A generic parameter (F-129), a value type, a typed reference, a method pointer and an unmanaged
+-- pointer: invalid.
 example : (run [.param 0]).failed = [.operand] := by decide
 example : (run [value]).failed = [.operand] := by decide
 example : (run [.typedref]).failed = [.operand] := by decide
 example : (run [ftn]).failed = [.operand] := by decide
 example : (run [star]).failed = [.operand] := by decide
-example : (run [.param 0]).restsOn shape = [.own .untrackedOperand, .numeric .genericOperand] := by
-  decide
+example : (run [.param 0]).restsOn shape = [.numeric .genericOperand] := by decide
 
 end Examples
 

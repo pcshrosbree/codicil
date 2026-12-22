@@ -925,7 +925,7 @@ def flowStated : List (Stated FindingId) :=
         [ std .I [12, 4, 2, 8, 2, 8] "source, rule 3"
         , std .I [12, 4, 2, 8, 2, 9] "Examples 3 and 4 (the catch handlers)"
         , std .III [3, 46] "Description, the sentence beginning “To ease code generation”" ]
-      findings := [.associatedHandler, .enclosingProtectedBlock, .associatedTryPermission]
+      findings := [.associatedTryPermission]
       elsewhere := [5]
       onFail := some .invalid }
   , { declarations := ["Codicil.Exceptions.LeaveTarget1"]

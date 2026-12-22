@@ -376,7 +376,7 @@ def FindingId.info : FindingId → Finding
               results do the same: each is assignable-to the other (`int32_native_both`), and \
               the relations are transitive. So it is for the stores to an argument, a local \
               variable or a field, for the arguments of a call and for ret. The tables of these \
-              families differ on the two only for ceq with a &: unverifiable for a native int, \
+              families differ on the two only for ceq, beq and bne.un with a &: unverifiable for a native int, \
               invalid for an int32. A store to an argument of managed pointer type is likewise \
               correct for a native int only, and unverifiable. So is ldind, whose address may \
               be a native int. newarr and stelem.ref name both types. In each of these cases the \

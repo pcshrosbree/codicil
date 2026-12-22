@@ -29,6 +29,11 @@ operands. The other way round something is hidden: when an operand line that fin
 (too few items, an operand without a kind, a box marked ✗), the target is not looked at. The
 verdict is `invalid` in either case.
 
+**The marks.** Whether an operand is an uninitialized `this` is an input beside the stack. The mark is
+about a value that the instruction takes, so the test of it stands below the line that finds the
+value, although it reads the mark and not the type found. On a stack with too few items there is no
+such value, and nothing is said of its mark.
+
 **Table III.4** is `Codicil.Numeric.compareFor`. The drafts of both authors had a table of their
 own, and each agrees with it box by box.
 
@@ -39,7 +44,8 @@ accepted it wherever a native int is.
 
 Which findings on the kind of an operand a clause cites depends on what the clause asks. The ten
 branches on two operands read a table, and cite F-007, F-121, F-122 and F-129. The other
-instructions read no table, and cite F-201 in place of F-007. `brfalse` does not cite F-122:
+instructions read no table; `brfalse`, `brtrue` and `switch` cite F-201 in place of F-007. `throw`
+and `endfilter` cite neither: their sections say what the operand shall be. `brfalse` does not cite F-122:
 §III.3.17 names the unmanaged pointer. `throw` and `endfilter` cite neither F-121 nor F-122: they
 reject a native int as invalid, so they give the same outcome under every reading of the two.
 
@@ -124,20 +130,23 @@ def FindingId.info : FindingId → Finding
         [ std .III [3, 17] "Description, sentence 1"
         , std .III [3, 18] "Description, paragraphs 1 and 2"
         , std .III [3, 66] "Description, paragraph 2"
-        , std .III [3, 34] "Description, paragraph 1"
-        , std .III [4, 31] "Correctness"
         , std .I [12, 3, 2, 1] "paragraph 3, the list of what the evaluation stack holds" ]
       summary := "The stack can hold a value of a user-defined value type or a typed reference. \
-        The sections of brfalse, brtrue, switch, endfilter and throw name the types of their \
-        operand among those the CLI tracks, or name none, and do not speak of these values. May \
+        The sections of brfalse and brtrue name the types of their operand among those the CLI \
+        tracks, that of switch names none, and none of the three speaks of these values. May \
         one of them be the operand? Finding F-007 asks the same of the instructions that read an \
-        operand type table. Author 1 raised the question for this batch. Author 2's draft gives \
+        operand type table. For throw the question is not open: its Correctness paragraph says \
+        that \"Correct CIL ensures that object is always either null or an object reference (i.e., \
+        of type O)\" (§III.4.31), and by convention C-1 any other operand is invalid. Nor is it for \
+        endfilter, whose value \"shall be of type int32\" (§III.3.34); what a value of any other type \
+        makes the code is finding F-214. Author 1 raised the question for this batch. Author 2's draft gives \
         the working choice and records no question."
       workingChoice := "No: the use is invalid. It is in none of the lists, and no source says \
         what it would mean."
       convention := some .C2
       alternatives :=
-        [ { reading := "Such an operand makes the instruction unverifiable, and not invalid."
+        [ { reading := "Such an operand makes brfalse, brtrue or switch unverifiable, and not \
+              invalid."
             effect := .verdictOnly } ] }
   | .uninitThis =>
     { number := 202
@@ -321,9 +330,9 @@ def FindingId.info : FindingId → Finding
               invalid."
             effect := .verdictOnly }
         , { reading := "The same division, as author 2's draft states it, with what follows for a \
-              generic parameter: a value of type boxed X returned as the generic parameter that \
-              has X for its constraint is rejected, as invalid, although the relation \
-              verifier-assignable-to holds."
+              generic parameter X: a value of type boxed X returned as a type that is a constraint \
+              of X is rejected, as invalid, although the relation verifier-assignable-to holds \
+              (\"a boxed generic parameter is assignable-to\" its constraint types, §III.1.8.1.1)."
             effect := .rejectsMore }
         , { reading := "The basic types must be the same, and an int32 is not returned where a \
               native int is declared, or the reverse."
@@ -364,10 +373,15 @@ def FindingId.info : FindingId → Finding
         , { reading := "The ret is verifiable where the pointer is shown to outlive the method, \
               such as one to a field of an object."
             effect := .acceptsMore }
-        , { reading := "The return is not correct CIL either: §I.8.2.1.1 allows managed pointer \
-              types \"only\" for local variable and parameter signatures. For a typed reference the \
-              text of 2012 says so of the return value by name: \"nor shall it be used as the type \
-              of a field, element of an array, or return value\" (§I.8.6.1.3). The ret is invalid."
+        , { reading := "The return is not correct CIL either, and the ret is invalid. For a \
+              managed pointer this rests on §I.8.2.1.1, by which managed pointer types \"are only \
+              allowed for\" the uses it lists. The augments document adds to the list instance \
+              fields of byref-like types, and not return types. For a typed reference the 6th \
+              edition had a prohibition by name: \"nor shall it be used as the type of a field, \
+              element of an array, or return value\" (§I.8.6.1.3). The augments document removes it, \
+              and its §I.8.6.1.1 lists return values among the uses of the type. What is left for \
+              this reading, for a typed reference as for any byref-like type, is that such types \
+              have \"the same restrictions as byrefs\" (§I.8.2.1.1, as amended)."
             effect := .verdictOnly } ] }
   | .constructorReturns =>
     { number := 211
@@ -407,14 +421,18 @@ def FindingId.info : FindingId → Finding
       about :=
         [ .augmentHeading "Ref Fields" "III.1.7.7 Opt-in restrictions › III.1.7.7.1 (Version 11 and above) Escaping `this` from value type instance methods"
         , std .III [3, 57] "Description, paragraph 1" ]
-      summary := "In a module that opts in, \"Valid IL shall ensure that the `this` argument of an \
-        instance method on a value type does not escape the method\" unless the method is \
-        annotated or \"The value type instance resides in unmanaged memory, stack-allocated \
-        storage, or pinned GC heap storage\". Returning the pointer, or one derived from it, is one \
+      summary := "In a module that opts in, with version 11 or above in its RefSafetyRulesAttribute, \
+        \"Valid IL shall ensure that the `this` argument of an \
+        instance method on a value type does not escape the method\" unless one of two conditions \
+        holds. The first is an annotation: \"The method and any method it overrides are annotated \
+        with `System.Diagnostics.CodeAnalysis.UnscopedRefAttribute`. For a property accessor, the \
+        annotation may be applied to the property instead.\" The second is about where the instance \
+        is: \"The value type instance resides in unmanaged memory, stack-allocated \
+        storage, or pinned GC heap storage.\" Returning the pointer, or one derived from it, is one \
         way to escape. What does the rule for ret make of it? Whether a value comes from this is a \
         fact about the data flow of the whole method, and where the instance resides is a fact of \
-        run time. Author 1's draft has one input, that the value escapes and the method is not \
-        annotated, makes such a ret invalid, and does not count the exemption by residence. Author \
+        run time. Author 1's draft has one input, that the value escapes and the exemption by \
+        annotation does not hold, makes such a ret invalid, and does not count the exemption by residence. Author \
         2's draft has inputs for the escape and for each of the exemptions, and makes a ret \
         invalid where the value escapes and no exemption holds."
       workingChoice := "The rule for ret states no condition and takes no input. It records the \
@@ -422,7 +440,8 @@ def FindingId.info : FindingId → Finding
         yet."
       alternatives :=
         [ { reading := "Author 1's: ret is invalid if the value returned is this, or is derived \
-              from it, in a method that is not annotated, wherever the instance resides."
+              from it, unless the exemption by annotation holds in full (the method, any method \
+              it overrides, or the property of an accessor), wherever the instance resides."
             effect := .rejectsMore }
         , { reading := "Author 2's: the same, unless the instance is given to reside in unmanaged \
               memory, stack-allocated storage or pinned storage."
@@ -878,7 +897,8 @@ def delegateInfo : ClauseInfo Cited where
     at its start"
   sources :=
     [ .text (std .III [1, 8, 1, 5] "paragraph 2 (\"The verification algorithm shall fail if a branch target is within these instruction sequences (other than at the start of the sequence).\")")
-    , .text (std .III [4, 21] "Verifiability, item 7 of each list on the creation of a delegate (\"no branch instructions target the newobj instruction within the sequence\")") ]
+    , .text (std .III [4, 21] "Verifiability of virtual dispatch delegate creation, item 7 (\"no branch instructions target the ldvirtftn or newobj instructions within the sequence\")")
+    , .text (std .III [4, 21] "Verifiability of interface dispatch delegate creation for static and instance methods, item 7 (\"no branch instructions target the newobj instruction within the sequence\")") ]
   leftOut := some "Which addresses lie within such a sequence is an input: it is read off the \
     instructions of the method, which a rule for one instruction does not have. The rule for \
     newobj states the same condition from the other end."
@@ -1185,7 +1205,11 @@ namespace Examples
 
 open Numeric.Examples
 
-/-- A method with instructions at the addresses 0 to 11, each one byte long. -/
+/-- A made-up method, with an instruction at each of the addresses 0 to 11. Every instruction in it is
+taken to be one byte long, the branch included, which no branch is. So an example on it shows how the
+rule counts from the next address it is given, and not that this address is the right one. `Br.lean`
+and `Switch.lean` have examples in which the next address agrees with the length of the
+instruction. -/
 def code : Code := ⟨List.range 12, 12⟩
 
 /-- One exception entry: a protected block over the addresses 3 and 4, with a catch handler over 5

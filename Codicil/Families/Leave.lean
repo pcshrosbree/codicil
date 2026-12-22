@@ -49,8 +49,10 @@ def FindingId.info : FindingId → Finding
         and §III.1.8 does not mention leave. The conditions on leave are in §I.12.4.2.8.2.8. \
         The subclause above it, §I.12.4.2.8.2, says that an instruction which satisfies all \
         such rules is valid with respect to exception handling."
-      workingChoice := "Every condition of §I.12.4.2.8.2.8 is a validity condition; leave has \
-        no further verifiability condition."
+      workingChoice := "Every condition of §I.12.4.2.8.2.8 is a validity condition. The finding is \
+        about these alone. leave has one condition of verifiability beside them, on the \
+        sequences of instructions that create a delegate (§III.1.8.1.5), which is under finding \
+        F-218."
       alternatives :=
         [ { reading := "The conditions of §I.12.4.2.8.2.8 are what the Verifiability paragraph \
               of leave refers to: a leave that fails one is unverifiable, and not invalid. \
@@ -77,22 +79,20 @@ def FindingId.info : FindingId → Finding
         the block disjoint. So the candidates agree on every exception table that \
         §I.12.4.2.7 allows. That is argued here; it is not a theorem of the library. The \
         rule takes the exception table as given and does not check it against §I.12.4.2.7, \
-        so on a table that subclause forbids the candidates can differ."
+        so on a table that subclause forbids the candidates can differ. Whether such a table is \
+        valid is finding F-068."
       workingChoice := "The protected block in that phrase is disjoint from the block that \
         contains the source: in rule 2 the protected block that contains it, and in rule 3 the \
         handler that contains it. Two blocks are disjoint when they share no address."
       alternatives :=
         [ { reading := "In rule 3 the block is disjoint from the handler's associated \
-              protected block. On a table that §I.12.4.2.7 forbids, a leave from the handler \
-              to the first instruction of a protected block that overlaps the handler, \
-              starts before it and shares no address with the associated protected block is \
-              then accepted."
-            effect := .acceptsMore }
-        , { reading := "In rule 3 the block is disjoint from the handler's associated \
-              protected block; this is the reading above, with its other effect. On a table \
-              that §I.12.4.2.7 forbids, a leave from the handler to the first instruction of \
-              a protected block that overlaps the associated protected block, starts before \
-              it and shares no address with the handler is then rejected."
+              protected block. The reading changes the answer both ways, on tables that \
+              §I.12.4.2.7 forbids. It accepts a leave from the handler to the first \
+              instruction of a protected block that overlaps the handler, starts before it and \
+              shares no address with the associated protected block. It rejects a leave from \
+              the handler to the first instruction of a protected block that overlaps the \
+              associated protected block, starts before it and shares no address with the \
+              handler."
             effect := .rejectsMore }
         , { reading := "In rule 3 the block is disjoint from the whole exception entry: from \
               the handler and from its associated protected block. On a table that \
@@ -203,7 +203,7 @@ def Clause.info : Clause → ClauseInfo Cited
       sources :=
         [ .text (std .I [12, 4, 2, 8, 2, 8] "source, rule 2")
         , .text (std .III [3, 46] "Description, paragraph 4 (\"The leave instruction can be used to exit multiple nested blocks\")")
-        , .finding (.own .disjointFromWhat), .finding (.own .noVerifiability)
+        , .finding (.own .noVerifiability)
         , .finding (.group (.exceptions .enclosingProtectedBlock))
         , .finding (.group (.exceptions .sharedEnds)) ] }
   | .srcCatch =>
@@ -217,8 +217,6 @@ def Clause.info : Clause → ClauseInfo Cited
         , .text (std .III [3, 46] "Description, paragraph 3 (\"it is valid from within a catch block to use a leave instruction to transfer control to any instruction within the associated try block\")")
         , .text (std .I [12, 4, 2, 8, 2, 9] "Examples 3 and 4")
         , .finding (.own .disjointFromWhat), .finding (.own .noVerifiability)
-        , .finding (.group (.exceptions .enclosingProtectedBlock))
-        , .finding (.group (.exceptions .associatedHandler))
         , .finding (.group (.exceptions .associatedTryPermission))
         , .finding (.group (.exceptions .sharedEnds)) ] }
   | .tgtHandler =>
@@ -441,6 +439,12 @@ example : (run overlapsHandler 15 10).verdict? = some .invalid := by decide
 -- protected block: accepted. Both other readings would reject this leave.
 example : (run overlapsProtected 13 4).failed = [] := by decide
 
+-- The readings of finding F-076 differ only on a table that §I.12.4.2.7 forbids, as it does this
+-- one. From 7, which is within both protected blocks, to 8, which is within the first alone, and
+-- the first does not enclose the second: rejected. The other reading would accept this leave, since
+-- the first block encloses its source.
+example : (run overlapsProtected 7 8).failed = [.srcProtected] := by decide
+
 -- Out of a filter: not allowed, by the working choice of a finding.
 example : (run filtered 9 30).failed = [.srcSealed] := by decide
 example :
@@ -448,13 +452,13 @@ example :
       = [.own .exitFilter, .own .withinHandler, .own .noVerifiability] := by decide
 
 -- An accepted leave rests on the findings that have a reading which would reject
--- more: the ones about a leave within a handler, about "disjoint", about blocks that share a start
--- or an end, about the handlers of a shared protected block, and about a path to the next
+-- more: the ones about a leave within a handler, about blocks that share a start or an end, about
+-- "disjoint", about the handlers of a shared protected block, and about a path to the next
 -- instruction. The list is made from the clauses of the rule, so it names the first
 -- although this leave's source is in no handler.
 example :
     (run single 5 30).restsOn shape
-      = [ .own .withinHandler, .own .disjointFromWhat, .group (.exceptions .sharedEnds)
+      = [ .own .withinHandler, .group (.exceptions .sharedEnds), .own .disjointFromWhat
         , .group (.exceptions .associatedHandler), .group (.own .noPathAfter) ] := by decide
 
 end Examples

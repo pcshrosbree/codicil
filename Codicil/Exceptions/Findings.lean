@@ -453,7 +453,9 @@ def FindingId.info : FindingId → Finding
         , std .I [12, 4, 2, 8, 2, 5] "the second note (“the innermost exception-handling block \
             enclosing an endfilter instruction shall be a filter”)" ]
       summary := "“Innermost enclosing” block is not defined. Author 1 raised this; author 2 \
-        took the same reading under its finding on shared ends."
+        took the same reading under its finding on shared ends. By author 1's argument, not \
+        proved, the readings differ only on tables that break the nesting rules of §I.12.4.2.7, \
+        and whether such a table is valid is finding F-068."
       workingChoice := "A block that encloses the address and whose region lies within the region \
         of every block that encloses the address (a least block under inclusion of regions). \
         Where no such block exists, there is no innermost block and the rule fails."
@@ -473,7 +475,9 @@ def FindingId.info : FindingId → Finding
             the catch handler or filtered handler”)" ]
       summary := "In leave source rule 2, an “enclosing protected block” is not said to enclose \
         anything in particular: the protected block under consideration, or the source of the \
-        leave? Author 1 raised this; author 2 took the same side without a finding."
+        leave? Author 1 raised this; author 2 took the same side without a finding. By author 1's \
+        argument, not proved, the readings differ only on tables that break the nesting rules of \
+        §I.12.4.2.7, and whether such a table is valid is finding F-068."
       workingChoice := "A protected block whose region contains the region of the protected block \
         under consideration (the one that encloses the source), as rule 3 says outright for a \
         catch handler (“a protected block that encloses the catch handler”)."

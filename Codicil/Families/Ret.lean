@@ -394,10 +394,10 @@ example : (run (.byref left) [.controlled left] (no (controlled_not_byref _ _)))
   cases Option.some.inj hb
   exact isTrue h
 
--- A boxed generic parameter returned as the type that constrains the parameter, in a program in
--- which it does: accepted, since the relation holds. The relation is proved from the search of
+-- A boxed generic parameter returned as its constraint type, int8, in a program in which every
+-- parameter has that constraint: accepted, since the relation holds. The relation is proved from the search of
 -- `Codicil/Types/Decide/Local/`.
-example : (@rule Nat Decide.Local.Examples.byteConstraint .working .boolean false false false table 4
+example : (@rule Nat Decide.Local.Examples.byteConstraint .working (.integer .w8 false) false false false table 4
       ⟨[.boxed (.param 0)]⟩ (related (Decide.Local.sound (by decide)))).run = .ok ⟨none, []⟩ := by
   decide
 
