@@ -62,6 +62,10 @@ def FindingId.info : FindingId → Finding
         , std .I [12, 1, 1, 1] "last paragraph"
         , std .I [8, 7] "the definitions of reduced type and verification type"
         , std .III [3, 44] "Verifiability, sentence 1"
+        , std .III [1, 1] "paragraph 1, the list of basic CLI types (\"Pointer types ( native unsigned int and &)\")"
+        , std .III [1, 1, 5, 1] "paragraphs 1-2 (unmanaged pointers \"can be used in any way that an integer can be used\")"
+        , std .I [12, 3, 2, 1] "paragraph 3 (what the evaluation stack holds)"
+        , .augment "Transient pointers" "Transient pointers" .I [12, 3, 2, 1]
         , std .III [1, 1, 5] "paragraph 1 and the sentence after its list (\"None of these operations is allowed in verifiable code.\")"
         , std .III [1, 8] "the paragraph beginning \"It is perfectly acceptable to generate correct CIL code that is not verifiable\"" ]
       summary := "The description of ldind gives addr as \"an unmanaged pointer, native int, \
@@ -88,9 +92,14 @@ def FindingId.info : FindingId → Finding
         of a managed pointer type is not settled."
       alternatives :=
         [ { reading := "An unmanaged pointer is a stack type of its own, distinct from native int, and \
-              ldind accepts an address of that type as correct CIL. This reading has only the \
-              punctuation of the description of ldind for it; §I.12.1.1.1 and §I.8.7 are \
-              against it. Its effect on arithmetic: under the working choice a value loaded \
+              ldind accepts an address of that type as correct CIL. This reading rests on the \
+              letter of §I.8.7, whose rule 3 of the verification type, \"Otherwise, the \
+              verification type is itself\", leaves an unmanaged pointer type as it is, and \
+              on the punctuation of the description of ldind (§III.3.42). Against it are \
+              §I.12.1.1.1, §III.1.1 and §III.1.1.5.1, which treat an unmanaged pointer as an \
+              unsigned integer of native size, and §I.12.3.2.1, whose list of what the \
+              evaluation stack holds names no unmanaged pointer type but the transient \
+              pointer, which the augments document deletes. Its effect on arithmetic: under the working choice a value loaded \
               from a location of unmanaged pointer type is a native int, and adding an int32 or \
               a native int to it is verifiable (Table III.2). Under this reading a rule can \
               tell that the operand is a pointer, and §III.1.1.5 says of adding an integer to a \

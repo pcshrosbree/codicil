@@ -2579,7 +2579,7 @@
    "ruling": null,
    "readings":
    [{"reading":
-     "An unmanaged pointer is a stack type of its own, distinct from native int, and ldind accepts an address of that type as correct CIL. This reading has only the punctuation of the description of ldind for it; §I.12.1.1.1 and §I.8.7 are against it. Its effect on arithmetic: under the working choice a value loaded from a location of unmanaged pointer type is a native int, and adding an int32 or a native int to it is verifiable (Table III.2). Under this reading a rule can tell that the operand is a pointer, and §III.1.1.5 says of adding an integer to a pointer that \"None of these operations is allowed in verifiable code\"; §III.1.8 names \"the pointer arithmetic versions of add\" among the uses that are not verifiable. So this reading makes unverifiable an add that the working choice accepts. No rule for add under this reading is written. Its effect on the loads and stores (`Reading.unmanagedAsOwnType`): ldarg of an int32* argument pushes int32*, and ldarga and ldloca of an int32* slot push int32*&. The store of a native int to a slot of type int32*, which the working choice accepts, is rejected, and so is the store of an int32*& that ldloca pushed to a slot of type native int&. The store of that address to a slot of type int32*&, which the working choice rejects, is accepted. So the reading rejects some stores that the working choice accepts and accepts others that it rejects.",
+     "An unmanaged pointer is a stack type of its own, distinct from native int, and ldind accepts an address of that type as correct CIL. This reading rests on the letter of §I.8.7, whose rule 3 of the verification type, \"Otherwise, the verification type is itself\", leaves an unmanaged pointer type as it is, and on the punctuation of the description of ldind (§III.3.42). Against it are §I.12.1.1.1, §III.1.1 and §III.1.1.5.1, which treat an unmanaged pointer as an unsigned integer of native size, and §I.12.3.2.1, whose list of what the evaluation stack holds names no unmanaged pointer type but the transient pointer, which the augments document deletes. Its effect on arithmetic: under the working choice a value loaded from a location of unmanaged pointer type is a native int, and adding an int32 or a native int to it is verifiable (Table III.2). Under this reading a rule can tell that the operand is a pointer, and §III.1.1.5 says of adding an integer to a pointer that \"None of these operations is allowed in verifiable code\"; §III.1.8 names \"the pointer arithmetic versions of add\" among the uses that are not verifiable. So this reading makes unverifiable an add that the working choice accepts. No rule for add under this reading is written. Its effect on the loads and stores (`Reading.unmanagedAsOwnType`): ldarg of an int32* argument pushes int32*, and ldarga and ldloca of an int32* slot push int32*&. The store of a native int to a slot of type int32*, which the working choice accepts, is rejected, and so is the store of an int32*& that ldloca pushed to a slot of type native int&. The store of that address to a slot of type int32*&, which the working choice rejects, is accepted. So the reading rejects some stores that the working choice accepts and accepts others that it rejects.",
      "effect": "rejectsMore"},
     {"reading":
      "An unmanaged pointer type is its own verification type, by rule 3 of the definition in §I.8.7, and only its intermediate type is native int (`Reading.unmanagedNativeAtIntermediate`). ldarg of an int32* argument then pushes native int, as under the working choice, and a native int may be stored to an int32* slot. ldarga and ldloca of an int32* slot push int32*& and not native int&. So the store of that address to a slot of type int32*&, which the working choice rejects, is accepted, and its store to a slot of type native int&, which the working choice accepts, is rejected.",
@@ -2619,6 +2619,27 @@
      "locator": "Verifiability, sentence 1",
      "kind": "standard",
      "cite": "§III.3.44, Verifiability, sentence 1"},
+    {"section": "III.1.1",
+     "locator":
+     "paragraph 1, the list of basic CLI types (\"Pointer types ( native unsigned int and &)\")",
+     "kind": "standard",
+     "cite":
+     "§III.1.1, paragraph 1, the list of basic CLI types (\"Pointer types ( native unsigned int and &)\")"},
+    {"section": "III.1.1.5.1",
+     "locator":
+     "paragraphs 1-2 (unmanaged pointers \"can be used in any way that an integer can be used\")",
+     "kind": "standard",
+     "cite":
+     "§III.1.1.5.1, paragraphs 1-2 (unmanaged pointers \"can be used in any way that an integer can be used\")"},
+    {"section": "I.12.3.2.1",
+     "locator": "paragraph 3 (what the evaluation stack holds)",
+     "kind": "standard",
+     "cite": "§I.12.3.2.1, paragraph 3 (what the evaluation stack holds)"},
+    {"section": "I.12.3.2.1",
+     "kind": "augment",
+     "heading": "Transient pointers",
+     "cite": "Augments, Transient pointers, “Transient pointers”, amending §I.12.3.2.1",
+     "area": "Transient pointers"},
     {"section": "III.1.1.5",
      "locator":
      "paragraph 1 and the sentence after its list (\"None of these operations is allowed in verifiable code.\")",
@@ -8026,23 +8047,23 @@
   {"usedBy": ["ldind"],
    "lean":
    "/-- `IsAddress R addr`: addr is a managed pointer or a native int. -/\ndef IsAddress {Ty : Type} (R : Reads Ty) (addr : Ty) : Prop :=\n  (∃ t, R.pointee addr = some t) ∨ R.isNativeInt addr = true",
-   "last": 236,
+   "last": 245,
    "id": "Codicil.Ldind.IsAddress",
-   "first": 234,
+   "first": 243,
    "file": "Codicil/Families/Ldind.lean"},
   {"usedBy": ["ldind"],
    "lean":
    "/-- The executable form of `IsAddress`. -/\ndef isAddress {Ty : Type} (R : Reads Ty) (addr : Ty) : Bool :=\n  (R.pointee addr).isSome || R.isNativeInt addr",
-   "last": 240,
+   "last": 249,
    "id": "Codicil.Ldind.isAddress",
-   "first": 238,
+   "first": 247,
    "file": "Codicil/Families/Ldind.lean"},
   {"usedBy": ["ldind"],
    "lean":
    "/-- The executable form of `Pushes`. -/\ndef pushed {Ty : Type} (R : Reads Ty) (type : IndType) (t : Ty) : Ty :=\n  match type with\n  | .ref => R.verification t\n  | ty => R.intermediate (R.ofInd ty)",
-   "last": 263,
+   "last": 272,
    "id": "Codicil.Ldind.pushed",
-   "first": 259,
+   "first": 268,
    "file": "Codicil/Families/Ldind.lean"},
   {"usedBy": ["leave"],
    "lean":

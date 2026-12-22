@@ -75,13 +75,16 @@ This is early work. **Nothing here is yet a reference for any instruction.** Wha
 exists is the charter, a format for rules shown on a few worked rules, a checker for
 rules in that format, with a proof that it computes what a rule means, and the shared
 definitions. Reconciling them raised eleven questions; the maintainer has ruled on two,
-and nine stay open under working choices.
+and nine stay open under working choices. Of the rules for the first slice of
+instructions, two of six batches are written and reconciled: the rules for twelve
+families of loads and stores, and two procedures that answer the type relations. They
+raised two more questions, which the maintainer has not yet decided.
 
 | Part | State |
 |---|---|
 | Milestone reached | **None yet.** Three are planned: [`docs/process.md`](docs/process.md), section 7 |
 | Charter and list of sources | Written: [`CHARTER.md`](CHARTER.md), [`SOURCES.md`](SOURCES.md) |
-| Rule format | Design **approved**, with changes required before the rules of the first slice (the first group of instructions to be covered) are written. The changes have been made, one of them only in part, and the maintainer **approved** them on 2026-12-20. The decisions are in [`docs/rule-format.md`](docs/rule-format.md), section 14. The writing of those rules may start once three conditions that the maintainer has set are met: [`docs/process.md`](docs/process.md), section 7 |
+| Rule format | Design **approved**, with changes required before the rules of the first slice (the first group of instructions to be covered) are written. The changes have been made, one of them only in part, and the maintainer **approved** them on 2026-12-20. The decisions are in [`docs/rule-format.md`](docs/rule-format.md), section 14. The three conditions that the maintainer set for writing those rules are met, and two of six batches are written: [`docs/process.md`](docs/process.md), section 7 |
 | What any rule means (when it accepts, which of its conditions fail, its verdict) and the checker that computes it, each defined once for all rules | **Proved** once, for all rules: the checker agrees exactly with the rules |
 | Worked rules (`ldloc`, `add`, `call`, `callvirt`, `leave`, `ldind`, and the prefixes `volatile.` and `constrained.`) | A demonstration of the format. They rest on placeholder type definitions and are not yet the project's reading of these instructions. Each had one author; its page says so and lists the open points against it. Some helper definitions they use have only one form, where the charter asks for two forms proved to agree: [`docs/rule-format.md`](docs/rule-format.md), section 14. |
 | Conventions: a working rule for a whole class of findings | Three **adopted as working conventions**, in force; they are not rulings: [`docs/conventions.md`](docs/conventions.md) |

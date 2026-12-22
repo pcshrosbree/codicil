@@ -349,6 +349,12 @@ boxed `X` is not assignable-to `C` in the example, and is verifier-assignable-to
 **Decision (2026-12-20).** No ruling. The working choice stands. The effect of the
 other reading is to be worked out when a rule first needs the finding.
 
+Since then, the rules for the loads and stores have become the first to use these
+definitions, and the effect on them has been worked out. The other reading changes a
+store only where a generic parameter is constrained to a type that is not its own
+verification type. Finding F-031 and the last section of
+[`docs/differences/loads-stores.md`](docs/differences/loads-stores.md) give the case.
+
 #### Question 5. Do the rules of §I.8.7 for managed pointers apply to controlled-mutability managed pointers?
 
 **The text.** §I.8.7, verification type, rule 2: "If T is a managed pointer type S&
@@ -400,6 +406,10 @@ location types is reflexive on every type (`location_refl`); under option 2 it i
 
 **Decision (2026-12-20).** No ruling. The working choice stands. The effect of the
 other readings is to be worked out when a rule first needs the finding.
+
+Since then, the effect on the rules for the loads and stores has been worked out.
+Neither other reading changes a load or a store: finding F-032, and the last section of
+[`docs/differences/loads-stores.md`](docs/differences/loads-stores.md).
 
 #### Question 6. What is the boxed form of a reference type?
 
@@ -534,6 +544,11 @@ other reading the value keeps its pointer type (`unmanaged_loaded_as`), and the
 addition is the arithmetic on a pointer that §III.1.1.5 excludes from verifiable code.
 So the other reading makes unverifiable an `add` that the working choice accepts. No
 rule for `add` under the other reading is written. Request OR-016 has the case.
+
+Since then, the effect on the rules for the loads and stores has been worked out, and
+finding F-011 records a second other reading. Each other reading accepts a store that the
+working choice rejects, and rejects one that it accepts: the last section of
+[`docs/differences/loads-stores.md`](docs/differences/loads-stores.md).
 
 #### Question 11. Which parts of a calling convention must match between two method signatures?
 

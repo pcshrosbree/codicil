@@ -20,10 +20,10 @@
 > instruction requires. **Status: the design was approved by the maintainer on
 > 2026-12-20, with changes required before the rules for the first slice of
 > instructions are written.** Those changes have now been made, one of them only in
-> part, and the maintainer approved them on 2026-12-20. The writing of those rules may
-> start once three conditions that the maintainer has set are met
-> ([`process.md`](process.md), section 7). Section 14 gives the decisions and says where
-> each change is.
+> part, and the maintainer approved them on 2026-12-20. The three conditions that the
+> maintainer set for writing those rules are met, and two of six batches of them are
+> written ([`process.md`](process.md), section 7). Section 14 gives the decisions and says
+> where each change is.
 
 This document says how per-instruction rules are written. The worked rules test
 the form on real clauses of the standard; they are not yet the project's reading of
