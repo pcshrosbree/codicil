@@ -1,6 +1,7 @@
 import Codicil.Instr
 import Codicil.Exceptions.Flow
 import Codicil.Types.Laws
+import Codicil.Types.Decide
 
 /-!
 # Every family, finding and ruling, and the checks across them
@@ -470,6 +471,7 @@ def definitionParts : List (List Definition) :=
   , Types.relationsStated.map Stated.toDefinition
   , Types.mergeStated.map Stated.toDefinition
   , Types.lawsStated.map Stated.toDefinition
+  , Types.Decide.decideStated.map Stated.toDefinition
   , Exceptions.tableStated.map Stated.toDefinition
   , Exceptions.regionsStated.map Stated.toDefinition
   , Exceptions.wellFormedStated.map Stated.toDefinition
@@ -484,7 +486,7 @@ theorem definition_findings_listed :
     (definitions.all fun d => d.findings.all fun n => findingNumbers.contains n) = true := by
   refine all_flatten_of definitionParts _ fun part h => ?_
   simp only [definitionParts, List.mem_cons, List.not_mem_nil, or_false] at h
-  rcases h with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> decide
+  rcases h with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> decide
 
 /-- What kind of thing cites the sources. -/
 inductive CitingKind where
@@ -651,7 +653,17 @@ def typeAugmentNotes : List (List AugmentNote) :=
       , "Codicil.Types.vector_not_compatible_general"
       , "Codicil.Types.controlled_assignable_differs"
       , "Codicil.Types.Vectors.array_not_least"
-      , "Codicil.Types.region_list" ]
+      , "Codicil.Types.region_list"
+      , "Codicil.Types.Decide.decide"
+      , "Codicil.Types.Decide.Universe.judge"
+      , "Codicil.Types.Decide.Local.answer"
+      , "Codicil.Types.Decide.Local.test"
+      , "Codicil.Types.Decide.Universe.UniverseCloses"
+      , "Codicil.Types.Decide.Universe.Suffices"
+      , "Codicil.Types.Decide.Universe.GoalsClose"
+      , "Codicil.Types.Decide.flatChecked"
+      , "Codicil.Types.Decide.Local.Adequate"
+      , "Codicil.Types.Decide.Local.conclusive" ]
   , notesFor 955
       "The text under this heading changes item iv of the list on determining a type \
         from a signature: only whether a calling convention is managed or unmanaged is \
@@ -685,7 +697,17 @@ def typeAugmentNotes : List (List AugmentNote) :=
       , "Codicil.Types.vector_not_compatible_general"
       , "Codicil.Types.controlled_assignable_differs"
       , "Codicil.Types.Vectors.array_not_least"
-      , "Codicil.Types.region_list" ]
+      , "Codicil.Types.region_list"
+      , "Codicil.Types.Decide.decide"
+      , "Codicil.Types.Decide.Universe.judge"
+      , "Codicil.Types.Decide.Local.answer"
+      , "Codicil.Types.Decide.Local.test"
+      , "Codicil.Types.Decide.Universe.UniverseCloses"
+      , "Codicil.Types.Decide.Universe.Suffices"
+      , "Codicil.Types.Decide.Universe.GoalsClose"
+      , "Codicil.Types.Decide.flatChecked"
+      , "Codicil.Types.Decide.Local.Adequate"
+      , "Codicil.Types.Decide.Local.conclusive" ]
   , notesFor 1019
       "The text under this heading changes only the section from which the byref \
         constraint is referenced, in the list on determining a type from a signature. It \
@@ -716,7 +738,17 @@ def typeAugmentNotes : List (List AugmentNote) :=
       , "Codicil.Types.vector_not_compatible_general"
       , "Codicil.Types.controlled_assignable_differs"
       , "Codicil.Types.Vectors.array_not_least"
-      , "Codicil.Types.region_list" ]
+      , "Codicil.Types.region_list"
+      , "Codicil.Types.Decide.decide"
+      , "Codicil.Types.Decide.Universe.judge"
+      , "Codicil.Types.Decide.Local.answer"
+      , "Codicil.Types.Decide.Local.test"
+      , "Codicil.Types.Decide.Universe.UniverseCloses"
+      , "Codicil.Types.Decide.Universe.Suffices"
+      , "Codicil.Types.Decide.Universe.GoalsClose"
+      , "Codicil.Types.Decide.flatChecked"
+      , "Codicil.Types.Decide.Local.Adequate"
+      , "Codicil.Types.Decide.Local.conclusive" ]
   , notesFor 1022
       "The text under this heading adds that an unmanaged pointer type cannot point to a \
         managed pointer. It does not bear on which types are value types or object types."
@@ -761,7 +793,7 @@ theorem no_augment_overlooked : (citing.all fun u => u.overlooked.isEmpty) = tru
     repeat' apply And.intro
     all_goals decide
   · simp only [definitionParts, List.mem_cons, List.not_mem_nil, or_false] at h
-    rcases h with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> decide
+    rcases h with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> decide
 
 /-- Every note is for something that exists and a heading that exists, and is
 needed: the heading touches a section it cites, and it does not cite the
@@ -797,6 +829,6 @@ theorem augment_places_known :
     repeat' apply And.intro
     all_goals decide
   · simp only [definitionParts, List.mem_cons, List.not_mem_nil, or_false] at h
-    rcases h with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> decide
+    rcases h with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> decide
 
 end Codicil
