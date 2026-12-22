@@ -18,7 +18,7 @@ nearest common class on the two chains of base classes. `MergeLeast` takes autho
 reading of the closest common supertype, a least upper bound under
 verifier-assignable-to. "S := T" in the merge is read as verifier-assignable-to,
 although the text says it is "the compatibility function defined in §III.1.8.1.2.2";
-the library's finding F-008 (`Codicil/Unowned.lean`) records that.
+the library's finding F-008 records that.
 
 A stack state is a list of slot types, top first, as `Codicil.State` holds it; the
 merge of two stack states is slot by slot (`StackMergeBy`). `Store` adds the case of

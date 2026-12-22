@@ -14,18 +14,16 @@ reconciled, about rules of the standard and of the augments document as they are
 
 Three questions are already findings of the library, and are not repeated here:
 
-* F-008 (`Codicil/Unowned.lean`): the merge cites §III.1.8.1.2.2 for "S := T"; it is
-  read as verifier-assignable-to, as both authors read it.
-* F-011 (`Codicil/Families/Ldind.lean`): an unmanaged pointer on the stack is native
-  int. Both authors read §I.8.7 alone and made an unmanaged pointer type a type of its
-  own; the text applies F-011's working choice (`Reading.working`), and states the
-  other readings (`Reading.unmanagedNativeAtIntermediate`,
-  `Reading.unmanagedAsOwnType`).
-* F-013 (`Codicil/Families/Constrained.lean`): "subclass" in the rule for
-  `constrained.` read as verifier-assignable-to; it bears on finding F-033 here.
+* F-008: the merge cites §III.1.8.1.2.2 for "S := T"; it is read as
+  verifier-assignable-to, as both authors read it.
+* F-011: an unmanaged pointer on the stack is native int. Both authors read §I.8.7
+  alone and made an unmanaged pointer type a type of its own; the text applies F-011's
+  working choice (`Reading.working`), and states the other readings
+  (`Reading.unmanagedNativeAtIntermediate`, `Reading.unmanagedAsOwnType`).
+* F-013: a question about the prefix `constrained.`; it bears on finding F-033 here.
 
-The first rules to use the definitions are those for the loads and stores
-(`Codicil/Families/LoadsStores.lean`). The clauses of `starg` and `stloc` that test
+The first rules to use the definitions are those for the loads and stores. The clauses
+of `starg` and `stloc` that test
 verifier-assignable-to cite F-011 and the fourteen findings here of which some
 reading changes a store: F-030, F-031, F-036 to F-038, F-040, F-041, F-043 to F-047,
 F-049 and F-051. The clauses that say what `ldarg`, `ldarga` and `ldloca` push cite F-011

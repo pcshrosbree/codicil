@@ -17,7 +17,7 @@ The base draft is author 2's. Changed from it, for the working choices:
 * the verification type of a controlled-mutability managed pointer is itself (finding
   F-032); author 2's reading is `Reading.controlledAsOrdinary`;
 * the verification type of an unmanaged pointer is native int (the library's finding
-  F-011, in `Codicil/Families/Ldind.lean`); the reading of both authors is
+  F-011); the reading of both authors is
   `Reading.unmanagedAsOwnType`, and a third, in which only the intermediate type is
   native int, is `Reading.unmanagedNativeAtIntermediate`;
 * the verification type of a managed pointer to an unmanaged pointer type is native
@@ -141,8 +141,8 @@ Three further cases depend on the reading in force.
   rule 2 is for ordinary managed pointers only, so by rule 3 the verification type is
   the pointer itself. Under `Reading.controlledAsOrdinary` its element is reduced as
   rule 2 says, and the pointer stays controlled.
-* An unmanaged pointer type (the library's finding F-011, in
-  `Codicil/Families/Ldind.lean`). §I.12.1.1.1, last paragraph: "The metadata allows
+* An unmanaged pointer type (the library's finding F-011). §I.12.1.1.1, last
+  paragraph: "The metadata allows
   unmanaged pointers to be represented in a strongly typed manner, but these types are
   translated into type native unsigned int for use by the VES." §III.1.1 lists among
   the basic CLI types "Pointer types ( native unsigned int and &) without distinction
