@@ -7,7 +7,8 @@ The rule asks for two operands on the stack, neither of them an uninitialized `t
 controlled-mutability managed pointer, each of one of the six types the operand type tables
 name. It then reads Table III.2 for `add`: a box marked ✗, or one whose list of instructions
 omits `add`, makes the instruction invalid; a box holding simply a result type admits `add`;
-and an admitted box that is shaded makes it unverifiable. An operand whose type is
+and an admitted box that is shaded makes it unverifiable, unless another clause makes it
+invalid. An operand whose type is
 an unmanaged pointer type makes it unverifiable too, unless another clause makes it invalid,
 where a reading keeps such a type on the stack (finding F-123).
 

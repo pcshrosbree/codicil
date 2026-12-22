@@ -410,11 +410,15 @@ changed in one place at a time, and each change was run against that family's ex
 - A change to the kind of a type counts as noticed if an example of at least one of the nine
   families notices it. Many are noticed by the examples of `add` alone.
 
-**What this does not cover.** The boxes that no rule reads were not changed. They are those for
-`div`, `rem`, `not`, the other comparisons and the other forms of `conv`. The actions and
-footnote marks in the boxes of Table III.8 were not changed either. For these boxes, actions
-and marks there are only the proofs that the two forms agree, a few examples, and the reading
-against the PDF. The text of the footnotes is quoted in comments, and was checked by reading. And none of this shows that a rule reads the standard correctly.
+**What this does not cover.** The readings of the tables for instructions that have no rule
+were not changed: those for `div`, `rem`, `not`, the other comparisons and the other forms of
+`conv`. Some of them read boxes that a rule reads too. The actions and footnote marks in the
+boxes of Table III.8 were not changed either. The rule for `conv` reads only whether a box
+admits the conversion and whether it is shaded, so its examples do not look at them. For all of
+these there are the proofs that the two forms agree, which cover the actions and the marks, a
+few examples of the readings that have no rule, and the reading against the PDF. The comments
+quote the footnotes, leaving out the worked example in footnote 1. The footnotes were checked
+by reading. And none of this shows that a rule reads the standard correctly.
 
 ## What is argued and not proved
 
