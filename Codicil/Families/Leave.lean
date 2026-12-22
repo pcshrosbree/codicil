@@ -14,7 +14,7 @@ before theirs and not shown to them, whose place it takes. The third draft had i
 table and its own form of the five conditions, took the target as an address, and had no clause on
 the offset or on the creation of a delegate. Author 1's draft had none on the latter either. The
 three drafts give the same answer on findings F-004, F-005, F-010 and F-020, which keep the numbers
-and the texts that the third draft gave them.
+that the third draft gave them. The texts of F-004 and F-005 were corrected after the rules were read.
 
 The rule reads no type, and is stated over any type of types.
 
