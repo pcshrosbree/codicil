@@ -32,7 +32,6 @@ import Codicil.Types.Decide.Local.Conditions
 import Codicil.Types.Decide.Local.Agreement
 import Codicil.Types.Decide.Local.Examples
 import Codicil.Types.Decide
-import Codicil.Groups.Calls
 import Codicil.Groups.Prefixes
 import Codicil.Families.LdindFindings
 import Codicil.Families.Ldloc
@@ -92,10 +91,10 @@ import Codicil.Families.Throw
 import Codicil.Families.Rethrow
 import Codicil.Families.Endfilter
 import Codicil.Families.Endfinally
+import Codicil.Groups.Calls
 import Codicil.Families.Call
 import Codicil.Families.Callvirt
 import Codicil.Families.Leave
 import Codicil.Families.Ldind
-import Codicil.Families.Constrained
 import Codicil.Instr
 import Codicil.Registry

@@ -60,7 +60,6 @@ import Codicil.Families.Call
 import Codicil.Families.Callvirt
 import Codicil.Families.Leave
 import Codicil.Families.Ldind
-import Codicil.Families.Constrained
 
 /-!
 # An instruction with its prefixes
@@ -72,15 +71,18 @@ and the checker. Nothing about any instruction is stated here; every line of
 every rule comes from a family or from a shared group.
 
 The clauses and findings are those of every family. The rule for an instruction with its
-prefixes covers the worked families only so far: `ldloc`, `call`, `callvirt`,
-`leave` and `constrained. callvirt`. Those rules are stated over any type of
-types, and so is the rule for an instruction. The rules for the loads and stores
-(`Codicil/Families/LoadsStores.lean`), for the numeric instructions
-(`Codicil/Families/Numeric.lean`), for the instructions on objects and addresses
-(`Codicil/Families/Objects.lean`), `ldind` among them, and for the branches and the other
-transfers of control (`Codicil/Families/Branches.lean`), but for `leave`, are stated over the types of
-`Codicil/Types/`, and are not among the operations here: their clauses are listed, and each
-rule is run in its own module.
+prefixes is the lines on the list of prefixes (`Prefixes.lines` of `Codicil/Groups/Prefixes.lean`) in
+front of the rule for the operation. Those lines are the same for every instruction.
+
+The operations here are `ldloc` and `leave`, whose rules are stated over any type of types, and so is the
+rule for an instruction. The rules of the other families are stated over the types of `Codicil/Types/`:
+the loads and stores (`Codicil/Families/LoadsStores.lean`), the numeric instructions
+(`Codicil/Families/Numeric.lean`), the instructions on objects and addresses
+(`Codicil/Families/Objects.lean`), the branches and the other transfers of control but for `leave`
+(`Codicil/Families/Branches.lean`), and `call` and `callvirt` (`Codicil/Groups/Calls.lean`). They are not
+among the operations here: their clauses are listed, and each rule is run in its own module. The examples
+at the end put the lines on the prefixes in front of some of them, as the rule for an instruction puts
+them in front of an operation. No definition does so for the whole slice.
 
 Agreement between the checker and the rules is an instance of the theorems of
 `Codicil.Tree`, which hold for every rule.
@@ -90,49 +92,41 @@ namespace Codicil
 
 /-! ## Instructions -/
 
-/-- A prefix. `constrained.` carries its type token. -/
-inductive Prefix where
-  | volatile
-  | constrained (thisType : Nat)
-  deriving DecidableEq, Repr
-
 /-- The decoded instructions written so far. Short and long encodings decode to
 the same value: `ldloc.0`, `ldloc.s 0` and `ldloc 0` are all `ldloc 0`. The exception is
 `leave`, which keeps its form, since the form limits the offset. -/
 inductive Op where
   | ldloc (index : Nat)
-  | call (token : Nat)
-  | callvirt (token : Nat)
   | leave (form : Branches.OffsetForm) (offset : Int)
   deriving DecidableEq, Repr
 
 /-- An instruction with its prefixes. "An instruction having one or more prefixes
 introduces only one instruction that begins at the first byte of the first
-instruction prefix" (§III.1.7.1). -/
+instruction prefix" (§III.1.7.1). The prefixes are listed in the order they stand. -/
 structure Instr where
-  prefixes : List Prefix
+  prefixes : List Slice.Prefix
   op : Op
   deriving DecidableEq, Repr
 
+/-- The family of an operation, by the name that the rule on the list of prefixes has for it. -/
+def Op.follower : Op → Slice.Follower
+  | .ldloc _ => .ldloc
+  | .leave _ _ => .leave
+
 /-! ## What the rules read
 
-All of it is input. The fields about types are questions the shared definitions
-answer; nothing here says what the answers are. -/
+All of it is input. The field `intermediate` is a question the shared definitions
+answer; nothing here says what the answer is. -/
 
 structure Env (Ty : Type) where
   intermediate : Ty → Ty
-  boxed : Ty → Ty
-  pointee : Ty → Option Ty
-  VerifierAssignableTo : Ty → Ty → Prop
-  decVerifierAssignable : DecidableRel VerifierAssignableTo
   /-- The types of the method's local variables, from the locals signature. -/
   locals : List Ty
   /-- The `localsinit` flag of the method header. -/
   localsInit : Bool
-  /-- What a metadata token refers to, when it refers to a type. -/
-  typeOf : Nat → Option Ty
-  /-- What a metadata token refers to, when it refers to a method. -/
-  callee : Nat → Option (Calls.Callee Ty)
+  /-- What a metadata token refers to, when it refers to a type. The rule on the list of prefixes
+  reads it for `constrained.`. -/
+  typeOf : Nat → Option Types.Ty
   /-- The addresses at which the instructions of this method begin. -/
   code : Exceptions.Code
   /-- The method's exception table. -/
@@ -142,8 +136,6 @@ structure Env (Ty : Type) where
   interior : List Nat
   /-- The address of the instruction after the one at an address. -/
   nextOf : Nat → Nat
-
-attribute [instance] Env.decVerifierAssignable
 
 /-- What `leave` reads, at address `pc`. -/
 def Env.site {Ty : Type} (E : Env Ty) (pc : Nat) : Branches.Site Nat where
@@ -165,11 +157,8 @@ inductive FindingId where
   | numeric (f : Numeric.FindingId)
   | objects (f : Objects.FindingId)
   | branches (f : Branches.FindingId)
-  | call (f : Call.FindingId)
-  | callvirt (f : Callvirt.FindingId)
   | leave (f : Leave.FindingId)
   | ldind (f : Ldind.FindingId)
-  | constrained (f : Constrained.FindingId)
   | augments (f : Augments.FindingId)
   | unowned (f : Unowned.FindingId)
   | exceptions (f : Exceptions.FindingId)
@@ -206,6 +195,11 @@ def FindingId.ofBranchesCited : Branches.Cited → FindingId
   | .shared f => .ofCited f
   | .exceptions f => .exceptions f
 
+/-- A finding that a clause of `call` or `callvirt` cites, under the module that states it. -/
+def FindingId.ofCallsCited : Calls.Cited → FindingId
+  | .own f => .calls f
+  | .objects f => .ofObjectsCited f
+
 /-- The findings of the library, in parts: those of each group of shared clauses,
 of each family, of the augments document, those no module owns yet, and those of
 the shared definitions of exception handling and of the types. The
@@ -220,11 +214,8 @@ def findingParts : List (List FindingId) :=
   , (Findings.all (F := Numeric.FindingId)).map .numeric
   , (Findings.all (F := Objects.FindingId)).map .objects
   , (Findings.all (F := Branches.FindingId)).map .branches
-  , (Findings.all (F := Call.FindingId)).map .call
-  , (Findings.all (F := Callvirt.FindingId)).map .callvirt
   , (Findings.all (F := Leave.FindingId)).map .leave
   , (Findings.all (F := Ldind.FindingId)).map .ldind
-  , (Findings.all (F := Constrained.FindingId)).map .constrained
   , (Findings.all (F := Augments.FindingId)).map .augments
   , (Findings.all (F := Unowned.FindingId)).map .unowned
   , (Findings.all (F := Exceptions.FindingId)).map .exceptions
@@ -239,11 +230,8 @@ instance : Findings FindingId where
     | .numeric f => Findings.info f
     | .objects f => Findings.info f
     | .branches f => Findings.info f
-    | .call f => Findings.info f
-    | .callvirt f => Findings.info f
     | .leave f => Findings.info f
     | .ldind f => Findings.info f
-    | .constrained f => Findings.info f
     | .augments f => Findings.info f
     | .unowned f => Findings.info f
     | .exceptions f => Findings.info f
@@ -309,18 +297,18 @@ inductive Clause where
   | callvirt (c : Callvirt.Clause)
   | leave (c : Leave.Clause)
   | ldind (c : Ldind.Clause)
-  | constrained (c : Constrained.Clause)
   deriving DecidableEq, Repr
 
-/-- The clauses on the lines that the list of prefixes adds to a rule. -/
+/-- The clauses of the rule on the list of prefixes. All but the last, `record`, stand on the lines
+that the list adds to the rule for an instruction. -/
 def prefixClauses : List Clause := (Clauses.all (C := Prefixes.Clause)).map .prefixes
 
 /-- The clauses of one family, named as clauses of an instruction. -/
 def Clause.of {C F : Type} [Clauses C F] (emb : C → Clause) : List Clause :=
   (Clauses.all (C := C)).map emb
 
-/-- The clauses of the library, in parts: those of the prefix lines, and those of
-each family. -/
+/-- The clauses of the library, in parts: those of the rule on
+the list of prefixes, and those of each family. -/
 def clauseParts : List (List Clause) :=
   [ prefixClauses
   , Clause.of .ldloc
@@ -379,8 +367,7 @@ def clauseParts : List (List Clause) :=
   , Clause.of .call
   , Clause.of .callvirt
   , Clause.of .leave
-  , Clause.of .ldind
-  , Clause.of .constrained ]
+  , Clause.of .ldind ]
 
 instance : Clauses Clause FindingId where
   info
@@ -438,135 +425,41 @@ instance : Clauses Clause FindingId where
     | .rethrow c => (Clauses.info c).map .ofBranchesCited
     | .endfilter c => (Clauses.info c).map .ofBranchesCited
     | .endfinally c => (Clauses.info c).map .ofBranchesCited
-    | .call c => (Clauses.info c).map (WithGroup.elim FindingId.calls FindingId.call)
-    | .callvirt c => (Clauses.info c).map (WithGroup.elim FindingId.calls FindingId.callvirt)
+    | .call c => (Clauses.info c).map .ofCallsCited
+    | .callvirt c => (Clauses.info c).map .ofCallsCited
     | .leave c =>
       (Clauses.info c).map (WithGroup.elim FindingId.ofBranchesCited FindingId.leave)
     | .ldind c => (Clauses.info c).map .ofObjectsCited
-    | .constrained c =>
-      (Clauses.info c).map (WithGroup.elim FindingId.calls FindingId.constrained)
   all := clauseParts.flatten
 
 /-! ## The rule for an instruction without its prefix lines -/
 
-/-- What the prefix lines stand in front of: the operation's own rule, or, for a
-`callvirt` with a `constrained.` prefix, the rule for `constrained. callvirt`
-with the prefix's type token and the method token. -/
-inductive Base where
-  | plain (op : Op)
-  | constrainedCallvirt (thisType method : Nat)
-  deriving DecidableEq, Repr
-
-/-- The type token of the last `constrained.` prefix, if there is one. -/
-def constrainedToken : List Prefix → Option Nat
-  | [] => none
-  | .constrained t :: rest => (constrainedToken rest).or (some t)
-  | .volatile :: rest => constrainedToken rest
-
-def Instr.base (i : Instr) : Base :=
-  match i.op, constrainedToken i.prefixes with
-  | .callvirt method, some thisType => .constrainedCallvirt thisType method
-  | op, _ => .plain op
-
 def Op.shape : Op → Shape Clause
   | .ldloc _ => Ldloc.shape.map .ldloc
-  | .call _ => Call.shape.map .call
-  | .callvirt _ => Callvirt.shape.map .callvirt
   | .leave _ _ => Leave.shape.map .leave
 
-def Base.shape : Base → Shape Clause
-  | .plain op => op.shape
-  | .constrainedCallvirt _ _ => Constrained.shape.map .constrained
-
 section
-variable {Ty : Type} [DecidableEq Ty] (E : Env Ty)
+variable {Ty : Type} (E : Env Ty)
 
 /-- The rule for an operation without prefixes, at address `pc`, in state `s`. -/
 def opRule (pc : Nat) (s : State Ty) : (op : Op) → Rule Clause (Succ Ty) op.shape
   | .ldloc n => (Ldloc.rule E.intermediate E.locals E.localsInit n s).map Clause.ldloc
-  | .call token =>
-    (Call.rule E.pointee E.VerifierAssignableTo E.intermediate (E.callee token) s).map Clause.call
-  | .callvirt token =>
-    (Callvirt.rule E.pointee E.VerifierAssignableTo E.intermediate (E.callee token) s).map
-      Clause.callvirt
   | .leave form offset => (Leave.rule form offset (E.site pc) s).map Clause.leave
 
-def baseRule (pc : Nat) (s : State Ty) : (b : Base) → Rule Clause (Succ Ty) b.shape
-  | .plain op => opRule E pc s op
-  | .constrainedCallvirt thisType method =>
-    (Constrained.rule E.pointee E.VerifierAssignableTo E.intermediate E.boxed (E.typeOf thisType)
-      (E.callee method) s).map Clause.constrained
-
 end
-
-/-! ## The prefix lines -/
-
-/-- May `volatile.` precede the operation (§III.2.6)? None of the operations here is on the list
-of that section. Of the instructions with a rule, `ldind`, `stind`, `ldobj`, `stfld` and `ldsfld`
-are, and their rules are stated over the types of `Codicil/Types/`. -/
-def Op.volatileMayPrecede : Op → Bool
-  | .ldloc _ | .call _ | .callvirt _ | .leave _ _ => false
-
-/-- May `constrained.` precede the operation? Only `callvirt`, of the forms
-written so far. -/
-def Op.constrainedMayPrecede : Op → Bool
-  | .callvirt _ => true
-  | _ => false
-
-def Prefix.isConstrained : Prefix → Bool
-  | .constrained _ => true
-  | .volatile => false
-
-def Instr.volatiles (i : Instr) : Nat := i.prefixes.count .volatile
-
-def Instr.constraineds (i : Instr) : Nat := i.prefixes.countP Prefix.isConstrained
-
-def Instr.hasVolatile (i : Instr) : Bool := decide (0 < i.volatiles)
-
-def Instr.hasConstrained (i : Instr) : Bool := decide (0 < i.constraineds)
-
-/-- The prefix lines, for an instruction that has `volatile.` (`v`), or
-`constrained.` (`c`), or both. -/
-def prefixShape : (v c : Bool) → Shape Clause → Shape Clause
-  | false, false, sh => sh
-  | true, false, sh =>
-    Prefixes.kindShape .prefixes .volatile <|
-    .note (.prefixes .transparent) sh
-  | false, true, sh =>
-    Prefixes.kindShape .prefixes .constrained sh
-  | true, true, sh =>
-    Prefixes.kindShape .prefixes .volatile <|
-    Prefixes.kindShape .prefixes .constrained <|
-    .test (.prefixes .together) <|
-    .note (.prefixes .transparent) sh
-
-def prefixRule {σ : Type} (i : Instr) :
-    (v c : Bool) → {sh : Shape Clause} → Rule Clause σ sh → Rule Clause σ (prefixShape v c sh)
-  | false, false, _, r => r
-  | true, false, _, r =>
-    Prefixes.kindLines Clause.prefixes .volatile i.op.volatileMayPrecede i.volatiles <|
-    Prefixes.transparentLine Clause.prefixes r
-  | false, true, _, r =>
-    Prefixes.kindLines Clause.prefixes .constrained i.op.constrainedMayPrecede i.constraineds r
-  | true, true, _, r =>
-    Prefixes.kindLines Clause.prefixes .volatile i.op.volatileMayPrecede i.volatiles <|
-    Prefixes.kindLines Clause.prefixes .constrained i.op.constrainedMayPrecede i.constraineds <|
-    -- The standard says of no pair of the prefixes written so far that they can be combined.
-    Prefixes.togetherLine Clause.prefixes false <|
-    Prefixes.transparentLine Clause.prefixes r
 
 /-! ## The rule for an instruction, and the checker -/
 
 /-- The shape of the rule for an instruction with its prefixes. -/
 def Instr.shape (i : Instr) : Shape Clause :=
-  prefixShape i.hasVolatile i.hasConstrained i.base.shape
+  Prefixes.linesShape .prefixes i.op.shape
 
 section
-variable {Ty : Type} [DecidableEq Ty] (E : Env Ty)
+variable {Ty : Type} (E : Env Ty)
 
 /-- The rule for an instruction with its prefixes, at address `pc`, in state `s`. -/
 def rule (pc : Nat) (i : Instr) (s : State Ty) : Rule Clause (Succ Ty) i.shape :=
-  prefixRule i i.hasVolatile i.hasConstrained (baseRule E pc s i.base)
+  Prefixes.lines Clause.prefixes E.typeOf i.prefixes i.op.follower (opRule E pc s i.op)
 
 /-- `Accepted E pc i s σ`: instruction `i` at address `pc`, in state `s`, is
 accepted, with successors `σ`. -/
@@ -592,7 +485,7 @@ end
 Each is an instance of a theorem proved once in `Codicil.Tree`. -/
 
 section
-variable {Ty : Type} [DecidableEq Ty] {E : Env Ty} {pc : Nat} {i : Instr} {s : State Ty}
+variable {Ty : Type} {E : Env Ty} {pc : Nat} {i : Instr} {s : State Ty}
 
 /-- **Agreement on acceptance.** -/
 theorem step_ok_iff {σ : Succ Ty} : Accepted E pc i s σ ↔ step E pc i s = .ok σ :=
@@ -624,128 +517,196 @@ end
 
 /-! ## Examples
 
-These run the checker on instructions with prefixes, over a toy type system, and
-Lean's kernel checks each by evaluation. A passing example shows only that the
-checker agrees with what its author expected. -/
+These run the checker on instructions with prefixes. Lean's kernel checks each by evaluation. A passing
+example shows only that the checker agrees with what its author expected.
+
+The operations run over a type system of two types. The rules that are stated over the types of
+`Codicil/Types/` are not operations of `Op`: for them the lines on the prefixes are put in front of the
+family's rule here (`prefixed`), as `rule` does for an operation, and run on the program
+`Siblings.program` of `Codicil/Types/Laws.lean`. A stack is written top first. -/
 
 namespace Instr.Examples
 
 inductive Toy where
-  | int32 | object | string | value
-  | byref (pointee : Toy)
+  | int32 | object
   deriving DecidableEq, Repr
 
-/-- A toy relation: a type to itself, and `string` to `object`. -/
-def ToyAssignable (t u : Toy) : Prop := t = u ∨ (t = .string ∧ u = .object)
+/-- Token 1 names the value type of `Siblings.program`, and token 2 the class `left`. No other names a
+type. -/
+def typeOf : Nat → Option Types.Ty
+  | 1 => some Numeric.Examples.value
+  | 2 => some Types.Siblings.left
+  | _ => none
 
-instance : DecidableRel ToyAssignable := fun t u => by unfold ToyAssignable; infer_instance
-
-/-- An instance method on `object` that takes `(int32)`. -/
-def onObject : Calls.Callee Toy :=
-  { owner := .object, this := some .object, params := [.int32], ret := none
-    accessible := true, abstract := false }
-
-/-- Token 1 names the value type, and token 2 the method on `object`. -/
 def E : Env Toy where
   intermediate := id
-  boxed
-    | .value => .object
-    | t => t
-  pointee
-    | .byref t => some t
-    | _ => none
-  VerifierAssignableTo := ToyAssignable
-  decVerifierAssignable := inferInstance
   locals := [.int32]
   localsInit := true
-  typeOf
-    | 1 => some .value
-    | _ => none
-  callee
-    | 2 => some onObject
-    | _ => none
+  typeOf := typeOf
   code := ⟨List.range 8, 8⟩
   table := []
   interior := []
   nextOf pc := pc + 1
 
-/-- The checker on an instruction with the given prefixes; the stack is written
-top first. -/
-def run (prefixes : List Prefix) (op : Op) (stack : List Toy) : Result Clause (Succ Toy) :=
+/-- The checker on an instruction with the given prefixes. -/
+def run (prefixes : List Slice.Prefix) (op : Op) (stack : List Toy) : Result Clause (Succ Toy) :=
   step E 0 ⟨prefixes, op⟩ ⟨stack⟩
 
-def shapeOf (prefixes : List Prefix) (op : Op) : Shape Clause := Instr.shape ⟨prefixes, op⟩
+def shapeOf (prefixes : List Slice.Prefix) (op : Op) : Shape Clause := Instr.shape ⟨prefixes, op⟩
 
-/-- The rule for `ldind.i4` with `volatile.` in front `n` times, on the stack given. The rule for
-`ldind` is stated over the types of `Codicil/Types/`, so it is not an operation of `Op`; the prefix
-lines are those of `prefixRule`. -/
-def volatileLdind (n : Nat) (addr : Types.Ty)
-    (d : Objects.Decides Types.Siblings.program .working .assign ((some addr).bind Objects.points)
-      (some Numeric.int32) := by exact Objects.Examples.pair) :
-    Rule Clause (Succ Types.Ty) (prefixShape true false (Ldind.shape.map .ldind)) :=
-  Prefixes.kindLines Clause.prefixes .volatile true n <|
-  Prefixes.transparentLine Clause.prefixes
-    ((@Ldind.rule Types.Siblings.program .working .i4 ⟨[addr]⟩ d).map Clause.ldind)
+/-! ### Operations -/
 
-/-- int32&. -/
-def int32Ref : Types.Ty := .byref Numeric.int32
+-- With no prefix the lines ask nothing.
+example : run [] (.ldloc 0) [] = .ok (.fallThrough ⟨[.int32]⟩) := by decide
+example (op : Op) (s : State Toy) : step E 0 ⟨[], op⟩ s = (opRule E 0 s op).run :=
+  Prefixes.lines_nil _ _ _ _
 
--- volatile. ldind.i4: the prefix changes nothing about the stack.
-example : (volatileLdind 1 int32Ref).run = .ok (.fallThrough ⟨[Numeric.int32]⟩) := by decide
-
--- That acceptance rests on the findings whose other readings reject something the working choice
--- accepts: among them the one about ldind's "consistent with the type of the pointer", and the one
--- about unmanaged pointers. The other findings its clauses cite have readings that would accept
--- more, or change only a verdict.
-example : (volatileLdind 1 int32Ref).run.restsOn (prefixShape true false (Ldind.shape.map .ldind))
-    = [ .numeric .unmanagedKind, .ldind .consistentUse, .ldind .unmanagedPointer
-      , .types .reducedItself, .objects .pastEnd ] := by decide
-example : (volatileLdind 1 int32Ref).run.basis (prefixShape true false (Ldind.shape.map .ldind))
-    = .workingChoice := by decide
-
--- A repeated prefix: invalid, by a working choice under the finding on repetition.
-example : (volatileLdind 2 int32Ref).run.failed = [.prefixes (.once .volatile)] := by decide
-example : (volatileLdind 2 int32Ref).run.verdict? = some .invalid := by decide
-example : (volatileLdind 2 int32Ref).run.restsOn (prefixShape true false (Ldind.shape.map .ldind))
-    = [.prefixes .repeated] := by decide
-
--- volatile. before an instruction it may not precede.
+-- volatile. and constrained. before an instruction they may not precede.
 example :
     (run [.volatile] (.ldloc 0) []).failed = [.prefixes (.permitted .volatile)] := by
   decide
 example :
     (run [.volatile] (.ldloc 0) []).restsOn (shapeOf [.volatile] (.ldloc 0))
       = [.prefixes .shallOrShould] := by decide
-
--- constrained. callvirt, on a stack that callvirt alone rejects.
-example :
-    run [.constrained 1] (.callvirt 2) [.int32, .byref .value] = .ok (.fallThrough ⟨[]⟩) := by
-  decide
-example : (run [] (.callvirt 2) [.int32, .byref .value]).failed ≠ [] := by decide
-
--- constrained. before an instruction it may not precede, and constrained. twice.
 example :
     (run [.constrained 1] (.ldloc 0) []).failed
       = [.prefixes (.permitted .constrained)] := by decide
-example :
-    (run [.constrained 1, .constrained 1] (.callvirt 2) [.int32, .byref .value]).failed
-      = [.prefixes (.once .constrained)] := by decide
 
--- Two different prefixes. volatile. may not precede callvirt, and the standard
--- says of no two of the prefixes written that they can be combined.
-example :
-    (run [.volatile, .constrained 1] (.callvirt 2) [.int32, .byref .value]).failed
-      = [.prefixes (.permitted .volatile), .prefixes .together] := by decide
+example : (run [.volatile] (.leave .short 5) []).failed = [.prefixes (.permitted .volatile)] := by decide
+
+-- A clause of the list and one of the operation are both reported.
+example : (run [.tail] (.ldloc 1) []).failed
+    = [.prefixes (.permitted .tail), .ldloc .index] := by decide
 
 -- leave reads the instructions of the method through the rule for an instruction: from the address 0
 -- to 6, and to 8, where none begins.
 example : run [] (.leave .short 5) [.int32] = .ok (.branchTo 6 ⟨[]⟩) := by decide
 example : (run [] (.leave .short 7) [.int32]).failed = [.leave .target] := by decide
 
+/-! ### The lines in front of the rules of other families -/
+
+open Types.Siblings (left root program)
+
+/-- The rule `r` of a family, with the prefixes `ps` on an instruction of the family `f`. -/
+def prefixed {sh : Shape Clause} (ps : List Slice.Prefix) (f : Slice.Follower)
+    (r : Rule Clause (Succ Types.Ty) sh) : Rule Clause (Succ Types.Ty) (Prefixes.linesShape .prefixes sh) :=
+  Prefixes.lines Clause.prefixes typeOf ps f r
+
+/-- int32&. -/
+def int32Ref : Types.Ty := .byref Numeric.int32
+
+/-- ldind.i4 with the prefixes, on an int32&. -/
+def ldind (ps : List Slice.Prefix) :
+    Rule Clause (Succ Types.Ty) (Prefixes.linesShape .prefixes (Ldind.shape.map .ldind)) :=
+  prefixed ps .ldind
+    ((@Ldind.rule program .working .i4 ⟨[int32Ref]⟩ Objects.Examples.pair).map Clause.ldind)
+
+/-- What an ldind.i4 leaves. -/
+def loaded : Result Clause (Succ Types.Ty) := .ok (.fallThrough ⟨[Numeric.int32]⟩)
+
+-- volatile. and unaligned. change nothing about the stack: each alone, and both in both orders.
+example : (ldind [.volatile]).run = loaded := by decide
+example : (ldind [.unaligned 1]).run = loaded := by decide
+example : (ldind [.unaligned 1, .volatile]).run = loaded := by decide
+example : (ldind [.volatile, .unaligned 1]).run = loaded := by decide
+
+-- That acceptance rests on the findings whose other readings reject something the working choice
+-- accepts: those of the lines on the prefixes, and those of ldind, among them the one about its
+-- "consistent with the type of the pointer", and the one about unmanaged pointers.
+example : (ldind [.volatile]).run.restsOn (Prefixes.linesShape .prefixes (Ldind.shape.map .ldind))
+    = [ .prefixes .diagram, .prefixes .alignmentDuty, .prefixes .unmanagedGloss
+      , .numeric .unmanagedKind, .ldind .consistentUse, .ldind .unmanagedPointer
+      , .types .reducedItself, .objects .pastEnd ] := by decide
+example : (ldind [.volatile]).run.basis (Prefixes.linesShape .prefixes (Ldind.shape.map .ldind))
+    = .workingChoice := by decide
+
+-- A repeated prefix: invalid, by a working choice under the finding on repetition.
+example : (ldind [.volatile, .volatile]).run.failed = [.prefixes (.once .volatile)] := by decide
+example : (ldind [.volatile, .volatile]).run.verdict? = some .invalid := by decide
+example : (ldind [.volatile, .volatile]).run.restsOn
+      (Prefixes.linesShape .prefixes (Ldind.shape.map .ldind))
+    = [.prefixes .repeated] := by decide
+
+/-- stfld of an int32 to an instance field of `left`, with the prefixes. -/
+def stfld (ps : List Slice.Prefix) :
+    Rule Clause (Succ Types.Ty) (Prefixes.linesShape .prefixes (Stfld.shape.map .stfld)) :=
+  prefixed ps .stfld
+    ((@Stfld.rule program .working .fieldRef (some Stfld.Examples.plain) false false false false
+      ⟨[Numeric.int32, left]⟩ Objects.Examples.pair Objects.Examples.pair
+      Objects.Examples.pair).map Clause.stfld)
+
+-- no. nullcheck before stfld: correct, and unverifiable. no. rangecheck is invalid there.
+example : (stfld []).run = .ok (.fallThrough ⟨[]⟩) := by decide
+example : (stfld [.no 4]).run.failed = [.prefixes .noVerifiable] := by decide
+example : (stfld [.no 4]).run.verdict? = some .unverifiable := by decide
+example : (stfld [.no 2]).run.failed = [.prefixes (.permitted .no), .prefixes .noVerifiable] := by decide
+example : (stfld [.no 2]).run.verdict? = some .invalid := by decide
+
+/-- callvirt with the prefixes, of a virtual method of System.Object that takes an int32, on an int32
+above a managed pointer to the value type. The rule reads the record of the prefixes. -/
+def callvirt (ps : List Slice.Prefix)
+    (t : (Prefixes.record typeOf ps).constrained = none →
+      Objects.Decides program .working (Objects.verifies .working)
+        ((Calls.receiver Callvirt.Examples.ofObject
+          [Numeric.int32, .byref Numeric.Examples.value]).map Calls.seen)
+        (Calls.thisSig Callvirt.Examples.ofObject) := by exact fun h => absurd h (by decide))
+    (b : ∀ (t : {t // t ∈ (Prefixes.record typeOf ps).constrained})
+        (u : {u // u ∈ Callvirt.comparedWith Callvirt.Examples.ofObject}),
+        Decidable (Types.VerifierIn program .working
+          (Callvirt.compared Objects.Examples.nullable Callvirt.Examples.ofObject.owner t.val)
+          u.val) := by
+      first
+        | exact Callvirt.Examples.forTwo (Objects.Examples.settled (by decide))
+        | exact fun t => nomatch t.property) :
+    Rule Clause (Succ Types.Ty) (Prefixes.linesShape .prefixes (Callvirt.shape.map .callvirt)) :=
+  prefixed ps .callvirt
+    ((Callvirt.rule program .working Objects.Examples.nullable (Prefixes.record typeOf ps)
+      (some Callvirt.Examples.ofObject) Call.Examples.beforeRet false false
+      ⟨[Numeric.int32, .byref Numeric.Examples.value]⟩
+      (Callvirt.Examples.forCallee
+        ⟨⟨fun _ => Objects.Examples.settled (by decide), t,
+          Newobj.Examples.settledEach _ _ (by decide)⟩, b⟩)).map Clause.callvirt)
+
+-- constrained. callvirt, on a stack that callvirt alone rejects.
+example : (callvirt [.constrained 1]).run = .ok (.fallThrough ⟨[]⟩) := by decide
+example : (callvirt [] (t := fun _ => Call.Examples.thisApart (Callvirt.Examples.byref_not_root _))).run.failed
+    = [.callvirt (.calls .thisCorrect), .callvirt (.calls .thisVerifiable)] := by decide
+
+-- constrained. twice; an operand that names no type, after which callvirt is judged as it is alone.
+example : (callvirt [.constrained 1, .constrained 1]).run.failed
+    = [.prefixes (.once .constrained)] := by decide
+example : (callvirt [.constrained 3]
+      (t := fun _ => Call.Examples.thisApart (Callvirt.Examples.byref_not_root _))).run.failed
+    = [.prefixes .thisType, .callvirt (.calls .thisCorrect), .callvirt (.calls .thisVerifiable)] := by
+  decide
+
+-- Two different prefixes that the standard does not say can be combined: volatile., which may not
+-- precede callvirt, with constrained.; and tail. with constrained., each of which may.
+example : (callvirt [.volatile, .constrained 1]).run.failed
+    = [.prefixes (.permitted .volatile), .prefixes .together] := by decide
+example : (callvirt [.tail, .constrained 1]).run.failed
+    = [.prefixes .together, .callvirt (.calls .tailPointers)] := by decide
+
 -- The order in which the prefixes stand is not read.
-example :
-    run [.constrained 1, .volatile] (.callvirt 2) [.int32, .byref .value]
-      = run [.volatile, .constrained 1] (.callvirt 2) [.int32, .byref .value] := by decide
+example : (callvirt [.constrained 1, .volatile]).run = (callvirt [.volatile, .constrained 1]).run := by
+  decide
+
+/-- call with the prefixes, of a static method that takes nothing and returns nothing, in the method that
+`c` describes. -/
+def call (ps : List Slice.Prefix) (c : Calls.Caller Nat)
+    (r : (Prefixes.record typeOf ps).tail = true →
+      Decidable (Types.Holds program .working (.assign .void c.returns)) := by
+        exact fun _ => Objects.Examples.settled (by decide)) :
+    Rule Clause (Succ Types.Ty) (Prefixes.linesShape .prefixes (Call.shape.map .call)) :=
+  prefixed ps .call
+    ((Call.rule program .working (Prefixes.record typeOf ps) false (some (Call.Examples.static [])) c
+      false false ⟨[]⟩
+      (Call.Examples.forMethod ⟨r, fun _ => Objects.Examples.noFirst, ()⟩)).map Clause.call)
+
+-- tail. before call: accepted with a ret after it, and invalid without.
+example : (call [.tail] Call.Examples.beforeRet).run = .ok (.fallThrough ⟨[]⟩) := by decide
+example : (call [.tail] Call.Examples.site).run.failed = [.call (.calls .tailRet)] := by decide
+example : (call [] Call.Examples.site).run = .ok (.fallThrough ⟨[]⟩) := by decide
 
 end Instr.Examples
 

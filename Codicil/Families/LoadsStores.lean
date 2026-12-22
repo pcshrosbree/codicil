@@ -318,7 +318,7 @@ def FindingId.info : FindingId → Finding
         verifiable, only the native int passed to a byref. The table is informative, and the \
         augments document says that §III.1.6 does not match existing practice. Finding F-001 \
         asks the same of the parallel sentences on call and callvirt, and its working choice \
-        is the other reading: a wrong argument makes a call unverifiable. The sentence for \
+        is the one taken here: a wrong argument makes a call invalid. The sentence for \
         call opens \"Unlike Verified CIL\"; the one for callvirt opens as this one does, \"In \
         addition to the arguments types allowed by Verified CIL\". So the opening words do \
         not set starg apart from the calls, and the two findings should be ruled on together."

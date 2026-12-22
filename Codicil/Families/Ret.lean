@@ -14,8 +14,8 @@ makes the instruction unverifiable. For a method that returns void the stack mus
 pointer, a typed reference or a value of another byref-like type (finding F-210). Whether the return
 type is a byref-like type other than the typed reference is an input about the declared type, as the
 types of the library do not tell. The first sentence of §III.1.8.1.2.1 that the clause cites also
-says that the call of such a method is not verifiable. That is for the rules for the calls (the batch
-`calls-prefixes`), and not for this one.
+says that the call of such a method is not verifiable. That is for the rules for the calls
+(`Codicil/Groups/Calls.lean`), and not for this one.
 
 Verifier-assignable-to is `VerifierIn` of `Codicil/Types/Relations.lean`, under the reading the rule
 is given. The rule takes a decision of it for the value it finds and the return type. The clause that
