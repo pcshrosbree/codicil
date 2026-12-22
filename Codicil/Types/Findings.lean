@@ -197,7 +197,8 @@ def FindingId.info : FindingId → Finding
         The sentence of §II.9.11 is about the generic arguments an instantiation supplies, \
         and is not confined to a boxed generic parameter; the augments document amends its \
         paragraph and keeps the word."
-      workingChoice := "No: a boxed generic parameter is verifier-assignable-to its constraints \
+      workingChoice := "No: a boxed generic parameter is verifier-assignable-to each of its \
+        constraints that is its own verification type, \
         by rule 8, and assignable-to only itself (`boxed_param_not_assignable`, proved for a \
         constraint that is its own verification type). §I.8.7.3 defines assignable-to on \
         location types, and a boxed type occurs only on the stack. If assignable-to already \
@@ -522,13 +523,14 @@ def FindingId.info : FindingId → Finding
         defaults to inheriting from System.Object\"; it does not say that this default is a \
         declared constraint. Both authors raised the question and answered alike; neither \
         cited that sentence."
-      workingChoice := "No: boxed X is verifier-assignable-to its declared type constraints, \
+      workingChoice := "No: besides itself, boxed X is verifier-assignable-to those of its \
+        declared type constraints that are their own verification types, as a class or an \
+        interface is, \
         and to what they are verifier-assignable-to, only. The special constraints name no \
         target, and the default of §II.9.11 is not read as a declared constraint. What a \
         program gives as the constraints of a parameter is input (`Program.constraints`). \
-        That boxed X is verifier-assignable-to a declared constraint holds where the \
-        constraint is its own verification type, as a class or an interface is; finding \
-        F-031 says what rule 8 gives for one that is not."
+        Finding F-031 says what rule 8 gives for a constraint that is not its own \
+        verification type."
       alternatives :=
         [ { reading := "Boxed X is always verifier-assignable-to System.Object, as the default of \
               §II.9.11 suggests, and to System.ValueType under a value-type constraint. A value \

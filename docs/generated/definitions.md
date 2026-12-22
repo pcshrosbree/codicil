@@ -1311,9 +1311,10 @@ theorem vector_compatible_general_vectorsInRule6 (p : Program) (v : Ty) :
 **Written by.** Two blind authors: each drafted the definition from the sources without seeing the other's draft, and the two drafts were reconciled.
 
 ```lean
-/-- Finding F-031, working choice: a boxed generic parameter is not assignable-to its
-constraint, though it is verifier-assignable-to it by rule 8 where the constraint is its
-own verification type, and the rule of author 2's reading relates the two. -/
+/-- Finding F-031, working choice. Take a constraint of a generic parameter that is its own
+verification type and is not the boxed parameter itself. The boxed parameter is not
+assignable-to it; it is verifier-assignable-to it, by rule 8; and the rule of author 2's
+reading relates the two. -/
 theorem boxed_param_not_assignable (p : Program) (n : Nat) (u : Ty) (hu : u ∈ p.constraints n)
     (hv : verification u = u) (hne : u ≠ .boxed (.param n)) :
     ¬ Assignable p (.boxed (.param n)) u ∧ Verifier p (.boxed (.param n)) u ∧
