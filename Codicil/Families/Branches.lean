@@ -331,7 +331,9 @@ def FindingId.info : FindingId → Finding
             effect := .verdictOnly }
         , { reading := "The same division, as author 2's draft states it, with what follows for a \
               generic parameter X: a value of type boxed X returned as a constraint of X that is \
-              its own verification type, int8 for example, is rejected, as invalid, although the \
+              its own verification type and is not a reference type, int8 for example, is \
+              rejected, as invalid, since boxed X is an object reference and the constraint is \
+              not, although the \
               relation verifier-assignable-to holds (\"a boxed generic parameter is \
               assignable-to\" its constraint types, §III.1.8.1.1). That it holds rests on the \
               working choice of finding F-040, and finding F-031 has the case of a constraint \
