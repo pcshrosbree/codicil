@@ -3,12 +3,12 @@
 > **TL;DR:** Two authors independently wrote the rules for nine families of arithmetic,
 > bitwise, shift, comparison and conversion instructions, from the text of ECMA-335. Their
 > rules give the same answer for every pair of ordinary stack types. They differ on a method
-> pointer as an operand (question D), and in how they read one box of a table for `cgt.un`,
-> which has no rule yet (question E). Those two questions are put to the maintainer, who has not
-> decided them. Two more differences fall under decisions already made. The rest are
-> differences in the kind of a type, in scope and in form, settled as set out below. The batch
-> records twenty-one findings, twenty of them new. Its clauses cite thirteen of these, and one
-> earlier finding on unmanaged pointers, F-011.
+> pointer as an operand (question D). They also read one box of a table differently, for
+> `cgt.un`, an instruction that has no rule yet (question E). Those two questions are put to
+> the maintainer, who has not decided them. Two more differences fall under decisions already
+> made. The rest are differences in the kind of a type, in scope and in form, settled as set
+> out below. The batch records twenty-one findings, twenty of them new. Its clauses cite
+> thirteen of these, and one earlier finding on unmanaged pointers, F-011.
 
 This page records how the lead compared and reconciled the two drafts of the batch
 `numeric` (step 4 of the project), by the procedure in [`docs/process.md`](../process.md),
@@ -22,18 +22,19 @@ section 3. The families are `add`, `sub`, `mul`, `and`, `or`, `xor`, `shl`, `ceq
   Neither saw the other's draft. Before the drafts, the lead had written a rule for one of the
   nine families, `add`, as a demonstration of the format. It is called **the third draft**
   here. It has no more weight than either author's draft, and the reconciled rule replaces it.
-- **How the drafts were written.** The confinement of both runs held. The project's advisor
-  audited the records of both and found nothing against either draft. Author 2 reports no
-  departure from its instructions. Author 1 lists its own. It added a module that names types
-  for the examples, and records of what its shared definitions rest on, which the brief did not
-  ask for. It wrote a check of its own in place of one of the library's that it was not given.
-  In quotations it supplied symbols that the text copy of the standard loses, and it
-  paraphrased one passage because the passage contains a word that the project's checks forbid
-  in Lean files.
-- **Kinds of difference.** A difference of *reading* is one where the two rules give
-  different answers on some input. A difference of *verdict* is one where both reject the same
-  input, one as invalid and the other as unverifiable. A difference of *scope* is one where one
-  draft states something that the other leaves out. A difference of *form* changes no answer.
+- **How the drafts were written.** Both authors stayed within their sandboxes. The project's
+  advisor audited the records of both and found nothing against either draft. Author 2 reports
+  no departure from its instructions. Author 1 reports the following departures. It added a
+  module that names types for the examples, and records of what its shared definitions rest on,
+  which the brief did not ask for. It wrote a check of its own in place of one of the library's
+  that it was not given. In quotations it supplied symbols that the text copy of the standard
+  loses, and it paraphrased one passage because the passage contains a word that the project's
+  checks forbid in Lean files.
+- **Kinds of difference.** A difference of *reading* is one where, on some input, one rule
+  accepts and the other rejects, or both accept and push different types. A difference of
+  *verdict* is one where both reject the same input, one as invalid and the other as
+  unverifiable. A difference of *scope* is one where one draft states something that the other
+  leaves out. A difference of *form* changes no answer.
 - **Findings.** Each question the text leaves open is a finding, with a number, the reading
   the library follows meanwhile (its *working choice*) and the other readings recorded for it.
   The new findings of this batch are F-120 to F-139. The one raised earlier is F-007. All are
@@ -41,7 +42,8 @@ section 3. The families are `add`, `sub`, `mul`, `and`, `or`, `xor`, `shl`, `ceq
 - **The six types.** §III.1.5 gives, for each instruction, a table of the operand types it
   accepts. The rows and columns are "the type as tracked by the CLI rather than the more
   detailed types used by tools such as CIL verification". There are six: "int32, int64, native
-  int, F, O, and &". Which of them a type on the stack counts as is called its *kind* here.
+  int, F, O, and &". Here, the *kind* of a type on the stack is the one of these six that it
+  counts as. The kind says which row or column of a table applies to it.
 - **Examples.** Where the page says that an example checks something, the example is in the
   Lean module named, and Lean's kernel evaluates it. An example shows what the rule computes.
   It does not show that the rule reads the standard correctly.
@@ -49,14 +51,15 @@ section 3. The families are `add`, `sub`, `mul`, `and`, `or`, `xor`, `shl`, `ceq
 ## What the two drafts agree on
 
 **The tables.** Both authors transcribed Tables III.2, III.4, III.5, III.6 and III.8 from the
-PDF, since the text copy loses the marks and the shading. The two transcriptions agree with
-the PDF, and so with each other, in every box but one. That box is the one for two object
-references in Table III.4. Author 1 copied it as printed. Author 2 added `cgt.un` to it, on the
-strength of a footnote. That is question E.
+PDF, since the text copy loses the marks and the shading. A shaded box marks a use that is not
+verifiable. The two transcriptions agree with the PDF, and so with each other, in every box but
+one. That box is the one for two object references in Table III.4. Author 1 copied it as
+printed. Author 2 added `cgt.un` to it, on the strength of a footnote. That is question E.
 
 **The rules.** For operands of type `int32`, `int64`, `native int`, F, &, and O, the two drafts
-give the same verdict and push the same type, in all nine families. For `add` the third draft
-agrees with them on all 36 pairs. The two drafts also agree on these points:
+give the same verdict in all nine families, and push the same type where they accept. For
+`add` the third draft agrees with them on all 36 pairs. The two drafts also agree on these
+points:
 
 - `shl` follows Table III.6, although its Correctness paragraph names another table (F-127).
 - The shading of Table III.4 applies to `ceq` (F-128).
@@ -119,9 +122,13 @@ These speak against it:
 - §I.8.9, a note, lists "Pointer types, function pointer types, and value types" apart.
 
 **What each draft says.** Author 1 counts a method pointer as a `native int`. Author 2 gives it
-none of the six types, and makes the instruction invalid by convention C-2
+none of the six types. It makes the instruction invalid by the project's convention C-2, under
+which a use that the sources do not define is invalid
 ([`docs/conventions.md`](../conventions.md)). Each author records the other's reading.
-The third draft does not say.
+The third draft does not say. The two authors of the later batch `branches`, who saw neither
+of these drafts, both count a method pointer as a `native int` where a branch takes an operand.
+So three of the four authors who met the question read it as author 1 does. That is a count of
+readers, and not a passage of the standard.
 
 **An input on which they differ.** `ceq` on two method pointers: accepted for author 1, which
 pushes `int32`, and invalid for author 2. With a managed pointer as the other operand of `add`
@@ -134,23 +141,25 @@ or `ceq`, both reject. Author 1 calls it unverifiable, and author 2 invalid.
    It is not a method pointer.
 2. It is a `native int` for correctness, and every use that option 1 accepts is unverifiable. A
    use that is invalid for a `native int` stays invalid. This accepts less than option 1.
-3. It is none of the six types. Every such use is invalid, by C-2. This accepts the same code
-   as option 2, and classes the rejection differently.
+3. It is none of the six types. Every such use is invalid, by C-2. This rejects the same code
+   as option 2. Where option 2 calls a use unverifiable, option 3 calls it invalid.
 
-**The text each rests on.** Option 1 rests on the first group of passages: the tables are not
-read with verification's types, and the boxes that the three cases of request OR-023 use are not
-shaded. Option 2 rests on those passages for correctness. It takes the sentence of §III.3.41 on
-verification to mean that the value is not a `native int` there. Option 3 rests on the second group. The passage of
-§II.14.5 is a note. No passage says what arithmetic, comparison or conversion of a method
-pointer means. Options 1 and 2 also rest on the constructor of a delegate, where correct CIL
+**The text each rests on.** Option 1 rests on the first group of passages: the tables are
+read with the six types that the CLI tracks, and not with verification's types. It also rests on
+the shading. Observation request OR-023 asks what implementations do in three cases, and the
+boxes that those cases use are not shaded. Option 2 rests on the first group of passages for
+correctness. It takes the sentence of §III.3.41 on verification to mean that the value is not a
+`native int` there. Option 3 rests on the second group. The passage of §II.14.5 is a note.
+No passage says what arithmetic, comparison or conversion of a method pointer means. Options 1 and 2 also rest on the constructor of a delegate, where correct CIL
 passes a method pointer as a `native int`. Whether that carries over to the operand tables is
 the question. §III.4.21 has verification rules of its own for the creation of a delegate, and
 the passages on it say nothing of arithmetic, comparison or conversion.
 
 **Recommendation.** Option 3. The lead first leaned to option 1. The advisor read the passages
-independently and found them ambiguous and not leaning to option 1, and the lead took that
-reading. Convention C-3 is not applied, because C-2 already covers a use that the sources do
-not define. Observation request [OR-023](../../observations/requests/OR-023.md) has cases that
+independently, and found that they are ambiguous and do not lean to option 1. The lead took that
+view. Convention C-3 prefers the reading that accepts less where the text gives no ground to
+choose. It is not applied, because C-2 already covers a use that the sources do not define.
+Observation request [OR-023](../../observations/requests/OR-023.md) has cases that
 separate the three options.
 
 **In the library meanwhile.** Option 3. The clause `operands` of the eight binary families, and
@@ -161,8 +170,9 @@ separate the three options.
 ### Question E. Does the box for two object references admit `cgt.un`? (finding F-134)
 
 **The question.** Table III.4 has a box for two object references. Its list does not name
-`cgt.un`, and its footnote does. Is `cgt.un` allowed there? No rule of this batch, or of the
-first slice, depends on the answer.
+`cgt.un`, and its footnote does. Is `cgt.un` allowed there? No rule of this batch
+depends on the answer. Nor does any rule of the first slice, the first group of instructions the
+project covers.
 
 **The text.** The box lists `beq[.s]`, `bne.un[.s]` and `ceq`, with the mark 2.
 
@@ -198,15 +208,15 @@ only for the instructions listed, and on the words "equality and inequality" of 
 
 **Recommendation.** Option 1. The lead and the advisor both think that the text decides it. The
 footnote is not marked as a note. It also agrees with §III.1.1.4: it explains that `cgt.un` is
-how inequality with null is written. The option settles whether the instruction is admitted, and
-not what it computes. For two object references of which neither is null, §III.3.23 does not say
-what the result means.
+how inequality with null is written. The option settles only whether the instruction is
+admitted. It does not settle what the instruction computes. If neither object reference is null,
+§III.3.23 does not say what the result means.
 
 **In the library meanwhile.** Option 1. The definition `CompareBox.Admits` in
 `Codicil/Tables/Numeric.lean` states it, and an example there checks it. The box keeps the
 printed list and the footnote mark as data. F-134 is not cited by any clause, because no rule
-reads the box for `cgt.un`. The finding also records a narrower reading of the box for two
-managed pointers.
+reads the box for `cgt.un`. The finding also asks whether the ordered comparisons are allowed on
+two managed pointers, and records a narrower reading of the box for them.
 
 ## Part 2. Two differences that existing decisions cover
 
@@ -220,8 +230,8 @@ Author 1 says nothing of the case. The third draft of `add` has no such conditio
 
 **An input on which they differ.** In a constructor, before the base class constructor is
 called: `ldarg.0`, `ldnull`, `ceq`. The `ceq` is unverifiable for author 2 and accepted for
-author 1. In a class, `ceq` is the only one of the nine whose outcome differs. The other eight
-reject an object reference in any case, with the same verdict in both drafts.
+author 1. In a constructor of a class, `ceq` is the only one of the nine whose outcome differs.
+The other eight reject an object reference in any case, with the same verdict in both drafts.
 
 **Why it is covered.** Question A of [the batch `loads-stores`](loads-stores.md) asks what may be
 done with the value. Its option 1 says that every instruction that takes the value as an operand
@@ -237,9 +247,9 @@ With the mark on the reference it is unverifiable. Without the mark it is accept
 
 ### `add` and `sub` on an unmanaged pointer kept as its own type (findings F-123 and F-011)
 
-**What each draft says.** Author 2 has a clause that makes `add` and `sub` unverifiable if an
-operand has an unmanaged pointer type. Author 1 has no such clause, and accepts the operand as a
-`native int`.
+**What each draft says.** Author 2 has a clause that fails for `add` and `sub` if an operand
+has an unmanaged pointer type. That makes the instruction unverifiable, unless another clause
+makes it invalid. Author 1 has no such clause, and accepts the operand as a `native int`.
 
 **An input on which they differ.** `add` of an `int32` to a value of type `int32*`. Author 2
 gives unverifiable. Author 1 accepts it and pushes `native int`. A load leaves the type `int32*` on
@@ -247,12 +257,13 @@ the stack only under one reading of finding F-011. Under the working choice of F
 its remaining reading, the load gives a `native int`, and both drafts accept the `add`.
 
 **Why it is covered.** F-011 stays open for observation, by the maintainer's decision of
-2026-12-21. It already said that the reading which keeps the type makes such an `add`
+2026-12-21. The finding already said that the reading which keeps the type makes such an `add`
 unverifiable, and request [OR-016](../../observations/requests/OR-016.md) has the case. The rules
 take author 2's clause, `addresses`, which rests on §III.1.1.5: "None of these operations is
 allowed in verifiable code." So they now state that effect. The clause reads only the types of
-the two operands, and stands above the clauses on their kinds and on the table. It is therefore
-reported also where one of those makes the instruction invalid.
+the two operands. The rule checks it before the clauses on their kinds and on the table. So a
+failure of `addresses` is reported even where one of those later clauses makes the instruction
+invalid.
 
 **The example.** `Codicil/Families/Add.lean` runs the rule on what a load of an `int32*` gives
 under each of the three readings of F-011. It is accepted under two and unverifiable under the
@@ -260,9 +271,10 @@ third. `Sub.lean` checks the clause for `sub`.
 
 ## Part 3. The kind of a type
 
-Both drafts have a function from the types of the shared definitions to the six kinds. They
-differ on the types below. The library writes the function twice, as a relation (`KindOf`) and as
-a function (`kindOf`), in `Codicil/Families/Numeric.lean`, with a proof that the two agree.
+Both drafts have a function from the types of the shared definitions to the six kinds. The table
+shows where they agree and where they differ. The library states the kinds in two forms: a
+relation, `KindOf`, and a function, `kindOf`. Both are in `Codicil/Families/Numeric.lean`, with
+a proof that they agree.
 
 | Type | Kind in the library | Author 1 | Author 2 |
 |---|---|---|---|
@@ -283,14 +295,14 @@ a function (`kindOf`), in `Codicil/Families/Numeric.lean`, with a proof that the
 An operand without a kind makes the instruction invalid. A controlled-mutability pointer is
 invalid too, whichever kind it has (row 1 of Part 4).
 
-**The types of locations: author 1's answer.** Under the working choices of the shared
-definitions a load never leaves a short or unsigned integer type, `bool`, `char`, an
-enumeration, `float32` or `float64` on the stack. So the difference shows in no program under
-those choices. A first version of the reconciled rules took author 2's answer. It was changed
-because the verdicts then depended on two open findings, F-037 and F-042, under whose other
+**The types of locations: author 1's answer.** A variable or a field can have a short or
+unsigned integer type, `bool`, `char`, an enumeration, `float32` or `float64`. Under the working
+choices of the shared definitions a load never leaves one of these on the stack. So the difference
+shows in no program under those choices. A first version of the reconciled rules took author 2's answer. It
+was changed because the verdicts then depended on two open findings, F-037 and F-042, under whose other
 readings an enumeration over `bool` or `char`, or `float64`, is on the stack. With author 1's
-answer no verdict of these rules depends on either. The rules push `int32`, `int64`,
-`native int` or F, whichever of these types an operand has.
+answer no verdict of these rules depends on either. Whichever of these types of locations an
+operand has, the rules push `int32`, `int64`, `native int` or F.
 
 The text for it: "the CLI makes no distinction between signed and unsigned integers on the stack"
 (§III.1.5), and "For the purpose of stack operations the bool (§III.1.1.2) and char types are
@@ -309,7 +321,7 @@ every row but `void`.
 |---|---|---|
 | 1 | A controlled-mutability pointer. Author 1 gives it the kind & and rejects it by a clause of its own, in `add`, `sub`, `ceq` and `conv`. In the other five the table rejects every &. Author 2 gives it no kind. | Author 1's. The verdict is invalid either way. |
 | 2 | The order of the first conditions. Author 1 has one clause for both operands. Author 2 has one for each, below its two conditions on the uninitialized `this`. | One clause for the depth of the stack, and then one for the marks. A stack that is too short is not reported as holding an uninitialized `this`. |
-| 3 | Author 1 separates "each operand has a kind" from "the box admits the instruction". Author 2 joins them. | Two clauses. A rejection by a plain cross then does not rest on the findings about kinds. |
+| 3 | Author 1 separates "each operand has a kind" from "the box admits the instruction". Author 2 joins them. | Two clauses. If the box for the two kinds is marked with a plain cross, the rejection then does not rest on the findings about kinds. |
 | 4 | Author 2 writes every table twice, with a proof that the two forms agree. Author 1 writes the tables once, and the reading of three of them for one instruction twice. | Every table twice. |
 | 5 | Author 1 records the footnote marks as data. Author 2 has the footnotes in comments. | As data. |
 | 6 | Author 2 adds a reading of Table III.5 for the unary `not`, and an index of Table III.8 by every conversion instruction. | The reading for `not` is kept. The index is left for the batch that writes those instructions. |
@@ -322,8 +334,10 @@ every row but `void`.
 
 ## Part 5. The findings
 
-Each row says which draft raised the question. "Pending" means that no clause cites the
-finding; its text says why.
+The table has twenty-one findings: twenty new ones, and F-007, which was raised earlier. Clauses
+of the batch cite thirteen of them. Two clauses also cite F-011, an earlier finding that is not
+in the table (see Part 2). Each row says which draft raised the question. "Pending" means that
+no clause cites the finding; its text says why.
 
 | Finding | Question | Raised by | Cited by |
 |---|---|---|---|
@@ -369,7 +383,7 @@ These are not readings. The reconciled text corrects them.
   author 2 the value types and typed references of row 8 in Part 4.
 
 The comparison found no inexact quotation of the standard in either draft. Author 2 quotes very
-little. It mostly names the place.
+little. It mostly names the section or paragraph without quoting it.
 
 ## What was checked mechanically
 
@@ -385,29 +399,31 @@ changed in one place at a time, and each change was run against that family's ex
 - The one change that no example notices makes `mul` read Table III.2 as `add` does. `mul`
   rejects shaded boxes, and the unshaded boxes are the same for both. So the changed rule is the
   same function, as worked out by hand from the table.
-- The first run found one change to `ceq` that no example noticed. An example was added for it: a
-  method pointer compared with an `int32`.
+- In the first run, one change to `ceq` was also noticed by no example. An example was added for
+  it: a method pointer compared with an `int32`. The counts above include that example, so they
+  show the change as noticed.
 - A change to the kind of a type counts as noticed if an example of at least one of the nine
   families notices it. Many are noticed by the examples of `add` alone.
 
 **What this does not cover.** The boxes that no rule reads were not changed. They are those for
-`div`, `rem`, `not`, the other comparisons and the other forms of `conv`. Nor were the actions
-and footnotes of Table III.8. For
-them there are only the proofs that the two forms agree, a few examples, and the reading against
+`div`, `rem`, `not`, the other comparisons and the other forms of `conv`. The actions and
+footnotes of Table III.8 were not changed either. For these boxes, actions and footnotes there
+are only the proofs that the two forms agree, a few examples, and the reading against
 the PDF. And none of this shows that a rule reads the standard correctly.
 
 ## What is argued and not proved
 
-**F-127, its third other reading.** Under it, an `int32` shifted by a `native int` gives a `native
-int` and not an `int32`. The effect is recorded as "rejects something the working choice accepts".
-That rests on an argument about what later instructions do with the result, from their sections.
-`endfilter` is the case that decides it. Its section says that the value "shall be of type int32",
-and that "The stack shall contain exactly one item (of type int32)." (§III.3.34). On those words as
-printed, the `native int` is rejected there and the `int32` is accepted. For the other instructions
+**F-127, the reading in which Table III.5 decides the result of `shl`.** It is the third of the
+readings recorded beside the working choice. Under it, an `int32` shifted by a `native int` gives
+a `native int` and not an `int32`. The effect is recorded as "rejects something the working choice
+accepts". That rests on an argument: it takes the result of `shl` to the later instructions that
+may use it, and reads what their sections ask of it. `endfilter` is the case that
+decides it. Its section says that the value "shall be of type int32", and that "The
+stack shall contain exactly one item (of type int32)." (§III.3.34). On those words as printed, the `native int` is rejected there and the `int32` is accepted. For the other instructions
 whose sections settle it, only the kind of rejection changes. For two the text does not settle the
 matter: `brtrue`, whose section speaks of "value (of type native int)" (§III.3.18), and `switch`,
-whose section gives no type for its value (§III.3.66). All three belong to the batch `branches`,
-and the question is to be checked again there.
+whose section gives no type for its value (§III.3.66). `endfilter`, `brtrue` and `switch` all belong
+to the batch `branches`, and the question is to be checked again there.
 
 **The findings of the shared definitions.** The rules use the shared definitions on types, which
 rest on findings of their own. [`docs/rule-format.md`](../rule-format.md), section 6, says when a
@@ -423,5 +439,6 @@ clause cites such a finding.
 | F-042 | no | F and `float64` have the same kind. Only the name of the type pushed would differ. |
 
 The library proves that a type and the type a load gives for it have the same kind, under each
-reading that it defines (`kindOf_intermediate`). It defines no other reading of F-033, F-036,
-F-037 or F-042. So what the table says of those four is argued, and not proved.
+reading that it defines (`kindOf_intermediate`). For F-033, F-036, F-037 and F-042 it defines
+only the working choice, so the proof does not cover their other readings. What the table says of
+those four is argued, and not proved.

@@ -549,7 +549,7 @@ ldftn pushes a method pointer, and "Verification tracks the method signature" of
 **Other readings.**
 
 - Author 1's: it is a native int for the tables. It is accepted wherever a native int is, and the result is what the table gives for a native int. ceq of two method pointers is then accepted, and so is conv.u of one. *Effect: it accepts something the working choice rejects.*
-- It is a native int for correctness, but verification tracks it as another type, and every such use of it is unverifiable. *Effect: it changes only the verdict of a rejection (invalid or unverifiable).*
+- It is a native int for correctness, but verification tracks it as another type, and every use of it that is correct for a native int is unverifiable. A use that is invalid for a native int stays invalid. *Effect: it changes only the verdict of a rejection (invalid or unverifiable).*
 
 **Ruling.** None yet.
 

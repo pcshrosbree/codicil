@@ -48,7 +48,8 @@ does, on an input that a valid program can supply or whose validity the sources 
 
 * **F-011** (is an unmanaged pointer on the stack a native int?): cited, by `add.addresses` and
   `sub.addresses`. Under the reading that keeps an unmanaged pointer type on the stack, `add` and
-  `sub` of such a pointer are unverifiable. Under the two others the pointer is a native int, and
+  `sub` of such a pointer fail that clause, and are unverifiable unless another clause makes them
+  invalid. Under the two others the pointer is a native int, and
   `add` and `sub` treat it as one, so that adding an int32 to it is accepted. No other
   clause depends on it. An unmanaged pointer type has the kind native int, so the other seven
   families give the same outcome whichever type a load has pushed.
@@ -222,7 +223,8 @@ def FindingId.info : FindingId → Finding
               two method pointers is then accepted, and so is conv.u of one."
             effect := .acceptsMore }
         , { reading := "It is a native int for correctness, but verification tracks it as \
-              another type, and every such use of it is unverifiable."
+              another type, and every use of it that is correct for a native int is \
+              unverifiable. A use that is invalid for a native int stays invalid."
             effect := .verdictOnly } ] }
   | .unmanagedKind =>
     { number := 122
