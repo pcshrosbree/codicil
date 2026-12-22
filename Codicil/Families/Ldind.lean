@@ -1,343 +1,199 @@
-import Codicil.Family
-import Codicil.State
-import Codicil.Stack
+import Codicil.Families.Objects
 
 /-!
 # ldind.<type> — load value indirect onto the stack (§III.3.42)
 
-Written by one reader before the two authors' drafts, and not shown to them. It
-is compared with their drafts as a third reading.
+The rule asks for an address on the stack: a managed pointer, ordinary or controlled-mutability, or
+a native int. A native int is correct and unverifiable. For a managed pointer to T, T is assignable-to
+the type that the form names, or a reference type for `ldind.ref`, and otherwise the instruction is
+unverifiable. For `ldind.ref` T is not a generic parameter.
+
+The rule is reconciled from the drafts of two authors, neither of whom saw the other's, and
+compared with a third draft written before them. The three differ on "a manner consistent with
+the type of the pointer" (finding F-027): the rule here takes the third draft's reading. The
+findings F-011, F-022 and F-027 are in `Codicil/Families/LdindFindings.lean`.
 -/
 
 namespace Codicil.Ldind
 
-open Codicil
+open Codicil Codicil.Types Codicil.Objects
 
 private def std (p : Partition) (sect : List Nat) (para : String) : Place :=
   .standard p sect para
 
-/-- The type named by the suffix of an `ldind.<type>` instruction (§III.3.42,
-format table). `ldind.u8` is an alias of `ldind.i8` and decodes to `i8`. -/
-inductive IndType where
-  | i1 | u1 | i2 | u2 | i4 | u4 | i8 | i | r4 | r8 | ref
+/-! ## The forms -/
+
+/-- The forms of the instruction. `ldind.u8` is an alias of `ldind.i8`, with one opcode. -/
+inductive Form where
+  | i1 | i2 | i4 | i8 | u1 | u2 | u4 | r4 | u8 | r8 | i | ref
   deriving DecidableEq, Repr
 
-/-- What the rule reads from the definitions of types. Each field is a question
-about a type that the shared definitions answer; nothing here says what the
-answer is. -/
-structure Reads (Ty : Type) where
-  /-- For a managed pointer type `T&`, `T`. -/
-  pointee : Ty → Option Ty
-  /-- Is the type the stack type native int? -/
-  isNativeInt : Ty → Bool
-  /-- Is the type a generic parameter? -/
-  isGenericParam : Ty → Bool
-  /-- Is the type a reference type (§I.8.7)? -/
-  isReference : Ty → Bool
-  /-- The built-in type named by an `ldind` suffix other than `ref`. -/
-  ofInd : IndType → Ty
-  /-- The intermediate type of a type (§I.8.7). -/
-  intermediate : Ty → Ty
-  /-- The verification type of a type (§I.8.7). -/
-  verification : Ty → Ty
-  /-- `AssignableTo t u`: `t` is assignable-to `u` (§I.8.7.3). -/
-  AssignableTo : Ty → Ty → Prop
-  decAssignable : DecidableRel AssignableTo
+/-- The forms, in the order of the variant table. -/
+def Form.all : List Form := [.i1, .i2, .i4, .i8, .u1, .u2, .u4, .r4, .u8, .r8, .i, .ref]
 
-attribute [instance] Reads.decAssignable
+/-- The assembly format. -/
+def Form.name : Form → String
+  | .i1 => "ldind.i1" | .i2 => "ldind.i2" | .i4 => "ldind.i4" | .i8 => "ldind.i8"
+  | .u1 => "ldind.u1" | .u2 => "ldind.u2" | .u4 => "ldind.u4" | .u8 => "ldind.u8"
+  | .r4 => "ldind.r4" | .r8 => "ldind.r8" | .i => "ldind.i" | .ref => "ldind.ref"
 
-/-! ## Findings -/
+/-- The <type> in the instruction: none for `ldind.ref`, which loads an object reference. -/
+def Form.type : Form → Option Ty
+  | .i1 => some (.integer .w8 false)
+  | .i2 => some (.integer .w16 false)
+  | .i4 => some (.integer .w32 false)
+  | .i8 => some (.integer .w64 false)
+  | .u1 => some (.integer .w8 true)
+  | .u2 => some (.integer .w16 true)
+  | .u4 => some (.integer .w32 true)
+  | .u8 => some (.integer .w64 true)
+  | .r4 => some .f32
+  | .r8 => some .f64
+  | .i => some (.integer .native false)
+  | .ref => none
 
-inductive FindingId where
-  | unmanagedPointer | addressKind | consistentUse
-  deriving DecidableEq, Repr
+/-- The names are those of the variant table, row by row. -/
+theorem names_from_table : Form.all.map Form.name = ldindVariants.map Variant.name := by decide
 
-def FindingId.info : FindingId → Finding
-  | .unmanagedPointer =>
-    { number := 11
-      kind := .ambiguous
-      about :=
-        [ std .III [3, 42] "Description, paragraph 1"
-        , std .III [3, 62] "Description, paragraph 1"
-        , std .I [12, 1, 1, 1] "last paragraph"
-        , std .I [8, 7] "the definitions of reduced type and verification type"
-        , std .I [8, 7, 2] "paragraph 3 (pointer-element-compatible-with)"
-        , std .III [3, 44] "Verifiability, sentence 1"
-        , std .III [1, 1] "paragraph 1, the list of basic CLI types (\"Pointer types ( native unsigned int and &)\")"
-        , std .III [1, 1, 5, 1] "paragraphs 1-2 (unmanaged pointers \"can be used in any way that an integer can be used\")"
-        , std .I [12, 3, 2, 1] "paragraph 3 (what the evaluation stack holds)"
-        , .augment "Transient pointers" "Transient pointers" .I [12, 3, 2, 1]
-        , std .III [1, 1, 5] "paragraph 1 and the sentence after its list (\"None of these operations is allowed in verifiable code.\")"
-        , std .III [1, 8] "the paragraph beginning \"It is perfectly acceptable to generate correct CIL code that is not verifiable\"" ]
-      summary := "The description of ldind gives addr as \"an unmanaged pointer, native int, \
-        or managed pointer, &\", as if an unmanaged pointer and a native int were different \
-        stack types. The description of stind gives it as \"an unmanaged pointer, type native \
-        int, or managed pointer, type &\". §I.12.1.1.1 says of the unmanaged pointer types \
-        of the metadata that \"these types are translated into type native unsigned int for \
-        use by the VES\", and §I.8.7 gives native unsigned int the reduced type native int, \
-        which is also its verification type."
-      workingChoice := "An unmanaged pointer on the stack has type native int, as stind says and as \
-        §I.12.1.1.1 and §I.8.7 together imply. ldind accepts as an address a managed pointer or \
-        a native int. Native int is the verification type of an unmanaged pointer type, and \
-        native int& is that of a managed pointer to one. The second of these follows a \
-        decision of the maintainer of 2026-12-21 on this working choice. Its ground: \
-        §I.12.1.1.1 translates an unmanaged pointer type into native unsigned int \"for use by \
-        the VES\"; rule 1 of the verification type (§I.8.7) gives native unsigned int the \
-        verification type native int; and rule 2 gives native int& for a managed pointer whose \
-        element has the reduced type native int. The letter of rule 2 does not give it. That \
-        rule is for \"a managed pointer type S&\" where the reduced type of S is one of the types \
-        it lists, and int32* is not one of them, so without the decision rule 3 applies, \
-        \"Otherwise, the verification type is itself\", and int32*& is its own verification type. \
-        The decision does not touch the reduced type, and so not the element type of an array. \
-        On the loads and stores: ldloca pushes a managed pointer to \"the verification type \
-        (§I.8.7) of the local variable\" (§III.3.44), which for a local variable of type int32* \
-        is native int&. That address may be stored to a local variable of type int32*& and to \
-        one of type native int&. ldarga and starg behave alike. A consequence of the decision: \
-        int32*& and int64*& have the same verification type, so a managed pointer to one \
-        unmanaged pointer type is pointer-element-compatible-with (§I.8.7.2) a managed pointer \
-        to any other (`unmanaged_byref_pointer`), and may be stored where the other is expected. \
-        The unmanaged pointer types themselves are related in the same way under this choice \
-        (`unmanaged_native_both`). The finding stays open for observation. Request OR-021 has \
-        cases on the stores, and request OR-016 has one on arithmetic. What follows about the \
-        other readings is said of a program in which no type is declared to implement, as an \
-        interface, an unmanaged pointer type or a managed pointer to one. The library's type \
-        of programs admits such a declaration, and no interface is such a type. There is one \
-        exception besides: where a generic parameter X is constrained to an unmanaged pointer \
-        type, or to a managed pointer to one, another reading may accept a store that this \
-        choice rejects. An example: take X whose only constraint is \
-        int32*, and a store of boxed X to a slot of type int32*. Under each other reading int32* \
-        is its own verification type, and rule 8 of verifier-assignable-to takes boxed X to it. \
-        Under this choice the slot has the verification type native int, and no rule takes \
-        boxed X to that (`boxed_param_unmanaged_constraint`). Whether a program may declare \
-        such a constraint is not settled; finding F-031 gives the passages of §II.9.11."
-      alternatives :=
-        [ { reading := "An unmanaged pointer is a stack type of its own, distinct from native int, and \
-              ldind accepts an address of that type as correct CIL. This reading rests on the \
-              letter of §I.8.7, whose rule 3 of the verification type, \"Otherwise, the \
-              verification type is itself\", leaves an unmanaged pointer type as it is, and \
-              on the punctuation of the description of ldind (§III.3.42). Against it are \
-              §I.12.1.1.1, §III.1.1 and §III.1.1.5.1, which treat an unmanaged pointer as an \
-              unsigned integer of native size, and §I.12.3.2.1, whose list of what the \
-              evaluation stack holds names no unmanaged pointer type but the transient \
-              pointer, which the augments document deletes. Its effect on arithmetic: under the working choice a value loaded \
-              from a location of unmanaged pointer type is a native int, and adding an int32 or \
-              a native int to it is verifiable (Table III.2). Under this reading a rule can \
-              tell that the operand is a pointer, and §III.1.1.5 says of adding an integer to a \
-              pointer that \"None of these operations is allowed in verifiable code\"; §III.1.8 \
-              names \"the pointer arithmetic versions of add\" among the uses that are not \
-              verifiable. So this reading makes unverifiable an add that the working choice \
-              accepts. The rules for add and sub state the condition, for an operand whose type \
-              is an unmanaged pointer type: the clauses `add.addresses` and `sub.addresses`, \
-              under finding F-123. Its effect on the loads \
-              and stores (`Reading.unmanagedAsOwnType`): ldarg of an int32* argument pushes \
-              int32*, and ldarga and ldloca of an int32* slot push int32*&. The store of a \
-              native int to a slot of type int32*, which the working choice accepts, is \
-              rejected, and so is the store of an int32*& that ldloca pushed to a slot of type \
-              native int&. The store of that address to a slot of type int32*& is accepted, as \
-              under the working choice. A managed pointer to one unmanaged pointer type may not \
-              be stored as a managed pointer to another. So the reading rejects some stores that \
-              the working choice accepts. It accepts none that the working choice rejects, in a \
-              program of the kind that the working choice above names and with the exception \
-              given there (`verifier_working_of_other` and `pushed_alike`)."
-            effect := .rejectsMore }
-        , { reading := "An unmanaged pointer type is its own verification type, by rule 3 of the \
-              definition in §I.8.7, and only its intermediate type is native int \
-              (`Reading.unmanagedNativeAtIntermediate`). ldarg of an int32* argument then \
-              pushes native int, as under the working choice, and a native int may be stored to \
-              an int32* slot. ldarga and ldloca of an int32* slot push int32*& and not native \
-              int&. The store of that address to a slot of type int32*& is accepted, as under \
-              the working choice, and its store to a slot of type native int&, which the working \
-              choice accepts, is rejected. A managed pointer to one unmanaged pointer type may \
-              not be stored as a managed pointer to another. So this reading too rejects some \
-              stores that the working choice accepts. It accepts none that the working choice \
-              rejects, in a program of the same kind and with the same exception \
-              (`verifier_working_of_other` and `pushed_alike`)."
-            effect := .rejectsMore } ] }
-  | .addressKind =>
-    { number := 22
-      kind := .ambiguous
-      about :=
-        [ std .III [3, 42] "Description, paragraph 1"
-        , std .III [1, 8] "paragraph 5" ]
-      summary := "The Description of ldind says what addr is. It is not a Correctness \
-        paragraph, and the standard does not say whether an addr of another type, such as an \
-        object reference, makes the instruction invalid or only unverifiable."
-      workingChoice := "An addr that is neither a managed pointer nor a native int makes the \
-        instruction invalid: the Description names the types, among those tracked by the CLI, \
-        that the operand must have."
-      convention := some .C1
-      alternatives :=
-        [ { reading := "Only the Correctness paragraph states conditions of validity. An addr \
-              of another type makes the instruction unverifiable, by the Verifiability \
-              paragraph, and not invalid."
-            effect := .verdictOnly } ] }
-  | .consistentUse =>
-    { number := 27
-      kind := .ambiguous
-      about :=
-        [ std .III [3, 42] "Correctness, sentence 1"
-        , std .III [3, 42] "Verifiability, paragraph 2"
-        , std .III [1, 8] "paragraph 5" ]
-      summary := "The Correctness paragraph of ldind asks that the instruction be used \"in a \
-        manner consistent with the type of the pointer\". It does not say at which level of \
-        type that is stated, or by what relation. The Verifiability paragraph names a \
-        relation, assignable-to, but for verification only."
-      workingChoice := "A pointer to a type that is not assignable-to the type the instruction \
-        names makes ldind unverifiable. The requirement of the Correctness paragraph has no \
-        clause of its own, so such an ldind is reported as unverifiable even where another \
-        reading would call it invalid."
-      convention := some .C1
-      alternatives :=
-        [ { reading := "The Correctness sentence is a condition of validity, over a relation \
-              on types that the standard does not name, and which holds at least wherever \
-              the type pointed to is assignable-to the type the instruction names: an ldind \
-              through a pointer whose type fails it is invalid."
-            effect := .verdictOnly }
-        , { reading := "The Correctness sentence is a condition of validity, over a relation \
-              narrower than assignable-to: for example, the type pointed to must be the type \
-              the instruction names. An ldind through a pointer to a type that is \
-              assignable-to the type the instruction names, without being consistent with it \
-              in that sense, is then invalid, where the working choice accepts it. Against \
-              this reading, §III.1.8 says that verification tests the requirements for \
-              correct CIL as well, and the Verifiability paragraph of ldind tests only \
-              assignable-to."
-            effect := .rejectsMore } ] }
+/-- The type of a form is the one that the variant table gives for its name. -/
+theorem type_from_table (f : Form) : typeOf ldindVariants f.name = some f.type := by
+  cases f <;> decide
 
-instance : Findings FindingId where
-  info := FindingId.info
-  all := [.unmanagedPointer, .addressKind, .consistentUse]
+/-- What `ldind` pushes through a pointer to `t`: for `ldind.ref` the verification type of `t`, and
+for the other forms the intermediate type of the type the form names. -/
+inductive Pushes (rd : Reading) : Form → Ty → Ty → Prop where
+  | ref {t : Ty} : Pushes rd .ref t (verificationIn rd t)
+  | named {f : Form} {t u : Ty} : f.type = some u → Pushes rd f t (intermediateIn rd u)
+
+/-- The executable form of `Pushes`. -/
+def pushed (rd : Reading) (f : Form) (t : Ty) : Ty :=
+  match f.type with
+  | none => verificationIn rd t
+  | some u => intermediateIn rd u
+
+theorem pushed_iff (rd : Reading) (f : Form) (t u : Ty) : Pushes rd f t u ↔ u = pushed rd f t := by
+  constructor
+  · intro h
+    cases h with
+    | ref => rfl
+    | named e => simp [pushed, e]
+  · rintro rfl
+    unfold pushed
+    split
+    · rename_i h
+      cases f <;> first | exact .ref | cases h
+    · rename_i h
+      exact .named h
 
 /-! ## Clauses -/
 
 inductive Clause where
-  | stack | address | managed | refNotGeneric | refReference | assignable | result
+  | stack | address | notParameter | managed | reference | assignable | dereference | result
   deriving DecidableEq, Repr
 
 open ClauseKind Verdict in
-def Clause.info : Clause → ClauseInfo FindingId
+def Clause.info : Clause → ClauseInfo Cited
   | .stack =>
     { kind := requires invalid
-      text := "the stack holds at least one item, addr"
-      sources :=
-        [ .text (std .III [3, 42] "Stack Transition")
-        , .text (std .III [1, 8] "paragraph 5 (\"Correct CIL generation always requires \
-            guaranteeing that the top items on the stack correspond to the types shown in the \
-            stack transition diagram.\")") ] }
+      text := "the stack holds an item, addr"
+      sources := .text (std .III [3, 42] "Stack Transition") :: stackSources }
   | .address =>
     { kind := requires invalid
-      text := "addr is a managed pointer or a native int"
+      text := "addr is a native int or a managed pointer"
       sources :=
-        [ .text (std .III [3, 42] "Description, paragraph 1")
-        , .finding .unmanagedPointer
-        , .finding .addressKind ] }
+        [ .text (std .III [3, 42] "Description, paragraph 1, sentence 1 (\"addr (an unmanaged pointer, native int, or managed pointer, &)\")")
+        , .finding (.ldind .addressKind) ] ++ nativeSources }
+  | .notParameter =>
+    { kind := requires invalid
+      text := "for ldind.ref, where addr is a managed pointer to T, T is not a generic parameter"
+      sources :=
+        [ .text (std .III [3, 42] "Correctness, sentence 2 (\"For ldind.ref the type pointer at by addr cannot be a generic parameter.\")")
+        , .finding (.own .nativeTarget) ]
+      leftOut := some "For a native int address there is no T in the state, and nothing is tested." }
   | .managed =>
     { kind := requires unverifiable
-      text := "addr is a managed pointer, T&"
-      sources := [.text (std .III [3, 42] "Verifiability, both paragraphs")] }
-  | .refNotGeneric =>
-    { kind := requires invalid
-      text := "for ldind.ref, T is not a generic parameter"
-      sources := [.text (std .III [3, 42] "Correctness, sentence 2")] }
-  | .refReference =>
+      text := "addr is a managed pointer, ordinary or controlled-mutability, to some type T"
+      sources :=
+        [ .text (std .III [3, 42] "Verifiability, both paragraphs (\"addr shall be a managed pointer, T&\")")
+        , .text (std .III [1, 1, 5, 1] "the item \"Verifiable code cannot use unmanaged pointers to reference memory.\"")
+        , .text (std .III [1, 8, 1, 2, 2] "paragraph 2, item 2 (\"As the pointer parameter to a ldind.* or ldobj instruction.\")")
+        , .finding (.own .nativeTarget) ] }
+  | .reference =>
     { kind := requires unverifiable
       text := "for ldind.ref, T is a reference type"
-      sources := [.text (std .III [3, 42] "Verifiability, paragraph 1")] }
+      sources :=
+        [ .text (std .III [3, 42] "Verifiability, paragraph 1 (\"T shall be a reference type\")")
+        , .text (std .I [8, 7] "Definitions, \"A type T is a reference type if and only if\", rules 1-2")
+        , .finding (.ldind .consistentUse) ] }
   | .assignable =>
     { kind := requires unverifiable
-      text := "for the other variants, T is assignable-to the type named by the instruction"
+      text := "for the other forms, T is assignable-to the type that the form names"
       sources :=
-        [ .text (std .III [3, 42] "Verifiability, paragraph 2")
-        , .text (std .III [3, 42] "Correctness, sentence 1")
-        , .finding .consistentUse ]
-      leftOut := some "The Correctness paragraph of §III.3.42 asks that ldind be used \"in a \
-        manner consistent with the type of the pointer\". No clause states that as a \
-        condition of validity: the standard gives no relation in which to state it, and the \
-        finding this clause cites records the question. The Description also asks that the \
-        address be aligned for the type; the state these rules read records no alignment, so \
-        no clause states that either." }
+        [ .text (std .III [3, 42] "Verifiability, paragraph 2 (\"T shall be assignable-to (§I.8.7.3) the <type> in the instruction\")")
+        , .text (std .III [3, 42] "Correctness, sentence 1 (\"Correct CIL only uses an ldind instruction in a manner consistent with the type of the pointer.\")")
+        , .text (std .I [8, 7, 3] "rules 1-5")
+        , .finding (.ldind .consistentUse) ]
+        ++ numericFindings.map .finding
+      leftOut := some "No clause makes a use that is not \"consistent with the type of the pointer\" \
+        invalid: the standard does not say what consistent means, and the finding that this clause \
+        cites records the question. The alignment of the address (Description, paragraph 4) is not \
+        in the state." }
+  | .dereference =>
+    { kind := allows
+      text := "whether addr is past the end of an object or an array is not tested"
+      sources := dereferenceSources
+      leftOut := some dereferenceLeftOut }
   | .result =>
     { kind := defines
-      text := "addr is popped; ldind.ref pushes the verification type of T, and the other \
-               variants push the intermediate type of the type named by the instruction"
+      text := "addr is popped, and control falls through. ldind.ref pushes the verification type of \
+        T, and the other forms push the intermediate type of the type that the form names"
       sources :=
         [ .text (std .III [3, 42] "Stack Transition")
-        , .text (std .III [3, 42] "Verifiability, both paragraphs") ] }
+        , .text (std .III [3, 42] "Verifiability, both paragraphs (\"verification tracks the type of the result value as the verification type of T\"; \"Verification tracks the type of the result value as the intermediate type of <type>.\")")
+        , .text (std .III [3, 42] "the instruction variant table, printed page 367")
+        , .text LoadsStores.fallsThrough ] }
 
-instance : Clauses Clause FindingId where
+instance : Clauses Clause Cited where
   info := Clause.info
-  all := [.stack, .address, .managed, .refNotGeneric, .refReference, .assignable, .result]
+  all :=
+    [.stack, .address, .notParameter, .managed, .reference, .assignable, .dereference, .result]
 
 /-! ## The rule -/
-
-/-- `IsAddress R addr`: addr is a managed pointer or a native int. -/
-def IsAddress {Ty : Type} (R : Reads Ty) (addr : Ty) : Prop :=
-  (∃ t, R.pointee addr = some t) ∨ R.isNativeInt addr = true
-
-/-- The executable form of `IsAddress`. -/
-def isAddress {Ty : Type} (R : Reads Ty) (addr : Ty) : Bool :=
-  (R.pointee addr).isSome || R.isNativeInt addr
-
-theorem isAddress_iff {Ty : Type} (R : Reads Ty) (addr : Ty) :
-    isAddress R addr = true ↔ IsAddress R addr := by
-  unfold isAddress IsAddress
-  cases h : R.pointee addr <;> simp
-
-instance {Ty : Type} (R : Reads Ty) (addr : Ty) : Decidable (IsAddress R addr) :=
-  decidable_of_iff _ (isAddress_iff R addr)
-
-/-- `Pushes R type t result`: `ldind.<type>`, through a pointer to `t`, pushes a
-value of type `result`. -/
-inductive Pushes {Ty : Type} (R : Reads Ty) : IndType → Ty → Ty → Prop
-  /-- `ldind.ref` pushes the verification type of `t`. -/
-  | ref (t : Ty) : Pushes R .ref t (R.verification t)
-  /-- The other variants push the intermediate type of the type the instruction
-  names, whatever `t` is. -/
-  | named (type : IndType) (t : Ty) : type ≠ .ref → Pushes R type t (R.intermediate (R.ofInd type))
-
-/-- The executable form of `Pushes`. -/
-def pushed {Ty : Type} (R : Reads Ty) (type : IndType) (t : Ty) : Ty :=
-  match type with
-  | .ref => R.verification t
-  | ty => R.intermediate (R.ofInd ty)
-
-theorem pushed_iff {Ty : Type} (R : Reads Ty) (type : IndType) (t result : Ty) :
-    pushed R type t = result ↔ Pushes R type t result := by
-  constructor
-  · rintro rfl
-    cases type <;> first | exact .ref t | exact .named _ t (by decide)
-  · intro h
-    cases h with
-    | ref => rfl
-    | named type t hne => cases type <;> first | rfl | exact absurd rfl hne
 
 def shape : Shape Clause :=
   .bind .stack <|
   .test .address <|
+  .test .notParameter <|
   .bind .managed <|
-  .test .refNotGeneric <|
-  .test .refReference <|
+  .test .reference <|
   .test .assignable <|
+  .note .dereference <|
   .done .result
 
-def rule {Ty : Type} (R : Reads Ty) (type : IndType) (s : State Ty) :
+/-- `p`: the program; `rd`: the reading of the shared definitions in force; `form`: the form of the
+instruction; `s`: the state before it; `d`: a decision of assignable-to for what the address points
+to and the type the form names. -/
+def rule (p : Program) (rd : Reading) (form : Form) (s : State Ty)
+    [d : Decides p rd .assign (s.stack.head?.bind points) form.type] :
     Rule Clause (Succ Ty) shape :=
-  .bind Clause.stack (top1 s.stack) fun (addr, rest) =>
-  .test Clause.address (IsAddress R addr) <|
-  .bind Clause.managed (R.pointee addr) fun t =>
-  .test Clause.refNotGeneric (type = .ref → R.isGenericParam t = false) <|
-  .test Clause.refReference (type = .ref → R.isReference t = true) <|
-  .test Clause.assignable (type ≠ .ref → R.AssignableTo t (R.ofInd type)) <|
-  .done Clause.result (.fallThrough (s.withStack (pushed R type t :: rest)))
+  .bind Clause.stack s.stack.head?.attach fun ⟨addr, ha⟩ =>
+  .test Clause.address (address addr = true) <|
+  .test Clause.notParameter (form = .ref → (points addr).any parameter = false) <|
+  .bind Clause.managed (points addr).attach fun ⟨t, hp⟩ =>
+  letI : Decidable (∀ u ∈ form.type, Holds p rd (.assign t u)) :=
+    onFound form.type (d ⟨t, found ha hp⟩)
+  .test Clause.reference (form = .ref → reference t = true) <|
+  .test Clause.assignable (∀ u ∈ form.type, Holds p rd (.assign t u)) <|
+  .note Clause.dereference <|
+  .done Clause.result (.fallThrough (s.withStack (pushed rd form t :: s.stack.tail)))
 
 def family : Family Clause where
   name := "ldind"
-  forms :=
-    [ "ldind.i1", "ldind.u1", "ldind.i2", "ldind.u2", "ldind.i4", "ldind.u4"
-    , "ldind.i8", "ldind.u8", "ldind.i", "ldind.r4", "ldind.r8", "ldind.ref" ]
+  forms := Form.all.map Form.name
   parameters := "the type named by the instruction"
   describedIn := std .III [3, 42] "whole section"
   shape := shape
-  authorship := .thirdDraft
+  authorship := .blind
 
 /-! ## Checks on the form -/
 
@@ -345,85 +201,105 @@ theorem eachClauseOnce : family.eachClauseOnce = true := by decide
 theorem noStrayClause : family.noStrayClause = true := by decide
 theorem sourced : family.sourced = true := by decide
 theorem wellKinded : shape.wellKinded = true := by decide
-theorem findingsCited : family.findingsCited = true := by decide
-theorem findingsHaveReadings : Codicil.findingsHaveReadings FindingId = true := by decide
-theorem rulingsChooseAReading : Codicil.rulingsChooseAReading FindingId = true := by decide
+theorem findingsCited :
+    family.findingsCited
+      ([ .ldind .addressKind, .ldind .consistentUse, .own .nativeTarget, .own .pastEnd
+       , .numeric .methodPointer, .numeric .unmanagedKind ] ++ numericFindings) = true := by decide
 
-/-- One validity clause of this rule needs a verifiability clause. The condition
-that T is not a generic parameter is about T, the type addr points to. T exists
-only when addr is a managed pointer; for a native int address there is no T to
-test. So when addr is a native int the instruction is reported as unverifiable,
-and this condition is not checked. -/
-theorem crossVerdict : shape.crossVerdict = [(.refNotGeneric, .managed)] := by decide
+/-- No validity clause of this rule needs a verifiability clause. -/
+theorem crossVerdict : shape.crossVerdict = [] := by decide
 
 /-! ## Examples
 
-These run the checker on a toy type system, and Lean's kernel checks each by
-evaluation. A passing example shows only that the checker agrees with what its
-author expected. -/
+They run the checker on the program `Siblings.program` of `Codicil/Types/Laws.lean`, in which two
+classes, `left` and `right`, extend System.Object, here `root`. Each decision of a relation is
+built from a proof: `pair` takes one from the procedures of `Codicil/Types/Decide.lean`. Lean's
+kernel checks each example by evaluation. A passing example shows only that the checker agrees
+with what its author expected. A stack is written top first. -/
 
 namespace Examples
 
-inductive Toy where
-  | int32 | int64 | nativeInt | float | object | string | param
-  | byref (pointee : Toy)
-  deriving DecidableEq, Repr
+open Siblings Objects.Examples
+open Codicil.Numeric (int32 int64 nativeInt)
+open Codicil.Numeric.Examples (ftn value)
 
-def R : Reads Toy where
-  pointee
-    | .byref t => some t
-    | _ => none
-  isNativeInt t := t == .nativeInt
-  isGenericParam t := t == .param
-  isReference t := t == .object || t == .string
-  ofInd
-    | .i8 => .int64
-    | .i => .nativeInt
-    | .r4 | .r8 => .float
-    | .ref => .object
-    | _ => .int32
-  intermediate := id
-  verification := id
-  AssignableTo t u := t = u
-  decAssignable := fun t u => inferInstanceAs (Decidable (t = u))
+/-- The form `f` at the address `addr`, over a null. -/
+def run (f : Form) (addr : Ty)
+    (d : Decides program .working .assign ((some addr).bind points) f.type := by exact pair) :
+    Result Clause (Succ Ty) :=
+  (@rule program .working f ⟨[addr, .null]⟩ d).run
 
-def run (type : IndType) (stack : List Toy) : Result Clause (Succ Toy) :=
-  (rule R type ⟨stack⟩).run
+/-- An accepted load that pushes `t`. -/
+def loaded (t : Ty) : Result Clause (Succ Ty) := .ok (.fallThrough ⟨[t, .null]⟩)
 
-example : run .i4 [.byref .int32] = .ok (.fallThrough ⟨[.int32]⟩) := by decide
-example : run .ref [.byref .string, .int32] = .ok (.fallThrough ⟨[.string, .int32]⟩) := by
-  decide
+-- Each form through a pointer to the type that it names.
+example : run .i1 (.byref int8) = loaded int32 := by decide
+example : run .i2 (.byref (.integer .w16 false)) = loaded int32 := by decide
+example : run .i4 (.byref int32) = loaded int32 := by decide
+example : run .i8 (.byref int64) = loaded int64 := by decide
+example : run .u1 (.byref (.integer .w8 true)) = loaded int32 := by decide
+example : run .u2 (.byref (.integer .w16 true)) = loaded int32 := by decide
+example : run .u4 (.byref uint32) = loaded int32 := by decide
+example : run .u8 (.byref (.integer .w64 true)) = loaded int64 := by decide
+example : run .r4 (.byref .f32) = loaded .floating := by decide
+example : run .r8 (.byref .f64) = loaded .floating := by decide
+example : run .i (.byref nativeInt) = loaded nativeInt := by decide
+example : run .ref (.byref left) (d := noSecond) = loaded left := by decide
 
--- A native int address is correct CIL but not verifiable.
-example : (run .i4 [.nativeInt]).failed = [.managed] := by decide
-example : (run .i4 [.nativeInt]).verdict? = some .unverifiable := by decide
+-- Through a controlled-mutability managed pointer.
+example : run .i4 (.controlled int32) = loaded int32 := by decide
+example : run .ref (.controlled left) (d := noSecond) = loaded left := by decide
 
--- An object reference is not an address at all, and so not a managed pointer either.
-example : (run .i4 [.object]).failed = [.address, .managed] := by decide
-example : (run .i4 [.object]).verdict? = some .invalid := by decide
+-- The depth of the stack: none is too few, one is enough.
+example : (@rule program .working .i4 ⟨[]⟩ noFirst).run.failed = [.stack] := by decide
+example : (@rule program .working .i4 ⟨[]⟩ noFirst).run.verdict? = some .invalid := by decide
+example : (@rule program .working .i4 ⟨[.byref int32]⟩ pair).run
+    = .ok (.fallThrough ⟨[int32]⟩) := by decide
 
--- ldind.ref through a pointer to a generic parameter: invalid, and not a reference type.
-example : (run .ref [.byref .param]).failed = [.refNotGeneric, .refReference] := by decide
-example : (run .ref [.byref .param]).verdict? = some .invalid := by decide
+-- A native int address: correct, and unverifiable, for ldind.ref too. So are an unsigned native
+-- int and an unmanaged pointer that is kept as a type of its own.
+example : (run .i4 nativeInt noFirst).failed = [.managed] := by decide
+example : (run .i4 nativeInt noFirst).verdict? = some .unverifiable := by decide
+example : (run .ref nativeInt noFirst).failed = [.managed] := by decide
+example : (run .i4 nativeUInt noFirst).failed = [.managed] := by decide
+example : (run .i4 (.unmanaged int32) noFirst).failed = [.managed] := by decide
 
--- ldind.i4 through a pointer to an int64: the pointed-to type is not assignable-to int32.
-example : (run .i4 [.byref .int64]).failed = [.assignable] := by decide
+-- An object reference, an int32 and a method pointer are no addresses: invalid (F-022).
+example : (run .i4 left noFirst).failed = [.address, .managed] := by decide
+example : (run .i4 left noFirst).verdict? = some .invalid := by decide
+example : (run .i4 int32 noFirst).failed = [.address, .managed] := by decide
+example : (run .i4 ftn noFirst).failed = [.address, .managed] := by decide
 
-example : (run .i4 []).failed = [.stack] := by decide
+-- ldind.ref through a pointer to a generic parameter: invalid. Another form is only unverifiable.
+example : (run .ref (.byref (.param 0)) noSecond).failed = [.notParameter, .reference] := by decide
+example : (run .ref (.byref (.param 0)) noSecond).verdict? = some .invalid := by decide
+example : (run .i4 (.byref (.param 0))).failed = [.assignable] := by decide
 
--- The rejection of an object reference rests on two findings; the rejection of a
--- native int address rests on the text alone.
-example : (run .i4 [.object]).restsOn shape = [.unmanagedPointer, .addressKind] := by decide
-example : (run .i4 [.nativeInt]).restsOn shape = [] := by decide
+-- A T that does not suit: unverifiable, by the working choice of finding F-027. Both authors make
+-- it invalid.
+example : (run .i4 (.byref int64)).failed = [.assignable] := by decide
+example : (run .i4 (.byref int64)).verdict? = some .unverifiable := by decide
+example : (run .i4 (.byref left)).failed = [.assignable] := by decide
+example : (run .ref (.byref int32) noSecond).failed = [.reference] := by decide
+example : (run .ref (.byref int32) noSecond).verdict? = some .unverifiable := by decide
+example : (run .ref (.byref (.boxed int32)) noSecond).verdict? = some .unverifiable := by decide
 
--- An accepted load rests on the finding about "consistent with the type of the
--- pointer": under one of its readings that relation is narrower than assignable-to.
--- It also rests on the finding about unmanaged pointers, which the clause on the kind
--- of address cites. What an acceptance rests on is computed clause by clause: each
--- other reading of that finding rejects some code that the working choice accepts
--- (such as arithmetic on an unmanaged pointer, under the first), though not this load.
-example : (run .i4 [.byref .int32]).restsOn shape = [.unmanagedPointer, .consistentUse] := by
-  decide
+-- How wide a load may be (F-027): ldind.i4 through an int8& and through a native int&, and ldind.r8
+-- through a float32&, are accepted. Author 2's reading makes each invalid.
+example : run .i4 (.byref int8) = loaded int32 := by decide
+example : run .i4 (.byref nativeInt) = loaded int32 := by decide
+example : run .r8 (.byref .f32) = loaded .floating := by decide
+
+-- Finding F-011: a pointer to a location of type int32* is a native int& under the working choice,
+-- and ldind.i is accepted. Under the reading that keeps int32* apart it is an int32*&, and the
+-- load is unverifiable.
+example : (@rule program .unmanagedAsOwnType .i ⟨[.byref (.unmanaged int32)]⟩ pair).run.failed
+    = [.assignable] := by decide
+
+-- What an accepted load rests on.
+example : (run .i4 (.byref int32)).restsOn shape
+    = [ .numeric .unmanagedKind, .ldind .consistentUse, .ldind .unmanagedPointer
+      , .types .reducedItself, .own .pastEnd ] := by decide
 
 end Examples
 

@@ -7,6 +7,7 @@ import Codicil.Family
 import Codicil.Slice
 import Codicil.Unowned
 import Codicil.Tables.Numeric
+import Codicil.Tables.Objects
 import Codicil.Exceptions.Findings
 import Codicil.Exceptions.Table
 import Codicil.Exceptions.Regions
@@ -33,6 +34,7 @@ import Codicil.Types.Decide.Local.Examples
 import Codicil.Types.Decide
 import Codicil.Groups.Calls
 import Codicil.Groups.Prefixes
+import Codicil.Families.LdindFindings
 import Codicil.Families.Ldloc
 import Codicil.Families.LoadsStores
 import Codicil.Families.Ldloca
@@ -57,6 +59,19 @@ import Codicil.Families.BitXor
 import Codicil.Families.Shl
 import Codicil.Families.Ceq
 import Codicil.Families.Conv
+import Codicil.Families.Objects
+import Codicil.Families.Box
+import Codicil.Families.Initobj
+import Codicil.Families.Isinst
+import Codicil.Families.Ldflda
+import Codicil.Families.Ldsfld
+import Codicil.Families.Stfld
+import Codicil.Families.Ldobj
+import Codicil.Families.Stind
+import Codicil.Families.Newarr
+import Codicil.Families.Newobj
+import Codicil.Families.Stelem
+import Codicil.Families.Ldtoken
 import Codicil.Families.Call
 import Codicil.Families.Callvirt
 import Codicil.Families.Leave

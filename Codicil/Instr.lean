@@ -25,6 +25,18 @@ import Codicil.Families.BitXor
 import Codicil.Families.Shl
 import Codicil.Families.Ceq
 import Codicil.Families.Conv
+import Codicil.Families.Box
+import Codicil.Families.Initobj
+import Codicil.Families.Isinst
+import Codicil.Families.Ldflda
+import Codicil.Families.Ldsfld
+import Codicil.Families.Stfld
+import Codicil.Families.Ldobj
+import Codicil.Families.Stind
+import Codicil.Families.Newarr
+import Codicil.Families.Newobj
+import Codicil.Families.Stelem
+import Codicil.Families.Ldtoken
 import Codicil.Families.Call
 import Codicil.Families.Callvirt
 import Codicil.Families.Leave
@@ -42,12 +54,13 @@ every rule comes from a family or from a shared group.
 
 The clauses and findings are those of every family. The rule for an instruction with its
 prefixes covers the worked families only so far: `ldloc`, `call`, `callvirt`,
-`leave`, `ldind` and `constrained. callvirt`. Those rules are stated over any type of
+`leave` and `constrained. callvirt`. Those rules are stated over any type of
 types, and so is the rule for an instruction. The rules for the loads and stores
-(`Codicil/Families/LoadsStores.lean`) and for the numeric instructions
-(`Codicil/Families/Numeric.lean`) are stated over the types of `Codicil/Types/`, and are
-not among the operations here: their clauses are listed, and each rule is run in its own
-module.
+(`Codicil/Families/LoadsStores.lean`), for the numeric instructions
+(`Codicil/Families/Numeric.lean`) and for the instructions on objects and addresses
+(`Codicil/Families/Objects.lean`), `ldind` among them, are stated over the types of
+`Codicil/Types/`, and are not among the operations here: their clauses are listed, and each
+rule is run in its own module.
 
 Agreement between the checker and the rules is an instance of the theorems of
 `Codicil.Tree`, which hold for every rule.
@@ -70,7 +83,6 @@ inductive Op where
   | call (token : Nat)
   | callvirt (token : Nat)
   | leave (target : Nat)
-  | ldind (type : Ldind.IndType)
   deriving DecidableEq, Repr
 
 /-- An instruction with its prefixes. "An instruction having one or more prefixes
@@ -88,15 +100,8 @@ answer; nothing here says what the answers are. -/
 
 structure Env (Ty : Type) where
   intermediate : Ty → Ty
-  verification : Ty → Ty
   boxed : Ty → Ty
-  ofInd : Ldind.IndType → Ty
   pointee : Ty → Option Ty
-  isNativeInt : Ty → Bool
-  isReference : Ty → Bool
-  isGenericParam : Ty → Bool
-  AssignableTo : Ty → Ty → Prop
-  decAssignable : DecidableRel AssignableTo
   VerifierAssignableTo : Ty → Ty → Prop
   decVerifierAssignable : DecidableRel VerifierAssignableTo
   /-- The types of the method's local variables, from the locals signature. -/
@@ -112,19 +117,7 @@ structure Env (Ty : Type) where
   /-- The method's exception table. -/
   entries : List Leave.Entry
 
-attribute [instance] Env.decAssignable Env.decVerifierAssignable
-
-/-- What `ldind` reads. -/
-def Env.ldind {Ty : Type} (E : Env Ty) : Ldind.Reads Ty where
-  pointee := E.pointee
-  isNativeInt := E.isNativeInt
-  isGenericParam := E.isGenericParam
-  isReference := E.isReference
-  ofInd := E.ofInd
-  intermediate := E.intermediate
-  verification := E.verification
-  AssignableTo := E.AssignableTo
-  decAssignable := E.decAssignable
+attribute [instance] Env.decVerifierAssignable
 
 /-! ## One type of finding and one type of clause -/
 
@@ -136,6 +129,7 @@ inductive FindingId where
   | ldloc (f : Ldloc.FindingId)
   | loadsStores (f : LoadsStores.FindingId)
   | numeric (f : Numeric.FindingId)
+  | objects (f : Objects.FindingId)
   | call (f : Call.FindingId)
   | callvirt (f : Callvirt.FindingId)
   | leave (f : Leave.FindingId)
@@ -160,6 +154,15 @@ def FindingId.ofNumericCited : Numeric.Cited → FindingId
   | .own f => .numeric f
   | .ldind f => .ldind f
 
+/-- A finding that a clause of the instructions on objects and addresses cites, under the module
+that states it. -/
+def FindingId.ofObjectsCited : Objects.Cited → FindingId
+  | .own f => .objects f
+  | .types f => .types f
+  | .ldind f => .ldind f
+  | .loads f => .loadsStores f
+  | .numeric f => .numeric f
+
 /-- The findings of the library, in parts: those of each group of shared clauses,
 of each family, of the augments document, those no module owns yet, and those of
 the shared definitions of exception handling and of the types. The
@@ -172,6 +175,7 @@ def findingParts : List (List FindingId) :=
   , (Findings.all (F := Ldloc.FindingId)).map .ldloc
   , (Findings.all (F := LoadsStores.FindingId)).map .loadsStores
   , (Findings.all (F := Numeric.FindingId)).map .numeric
+  , (Findings.all (F := Objects.FindingId)).map .objects
   , (Findings.all (F := Call.FindingId)).map .call
   , (Findings.all (F := Callvirt.FindingId)).map .callvirt
   , (Findings.all (F := Leave.FindingId)).map .leave
@@ -189,6 +193,7 @@ instance : Findings FindingId where
     | .ldloc f => Findings.info f
     | .loadsStores f => Findings.info f
     | .numeric f => Findings.info f
+    | .objects f => Findings.info f
     | .call f => Findings.info f
     | .callvirt f => Findings.info f
     | .leave f => Findings.info f
@@ -224,6 +229,18 @@ inductive Clause where
   | shl (c : Shl.Clause)
   | ceq (c : Ceq.Clause)
   | conv (c : Conv.Clause)
+  | box (c : Box.Clause)
+  | initobj (c : Initobj.Clause)
+  | isinst (c : Isinst.Clause)
+  | ldflda (c : Ldflda.Clause)
+  | ldsfld (c : Ldsfld.Clause)
+  | stfld (c : Stfld.Clause)
+  | ldobj (c : Ldobj.Clause)
+  | stind (c : Stind.Clause)
+  | newarr (c : Newarr.Clause)
+  | newobj (c : Newobj.Clause)
+  | stelem (c : Stelem.Clause)
+  | ldtoken (c : Ldtoken.Clause)
   | call (c : Call.Clause)
   | callvirt (c : Callvirt.Clause)
   | leave (c : Leave.Clause)
@@ -264,6 +281,18 @@ def clauseParts : List (List Clause) :=
   , Clause.of .shl
   , Clause.of .ceq
   , Clause.of .conv
+  , Clause.of .box
+  , Clause.of .initobj
+  , Clause.of .isinst
+  , Clause.of .ldflda
+  , Clause.of .ldsfld
+  , Clause.of .stfld
+  , Clause.of .ldobj
+  , Clause.of .stind
+  , Clause.of .newarr
+  , Clause.of .newobj
+  , Clause.of .stelem
+  , Clause.of .ldtoken
   , Clause.of .call
   , Clause.of .callvirt
   , Clause.of .leave
@@ -295,10 +324,22 @@ instance : Clauses Clause FindingId where
     | .shl c => (Clauses.info c).map .numeric
     | .ceq c => (Clauses.info c).map .numeric
     | .conv c => (Clauses.info c).map .numeric
+    | .box c => (Clauses.info c).map .ofObjectsCited
+    | .initobj c => (Clauses.info c).map .ofObjectsCited
+    | .isinst c => (Clauses.info c).map .ofObjectsCited
+    | .ldflda c => (Clauses.info c).map .ofObjectsCited
+    | .ldsfld c => (Clauses.info c).map .ofObjectsCited
+    | .stfld c => (Clauses.info c).map .ofObjectsCited
+    | .ldobj c => (Clauses.info c).map .ofObjectsCited
+    | .stind c => (Clauses.info c).map .ofObjectsCited
+    | .newarr c => (Clauses.info c).map .ofObjectsCited
+    | .newobj c => (Clauses.info c).map .ofObjectsCited
+    | .stelem c => (Clauses.info c).map .ofObjectsCited
+    | .ldtoken c => (Clauses.info c).map .ofObjectsCited
     | .call c => (Clauses.info c).map (WithGroup.elim FindingId.calls FindingId.call)
     | .callvirt c => (Clauses.info c).map (WithGroup.elim FindingId.calls FindingId.callvirt)
     | .leave c => (Clauses.info c).map .leave
-    | .ldind c => (Clauses.info c).map .ldind
+    | .ldind c => (Clauses.info c).map .ofObjectsCited
     | .constrained c =>
       (Clauses.info c).map (WithGroup.elim FindingId.calls FindingId.constrained)
   all := clauseParts.flatten
@@ -329,7 +370,6 @@ def Op.shape : Op → Shape Clause
   | .call _ => Call.shape.map .call
   | .callvirt _ => Callvirt.shape.map .callvirt
   | .leave _ => Leave.shape.map .leave
-  | .ldind _ => Ldind.shape.map .ldind
 
 def Base.shape : Base → Shape Clause
   | .plain op => op.shape
@@ -347,7 +387,6 @@ def opRule (pc : Nat) (s : State Ty) : (op : Op) → Rule Clause (Succ Ty) op.sh
     (Callvirt.rule E.pointee E.VerifierAssignableTo E.intermediate (E.callee token) s).map
       Clause.callvirt
   | .leave target => (Leave.rule E.isInstr E.entries pc target s).map Clause.leave
-  | .ldind type => (Ldind.rule E.ldind type s).map Clause.ldind
 
 def baseRule (pc : Nat) (s : State Ty) : (b : Base) → Rule Clause (Succ Ty) b.shape
   | .plain op => opRule E pc s op
@@ -359,11 +398,11 @@ end
 
 /-! ## The prefix lines -/
 
-/-- May `volatile.` precede the operation (§III.2.6)? Of the operations written
-so far, only `ldind`. -/
+/-- May `volatile.` precede the operation (§III.2.6)? None of the operations here is on the list
+of that section. Of the instructions with a rule, `ldind`, `stind`, `ldobj`, `stfld` and `ldsfld`
+are, and their rules are stated over the types of `Codicil/Types/`. -/
 def Op.volatileMayPrecede : Op → Bool
-  | .ldind _ => true
-  | _ => false
+  | .ldloc _ | .call _ | .callvirt _ | .leave _ => false
 
 /-- May `constrained.` precede the operation? Only `callvirt`, of the forms
 written so far. -/
@@ -489,7 +528,7 @@ checker agrees with what its author expected. -/
 namespace Instr.Examples
 
 inductive Toy where
-  | int32 | int64 | nativeInt | float | object | string | value | param
+  | int32 | object | string | value
   | byref (pointee : Toy)
   deriving DecidableEq, Repr
 
@@ -506,24 +545,12 @@ def onObject : Calls.Callee Toy :=
 /-- Token 1 names the value type, and token 2 the method on `object`. -/
 def E : Env Toy where
   intermediate := id
-  verification := id
   boxed
     | .value => .object
     | t => t
-  ofInd
-    | .i8 => .int64
-    | .i => .nativeInt
-    | .r4 | .r8 => .float
-    | .ref => .object
-    | _ => .int32
   pointee
     | .byref t => some t
     | _ => none
-  isNativeInt t := t == .nativeInt
-  isReference t := t == .object || t == .string
-  isGenericParam t := t == .param
-  AssignableTo := ToyAssignable
-  decAssignable := inferInstance
   VerifierAssignableTo := ToyAssignable
   decVerifierAssignable := inferInstance
   locals := [.int32]
@@ -544,33 +571,38 @@ def run (prefixes : List Prefix) (op : Op) (stack : List Toy) : Result Clause (S
 
 def shapeOf (prefixes : List Prefix) (op : Op) : Shape Clause := Instr.shape ⟨prefixes, op⟩
 
--- volatile. ldind.i4: the prefix changes nothing about the stack.
-example : run [.volatile] (.ldind .i4) [.byref .int32] = .ok (.fallThrough ⟨[.int32]⟩) := by
-  decide
+/-- The rule for `ldind.i4` with `volatile.` in front `n` times, on the stack given. The rule for
+`ldind` is stated over the types of `Codicil/Types/`, so it is not an operation of `Op`; the prefix
+lines are those of `prefixRule`. -/
+def volatileLdind (n : Nat) (addr : Types.Ty)
+    (d : Objects.Decides Types.Siblings.program .working .assign ((some addr).bind Objects.points)
+      (some Numeric.int32) := by exact Objects.Examples.pair) :
+    Rule Clause (Succ Types.Ty) (prefixShape true false (Ldind.shape.map .ldind)) :=
+  Prefixes.kindLines Clause.prefixes .volatile true n <|
+  Prefixes.transparentLine Clause.prefixes
+    ((@Ldind.rule Types.Siblings.program .working .i4 ⟨[addr]⟩ d).map Clause.ldind)
 
--- That acceptance rests on two findings whose other readings reject something the
--- working choice accepts: the one about unmanaged pointers, cited by ldind's clause
--- on the kind of address, and the one about ldind's "consistent with the type of the
--- pointer". The other findings its clauses cite have readings that would accept more,
--- or change only a verdict.
-example :
-    (run [.volatile] (.ldind .i4) [.byref .int32]).restsOn (shapeOf [.volatile] (.ldind .i4))
-      = [.ldind .unmanagedPointer, .ldind .consistentUse] := by decide
-example :
-    (run [.volatile] (.ldind .i4) [.byref .int32]).basis (shapeOf [.volatile] (.ldind .i4))
-      = .workingChoice := by decide
+/-- int32&. -/
+def int32Ref : Types.Ty := .byref Numeric.int32
+
+-- volatile. ldind.i4: the prefix changes nothing about the stack.
+example : (volatileLdind 1 int32Ref).run = .ok (.fallThrough ⟨[Numeric.int32]⟩) := by decide
+
+-- That acceptance rests on the findings whose other readings reject something the working choice
+-- accepts: among them the one about ldind's "consistent with the type of the pointer", and the one
+-- about unmanaged pointers. The other findings its clauses cite have readings that would accept
+-- more, or change only a verdict.
+example : (volatileLdind 1 int32Ref).run.restsOn (prefixShape true false (Ldind.shape.map .ldind))
+    = [ .numeric .unmanagedKind, .ldind .consistentUse, .ldind .unmanagedPointer
+      , .types .reducedItself, .objects .pastEnd ] := by decide
+example : (volatileLdind 1 int32Ref).run.basis (prefixShape true false (Ldind.shape.map .ldind))
+    = .workingChoice := by decide
 
 -- A repeated prefix: invalid, by a working choice under the finding on repetition.
-example :
-    (run [.volatile, .volatile] (.ldind .i4) [.byref .int32]).failed
-      = [.prefixes (.once .volatile)] := by decide
-example :
-    (run [.volatile, .volatile] (.ldind .i4) [.byref .int32]).verdict? = some .invalid := by
-  decide
-example :
-    (run [.volatile, .volatile] (.ldind .i4) [.byref .int32]).restsOn
-        (shapeOf [.volatile, .volatile] (.ldind .i4))
-      = [.prefixes .repeated] := by decide
+example : (volatileLdind 2 int32Ref).run.failed = [.prefixes (.once .volatile)] := by decide
+example : (volatileLdind 2 int32Ref).run.verdict? = some .invalid := by decide
+example : (volatileLdind 2 int32Ref).run.restsOn (prefixShape true false (Ldind.shape.map .ldind))
+    = [.prefixes .repeated] := by decide
 
 -- volatile. before an instruction it may not precede.
 example :

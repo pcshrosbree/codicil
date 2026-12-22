@@ -50,6 +50,18 @@ def families : List (Family Clause) :=
   , Shl.family.map .shl
   , Ceq.family.map .ceq
   , Conv.family.map .conv
+  , Box.family.map .box
+  , Initobj.family.map .initobj
+  , Isinst.family.map .isinst
+  , Ldflda.family.map .ldflda
+  , Ldsfld.family.map .ldsfld
+  , Stfld.family.map .stfld
+  , Ldobj.family.map .ldobj
+  , Stind.family.map .stind
+  , Newarr.family.map .newarr
+  , Newobj.family.map .newobj
+  , Stelem.family.map .stelem
+  , Ldtoken.family.map .ldtoken
   , Call.family.map .call
   , Callvirt.family.map .callvirt
   , Leave.family.map .leave
@@ -216,6 +228,42 @@ theorem every_clause_listed (c : Clause) :
   | conv c =>
     exact .inr (listed_of_part .conv (by simp [clauseParts, Clause.of]) c
       (by cases c <;> (try (rename_i g; cases g)) <;> decide))
+  | box c =>
+    exact .inr (listed_of_part .box (by simp [clauseParts, Clause.of]) c
+      (by cases c <;> (try (rename_i g; cases g)) <;> decide))
+  | initobj c =>
+    exact .inr (listed_of_part .initobj (by simp [clauseParts, Clause.of]) c
+      (by cases c <;> (try (rename_i g; cases g)) <;> decide))
+  | isinst c =>
+    exact .inr (listed_of_part .isinst (by simp [clauseParts, Clause.of]) c
+      (by cases c <;> (try (rename_i g; cases g)) <;> decide))
+  | ldflda c =>
+    exact .inr (listed_of_part .ldflda (by simp [clauseParts, Clause.of]) c
+      (by cases c <;> (try (rename_i g; cases g)) <;> decide))
+  | ldsfld c =>
+    exact .inr (listed_of_part .ldsfld (by simp [clauseParts, Clause.of]) c
+      (by cases c <;> (try (rename_i g; cases g)) <;> decide))
+  | stfld c =>
+    exact .inr (listed_of_part .stfld (by simp [clauseParts, Clause.of]) c
+      (by cases c <;> (try (rename_i g; cases g)) <;> decide))
+  | ldobj c =>
+    exact .inr (listed_of_part .ldobj (by simp [clauseParts, Clause.of]) c
+      (by cases c <;> (try (rename_i g; cases g)) <;> decide))
+  | stind c =>
+    exact .inr (listed_of_part .stind (by simp [clauseParts, Clause.of]) c
+      (by cases c <;> (try (rename_i g; cases g)) <;> decide))
+  | newarr c =>
+    exact .inr (listed_of_part .newarr (by simp [clauseParts, Clause.of]) c
+      (by cases c <;> (try (rename_i g; cases g)) <;> decide))
+  | newobj c =>
+    exact .inr (listed_of_part .newobj (by simp [clauseParts, Clause.of]) c
+      (by cases c <;> (try (rename_i g; cases g)) <;> decide))
+  | stelem c =>
+    exact .inr (listed_of_part .stelem (by simp [clauseParts, Clause.of]) c
+      (by cases c <;> (try (rename_i g; cases g)) <;> decide))
+  | ldtoken c =>
+    exact .inr (listed_of_part .ldtoken (by simp [clauseParts, Clause.of]) c
+      (by cases c <;> (try (rename_i g; cases g)) <;> decide))
   | callvirt c =>
     exact .inr (listed_of_part .callvirt (by simp [clauseParts, Clause.of]) c
       (by cases c <;> (try (rename_i g; cases g)) <;> decide))
@@ -248,6 +296,8 @@ theorem every_finding_listed (x : FindingId) : x ∈ Findings.all (F := FindingI
     exact finding_listed_of_part .loadsStores (by simp [findingParts]) x (by cases x <;> decide)
   | numeric x =>
     exact finding_listed_of_part .numeric (by simp [findingParts]) x (by cases x <;> decide)
+  | objects x =>
+    exact finding_listed_of_part .objects (by simp [findingParts]) x (by cases x <;> decide)
   | call x =>
     exact finding_listed_of_part .call (by simp [findingParts]) x (by cases x <;> decide)
   | callvirt x =>
@@ -291,6 +341,7 @@ theorem every_clause_has_a_line :
   simp only [clauseParts, List.mem_cons, List.not_mem_nil, or_false] at h
   rcases h with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
     | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+    | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
   · rw [List.all_eq_true]
     intro c hc
     simp only [Bool.or_eq_true]
@@ -317,6 +368,18 @@ theorem every_clause_has_a_line :
   · exact line_in_families _ (by simp [families]) _ (on_lines_part Shl.family .shl Shl.eachClauseOnce)
   · exact line_in_families _ (by simp [families]) _ (on_lines_part Ceq.family .ceq Ceq.eachClauseOnce)
   · exact line_in_families _ (by simp [families]) _ (on_lines_part Conv.family .conv Conv.eachClauseOnce)
+  · exact line_in_families _ (by simp [families]) _ (on_lines_part Box.family .box Box.eachClauseOnce)
+  · exact line_in_families _ (by simp [families]) _ (on_lines_part Initobj.family .initobj Initobj.eachClauseOnce)
+  · exact line_in_families _ (by simp [families]) _ (on_lines_part Isinst.family .isinst Isinst.eachClauseOnce)
+  · exact line_in_families _ (by simp [families]) _ (on_lines_part Ldflda.family .ldflda Ldflda.eachClauseOnce)
+  · exact line_in_families _ (by simp [families]) _ (on_lines_part Ldsfld.family .ldsfld Ldsfld.eachClauseOnce)
+  · exact line_in_families _ (by simp [families]) _ (on_lines_part Stfld.family .stfld Stfld.eachClauseOnce)
+  · exact line_in_families _ (by simp [families]) _ (on_lines_part Ldobj.family .ldobj Ldobj.eachClauseOnce)
+  · exact line_in_families _ (by simp [families]) _ (on_lines_part Stind.family .stind Stind.eachClauseOnce)
+  · exact line_in_families _ (by simp [families]) _ (on_lines_part Newarr.family .newarr Newarr.eachClauseOnce)
+  · exact line_in_families _ (by simp [families]) _ (on_lines_part Newobj.family .newobj Newobj.eachClauseOnce)
+  · exact line_in_families _ (by simp [families]) _ (on_lines_part Stelem.family .stelem Stelem.eachClauseOnce)
+  · exact line_in_families _ (by simp [families]) _ (on_lines_part Ldtoken.family .ldtoken Ldtoken.eachClauseOnce)
   · exact line_in_families _ (by simp [families]) _ (on_lines_part Call.family .call Call.eachClauseOnce)
   · exact line_in_families _ (by simp [families]) _ (on_lines_part Callvirt.family .callvirt Callvirt.eachClauseOnce)
   · exact line_in_families _ (by simp [families]) _ (on_lines_part Leave.family .leave Leave.eachClauseOnce)
@@ -345,6 +408,7 @@ theorem every_clause_sourced :
   simp only [clauseParts, List.mem_cons, List.not_mem_nil, or_false] at h
   rcases h with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
     | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+    | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
   · exact sourced_part .prefixes .prefixes (fun _ => rfl) Prefixes.sourced
   · exact sourced_part .ldloc .ldloc (fun _ => rfl) Ldloc.sourced
   · exact sourced_part .ldloca .ofCited (fun _ => rfl) Ldloca.sourced
@@ -368,10 +432,22 @@ theorem every_clause_sourced :
   · exact sourced_part .shl .numeric (fun _ => rfl) Shl.sourced
   · exact sourced_part .ceq .numeric (fun _ => rfl) Ceq.sourced
   · exact sourced_part .conv .numeric (fun _ => rfl) Conv.sourced
+  · exact sourced_part .box .ofObjectsCited (fun _ => rfl) Box.sourced
+  · exact sourced_part .initobj .ofObjectsCited (fun _ => rfl) Initobj.sourced
+  · exact sourced_part .isinst .ofObjectsCited (fun _ => rfl) Isinst.sourced
+  · exact sourced_part .ldflda .ofObjectsCited (fun _ => rfl) Ldflda.sourced
+  · exact sourced_part .ldsfld .ofObjectsCited (fun _ => rfl) Ldsfld.sourced
+  · exact sourced_part .stfld .ofObjectsCited (fun _ => rfl) Stfld.sourced
+  · exact sourced_part .ldobj .ofObjectsCited (fun _ => rfl) Ldobj.sourced
+  · exact sourced_part .stind .ofObjectsCited (fun _ => rfl) Stind.sourced
+  · exact sourced_part .newarr .ofObjectsCited (fun _ => rfl) Newarr.sourced
+  · exact sourced_part .newobj .ofObjectsCited (fun _ => rfl) Newobj.sourced
+  · exact sourced_part .stelem .ofObjectsCited (fun _ => rfl) Stelem.sourced
+  · exact sourced_part .ldtoken .ofObjectsCited (fun _ => rfl) Ldtoken.sourced
   · exact sourced_part .call (WithGroup.elim FindingId.calls FindingId.call) (fun _ => rfl) Call.sourced
   · exact sourced_part .callvirt (WithGroup.elim FindingId.calls FindingId.callvirt) (fun _ => rfl) Callvirt.sourced
   · exact sourced_part .leave .leave (fun _ => rfl) Leave.sourced
-  · exact sourced_part .ldind .ldind (fun _ => rfl) Ldind.sourced
+  · exact sourced_part .ldind .ofObjectsCited (fun _ => rfl) Ldind.sourced
   · exact sourced_part .constrained (WithGroup.elim FindingId.calls FindingId.constrained) (fun _ => rfl) Constrained.sourced
 
 /-! ## Findings -/
@@ -392,7 +468,8 @@ theorem pending_reasons_given :
     ((Findings.all (F := FindingId)).all fun x => (Findings.info x).pending != some "") = true := by
   refine all_flatten_of findingParts _ fun part h => ?_
   simp only [findingParts, List.mem_cons, List.not_mem_nil, or_false] at h
-  rcases h with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> decide
+  rcases h with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+    | rfl <;> decide
 
 /-- Every place in the augments document that a finding is about names a heading
 that is in the table, under its area, and, where it names a section, one that the
@@ -403,7 +480,8 @@ theorem finding_places_known :
       (Findings.info x).about.all Place.augmentKnown) = true := by
   refine all_flatten_of findingParts _ fun part h => ?_
   simp only [findingParts, List.mem_cons, List.not_mem_nil, or_false] at h
-  rcases h with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> decide
+  rcases h with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+    | rfl <;> decide
 
 /-- The clauses of the five families that can cite the findings of `LoadsStores.Cited`. -/
 def slotClauses : List Clause :=
@@ -415,6 +493,13 @@ def numericClauses : List Clause :=
   Clause.of .add ++ Clause.of .sub ++ Clause.of .mul ++ Clause.of .bitAnd ++ Clause.of .bitOr
     ++ Clause.of .bitXor ++ Clause.of .shl ++ Clause.of .ceq ++ Clause.of .conv
 
+/-- The clauses of the thirteen families of instructions on objects and addresses. -/
+def objectClauses : List Clause :=
+  Clause.of .box ++ Clause.of .initobj ++ Clause.of .isinst ++ Clause.of .ldflda
+    ++ Clause.of .ldsfld ++ Clause.of .stfld ++ Clause.of .ldobj ++ Clause.of .ldind
+    ++ Clause.of .stind ++ Clause.of .newarr ++ Clause.of .newobj ++ Clause.of .stelem
+    ++ Clause.of .ldtoken
+
 /-- The clauses that can cite a finding. A clause's sources can name only the
 findings of its own family and of the groups its family uses, so a finding of a
 family can be cited only by that family's clauses, a finding of the group for calls
@@ -423,7 +508,9 @@ stores only by the clauses of those families. The exception is the five families
 whose clauses cite findings of the type `LoadsStores.Cited`. Their clauses can also cite the
 findings of the shared definitions on types and those of `ldind` and `ldloc`. A finding of the
 numeric instructions can be cited by the clauses of those nine families, and those of `add` and
-`sub` can also cite the findings of `ldind`. No clause can
+`sub` can also cite the findings of `ldind`. The clauses of the instructions on objects and
+addresses cite findings of the type `Objects.Cited`: their own, those of `ldind`, of the loads and
+stores, of the numeric instructions, and of the shared definitions on types. No clause can
 name a finding of the augments document, one that no module owns, or one of the shared
 definitions on exception handling. `citers_complete` proves that this leaves no citing
 clause out. -/
@@ -434,13 +521,15 @@ def FindingId.citers : FindingId → List Clause
   | .loadsStores _ =>
     slotClauses ++ Clause.of .ldcI4 ++ Clause.of .ldcI8 ++ Clause.of .ldnull
       ++ Clause.of .ldstr ++ Clause.of .dup ++ Clause.of .pop ++ Clause.of .nop
-  | .numeric _ => numericClauses
+      ++ objectClauses
+  | .numeric _ => numericClauses ++ objectClauses
+  | .objects _ => objectClauses
   | .call _ => Clause.of .call
   | .callvirt _ => Clause.of .callvirt
   | .leave _ => Clause.of .leave
-  | .ldind _ => Clause.of .ldind ++ slotClauses ++ Clause.of .add ++ Clause.of .sub
+  | .ldind _ => objectClauses ++ slotClauses ++ Clause.of .add ++ Clause.of .sub
   | .constrained _ => Clause.of .constrained
-  | .types _ => slotClauses
+  | .types _ => slotClauses ++ objectClauses
   | .augments _ | .unowned _ | .exceptions _ => []
 
 /-- Does some clause cite the finding? -/
@@ -455,7 +544,8 @@ theorem citers_complete :
   refine all_flatten_of clauseParts _ fun part h => ?_
   simp only [clauseParts, List.mem_cons, List.not_mem_nil, or_false] at h
   rcases h with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-    | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> decide
+    | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+    | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> decide
 
 /-- Every finding is cited by a clause, or says why none cites it yet; and none
 does both. Proved for the findings of each part, against the clauses that can
@@ -465,7 +555,8 @@ theorem findings_cited_or_pending :
       x.cited != (Findings.info x).pending.isSome) = true := by
   refine all_flatten_of findingParts _ fun part h => ?_
   simp only [findingParts, List.mem_cons, List.not_mem_nil, or_false] at h
-  rcases h with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> decide
+  rcases h with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+    | rfl <;> decide
 
 /-- No clause cites a finding one of whose readings has an effect that is not
 established. When a rule first needs such a finding, the effect is worked out in
@@ -476,7 +567,8 @@ theorem cited_findings_have_established_effects :
       !x.cited || (Findings.info x).effectsEstablished) = true := by
   refine all_flatten_of findingParts _ fun part h => ?_
   simp only [findingParts, List.mem_cons, List.not_mem_nil, or_false] at h
-  rcases h with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> decide
+  rcases h with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+    | rfl <;> decide
 
 /-! ## Rulings -/
 
@@ -515,6 +607,29 @@ def numericOpenPoints : List String :=
      judgment on a whole method, not written yet, is to supply."
   , "Whether a method pointer may be an operand here is not settled (finding F-121). The \
      rule makes the instruction invalid; another reading takes the pointer as a native int." ]
+
+/-- The point that is open for each instruction on objects and addresses that takes an operand which
+may be an uninitialized `this`. -/
+def objectMarkPoint (finding : String) : String :=
+  "Whether an uninitialized this may be used here is not settled (finding " ++ finding ++ "). The \
+    working choice follows the words \"No operations can be performed\" of §III.1.8.1.4, and what \
+    they except. The state carries no mark for such a value: the rule takes the mark as an input, \
+    which the judgment on a whole method, not written yet, is to supply."
+
+/-- The point that is open for each instruction that reads or writes through an address by the
+relation the text names. -/
+def widthPoint (finding : String) : String :=
+  "How wide an access through an address may be is not settled (finding " ++ finding ++ "). The \
+    working choice takes assignable-to as it is printed, which relates int32 and int8, so that an \
+    access of four bytes through an int8& is accepted. Another reading asks for equal verification \
+    types."
+
+/-- The point that is open for the obj of a field instruction. -/
+def boxedParameterPoint : String :=
+  "The rule rejects, as invalid, a boxed generic parameter as the obj for a field of the class that \
+    is its constraint. Both authors' drafts do so by the letter of the Correctness paragraph of \
+    ldflda. The note of §II.9.11 supposes that such an access is possible once the value is boxed. \
+    Finding F-152."
 
 /-- The open points against each family's rule, by the family's name. -/
 def openPoints : List (String × List String) :=
@@ -616,7 +731,8 @@ def openPoints : List (String × List String) :=
   , ("ldind",
       [ "The Correctness paragraph of §III.3.42 asks that ldind be used in a manner \
          consistent with the type of the pointer. The rule states no such condition of \
-         validity. Finding F-027."
+         validity. Both authors' drafts do. Finding F-027."
+      , widthPoint "F-027"
       , "The Description asks that the address be aligned for the type. The state the rule \
          reads records no alignment, and no clause states the requirement." ])
   , ("constrained",
@@ -646,7 +762,35 @@ def openPoints : List (String × List String) :=
       [ "Table III.4, which this rule reads for ceq, has a box for two object references whose \
          list leaves out cgt.un and whose footnote admits it. The table is read with the \
          footnote. No rule depends on it yet. Finding F-134." ])
-  , ("conv", numericOpenPoints) ]
+  , ("conv", numericOpenPoints)
+  , ("box", [objectMarkPoint "F-140"])
+  , ("initobj", [widthPoint "F-144"])
+  , ("isinst", [objectMarkPoint "F-140"])
+  , ("ldflda", [objectMarkPoint "F-154", boxedParameterPoint])
+  , ("stfld",
+      [ objectMarkPoint "F-159"
+      , boxedParameterPoint
+      , "Whether a store to an init-only field outside the initializer is invalid, unverifiable or \
+         accepted is not settled (finding F-161). The rule makes it invalid for a static and for an \
+         instance field. A write to such a field through its address is not tested."
+      , "The working choice of finding F-160, that a value which does not suit the field is \
+         invalid, is to be settled with those of findings F-109 and F-001." ])
+  , ("ldobj", [widthPoint "F-144"])
+  , ("stind", [objectMarkPoint "F-140", widthPoint "F-144"])
+  , ("newobj",
+      [ objectMarkPoint "F-140"
+      , "Whether newobj of a constructor of an abstract class is invalid, or is accepted and throws \
+         an exception, is not settled (finding F-165). The working choice rests on convention C-3."
+      , "Whether ldftn of a virtual method may make a delegate is not settled (finding F-167): \
+         item 1 of the conditions excludes it, and item 6 supposes it. The working choice rests on \
+         convention C-3."
+      , "Delegate-assignable-to is defined with the directions that §II.14.6.1 prints. Whether they \
+         are the ones that are meant is finding F-052, whose other readings have not been worked \
+         out for this rule."
+      , "The instructions before newobj, what the function token names, and where the branches of \
+         the method go are inputs, which the judgment on a whole method, not written yet, is to \
+         supply." ])
+  , ("stelem", [objectMarkPoint "F-140"]) ]
 
 /-- Every list of open points is for a family that exists. -/
 theorem open_points_name_families :
@@ -663,10 +807,13 @@ each of them in turn. -/
 
 /-- The shared definitions written so far, in parts: the operand type tables, with the
 definitions the numeric instructions share; the definitions of each module of `Codicil/Types/`
-and of `Codicil/Exceptions/`; the one the loads and stores share; and the forms of `conv`. The
-checks below are proved part by part. -/
+and of `Codicil/Exceptions/`; the one the loads and stores share; the forms of `conv`; and those
+of the instructions on objects and addresses, with delegate-assignable-to. The checks below are
+proved part by part. -/
 def definitionParts : List (List Definition) :=
   [ Numeric.numericStated.map Stated.toDefinition
+  , Objects.objectsStated.map Stated.toDefinition
+  , Newobj.newobjStated.map Stated.toDefinition
   , Types.typesStated.map Stated.toDefinition
   , Types.functionsStated.map Stated.toDefinition
   , Types.relationsStated.map Stated.toDefinition
@@ -689,7 +836,8 @@ theorem definition_findings_listed :
     (definitions.all fun d => d.findings.all fun n => findingNumbers.contains n) = true := by
   refine all_flatten_of definitionParts _ fun part h => ?_
   simp only [definitionParts, List.mem_cons, List.not_mem_nil, or_false] at h
-  rcases h with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> decide
+  rcases h with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+      | rfl | rfl <;> decide
 
 /-- What kind of thing cites the sources. -/
 inductive CitingKind where
@@ -1056,17 +1204,82 @@ def numericAugmentNotes : List (List AugmentNote) :=
         types are object types."
       [ "Codicil.Numeric.KindOf" ] ]
 
+/-- The notes for the instructions on objects and addresses and for the definitions they share, one
+list for each heading. -/
+def objectsAugmentNotes : List (List AugmentNote) :=
+  [ notesFor 892
+      "The text under this heading adds a relation, covariant-return-compatible-with, that \
+        governs the overriding of methods. The definitions of §I.8.7 and the relations of \
+        §I.8.7.1 that are cited here stay as they are."
+      [ "initobj", "ldflda", "ldsfld", "stfld", "ldobj", "newarr", "stelem", "ldind" ]
+  , notesFor 955
+      "The text under this heading changes which part of a calling convention belongs to a \
+        function pointer type, which the library's relations take into account (finding F-044). \
+        It does not change the definitions of §I.8.7 that are cited here, nor what is said there \
+        of void and of literal fields."
+      [ "initobj", "ldflda", "ldsfld", "stfld", "ldobj", "stind", "newarr", "stelem", "ldind" ]
+  , notesFor 1019
+      "The text under this heading changes only the section from which the byref constraint is \
+        referenced. It does not change the definitions of §I.8.7 that are cited here, nor what is \
+        said there of void and of literal fields."
+      [ "initobj", "ldflda", "ldsfld", "stfld", "ldobj", "stind", "newarr", "stelem", "ldind" ]
+  , notesFor 1039
+      "The text under this heading changes what a managed pointer may point to, and permits a \
+        null managed pointer. It leaves the list of basic CLI types (§III.1.1) as it is, and the \
+        item of §III.1.1.5.2 that a managed pointer cannot point to another managed pointer."
+      [ "isinst", "ldflda", "newarr", "stelem" ]
+  , notesFor 434
+      "For §I.8.5.3.2 the text widens which types count as supporting the type of a member with \
+        family access, to types that implement it as an interface. What makes a member \
+        accessible is input here."
+      [ "ldflda", "ldsfld", "stfld", "newobj" ]
+  , notesFor 846
+      "The text under this heading changes the second paragraph of the Description of call, and an \
+        item of its list, to cover virtual static methods. What is cited here is the paragraph on \
+        a call to a non-final virtual method on an instance, which the text leaves as it is."
+      [ "newobj" ]
+  , notesFor 1183
+      "The text under this heading adds a way to lay out a type. What is cited here of §II.10.1 is \
+        the sentence on the attribute abstract, which the text leaves as it is."
+      [ "newobj" ]
+  , notesFor 1224
+      "The text under this heading says that implicit argument coercion as defined in §III.1.6 \
+        does not match existing practice. It gives one example, on how an int32 is widened to a \
+        native unsigned int, and no replacement wording, so there is nothing to apply. The table \
+        of §III.1.6 is transcribed as printed, with the example beside it."
+      [ "stfld", "newobj", "Codicil.Newobj.DelegateType" ]
+  , notesFor 1228
+      "The text under this heading replaces a note of §III.4.28 on init-only fields. What is cited \
+        here of that section is what it says of the type of obj."
+      [ "Codicil.Objects.Holder" ]
+  , notesFor 1169
+      "The text under this heading replaces what §III.4.21 says of zero-based, one-dimensional \
+        arrays. What is cited here is what that section asks of the arguments."
+      [ "Codicil.Newobj.DelegateType" ] ]
+
+/-- The notes, in parts. A check looks through the parts one by one, so that its cost does not grow
+with the length of one list. -/
+def augmentNoteParts : List (List AugmentNote) :=
+  ruleAugmentNotes :: (typeAugmentNotes ++ loadStoreAugmentNotes ++ numericAugmentNotes
+    ++ objectsAugmentNotes)
+
 /-- Every note. -/
-def augmentNotes : List AugmentNote :=
-  ruleAugmentNotes ++ typeAugmentNotes.flatten ++ loadStoreAugmentNotes.flatten
-    ++ numericAugmentNotes.flatten
+def augmentNotes : List AugmentNote := augmentNoteParts.flatten
 
 /-- The headings that touch a section it cites, and that it neither cites nor
 has a note for. By line. -/
 def Citing.overlooked (u : Citing) : List Nat :=
   (augments.filter fun a =>
     u.touchedBy a && !u.citesAugment a
-      && !(augmentNotes.any fun n => n.name == u.name && n.line == a.line)).map (·.line)
+      && !(augmentNoteParts.any fun part => part.any fun n => n.name == u.name && n.line == a.line)).map
+        (·.line)
+
+/-- `Citing.overlooked` looks for a note among all of them. -/
+theorem Citing.overlooked_eq (u : Citing) :
+    u.overlooked = (augments.filter fun a =>
+      u.touchedBy a && !u.citesAugment a
+        && !(augmentNotes.any fun n => n.name == u.name && n.line == a.line)).map (·.line) := by
+  simp only [Citing.overlooked, augmentNotes, List.any_flatten]
 
 /-- No two of the things that cite the sources share a name, so a note names one. -/
 theorem citing_names_distinct : distinct (citing.map (·.name)) = true := by decide
@@ -1084,7 +1297,8 @@ theorem no_augment_overlooked : (citing.all fun u => u.overlooked.isEmpty) = tru
     repeat' apply And.intro
     all_goals decide
   · simp only [definitionParts, List.mem_cons, List.not_mem_nil, or_false] at h
-    rcases h with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> decide
+    rcases h with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+      | rfl | rfl <;> decide
 
 /-- Every note is for something that exists and a heading that exists, and is
 needed: the heading touches a section it cites, and it does not cite the
@@ -1095,8 +1309,9 @@ theorem augment_notes_needed :
         u.name == n.name
           && augments.any fun a => a.line == n.line && u.touchedBy a && !u.citesAugment a)
       = true := by
-  simp only [augmentNotes, List.all_append, Bool.and_eq_true]
-  refine ⟨⟨⟨?_, ?_⟩, ?_⟩, ?_⟩
+  simp only [augmentNotes, augmentNoteParts, List.flatten_cons, List.flatten_append, List.all_append,
+    Bool.and_eq_true]
+  refine ⟨?_, ⟨⟨⟨?_, ?_⟩, ?_⟩, ?_⟩⟩
   · simp only [ruleAugmentNotes, List.all_cons, List.all_nil, Bool.and_true, Bool.and_eq_true]
     repeat' apply And.intro
     all_goals decide
@@ -1109,10 +1324,20 @@ theorem augment_notes_needed :
   · refine all_flatten_of numericAugmentNotes _ fun part h => ?_
     simp only [numericAugmentNotes, List.mem_cons, List.not_mem_nil, or_false] at h
     rcases h with rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> decide
+  · refine all_flatten_of objectsAugmentNotes _ fun part h => ?_
+    simp only [objectsAugmentNotes, List.mem_cons, List.not_mem_nil, or_false] at h
+    rcases h with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> decide
 
 /-- Every note gives a reason. -/
 theorem augment_note_reasons_given : (augmentNotes.all fun n => n.reason != "") = true := by
-  decide
+  have h : ∀ parts : List (List AugmentNote),
+      (parts.all fun part => part.all fun n => n.reason != "") = true →
+        (parts.flatten.all fun n => n.reason != "") = true :=
+    fun parts h => all_flatten_of parts _ (List.all_eq_true.1 h)
+  simp only [augmentNotes, augmentNoteParts, List.flatten_cons, List.flatten_append, List.all_append,
+    Bool.and_eq_true]
+  exact ⟨by decide, ⟨⟨⟨h typeAugmentNotes (by decide), h loadStoreAugmentNotes (by decide)⟩,
+    h numericAugmentNotes (by decide)⟩, h objectsAugmentNotes (by decide)⟩⟩
 
 /-- Every citation of the augments document by a family, a group of shared
 clauses or a shared definition names a heading that is in the table, under its
@@ -1126,6 +1351,7 @@ theorem augment_places_known :
     repeat' apply And.intro
     all_goals decide
   · simp only [definitionParts, List.mem_cons, List.not_mem_nil, or_false] at h
-    rcases h with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> decide
+    rcases h with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+      | rfl | rfl <;> decide
 
 end Codicil

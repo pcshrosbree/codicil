@@ -1,7 +1,8 @@
 import Codicil.Family
 import Codicil.State
+import Codicil.Stack
 import Codicil.Types.Laws
-import Codicil.Families.Ldind
+import Codicil.Families.LdindFindings
 import Codicil.Families.Ldloc
 
 /-!
