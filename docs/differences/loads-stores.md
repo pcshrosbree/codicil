@@ -4,11 +4,13 @@
 > instructions that load and store arguments, local variables and constants, from the
 > text of ECMA-335. Their rules agree on most inputs. They differ on what may be done
 > with the `this` pointer of a constructor before the base constructor is called. They
-> also both record, with different answers, a conflict in the standard about the type
-> of `this` in a virtual method of a value type. Those two are questions for the
-> maintainer. The rest are differences of scope and form, settled as set out below.
-> Nineteen findings are recorded: eighteen new ones, and one that the lead's earlier
-> rule for `stloc` had already raised.
+> also both record a conflict in the standard about the type of `this` in a virtual
+> method of a value type. One author chooses an answer, and the other leaves it open.
+> Those two are questions for the maintainer. The rest are differences of scope and
+> form, settled as set out below. Nineteen findings are recorded: eighteen new ones,
+> and one that the lead's earlier rule for `stloc` had already raised. One piece of work
+> is not done: the effect on these rules of two earlier findings, F-031 and F-032 (see
+> the last section).
 
 This page records how the lead compared and reconciled the two drafts of the batch
 `loads-stores` (step 4 of the project), by the procedure in
@@ -19,25 +21,29 @@ This page records how the lead compared and reconciled the two drafts of the bat
 ## How to read this page
 
 - **The drafts.** Each of two authors, **author 1** and **author 2**, worked in a
-  sandbox with the standard, the augments document, the format page, the shared
-  definitions on types and one worked rule, `ldloc`. Neither saw the other's draft.
+  sandbox with the standard, the augments document (the .NET runtime project's addendum
+  to ECMA-335), the format page, the shared definitions on types and one worked rule,
+  `ldloc`. Neither saw the other's draft.
   Before the drafts, the lead had written a rule for one of the twelve families,
   `stloc`, as a demonstration of the format. It is called **the third draft** here. It
   has no more weight than either author's draft, and the reconciled rule replaces it.
 - **How the drafts were written.** Neither run reached the network. Author 1 departed
   from the working rules that its prompt then gave: it changed some files of its draft
   with shell commands, and it wrote one file in the sandbox's own temporary folder. Its
-  notes reported the second and not the first. The maintainer decided that the draft
+  notes reported the temporary file and not the shell commands. The maintainer decided that the draft
   stands. [`docs/process.md`](../process.md#how-an-author-is-confined) gives the
   account in full.
 - **Kinds of difference.** A difference of *reading* is one where the two rules give
   different answers on some input. A difference of *verdict* is one where both reject
   the same input, one as invalid and the other as unverifiable. A difference of *scope*
-  is one where one draft states something the other leaves to its input or leaves
+  is one where one draft states something that the other assumes of its input, or leaves
   out. A difference of *form* changes no answer.
+- **Clauses.** A rule is made of named conditions. Each is called a *clause*, and cites
+  the text or the finding it rests on.
 - **Findings.** Each question the text leaves open is a finding, with a number, the
   reading the library follows meanwhile (its *working choice*) and the other readings
-  recorded for it. The findings of this batch are F-101 to F-114, F-116 to F-119 and F-021, on
+  recorded for it. The new findings of this batch are F-101 to F-114 and F-116 to F-119.
+  The one raised earlier is F-021. All are on
   [the page of findings](../generated/by-finding.md).
 - **Examples.** Where the page says that an example checks something, the example is in
   the Lean module named, and Lean's kernel evaluates it. An example shows what the rule
@@ -48,8 +54,8 @@ This page records how the lead compared and reconciled the two drafts of the bat
 ### Question A. What may be done with an uninitialized `this` (findings F-103, F-104, F-108, F-110, F-117)
 
 **The question.** In a constructor, before the base constructor has been called, which
-of the instructions of this batch may take the `this` pointer, or the argument slot
-that holds it?
+of the instructions of this batch may use the `this` pointer, and which may use the
+argument slot that holds it?
 
 **The text.** §III.1.8.1.4, paragraph 2: "An object constructor shall not return
 unless a constructor for the base class or a different construct for the object’s
@@ -62,10 +68,10 @@ storing into and loading from the object’s fields."
 
 - Author 2 gives its rules two inputs that the state does not carry yet: whether
   argument 0 is the uninitialized `this`, and whether the value on top of the stack is.
-  With them it makes these unverifiable: `ldarga` of argument 0 and `starg` to
-  argument 0 while `this` is uninitialized; `starg` and `stloc` of the uninitialized
-  value; `dup` and `pop` of it. It accepts `ldarg 0`, as the way the value reaches the
-  stack. It records a finding for each of these questions.
+  While argument 0 is the uninitialized `this`, `ldarga` of argument 0 and `starg` to
+  argument 0 are unverifiable. While the value on top of the stack is, `starg`, `stloc`,
+  `dup` and `pop` of that value are unverifiable. Author 2 accepts `ldarg 0`, as the way
+  the value reaches the stack. It records a finding for each of these questions.
 - Author 1 accepts all of these. For `ldarg` and `ldarga` it says that the state
   cannot mark the value. For `starg`, `stloc`, `dup` and `pop` it says nothing.
 - The third draft of `stloc` has no such condition.
@@ -82,7 +88,7 @@ uninitialized `this`: unverifiable for author 2, accepted for author 1.
    value, `starg` to argument 0 and `ldarga` of argument 0 are unverifiable until the
    base constructor has been called.
 2. Moving the reference is not an operation on the object. `dup`, `pop`, `stloc` and
-   `starg` of the value are accepted, and the copy is uninitialized too. This accepts
+   `starg` of the value are accepted, and any copy made is uninitialized too. This accepts
    more than option 1. The state must then mark local variables and arguments as well
    as stack slots.
 3. As option 1, except that `pop` is accepted: discarding the value does nothing to
@@ -91,22 +97,35 @@ uninitialized `this`: unverifiable for author 2, accepted for author 1.
 Options 2 and 3 are about the instructions that move the value. Two instructions act on
 argument slot 0 instead: `ldarga` of argument 0 (F-104) and `starg` to argument 0
 (F-108). Each has an accepting reading of its own: the instruction uses the slot, and
-does nothing to the object. A ruling can accept or refuse these two separately.
+does nothing to the object. The maintainer can accept or refuse these two separately.
 
-**The text each rests on.** Option 1 rests on the width of "No operations … except". The
+**A stricter reading, which no option takes.** Finding F-103 records one more reading:
+the load by `ldarg.0` is itself an operation on the uninitialized `this`, and is
+forbidden. No constructor could then call a constructor on its object at all, since the
+load is how the reference reaches the stack. The standard's own example of an instance
+constructor (§II.10.5.1) begins "ldarg.0 // load this pointer" and then "call instance
+void [mscorlib]System.Object::.ctor()". So all three options accept the load. Under the
+stricter reading, every constructor in OR-019 would be rejected at its first `ldarg.0`,
+the controls included.
+
+**The text each rests on.** Option 1 takes "No operations … except" at its full width, so
+that it covers an instruction that only moves the reference. The
 sentence is about the verification algorithm, so the failure is that the code is
 unverifiable, not that it is invalid. Options 2 and 3 rest on this: the sentence
-cannot be complete as written, because calling the base constructor is itself an
-operation on an uninitialized `this`, and a constructor must do it. So "operations"
-has some limit that the text does not state.
+cannot be complete as written. Calling a constructor on the object is itself an
+operation on an uninitialized `this`, and the first sentence of the paragraph requires
+such a call before the constructor returns: of "a constructor for the base class", or of
+what the standard prints as "a different construct for the object’s class", which is read
+here as another constructor of the same class. So "operations" has some limit that the
+text does not state.
 
 **Recommendation.** Option 1 as the working choice. The words of the sentence are
 wide, and option 1 accepts the least of the three. Convention C-3
-([`docs/conventions.md`](../conventions.md)) is not applied: it is for findings where
-the text gives no ground to choose, and here the text does give ground. Observation
+([`docs/conventions.md`](../conventions.md)) is for findings where the text gives no
+ground to choose. It is not applied, because here the text does give ground. Observation
 request [OR-019](../../observations/requests/OR-019.md) has cases that separate the
-three options, and that separate the two kinds of instruction (those that move the
-value, and those that act on argument slot 0).
+three options. They also separate the instructions that move the value from those that
+act on argument slot 0.
 
 **In the library meanwhile.** The rules of `ldarga`, `starg`, `stloc`, `dup` and `pop`
 take the marks they need as parameters and state the conditions of option 1. `ldarg`
@@ -120,20 +139,40 @@ instruction with the mark and without it: unverifiable with it, accepted without
 **The question.** Inside the body of a virtual method that a value type `V`
 implements, is argument 0 a managed pointer to `V`, or a boxed `V`?
 
-**The text.** Partition I and Partition II contradict each other.
+**The text.** The passages contradict each other, and Partition I has passages on both
+sides.
+
+Two passages give a boxed `V`:
 
 - §I.8.6.1.5: the type of the `this` pointer is "inferred as &T, if T is a value type
   and the method definition is non-virtual (§I.8.9.7)" and "inferred as “boxed” T, if T
   is a value type and the method definition is virtual (this includes method
   definitions from an interface implemented by T) (§I.8.9.7)".
-- §I.8.9.7, item 1: "Instance methods on value types receive a this pointer that is a
-  managed pointer to the unboxed type whereas virtual methods (including those on
-  interfaces implemented by the value type) receive an instance of the boxed type."
+- §I.8.9.7, item 1, second paragraph: "Instance methods on value types receive a this
+  pointer that is a managed pointer to the unboxed type whereas virtual methods
+  (including those on interfaces implemented by the value type) receive an instance of
+  the boxed type."
+
+Three give a managed pointer to `V`:
+
 - §II.13.3: "instance and virtual methods of value types shall be coded to expect a
   managed pointer (see Partition I) to an unboxed instance of the value type. The CLI
   shall convert a boxed value type into a managed pointer to the unboxed value type
   when a boxed value type is passed as the this pointer to a virtual method whose
   implementation is provided by the unboxed value type."
+- §II.13.3, Table II.2, "Type of this given the CIL instruction and the declaring type
+  of instance method": where the declaring type is a value type, "Boxed or Unboxed", the
+  table gives "managed pointer to value type" for `call` and for `callvirt` alike.
+- §I.12.1.6.2.4, in Partition I: "Non-static methods (i.e., instance and virtual
+  methods) are supported on value types, but they are given special treatment", and
+  "the this pointer on a non-static method of a value type is a byref parameter of the
+  value type rather than an ordinary by-value parameter".
+
+One passage tells the two cases apart by how the method is called, and not by whether it
+is virtual. It is the first paragraph of §I.8.9.7, item 1: "When a non-static method
+(i.e., an instance or virtual method) is called on the value type, its this pointer is a
+managed reference to the instance, whereas when the method is called on the associated
+boxed type, the this pointer is an object reference."
 
 A note in §I.8.6.1.5 does not agree with the sub-item it follows. It is about one method
 body that satisfies both a method definition of the type and one of an interface. It
@@ -141,8 +180,9 @@ says that "the this pointer in the method signature for the type’s own method 
 is a managed pointer &T, while it is “boxed” T in the method signature associated with
 the interface’s method definition".
 
-**What each draft says.** Both record the conflict. Author 1 leaves the list of
-argument types to the input of the rule and decides nothing. Author 2 chooses: inside
+**What each draft says.** Both record the conflict. Author 1 takes the list of
+argument types as an input of the rule, and does not say what it holds for argument 0.
+Author 2 chooses: inside
 the body, argument 0 is a managed pointer to the unboxed value. On a given list of
 argument types the two rules for `ldarg` give the same answer. The difference is in
 what the list holds.
@@ -161,7 +201,8 @@ what the list holds.
 
 Examples check the first three rows, in `Codicil/Families/Ldarg.lean`, `Ldarga.lean` and
 `Stloc.lean`. The last row is worked out by hand from the rules of
-verifier-assignable-to.
+verifier-assignable-to. That is the relation that says when verification allows a value
+of one type where another type is expected (§III.1.8.1.2.3).
 
 So neither option accepts everything the other does.
 
@@ -170,13 +211,17 @@ So neither option accepts everything the other does.
 sees it. The note that follows it calls the conversion "the same as unboxing the
 instance". The description of `constrained.` in §III.2.1 agrees: for a value type that
 implements the method, the managed pointer "is passed unmodified as the ‘this’ pointer
-to a call of method implemented by thisType". Option 2 rests on §I.8.9.7, item 1, which
-says that such methods "receive an instance of the boxed type", and on §I.8.6.1.5.
+to a call of method implemented by thisType". Table II.2 and §I.12.1.6.2.4 say the same,
+and the second of them is in Partition I, so the conflict is not only between the two
+partitions. Option 2 rests on the second paragraph of §I.8.9.7, item 1, which says that
+such methods "receive an instance of the boxed type", and on §I.8.6.1.5.
 
 **Recommendation.** Option 1. §II.13.3 is the passage that speaks of the body of the
-method, and it says what happens to the boxed value on the way in. The passages of
-Partition I can be read as describing what a caller passes. They do not say so, and
-the conflict is recorded as one. Observation request
+method, and it says what happens to the boxed value on the way in. The two passages
+behind option 2 can be read as describing what a caller passes: the first paragraph of
+§I.8.9.7, item 1, speaks of the object reference as what `this` is "when the method is
+called on the associated boxed type". But they do not say that this is all they describe,
+so F-102 records a conflict. Observation request
 [OR-020](../../observations/requests/OR-020.md) has the cases of the table.
 
 **In the library meanwhile.** The rules take the list of argument types as input, so
@@ -186,12 +231,12 @@ list must hold under the working choice, which is option 1.
 ## A point on which both authors went against an earlier finding
 
 This is not a new question. It is a disagreement between two working choices of the
-library, and the maintainer should know of it.
+library, one on stores (F-109) and one on calls (F-001). The maintainer should know of it.
 
 The Correctness paragraph of `starg` (§III.3.61) says: "In addition to the stores
 allowed by Verified CIL, Correct CIL also allows a native int to be stored as a byref
-(&)". Both authors read the sentence as closing the set of correct stores (finding
-F-109). A store is correct if the value is verifier-assignable-to the argument's type,
+(&)". Both authors read the sentence as completing the list of correct stores, so that no
+others are correct (finding F-109). A store is correct if the value is verifier-assignable-to the argument's type,
 or if it is a `native int` stored to a byref. Any other store is invalid. A `native int`
 stored to a byref is correct and unverifiable.
 
@@ -200,8 +245,8 @@ argument of the wrong type makes a call unverifiable only. For `call` (§III.3.1
 sentence is: "Unlike Verified CIL, Correct CIL also allows a native int to be passed as a
 byref (&)". For `callvirt` (§III.4.2) it is: "In addition to the arguments types allowed
 by Verified CIL, Correct CIL also allows a native int to be passed as a byref (&)". The
-sentence for `call` opens in other words than the one for `starg`. The sentence for
-`callvirt` opens in nearly the same words.
+sentence for `callvirt` opens in nearly the same words as the one for `starg`. The
+sentence for `call` opens in different words.
 
 The library keeps both working choices for now. The rule for `starg` follows F-109,
 because both authors read it so. F-001 stays as it is until the batch that writes
@@ -212,42 +257,43 @@ because both authors read it so. F-001 stays as it is until the batch that write
 | | Difference | Resolution |
 |---|---|---|
 | 1 | Author 2 tests that an argument index is at most 65535. Author 1 has no such test. | No clause. The sections on `ldarg`, `ldarga` and `starg` set no limit below what the encoding can hold, and a decoded operand cannot exceed it. The bound is a condition on the input ([`docs/shared-conditions.md`](../shared-conditions.md), section 2.3). |
-| 2 | `ldstr`: author 1 takes one input, whether the operand is a valid string literal token. Author 2 tests the token's most significant byte, tests that its offset is not 0 (with a finding on §II.24.2.4), and looks the offset up. | One input, as author 1 has it. Author 2's question about offset 0 is kept as finding F-119, about what that input must hold. |
+| 2 | `ldstr`: author 1 takes one input, whether the operand is a valid string literal token. Author 2 tests the token's most significant byte, tests that its offset is not 0 (with a finding on §II.24.2.4), and looks the offset up. | One input, as author 1 has it. Author 2's question about offset 0 is kept as finding F-119: whether that input should count a token with offset 0 as valid. |
 | 3 | A slot declared with a controlled-mutability pointer type. Author 1 tests the shared definition `managed`. Author 2 tests a predicate of its own. The two differ only on such a slot. Both authors say that one cannot be declared. | The shared definition. That a declared slot never has a type that can occur only on the stack (§III.1.8.1.2.3, the note after the rules) is a condition on the input. |
-| 4 | The decision of verifier-assignable-to that `starg` and `stloc` need. Author 1 asks for it on every pair of types, author 2 only on the pair the rule looks up. | Author 2's. Each example then builds its decision from a proof about that one pair. |
+| 4 | `starg` and `stloc` need a decision: is the value's type verifier-assignable-to the type of the slot? Author 1 asks for a decision on every pair of types. Author 2 asks for it only on the pair the rule looks up. | Author 2's. Each example then builds its decision from a proof about that one pair. |
 
-On the slot of row 3 the drafts would give different answers (worked out by hand). `ldloca` of it is accepted
-by author 1 and invalid for author 2. The store of a `native int` to it by `starg` is
-invalid for author 1 and unverifiable for author 2. Neither input can come from a method
+If a slot like that of row 3 could exist, the drafts would give different answers on it
+(worked out by hand). `ldloca` of the slot is accepted by author 1 and invalid for author
+2. The store of a `native int` to the slot by `starg` is invalid for author 1 and
+unverifiable for author 2. Neither input can come from a method
 that the standard allows.
 
 ## Part 3. Differences of form
 
 - **Where the findings are.** Author 1 put the batch's findings in one type, so that
-  every clause that depends on one can cite it. Author 2 gave each family its own, as the
-  brief said. It named a shared finding in the text of the other families' clauses
-  without citing it. The library uses one type for the batch
+  every clause that depends on one can cite it. Author 2 gave each family a type of its
+  own, as the brief said. Where several families shared a finding, the clauses of the
+  other families named it in their text and did not formally cite it. The library uses one type for the batch
   (`Codicil/Families/LoadsStores.lean`).
 - **A clause for "always verifiable".** Author 1 records the sentence "is always
-  verifiable", or the like, as a clause of its own. Author 2 cites the paragraph from the
-  result. The library has the clause, for `ldc.i4`, `ldc.i8`, `ldnull`, `nop` and
+  verifiable", or the like, as a clause of its own. Author 2 cites the paragraph in the
+  rule's result instead. The library has the clause, for `ldc.i4`, `ldc.i8`, `ldnull`, `nop` and
   `ldstr`.
 - **The forms of `ldc.i4`.** Author 1 lists `ldc.i4.M1`, the standard's second name for
   `ldc.i4.m1`. Author 2 mentions it in its notes. The library lists it.
-- **How a record says who wrote it.** The two authors set different values. Every
+- **How each family records who wrote it.** The two authors set different values. Every
   reconciled family says that it was reconciled from two drafts.
 
 ## Part 4. Questions the authors answered alike
 
-Each is a finding, with the shared answer as its working choice, except the two items
-marked as having none.
+Each of the first five is a finding, with the shared answer as its working choice. The
+last two have no finding of their own.
 
-- **`starg`: does the Correctness paragraph close the set of correct stores?** (F-109.)
+- **`starg`: does the Correctness paragraph complete the list of correct stores?** (F-109.)
   Both authors say yes. The section above on an earlier finding gives the reading and
   what stands against it.
 - **`stloc`: "shall match"** (F-021). The Description says the type of the value "shall
   match" the type of the local. The Correctness paragraph says nothing of types. Both
-  authors, and the third draft: a mismatch is unverifiable only. The third draft had
+  authors, and the third draft, make a mismatch unverifiable and not invalid. The third draft had
   recorded this question as finding F-021, with a reading in which "match" is narrower
   than verifier-assignable-to. The reconciled finding keeps that number and that
   reading, and adds the readings the two authors gave. Observation request
@@ -255,7 +301,10 @@ marked as having none.
 - **A controlled-mutability managed pointer under `dup`, `pop`, `starg` or `stloc`**
   (F-116): invalid, by "All other operations (including stobj, stind.*, initobj, and
   mkrefany) are invalid" (§III.1.8.1.2.2). The third draft of `stloc` had no such
-  condition, and gave unverifiable where both authors give invalid.
+  condition. Its types did not tell such a pointer from another managed pointer, and none
+  of its examples had one. Applied to the types of the shared definitions, the third
+  draft's rule gives unverifiable where both authors give invalid: such a pointer "is not
+  verifier-assignable-to (§III.1.8.1.2.3) ordinary managed pointers" (§III.1.8.1.2.2).
 - **`ldarga` or `ldloca` of a slot whose type is a managed pointer** (F-105): invalid.
   Author 1 records it as a case the text leaves undefined, under convention C-2.
   Author 2 rests it on "A managed pointer cannot point to another managed pointer"
@@ -268,8 +317,9 @@ marked as having none.
 
 ## Part 5. Findings that one author raised and the other answered without one
 
-The other draft gives the same answer as the working choice in every row but the last.
-There author 1 leaves the matter to the input of its rule.
+In every row but the last, the draft that raised no finding gives the same answer as the
+working choice. In the last row, F-119, author 1 leaves the matter to the input of its
+rule. F-101 and F-105, in Part 4, were also recorded by one author only.
 
 | Finding | Question | Raised by |
 |---|---|---|
@@ -277,7 +327,7 @@ There author 1 leaves the matter to the input of its rule.
 | F-106 | May the address of a slot of method-pointer type be taken? The informative table of §III.1.8.1.2.1 says "Not valid". | author 2 |
 | F-107 | May the address of a slot of type typedref be taken? | author 2 |
 | F-111 | Do the restrictions on byrefs and typed references forbid copying one within a frame? | author 2 |
-| F-112 | Table III.9, which is informative, marks every box of its typed-reference row as invalid; `starg`'s Verifiability paragraph accepts a typed reference stored to a typed-reference argument. | author 1 |
+| F-112 | May `starg` store a typed reference to a typed-reference argument? Its Verifiability paragraph accepts the store. Table III.9, which is informative, marks every box of its typed-reference row as invalid. | author 1 |
 | F-113 | Does a store round a floating-point value to the nominal size? No verdict depends on it. | author 2 |
 | F-114 | Does the localsinit flag suffice for a local of value type, given §I.12.4.1, item 2? | author 2 |
 | F-118 | What type does verification track for the result of `ldstr`? | author 1 |
@@ -290,11 +340,12 @@ possible to specify a byref whose type is typed reference". The augments documen
 the paragraph of §I.8.6.1.3 that holds this sentence. The text it puts into §I.8.6.1.1
 instead leaves the sentence out. It also says that "a managed pointer can point to a
 byref-like type" (§I.8.6.1.2). It does not amend the grammar of §II.7.1. The working
-choice is that the address may be taken.
+choice is that the address may be taken. Its ground is the amended text: a managed
+pointer to a byref-like type is permitted, and a typed reference is one.
 
 Two findings of author 2 repeat findings the library already has, and are not
 recorded again. One is F-006 of `ldloc`, which the rule for `ldloca` now cites. The
-other is part of F-031.
+other is already recorded as part of F-031.
 
 ## Part 6. Slips in the drafts
 
@@ -310,12 +361,12 @@ These are not readings. The reconciled text corrects them.
   is the one that names the null type.
 
 The comparison found no inexact quotation of the standard in either draft. Author 2
-quotes very little: it cites by place.
+quotes very little. It mostly names the section or paragraph without quoting it.
 
 ## What the rules do not yet cite
 
 The rules of this batch use the shared definitions on types. Those definitions rest on
-findings of their own, and the readings of those findings can reach these rules:
+findings of their own, and the readings of those findings can affect these rules:
 
 | Rule | What it uses | Findings that bear on it |
 |---|---|---|
@@ -326,13 +377,14 @@ findings of their own, and the readings of those findings can reach these rules:
 **No clause of this batch cites any of these findings.** Some of them have a reading
 whose effect on a verdict is not established: F-031, F-032, F-033, F-042, F-045, F-048
 and F-050. A clause may not cite such a finding, and the library does not build if one
-does. The clauses are also not yet given a way to cite the others.
+does. The clauses also have no way yet to cite the others.
 
-So what an outcome of these rules is reported to rest on leaves these findings out. For
+With each outcome of a rule, the library reports the findings the outcome rests on. For
+these rules the report leaves out the findings behind the shared definitions. For
 example, an accepted `starg` is reported to rest on F-111 and F-112. It rests on the
 working choices of the shared definitions as well, and the report does not say so. The
 open points on the page of each of these rules name the findings.
 
 The maintainer's decisions on F-031 and F-032 say that their effect is to be worked out
 when a rule first needs the finding ([`DIFFERENCES.md`](../../DIFFERENCES.md), the table
-at its top). These rules are the first. **That work has not been done.**
+at its top). These rules are the first to need them. **That work has not been done.**

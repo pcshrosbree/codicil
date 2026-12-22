@@ -1,7 +1,7 @@
 Codicil audit
 Lean 4.37.1
 
-Declarations checked: 9210 (4156 theorems, compiler-generated ones included).
+Declarations checked: 9213 (4157 theorems, compiler-generated ones included).
 Source files scanned: 57.
 Allowed axioms: [propext, Classical.choice, Quot.sound].
 

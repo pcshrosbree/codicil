@@ -32,7 +32,7 @@ conventions, which the maintainer approved on 2026-12-20. The findings so far ar
 
 ## Class 1. A wrong operand type: invalid, or only unverifiable?
 
-**Findings in the class:** F-001, F-021, F-022, F-025 and F-027. F-007 is about an
+**Findings in the class:** F-001, F-021, F-022, F-025, F-027 and F-109. F-007 is about an
 operand type the tables do not list, so class 2 covers it. F-009 is about a metadata
 token, not an operand, and is not in this class; it belongs with the conflicts listed
 at the end.
@@ -92,6 +92,18 @@ transition diagrams name the operands without typing them.
   requirement that is left unstated, for `call` and `callvirt`, and the reading under
   which such a call would be invalid. Finding F-027 records the same two things for
   `ldind`.
+- `starg` of a value that is not verifier-assignable-to the argument's type is invalid,
+  with one exception: a native int stored to an argument of managed pointer type is
+  correct and unverifiable. This is the working choice of finding F-109. The Correctness
+  paragraph of `starg` says: "In addition to the stores allowed by Verified CIL, Correct
+  CIL also allows a native int to be stored as a byref (&)". The working choice reads
+  that sentence as the complete list of correct stores. **This is the opposite of the
+  choice on `call` and `callvirt` in the item above,** although the sentence for
+  `callvirt` opens in the same way as the one for `starg`. C-1 does not settle which
+  is right. It says that a Correctness paragraph can make an instruction invalid. It
+  does not say whether this sentence names every correct store, or only adds one. The
+  two findings, F-001 and F-109, are to be ruled on together
+  ([`differences/loads-stores.md`](differences/loads-stores.md)).
 
 **What it costs.** Some code that a reader might call plainly wrong, such as storing a
 float into an `int32` local, is classed as unverifiable. The convention moves code
@@ -105,8 +117,9 @@ against it.
 
 **Findings in the class:** F-003 (a prefix repeated on one instruction), F-007 (an
 arithmetic operand of a type the operand tables do not list), F-026 (two different
-prefixes on one instruction) and F-065 (a protected block or a handler that holds no
-instruction). Before convention C-2
+prefixes on one instruction), F-065 (a protected block or a handler that holds no
+instruction) and F-105 (the address of an argument or a local variable whose type is a
+managed pointer type). Before convention C-2
 the working choices disagreed: F-003 accepted the repeated prefix, and F-007 rejected
 the unlisted operand type.
 
@@ -162,6 +175,11 @@ for `leave`. C-2 gives no ground for rejecting `leave`.
   says that they can be combined. The clause is `prefixes.together`.
 - F-065: a protected block or a handler region of length 0 is invalid. This
   application is a shared definition, `Exceptions.NonEmpty`, which no rule uses yet.
+- F-105: `ldarga` or `ldloca` of an argument or a local variable whose type is a managed
+  pointer type is invalid. The instruction would push a managed pointer to a managed
+  pointer, and §III.1.1.5.2 says: "A managed pointer cannot point to another managed
+  pointer". No passage says what the instruction then means. The clauses are
+  `ldarga.notPointer` and `ldloca.notPointer`.
   The clause of the first rule that uses it will cite the finding too.
 
 **What it costs.** The reading may reject, as invalid, code that every implementation
@@ -240,5 +258,7 @@ reading accepts, with no text that requires the rejection.
 The findings of the shared definitions, F-028 to F-053 and F-060 to F-080, are of
 these classes too, with four exceptions: F-065 applies C-2, F-061 applies C-3, and
 F-034 and F-035 record laws that fail. The maintainer has ruled on two findings of the
-shared definitions, F-030 and F-033 ([`RULINGS.md`](../RULINGS.md)). [The index by
+shared definitions, F-030 and F-033 ([`RULINGS.md`](../RULINGS.md)). The findings of the
+loads and stores, F-101 to F-114 and F-116 to F-119, are of these classes as well, with
+the two exceptions given above: F-109 applies C-1 and F-105 applies C-2. [The index by
 finding](generated/by-finding.md) gives each finding.

@@ -52,15 +52,15 @@ Found by following the rule's own references: [`State`](../definitions.md#Codici
 Points raised against this rule that are not settled. Each is to be taken up when the rule is drafted again.
 
 - Whether an uninitialized this may be used here is not settled (finding F-104). The working choice follows the words "No operations can be performed" of §III.1.8.1.4. The state carries no mark for such a value: the rule takes the mark as an input, which the judgment on a whole method, not written yet, is to supply.
-- The type of argument 0 in a virtual method of a value type is not settled: §I.8.6.1.5 and §I.8.9.7 contradict §II.13.3. The rule reads the type from its input, so no outcome is reported as resting on it. Finding F-102.
+- The type of argument 0 in a virtual method of a value type is not settled: §I.8.6.1.5 and §I.8.9.7 contradict §II.13.3 and §I.12.1.6.2.4. The rule reads the type from its input, so no outcome is reported as resting on it. Finding F-102.
 - Findings on the shared definitions of types bear on the type pushed: F-011, F-032 and F-037. No clause cites them, so they are not counted in what an outcome rests on.
 
 ## Findings
 
 A finding is an open question about how to read the sources. The clauses of this rule cite these findings. A rejection rests on the findings of the clauses that failed. An acceptance rests on those marked, which have a reading that would reject more.
 
-- [F-104](../by-finding.md#f-104): No. Taking the address is outside the uses that §III.1.8.1.4 allows, and is unverifiable.
-- [F-106](../by-finding.md#f-106) (an acceptance rests on it): Yes. The normative paragraphs state no exception, and a method pointer is not a managed pointer.
-- [F-107](../by-finding.md#f-107) (an acceptance rests on it): Yes. The amended text permits a managed pointer to a byref-like type, and a typed reference is one.
+- [F-104](../by-finding.md#f-104): Taking the address of the argument slot that holds an uninitialized this is outside the uses that §III.1.8.1.4 allows, and is unverifiable.
+- [F-106](../by-finding.md#f-106) (an acceptance rests on it): The address of a slot of method-pointer type may be taken. The normative paragraphs state no exception, and a method pointer is not a managed pointer.
+- [F-107](../by-finding.md#f-107) (an acceptance rests on it): The address of a slot of type typedref may be taken. The amended text permits a managed pointer to a byref-like type, and a typed reference is one.
 - [F-101](../by-finding.md#f-101): A valid argument index is an index into the arguments that the method's signature declares, this first for an instance method: in a method with a variable-length argument list, the fixed arguments only. Any other index makes the instruction invalid.
 - [F-105](../by-finding.md#f-105): The type the instruction would push is one the standard says cannot exist, so the standard gives the use no meaning, and the instruction is invalid.

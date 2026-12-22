@@ -1799,8 +1799,9 @@ def verifier (p : Program) (fuel : Nat) (q r : Ty) : Outcome :=
   verifierIn p Reading.working fuel q r
 
 /-- A check, by evaluation, that the universe of a judgment suffices: the universe closes
-within the fuel, the first type of the judgment is flat, and so are the base classes and
-interfaces of the flat types of the universe (`Codicil/Types/Decide/Universe/Fragment.lean`).
+within the fuel, the first type of the judgment is flat, and the base classes and
+interfaces of the flat types of the universe are named reference types without generic
+arguments (`Codicil/Types/Decide/Universe/Fragment.lean`).
 It covers compatible-with on signature types and on location types, and assignable-to; for
 every other kind of judgment it is `false`. -/
 def flatChecked (p : Program) (rd : Reading) (fuel : Nat) (f : Fact) : Bool :=
@@ -1838,7 +1839,7 @@ theorem not_holds_of_flatChecked (c : flatChecked p rd fuel f = true)
 
 **Left out.** It is not complete for every program. Its answer noDerivation says that no derivation has its intermediate types in the computed list, not that the judgment does not hold.
 
-**Written by.** Two blind authors: each drafted the definition from the sources without seeing the other's draft, and the two drafts were reconciled.
+**Written by.** One of the two blind authors. Each drafted from the sources without seeing the other's draft. For this purpose the two drafted different things, and both are kept: this definition is one author's. It is not the product of two independent readings.
 
 ```lean
 /-- The procedure: compute the universe of the judgment, and search. -/
@@ -1974,7 +1975,7 @@ theorem judge_not_complete :
 
 **Left out.** It does not decide every judgment: it answers none where the search fails and its finite negative check does not apply.
 
-**Written by.** Two blind authors: each drafted the definition from the sources without seeing the other's draft, and the two drafts were reconciled.
+**Written by.** One of the two blind authors. Each drafted from the sources without seeing the other's draft. For this purpose the two drafted different things, and both are kept: this definition is one author's. It is not the product of two independent readings.
 
 ```lean
 /-- Both Boolean answers here are unconditional. -/
@@ -2013,7 +2014,7 @@ theorem answer_complete (ok : Adequate p r) (h : Holds p r f) :
 
 **Left out.** It is not complete for every program. A bare false reports an exhausted search and can miss a true judgment.
 
-**Written by.** Two blind authors: each drafted the definition from the sources without seeing the other's draft, and the two drafts were reconciled.
+**Written by.** One of the two blind authors. Each drafted from the sources without seeing the other's draft. For this purpose the two drafted different things, and both are kept: this definition is one author's. It is not the product of two independent readings.
 
 ```lean
 def test (p : Program) (r : Reading) (f : Fact) : Bool :=
@@ -2103,7 +2104,7 @@ theorem depthMiss :
 
 **With.** `Types.Decide.Universe.universeCloses`, `Types.Decide.Universe.universeCloses_sound`.
 
-**Defines.** a condition on a judgment, for the search of a universe: the list of types computed from it is finite. The standard does not ask it; the passages that come nearest are quoted in Universe.conditionSources.
+**Defines.** a condition on a judgment, for the search of a universe: the computation of the list of types from it reaches a fixed point at some fuel. The standard does not ask it; the passages that come nearest are quoted in Universe.conditionSources.
 
 **Written from.**
 
@@ -2113,7 +2114,7 @@ theorem depthMiss :
 
 **Depends on.** [F-038](by-finding.md#f-038).
 
-**Written by.** Two blind authors: each drafted the definition from the sources without seeing the other's draft, and the two drafts were reconciled.
+**Written by.** One of the two blind authors. Each drafted from the sources without seeing the other's draft. For this purpose the two drafted different things, and both are kept: this definition is one author's. It is not the product of two independent readings.
 
 ```lean
 /-- The universe of the judgment closes, for some fuel. -/
@@ -2143,7 +2144,7 @@ theorem universeCloses_sound {n : Nat} {f : Fact} (h : universeCloses p rd n f =
 
 **Depends on.** [F-038](by-finding.md#f-038).
 
-**Written by.** Two blind authors: each drafted the definition from the sources without seeing the other's draft, and the two drafts were reconciled.
+**Written by.** One of the two blind authors. Each drafted from the sources without seeing the other's draft. For this purpose the two drafted different things, and both are kept: this definition is one author's. It is not the product of two independent readings.
 
 ```lean
 /-- The universe of the judgment suffices: if the judgment holds, it has a derivation
@@ -2168,7 +2169,7 @@ def Suffices (p : Program) (rd : Reading) (f : Fact) : Prop :=
 
 **Depends on.** [F-038](by-finding.md#f-038).
 
-**Written by.** Two blind authors: each drafted the definition from the sources without seeing the other's draft, and the two drafts were reconciled.
+**Written by.** One of the two blind authors. Each drafted from the sources without seeing the other's draft. For this purpose the two drafted different things, and both are kept: this definition is one author's. It is not the product of two independent readings.
 
 ```lean
 /-- For the universe of the judgment, the goals the search can reach form a finite
@@ -2201,7 +2202,7 @@ def goalsOf (p : Program) (rd : Reading) (U : List Ty) (fuel : Nat) (f : Fact) :
 
 **Depends on.** [F-038](by-finding.md#f-038).
 
-**Written by.** Two blind authors: each drafted the definition from the sources without seeing the other's draft, and the two drafts were reconciled.
+**Written by.** One of the two blind authors. Each drafted from the sources without seeing the other's draft. For this purpose the two drafted different things, and both are kept: this definition is one author's. It is not the product of two independent readings.
 
 ```lean
 /-- The direct base classes and interfaces of the flat types of the universe are
@@ -2268,7 +2269,7 @@ theorem flat_assign_suffices {t u : Ty} (ft : Flat t) :
 
 **Depends on.** [F-038](by-finding.md#f-038).
 
-**Written by.** Two blind authors: each drafted the definition from the sources without seeing the other's draft, and the two drafts were reconciled.
+**Written by.** One of the two blind authors. Each drafted from the sources without seeing the other's draft. For this purpose the two drafted different things, and both are kept: this definition is one author's. It is not the product of two independent readings.
 
 ```lean
 def Adequate (p : Program) (r : Reading) : Prop := ∀ t v u, ComposesAt p r t v u
@@ -2314,7 +2315,7 @@ theorem composes_iff (p : Program) (r : Reading) (t v u : Ty) :
 
 **Depends on.** [F-038](by-finding.md#f-038).
 
-**Written by.** Two blind authors: each drafted the definition from the sources without seeing the other's draft, and the two drafts were reconciled.
+**Written by.** One of the two blind authors. Each drafted from the sources without seeing the other's draft. For this purpose the two drafted different things, and both are kept: this definition is one author's. It is not the product of two independent readings.
 
 ```lean
 /-- A finite sufficient check for a conclusive answer on a single query. -/

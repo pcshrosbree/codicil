@@ -18,8 +18,10 @@ then; that is `Derives`, the least such relation.
 What is proved here, for every instance function:
 
 * `search_yes`: if the search answers `yes`, the goal is derivable;
-* `search_no`: if it answers `no`, the goal is not derivable (no fuel ran out on any
-  branch that could matter);
+* `search_no_not_derives`: if the search, started with no goal being sought, answers
+  `no`, the goal is not derivable (no fuel ran out on any branch that could matter).
+  `search_no` is the general form, for a search under goals already being sought: no
+  derivation avoids them;
 * `derives_search`: if the goal is derivable, the search answers `yes` with enough
   fuel, and with any greater fuel.
 

@@ -304,8 +304,9 @@ true:
    conditions on a program's declarations. Whether the standard implies them is open, and
    is listed with the conditions on the input
    ([`shared-conditions.md`](shared-conditions.md), section 2.3).
-2. `loads-stores`: `ldarg`, `ldarga`, `starg`, `ldloc`, `ldloca`, `stloc`, the `ldc`
-   instructions, `ldnull`, `ldstr`, `dup`, `pop` and `nop`. **Drafted and reconciled,**
+2. `loads-stores`: `ldarg`, `ldarga`, `starg`, `ldloc`, `ldloca`, `stloc`, `ldc.i4`,
+   `ldc.i8`, `ldnull`, `ldstr`, `dup`, `pop` and `nop`. The floating-point constants,
+   `ldc.r4` and `ldc.r8`, are not in the first slice. **Drafted and reconciled,**
    except `ldloc`, which is the example the authors are given:
    [the differences](differences/loads-stores.md). Two questions are for the
    maintainer to decide. The rule for an instruction with its prefixes (`Codicil/Instr.lean`) does

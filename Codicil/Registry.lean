@@ -463,7 +463,7 @@ def openPoints : List (String × List String) :=
          one. The judgment on a whole method, not written yet, is to supply the mark to \
          the rules that read it."
       , "The type of argument 0 in a virtual method of a value type is not settled: §I.8.6.1.5 \
-         and §I.8.9.7 contradict §II.13.3. The rule reads the type from its input, so \
+         and §I.8.9.7 contradict §II.13.3 and §I.12.1.6.2.4. The rule reads the type from its input, so \
          no outcome is reported as resting on it. Finding F-102."
       , "Findings on the shared definitions of types bear on the type pushed: F-011, F-032, F-037 and F-042. No clause \
          cites them, so they are not counted in what an outcome rests on." ])
@@ -473,7 +473,7 @@ def openPoints : List (String × List String) :=
          §III.1.8.1.4. The state carries no mark for such a value: the rule takes the mark as an input, which \
          the judgment on a whole method, not written yet, is to supply."
       , "The type of argument 0 in a virtual method of a value type is not settled: §I.8.6.1.5 \
-         and §I.8.9.7 contradict §II.13.3. The rule reads the type from its input, so \
+         and §I.8.9.7 contradict §II.13.3 and §I.12.1.6.2.4. The rule reads the type from its input, so \
          no outcome is reported as resting on it. Finding F-102."
       , "Findings on the shared definitions of types bear on the type pushed: F-011, F-032 and F-037. No clause \
          cites them, so they are not counted in what an outcome rests on." ])
@@ -483,7 +483,7 @@ def openPoints : List (String × List String) :=
          §III.1.8.1.4. The state carries no mark for such a value: the rule takes the mark as an input, which \
          the judgment on a whole method, not written yet, is to supply."
       , "The type of argument 0 in a virtual method of a value type is not settled: §I.8.6.1.5 \
-         and §I.8.9.7 contradict §II.13.3. The rule reads the type from its input, so \
+         and §I.8.9.7 contradict §II.13.3 and §I.12.1.6.2.4. The rule reads the type from its input, so \
          no outcome is reported as resting on it. Finding F-102."
       , "The working choice of finding F-109, that a store starg's Correctness paragraph \
          does not name is invalid, is the opposite of that of finding F-001 on the \

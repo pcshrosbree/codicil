@@ -1631,7 +1631,7 @@
   {"workingChoice":
    "Inside the body of a virtual method that V implements, argument 0 has type V&, a managed pointer to the unboxed value: §II.13.3 says what the method \"shall be coded to expect\", and that the CLI converts a boxed value to it. The judgment on a whole method is to supply the list of argument types so.",
    "summary":
-   "What is the type of argument 0 inside a virtual method of a value type V? Partition I and Partition II contradict each other. §I.8.6.1.5 says that the type of the this pointer is \"inferred as “boxed” T, if T is a value type and the method definition is virtual\", and §I.8.9.7: \"Instance methods on value types receive a this pointer that is a managed pointer to the unboxed type whereas virtual methods (including those on interfaces implemented by the value type) receive an instance of the boxed type.\" §II.13.3 says: \"instance and virtual methods of value types shall be coded to expect a managed pointer (see Partition I) to an unboxed instance of the value type. The CLI shall convert a boxed value type into a managed pointer to the unboxed value type when a boxed value type is passed as the this pointer to a virtual method whose implementation is provided by the unboxed value type.\" Its note calls that conversion \"the same as unboxing the instance\". §III.2.1 agrees with Partition II: for a value type that implements the method, the managed pointer \"is passed unmodified as the ‘this’ pointer to a call of method implemented by thisType\". A note in §I.8.6.1.5 gives &T for the type's own method definition, against the sub-item it follows, and boxed T for an interface's. The rules for ldarg, ldarga and starg read the type of argument 0 from the list of argument types they are given. The choice shows most plainly in ldarga 0: with V& in the list it is invalid, since it would give a pointer to a pointer (finding F-105); with boxed V it is accepted, and pushes a managed pointer to boxed V.",
+   "What is the type of argument 0 inside a virtual method of a value type V? The passages contradict each other, and Partition I has passages on both sides. §I.8.6.1.5 says that the type of the this pointer is \"inferred as “boxed” T, if T is a value type and the method definition is virtual\", and §I.8.9.7: \"Instance methods on value types receive a this pointer that is a managed pointer to the unboxed type whereas virtual methods (including those on interfaces implemented by the value type) receive an instance of the boxed type.\" §II.13.3 says: \"instance and virtual methods of value types shall be coded to expect a managed pointer (see Partition I) to an unboxed instance of the value type. The CLI shall convert a boxed value type into a managed pointer to the unboxed value type when a boxed value type is passed as the this pointer to a virtual method whose implementation is provided by the unboxed value type.\" Its note calls that conversion \"the same as unboxing the instance\". §III.2.1 agrees with Partition II: for a value type that implements the method, the managed pointer \"is passed unmodified as the ‘this’ pointer to a call of method implemented by thisType\". Table II.2 of §II.13.3 gives \"managed pointer to value type\" as the type of this for call and for callvirt alike, where the declaring type is a value type, \"Boxed or Unboxed\". Partition I itself says the same in §I.12.1.6.2.4: \"Non-static methods (i.e., instance and virtual methods) are supported on value types\", and \"the this pointer on a non-static method of a value type is a byref parameter of the value type rather than an ordinary by-value parameter\". The first paragraph of §I.8.9.7, item 1, tells the two cases apart by how the method is called and not by whether it is virtual: \"When a non-static method (i.e., an instance or virtual method) is called on the value type, its this pointer is a managed reference to the instance, whereas when the method is called on the associated boxed type, the this pointer is an object reference.\" A note in §I.8.6.1.5 gives &T for the type's own method definition, against the sub-item it follows, and boxed T for an interface's. The rules for ldarg, ldarga and starg read the type of argument 0 from the list of argument types they are given. The choice shows most plainly in ldarga 0: with V& in the list it is invalid, since it would give a pointer to a pointer (finding F-105); with boxed V it is accepted, and pushes a managed pointer to boxed V.",
    "ruling": null,
    "readings":
    [{"reading":
@@ -1656,15 +1656,19 @@
      "cite":
      "§I.8.6.1.5, the item on the type of the this pointer, sub-items 2 and 3, and the note on a method that satisfies both a type's and an interface's method definition"},
     {"section": "I.8.9.7",
-     "locator": "item 1, paragraph 2",
+     "locator": "item 1, paragraphs 1 and 2",
      "kind": "standard",
-     "cite": "§I.8.9.7, item 1, paragraph 2"},
+     "cite": "§I.8.9.7, item 1, paragraphs 1 and 2"},
+    {"section": "I.12.1.6.2.4",
+     "locator": "paragraph 1, sentences 2 and 6",
+     "kind": "standard",
+     "cite": "§I.12.1.6.2.4, paragraph 1, sentences 2 and 6"},
     {"section": "II.13.3",
      "locator":
-     "the paragraph beginning \"Instance and virtual methods of classes\", and the note after it",
+     "the paragraph beginning \"Instance and virtual methods of classes\", the note after it, and Table II.2",
      "kind": "standard",
      "cite":
-     "§II.13.3, the paragraph beginning \"Instance and virtual methods of classes\", and the note after it"},
+     "§II.13.3, the paragraph beginning \"Instance and virtual methods of classes\", the note after it, and Table II.2"},
     {"section": "III.2.1",
      "locator":
      "Description, the case \"If thisType is a value type and thisType implements method\"",
@@ -1672,13 +1676,13 @@
      "cite":
      "§III.2.1, Description, the case \"If thisType is a value type and thisType implements method\""}]},
   {"workingChoice":
-   "No. ldarg may load an uninitialized this. The restriction falls on what is then done with the value.",
+   "ldarg may load an uninitialized this: the load is not itself an operation on it. The restriction falls on what is then done with the value.",
    "summary":
    "§III.1.8.1.4 says that in a constructor this is uninitialized until the base class constructor has been called, and that \"No operations can be performed on an uninitialized this except for storing into and loading from the object’s fields.\" Is loading it onto the stack with ldarg 0 already an operation on it? The uses the standard allows, a field access and the call of a base class constructor, take the value from the stack, and ldarg 0 is how it gets there.",
    "ruling": null,
    "readings":
    [{"reading":
-     "The load is itself an operation on an uninitialized this and is forbidden. Against this reading, a constructor could then never use its this, not even to call the base class constructor.",
+     "The load is itself an operation on an uninitialized this and is forbidden. Against this reading, a constructor could then never use its this, not even to call the base class constructor, and the standard's example of an instance constructor in §II.10.5.1 loads it with ldarg.0 for that call.",
      "effect": "rejectsMore"}],
    "pending": null,
    "number": 103,
@@ -1705,9 +1709,13 @@
      "Description, \"From the constructor’s point of view, the uninitialized object is argument 0\"",
      "kind": "standard",
      "cite":
-     "§III.4.21, Description, \"From the constructor’s point of view, the uninitialized object is argument 0\""}]},
+     "§III.4.21, Description, \"From the constructor’s point of view, the uninitialized object is argument 0\""},
+    {"section": "II.10.5.1",
+     "locator": "the example (\"ldarg.0 // load this pointer\")",
+     "kind": "standard",
+     "cite": "§II.10.5.1, the example (\"ldarg.0 // load this pointer\")"}]},
   {"workingChoice":
-   "No. Taking the address is outside the uses that §III.1.8.1.4 allows, and is unverifiable.",
+   "Taking the address of the argument slot that holds an uninitialized this is outside the uses that §III.1.8.1.4 allows, and is unverifiable.",
    "summary":
    "May ldarga 0 take the address of the argument slot that holds an uninitialized this? §III.1.8.1.4 allows no operation on an uninitialized this except storing into and loading from the object's fields. §III.3.39 states no exception for a constructor. The section does not say whether taking the address of the slot is an operation on the value the slot holds. Through the address, this could be read or replaced without any instruction that names argument 0.",
    "ruling": null,
@@ -1779,7 +1787,7 @@
      "kind": "standard",
      "cite": "§I.12.1.6.1, Table I.8, rows Argument and Local Variable"}]},
   {"workingChoice":
-   "Yes. The normative paragraphs state no exception, and a method pointer is not a managed pointer.",
+   "The address of a slot of method-pointer type may be taken. The normative paragraphs state no exception, and a method pointer is not a managed pointer.",
    "summary":
    "May ldarga or ldloca take the address of a slot whose type is a method pointer? The informative table of §III.1.8.1.2.1 has \"Not valid\" for a method pointer in its column \"Managed Pointer to Type\". The Verifiability paragraphs of ldarga and ldloca make no exception for such a slot, §II.14.5 speaks of variables of method pointer type, and the grammar of Type excludes only managed pointer types and typedref from what a managed pointer type may point to.",
    "ruling": null,
@@ -1821,7 +1829,7 @@
      "cite":
      "§III.1.1.5.2, the item beginning \"A managed pointer cannot point to another managed pointer\""}]},
   {"workingChoice":
-   "Yes. The amended text permits a managed pointer to a byref-like type, and a typed reference is one.",
+   "The address of a slot of type typedref may be taken. The amended text permits a managed pointer to a byref-like type, and a typed reference is one.",
    "summary":
    "May ldarga or ldloca take the address of a slot of type typedref? In the grammar of Type, §II.7.1 says of the row Type ‘&’ that \"Type shall not be a managed pointer type or typedref\", and §I.8.6.1.3 that \"it is not possible to specify a byref whose type is typed reference\". The augments document says that typed references are byref-like types (§I.8.2.1.1) and that \"a managed pointer can point to a byref-like type\" (§I.8.6.1.2), and adds TYPEDBYREF to the forms of Type (§II.23.2.12). It removes the paragraph of §I.8.6.1.3 that holds the sentence quoted, and the text it puts in §I.8.6.1.1 instead leaves that sentence out. It does not amend the grammar of §II.7.1.",
    "ruling": null,
@@ -1873,7 +1881,7 @@
      "cite": "Augments, Ref Fields, “II.23.2.12”, amending §II.23.2.12",
      "area": "Ref Fields"}]},
   {"workingChoice":
-   "No. Replacing an uninitialized this is an operation outside those §III.1.8.1.4 allows, and is unverifiable.",
+   "A store to argument 0 while it holds an uninitialized this replaces that value. Replacing an uninitialized this is an operation outside those §III.1.8.1.4 allows, and is unverifiable.",
    "summary":
    "May starg 0 replace this before the base class constructor has been called? §III.1.8.1.4 allows no operation on an uninitialized this except storing into and loading from the object's fields, and the Verifiability paragraph of starg states no exception for a constructor. The text does not say whether writing to the slot is an operation on the value it held.",
    "ruling": null,
@@ -1898,7 +1906,7 @@
      "kind": "standard",
      "cite": "§III.3.61, Verifiability"}]},
   {"workingChoice":
-   "It closes the set. A store is correct when the value's type is verifier-assignable-to the argument's type, or the value is a native int and the argument's type is a managed pointer type. Any other store is invalid. The store of a native int to a byref is correct and unverifiable.",
+   "The sentence closes the set of correct stores. A store is correct when the value's type is verifier-assignable-to the argument's type, or the value is a native int and the argument's type is a managed pointer type. Any other store is invalid. The store of a native int to a byref is correct and unverifiable.",
    "summary":
    "The Correctness paragraph of starg says: \"In addition to the stores allowed by Verified CIL, Correct CIL also allows a native int to be stored as a byref (&)\". Does that close the set of correct stores, so that any other store of a value not verifier-assignable-to the argument's type is invalid? Or does it only say of one case that it is correct, and leave every other mismatch unverifiable? Table III.9, for the implicit starg of a call, marks most mismatched pairs as invalid and shades, as not verifiable, only the native int passed to a byref. The table is informative, and the augments document says that §III.1.6 does not match existing practice. Finding F-001 asks the same of the parallel sentences on call and callvirt, and its working choice is the other reading: a wrong argument makes a call unverifiable. The sentence for call opens \"Unlike Verified CIL\"; the one for callvirt opens as this one does, \"In addition to the arguments types allowed by Verified CIL\". So the opening words do not set starg apart from the calls, and the two findings should be ruled on together.",
    "ruling": null,
@@ -1948,7 +1956,7 @@
      "Augments, Implict argument coercion rules, “Implict argument coercion rules”, amending §III.1.6",
      "area": "Implict argument coercion rules"}]},
   {"workingChoice":
-   "No. The store is outside the operations §III.1.8.1.4 allows, and is unverifiable.",
+   "Storing an uninitialized this to an argument or a local variable is outside the operations §III.1.8.1.4 allows, and is unverifiable.",
    "summary":
    "May an uninitialized this be stored in an argument or a local variable? §III.1.8.1.4 allows \"storing into and loading from the object’s fields\" and no other operation. starg and stloc of the value store the reference itself and not into a field of the object. Neither section mentions the case.",
    "ruling": null,
@@ -1983,7 +1991,7 @@
    "ruling": null,
    "readings":
    [{"reading":
-     "A byref or typed reference parameter may go only to one of the uses the sentence names. Storing it in an argument or a local variable is unverifiable.",
+     "A byref or typed reference parameter may go only to one of the uses the sentence names. Storing it in an argument or a local variable is unverifiable. The reading is recorded for the two stores, which put the pointer in a place the sentence does not name. Whether it also reaches dup and pop is not worked out: a copy made by dup can still go to a use the sentence names, and pop puts the pointer to no use. To apply the reading to any of the four, a rule would have to know that a managed pointer on the stack came from a parameter, which the stack state does not record.",
      "effect": "rejectsMore"}],
    "pending": null,
    "number": 111,
@@ -2011,7 +2019,8 @@
      "locator": "Table I.8, row Argument",
      "kind": "standard",
      "cite": "§I.12.1.6.1, Table I.8, row Argument"}]},
-  {"workingChoice": "Yes. The table is informative, and the normative paragraph of starg governs.",
+  {"workingChoice":
+   "A typed reference may be stored to an argument of type typedref. Table III.9 is informative, and the normative paragraph of starg governs.",
    "summary":
    "Table III.9 describes the implicit starg of a call. Every box of its row for a parameter of typed reference type is marked as invalid, the box for a value type on the stack included, with note 3: \"There are special instructions to construct and pass a RefAny.\" The Verifiability paragraph of starg accepts a value that is verifier-assignable-to the argument's type, and a typed reference is verifier-assignable-to itself. May a typed reference be stored to an argument of type typedref?",
    "ruling": null,
@@ -2077,7 +2086,7 @@
      "kind": "standard",
      "cite": "§III.3.63, Description, paragraph 2"}]},
   {"workingChoice":
-   "Yes. With localsinit set, ldloca of a local variable of any type loads the address of an initialized value.",
+   "The localsinit flag suffices for a local variable of value type too. With localsinit set, ldloca of a local variable of any type loads the address of an initialized value.",
    "summary":
    "Does the localsinit flag alone make a local variable of value type initialized, so that its address can be loaded? §I.12.4.1 says that with the flag set the local variables array is initialized to 0 for integer and floating-point types, and goes on: \"Value types are not initialized by the CLI, but verified code will supply a call to an initializer as part of the method’s entry point code.\" §II.13.2, on value types, says: \"Local variables shall be initialized to zero if the localsinit bit in the method header (§II.25.4.4) is set.\" §I.12.3.2 says of every local variable: \"Local variables are initialized to 0 before entry if the localsinit flag for the method is set\".",
    "ruling": null,
@@ -2171,7 +2180,7 @@
      "kind": "standard",
      "cite": "§III.3.61, Correctness, sentence 2"}]},
   {"workingChoice":
-   "Yes, as the text reads: each of the four instructions is invalid when the value on top of the stack is a controlled-mutability managed pointer.",
+   "As the text reads, dup, pop, starg and stloc are among the other operations: each of the four instructions is invalid when the value on top of the stack is a controlled-mutability managed pointer.",
    "summary":
    "§III.1.8.1.2.2 says that controlled-mutability managed pointers \"can only be used in the following ways\", lists three, each as an operand of named instructions, and adds: \"All other operations (including stobj, stind.*, initobj, and mkrefany) are invalid.\" Is duplicating such a pointer (dup), dropping it (pop), or storing it to an argument or a local variable (starg, stloc) one of the other operations? The sections of dup and pop say \"No additional requirements.\"",
    "ruling": null,
@@ -2183,7 +2192,7 @@
      "Dropping the pointer uses it for nothing and does not pass it on: pop alone is accepted.",
      "effect": "acceptsMore"},
     {"reading":
-     "A store is judged by verifier-assignable-to alone: a stloc of a controlled-mutability managed pointer is unverifiable and not invalid. This is the outcome of the third draft of the rule for stloc, which had no clause on these pointers.",
+     "A store is judged by verifier-assignable-to alone: a stloc of a controlled-mutability managed pointer is unverifiable and not invalid. This is what the third draft of the rule for stloc gives when it is applied to these types: it had no clause on these pointers, and its own types did not tell one from another managed pointer.",
      "effect": "verdictOnly"}],
    "pending": null,
    "number": 116,
@@ -2215,7 +2224,7 @@
      "kind": "standard",
      "cite": "§III.3.63, Verifiability"}]},
   {"workingChoice":
-   "No. Neither is one of the operations §III.1.8.1.4 allows, and both are unverifiable.",
+   "Neither dup nor pop of an uninitialized this is one of the operations §III.1.8.1.4 allows, and both are unverifiable.",
    "summary":
    "May dup copy, or pop drop, an uninitialized this? §III.1.8.1.4 says that \"No operations can be performed on an uninitialized this except for storing into and loading from the object’s fields\". The sections of dup and pop say \"No additional requirements.\"",
    "ruling": null,
@@ -2274,7 +2283,7 @@
      "kind": "standard",
      "cite": "§I.8.2.2, Table I.1, row string"}]},
   {"workingChoice":
-   "No. The empty blob at offset 0 is not a string, and a token with offset 0 is not a valid string literal token. An empty string is a blob of one byte.",
+   "The empty blob at offset 0 is not a string, and a token with offset 0 is not a valid string literal token. An empty string is a blob of one byte.",
    "summary":
    "Can a token with offset 0 in the user string heap name a string literal? §III.1.9 says that \"offsets in the heap are numbered zero upwards\". §II.24.2.4 says that the first entry of the heap \"is the empty 'blob' that consists of the single byte 0x00\", and that every string has \"an additional terminal byte (so all byte counts are odd, not even)\", which the empty blob, with a byte count of zero, has not.",
    "ruling": null,
@@ -4636,7 +4645,7 @@
    "parameters": "the index of the argument",
    "openPoints":
    ["Whether an uninitialized this may be used here is not settled (finding F-103). The working choice follows the words \"No operations can be performed\" of §III.1.8.1.4. The state carries no mark for such a value, so ldarg does not say that it pushes one. The judgment on a whole method, not written yet, is to supply the mark to the rules that read it.",
-    "The type of argument 0 in a virtual method of a value type is not settled: §I.8.6.1.5 and §I.8.9.7 contradict §II.13.3. The rule reads the type from its input, so no outcome is reported as resting on it. Finding F-102.",
+    "The type of argument 0 in a virtual method of a value type is not settled: §I.8.6.1.5 and §I.8.9.7 contradict §II.13.3 and §I.12.1.6.2.4. The rule reads the type from its input, so no outcome is reported as resting on it. Finding F-102.",
     "Findings on the shared definitions of types bear on the type pushed: F-011, F-032, F-037 and F-042. No clause cites them, so they are not counted in what an outcome rests on."],
    "id": "ldarg",
    "forms": ["ldarg num", "ldarg.s num", "ldarg.0", "ldarg.1", "ldarg.2", "ldarg.3"],
@@ -4657,7 +4666,7 @@
    "parameters": "the index of the argument",
    "openPoints":
    ["Whether an uninitialized this may be used here is not settled (finding F-104). The working choice follows the words \"No operations can be performed\" of §III.1.8.1.4. The state carries no mark for such a value: the rule takes the mark as an input, which the judgment on a whole method, not written yet, is to supply.",
-    "The type of argument 0 in a virtual method of a value type is not settled: §I.8.6.1.5 and §I.8.9.7 contradict §II.13.3. The rule reads the type from its input, so no outcome is reported as resting on it. Finding F-102.",
+    "The type of argument 0 in a virtual method of a value type is not settled: §I.8.6.1.5 and §I.8.9.7 contradict §II.13.3 and §I.12.1.6.2.4. The rule reads the type from its input, so no outcome is reported as resting on it. Finding F-102.",
     "Findings on the shared definitions of types bear on the type pushed: F-011, F-032 and F-037. No clause cites them, so they are not counted in what an outcome rests on."],
    "id": "ldarga",
    "forms": ["ldarga argNum", "ldarga.s argNum"],
@@ -4684,7 +4693,7 @@
    "parameters": "the index of the argument",
    "openPoints":
    ["Whether an uninitialized this may be used here is not settled (findings F-108 and F-110). The working choice follows the words \"No operations can be performed\" of §III.1.8.1.4. The state carries no mark for such a value: the rule takes the mark as an input, which the judgment on a whole method, not written yet, is to supply.",
-    "The type of argument 0 in a virtual method of a value type is not settled: §I.8.6.1.5 and §I.8.9.7 contradict §II.13.3. The rule reads the type from its input, so no outcome is reported as resting on it. Finding F-102.",
+    "The type of argument 0 in a virtual method of a value type is not settled: §I.8.6.1.5 and §I.8.9.7 contradict §II.13.3 and §I.12.1.6.2.4. The rule reads the type from its input, so no outcome is reported as resting on it. Finding F-102.",
     "The working choice of finding F-109, that a store starg's Correctness paragraph does not name is invalid, is the opposite of that of finding F-001 on the parallel sentence for call.",
     "Findings on the shared definitions of types bear on verifier-assignable-to: F-011, F-030 to F-033 and F-036 to F-051. No clause cites them, so they are not counted in what an outcome rests on."],
    "id": "starg",
@@ -6299,7 +6308,7 @@
    "leftOut":
    "It does not decide every judgment. The answer undecided says nothing about the judgment, which may hold.",
    "lean":
-   "/-- Does the judgment hold? The search from the goal is asked first. Where it does not know,\nthe search of a universe is asked, with the fuel given. Its answer `holds` is used, and its\nanswer `noDerivation` where the universe is checked to suffice. -/\ndef decide (p : Program) (rd : Reading) (fuel : Nat) (f : Fact) : Outcome :=\n  match Local.answer p rd f with\n  | some true => .holds\n  | some false => .doesNotHold\n  | none =>\n    match Universe.judge p rd fuel f with\n    | .holds => .holds\n    | .noDerivation => if flatChecked p rd fuel f = true then .doesNotHold else .undecided\n    | .outOfFuel | .noUniverse => .undecided\n\n/-- The combined answer. -/\ninductive Outcome where\n  /-- The judgment holds. -/\n  | holds\n  /-- The judgment does not hold. -/\n  | doesNotHold\n  /-- Neither procedure settled the judgment. It may hold and it may not. -/\n  | undecided\n  deriving DecidableEq, Repr\n\n/-- **Soundness of `holds`**, for every program, reading, fuel and judgment. -/\ntheorem decide_holds (h : decide p rd fuel f = .holds) : Holds p rd f\n  -- proved in the file\n\n/-- **Soundness of `doesNotHold`**, for every program, reading, fuel and judgment. -/\ntheorem decide_doesNotHold (h : decide p rd fuel f = .doesNotHold) : ¬ Holds p rd f\n  -- proved in the file\n\n/-- Where the search from the goal answers `some true`, `decide` answers `holds`. -/\ntheorem decide_of_answer (h : Local.answer p rd f = some true) :\n    decide p rd fuel f = .holds\n  -- proved in the file\n\n/-- Where the search of a universe answers `holds`, `decide` does too. -/\ntheorem decide_of_judge (h : Universe.judge p rd fuel f = .holds) :\n    decide p rd fuel f = .holds\n  -- proved in the file\n\n/-- Where the search from the goal answers `some false`, `decide` answers `doesNotHold`. -/\ntheorem decide_of_answer_false (h : Local.answer p rd f = some false) :\n    decide p rd fuel f = .doesNotHold\n  -- proved in the file\n\n/-- Completeness where the search from the goal is complete: at any fuel. -/\ntheorem decide_complete_of_adequate (ok : Local.Adequate p rd) (h : Holds p rd f) :\n    decide p rd fuel f = .holds\n  -- proved in the file\n\n/-- Completeness where the search of a universe is complete: with enough fuel, and with any\nmore. -/\ntheorem decide_complete_of_universe (closes : Universe.UniverseCloses p rd f)\n    (suff : Universe.Suffices p rd f) (h : Holds p rd f) :\n    ∃ n, ∀ m, n ≤ m → decide p rd m f = .holds\n  -- proved in the file\n\n/-- Compatible-with on signature types (§I.8.7.1), under the working choices. -/\ndef compatible (p : Program) (fuel : Nat) (t u : Ty) : Outcome :=\n  decide p Reading.working fuel (.sig t u)\n\n/-- Compatible-with on location types (§I.8.7.2), under the working choices. -/\ndef location (p : Program) (fuel : Nat) (t u : Ty) : Outcome :=\n  decide p Reading.working fuel (.loc t u)\n\n/-- Assignable-to (§I.8.7.3), under the working choices. -/\ndef assignable (p : Program) (fuel : Nat) (t u : Ty) : Outcome :=\n  decide p Reading.working fuel (.assign t u)\n\n/-- Verifier-assignable-to (§III.1.8.1.2.3) under a reading: the rules applied to the\nverification types of the two types. -/\ndef verifierIn (p : Program) (rd : Reading) (fuel : Nat) (q r : Ty) : Outcome :=\n  decide p rd fuel (.ver (verificationIn rd q) (verificationIn rd r))\n\n/-- Verifier-assignable-to under the working choices. -/\ndef verifier (p : Program) (fuel : Nat) (q r : Ty) : Outcome :=\n  verifierIn p Reading.working fuel q r\n\n/-- A check, by evaluation, that the universe of a judgment suffices: the universe closes\nwithin the fuel, the first type of the judgment is flat, and so are the base classes and\ninterfaces of the flat types of the universe (`Codicil/Types/Decide/Universe/Fragment.lean`).\nIt covers compatible-with on signature types and on location types, and assignable-to; for\nevery other kind of judgment it is `false`. -/\ndef flatChecked (p : Program) (rd : Reading) (fuel : Nat) (f : Fact) : Bool :=\n  match f with\n  | .sig t _ | .loc t _ | .assign t _ =>\n    Universe.flat t && (Universe.universeOf p rd fuel f).any (Universe.upsFlat p)\n  | _ => false\n\n/-- Where the check succeeds, the answer `noDerivation` of the search of a universe means\nthat the judgment does not hold. That the goals of the search are finitely many is not\nneeded: that bears on whether the search ends with an answer, not on the answer. -/\ntheorem not_holds_of_flatChecked (c : flatChecked p rd fuel f = true)\n    (h : Universe.judge p rd fuel f = .noDerivation) : ¬ Holds p rd f\n  -- proved in the file",
+   "/-- Does the judgment hold? The search from the goal is asked first. Where it does not know,\nthe search of a universe is asked, with the fuel given. Its answer `holds` is used, and its\nanswer `noDerivation` where the universe is checked to suffice. -/\ndef decide (p : Program) (rd : Reading) (fuel : Nat) (f : Fact) : Outcome :=\n  match Local.answer p rd f with\n  | some true => .holds\n  | some false => .doesNotHold\n  | none =>\n    match Universe.judge p rd fuel f with\n    | .holds => .holds\n    | .noDerivation => if flatChecked p rd fuel f = true then .doesNotHold else .undecided\n    | .outOfFuel | .noUniverse => .undecided\n\n/-- The combined answer. -/\ninductive Outcome where\n  /-- The judgment holds. -/\n  | holds\n  /-- The judgment does not hold. -/\n  | doesNotHold\n  /-- Neither procedure settled the judgment. It may hold and it may not. -/\n  | undecided\n  deriving DecidableEq, Repr\n\n/-- **Soundness of `holds`**, for every program, reading, fuel and judgment. -/\ntheorem decide_holds (h : decide p rd fuel f = .holds) : Holds p rd f\n  -- proved in the file\n\n/-- **Soundness of `doesNotHold`**, for every program, reading, fuel and judgment. -/\ntheorem decide_doesNotHold (h : decide p rd fuel f = .doesNotHold) : ¬ Holds p rd f\n  -- proved in the file\n\n/-- Where the search from the goal answers `some true`, `decide` answers `holds`. -/\ntheorem decide_of_answer (h : Local.answer p rd f = some true) :\n    decide p rd fuel f = .holds\n  -- proved in the file\n\n/-- Where the search of a universe answers `holds`, `decide` does too. -/\ntheorem decide_of_judge (h : Universe.judge p rd fuel f = .holds) :\n    decide p rd fuel f = .holds\n  -- proved in the file\n\n/-- Where the search from the goal answers `some false`, `decide` answers `doesNotHold`. -/\ntheorem decide_of_answer_false (h : Local.answer p rd f = some false) :\n    decide p rd fuel f = .doesNotHold\n  -- proved in the file\n\n/-- Completeness where the search from the goal is complete: at any fuel. -/\ntheorem decide_complete_of_adequate (ok : Local.Adequate p rd) (h : Holds p rd f) :\n    decide p rd fuel f = .holds\n  -- proved in the file\n\n/-- Completeness where the search of a universe is complete: with enough fuel, and with any\nmore. -/\ntheorem decide_complete_of_universe (closes : Universe.UniverseCloses p rd f)\n    (suff : Universe.Suffices p rd f) (h : Holds p rd f) :\n    ∃ n, ∀ m, n ≤ m → decide p rd m f = .holds\n  -- proved in the file\n\n/-- Compatible-with on signature types (§I.8.7.1), under the working choices. -/\ndef compatible (p : Program) (fuel : Nat) (t u : Ty) : Outcome :=\n  decide p Reading.working fuel (.sig t u)\n\n/-- Compatible-with on location types (§I.8.7.2), under the working choices. -/\ndef location (p : Program) (fuel : Nat) (t u : Ty) : Outcome :=\n  decide p Reading.working fuel (.loc t u)\n\n/-- Assignable-to (§I.8.7.3), under the working choices. -/\ndef assignable (p : Program) (fuel : Nat) (t u : Ty) : Outcome :=\n  decide p Reading.working fuel (.assign t u)\n\n/-- Verifier-assignable-to (§III.1.8.1.2.3) under a reading: the rules applied to the\nverification types of the two types. -/\ndef verifierIn (p : Program) (rd : Reading) (fuel : Nat) (q r : Ty) : Outcome :=\n  decide p rd fuel (.ver (verificationIn rd q) (verificationIn rd r))\n\n/-- Verifier-assignable-to under the working choices. -/\ndef verifier (p : Program) (fuel : Nat) (q r : Ty) : Outcome :=\n  verifierIn p Reading.working fuel q r\n\n/-- A check, by evaluation, that the universe of a judgment suffices: the universe closes\nwithin the fuel, the first type of the judgment is flat, and the base classes and\ninterfaces of the flat types of the universe are named reference types without generic\narguments (`Codicil/Types/Decide/Universe/Fragment.lean`).\nIt covers compatible-with on signature types and on location types, and assignable-to; for\nevery other kind of judgment it is `false`. -/\ndef flatChecked (p : Program) (rd : Reading) (fuel : Nat) (f : Fact) : Bool :=\n  match f with\n  | .sig t _ | .loc t _ | .assign t _ =>\n    Universe.flat t && (Universe.universeOf p rd fuel f).any (Universe.upsFlat p)\n  | _ => false\n\n/-- Where the check succeeds, the answer `noDerivation` of the search of a universe means\nthat the judgment does not hold. That the goals of the search are finitely many is not\nneeded: that bears on whether the search ends with an answer, not on the answer. -/\ntheorem not_holds_of_flatChecked (c : flatChecked p rd fuel f = true)\n    (h : Universe.judge p rd fuel f = .noDerivation) : ¬ Holds p rd f\n  -- proved in the file",
    "id": "Codicil.Types.Decide.decide",
    "findings": ["F-038"],
    "file": "Codicil/Types/Decide.lean",
@@ -6322,7 +6331,7 @@
      "locator": "rules 1-9",
      "kind": "standard",
      "cite": "§III.1.8.1.2.3, rules 1-9"}]},
-  {"writtenBy": "blind",
+  {"writtenBy": "oneDraft",
    "others":
    ["Codicil.Types.Decide.Universe.Answer",
     "Codicil.Types.Decide.Universe.judgeIn",
@@ -6362,7 +6371,7 @@
      "locator": "rules 1-9",
      "kind": "standard",
      "cite": "§III.1.8.1.2.3, rules 1-9"}]},
-  {"writtenBy": "blind",
+  {"writtenBy": "oneDraft",
    "others":
    ["Codicil.Types.Decide.Local.answer_sound",
     "Codicil.Types.Decide.Local.answer_false",
@@ -6394,7 +6403,7 @@
      "locator": "rules 1-9",
      "kind": "standard",
      "cite": "§III.1.8.1.2.3, rules 1-9"}]},
-  {"writtenBy": "blind",
+  {"writtenBy": "oneDraft",
    "others":
    ["Codicil.Types.Decide.Local.run",
     "Codicil.Types.Decide.Local.plans",
@@ -6434,7 +6443,7 @@
      "locator": "rules 1-9",
      "kind": "standard",
      "cite": "§III.1.8.1.2.3, rules 1-9"}]},
-  {"writtenBy": "blind",
+  {"writtenBy": "oneDraft",
    "others":
    ["Codicil.Types.Decide.Universe.universeCloses",
     "Codicil.Types.Decide.Universe.universeCloses_sound"],
@@ -6446,7 +6455,7 @@
    "findings": ["F-038"],
    "file": "Codicil/Types/Decide/Universe/Conditions.lean",
    "defines":
-   "a condition on a judgment, for the search of a universe: the list of types computed from it is finite. The standard does not ask it; the passages that come nearest are quoted in Universe.conditionSources",
+   "a condition on a judgment, for the search of a universe: the computation of the list of types from it reaches a fixed point at some fuel. The standard does not ask it; the passages that come nearest are quoted in Universe.conditionSources",
    "cites":
    [{"section": "I.8.7.1", "locator": "rule 2", "kind": "standard", "cite": "§I.8.7.1, rule 2"},
     {"section": "I.8.7.3", "locator": "rule 2", "kind": "standard", "cite": "§I.8.7.3, rule 2"},
@@ -6454,7 +6463,7 @@
      "locator": "rule 2",
      "kind": "standard",
      "cite": "§III.1.8.1.2.3, rule 2"}]},
-  {"writtenBy": "blind",
+  {"writtenBy": "oneDraft",
    "others": [],
    "onFail": null,
    "leftOut": null,
@@ -6472,7 +6481,7 @@
      "locator": "rule 2",
      "kind": "standard",
      "cite": "§III.1.8.1.2.3, rule 2"}]},
-  {"writtenBy": "blind",
+  {"writtenBy": "oneDraft",
    "others": ["Codicil.Types.Decide.Universe.goalsOf"],
    "onFail": null,
    "leftOut": null,
@@ -6490,7 +6499,7 @@
      "locator": "rule 2",
      "kind": "standard",
      "cite": "§III.1.8.1.2.3, rule 2"}]},
-  {"writtenBy": "blind",
+  {"writtenBy": "oneDraft",
    "others":
    ["Codicil.Types.Decide.Universe.upsFlat",
     "Codicil.Types.Decide.Universe.upsFlat_sound",
@@ -6522,7 +6531,7 @@
      "locator": "rules 1-5",
      "kind": "standard",
      "cite": "§I.8.7.3, rules 1-5"}]},
-  {"writtenBy": "blind",
+  {"writtenBy": "oneDraft",
    "others":
    ["Codicil.Types.Decide.Local.ComposesAt",
     "Codicil.Types.Decide.Local.composes",
@@ -6543,7 +6552,7 @@
      "locator": "rule 2",
      "kind": "standard",
      "cite": "§III.1.8.1.2.3, rule 2"}]},
-  {"writtenBy": "blind",
+  {"writtenBy": "oneDraft",
    "others":
    ["Codicil.Types.Decide.Local.ruledOut",
     "Codicil.Types.Decide.Local.covered",
@@ -8152,16 +8161,16 @@
   {"usedBy": ["stloc", "starg", "dup", "pop"],
    "lean":
    "/-- The executable form of `Controlled`. -/\ndef controlled : Ty → Bool\n  | .controlled _ => true\n  | _ => false",
-   "last": 587,
+   "last": 618,
    "id": "Codicil.LoadsStores.controlled",
-   "first": 584,
+   "first": 615,
    "file": "Codicil/Families/LoadsStores.lean"},
   {"usedBy": ["stloc", "starg"],
    "lean":
    "/-- A decision of verifier-assignable-to for the value `src` and the slot type `dst` that a\nstore finds, if it finds both. No other pair needs one. -/\nabbrev Decision (p : Program) (rd : Reading) (src dst : Option Ty) :=\n  ∀ (x : {t // t ∈ src}) (y : {t // t ∈ dst}), Decidable (VerifierIn p rd x.val y.val)",
-   "last": 605,
+   "last": 636,
    "id": "Codicil.LoadsStores.Decision",
-   "first": 602,
+   "first": 633,
    "file": "Codicil/Families/LoadsStores.lean"},
   {"usedBy": ["call", "callvirt", "constrained", "calls"],
    "lean":
@@ -9353,7 +9362,7 @@
    "needs": ["stloc.stack", "stloc.index"],
    "line": "done",
    "leftOut":
-   "The state does not record that the local variable has been assigned, which a definite-assignment analysis would need (finding F-006 of ldloc), where an address stored in it came from, or that it now holds this. The truncation and rounding of the value (Description, paragraph 2, and §III.1.1.1) are dynamic.",
+   "The state does not record that the local variable has been assigned, which a definite-assignment analysis would need (finding F-006 of ldloc), where an address stored in it came from, or that it now holds this. The truncation and rounding of the value (Description, paragraph 2, and §III.1.1.1) are matters of execution, not of types.",
    "lean": ".done Clause.result (.fallThrough (s.withStack s.stack.tail))",
    "kind": "defines",
    "id": "stloc.result",
@@ -9454,7 +9463,7 @@
    "needs": ["ldarg.index"],
    "line": "done",
    "leftOut":
-   "The state does not record that the value came from argument 0. The Verifiability paragraph of call (§III.3.19) and item 6 of that of newobj for a delegate (§III.4.21) ask whether an instance reference \"is the result of ldarg.s 0, ldarg 0 or ldarg.0\". Nor does it record where an address came from or how long it lives. The conversion of the value to its intermediate type is dynamic.",
+   "The state does not record that the value came from argument 0. The Verifiability paragraph of call (§III.3.19) and item 6 of that of newobj for a delegate (§III.4.21) ask whether an instance reference \"is the result of ldarg.s 0, ldarg 0 or ldarg.0\". Nor does it record where an address came from or how long it lives. The conversion of the value to its intermediate type is a matter of execution, not of types.",
    "lean": ".done Clause.result (.fallThrough (s.push (intermediateIn rd t)))",
    "kind": "defines",
    "id": "ldarg.result",
@@ -9850,7 +9859,8 @@
     {"finding": "F-112"}],
    "needs": ["starg.stack", "starg.index"],
    "line": "test",
-   "leftOut": "That the garbage collector then tracks the value is dynamic.",
+   "leftOut":
+   "That the garbage collector then tracks the value is a matter of execution, not of types.",
    "lean":
    ".test Clause.correct (VerifierIn p rd v t ∨ (v = .integer .native false ∧ managed rd t = true)) <|",
    "kind": "requires",
@@ -9917,7 +9927,7 @@
    "needs": ["starg.stack", "starg.index"],
    "line": "done",
    "leftOut":
-   "The state does not record that the argument was written, where an address stored in it came from, or that it now holds this. The Verifiability paragraph of call (§III.3.19) and item 6 of that of newobj for a delegate (§III.4.21) ask that the body \"does not contain starg.s 0, starg 0 or ldarga.s 0, ldarga 0\": that is a condition on a whole method. The truncation and rounding of the value (Description, paragraph 3, and §III.1.1.1) are dynamic.",
+   "The state does not record that the argument was written, where an address stored in it came from, or that it now holds this. The Verifiability paragraph of call (§III.3.19) and item 6 of that of newobj for a delegate (§III.4.21) ask that the body \"does not contain starg.s 0, starg 0 or ldarga.s 0, ldarga 0\": that is a condition on a whole method. The truncation and rounding of the value (Description, paragraph 3, and §III.1.1.1) are matters of execution, not of types.",
    "lean": ".done Clause.result (.fallThrough (s.withStack s.stack.tail))",
    "kind": "defines",
    "id": "starg.result",
@@ -10142,7 +10152,7 @@
    "needs": [],
    "line": "done",
    "leftOut":
-   "String interning (Description, paragraph 2), which decides whether two loads give the same object, is dynamic.",
+   "String interning (Description, paragraph 2), which decides whether two loads give the same object, is a matter of execution, not of types.",
    "lean": ".done Clause.result (.fallThrough (s.push (.named .classType stringName .nil)))",
    "kind": "defines",
    "id": "ldstr.result",

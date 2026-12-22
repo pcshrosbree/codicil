@@ -19,8 +19,9 @@ judgment that holds and that the procedure does not answer `holds` at any fuel.
   The interfaces are obtained by substitution, as §I.8.7 asks, but the declaration is
   not valid by §II.9.7. The universe closes, and the procedure answers `noDerivation`.
 
-In each, the derivation goes through an instantiation that the judgment does not
-mention and that no rule of the closure produces (`D<X>`, `I<X>`).
+In the last two, the derivation goes through an instantiation that the judgment does
+not mention and that no rule of the closure produces (`D<X>`, `I<X>`). In `Endless` the
+judgment holds by one rule, and the procedure fails because the universe never closes.
 -/
 
 namespace Codicil.Types.Decide.Universe

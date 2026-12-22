@@ -100,7 +100,7 @@ def Clause.info : Clause → ClauseInfo LoadsStores.FindingId
       leftOut := some "The state does not record that the local variable has been assigned, \
         which a definite-assignment analysis would need (finding F-006 of ldloc), where an \
         address stored in it came from, or that it now holds this. The truncation and rounding \
-        of the value (Description, paragraph 2, and §III.1.1.1) are dynamic." }
+        of the value (Description, paragraph 2, and §III.1.1.1) are matters of execution, not of types." }
 
 instance : Clauses Clause LoadsStores.FindingId where
   info := Clause.info
@@ -193,7 +193,8 @@ example : (run (.byref left) (.integer .native false) (no (native_not_byref left
 example : (run root left (yes upper.1)).restsOn shape = [.byrefTransport, .stlocMatch] := by decide
 
 -- A controlled-mutability managed pointer to a managed pointer variable: invalid (F-116).
--- The third draft had no clause on these pointers, and gave unverifiable.
+-- The third draft had no clause on these pointers. Its types did not tell one from another
+-- managed pointer; applied to these types, its rule gives unverifiable.
 example : (run (.byref left) (.controlled left)
       (no (controlled_not_verifier_byref program left left))).failed
     = [.notControlled, .verifiable] := by decide

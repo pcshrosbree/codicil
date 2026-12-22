@@ -73,7 +73,7 @@ def kindJson : ClauseKind → List (String × Json)
 
 def authorshipId : Authorship → String
   | .blind => "blind" | .example => "example" | .thirdDraft => "thirdDraft"
-  | .afterDecision => "afterDecision" | .joined => "joined"
+  | .afterDecision => "afterDecision" | .joined => "joined" | .oneDraft => "oneDraft"
 
 def effectId : Effect → String
   | .acceptsMore => "acceptsMore" | .rejectsMore => "rejectsMore" | .verdictOnly => "verdictOnly"
@@ -537,6 +537,10 @@ def authorText (what : String) : String → String
   | "afterDecision" => s!"One author, after a decision of the maintainer. The reader who \
       reconciled the two blind authors' drafts wrote this {what} afterwards, to carry out \
       the decision. It is not the product of two independent readings."
+  | "oneDraft" => s!"One of the two blind authors. Each drafted from the sources without \
+      seeing the other's draft. For this purpose the two drafted different things, and both \
+      are kept: this {what} is one author's. It is not the product of two independent \
+      readings."
   | "joined" => s!"One author, joining the two drafts. The reader who reconciled the two \
       blind authors' drafts wrote this {what} to put together what the drafts state. It \
       adds no reading of the sources: what it states is proved from the drafts. It is not \

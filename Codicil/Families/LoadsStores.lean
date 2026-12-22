@@ -94,11 +94,13 @@ def FindingId.info : FindingId → Finding
       kind := .conflict
       about :=
         [ std .I [8, 6, 1, 5] "the item on the type of the this pointer, sub-items 2 and 3, and the note on a method that satisfies both a type's and an interface's method definition"
-        , std .I [8, 9, 7] "item 1, paragraph 2"
-        , std .II [13, 3] "the paragraph beginning \"Instance and virtual methods of classes\", and the note after it"
+        , std .I [8, 9, 7] "item 1, paragraphs 1 and 2"
+        , std .I [12, 1, 6, 2, 4] "paragraph 1, sentences 2 and 6"
+        , std .II [13, 3] "the paragraph beginning \"Instance and virtual methods of classes\", the note after it, and Table II.2"
         , std .III [2, 1] "Description, the case \"If thisType is a value type and thisType implements method\"" ]
       summary := "What is the type of argument 0 inside a virtual method of a value type V? \
-        Partition I and Partition II contradict each other. §I.8.6.1.5 says that the type of \
+        The passages contradict each other, and Partition I has passages on both sides. \
+        §I.8.6.1.5 says that the type of \
         the this pointer is \"inferred as “boxed” T, if T is a value type and the method \
         definition is virtual\", and §I.8.9.7: \"Instance methods on value types receive a this \
         pointer that is a managed pointer to the unboxed type whereas virtual methods \
@@ -110,7 +112,17 @@ def FindingId.info : FindingId → Finding
         whose implementation is provided by the unboxed value type.\" Its note calls that \
         conversion \"the same as unboxing the instance\". §III.2.1 agrees with Partition II: \
         for a value type that implements the method, the managed pointer \"is passed unmodified \
-        as the ‘this’ pointer to a call of method implemented by thisType\". A note in \
+        as the ‘this’ pointer to a call of method implemented by thisType\". Table II.2 of \
+        §II.13.3 gives \"managed pointer to value type\" as the type of this for call and for \
+        callvirt alike, where the declaring type is a value type, \"Boxed or Unboxed\". \
+        Partition I itself says the same in §I.12.1.6.2.4: \"Non-static methods (i.e., instance \
+        and virtual methods) are supported on value types\", and \"the this pointer on a \
+        non-static method of a value type is a byref parameter of the value type rather than \
+        an ordinary by-value parameter\". The first paragraph of §I.8.9.7, item 1, tells the \
+        two cases apart by how the method is called and not by whether it is virtual: \"When a \
+        non-static method (i.e., an instance or virtual method) is called on the value type, \
+        its this pointer is a managed reference to the instance, whereas when the method is \
+        called on the associated boxed type, the this pointer is an object reference.\" A note in \
         §I.8.6.1.5 gives &T for the type's own method definition, against the sub-item it \
         follows, and boxed T for an interface's. The rules for ldarg, ldarga and starg read the \
         type of argument 0 from the list of argument types they are given. The choice shows \
@@ -139,19 +151,22 @@ def FindingId.info : FindingId → Finding
         [ std .III [1, 8, 1, 4] "paragraph 2"
         , std .III [3, 38] "Description, paragraph 1"
         , std .III [3, 19] "Verifiability, the paragraph on calling a base class constructor"
-        , std .III [4, 21] "Description, \"From the constructor’s point of view, the uninitialized object is argument 0\"" ]
+        , std .III [4, 21] "Description, \"From the constructor’s point of view, the uninitialized object is argument 0\""
+        , std .II [10, 5, 1] "the example (\"ldarg.0 // load this pointer\")" ]
       summary := "§III.1.8.1.4 says that in a constructor this is uninitialized until the base \
         class constructor has been called, and that \"No operations can be performed on an \
         uninitialized this except for storing into and loading from the object’s fields.\" Is \
         loading it onto the stack with ldarg 0 already an operation on it? The uses the \
         standard allows, a field access and the call of a base class constructor, take the \
         value from the stack, and ldarg 0 is how it gets there."
-      workingChoice := "No. ldarg may load an uninitialized this. The restriction falls on \
+      workingChoice := "ldarg may load an uninitialized this: the load is not itself an \
+        operation on it. The restriction falls on \
         what is then done with the value."
       alternatives :=
         [ { reading := "The load is itself an operation on an uninitialized this and is \
               forbidden. Against this reading, a constructor could then never use its this, \
-              not even to call the base class constructor."
+              not even to call the base class constructor, and the standard's example of an \
+              instance constructor in §II.10.5.1 loads it with ldarg.0 for that call."
             effect := .rejectsMore } ] }
   | .addressUninitThis =>
     { number := 104
@@ -165,7 +180,8 @@ def FindingId.info : FindingId → Finding
         constructor. The section does not say whether taking the address of the slot is an \
         operation on the value the slot holds. Through the address, this could be read or \
         replaced without any instruction that names argument 0."
-      workingChoice := "No. Taking the address is outside the uses that §III.1.8.1.4 allows, \
+      workingChoice := "Taking the address of the argument slot that holds an uninitialized \
+        this is outside the uses that §III.1.8.1.4 allows, \
         and is unverifiable."
       alternatives :=
         [ { reading := "Taking the address of the slot does not use what the slot holds, and \
@@ -215,7 +231,8 @@ def FindingId.info : FindingId → Finding
         ldloca make no exception for such a slot, §II.14.5 speaks of variables of method \
         pointer type, and the grammar of Type excludes only managed pointer types and typedref \
         from what a managed pointer type may point to."
-      workingChoice := "Yes. The normative paragraphs state no exception, and a method pointer \
+      workingChoice := "The address of a slot of method-pointer type may be taken. The \
+        normative paragraphs state no exception, and a method pointer \
         is not a managed pointer."
       alternatives :=
         [ { reading := "The table states what the paragraphs leave out: the address of a slot \
@@ -241,7 +258,8 @@ def FindingId.info : FindingId → Finding
         removes the paragraph of §I.8.6.1.3 that holds the sentence quoted, and the text it puts \
         in §I.8.6.1.1 instead leaves that sentence out. It does not amend the grammar of \
         §II.7.1."
-      workingChoice := "Yes. The amended text permits a managed pointer to a byref-like type, \
+      workingChoice := "The address of a slot of type typedref may be taken. The amended \
+        text permits a managed pointer to a byref-like type, \
         and a typed reference is one."
       alternatives :=
         [ { reading := "The exclusion in the grammar still stands, and applies to the type an \
@@ -259,7 +277,8 @@ def FindingId.info : FindingId → Finding
         loading from the object's fields, and the Verifiability paragraph of starg states no \
         exception for a constructor. The text does not say whether writing to the slot is an \
         operation on the value it held."
-      workingChoice := "No. Replacing an uninitialized this is an operation outside those \
+      workingChoice := "A store to argument 0 while it holds an uninitialized this replaces \
+        that value. Replacing an uninitialized this is an operation outside those \
         §III.1.8.1.4 allows, and is unverifiable."
       alternatives :=
         [ { reading := "The store writes to the argument slot and does nothing to the \
@@ -290,7 +309,8 @@ def FindingId.info : FindingId → Finding
         call opens \"Unlike Verified CIL\"; the one for callvirt opens as this one does, \"In \
         addition to the arguments types allowed by Verified CIL\". So the opening words do \
         not set starg apart from the calls, and the two findings should be ruled on together."
-      workingChoice := "It closes the set. A store is correct when the value's type is \
+      workingChoice := "The sentence closes the set of correct stores. A store is correct \
+        when the value's type is \
         verifier-assignable-to the argument's type, or the value is a native int and the \
         argument's type is a managed pointer type. Any other store is invalid. The store of a \
         native int to a byref is correct and unverifiable."
@@ -315,7 +335,8 @@ def FindingId.info : FindingId → Finding
         §III.1.8.1.4 allows \"storing into and loading from the object’s fields\" and no other \
         operation. starg and stloc of the value store the reference itself and not into a \
         field of the object. Neither section mentions the case."
-      workingChoice := "No. The store is outside the operations §III.1.8.1.4 allows, and is \
+      workingChoice := "Storing an uninitialized this to an argument or a local variable \
+        is outside the operations §III.1.8.1.4 allows, and is \
         unverifiable."
       alternatives :=
         [ { reading := "The store only makes a second name for the same object. It is allowed, \
@@ -341,7 +362,12 @@ def FindingId.info : FindingId → Finding
       alternatives :=
         [ { reading := "A byref or typed reference parameter may go only to one of the uses \
               the sentence names. Storing it in an argument or a local variable is \
-              unverifiable."
+              unverifiable. The reading is recorded for the two stores, which put the pointer \
+              in a place the sentence does not name. Whether it also reaches dup and pop is \
+              not worked out: a copy made by dup can still go to a use the sentence names, and \
+              pop puts the pointer to no use. To apply the reading to any of the four, a rule \
+              would have to know that a managed pointer on the stack came from a parameter, \
+              which the stack state does not record."
             effect := .rejectsMore } ] }
   | .typedrefTable =>
     { number := 112
@@ -358,7 +384,8 @@ def FindingId.info : FindingId → Finding
         verifier-assignable-to the argument's type, and a typed reference is \
         verifier-assignable-to itself. May a typed reference be stored to an argument of type \
         typedref?"
-      workingChoice := "Yes. The table is informative, and the normative paragraph of starg \
+      workingChoice := "A typed reference may be stored to an argument of type typedref. \
+        Table III.9 is informative, and the normative paragraph of starg \
         governs."
       alternatives :=
         [ { reading := "The table governs: a store to an argument of type typedref is invalid."
@@ -405,7 +432,8 @@ def FindingId.info : FindingId → Finding
         the method header (§II.25.4.4) is set.\" §I.12.3.2 says of every local variable: \"Local \
         variables are initialized to 0 before entry if the localsinit flag for the method is \
         set\"."
-      workingChoice := "Yes. With localsinit set, ldloca of a local variable of any type loads \
+      workingChoice := "The localsinit flag suffices for a local variable of value type too. \
+        With localsinit set, ldloca of a local variable of any type loads \
         the address of an initialized value."
       alternatives :=
         [ { reading := "§I.12.4.1 governs: for a local variable of value type the flag is not \
@@ -466,7 +494,8 @@ def FindingId.info : FindingId → Finding
         invalid.\" Is duplicating such a pointer (dup), dropping it (pop), or storing it to an \
         argument or a local variable (starg, stloc) one of the other operations? The sections \
         of dup and pop say \"No additional requirements.\""
-      workingChoice := "Yes, as the text reads: each of the four instructions is invalid when \
+      workingChoice := "As the text reads, dup, pop, starg and stloc are among the other \
+        operations: each of the four instructions is invalid when \
         the value on top of the stack is a controlled-mutability managed pointer."
       alternatives :=
         [ { reading := "The list limits what is done through the pointer and not the moving of \
@@ -480,8 +509,9 @@ def FindingId.info : FindingId → Finding
             effect := .acceptsMore }
         , { reading := "A store is judged by verifier-assignable-to alone: a stloc of a \
               controlled-mutability managed pointer is unverifiable and not invalid. This is \
-              the outcome of the third draft of the rule for stloc, which had no clause on \
-              these pointers."
+              what the third draft of the rule for stloc gives when it is applied to these \
+              types: it had no clause on these pointers, and its own types did not tell one \
+              from another managed pointer."
             effect := .verdictOnly } ] }
   | .stackUninitThis =>
     { number := 117
@@ -494,7 +524,8 @@ def FindingId.info : FindingId → Finding
         operations can be performed on an uninitialized this except for storing into and \
         loading from the object’s fields\". The sections of dup and pop say \"No additional \
         requirements.\""
-      workingChoice := "No. Neither is one of the operations §III.1.8.1.4 allows, and both are \
+      workingChoice := "Neither dup nor pop of an uninitialized this is one of the operations \
+        §III.1.8.1.4 allows, and both are \
         unverifiable."
       alternatives :=
         [ { reading := "Both only move the value. They are allowed, and a copy made by dup is \
@@ -529,7 +560,7 @@ def FindingId.info : FindingId → Finding
         that the first entry of the heap \"is the empty 'blob' that consists of the single byte \
         0x00\", and that every string has \"an additional terminal byte (so all byte counts are \
         odd, not even)\", which the empty blob, with a byte count of zero, has not."
-      workingChoice := "No. The empty blob at offset 0 is not a string, and a token with offset \
+      workingChoice := "The empty blob at offset 0 is not a string, and a token with offset \
         0 is not a valid string literal token. An empty string is a blob of one byte."
       alternatives :=
         [ { reading := "The empty blob stands for the empty string, and a token with offset 0 \

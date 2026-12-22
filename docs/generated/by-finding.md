@@ -170,9 +170,9 @@ The Correctness paragraphs of ldarg and ldarga ask for "a valid argument index",
 
 **Kind.** conflict
 
-**About.** §I.8.6.1.5, the item on the type of the this pointer, sub-items 2 and 3, and the note on a method that satisfies both a type's and an interface's method definition; §I.8.9.7, item 1, paragraph 2; §II.13.3, the paragraph beginning "Instance and virtual methods of classes", and the note after it; §III.2.1, Description, the case "If thisType is a value type and thisType implements method"
+**About.** §I.8.6.1.5, the item on the type of the this pointer, sub-items 2 and 3, and the note on a method that satisfies both a type's and an interface's method definition; §I.8.9.7, item 1, paragraphs 1 and 2; §I.12.1.6.2.4, paragraph 1, sentences 2 and 6; §II.13.3, the paragraph beginning "Instance and virtual methods of classes", the note after it, and Table II.2; §III.2.1, Description, the case "If thisType is a value type and thisType implements method"
 
-What is the type of argument 0 inside a virtual method of a value type V? Partition I and Partition II contradict each other. §I.8.6.1.5 says that the type of the this pointer is "inferred as “boxed” T, if T is a value type and the method definition is virtual", and §I.8.9.7: "Instance methods on value types receive a this pointer that is a managed pointer to the unboxed type whereas virtual methods (including those on interfaces implemented by the value type) receive an instance of the boxed type." §II.13.3 says: "instance and virtual methods of value types shall be coded to expect a managed pointer (see Partition I) to an unboxed instance of the value type. The CLI shall convert a boxed value type into a managed pointer to the unboxed value type when a boxed value type is passed as the this pointer to a virtual method whose implementation is provided by the unboxed value type." Its note calls that conversion "the same as unboxing the instance". §III.2.1 agrees with Partition II: for a value type that implements the method, the managed pointer "is passed unmodified as the ‘this’ pointer to a call of method implemented by thisType". A note in §I.8.6.1.5 gives &T for the type's own method definition, against the sub-item it follows, and boxed T for an interface's. The rules for ldarg, ldarga and starg read the type of argument 0 from the list of argument types they are given. The choice shows most plainly in ldarga 0: with V& in the list it is invalid, since it would give a pointer to a pointer (finding F-105); with boxed V it is accepted, and pushes a managed pointer to boxed V.
+What is the type of argument 0 inside a virtual method of a value type V? The passages contradict each other, and Partition I has passages on both sides. §I.8.6.1.5 says that the type of the this pointer is "inferred as “boxed” T, if T is a value type and the method definition is virtual", and §I.8.9.7: "Instance methods on value types receive a this pointer that is a managed pointer to the unboxed type whereas virtual methods (including those on interfaces implemented by the value type) receive an instance of the boxed type." §II.13.3 says: "instance and virtual methods of value types shall be coded to expect a managed pointer (see Partition I) to an unboxed instance of the value type. The CLI shall convert a boxed value type into a managed pointer to the unboxed value type when a boxed value type is passed as the this pointer to a virtual method whose implementation is provided by the unboxed value type." Its note calls that conversion "the same as unboxing the instance". §III.2.1 agrees with Partition II: for a value type that implements the method, the managed pointer "is passed unmodified as the ‘this’ pointer to a call of method implemented by thisType". Table II.2 of §II.13.3 gives "managed pointer to value type" as the type of this for call and for callvirt alike, where the declaring type is a value type, "Boxed or Unboxed". Partition I itself says the same in §I.12.1.6.2.4: "Non-static methods (i.e., instance and virtual methods) are supported on value types", and "the this pointer on a non-static method of a value type is a byref parameter of the value type rather than an ordinary by-value parameter". The first paragraph of §I.8.9.7, item 1, tells the two cases apart by how the method is called and not by whether it is virtual: "When a non-static method (i.e., an instance or virtual method) is called on the value type, its this pointer is a managed reference to the instance, whereas when the method is called on the associated boxed type, the this pointer is an object reference." A note in §I.8.6.1.5 gives &T for the type's own method definition, against the sub-item it follows, and boxed T for an interface's. The rules for ldarg, ldarga and starg read the type of argument 0 from the list of argument types they are given. The choice shows most plainly in ldarga 0: with V& in the list it is invalid, since it would give a pointer to a pointer (finding F-105); with boxed V it is accepted, and pushes a managed pointer to boxed V.
 
 **Working choice.** Inside the body of a virtual method that V implements, argument 0 has type V&, a managed pointer to the unboxed value: §II.13.3 says what the method "shall be coded to expect", and that the CLI converts a boxed value to it. The judgment on a whole method is to supply the list of argument types so.
 
@@ -189,15 +189,15 @@ What is the type of argument 0 inside a virtual method of a value type V? Partit
 
 **Kind.** ambiguous
 
-**About.** §III.1.8.1.4, paragraph 2; §III.3.38, Description, paragraph 1; §III.3.19, Verifiability, the paragraph on calling a base class constructor; §III.4.21, Description, "From the constructor’s point of view, the uninitialized object is argument 0"
+**About.** §III.1.8.1.4, paragraph 2; §III.3.38, Description, paragraph 1; §III.3.19, Verifiability, the paragraph on calling a base class constructor; §III.4.21, Description, "From the constructor’s point of view, the uninitialized object is argument 0"; §II.10.5.1, the example ("ldarg.0 // load this pointer")
 
 §III.1.8.1.4 says that in a constructor this is uninitialized until the base class constructor has been called, and that "No operations can be performed on an uninitialized this except for storing into and loading from the object’s fields." Is loading it onto the stack with ldarg 0 already an operation on it? The uses the standard allows, a field access and the call of a base class constructor, take the value from the stack, and ldarg 0 is how it gets there.
 
-**Working choice.** No. ldarg may load an uninitialized this. The restriction falls on what is then done with the value.
+**Working choice.** ldarg may load an uninitialized this: the load is not itself an operation on it. The restriction falls on what is then done with the value.
 
 **Other readings.**
 
-- The load is itself an operation on an uninitialized this and is forbidden. Against this reading, a constructor could then never use its this, not even to call the base class constructor. *Effect: it rejects something the working choice accepts.*
+- The load is itself an operation on an uninitialized this and is forbidden. Against this reading, a constructor could then never use its this, not even to call the base class constructor, and the standard's example of an instance constructor in §II.10.5.1 loads it with ldarg.0 for that call. *Effect: it rejects something the working choice accepts.*
 
 **Ruling.** None yet.
 
@@ -211,7 +211,7 @@ What is the type of argument 0 inside a virtual method of a value type V? Partit
 
 May ldarga 0 take the address of the argument slot that holds an uninitialized this? §III.1.8.1.4 allows no operation on an uninitialized this except storing into and loading from the object's fields. §III.3.39 states no exception for a constructor. The section does not say whether taking the address of the slot is an operation on the value the slot holds. Through the address, this could be read or replaced without any instruction that names argument 0.
 
-**Working choice.** No. Taking the address is outside the uses that §III.1.8.1.4 allows, and is unverifiable.
+**Working choice.** Taking the address of the argument slot that holds an uninitialized this is outside the uses that §III.1.8.1.4 allows, and is unverifiable.
 
 **Other readings.**
 
@@ -248,7 +248,7 @@ Where the type of the argument or the local variable is itself a managed pointer
 
 May ldarga or ldloca take the address of a slot whose type is a method pointer? The informative table of §III.1.8.1.2.1 has "Not valid" for a method pointer in its column "Managed Pointer to Type". The Verifiability paragraphs of ldarga and ldloca make no exception for such a slot, §II.14.5 speaks of variables of method pointer type, and the grammar of Type excludes only managed pointer types and typedref from what a managed pointer type may point to.
 
-**Working choice.** Yes. The normative paragraphs state no exception, and a method pointer is not a managed pointer.
+**Working choice.** The address of a slot of method-pointer type may be taken. The normative paragraphs state no exception, and a method pointer is not a managed pointer.
 
 **Other readings.**
 
@@ -266,7 +266,7 @@ May ldarga or ldloca take the address of a slot whose type is a method pointer? 
 
 May ldarga or ldloca take the address of a slot of type typedref? In the grammar of Type, §II.7.1 says of the row Type ‘&’ that "Type shall not be a managed pointer type or typedref", and §I.8.6.1.3 that "it is not possible to specify a byref whose type is typed reference". The augments document says that typed references are byref-like types (§I.8.2.1.1) and that "a managed pointer can point to a byref-like type" (§I.8.6.1.2), and adds TYPEDBYREF to the forms of Type (§II.23.2.12). It removes the paragraph of §I.8.6.1.3 that holds the sentence quoted, and the text it puts in §I.8.6.1.1 instead leaves that sentence out. It does not amend the grammar of §II.7.1.
 
-**Working choice.** Yes. The amended text permits a managed pointer to a byref-like type, and a typed reference is one.
+**Working choice.** The address of a slot of type typedref may be taken. The amended text permits a managed pointer to a byref-like type, and a typed reference is one.
 
 **Other readings.**
 
@@ -284,7 +284,7 @@ May ldarga or ldloca take the address of a slot of type typedref? In the grammar
 
 May starg 0 replace this before the base class constructor has been called? §III.1.8.1.4 allows no operation on an uninitialized this except storing into and loading from the object's fields, and the Verifiability paragraph of starg states no exception for a constructor. The text does not say whether writing to the slot is an operation on the value it held.
 
-**Working choice.** No. Replacing an uninitialized this is an operation outside those §III.1.8.1.4 allows, and is unverifiable.
+**Working choice.** A store to argument 0 while it holds an uninitialized this replaces that value. Replacing an uninitialized this is an operation outside those §III.1.8.1.4 allows, and is unverifiable.
 
 **Other readings.**
 
@@ -302,7 +302,7 @@ May starg 0 replace this before the base class constructor has been called? §II
 
 The Correctness paragraph of starg says: "In addition to the stores allowed by Verified CIL, Correct CIL also allows a native int to be stored as a byref (&)". Does that close the set of correct stores, so that any other store of a value not verifier-assignable-to the argument's type is invalid? Or does it only say of one case that it is correct, and leave every other mismatch unverifiable? Table III.9, for the implicit starg of a call, marks most mismatched pairs as invalid and shades, as not verifiable, only the native int passed to a byref. The table is informative, and the augments document says that §III.1.6 does not match existing practice. Finding F-001 asks the same of the parallel sentences on call and callvirt, and its working choice is the other reading: a wrong argument makes a call unverifiable. The sentence for call opens "Unlike Verified CIL"; the one for callvirt opens as this one does, "In addition to the arguments types allowed by Verified CIL". So the opening words do not set starg apart from the calls, and the two findings should be ruled on together.
 
-**Working choice.** It closes the set. A store is correct when the value's type is verifier-assignable-to the argument's type, or the value is a native int and the argument's type is a managed pointer type. Any other store is invalid. The store of a native int to a byref is correct and unverifiable. This applies convention [C-1](../conventions.md).
+**Working choice.** The sentence closes the set of correct stores. A store is correct when the value's type is verifier-assignable-to the argument's type, or the value is a native int and the argument's type is a managed pointer type. Any other store is invalid. The store of a native int to a byref is correct and unverifiable. This applies convention [C-1](../conventions.md).
 
 **Other readings.**
 
@@ -321,7 +321,7 @@ The Correctness paragraph of starg says: "In addition to the stores allowed by V
 
 May an uninitialized this be stored in an argument or a local variable? §III.1.8.1.4 allows "storing into and loading from the object’s fields" and no other operation. starg and stloc of the value store the reference itself and not into a field of the object. Neither section mentions the case.
 
-**Working choice.** No. The store is outside the operations §III.1.8.1.4 allows, and is unverifiable.
+**Working choice.** Storing an uninitialized this to an argument or a local variable is outside the operations §III.1.8.1.4 allows, and is unverifiable.
 
 **Other readings.**
 
@@ -343,7 +343,7 @@ May an uninitialized this be stored in an argument or a local variable? §III.1.
 
 **Other readings.**
 
-- A byref or typed reference parameter may go only to one of the uses the sentence names. Storing it in an argument or a local variable is unverifiable. *Effect: it rejects something the working choice accepts.*
+- A byref or typed reference parameter may go only to one of the uses the sentence names. Storing it in an argument or a local variable is unverifiable. The reading is recorded for the two stores, which put the pointer in a place the sentence does not name. Whether it also reaches dup and pop is not worked out: a copy made by dup can still go to a use the sentence names, and pop puts the pointer to no use. To apply the reading to any of the four, a rule would have to know that a managed pointer on the stack came from a parameter, which the stack state does not record. *Effect: it rejects something the working choice accepts.*
 
 **Ruling.** None yet.
 
@@ -357,7 +357,7 @@ May an uninitialized this be stored in an argument or a local variable? §III.1.
 
 Table III.9 describes the implicit starg of a call. Every box of its row for a parameter of typed reference type is marked as invalid, the box for a value type on the stack included, with note 3: "There are special instructions to construct and pass a RefAny." The Verifiability paragraph of starg accepts a value that is verifier-assignable-to the argument's type, and a typed reference is verifier-assignable-to itself. May a typed reference be stored to an argument of type typedref?
 
-**Working choice.** Yes. The table is informative, and the normative paragraph of starg governs.
+**Working choice.** A typed reference may be stored to an argument of type typedref. Table III.9 is informative, and the normative paragraph of starg governs.
 
 **Other readings.**
 
@@ -393,7 +393,7 @@ The Descriptions of starg and stloc say that "Floating-point values are rounded 
 
 Does the localsinit flag alone make a local variable of value type initialized, so that its address can be loaded? §I.12.4.1 says that with the flag set the local variables array is initialized to 0 for integer and floating-point types, and goes on: "Value types are not initialized by the CLI, but verified code will supply a call to an initializer as part of the method’s entry point code." §II.13.2, on value types, says: "Local variables shall be initialized to zero if the localsinit bit in the method header (§II.25.4.4) is set." §I.12.3.2 says of every local variable: "Local variables are initialized to 0 before entry if the localsinit flag for the method is set".
 
-**Working choice.** Yes. With localsinit set, ldloca of a local variable of any type loads the address of an initialized value.
+**Working choice.** The localsinit flag suffices for a local variable of value type too. With localsinit set, ldloca of a local variable of any type loads the address of an initialized value.
 
 **Other readings.**
 
@@ -431,13 +431,13 @@ The Description of stloc says that "The type of value shall match the type of th
 
 §III.1.8.1.2.2 says that controlled-mutability managed pointers "can only be used in the following ways", lists three, each as an operand of named instructions, and adds: "All other operations (including stobj, stind.*, initobj, and mkrefany) are invalid." Is duplicating such a pointer (dup), dropping it (pop), or storing it to an argument or a local variable (starg, stloc) one of the other operations? The sections of dup and pop say "No additional requirements."
 
-**Working choice.** Yes, as the text reads: each of the four instructions is invalid when the value on top of the stack is a controlled-mutability managed pointer.
+**Working choice.** As the text reads, dup, pop, starg and stloc are among the other operations: each of the four instructions is invalid when the value on top of the stack is a controlled-mutability managed pointer.
 
 **Other readings.**
 
 - The list limits what is done through the pointer and not the moving of the pointer itself. dup and pop of one are accepted. starg and stloc of one are judged by the type of the argument or local variable alone: the pointer is not verifier-assignable-to an ordinary managed pointer type, so starg is still invalid, by the clause on correct stores, and stloc is unverifiable. *Effect: it accepts something the working choice rejects.*
 - Dropping the pointer uses it for nothing and does not pass it on: pop alone is accepted. *Effect: it accepts something the working choice rejects.*
-- A store is judged by verifier-assignable-to alone: a stloc of a controlled-mutability managed pointer is unverifiable and not invalid. This is the outcome of the third draft of the rule for stloc, which had no clause on these pointers. *Effect: it changes only the verdict of a rejection (invalid or unverifiable).*
+- A store is judged by verifier-assignable-to alone: a stloc of a controlled-mutability managed pointer is unverifiable and not invalid. This is what the third draft of the rule for stloc gives when it is applied to these types: it had no clause on these pointers, and its own types did not tell one from another managed pointer. *Effect: it changes only the verdict of a rejection (invalid or unverifiable).*
 
 **Ruling.** None yet.
 
@@ -451,7 +451,7 @@ The Description of stloc says that "The type of value shall match the type of th
 
 May dup copy, or pop drop, an uninitialized this? §III.1.8.1.4 says that "No operations can be performed on an uninitialized this except for storing into and loading from the object’s fields". The sections of dup and pop say "No additional requirements."
 
-**Working choice.** No. Neither is one of the operations §III.1.8.1.4 allows, and both are unverifiable.
+**Working choice.** Neither dup nor pop of an uninitialized this is one of the operations §III.1.8.1.4 allows, and both are unverifiable.
 
 **Other readings.**
 
@@ -488,7 +488,7 @@ What type does verification track for the value ldstr pushes? The section says t
 
 Can a token with offset 0 in the user string heap name a string literal? §III.1.9 says that "offsets in the heap are numbered zero upwards". §II.24.2.4 says that the first entry of the heap "is the empty 'blob' that consists of the single byte 0x00", and that every string has "an additional terminal byte (so all byte counts are odd, not even)", which the empty blob, with a byte count of zero, has not.
 
-**Working choice.** No. The empty blob at offset 0 is not a string, and a token with offset 0 is not a valid string literal token. An empty string is a blob of one byte.
+**Working choice.** The empty blob at offset 0 is not a string, and a token with offset 0 is not a valid string literal token. An empty string is a blob of one byte.
 
 **Other readings.**
 

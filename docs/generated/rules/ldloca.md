@@ -59,7 +59,7 @@ Points raised against this rule that are not settled. Each is to be taken up whe
 A finding is an open question about how to read the sources. The clauses of this rule cite these findings. A rejection rests on the findings of the clauses that failed. An acceptance rests on those marked, which have a reading that would reject more.
 
 - [F-006](../by-finding.md#f-006): No definite-assignment analysis is made. Without localsinit, ldloc is unverifiable.
-- [F-114](../by-finding.md#f-114) (an acceptance rests on it): Yes. With localsinit set, ldloca of a local variable of any type loads the address of an initialized value.
-- [F-106](../by-finding.md#f-106) (an acceptance rests on it): Yes. The normative paragraphs state no exception, and a method pointer is not a managed pointer.
-- [F-107](../by-finding.md#f-107) (an acceptance rests on it): Yes. The amended text permits a managed pointer to a byref-like type, and a typed reference is one.
+- [F-114](../by-finding.md#f-114) (an acceptance rests on it): The localsinit flag suffices for a local variable of value type too. With localsinit set, ldloca of a local variable of any type loads the address of an initialized value.
+- [F-106](../by-finding.md#f-106) (an acceptance rests on it): The address of a slot of method-pointer type may be taken. The normative paragraphs state no exception, and a method pointer is not a managed pointer.
+- [F-107](../by-finding.md#f-107) (an acceptance rests on it): The address of a slot of type typedref may be taken. The amended text permits a managed pointer to a byref-like type, and a typed reference is one.
 - [F-105](../by-finding.md#f-105): The type the instruction would push is one the standard says cannot exist, so the standard gives the use no meaning, and the instruction is invalid.

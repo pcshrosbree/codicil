@@ -101,7 +101,7 @@ def Clause.info : Clause → ClauseInfo LoadsStores.FindingId
         , .text (std .III [1, 8, 1, 2, 3] "paragraph 2 and rules 1-9")
         , .finding .stargCorrectness
         , .finding .typedrefTable ]
-      leftOut := some "That the garbage collector then tracks the value is dynamic." }
+      leftOut := some "That the garbage collector then tracks the value is a matter of execution, not of types." }
   | .verifiable =>
     { kind := requires unverifiable
       text := "the value's type is verifier-assignable-to the argument's type"
@@ -125,7 +125,7 @@ def Clause.info : Clause → ClauseInfo LoadsStores.FindingId
         of call (§III.3.19) and item 6 of that of newobj for a delegate (§III.4.21) ask that the \
         body \"does not contain starg.s 0, starg 0 or ldarga.s 0, ldarga 0\": that is a \
         condition on a whole method. The truncation and rounding of the value (Description, \
-        paragraph 3, and §III.1.1.1) are dynamic." }
+        paragraph 3, and §III.1.1.1) are matters of execution, not of types." }
 
 instance : Clauses Clause LoadsStores.FindingId where
   info := Clause.info

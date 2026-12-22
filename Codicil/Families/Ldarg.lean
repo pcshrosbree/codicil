@@ -68,7 +68,7 @@ def Clause.info : Clause → ClauseInfo LoadsStores.FindingId
         Verifiability paragraph of call (§III.3.19) and item 6 of that of newobj for a delegate \
         (§III.4.21) ask whether an instance reference \"is the result of ldarg.s 0, ldarg 0 or \
         ldarg.0\". Nor does it record where an address came from or how long it lives. The \
-        conversion of the value to its intermediate type is dynamic." }
+        conversion of the value to its intermediate type is a matter of execution, not of types." }
 
 instance : Clauses Clause LoadsStores.FindingId where
   info := Clause.info

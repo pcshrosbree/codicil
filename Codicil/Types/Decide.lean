@@ -69,8 +69,9 @@ inductive Outcome where
   deriving DecidableEq, Repr
 
 /-- A check, by evaluation, that the universe of a judgment suffices: the universe closes
-within the fuel, the first type of the judgment is flat, and so are the base classes and
-interfaces of the flat types of the universe (`Codicil/Types/Decide/Universe/Fragment.lean`).
+within the fuel, the first type of the judgment is flat, and the base classes and
+interfaces of the flat types of the universe are named reference types without generic
+arguments (`Codicil/Types/Decide/Universe/Fragment.lean`).
 It covers compatible-with on signature types and on location types, and assignable-to; for
 every other kind of judgment it is `false`. -/
 def flatChecked (p : Program) (rd : Reading) (fuel : Nat) (f : Fact) : Bool :=
@@ -232,7 +233,8 @@ end
 
 /-! ## Examples: where the two procedures differ
 
-Lean's kernel checks each by evaluation. An example shows what the procedures compute, not
+Lean's kernel checks each by evaluation, except `ladder_judge`, which is proved. An
+example shows what the procedures compute, not
 that the relations read the standard correctly. -/
 
 namespace Examples
@@ -379,7 +381,8 @@ example : Universe.judge lists .working 8 (.sig (.array .vector i32) (enumerable
 /-! ### An intermediate type of assignable-to -/
 
 -- In a program in which every class extends int32, a class is assignable-to unsigned int32
--- through int32. `Program` allows it; no declaration does.
+-- through int32. `Program` allows it; a valid program does not declare it, since value types
+-- are sealed (§II.10.1.4).
 private def oddBase : Program := { bare with extendsAt := fun _ _ => some i32 }
 example : Local.test oddBase .working (.assign (cls 5) (.integer .w32 true)) = false := by decide
 example : Universe.judge oddBase .working 10 (.assign (cls 5) (.integer .w32 true)) = .holds := by
@@ -498,29 +501,35 @@ def decideStated : List (Stated FindingId) :=
   , { declarations := [ "Codicil.Types.Decide.Universe.judge", "Codicil.Types.Decide.Universe.Answer", "Codicil.Types.Decide.Universe.judgeIn", "Codicil.Types.Decide.Universe.universeOf", "Codicil.Types.Decide.Universe.stepInst", "Codicil.Types.Decide.Universe.chainInst", "Codicil.Types.Decide.Universe.HoldsIn", "Codicil.Types.Decide.Universe.judge_sound", "Codicil.Types.Decide.Universe.judge_noDerivation", "Codicil.Types.Decide.Universe.judge_complete", "Codicil.Types.Decide.Universe.judge_noDerivation_iff", "Codicil.Types.Decide.Universe.judge_not_complete" ]
       defines := "the procedure that searches for a derivation whose intermediate types lie in a finite list of types computed from the judgment. It is one author's draft; the other author drafted the search from the goal"
       cites := ruleSources
+      authorship := .oneDraft
       findings := [ .leastRelation ]
       leftOut := some "It is not complete for every program. Its answer noDerivation says that no derivation has its intermediate types in the computed list, not that the judgment does not hold." }
   , { declarations := [ "Codicil.Types.Decide.Local.answer", "Codicil.Types.Decide.Local.answer_sound", "Codicil.Types.Decide.Local.answer_false", "Codicil.Types.Decide.Local.answer_complete" ]
       defines := "the search from the goal with three answers: yes and no, each right for every program, and none, which leaves the judgment open. It is one author's draft; the other author drafted the search of a computed list"
       cites := ruleSources
+      authorship := .oneDraft
       findings := [ .leastRelation ]
       leftOut := some "It does not decide every judgment: it answers none where the search fails and its finite negative check does not apply." }
   , { declarations := [ "Codicil.Types.Decide.Local.test", "Codicil.Types.Decide.Local.run", "Codicil.Types.Decide.Local.plans", "Codicil.Types.Decide.Local.bridges", "Codicil.Types.Decide.Local.budget", "Codicil.Types.Decide.Local.run_sound", "Codicil.Types.Decide.Local.sound", "Codicil.Types.Decide.Local.eventual", "Codicil.Types.Decide.Local.complete", "Codicil.Types.Decide.Local.adequate_iff", "Codicil.Types.Decide.Local.Miss.incomplete_each", "Codicil.Types.Decide.Local.Chain.depthMiss" ]
       defines := "the search from the goal, to a depth computed from the judgment, that answers true or false"
       cites := ruleSources
+      authorship := .oneDraft
       findings := [ .leastRelation ]
       leftOut := some "It is not complete for every program. A bare false reports an exhausted search and can miss a true judgment." }
   , { declarations := [ "Codicil.Types.Decide.Universe.UniverseCloses", "Codicil.Types.Decide.Universe.universeCloses", "Codicil.Types.Decide.Universe.universeCloses_sound" ]
-      defines := "a condition on a judgment, for the search of a universe: the list of types computed from it is finite. The standard does not ask it; the passages that come nearest are quoted in Universe.conditionSources"
+      defines := "a condition on a judgment, for the search of a universe: the computation of the list of types from it reaches a fixed point at some fuel. The standard does not ask it; the passages that come nearest are quoted in Universe.conditionSources"
       cites := transitivitySources
+      authorship := .oneDraft
       findings := [ .leastRelation ] }
   , { declarations := [ "Codicil.Types.Decide.Universe.Suffices" ]
       defines := "a condition on a judgment, for the search of a universe: if it holds, some derivation of it has its intermediate types in the computed list. The standard does not ask it"
       cites := transitivitySources
+      authorship := .oneDraft
       findings := [ .leastRelation ] }
   , { declarations := [ "Codicil.Types.Decide.Universe.GoalsClose", "Codicil.Types.Decide.Universe.goalsOf" ]
       defines := "a condition on a judgment, for the search of a universe: the goals the search can reach are finitely many. The standard does not ask it"
       cites := transitivitySources
+      authorship := .oneDraft
       findings := [ .leastRelation ] }
   , { declarations := [ "Codicil.Types.Decide.Universe.UpsFlat", "Codicil.Types.Decide.Universe.upsFlat", "Codicil.Types.Decide.Universe.upsFlat_sound", "Codicil.Types.Decide.Universe.Flat", "Codicil.Types.Decide.Universe.flat", "Codicil.Types.Decide.Universe.flat_iff", "Codicil.Types.Decide.Universe.flat_sig_suffices", "Codicil.Types.Decide.Universe.flat_loc_suffices", "Codicil.Types.Decide.Universe.flat_assign_suffices" ]
       defines := "a condition that can be checked by evaluation and that implies Suffices, for compatible-with, compatible-with on location types and assignable-to: the first type is flat (not an array or a method signature type, and without generic arguments), and the base classes and interfaces of the flat types of the computed list are non-generic. The standard does not ask it"
@@ -528,14 +537,17 @@ def decideStated : List (Stated FindingId) :=
         [ .standard .I [8, 7, 1] "rules 1-9 and the definitions after them"
         , .standard .I [8, 7, 2] "rules 1-2"
         , .standard .I [8, 7, 3] "rules 1-5" ]
+      authorship := .oneDraft
       findings := [ .leastRelation ] }
   , { declarations := [ "Codicil.Types.Decide.Local.Adequate", "Codicil.Types.Decide.Local.ComposesAt", "Codicil.Types.Decide.Local.composes", "Codicil.Types.Decide.Local.composes_iff" ]
       defines := "a condition on a program and a reading, for the search from the goal: its answers compose as the three rules of transitivity ask. It can be checked at one triple of types, not at all of them. The standard does not ask it"
       cites := transitivitySources
+      authorship := .oneDraft
       findings := [ .leastRelation ] }
   , { declarations := [ "Codicil.Types.Decide.Local.conclusive", "Codicil.Types.Decide.Local.ruledOut", "Codicil.Types.Decide.Local.covered", "Codicil.Types.Decide.Local.Separates", "Codicil.Types.Decide.Local.separates", "Codicil.Types.Decide.Local.separates_iff", "Codicil.Types.Decide.Local.separated", "Codicil.Types.Decide.Local.local_iff" ]
       defines := "a condition on one judgment that can be checked by evaluation, under which the search from the goal is right both ways. The standard does not ask it"
       cites := ruleSources
+      authorship := .oneDraft
       findings := [ .leastRelation ] } ]
 
 /-- Every record names a declaration and cites at least one place. -/

@@ -33,6 +33,10 @@ inductive Authorship where
   the two drafts state. It adds no reading of the sources: what it states is
   proved from the drafts. It is not the product of two independent readings. -/
   | joined
+  /-- Drafted by one of the two authors, who worked from the sources without seeing
+  the other's draft. The other author drafted something different for the same
+  purpose, and both are kept. It is not the product of two independent readings. -/
+  | oneDraft
   deriving DecidableEq, Repr
 
 /-- One family of instructions. -/

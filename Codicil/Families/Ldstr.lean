@@ -51,7 +51,7 @@ def Clause.info : Clause → ClauseInfo LoadsStores.FindingId
         , .text LoadsStores.fallsThrough
         , .finding .ldstrType ]
       leftOut := some "String interning (Description, paragraph 2), which decides whether two \
-        loads give the same object, is dynamic." }
+        loads give the same object, is a matter of execution, not of types." }
 
 instance : Clauses Clause LoadsStores.FindingId where
   info := Clause.info
