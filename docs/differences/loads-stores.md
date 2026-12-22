@@ -6,11 +6,14 @@
 > with the `this` pointer of a constructor before the base constructor is called. They
 > also both record a conflict in the standard about the type of `this` in a virtual
 > method of a value type. One author chooses an answer, and the other leaves it open.
-> Those two are questions for the maintainer. The rest are differences of scope and
+> Those two questions were put to the maintainer, who decided on 2026-12-21 to rule on
+> neither yet. The working choices stand until the cases of two observation requests have
+> been observed. The rest are differences of scope and
 > form, settled as set out below. Nineteen findings are recorded: eighteen new ones,
 > and one that the lead's earlier rule for `stloc` had already raised. The rules also cite
 > fifteen earlier findings, on the shared definitions of types that they use. The last
-> section says which, and why the others are not cited.
+> section says which, and why the others are not cited. It also gives a third decision of
+> the maintainer, on managed pointers to unmanaged pointer types.
 
 This page records how the lead compared and reconciled the two drafts of the batch
 `loads-stores` (step 4 of the project), by the procedure in
@@ -134,6 +137,9 @@ accepting reading. In each of these five modules (`Codicil/Families/Ldarga.lean`
 `Starg.lean`, `Stloc.lean`, `Dup.lean` and `Pop.lean`) examples run the rule on the same
 instruction with the mark and without it: unverifiable with it, accepted without it.
 
+**Decision (2026-12-21).** No ruling. The working choice, option 1, stands until the cases
+of request OR-019 have been observed. The request is approved as written.
+
 ### Question B. The type of `this` in a virtual method of a value type (finding F-102)
 
 **The question.** Inside the body of a virtual method that a value type `V`
@@ -227,6 +233,9 @@ so F-102 records a conflict. Observation request
 **In the library meanwhile.** The rules take the list of argument types as input, so
 no clause states either option. Finding F-102 records the conflict and says what the
 list must hold under the working choice, which is option 1.
+
+**Decision (2026-12-21).** No ruling. The working choice, option 1, stands until the cases
+of request OR-020 have been observed. The request is approved as written.
 
 ## A point on which both authors went against an earlier finding
 
@@ -427,27 +436,57 @@ table at its top). These rules are the first.
 
 **F-011: a consequence of the working choice.** Under the working choice an unmanaged
 pointer type has the verification type `native int`. The finding used to record one other
-reading, and only that it rejects more. It now records two, and each accepts some stores
-that the working choice rejects.
+reading, and only that it rejects more. When the effect on these rules was worked out, a
+second other reading was added. A question about the working choice was also found, and was
+put to the maintainer as a third question (question C).
 
 Take a method with local variable 0 of type `int32*` and local variable 1 of type
 `int32*&`, and the instructions `ldloca 0` and `stloc 1`. `ldloca` pushes "a managed pointer
 to the verification type (§I.8.7) of the local variable" (§III.3.44), which is `native int&`
-under the working choice. But `int32*&` is its own verification type. Rule 2 of the
-verification type (§I.8.7) reduces the element of a managed pointer only if it has one of
-the reduced types that the rule lists, and `int32*` has not. So:
+under the working choice. But by the letter of §I.8.7 `int32*&` is its own verification type:
+rule 2 of the verification type reduces the element of a managed pointer only if it has one
+of the reduced types that the rule lists, and `int32*` has not. The working choice then stood
+at that, and made the store unverifiable, while it accepted the store of the same address to
+a local variable of type `native int&`. Each other reading gave the opposite pair of answers. The
+question was whether the translation of §I.12.1.1.1 ("these types are translated into type
+native unsigned int for use by the VES") reaches the element of a managed pointer.
+
+**Decision (2026-12-21).** No ruling on F-011, which stays open for observation. Its working
+choice is extended: a managed pointer to an unmanaged pointer type has the verification type
+`native int&`. The unmanaged pointer type is translated into native unsigned int, whose
+verification type is `native int` by rule 1. Rule 2 gives `native int&` for a managed pointer
+whose element has the reduced type `native int`. The reduced type of an unmanaged pointer
+type is not changed, so an array of unmanaged pointers is not affected. The table is now:
 
 | Reading of F-011 | `ldloca 0` pushes | then `stloc` to an `int32*&` | then `stloc` to a `native int&` |
 |---|---|---|---|
-| The working choice: `native int` is the verification type of an unmanaged pointer type | `native int&` | unverifiable | accepted |
+| The working choice: `native int` is the verification type of an unmanaged pointer type, and `native int&` that of a managed pointer to one | `native int&` | accepted | accepted |
 | `native int` is its intermediate type only | `int32*&` | accepted | unverifiable |
 | An unmanaged pointer type is a type of its own on the stack | `int32*&` | accepted | unverifiable |
 
-Examples in `Codicil/Families/Ldloca.lean` and `Stloc.lean` check each entry. Whether the
-translation of §I.12.1.1.1 ("these types are translated into type native unsigned int for
-use by the VES") reaches the element of a managed pointer is not settled. It is an open
-point on the pages of `ldloca`, `ldarga`, `stloc` and `starg`. The working choice stands
-meanwhile.
+Examples in `Codicil/Families/Ldloca.lean` and `Stloc.lean` check each entry, and examples in
+`Ldarga.lean` and `Starg.lean` check the same for arguments, where the rejected stores are
+invalid (F-109). The former working choice, under which `int32*&` was left as it is, is no
+longer a reading of the library: it made the first store unverifiable and accepted the
+second. Observation request [OR-021](../../observations/requests/OR-021.md) has the cases.
+
+A consequence of the decision is that `int32*&` and `int64*&` have the same verification
+type. So under the working choice a managed pointer to one unmanaged pointer type may be
+stored where a managed pointer to another is expected. The two unmanaged pointer types
+themselves were already related in this way under the working choice. Under each other
+reading that store is rejected.
+
+Each other reading now rejects some stores that the working choice accepts. It accepts none
+that the working choice rejects, with one exception. The exception needs a generic parameter
+constrained to an unmanaged pointer type, or to a managed pointer to one. Take a parameter `X`
+constrained to `int32*`, and a store of boxed `X` to a slot of type `int32*`. Each other reading accepts it, by rule 8 of
+verifier-assignable-to. The working choice rejects it, because the slot has the verification
+type `native int` (`boxed_param_unmanaged_constraint` in `Codicil/Types/Laws.lean`). Whether a
+program may declare such a constraint is not settled, as for F-031 above. For a program that
+declares no such constraint, and no such type as an interface, the library proves that
+whatever is verifier-assignable-to a type under one of the other readings is so under the
+working choice (`verifier_working_of_other`). It also proves that the working choice does not
+tell apart what the three readings make a load push (`pushed_alike`).
 
 The reading in the last row also rejects the store of a `native int` to a slot of type
 `int32*`, which the working choice and the reading in the row above it accept.

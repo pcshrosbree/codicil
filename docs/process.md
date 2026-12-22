@@ -195,7 +195,9 @@ author as a third draft (a rule the lead has written before the authors draft it
 the last item above). Every worked rule in the repository today had one author. The
 shared definitions under `Codicil/Types/` and `Codicil/Exceptions/` were drafted by two
 blind authors and reconciled. A few declarations were added to them afterwards by one
-author, to carry out a decision of the maintainer.
+author, to carry out a decision of the maintainer. Such a decision has also changed a
+definition: one case of the verification type now follows the decision of 2026-12-21 on
+finding F-011.
 [The definitions page](generated/definitions.md) says of each definition which it is.
 
 ## 4. Checks before anything is published
@@ -310,8 +312,9 @@ true:
    `ldc.i8`, `ldnull`, `ldstr`, `dup`, `pop` and `nop`. The floating-point constants,
    `ldc.r4` and `ldc.r8`, are not in the first slice. **Drafted and reconciled,**
    except `ldloc`, which is the example the authors are given:
-   [the differences](differences/loads-stores.md). Two questions are for the
-   maintainer to decide. The rule for an instruction with its prefixes (`Codicil/Instr.lean`) does
+   [the differences](differences/loads-stores.md). Two questions of reading stay
+   open: the maintainer decided on 2026-12-21 that their working choices stand until the
+   cases of requests OR-019 and OR-020 have been observed. The rule for an instruction with its prefixes (`Codicil/Instr.lean`) does
    not yet include the twelve new families. They are stated over the shared definitions
    on types, and that rule is still stated over any type of types.
 3. `numeric`: `add`, `sub`, `mul`, `and`, `or`, `xor`, `shl`, `ceq` and the `conv`

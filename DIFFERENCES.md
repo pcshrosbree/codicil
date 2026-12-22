@@ -24,7 +24,7 @@ page of its own under `docs/differences/`.
 | Batch | Page | Questions for the maintainer | State |
 |---|---|---|---|
 | `relations-decide` | [the two procedures that decide the relations on types](docs/differences/relations-decide.md) | None | Reconciled |
-| `loads-stores` | [the rules for twelve families of loads and stores](docs/differences/loads-stores.md) | A: what may be done with an uninitialized `this` (F-103, F-104, F-108, F-110, F-117). B: the type of `this` in a virtual method of a value type (F-102). | Reconciled. A and B are for the maintainer to decide; no decision yet. |
+| `loads-stores` | [the rules for twelve families of loads and stores](docs/differences/loads-stores.md) | A: what may be done with an uninitialized `this` (F-103, F-104, F-108, F-110, F-117). B: the type of `this` in a virtual method of a value type (F-102). | Reconciled. Decided on 2026-12-21. A and B: no ruling; the working choices stand until the cases of requests OR-019 and OR-020, both approved as written, have been observed. A third question, C, on the working choice of F-011: a managed pointer to an unmanaged pointer type has the verification type `native int&`. F-011 stays open for observation (request OR-021). |
 
 ## The maintainer's decisions
 
@@ -546,9 +546,12 @@ So the other reading makes unverifiable an `add` that the working choice accepts
 rule for `add` under the other reading is written. Request OR-016 has the case.
 
 Since then, the effect on the rules for the loads and stores has been worked out, and
-finding F-011 records a second other reading. Each other reading accepts a store that the
-working choice rejects, and rejects one that it accepts: the last section of
-[`docs/differences/loads-stores.md`](docs/differences/loads-stores.md).
+finding F-011 records a second other reading. As the working choice then stood, each other
+reading accepted a store that it rejected, and rejected one that it accepted. On 2026-12-21
+the maintainer extended the working choice, without ruling on the finding: a managed pointer
+to an unmanaged pointer type, such as `int32*&`, has the verification type `native int&`. The
+last section of [`docs/differences/loads-stores.md`](docs/differences/loads-stores.md) gives
+the reason and the effect.
 
 #### Question 11. Which parts of a calling convention must match between two method signatures?
 

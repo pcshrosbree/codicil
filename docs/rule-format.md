@@ -269,8 +269,10 @@ their own. Three rules say which of them a clause cites.
    does on those inputs, and its text says that no valid program supplies them. The first
    other reading of F-045 is the case. A reading may also accept some code that the working
    choice rejects and reject some that it accepts. Its effect is then "rejects something the
-   working choice accepts", so that an acceptance rests on it, and its text says both. F-011
-   and F-051 have such readings.
+   working choice accepts", so that an acceptance rests on it, and its text says both. F-051
+   has such a reading. So has F-011, whose other readings accept a store that the working
+   choice rejects only if a generic parameter may be constrained to an unmanaged pointer
+   type, or to a managed pointer to one, which is not settled.
 
 **An outcome reports the open choices it rests on.** `Result.restsOn`, in
 `Codicil/Tree.lean`, is computed from the outcome. A rejection rests on the findings

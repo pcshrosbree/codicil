@@ -58,6 +58,7 @@ ruling is recorded as a divergence; it does not change the ruling by itself.
 | [OR-018](requests/OR-018.md) | F-044 | Which parts of the calling convention are compared between two method pointer types? |
 | [OR-019](requests/OR-019.md) | F-104, F-108, F-110 and F-117 | Before the base constructor is called, may `this` be copied, discarded or stored, or its argument slot be written or have its address taken? |
 | [OR-020](requests/OR-020.md) | F-102 | In a virtual method of a value type, is argument 0 a managed pointer to the value or its boxed form? |
+| [OR-021](requests/OR-021.md) | F-011 | May the address of a local of unmanaged pointer type be stored to a local whose type is a managed pointer to that type, or a managed pointer to `native int`? |
 
 ## Findings without a request
 

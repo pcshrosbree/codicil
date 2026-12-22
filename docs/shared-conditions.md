@@ -141,7 +141,8 @@ carry it, so they take two marks as input (§III.1.8.1.4):
   `stloc`, `dup` and `pop`.
 
 The judgment on a whole method, which is not written yet, is to supply them. What these
-instructions may do with an uninitialized `this` is a question for the maintainer
+instructions may do with an uninitialized `this` stays open under a working choice, by the
+maintainer's decision, until the cases of request OR-019 have been observed
 ([the differences of that batch](differences/loads-stores.md), question A).
 
 ### 3.2 What is part of a stack item's type
