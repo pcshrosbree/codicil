@@ -37,7 +37,7 @@ Cited by: Codicil.Types.ObjectType.
 
 ## §I.8.2.4
 
-Cited by: Codicil.Types.BoxableValue, Codicil.Types.ValueType, Codicil.Types.DirectBase, Codicil.Types.Verifier, Codicil.Types.ObjectType, Codicil.Types.typedref_no_boxed_form.
+Cited by: ceq, conv, Codicil.Numeric.KindOf, Codicil.Types.BoxableValue, Codicil.Types.ValueType, Codicil.Types.DirectBase, Codicil.Types.Verifier, Codicil.Types.ObjectType, Codicil.Types.typedref_no_boxed_form.
 
 
 <a id="I.8.3.1"></a>
@@ -82,16 +82,19 @@ Cited by: ldarg, ldarga, starg.
 
 ## §I.8.7
 
-Cited by: ldloca, ldarg, ldarga, Codicil.Types.Ty, Codicil.Types.ArityOk, Codicil.Types.Reading, Codicil.Types.Underlying, Codicil.Types.Reduced, Codicil.Types.Pointee, Codicil.Types.Verification, Codicil.Types.Intermediate, Codicil.Types.DirectBase, Codicil.Types.Interfaces, Codicil.Types.Reference, Codicil.Types.Compatible, Codicil.Types.Assignable, Codicil.Types.Verifier, Codicil.Types.Closest, Codicil.Types.verifier_refl, Codicil.Types.unmanaged_loaded_as, Codicil.Types.unmanaged_byref_verification, Codicil.Types.verifier_working_of_other, Codicil.Types.controlled_assignable_differs, Codicil.Types.Vectors.array_not_least.
+Cited by: ldloca, ldarg, ldarga, add, sub, mul, and, or, xor, shl, ceq, conv, Codicil.Numeric.KindOf, Codicil.Types.Ty, Codicil.Types.ArityOk, Codicil.Types.Reading, Codicil.Types.Underlying, Codicil.Types.Reduced, Codicil.Types.Pointee, Codicil.Types.Verification, Codicil.Types.Intermediate, Codicil.Types.DirectBase, Codicil.Types.Interfaces, Codicil.Types.Reference, Codicil.Types.Compatible, Codicil.Types.Assignable, Codicil.Types.Verifier, Codicil.Types.Closest, Codicil.Types.verifier_refl, Codicil.Types.unmanaged_loaded_as, Codicil.Types.unmanaged_byref_verification, Codicil.Types.verifier_working_of_other, Codicil.Types.controlled_assignable_differs, Codicil.Types.Vectors.array_not_least.
 
 - Augments, line 892, Covariant Return Types, “I.8.7.1 Assignment compatibility for signature types”.
   - ldloca, ldarg, ldarga: The text under this heading adds a relation, covariant-return-compatible-with, that governs the overriding of methods. The rule cites the definitions of the verification type and the intermediate type, which the text leaves as they are.
+  - add, sub, mul, and, or, xor, shl, ceq, conv, Codicil.Numeric.KindOf: The text under this heading adds a relation, covariant-return-compatible-with, that governs the overriding of methods. The definitions of the underlying type, the intermediate type and a reference type, which are what is cited here, stay as they are.
   - Codicil.Types.Ty, Codicil.Types.ArityOk, Codicil.Types.Reading, Codicil.Types.Underlying, Codicil.Types.Reduced, Codicil.Types.Pointee, Codicil.Types.Verification, Codicil.Types.Intermediate, Codicil.Types.DirectBase, Codicil.Types.Interfaces, Codicil.Types.Reference, Codicil.Types.Assignable, Codicil.Types.Verifier, Codicil.Types.Closest, Codicil.Types.verifier_refl, Codicil.Types.unmanaged_loaded_as, Codicil.Types.unmanaged_byref_verification, Codicil.Types.verifier_working_of_other, Codicil.Types.controlled_assignable_differs, Codicil.Types.Vectors.array_not_least: The text under this heading adds a relation, covariant-return-compatible-with, that governs the overriding of methods. It changes no rule of the relations of §I.8.7.1, and no definition under `Codicil/Types/` uses the new relation, which the library does not define.
 - Augments, line 955, Function Pointer Type Identity, “I.8.7 Assignment compatibility”.
   - ldloca, ldarg, ldarga: The text under this heading changes which part of a calling convention belongs to a function pointer type. It does not change the definitions of the verification type and the intermediate type, which the rule cites.
+  - add, sub, mul, and, or, xor, shl, ceq, conv, Codicil.Numeric.KindOf: The text under this heading changes which part of a calling convention belongs to a function pointer type. It does not change the definitions of the underlying type, the intermediate type and a reference type, which are what is cited here.
   - Codicil.Types.ArityOk, Codicil.Types.Reading, Codicil.Types.Underlying, Codicil.Types.Reduced, Codicil.Types.Pointee, Codicil.Types.Verification, Codicil.Types.Intermediate, Codicil.Types.DirectBase, Codicil.Types.Interfaces, Codicil.Types.Reference, Codicil.Types.Assignable, Codicil.Types.Verifier, Codicil.Types.Closest, Codicil.Types.verifier_refl, Codicil.Types.unmanaged_loaded_as, Codicil.Types.unmanaged_byref_verification, Codicil.Types.verifier_working_of_other, Codicil.Types.controlled_assignable_differs, Codicil.Types.Vectors.array_not_least: The text under this heading changes item iv of the list on determining a type from a signature: only whether a calling convention is managed or unmanaged is part of a function pointer type. The model of method signature types (`Codicil.Types.Ty`) and the rules of compatible-with (`Codicil.Types.Compatible`, finding F-044) cite it. This definition takes method signature types as that model gives them, and the text changes nothing else that §I.8.7 defines.
 - Augments, line 1019, Ref Fields, “I.8.7”.
   - ldloca, ldarg, ldarga: The text under this heading changes only the section from which the byref constraint is referenced. It does not change the definitions of the verification type and the intermediate type, which the rule cites.
+  - add, sub, mul, and, or, xor, shl, ceq, conv, Codicil.Numeric.KindOf: The text under this heading changes only the section from which the byref constraint is referenced. It does not change the definitions of the underlying type, the intermediate type and a reference type, which are what is cited here.
   - Codicil.Types.ArityOk, Codicil.Types.Reading, Codicil.Types.Underlying, Codicil.Types.Reduced, Codicil.Types.Pointee, Codicil.Types.Verification, Codicil.Types.Intermediate, Codicil.Types.DirectBase, Codicil.Types.Interfaces, Codicil.Types.Reference, Codicil.Types.Compatible, Codicil.Types.Assignable, Codicil.Types.Verifier, Codicil.Types.Closest, Codicil.Types.verifier_refl, Codicil.Types.unmanaged_loaded_as, Codicil.Types.unmanaged_byref_verification, Codicil.Types.verifier_working_of_other, Codicil.Types.controlled_assignable_differs, Codicil.Types.Vectors.array_not_least: The text under this heading changes only the section from which the byref constraint is referenced, in the list on determining a type from a signature. It changes no definition of §I.8.7.
 
 <a id="I.8.7.1"></a>
@@ -133,11 +136,13 @@ Cited by: Codicil.Types.Assignable, Codicil.Types.certificate_iff, Codicil.Types
 
 ## §I.8.9
 
-Cited by: Codicil.Types.ValueType, Codicil.Types.ObjectType.
+Cited by: Codicil.Numeric.KindOf, Codicil.Types.ValueType, Codicil.Types.ObjectType.
 
 - Augments, line 434, Default Interface Methods, “Proposed specification change”.
+  - Codicil.Numeric.KindOf: For §I.8.9.5 the text changes when a type initializer runs. It does not bear on which types are object types.
   - Codicil.Types.ValueType, Codicil.Types.ObjectType: For §I.8.9.5 the text changes when a type initializer runs. It does not bear on which types are value types or object types.
 - Augments, line 1022, Ref Fields, “I.8.9.2”.
+  - Codicil.Numeric.KindOf: The text under this heading adds that an unmanaged pointer type cannot point to a managed pointer. It does not bear on which types are object types.
   - Codicil.Types.ValueType, Codicil.Types.ObjectType: The text under this heading adds that an unmanaged pointer type cannot point to a managed pointer. It does not bear on which types are value types or object types.
 
 <a id="I.8.9.1"></a>
@@ -187,14 +192,28 @@ Cited by: Codicil.Types.Closest, Codicil.Types.Siblings.typeCounterexample.
 
 ## §I.12.1
 
-Cited by: add.
+Cited by: add, sub, mul, and, or, xor, shl, ceq, conv, Codicil.Numeric.KindOf.
 
 
 <a id="I.12.1.1.1"></a>
 
 ## §I.12.1.1.1
 
-Cited by: Codicil.Types.Reading, Codicil.Types.Pointee, Codicil.Types.Verification, Codicil.Types.Intermediate, Codicil.Types.unmanaged_native_both, Codicil.Types.unmanaged_loaded_as, Codicil.Types.unmanaged_byref_verification.
+Cited by: add, sub, mul, and, or, xor, shl, ceq, conv, Codicil.Numeric.KindOf, Codicil.Types.Reading, Codicil.Types.Pointee, Codicil.Types.Verification, Codicil.Types.Intermediate, Codicil.Types.unmanaged_native_both, Codicil.Types.unmanaged_loaded_as, Codicil.Types.unmanaged_byref_verification.
+
+
+<a id="I.12.1.1.2"></a>
+
+## §I.12.1.1.2
+
+Cited by: ceq, conv, Codicil.Numeric.KindOf.
+
+
+<a id="I.12.1.4"></a>
+
+## §I.12.1.4
+
+Cited by: Codicil.Numeric.ComparisonTable.
 
 
 <a id="I.12.1.6.1"></a>
@@ -217,7 +236,7 @@ Cited by: stloc.
 
 ## §I.12.3.2.1
 
-Cited by: Codicil.Types.Verification.
+Cited by: add, sub, mul, and, or, xor, shl, ceq, conv, Codicil.Numeric.KindOf, Codicil.Types.Verification.
 
 - Augments, line 1163, Transient pointers, “Transient pointers”.
 
@@ -375,6 +394,15 @@ Cited by: Codicil.Types.Ty, Codicil.Types.Compatible.
 Cited by: Codicil.Types.Ty, Codicil.Types.Underlying, Codicil.Types.Interfaces.
 
 
+<a id="II.14.4"></a>
+
+## §II.14.4
+
+Cited by: add, sub.
+
+- Augments, line 1025, Ref Fields, “II.14.4.2”.
+  - add, sub: The text under this heading changes what §II.14.4.2 says a managed pointer may point to, and permits a null managed pointer. The rule cites the list of arithmetic operations of §II.14.4, which the text leaves as it is.
+
 <a id="II.15.2"></a>
 
 ## §II.15.2
@@ -444,32 +472,48 @@ Cited by: ldstr.
 
 ## §III.1.1
 
-Cited by: Codicil.Types.Verification.
+Cited by: add, sub, mul, and, or, xor, shl, ceq, conv, Codicil.Numeric.KindOf, Codicil.Types.Verification.
 
 - Augments, line 1039, Ref Fields, “III.1.1.5.2”.
+  - add, sub, mul, and, or, xor, shl, ceq, Codicil.Numeric.KindOf: The text under this heading changes what a managed pointer may point to, and permits a null managed pointer. A null managed pointer is still a managed pointer. The text leaves the list of basic CLI types (§III.1.1) and what §III.1.1.5 says of arithmetic on pointers as they are.
   - Codicil.Types.Verification: The text under this heading changes what a managed pointer may point to, and permits a null managed pointer. It does not bear on the verification type or the intermediate type of any type, or on the arithmetic on pointers that §III.1.1.5 lists.
+
+<a id="III.1.1.1"></a>
+
+## §III.1.1.1
+
+Cited by: add, sub, mul, and, or, xor, shl, ceq, conv, Codicil.Numeric.KindOf.
+
+
+<a id="III.1.1.4"></a>
+
+## §III.1.1.4
+
+Cited by: add, sub, ceq, conv.
+
 
 <a id="III.1.1.5"></a>
 
 ## §III.1.1.5
 
-Cited by: Codicil.Types.unmanaged_loaded_as.
+Cited by: add, sub, Codicil.Types.unmanaged_loaded_as.
 
 - Augments, line 1039, Ref Fields, “III.1.1.5.2”.
+  - add, sub: The text under this heading changes what a managed pointer may point to, and permits a null managed pointer. A null managed pointer is still a managed pointer. The text leaves the list of basic CLI types (§III.1.1) and what §III.1.1.5 says of arithmetic on pointers as they are.
   - Codicil.Types.unmanaged_loaded_as: The text under this heading changes what a managed pointer may point to, and permits a null managed pointer. It does not bear on the verification type or the intermediate type of any type, or on the arithmetic on pointers that §III.1.1.5 lists.
 
 <a id="III.1.1.5.1"></a>
 
 ## §III.1.1.5.1
 
-Cited by: Codicil.Types.Verification.
+Cited by: add, sub, mul, and, or, xor, shl, ceq, conv, Codicil.Numeric.KindOf, Codicil.Numeric.ExplicitAddress, Codicil.Types.Verification.
 
 
 <a id="III.1.1.5.2"></a>
 
 ## §III.1.1.5.2
 
-Cited by: ldloca, stloc, ldarga, starg.
+Cited by: ldloca, stloc, ldarga, starg, conv.
 
 - Augments, line 1039, Ref Fields, “III.1.1.5.2”.
   - ldloca, stloc, ldarga, starg: The text under this heading changes what a managed pointer may point to by adding addresses past the end of a field, and permits a null managed pointer. It leaves the item the rule cites as it is.
@@ -478,14 +522,14 @@ Cited by: ldloca, stloc, ldarga, starg.
 
 ## §III.1.3
 
-Cited by: stloc, starg, dup, pop.
+Cited by: stloc, starg, dup, pop, add, sub, mul, and, or, xor, shl, ceq, conv.
 
 
 <a id="III.1.5"></a>
 
 ## §III.1.5
 
-Cited by: add, Codicil.addCell.
+Cited by: add, sub, mul, and, or, xor, shl, ceq, conv, Codicil.Numeric.BinaryTable, Codicil.Numeric.ComparisonTable, Codicil.Numeric.IntegerTable, Codicil.Numeric.ShiftTable, Codicil.Numeric.ConversionTable, Codicil.Numeric.KindOf, Codicil.Numeric.White, Codicil.Conv.Destination.
 
 
 <a id="III.1.6"></a>
@@ -531,14 +575,14 @@ Cited by: leave.
 
 ## §III.1.8
 
-Cited by: stloc, starg, dup, pop, add, ldind.
+Cited by: stloc, starg, dup, pop, add, sub, mul, and, or, xor, shl, ceq, conv, ldind.
 
 
 <a id="III.1.8.1.1"></a>
 
 ## §III.1.8.1.1
 
-Cited by: ldloc, ldloca, stloc, ldarg, ldarga, starg, ldc.i4, ldc.i8, ldnull, ldstr, dup, pop, nop, Codicil.Types.Ty, Codicil.Types.ValueType, Codicil.Types.BoxedConstraintRule, Codicil.Types.ObjectType, Codicil.Types.StackMerge, Codicil.Types.boxed_param_not_assignable, Codicil.Exceptions.FallThroughClass.
+Cited by: ldloc, ldloca, stloc, ldarg, ldarga, starg, ldc.i4, ldc.i8, ldnull, ldstr, dup, pop, nop, add, sub, mul, and, or, xor, shl, ceq, conv, Codicil.Numeric.KindOf, Codicil.Types.Ty, Codicil.Types.ValueType, Codicil.Types.BoxedConstraintRule, Codicil.Types.ObjectType, Codicil.Types.StackMerge, Codicil.Types.boxed_param_not_assignable, Codicil.Exceptions.FallThroughClass.
 
 
 <a id="III.1.8.1.2"></a>
@@ -552,14 +596,14 @@ Cited by: Codicil.Types.Merge.
 
 ## §III.1.8.1.2.1
 
-Cited by: ldnull, calls, Codicil.Types.Ty, Codicil.Types.Verification, Codicil.Types.Intermediate.
+Cited by: ldnull, add, sub, mul, and, or, xor, shl, ceq, conv, calls, Codicil.Numeric.KindOf, Codicil.Types.Ty, Codicil.Types.Verification, Codicil.Types.Intermediate.
 
 
 <a id="III.1.8.1.2.2"></a>
 
 ## §III.1.8.1.2.2
 
-Cited by: stloc, starg, dup, pop, Codicil.Types.Ty, Codicil.Types.Reading, Codicil.Types.Verification, Codicil.Types.Location, Codicil.Types.Verifier, Codicil.Types.location_refl, Codicil.Types.controlled_not_verifier_byref, Codicil.LoadsStores.Controlled.
+Cited by: stloc, starg, dup, pop, add, sub, mul, and, or, xor, shl, ceq, conv, Codicil.Numeric.KindOf, Codicil.Types.Ty, Codicil.Types.Reading, Codicil.Types.Verification, Codicil.Types.Location, Codicil.Types.Verifier, Codicil.Types.location_refl, Codicil.Types.controlled_not_verifier_byref, Codicil.LoadsStores.Controlled.
 
 
 <a id="III.1.8.1.2.3"></a>
@@ -580,7 +624,7 @@ Cited by: Codicil.Types.ObjectType, Codicil.Types.Closest, Codicil.Types.Merge, 
 
 ## §III.1.8.1.4
 
-Cited by: stloc, ldarg, ldarga, starg, dup, pop.
+Cited by: stloc, ldarg, ldarga, starg, dup, pop, add, sub, mul, and, or, xor, shl, ceq, conv.
 
 
 <a id="III.1.9"></a>
@@ -638,6 +682,13 @@ Cited by: prefixes.
 Cited by: add.
 
 
+<a id="III.3.3"></a>
+
+## §III.3.3
+
+Cited by: and.
+
+
 <a id="III.3.15"></a>
 
 ## §III.3.15
@@ -654,6 +705,20 @@ Cited by: ldarg, ldarga, starg, call.
 - Augments, line 846, Static Interface Methods, “III.3.19, call - call a method (page 342)”.
   - ldarg, ldarga, starg: The text under this heading changes the second paragraph of the Description of call, and an item of its list, to cover virtual static methods. The rule cites the sentence that numbers the arguments on the callee side, which the text leaves as it is.
   - call: This heading changes the Description of call to include calls to virtual static methods. The call rule written so far covers only the typical use of call and treats no virtual static method. The rule for the amended call is to be written with the rules for the first slice, the first group of instructions the project covers.
+
+<a id="III.3.21"></a>
+
+## §III.3.21
+
+Cited by: ceq.
+
+
+<a id="III.3.27"></a>
+
+## §III.3.27
+
+Cited by: conv, Codicil.Conv.Destination.
+
 
 <a id="III.3.33"></a>
 
@@ -705,6 +770,13 @@ Cited by: ldarga.
 Cited by: ldc.i4, ldc.i8.
 
 
+<a id="III.3.41"></a>
+
+## §III.3.41
+
+Cited by: add, sub, mul, and, or, xor, shl, ceq, conv, Codicil.Numeric.KindOf.
+
+
 <a id="III.3.42"></a>
 
 ## §III.3.42
@@ -731,7 +803,7 @@ Cited by: ldloca.
 
 ## §III.3.45
 
-Cited by: ldnull.
+Cited by: ldnull, ceq, conv, Codicil.Numeric.KindOf.
 
 
 <a id="III.3.46"></a>
@@ -741,11 +813,25 @@ Cited by: ldnull.
 Cited by: leave, Codicil.Exceptions.Block.associatedProtected, Codicil.Exceptions.LeaveSource1, Codicil.Exceptions.LeaveOutward, Codicil.Exceptions.LeaveSource3, Codicil.Exceptions.LeaveTarget2.
 
 
+<a id="III.3.48"></a>
+
+## §III.3.48
+
+Cited by: mul.
+
+
 <a id="III.3.51"></a>
 
 ## §III.3.51
 
 Cited by: nop.
+
+
+<a id="III.3.53"></a>
+
+## §III.3.53
+
+Cited by: or.
 
 
 <a id="III.3.54"></a>
@@ -762,6 +848,13 @@ Cited by: pop.
 Cited by: Codicil.Exceptions.RetSource.
 
 
+<a id="III.3.58"></a>
+
+## §III.3.58
+
+Cited by: shl.
+
+
 <a id="III.3.61"></a>
 
 ## §III.3.61
@@ -776,6 +869,13 @@ Cited by: starg.
 Cited by: stloc.
 
 
+<a id="III.3.64"></a>
+
+## §III.3.64
+
+Cited by: sub.
+
+
 <a id="III.3.66"></a>
 
 ## §III.3.66
@@ -783,11 +883,18 @@ Cited by: stloc.
 Cited by: Codicil.Exceptions.BranchNoEntryIII.
 
 
+<a id="III.3.67"></a>
+
+## §III.3.67
+
+Cited by: xor.
+
+
 <a id="III.4.1"></a>
 
 ## §III.4.1
 
-Cited by: Codicil.Types.ValueType.
+Cited by: ceq, conv, Codicil.Numeric.KindOf, Codicil.Types.ValueType.
 
 
 <a id="III.4.2"></a>

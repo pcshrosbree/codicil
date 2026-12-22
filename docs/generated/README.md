@@ -28,7 +28,15 @@ These are worked rules, written to show [the rule format](../rule-format.md). Th
 | [dup](rules/dup.md) | `dup` | two blind authors |
 | [pop](rules/pop.md) | `pop` | two blind authors |
 | [nop](rules/nop.md) | `nop` | two blind authors |
-| [add](rules/add.md) | `add` | one author so far; to be compared with two independent drafts |
+| [add](rules/add.md) | `add` | two blind authors |
+| [sub](rules/sub.md) | `sub` | two blind authors |
+| [mul](rules/mul.md) | `mul` | two blind authors |
+| [and](rules/and.md) | `and` | two blind authors |
+| [or](rules/or.md) | `or` | two blind authors |
+| [xor](rules/xor.md) | `xor` | two blind authors |
+| [shl](rules/shl.md) | `shl` | two blind authors |
+| [ceq](rules/ceq.md) | `ceq` | two blind authors |
+| [conv](rules/conv.md) | `conv.i`, `conv.i8`, `conv.u`, `conv.u2`, `conv.u8` | two blind authors |
 | [call](rules/call.md) | `call method` | one author so far; to be compared with two independent drafts |
 | [callvirt](rules/callvirt.md) | `callvirt method` | one author so far; to be compared with two independent drafts |
 | [leave](rules/leave.md) | `leave target`, `leave.s target` | one author so far; to be compared with two independent drafts |
@@ -49,7 +57,7 @@ Other indexes and reference pages:
 - [the definitions the rules use](definitions.md)
 - [the axiom audit](axiom-audit.txt): the axioms the proofs depend on
 
-19 families of instructions, 2 groups of shared clauses, 108 clauses and 92 findings.
+27 families of instructions, 2 groups of shared clauses, 158 clauses and 112 findings.
 
 Section 10 of [the rule format](../rule-format.md) lists what is proved about the form of the rules whenever the library is built. Those proofs check the form of the rules and of what is recorded about them, such as their sources and findings, not whether a rule reads the standard correctly.
 

@@ -501,11 +501,11 @@ Can a token with offset 0 in the user string heap name a string literal? §III.1
 
 **Kind.** silent
 
-**About.** §III.1.5, paragraph 1 and Table III.2; §I.12.1, the sentence beginning "User-defined value types can appear"; §I.8.2.1.1, the paragraph on System.TypedReference, sentence 2; Augments, Ref Fields, “I.8.2.1.1 Managed pointers and related types”, amending §I.8.2.1.1
+**About.** §III.1.5, paragraph 1 and the tables; §I.12.1, the sentence beginning "User-defined value types can appear"; §I.8.2.1.1, the paragraph on System.TypedReference, sentence 2; Augments, Ref Fields, “I.8.2.1.1 Managed pointers and related types”, amending §I.8.2.1.1
 
-The operand type tables have rows and columns for six types. Neither a user-defined value type nor a typed reference on the stack has a row or column. §I.12.1 says of user-defined value types that "the only built-in operations on them are those that compute their address and copy them between the stack and memory", which leaves arithmetic out. But no place says whether an arithmetic instruction applied to such an operand is invalid or only unverifiable. Of a typed reference §I.8.2.1.1 says that "Typed references have the same restrictions as byrefs", and the augments document, under "Ref Fields", rewords that sentence to call them byref-like types. Neither passage says what arithmetic on a typed reference is.
+The operand type tables have rows and columns for six types. Neither a user-defined value type nor a typed reference on the stack has a row or column. §I.12.1 says of user-defined value types that "the only built-in operations on them are those that compute their address and copy them between the stack and memory", which leaves arithmetic, the bitwise operations, shifts, comparison and conversion out. But no place says whether one of these instructions applied to such an operand is invalid or only unverifiable. Of a typed reference §I.8.2.1.1 says that "Typed references have the same restrictions as byrefs", and the augments document, under "Ref Fields", rewords that sentence to call them byref-like types. Neither passage says what any of these instructions does with a typed reference. Neither author recorded the question, and both drafts give the working choice.
 
-**Working choice.** An operand whose type has no row or column in the table makes the instruction invalid, like a cell marked ✗. This applies convention [C-2](../conventions.md).
+**Working choice.** An operand whose type has no row or column in the table makes the instruction invalid, like a box marked ✗. This applies convention [C-2](../conventions.md).
 
 **Other readings.**
 
@@ -513,7 +513,403 @@ The operand type tables have rows and columns for six types. Neither a user-defi
 
 **Ruling.** None yet.
 
-**Clauses.** [`add.tracked`](rules/add.md#add.tracked)
+**Clauses.** [`add.operands`](rules/add.md#add.operands), [`sub.operands`](rules/sub.md#sub.operands), [`mul.operands`](rules/mul.md#mul.operands), [`bitAnd.operands`](rules/and.md#bitAnd.operands), [`bitOr.operands`](rules/or.md#bitOr.operands), [`bitXor.operands`](rules/xor.md#bitXor.operands), [`shl.operands`](rules/shl.md#shl.operands), [`ceq.operands`](rules/ceq.md#ceq.operands), [`conv.operand`](rules/conv.md#conv.operand)
+
+**Shared definitions.** [`Numeric.KindOf`](definitions.md#Codicil.Numeric.KindOf)
+
+## F-120
+
+**Kind.** ambiguous
+
+**About.** §III.1.8.1.4, paragraph 2; §III.1.8, paragraphs 4-5; §III.3.21, Correctness and Verifiability; §III.3.27, Correctness and Verifiability
+
+May an uninitialized this be an operand of one of these instructions? §III.1.8.1.4 says that "No operations can be performed on an uninitialized this except for storing into and loading from the object’s fields". The sections of the instructions state no exception for a constructor. The question decides whether ceq may compare the reference, with a null for example. For the other instructions an object reference is rejected in any case, and the question adds a failed clause. Findings F-103, F-104, F-108, F-110 and F-117 ask the same of the loads and stores.
+
+**Working choice.** Every instruction that takes the value as an operand is an operation on it, and is unverifiable, as in the working choice of finding F-117 for dup and pop. The sentence is about what the verification algorithm does, so the code is unverifiable and not invalid.
+
+**Other readings.**
+
+- Comparing or converting the reference does nothing to the object, and is allowed. In a constructor, before the base class constructor is called, ldarg.0, ldnull and ceq are then accepted. Author 1's draft gives this answer and does not mention the question. *Effect: it accepts something the working choice rejects.*
+- The prohibition is a condition of correct CIL: the instruction is invalid. *Effect: it changes only the verdict of a rejection (invalid or unverifiable).*
+
+**Ruling.** None yet.
+
+**Clauses.** [`add.initialized`](rules/add.md#add.initialized), [`sub.initialized`](rules/sub.md#sub.initialized), [`mul.initialized`](rules/mul.md#mul.initialized), [`bitAnd.initialized`](rules/and.md#bitAnd.initialized), [`bitOr.initialized`](rules/or.md#bitOr.initialized), [`bitXor.initialized`](rules/xor.md#bitXor.initialized), [`shl.initialized`](rules/shl.md#shl.initialized), [`ceq.initialized`](rules/ceq.md#ceq.initialized), [`conv.initialized`](rules/conv.md#conv.initialized)
+
+## F-121
+
+**Kind.** ambiguous
+
+**About.** §III.1.5, paragraph 1 ("The types tracked by the CLI are: int32, int64, native int, F, O, and &."); §III.1.1, the list of basic CLI types ("Pointer types ( native unsigned int and &) without distinction as to the type pointed to."); §II.14.5, the note; §III.3.41, Description, paragraph 1 and the note; §III.3.41, Verifiability; §I.12.1.1.1, last paragraph; §I.8.9, the note after the list of explicit type definers; §III.1.8.1.2.1, the informative table, row "Method pointer"
+
+ldftn pushes a method pointer, and "Verification tracks the method signature" of it (§III.3.41); the informative table of §III.1.8.1.2.1 has "Same type" for it in the stack state. So it is on the stack with a type of its own. Which of the six types that the CLI tracks is it, for the operand type tables? For native int: §III.1.1 lists among the basic CLI types "Pointer types ( native unsigned int and &) without distinction as to the type pointed to"; and the note of §II.14.5, which is informative, says: "Like other pointers, method pointers are compatible with unsigned int64 on 64-bit architectures, and with unsigned int32 and on 32-bit architectures. The preferred usage, however, is unsigned native int, which works on both 32- and 64-bit architectures." Against it: the instruction pushes a pointer to native code "or to some other implementation-specific description of method", and the note of §III.3.41 says that this "can be an address (as specified), a data structure that contains the address, or any value that can be used to compute the address"; the last paragraph of §I.12.1.1.1 translates unmanaged pointers into native unsigned int and does not name method pointers; and the note in §I.8.9 lists "Pointer types, function pointer types, and value types" as three things. No passage says what arithmetic, comparison or conversion of a method pointer means. The two authors answered differently.
+
+**Working choice.** It is none of the six. As an operand of these instructions it is invalid: no source says what the instruction would mean. This applies convention [C-2](../conventions.md).
+
+**Other readings.**
+
+- Author 1's: it is a native int for the tables. It is accepted wherever a native int is, and the result is what the table gives for a native int. ceq of two method pointers is then accepted, and so is conv.u of one. *Effect: it accepts something the working choice rejects.*
+- It is a native int for correctness, but verification tracks it as another type, and every such use of it is unverifiable. *Effect: it changes only the verdict of a rejection (invalid or unverifiable).*
+
+**Ruling.** None yet.
+
+**Clauses.** [`add.operands`](rules/add.md#add.operands), [`sub.operands`](rules/sub.md#sub.operands), [`mul.operands`](rules/mul.md#mul.operands), [`bitAnd.operands`](rules/and.md#bitAnd.operands), [`bitOr.operands`](rules/or.md#bitOr.operands), [`bitXor.operands`](rules/xor.md#bitXor.operands), [`shl.operands`](rules/shl.md#shl.operands), [`ceq.operands`](rules/ceq.md#ceq.operands), [`conv.operand`](rules/conv.md#conv.operand)
+
+**Shared definitions.** [`Numeric.KindOf`](definitions.md#Codicil.Numeric.KindOf)
+
+## F-122
+
+**Kind.** ambiguous
+
+**About.** §III.1.5, paragraph 1 and Tables III.2, III.4, III.5, III.6 and III.8; §I.12.1.1.1, last paragraph ("these types are translated into type native unsigned int for use by the VES"); §III.1.1.5.1, paragraphs 1-2 ("this is, in fact, how they are treated by the CLI"; "can be used in any way that an integer can be used")
+
+Which row and column of the tables is that of an unmanaged pointer that is still an unmanaged pointer type on the stack? Such a type is on the stack only under one reading of the library's finding F-011 (`Reading.unmanagedAsOwnType`). Under its working choice, and under its other reading, a value loaded from a location of unmanaged pointer type is a native int, and the question does not arise.
+
+**Working choice.** Those of native int. The CLI treats these pointers as unsigned integers of native size, whatever type verification keeps for them. Finding F-123 has the separate question of arithmetic on them. Both authors answered so.
+
+**Other readings.**
+
+- The tables ask for a numeric type on the stack, and an unmanaged pointer type is none: the bitwise or of such a pointer and an int32 is invalid. *Effect: it rejects something the working choice accepts.*
+- Every operation of these instructions on such a pointer is unverifiable, the comparison of two addresses included. *Effect: it rejects something the working choice accepts.*
+
+**Ruling.** None yet.
+
+**Clauses.** [`add.operands`](rules/add.md#add.operands), [`sub.operands`](rules/sub.md#sub.operands), [`mul.operands`](rules/mul.md#mul.operands), [`bitAnd.operands`](rules/and.md#bitAnd.operands), [`bitOr.operands`](rules/or.md#bitOr.operands), [`bitXor.operands`](rules/xor.md#bitXor.operands), [`shl.operands`](rules/shl.md#shl.operands), [`ceq.operands`](rules/ceq.md#ceq.operands), [`conv.operand`](rules/conv.md#conv.operand)
+
+**Shared definitions.** [`Numeric.KindOf`](definitions.md#Codicil.Numeric.KindOf)
+
+## F-123
+
+**Kind.** ambiguous
+
+**About.** §III.1.1.5, the list, and the sentence after it ("None of these operations is allowed in verifiable code."); §III.1.1.5, the paragraph after that sentence ("performing arithmetic on them can endanger the memory safety of the system (hence it is not verifiable)"); §III.1.1.5.1, paragraph 2 ("can be used in any way that an integer can be used"); §III.1.5, Table III.2, the row and the column of native int; §I.8.9.2, paragraph 2; §III.1.8.1.1, the paragraph on data values ("uses only type assignments")
+
+§III.1.1.5 defines adding an integer to a pointer, subtracting an integer from one, and subtracting two pointers, and says: "None of these operations is allowed in verifiable code." Table III.2 has no box for unmanaged pointers apart from those of native int, which are not shaded. How far does the ban reach where an operand of add or sub is an unmanaged pointer? For a pointer that has become a native int on the stack, the type does not tell. For one that a reading of finding F-011 keeps as its own type, it does. The unverifiable add is the effect that finding F-011 describes for that reading, and observation request OR-016 has the case.
+
+**Working choice.** add and sub are unverifiable if the type of an operand is an unmanaged pointer type. The type of an operand that is a native int says nothing of where the value came from, and no clause asks. Author 2's draft has this condition.
+
+**Other readings.**
+
+- Author 1's draft: the unshaded boxes of native int hold for such an operand too, so that add of an int32 to it is verifiable. *Effect: it accepts something the working choice rejects.*
+- The ban follows the value: verification records that a native int was loaded as an unmanaged pointer, and add or sub of it is unverifiable. Against this reading, §III.1.8.1.1 says that the algorithm "uses only type assignments". *Effect: it rejects something the working choice accepts.*
+- Some of these uses are not correct CIL either: an integer minus an unmanaged pointer, which §III.1.1.5 says "is not permitted", and arithmetic that is not known to stay within one array or object, for which alone the operations are defined. They are invalid, and not only unverifiable. *Effect: it changes only the verdict of a rejection (invalid or unverifiable).*
+
+**Ruling.** None yet.
+
+**Clauses.** [`add.addresses`](rules/add.md#add.addresses), [`sub.addresses`](rules/sub.md#sub.addresses)
+
+**Shared definitions.** [`Numeric.ExplicitAddress`](definitions.md#Codicil.Numeric.ExplicitAddress)
+
+## F-124
+
+**Kind.** conflict
+
+**About.** §II.14.4, the list of arithmetic operations, last item; §III.1.1.5, the list, items 2 and 3; §III.1.5, Table III.2, native int with &, in both orders
+
+§III.1.1.5 and §II.14.4 say that "Two pointers, regardless of kind, can be subtracted", the one from the other. An unmanaged pointer is a native int in Table III.2. The box for & minus native int gives &, as for an offset, and the box for native int minus & does not list sub. Does the sentence allow an unmanaged and a managed pointer to be subtracted in both orders?
+
+**Working choice.** The table decides. native int minus & is invalid. & minus native int is the subtraction of an offset, and unverifiable. The sentence before it in §III.1.1.5 agrees for an integer: "Note that subtracting a pointer from an integer is not permitted."
+
+**Other readings.**
+
+- Both orders are correct where the native int is an unmanaged pointer, with a signed integer as the result, and both are unverifiable. *Effect: it changes only the verdict of a rejection (invalid or unverifiable).*
+
+**Ruling.** None yet.
+
+**Clauses.** [`sub.table`](rules/sub.md#sub.table)
+
+## F-125
+
+**Kind.** conflict
+
+**About.** §I.12.1.4, paragraph 1, sentence 4, informative ("managed pointer (types & and O)"); §III.1.1.4, sentences 1-2 ("There are no arithmetic instructions that allow object references as operands"); §III.1.5, Table III.2, the row and the column of O
+
+The informative §I.12.1.4 says: "Addition and subtraction allow an integer to be added to or subtracted from a managed pointer (types & and O)." §III.1.1.4 says that no arithmetic instruction allows an object reference, and every box of Table III.2 in the row and the column of O is marked ✗.
+
+**Working choice.** add and sub of an object reference are invalid. The table and §III.1.1.4 agree, and the other text is informative.
+
+**Other readings.**
+
+- O is treated as & is, for an offset. The boxes for & and an integer are shaded, so add and sub of an object reference and an integer are then correct and unverifiable, where the working choice makes them invalid. *Effect: it changes only the verdict of a rejection (invalid or unverifiable).*
+
+**Ruling.** None yet.
+
+**Clauses.** [`add.table`](rules/add.md#add.table), [`sub.table`](rules/sub.md#sub.table)
+
+## F-126
+
+**Kind.** conflict
+
+**About.** §I.12.1.4, paragraph 1, sentence 3, informative ("Binary operations other than addition and subtraction require that both operands be of the same type."); §III.1.1.1, the items "4-byte integers", "Native-size integers" and "8-byte integers"; §III.1.5, Tables III.2, III.4, III.5 and III.6, the boxes for two different types
+
+The informative §I.12.1.4 says that binary operations other than add and sub "require that both operands be of the same type". The tables admit int32 with native int for mul, and, or, xor and ceq, native int with & for ceq, and a shift of any of the three integer types by an int32 or a native int.
+
+**Working choice.** The tables decide. Each instruction's section refers to its table, and §III.1.1.1 agrees: "Native-size integers can be combined with 4-byte integers using any of the normal arithmetic instructions".
+
+**Other readings.**
+
+- Two operands of different types make mul, and, or, xor, shl and ceq invalid. *Effect: it rejects something the working choice accepts.*
+
+**Ruling.** None yet.
+
+**Clauses.** [`mul.table`](rules/mul.md#mul.table), [`bitAnd.table`](rules/and.md#bitAnd.table), [`bitOr.table`](rules/or.md#bitOr.table), [`bitXor.table`](rules/xor.md#bitXor.table), [`shl.table`](rules/shl.md#shl.table), [`ceq.table`](rules/ceq.md#ceq.table)
+
+## F-127
+
+**Kind.** conflict
+
+**About.** §III.3.58, Description, sentences 1, 2 and 4; §III.3.58, Correctness and Verifiability ("See Table 5: Integer Operations."); §III.1.5, the paragraph before Table III.5, sentence 6 ("The shl and shr instructions return the same type as their first operand, and their second operand shall be of type int32 or native int."); §III.1.5, Table III.5 and Table III.6
+
+The Description of shl sends the reader to Table III.6 for "which operand types are allowed, and their corresponding result type". Its Correctness and Verifiability paragraph says "See Table 5: Integer Operations." The two tables differ on four pairs (`integerTable_shiftTable_differ`). For int32 shifted by native int, Table III.6 gives int32 and Table III.5 native int. For int64 shifted by int32 or by native int, Table III.6 gives int64 and Table III.5 has ✗. For int64 shifted by int64, Table III.6 has ✗ and Table III.5 gives int64. The paragraph that introduces Table III.5 states in words the rule of Table III.6.
+
+**Working choice.** Table III.6. The Description names it for these two questions, and the sentences in words agree with it. Only the grid of Table III.5 does not, and that table is introduced for other instructions.
+
+**Other readings.**
+
+- Table III.5 decides which pairs are allowed: int64 shifted by an int32 or by a native int is invalid. *Effect: it rejects something the working choice accepts.*
+- Table III.5 decides which pairs are allowed: int64 shifted by an int64 is accepted, and gives int64. *Effect: it accepts something the working choice rejects.*
+- Table III.5 decides the result: int32 shifted by a native int gives a native int, and not an int32. shl itself is accepted alike. What a later instruction makes of the result was looked at for the instructions of this library and for those still to come in the first slice, from their sections. Wherever the condition is verifier-assignable-to or assignable-to, the two results do the same: each is assignable-to the other (`int32_native_both`), and the relations are transitive. So it is for the stores to an argument, a local variable or a field, for the arguments of a call and for ret. The tables of these families differ on the two only for ceq with a &: unverifiable for a native int, invalid for an int32. A store to an argument of managed pointer type is likewise correct for a native int only, and unverifiable. So is ldind, whose address may be a native int. newarr and stelem.ref name both types. In each case the difference is between invalid and unverifiable. That is argued, and not proved in the library. Two sections do not settle the matter for themselves: §III.3.18 says of brtrue "value (of type native int)", where §III.3.17 names both types for brfalse, and §III.3.66 gives no type for the value that switch takes. The rules for them are not written. *Effect: it changes only the verdict of a rejection (invalid or unverifiable).*
+- Only what both tables admit is allowed: every shift of an int64 is invalid. *Effect: it rejects something the working choice accepts.*
+
+**Ruling.** None yet.
+
+**Clauses.** [`shl.table`](rules/shl.md#shl.table), [`shl.result`](rules/shl.md#shl.result)
+
+**Shared definitions.** [`Numeric.ShiftTable`](definitions.md#Codicil.Numeric.ShiftTable)
+
+## F-128
+
+**Kind.** ambiguous
+
+**About.** §III.3.21, Verifiability ("There are no additional verification requirements."); §III.3.21, Correctness; §III.1.5, the paragraph before Table III.4, and the shaded boxes of the table
+
+The Verifiability paragraph of ceq says that "There are no additional verification requirements". The Correctness paragraph names Table III.4, in which the boxes for native int with & are shaded, and "Shaded boxes boxes indicate a CIL instruction that is not verifiable". Is ceq of a native int and a managed pointer unverifiable?
+
+**Working choice.** Yes. "Additional" means beyond the table, and the shading is part of the table. Both authors answered so.
+
+**Other readings.**
+
+- Every correct ceq is verifiable, that of a native int and a managed pointer included. *Effect: it accepts something the working choice rejects.*
+
+**Ruling.** None yet.
+
+**Clauses.** [`ceq.verifiable`](rules/ceq.md#ceq.verifiable)
+
+## F-129
+
+**Kind.** ambiguous
+
+**About.** §III.1.5, paragraph 1 ("The types tracked by the CLI are: int32, int64, native int, F, O, and &."); §I.12.3.2.1, the list of what the evaluation stack holds; §I.8.7, Definitions, "A type T is a reference type if and only if", and the note after it ("generic parameters are not reference types"); §III.1.8.1.1, the item on generic parameters, and the paragraph "In the verification semantics"; §III.4.1, Description, the paragraph on a generic parameter
+
+A value whose type is a generic parameter is on the stack with that type. When the program runs it may be an int32, an object reference or a value of a value type. The standard does not say which of the six types it counts as for the tables. The box instruction turns it into a value of type "boxed" !0, which is an object reference whatever the instantiation: a new object, or the reference it was.
+
+**Working choice.** The unboxed value is none of the six, and as an operand it is invalid: the sources do not say what the instruction would mean. The boxed value is an O. This applies convention [C-2](../conventions.md).
+
+**Other readings.**
+
+- The unboxed value is a correct operand whose meaning depends on the instantiation, and the instruction is unverifiable. *Effect: it changes only the verdict of a rejection (invalid or unverifiable).*
+- A generic parameter that its constraints show to be a reference type is an O. ceq of two such values, or of one and a null, is then accepted. *Effect: it accepts something the working choice rejects.*
+- A boxed generic parameter is not known to be of an object class, and is no O either. ceq of one and a null is then rejected. *Effect: it rejects something the working choice accepts.*
+
+**Ruling.** None yet.
+
+**Clauses.** [`add.operands`](rules/add.md#add.operands), [`sub.operands`](rules/sub.md#sub.operands), [`mul.operands`](rules/mul.md#mul.operands), [`bitAnd.operands`](rules/and.md#bitAnd.operands), [`bitOr.operands`](rules/or.md#bitOr.operands), [`bitXor.operands`](rules/xor.md#bitXor.operands), [`shl.operands`](rules/shl.md#shl.operands), [`ceq.operands`](rules/ceq.md#ceq.operands), [`conv.operand`](rules/conv.md#conv.operand)
+
+**Shared definitions.** [`Numeric.KindOf`](definitions.md#Codicil.Numeric.KindOf)
+
+## F-130
+
+**Kind.** conflict
+
+**About.** §III.1.1.4, sentence 3 ("There are no conversion operations defined on object references."); §III.1.5, Table III.8, the column of O, and footnote 4; §I.12.1.1.2, paragraph 1 ("the number of specified operations is severely limited"); §I.12.1.5, the list of what object references can be, informative; §III.3.27, Correctness and Verifiability
+
+§III.1.1.4 says that no conversion operation is defined on object references. Table III.8, to which the Correctness paragraph of conv refers, admits an O for the conversions to int64, unsigned int64, native int and native unsigned int, in shaded boxes ("Stop GC tracking").
+
+**Working choice.** The table: these conversions are correct and unverifiable. It is the more particular text, and says what they do. Both authors answered so.
+
+**Other readings.**
+
+- §III.1.1.4: a conversion of an object reference is invalid. *Effect: it changes only the verdict of a rejection (invalid or unverifiable).*
+
+**Ruling.** None yet.
+
+**Clauses.** [`conv.table`](rules/conv.md#conv.table), [`conv.verifiable`](rules/conv.md#conv.verifiable)
+
+**Shared definitions.** [`Numeric.ConversionTable`](definitions.md#Codicil.Numeric.ConversionTable)
+
+## F-131
+
+**Kind.** ambiguous
+
+**About.** §III.1.1.5.2, the items on converting a managed pointer, and the cases a to d; §I.12.3.2.1, last item ("A managed pointer (type &) can be explicitly converted to an unmanaged pointer (type native unsigned int ), although this is not verifiable"); §III.1.5, Table III.8, the column of &; §III.3.27, Correctness and Verifiability; Augments, Transient pointers, “Transient pointers”, amending §III.3.39; Augments, Transient pointers, “Transient pointers”, amending §III.3.44
+
+§III.1.1.5.2 says that "Managed pointers that do not point to managed memory can be converted (using conv.u or conv.ovf.u) into unmanaged pointers, but this is not verifiable", and lists when the conversion is safe. Table III.8 admits & for four targets, in shaded boxes: int64, unsigned int64, native int and native unsigned int. Do the words on conv.u limit the table?
+
+**Working choice.** No: all four boxes hold, and each conversion is correct and unverifiable. The passage on safety is about what may be done with the address afterwards.
+
+**Other readings.**
+
+- Of these four targets only native unsigned int is allowed: conv.i, conv.i8 and conv.u8 of a managed pointer are invalid. *Effect: it changes only the verdict of a rejection (invalid or unverifiable).*
+- The conversion is correct only where the pointer is known not to point to managed memory, or where another of the safe cases holds. Otherwise it is invalid. *Effect: it changes only the verdict of a rejection (invalid or unverifiable).*
+
+**Ruling.** None yet.
+
+**Clauses.** [`conv.table`](rules/conv.md#conv.table), [`conv.verifiable`](rules/conv.md#conv.verifiable)
+
+**Shared definitions.** [`Numeric.ConversionTable`](definitions.md#Codicil.Numeric.ConversionTable)
+
+## F-132
+
+**Kind.** conflict
+
+**About.** §III.3.27, Description, paragraph 2, last sentence ("If the result is smaller than an int32, then the value is sign-extended to fill the slot."); §III.1.5, Table III.8, footnote 1; §III.1.1.1, the item "Short integers", the paragraph beginning "Convert instructions that yield short integer values"
+
+The Description of conv says that a result smaller than an int32 is sign-extended. Footnote 1 of Table III.8 says that it "is zero extended (if the result type is unsigned)", and §III.1.1.1 that "the more significant bits are all zero for the unsigned conversions". Which holds for conv.u2?
+
+**Working choice.** Zero extension: two passages speak of the unsigned conversions by name.
+
+**Other readings.**
+
+- Sign extension, as the Description says. The result is an int32 either way. *Effect: it has no established effect on a verdict.*
+
+**Ruling.** None yet.
+
+**Clauses.** None yet. No clause cites this finding. It is about the value that conv.u2 computes. The rules track types, and conv.u2 pushes an int32 under both readings.
+
+**Shared definitions.** [`Numeric.ConversionTable`](definitions.md#Codicil.Numeric.ConversionTable)
+
+## F-133
+
+**Kind.** ambiguous
+
+**About.** §III.3.58, Description, sentence 3 ("The return value is unspecified if shiftAmount is greater than or equal to the width of value."); §III.1.5, the paragraph before Table III.6 ("If the “Shift-By” operand is larger than the width of the “To-Be-Shifted” operand, then the results are unspecified.")
+
+What is the result of a shift by exactly the width of the value? §III.3.58 counts it among the unspecified results. The paragraph before Table III.6 speaks only of a larger shift.
+
+**Working choice.** It is unspecified, as the section of the instruction says.
+
+**Other readings.**
+
+- Only the result of a larger shift is unspecified. *Effect: it has no established effect on a verdict.*
+
+**Ruling.** None yet.
+
+**Clauses.** None yet. No clause cites this finding. It is about a value: verification "does not take advantage of any data values" (§III.1.8.1.1), so no clause limits the shift.
+
+## F-134
+
+**Kind.** conflict
+
+**About.** §III.1.5, Table III.4, the box O by O and footnote 2 ("cgt.un is allowed and verifiable on ObjectRefs (O)."); §III.1.5, Table III.4, the box & by & and footnote 1; §III.1.5, the paragraph before Table III.4 ("Boxes with a list of instructions are valid only for those instructions."); §III.1.1.4, sentence 2 ("the only comparison operations permitted are equality and inequality between two object references"); §I.12.1.5, the list on managed pointers, item 3, informative
+
+The box of Table III.4 for two object references lists beq, bne.un and ceq, and a box with a list is valid only for the instructions listed. Its footnote says that cgt.un is allowed there too. §III.1.1.4 permits equality and inequality only. And the box for two managed pointers has a check mark, for all the instructions, where the informative §I.12.1.5 names only the unsigned ordered comparisons besides equality.
+
+**Working choice.** The footnote is part of the box it is attached to: cgt.un is admitted and verifiable for two object references (`CompareBox.Admits`). The check mark for two managed pointers holds for every instruction of the table.
+
+**Other readings.**
+
+- The printed list alone: cgt.un on two object references is invalid. Author 1's reading of the table for one instruction gave this. *Effect: it rejects something the working choice accepts.*
+- The signed ordered comparisons are not allowed on two managed pointers. *Effect: it rejects something the working choice accepts.*
+
+**Ruling.** None yet.
+
+**Clauses.** None yet. No clause cites this finding. It is about cgt.un and the ordered comparisons, and the library has no rule for any of them. The box lists ceq.
+
+**Shared definitions.** [`Numeric.ComparisonTable`](definitions.md#Codicil.Numeric.ComparisonTable)
+
+## F-135
+
+**Kind.** ambiguous
+
+**About.** §III.3.27, Description, paragraph 3, the sentence on conv.r.un; §III.1.5, Table III.8, the row "All Float Types", column F
+
+May conv.r.un take a floating-point value? The row "All Float Types" admits F. The Description says that conv.r.un "takes an integer off the stack".
+
+**Working choice.** It takes an integer only. The sentence is about that instruction alone.
+
+**Other readings.**
+
+- The row alone decides, and conv.r.un of an F is accepted. *Effect: it accepts something the working choice rejects.*
+
+**Ruling.** None yet.
+
+**Clauses.** None yet. No clause cites this finding. The library has no rule for conv.r.un.
+
+## F-136
+
+**Kind.** conflict
+
+**About.** §III.1.5, Table III.8, the box for int64 from int32 ("Sign extend"); §III.3.29, Description, paragraph 1, last sentence; Augments, Unsigned data conversion with overflow detection, “III.3.19, conv.ovf.to type.un (page 354)”, amending §III.3.29
+
+Table III.8 is used for conv.ovf.i8.un as well, and its box for int64 from int32 says "Sign extend". But that instruction treats the value as unsigned, and the augments document says that the integer "is reinterpreted as an unsigned value before the conversion".
+
+**Working choice.** The box is transcribed as printed. For conv.ovf.i8.un the amended Description governs.
+
+**Other readings.**
+
+- The box holds for conv.ovf.i8.un as printed, so that an int32 with its high bit set gives a negative int64. *Effect: it has no established effect on a verdict.*
+
+**Ruling.** None yet.
+
+**Clauses.** None yet. No clause cites this finding. The library has no rule for conv.ovf.i8.un, and the question is about a value.
+
+**Shared definitions.** [`Numeric.ConversionTable`](definitions.md#Codicil.Numeric.ConversionTable)
+
+## F-137
+
+**Kind.** conflict
+
+**About.** §I.12.3.2.1, last item ("although this is not verifiable and might produce a runtime exception"); §III.3.27, Exceptions ("No exceptions are ever thrown.")
+
+Can conv.u of a managed pointer throw an exception? §I.12.3.2.1 says that the conversion of a managed pointer to an unmanaged one "might produce a runtime exception". §III.3.27 says that conv throws none.
+
+**Working choice.** No, as the section of the instruction says. The other sentence can be about conv.ovf.u.
+
+**Other readings.**
+
+- conv.u of a managed pointer may throw. *Effect: it has no established effect on a verdict.*
+
+**Ruling.** None yet.
+
+**Clauses.** None yet. No clause cites this finding. The rules say nothing of exceptions, and this conversion is unverifiable under both readings.
+
+## F-138
+
+**Kind.** conflict
+
+**About.** §III.1.1.5, paragraph 1 ("For pointers into the same array or object"); §II.14.4, the sentence before the list of arithmetic operations; §I.12.1.5, the paragraph after the list on managed pointers, informative ("intended only for use on pointers to elements of the same array"); Augments, Ref Fields, “III.1.1.5.2”, amending §III.1.1.5.2
+
+Is arithmetic on pointers defined within one object that is not an array? §III.1.1.5 and §II.14.4 define it for "the same array or object". The informative §I.12.1.5 says that for other uses than within one array "the behavior is unspecified".
+
+**Working choice.** Yes, as the normative sections say.
+
+**Other readings.**
+
+- Only within one array. *Effect: it has no established effect on a verdict.*
+
+**Ruling.** None yet.
+
+**Clauses.** None yet. No clause cites this finding. Which object an address points into is a fact about values. The rules make every such use of a managed pointer unverifiable.
+
+## F-139
+
+**Kind.** silent
+
+**About.** §III.1.5, Table III.2, the boxes "& (add)" and "& (add, sub)"; §III.1.1.5, the list, items 1 and 2 ("results in a pointer of the same kind")
+
+Where add or sub of a managed pointer and an integer is admitted, Table III.2 gives the result as &. The standard does not say what type the resulting pointer points to.
+
+**Working choice.** If a type is needed, it is that of the pointer operand: "a pointer of the same kind".
+
+**Other readings.**
+
+- The result is a managed pointer to a type that verification does not know, or to another type. *Effect: it has no established effect on a verdict.*
+
+**Ruling.** None yet.
+
+**Clauses.** None yet. No clause cites this finding. Every box of Table III.2 whose result is & is shaded, so the rule fails before its result, and no rule pushes such a pointer.
+
+**Shared definitions.** [`Numeric.White`](definitions.md#Codicil.Numeric.White)
 
 ## F-009
 
@@ -663,14 +1059,14 @@ The description of ldind gives addr as "an unmanaged pointer, native int, or man
 
 **Other readings.**
 
-- An unmanaged pointer is a stack type of its own, distinct from native int, and ldind accepts an address of that type as correct CIL. This reading rests on the letter of §I.8.7, whose rule 3 of the verification type, "Otherwise, the verification type is itself", leaves an unmanaged pointer type as it is, and on the punctuation of the description of ldind (§III.3.42). Against it are §I.12.1.1.1, §III.1.1 and §III.1.1.5.1, which treat an unmanaged pointer as an unsigned integer of native size, and §I.12.3.2.1, whose list of what the evaluation stack holds names no unmanaged pointer type but the transient pointer, which the augments document deletes. Its effect on arithmetic: under the working choice a value loaded from a location of unmanaged pointer type is a native int, and adding an int32 or a native int to it is verifiable (Table III.2). Under this reading a rule can tell that the operand is a pointer, and §III.1.1.5 says of adding an integer to a pointer that "None of these operations is allowed in verifiable code"; §III.1.8 names "the pointer arithmetic versions of add" among the uses that are not verifiable. So this reading makes unverifiable an add that the working choice accepts. No rule for add under this reading is written. Its effect on the loads and stores (`Reading.unmanagedAsOwnType`): ldarg of an int32* argument pushes int32*, and ldarga and ldloca of an int32* slot push int32*&. The store of a native int to a slot of type int32*, which the working choice accepts, is rejected, and so is the store of an int32*& that ldloca pushed to a slot of type native int&. The store of that address to a slot of type int32*& is accepted, as under the working choice. A managed pointer to one unmanaged pointer type may not be stored as a managed pointer to another. So the reading rejects some stores that the working choice accepts. It accepts none that the working choice rejects, in a program of the kind that the working choice above names and with the exception given there (`verifier_working_of_other` and `pushed_alike`). *Effect: it rejects something the working choice accepts.*
+- An unmanaged pointer is a stack type of its own, distinct from native int, and ldind accepts an address of that type as correct CIL. This reading rests on the letter of §I.8.7, whose rule 3 of the verification type, "Otherwise, the verification type is itself", leaves an unmanaged pointer type as it is, and on the punctuation of the description of ldind (§III.3.42). Against it are §I.12.1.1.1, §III.1.1 and §III.1.1.5.1, which treat an unmanaged pointer as an unsigned integer of native size, and §I.12.3.2.1, whose list of what the evaluation stack holds names no unmanaged pointer type but the transient pointer, which the augments document deletes. Its effect on arithmetic: under the working choice a value loaded from a location of unmanaged pointer type is a native int, and adding an int32 or a native int to it is verifiable (Table III.2). Under this reading a rule can tell that the operand is a pointer, and §III.1.1.5 says of adding an integer to a pointer that "None of these operations is allowed in verifiable code"; §III.1.8 names "the pointer arithmetic versions of add" among the uses that are not verifiable. So this reading makes unverifiable an add that the working choice accepts. The rules for add and sub state the condition, for an operand whose type is an unmanaged pointer type: the clauses `add.addresses` and `sub.addresses`, under finding F-123. Its effect on the loads and stores (`Reading.unmanagedAsOwnType`): ldarg of an int32* argument pushes int32*, and ldarga and ldloca of an int32* slot push int32*&. The store of a native int to a slot of type int32*, which the working choice accepts, is rejected, and so is the store of an int32*& that ldloca pushed to a slot of type native int&. The store of that address to a slot of type int32*& is accepted, as under the working choice. A managed pointer to one unmanaged pointer type may not be stored as a managed pointer to another. So the reading rejects some stores that the working choice accepts. It accepts none that the working choice rejects, in a program of the kind that the working choice above names and with the exception given there (`verifier_working_of_other` and `pushed_alike`). *Effect: it rejects something the working choice accepts.*
 - An unmanaged pointer type is its own verification type, by rule 3 of the definition in §I.8.7, and only its intermediate type is native int (`Reading.unmanagedNativeAtIntermediate`). ldarg of an int32* argument then pushes native int, as under the working choice, and a native int may be stored to an int32* slot. ldarga and ldloca of an int32* slot push int32*& and not native int&. The store of that address to a slot of type int32*& is accepted, as under the working choice, and its store to a slot of type native int&, which the working choice accepts, is rejected. A managed pointer to one unmanaged pointer type may not be stored as a managed pointer to another. So this reading too rejects some stores that the working choice accepts. It accepts none that the working choice rejects, in a program of the same kind and with the same exception (`verifier_working_of_other` and `pushed_alike`). *Effect: it rejects something the working choice accepts.*
 
 **Ruling.** None yet.
 
-**Clauses.** [`ldloca.result`](rules/ldloca.md#ldloca.result), [`stloc.verifiable`](rules/stloc.md#stloc.verifiable), [`ldarg.result`](rules/ldarg.md#ldarg.result), [`ldarga.result`](rules/ldarga.md#ldarga.result), [`starg.correct`](rules/starg.md#starg.correct), [`starg.verifiable`](rules/starg.md#starg.verifiable), [`ldind.address`](rules/ldind.md#ldind.address)
+**Clauses.** [`ldloca.result`](rules/ldloca.md#ldloca.result), [`stloc.verifiable`](rules/stloc.md#stloc.verifiable), [`ldarg.result`](rules/ldarg.md#ldarg.result), [`ldarga.result`](rules/ldarga.md#ldarga.result), [`starg.correct`](rules/starg.md#starg.correct), [`starg.verifiable`](rules/starg.md#starg.verifiable), [`add.addresses`](rules/add.md#add.addresses), [`sub.addresses`](rules/sub.md#sub.addresses), [`ldind.address`](rules/ldind.md#ldind.address)
 
-**Shared definitions.** [`Types.Reading`](definitions.md#Codicil.Types.Reading), [`Types.Pointee`](definitions.md#Codicil.Types.Pointee), [`Types.Verification`](definitions.md#Codicil.Types.Verification), [`Types.Intermediate`](definitions.md#Codicil.Types.Intermediate), [`Types.unmanaged_native_both`](definitions.md#Codicil.Types.unmanaged_native_both), [`Types.unmanaged_loaded_as`](definitions.md#Codicil.Types.unmanaged_loaded_as), [`Types.unmanaged_byref_verification`](definitions.md#Codicil.Types.unmanaged_byref_verification), [`Types.unmanaged_byref_pointer`](definitions.md#Codicil.Types.unmanaged_byref_pointer), [`Types.verifier_working_of_other`](definitions.md#Codicil.Types.verifier_working_of_other), [`Types.boxed_param_unmanaged_constraint`](definitions.md#Codicil.Types.boxed_param_unmanaged_constraint)
+**Shared definitions.** [`Numeric.ExplicitAddress`](definitions.md#Codicil.Numeric.ExplicitAddress), [`Types.Reading`](definitions.md#Codicil.Types.Reading), [`Types.Pointee`](definitions.md#Codicil.Types.Pointee), [`Types.Verification`](definitions.md#Codicil.Types.Verification), [`Types.Intermediate`](definitions.md#Codicil.Types.Intermediate), [`Types.unmanaged_native_both`](definitions.md#Codicil.Types.unmanaged_native_both), [`Types.unmanaged_loaded_as`](definitions.md#Codicil.Types.unmanaged_loaded_as), [`Types.unmanaged_byref_verification`](definitions.md#Codicil.Types.unmanaged_byref_verification), [`Types.unmanaged_byref_pointer`](definitions.md#Codicil.Types.unmanaged_byref_pointer), [`Types.verifier_working_of_other`](definitions.md#Codicil.Types.verifier_working_of_other), [`Types.boxed_param_unmanaged_constraint`](definitions.md#Codicil.Types.boxed_param_unmanaged_constraint)
 
 ## F-022
 
@@ -1356,12 +1752,12 @@ Do the rules of §I.8.7 for managed pointer types, rule 2 of the verification ty
 
 **Other readings.**
 
-- Author 2's (`Reading.controlledAsOrdinary`): the element of a controlled-mutability pointer is reduced as rule 2 says, and the pointer counts as a managed pointer type for §I.8.7.2. A controlled pointer to unsigned int32 is then assignable-to one to int32, and no rule relates a controlled pointer to itself as a location type (`location_not_refl_controlledAsOrdinary`): author 2's rule for two managed pointers is written for ordinary ones only. On these examples verifier-assignable-to gives the same answers, by its rules 4 and 5; that it does everywhere is not proved, since the rule for method signatures compares parameters by assignable-to. For the loads and stores it changes nothing. A judgment that it changes either relates two controlled-mutability pointers or compares method signatures that have one in them, and no argument or local variable has a type of either kind. That is argued, and not proved in the library. *Effect: it has no established effect on a verdict.*
-- The rules of §I.8.7 apply to both kinds of managed pointer, each kind kept apart: the element is reduced as rule 2 says, and two controlled-mutability pointers are compatible-with each other as location types when their verification types are identical. A controlled pointer is then compatible-with itself, and never with an ordinary pointer. Neither author took this reading, and the library does not define it. For the loads and stores it changes nothing, for the reason given under the first reading; that too is argued. *Effect: it has no established effect on a verdict.*
+- Author 2's (`Reading.controlledAsOrdinary`): the element of a controlled-mutability pointer is reduced as rule 2 says, and the pointer counts as a managed pointer type for §I.8.7.2. A controlled pointer to unsigned int32 is then assignable-to one to int32, and no rule relates a controlled pointer to itself as a location type (`location_not_refl_controlledAsOrdinary`): author 2's rule for two managed pointers is written for ordinary ones only. On these examples verifier-assignable-to gives the same answers, by its rules 4 and 5; that it does everywhere is not proved, since the rule for method signatures compares parameters by assignable-to. For the loads and stores it changes nothing. A judgment that it changes either relates two controlled-mutability pointers or compares method signatures that have one in them, and no argument or local variable has a type of either kind. That is argued, and not proved in the library. It changes no verdict of the rules written so far for arithmetic, comparison and conversion instructions; that too is argued. *Effect: it has no established effect on a verdict.*
+- The rules of §I.8.7 apply to both kinds of managed pointer, each kind kept apart: the element is reduced as rule 2 says, and two controlled-mutability pointers are compatible-with each other as location types when their verification types are identical. A controlled pointer is then compatible-with itself, and never with an ordinary pointer. Neither author took this reading, and the library does not define it. For the loads and stores it changes nothing, for the reason given under the first reading; that too is argued. The same holds of the rules written so far for arithmetic, comparison and conversion instructions. *Effect: it has no established effect on a verdict.*
 
 **Ruling.** None yet.
 
-**Clauses.** None yet. No clause cites this finding. Its readings differ only in how a controlled-mutability pointer is related to another, alone or inside a method signature. Such a pointer can occur only on the stack (the note after the rules of §III.1.8.1.2.3), so no argument or local variable has a type with one in it, and what a load pushes and which stores are accepted do not depend on the reading. Where the value stored is such a pointer, it is verifier-assignable-to no type that an argument or a local variable can have, under the working choice and under the first other reading alike.
+**Clauses.** None yet. No clause cites this finding. Its readings differ only in how a controlled-mutability pointer is related to another, alone or inside a method signature. Such a pointer can occur only on the stack (the note after the rules of §III.1.8.1.2.3), so no argument or local variable has a type with one in it, and what a load pushes and which stores are accepted do not depend on the reading. Where the value stored is such a pointer, it is verifier-assignable-to no type that an argument or a local variable can have, under the working choice and under the first other reading alike. No verdict of the rules written so far for arithmetic, comparison and conversion instructions depends on the reading either; that is argued.
 
 **Shared definitions.** [`Types.Reading`](definitions.md#Codicil.Types.Reading), [`Types.Verification`](definitions.md#Codicil.Types.Verification), [`Types.Location`](definitions.md#Codicil.Types.Location), [`Types.location_refl`](definitions.md#Codicil.Types.location_refl), [`Types.location_not_refl_controlledAsOrdinary`](definitions.md#Codicil.Types.location_not_refl_controlledAsOrdinary), [`Types.boxed_param_not_assignable`](definitions.md#Codicil.Types.boxed_param_not_assignable), [`Types.controlled_assignable_differs`](definitions.md#Codicil.Types.controlled_assignable_differs), [`Types.controlled_not_verifier_byref`](definitions.md#Codicil.Types.controlled_not_verifier_byref)
 
@@ -1377,13 +1773,13 @@ Rules 6 and 7 of verifier-assignable-to speak of "boxed V". What is the boxed fo
 
 **Other readings.**
 
-- Author 1's: rule 6 takes the base class of whatever V is, so boxed C, for a class C extending B, is verifier-assignable-to B. No instruction produces the boxed form of a class, so whether a verdict changes depends on how a rule forms "a boxed thisType" for a reference type (finding F-013). For the loads and stores it changes nothing: rule 6 applies only to a value whose own type is boxed C, and no load or store meets one. That is argued, and not proved in the library. *Effect: it has no established effect on a verdict.*
+- Author 1's: rule 6 takes the base class of whatever V is, so boxed C, for a class C extending B, is verifier-assignable-to B. No instruction produces the boxed form of a class, so whether a verdict changes depends on how a rule forms "a boxed thisType" for a reference type (finding F-013). For the loads and stores it changes nothing: rule 6 applies only to a value whose own type is boxed C, and no load or store meets one. That is argued, and not proved in the library. It changes no verdict of the rules written so far for arithmetic, comparison and conversion instructions, since the readings differ on no type that is ever on the stack; that too is argued. *Effect: it has no established effect on a verdict.*
 - Author 2's: every boxed type other than a boxed enumeration or generic parameter has System.ValueType as its base, so boxed C is verifier-assignable-to System.ValueType and not to B. The same holds of its effect, on the loads and stores and elsewhere. *Effect: it has no established effect on a verdict.*
-- A typed reference has a boxed form like any other value type, with the base System.ValueType, as "For every value type" in §I.8.2.4 says when read alone. The definitions were written so before the ruling. No box instruction may be applied to a typed reference, so no load or store meets a value of that type, and for them the reading changes nothing (argued). Whether a verdict of another rule changes is not established. *Effect: it has no established effect on a verdict.*
+- A typed reference has a boxed form like any other value type, with the base System.ValueType, as "For every value type" in §I.8.2.4 says when read alone. The definitions were written so before the ruling. No box instruction may be applied to a typed reference, so no load or store meets a value of that type, and for them the reading changes nothing (argued). The same holds of the rules written so far for arithmetic, comparison and conversion instructions (argued). Whether a verdict of another rule changes is not established. *Effect: it has no established effect on a verdict.*
 
 **Ruling.** [R-002](../../RULINGS.md#r-002).
 
-**Clauses.** None yet. No clause cites this finding. Its readings differ only for a value on the stack whose type is the boxed form of a class or of a typed reference, and no instruction pushes one: boxing a reference type gives the type itself (§III.4.1), and a typed reference shall not be boxed. Rules 6 and 7 do not reach inside a method signature, whose parameters are compared by assignable-to. So no load or store depends on the reading. What constrained. does with a reference type is the question of finding F-013.
+**Clauses.** None yet. No clause cites this finding. Its readings differ only for a value on the stack whose type is the boxed form of a class or of a typed reference, and no instruction pushes one: boxing a reference type gives the type itself (§III.4.1), and a typed reference shall not be boxed. Rules 6 and 7 do not reach inside a method signature, whose parameters are compared by assignable-to. So no load or store depends on the reading. Nor does a verdict of the rules written so far for arithmetic, comparison and conversion instructions, since the readings differ on no type that is ever on the stack; that is argued. What constrained. does with a reference type is the question of finding F-013.
 
 **Shared definitions.** [`Types.BoxableValue`](definitions.md#Codicil.Types.BoxableValue), [`Types.ValueType`](definitions.md#Codicil.Types.ValueType), [`Types.DirectBase`](definitions.md#Codicil.Types.DirectBase), [`Types.Verifier`](definitions.md#Codicil.Types.Verifier), [`Types.ObjectType`](definitions.md#Codicil.Types.ObjectType), [`Types.typedref_no_boxed_form`](definitions.md#Codicil.Types.typedref_no_boxed_form)
 
@@ -1439,7 +1835,7 @@ Do two types that have a least upper bound under verifier-assignable-to always m
 
 **Other readings.**
 
-- Pointer types and boxed types are reference types too. Rule 9 then makes the null type verifier-assignable-to those of them that are their own verification type, such as a boxed type or a managed pointer to a class. Under the working choice of finding F-011 the verification type of an unmanaged pointer type is native int, which no reading counts as a reference type. The null type pushed by ldnull may then be stored to a slot of type C&, for a class C, which the working choice rejects. *Effect: it accepts something the working choice rejects.*
+- Pointer types and boxed types are reference types too. Rule 9 then makes the null type verifier-assignable-to those of them that are their own verification type, such as a boxed type or a managed pointer to a class. Under the working choice of finding F-011 the verification type of an unmanaged pointer type is native int, which no reading counts as a reference type. The null type pushed by ldnull may then be stored to a slot of type C&, for a class C, which the working choice rejects. The reading changes no verdict of the rules written so far for arithmetic, comparison and conversion instructions. That is argued, and not proved in the library. *Effect: it accepts something the working choice rejects.*
 
 **Ruling.** None yet.
 
@@ -1459,7 +1855,7 @@ Rule 2 of the reduced type reads "Otherwise, the reduced type is itself." For an
 
 **Other readings.**
 
-- "Itself" is T: such an enumeration is its own reduced, verification and intermediate type, and is not assignable-to bool, char or int32. Take a slot of a type E, an enumeration over bool. The store of an int32 to it is then rejected, where the working choice accepts it. ldarg of the slot pushes E, where the working choice pushes int32, and ldarga and ldloca push E&, where it pushes int8&. *Effect: it rejects something the working choice accepts.*
+- "Itself" is T: such an enumeration is its own reduced, verification and intermediate type, and is not assignable-to bool, char or int32. Take a slot of a type E, an enumeration over bool. The store of an int32 to it is then rejected, where the working choice accepts it. ldarg of the slot pushes E, where the working choice pushes int32, and ldarga and ldloca push E&, where it pushes int8&. No verdict of the rules written so far for arithmetic, comparison and conversion instructions changes under this reading. That is argued, and not proved in the library. *Effect: it rejects something the working choice accepts.*
 
 **Ruling.** None yet.
 
@@ -1561,11 +1957,11 @@ The intermediate type of float32 and float64 is F (§I.8.7); the informative tab
 
 **Other readings.**
 
-- float64 is the stack type of both. Both readings map float32 and float64 to one stack type, so the relations relate the same pairs; only the name of the type pushed differs. For the loads and stores this has been worked out: ldarg of a float32 or a float64 argument pushes float64 and not F, and no verdict changes. *Effect: it has no established effect on a verdict.*
+- float64 is the stack type of both. Both readings map float32 and float64 to one stack type, so the relations relate the same pairs; only the name of the type pushed differs. For the loads and stores this has been worked out: ldarg of a float32 or a float64 argument pushes float64 and not F, and no verdict changes. No verdict of the rules written so far for arithmetic, comparison and conversion instructions changes under this reading: only the name of the floating-point type that is pushed differs. That is argued, and not proved in the library. *Effect: it has no established effect on a verdict.*
 
 **Ruling.** None yet.
 
-**Clauses.** None yet. No clause cites this finding. Its other reading changes the name of the type that ldarg pushes for a floating-point argument, and no verdict of a load or a store. F and float64 have the same intermediate type, so each is assignable-to the other by rule 3 of §I.8.7.3, and by transitivity the two are verifier-assignable-to the same types.
+**Clauses.** None yet. No clause cites this finding. Its other reading changes the name of the type that ldarg pushes for a floating-point argument, and no verdict of a load or a store. Nor does it change a verdict of the rules written so far for arithmetic, comparison and conversion instructions, where again only the name of the floating-point type that is pushed differs; that is argued. F and float64 have the same intermediate type, so each is assignable-to the other by rule 3 of §I.8.7.3, and by transitivity the two are verifier-assignable-to the same types.
 
 **Shared definitions.** [`Types.Intermediate`](definitions.md#Codicil.Types.Intermediate)
 

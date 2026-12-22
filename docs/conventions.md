@@ -118,8 +118,9 @@ against it.
 **Findings in the class:** F-003 (a prefix repeated on one instruction), F-007 (an
 arithmetic operand of a type the operand tables do not list), F-026 (two different
 prefixes on one instruction), F-065 (a protected block or a handler that holds no
-instruction) and F-105 (the address of an argument or a local variable whose type is a
-managed pointer type). Before convention C-2
+instruction), F-105 (the address of an argument or a local variable whose type is a
+managed pointer type), F-121 (a method pointer as an operand of a numeric instruction) and
+F-129 (a value whose type is a generic parameter, as such an operand). Before convention C-2
 the working choices disagreed: F-003 accepted the repeated prefix, and F-007 rejected
 the unlisted operand type.
 
@@ -162,7 +163,8 @@ for `leave`. C-2 gives no ground for rejecting `leave`.
 
 **How it applies.**
 
-- F-007 is unchanged: `add` on a user-defined value type is invalid.
+- F-007 is unchanged: `add` on a user-defined value type is invalid. The finding now covers
+  nine families: `add`, `sub`, `mul`, `and`, `or`, `xor`, `shl`, `ceq` and `conv`.
 - F-003 changed: a repeated prefix is invalid. The clause `volatile_repeat` used to
   record that a repeated `volatile.` prefix is accepted. In its place is now a
   condition, `prefixes.once.volatile`, that the prefix appears only once. The text already leans
@@ -181,6 +183,16 @@ for `leave`. C-2 gives no ground for rejecting `leave`.
   pointer, and §III.1.1.5.2 says: "A managed pointer cannot point to another managed
   pointer". No passage says what the instruction then means. The clauses are
   `ldarga.notPointer` and `ldloca.notPointer`.
+- F-121: a method pointer as an operand of any of the nine families just named is invalid.
+  No passage says what arithmetic, comparison or conversion of a method pointer means. The
+  finding is recorded as ambiguous, because some passages can be read as making the pointer
+  a `native int`. It is a question for the maintainer
+  ([`differences/numeric.md`](differences/numeric.md)). The clauses are `conv.operand` and,
+  in each of the other eight families, the clause `operands`, such as `add.operands`.
+- F-129: a value whose type is a generic parameter is invalid as an operand of the same
+  families. The sources do not say what the instruction would mean. A boxed value of such a
+  type is an object reference, and the finding does not make it invalid. The clauses are
+  the same as for F-121.
 
 **What it costs.** The reading may reject, as invalid, code that every implementation
 runs. That is the direction the standard itself chooses for verification. Each such
@@ -260,5 +272,7 @@ these classes too, with four exceptions: F-065 applies C-2, F-061 applies C-3, a
 F-034 and F-035 record laws that fail. The maintainer has ruled on two findings of the
 shared definitions, F-030 and F-033 ([`RULINGS.md`](../RULINGS.md)). The findings of the
 loads and stores, F-101 to F-114 and F-116 to F-119, are of these classes as well, with
-the two exceptions given above: F-109 applies C-1 and F-105 applies C-2. [The index by
+the two exceptions given above: F-109 applies C-1 and F-105 applies C-2. The findings of
+the numeric instructions, F-120 to F-139, are of these classes too, except F-121 and
+F-129, which apply C-2. [The index by
 finding](generated/by-finding.md) gives each finding.

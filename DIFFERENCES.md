@@ -25,6 +25,7 @@ page of its own under `docs/differences/`.
 |---|---|---|---|
 | `relations-decide` | [the two procedures that decide the relations on types](docs/differences/relations-decide.md) | None | Reconciled |
 | `loads-stores` | [the rules for twelve families of loads and stores](docs/differences/loads-stores.md) | A: what may be done with an uninitialized `this` (F-103, F-104, F-108, F-110, F-117). B: the type of `this` in a virtual method of a value type (F-102). | Reconciled. Decided on 2026-12-21. A and B: no ruling; the working choices stand until the cases of requests OR-019 and OR-020, both approved as written, have been observed. A third question, C, on the working choice of F-011: a managed pointer to an unmanaged pointer type has the verification type `native int&`. F-011 stays open for observation (request OR-021). |
+| `numeric` | [the rules for nine families of arithmetic, comparison and conversion instructions](docs/differences/numeric.md) | D: a method pointer as an operand (F-121). E: whether the box of Table III.4 for two object references admits `cgt.un` (F-134). | Reconciled. D and E await the maintainer's decision. |
 
 ## The maintainer's decisions
 

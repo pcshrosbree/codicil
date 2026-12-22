@@ -260,6 +260,14 @@ wrote [`DIFFERENCES.md`](../DIFFERENCES.md) and reviewed the reconciled text. Th
 advisor read the passages independently before the reconciled text was finished, and
 some working choices changed on its reading; `DIFFERENCES.md` says where.
 
+For the batch `numeric`, one assistant, an AI model that the lead directed, listed every
+difference, and then wrote the reconciled text and its public account to the lead's
+decisions. The lead checked the main entries of the list against the drafts and the
+standard, read every box of the five reconciled tables against the PDF, and chose the
+working choices with the advisor's independent reading of the
+passages; one of them, on question D of [the batch's page](differences/numeric.md),
+changed on that reading.
+
 Each family's generated page says how its rule was written: by two blind authors (two
 authors, neither of whom saw the other's draft), by one author as an example, or by one
 author as a third draft (a rule the lead has written before the authors draft it, as in
@@ -354,8 +362,8 @@ specification library. Work on it starts when the first batch of rules for the f
 slice has been reconciled and the maintainer says so. It ships with milestone 2.
 
 **The batches of the first slice.** The rules for the first slice are to be drafted
-in six batches, each by two authors as in section 2. The first two have been drafted and
-reconciled. The other four have not been drafted. The
+in six batches, each by two authors as in section 2. The first three have been drafted and
+reconciled. The other three have not. The
 maintainer decided on 2026-12-20 that the batches may start once three things are
 true:
 
@@ -389,7 +397,11 @@ true:
    not yet include the twelve new families. They are stated over the shared definitions
    on types, and that rule is still stated over any type of types.
 3. `numeric`: `add`, `sub`, `mul`, `and`, `or`, `xor`, `shl`, `ceq` and the `conv`
-   instructions.
+   instructions of the first slice (`conv.i`, `conv.i8`, `conv.u`, `conv.u2` and `conv.u8`).
+   **Drafted and reconciled:** [the differences](differences/numeric.md). Two questions of
+   reading await the maintainer's decision. As with
+   `loads-stores`, the rule for an instruction with its prefixes does not yet include
+   these families.
 4. `branches`: `br`, the conditional branches, `switch`, `ret`, `leave`, `throw`,
    `rethrow`, `endfilter` and `endfinally`.
 5. `objects`: `box`, `initobj`, `isinst`, `ldflda`, `ldsfld`, `stfld`, `ldobj`, the
@@ -397,7 +409,7 @@ true:
 6. `calls-prefixes`: `call`, `callvirt` and the prefixes `constrained.`, `no.`,
    `readonly.`, `tail.`, `unaligned.` and `volatile.`.
 
-Each batch is reconciled as the first two were (section 3), and its questions of
+Each batch is reconciled as the first three were (section 3), and its questions of
 reading go to the maintainer. A later batch does not wait for the answers unless it
 depends on one.
 

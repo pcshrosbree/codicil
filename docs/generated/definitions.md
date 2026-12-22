@@ -8,17 +8,626 @@ A shared definition is a table, predicate or function that rules use, or will us
 
 ### Shared definitions in `Codicil/Tables/Numeric.lean`
 
-#### [`addCell`](definitions.md#Codicil.addCell)
+<a id="Codicil.Numeric.BinaryTable"></a>
 
-**Defines.** Table III.2, Binary Numeric Operations, as it applies to add.
+#### `Numeric.BinaryTable`
+
+**With.** `Numeric.binaryTable`, `Numeric.binaryTable_iff`, `Numeric.Row`, `Numeric.NumericBox`, `Numeric.BinaryOp`, `Numeric.NumericBox.Admits`, `Numeric.NumericBox.admits`, `Numeric.NumericBox.admits_iff`, `Numeric.BinaryFor`, `Numeric.binaryFor`, `Numeric.binaryFor_iff`, `Numeric.mul_not_shaded`.
+
+**Defines.** Table III.2, Binary Numeric Operations, and the table read for one instruction.
 
 **Written from.**
 
-- §III.1.5, Table III.2: Binary Numeric Operations ([§III.1.5](by-section.md#III.1.5))
-- §III.1.5, paragraph 1 (the types tracked by the CLI) ([§III.1.5](by-section.md#III.1.5))
-- §III.1.5, the sentences on Table III.2 (boxes marked ✗; shaded boxes) ([§III.1.5](by-section.md#III.1.5))
+- §III.1.5, paragraph 2 and Table III.2, printed page 302 ([§III.1.5](by-section.md#III.1.5))
 
-**Written by.** One author, so far. Two further authors are each to draft this definition without seeing it or each other's draft. This one is then compared with their two drafts, as a third draft with no more weight than either.
+**Written by.** Two blind authors: each drafted the definition from the sources without seeing the other's draft, and the two drafts were reconciled.
+
+```lean
+/-- Table III.2, row by row. The row is A's type, that of value1; the column is B's type, that
+of value2. -/
+def BinaryTable (a b : Kind) (x : Option NumericBox) : Prop :=
+  match a with
+  | .int32 =>
+    Row b x (some { result := .int32 }) none (some { result := .nativeInt }) none
+      (some { result := .managed, only := some [.add], shaded := true }) none
+  | .int64 =>
+    Row b x none (some { result := .int64 }) none none none none
+  | .nativeInt =>
+    Row b x (some { result := .nativeInt }) none (some { result := .nativeInt }) none
+      (some { result := .managed, only := some [.add], shaded := true }) none
+  | .float =>
+    Row b x none none none (some { result := .float }) none none
+  | .managed =>
+    Row b x (some { result := .managed, only := some [.add, .sub], shaded := true }) none
+      (some { result := .managed, only := some [.add, .sub], shaded := true }) none
+      (some { result := .nativeInt, only := some [.sub], shaded := true }) none
+  | .object =>
+    Row b x none none none none none none
+
+/-- Table III.2 as a function, box by box. -/
+def binaryTable : Kind → Kind → Option NumericBox
+  | .int32, .int32 => some { result := .int32 }
+  | .int32, .nativeInt => some { result := .nativeInt }
+  | .int32, .managed => some { result := .managed, only := some [.add], shaded := true }
+  | .int64, .int64 => some { result := .int64 }
+  | .nativeInt, .int32 => some { result := .nativeInt }
+  | .nativeInt, .nativeInt => some { result := .nativeInt }
+  | .nativeInt, .managed => some { result := .managed, only := some [.add], shaded := true }
+  | .float, .float => some { result := .float }
+  | .managed, .int32 => some { result := .managed, only := some [.add, .sub], shaded := true }
+  | .managed, .nativeInt => some { result := .managed, only := some [.add, .sub], shaded := true }
+  | .managed, .managed => some { result := .nativeInt, only := some [.sub], shaded := true }
+  | _, _ => none
+
+theorem binaryTable_iff (a b : Kind) (x : Option NumericBox) :
+    BinaryTable a b x ↔ x = binaryTable a b
+  -- proved in the file
+
+/-- `Row b x i32 i64 ni f m o`: in a printed row whose six boxes are `i32`, `i64`, `ni`, `f`,
+`m` and `o`, in the order of the columns int32, int64, native int, F, & and O, the box in
+column `b` is `x`. -/
+def Row {α : Type} (b : Kind) (x i32 i64 ni f m o : α) : Prop :=
+  match b with
+  | .int32 => x = i32
+  | .int64 => x = i64
+  | .nativeInt => x = ni
+  | .float => x = f
+  | .managed => x = m
+  | .object => x = o
+
+/-- A box of Table III.2 that is not marked ✗: the result type; the instructions the box is
+restricted to, or `none` for a box "holding simply a result type", which applies "to all five
+instructions"; and whether it is shaded. No box of the table has a footnote. -/
+structure NumericBox where
+  result : Kind
+  only : Option (List BinaryOp) := none
+  shaded : Bool := false
+  deriving DecidableEq, Repr
+
+/-- The instructions Table III.2 is for: "Table III.2 shows the result type for A op B—where
+op is add, div, mul, rem, or sub" (§III.1.5, paragraph 2). -/
+inductive BinaryOp where
+  | add | div | mul | rem | sub
+  deriving DecidableEq, Repr
+
+/-- The box applies to the instruction: it holds simply a result type, or it lists the
+instruction. -/
+def NumericBox.Admits (box : NumericBox) (op : BinaryOp) : Prop :=
+  box.only = none ∨ ∃ ops, box.only = some ops ∧ op ∈ ops
+
+/-- The executable form of `NumericBox.Admits`. -/
+def NumericBox.admits (box : NumericBox) (op : BinaryOp) : Bool :=
+  match box.only with
+  | none => true
+  | some ops => ops.contains op
+
+theorem NumericBox.admits_iff (box : NumericBox) (op : BinaryOp) :
+    box.Admits op ↔ box.admits op = true
+  -- proved in the file
+
+/-- Table III.2 read for one instruction: the box for the two types is not marked ✗, applies
+to the instruction, and is `box`. -/
+def BinaryFor (op : BinaryOp) (a b : Kind) (box : NumericBox) : Prop :=
+  BinaryTable a b (some box) ∧ box.Admits op
+
+/-- The executable form of `BinaryFor`. -/
+def binaryFor (op : BinaryOp) (a b : Kind) : Option NumericBox :=
+  match binaryTable a b with
+  | none => none
+  | some box => if box.admits op then some box else none
+
+theorem binaryFor_iff (op : BinaryOp) (a b : Kind) (box : NumericBox) :
+    BinaryFor op a b box ↔ binaryFor op a b = some box
+  -- proved in the file
+
+/-- No box of Table III.2 that admits `mul` is shaded. -/
+theorem mul_not_shaded (a b : Kind) (box : NumericBox) (h : binaryFor .mul a b = some box) :
+    box.shaded = false
+  -- proved in the file
+```
+
+<a id="Codicil.Numeric.ComparisonTable"></a>
+
+#### `Numeric.ComparisonTable`
+
+**With.** `Numeric.comparisonTable`, `Numeric.comparisonTable_iff`, `Numeric.comparisonTable_symmetric`, `Numeric.CompareBox`, `Numeric.CompareOp`, `Numeric.equalityOps`, `Numeric.CompareBox.Admits`, `Numeric.CompareBox.admits`, `Numeric.CompareBox.admits_iff`, `Numeric.CompareFor`, `Numeric.compareFor`, `Numeric.compareFor_iff`.
+
+**Defines.** Table III.4, Binary Comparison or Branch Operations, with its footnotes, and the table read for one instruction.
+
+**Written from.**
+
+- §III.1.5, the paragraph before Table III.4, Table III.4 and footnotes 1-2, printed pages 302-303 ([§III.1.5](by-section.md#III.1.5))
+- §I.12.1.4, the paragraph "Load constant", last sentence ("[.s]") ([§I.12.1.4](by-section.md#I.12.1.4))
+
+**Depends on.** [F-134](by-finding.md#f-134).
+
+**Written by.** Two blind authors: each drafted the definition from the sources without seeing the other's draft, and the two drafts were reconciled.
+
+```lean
+/-- Table III.4, row by row. The rows and columns are not labelled as first and second
+operand; the table is symmetric (`comparisonTable_symmetric`), so nothing depends on it.
+
+Footnote 1, on the box & by &: "Except for beq, bne.un, beq.s, bne.un.s, or ceq these
+combinations make sense if both operands are known to be pointers to elements of the same
+array. However, there is no security issue for a CLI that does not check this constraint",
+with a note.
+
+Footnote 2, on the box O by O: "cgt.un is allowed and verifiable on ObjectRefs (O). This is
+commonly used when comparing an ObjectRef with null (there is no “compare-not-equal”
+instruction, which would otherwise be a more obvious solution)". -/
+def ComparisonTable (a b : Kind) (x : Option CompareBox) : Prop :=
+  match a with
+  | .int32 => Row b x (some {}) none (some {}) none none none
+  | .int64 => Row b x none (some {}) none none none none
+  | .nativeInt =>
+    Row b x (some {}) none (some {}) none (some { only := some equalityOps, shaded := true }) none
+  | .float => Row b x none none none (some {}) none none
+  | .managed =>
+    Row b x none none (some { only := some equalityOps, shaded := true }) none
+      (some { footnote := some 1 }) none
+  | .object =>
+    Row b x none none none none none (some { only := some equalityOps, footnote := some 2 })
+
+/-- Table III.4 as a function, box by box. -/
+def comparisonTable : Kind → Kind → Option CompareBox
+  | .int32, .int32 => some {}
+  | .int32, .nativeInt => some {}
+  | .int64, .int64 => some {}
+  | .nativeInt, .int32 => some {}
+  | .nativeInt, .nativeInt => some {}
+  | .nativeInt, .managed => some { only := some equalityOps, shaded := true }
+  | .float, .float => some {}
+  | .managed, .nativeInt => some { only := some equalityOps, shaded := true }
+  | .managed, .managed => some { footnote := some 1 }
+  | .object, .object => some { only := some equalityOps, footnote := some 2 }
+  | _, _ => none
+
+theorem comparisonTable_iff (a b : Kind) (x : Option CompareBox) :
+    ComparisonTable a b x ↔ x = comparisonTable a b
+  -- proved in the file
+
+/-- Table III.4 is symmetric. -/
+theorem comparisonTable_symmetric (a b : Kind) : comparisonTable a b = comparisonTable b a
+  -- proved in the file
+
+/-- A box of Table III.4 that is not marked ✗: the instructions it lists, or `none` for the
+check mark ("Boxes marked ✓ indicate that all instructions are valid for that combination of
+operand types"); its footnote mark; and whether it is shaded.
+
+"beq[.s]" stands for `beq` and `beq.s`, and "bne.un[.s]" for `bne.un` and `bne.un.s`: "The
+notation “[.s]” means both the long and short forms of these instructions." (§I.12.1.4) -/
+structure CompareBox where
+  only : Option (List CompareOp) := none
+  footnote : Option Nat := none
+  shaded : Bool := false
+  deriving DecidableEq, Repr
+
+/-- The instructions Table III.4 is for: "Used for beq, beq.s, bge, bge.s, bge.un, bge.un.s,
+bgt, bgt.s, bgt.un, bgt.un.s, ble, ble.s, ble.un, ble.un.s, blt, blt.s, blt.un, blt.un.s,
+bne.un, bne.un.s, ceq, cgt, cgt.un, clt, clt.un." (§III.1.5) -/
+inductive CompareOp where
+  | beq | beq_s | bge | bge_s | bge_un | bge_un_s | bgt | bgt_s | bgt_un | bgt_un_s
+  | ble | ble_s | ble_un | ble_un_s | blt | blt_s | blt_un | blt_un_s | bne_un | bne_un_s
+  | ceq | cgt | cgt_un | clt | clt_un
+  deriving DecidableEq, Repr
+
+/-- The instructions that every box of Table III.4 with a list lists: "beq[.s], bne.un[.s],
+ceq". -/
+def equalityOps : List CompareOp := [.beq, .beq_s, .bne_un, .bne_un_s, .ceq]
+
+/-- The box applies to the instruction: it is a check mark; or it lists the instruction; or
+the instruction is `cgt.un` and the box has the mark of footnote 2, which says that `cgt.un`
+"is allowed". The last case is the working choice of finding F-134: the printed list of that
+box does not name `cgt.un`. -/
+def CompareBox.Admits (box : CompareBox) (op : CompareOp) : Prop :=
+  box.only = none ∨ (∃ ops, box.only = some ops ∧ op ∈ ops) ∨ (box.footnote = some 2 ∧ op = .cgt_un)
+
+/-- The executable form of `CompareBox.Admits`. -/
+def CompareBox.admits (box : CompareBox) (op : CompareOp) : Bool :=
+  match box.only with
+  | none => true
+  | some ops => ops.contains op || (box.footnote == some 2 && op == .cgt_un)
+
+theorem CompareBox.admits_iff (box : CompareBox) (op : CompareOp) :
+    box.Admits op ↔ box.admits op = true
+  -- proved in the file
+
+/-- Table III.4 read for one instruction: the box for the two types is not marked ✗, applies
+to the instruction, and is `box`. By the working choice of finding F-134, `cgt.un` is admitted
+for two object references. -/
+def CompareFor (op : CompareOp) (a b : Kind) (box : CompareBox) : Prop :=
+  ComparisonTable a b (some box) ∧ box.Admits op
+
+/-- The executable form of `CompareFor`. -/
+def compareFor (op : CompareOp) (a b : Kind) : Option CompareBox :=
+  match comparisonTable a b with
+  | none => none
+  | some box => if box.admits op then some box else none
+
+theorem compareFor_iff (op : CompareOp) (a b : Kind) (box : CompareBox) :
+    CompareFor op a b box ↔ compareFor op a b = some box
+  -- proved in the file
+```
+
+<a id="Codicil.Numeric.IntegerTable"></a>
+
+#### `Numeric.IntegerTable`
+
+**With.** `Numeric.integerTable`, `Numeric.integerTable_iff`, `Numeric.integerTable_symmetric`, `Numeric.Complement`, `Numeric.complement`, `Numeric.complement_iff`.
+
+**Defines.** Table III.5, Integer Operations, and its unary reading for not.
+
+**Written from.**
+
+- §III.1.5, the paragraph before Table III.5 and Table III.5, printed page 303 ([§III.1.5](by-section.md#III.1.5))
+
+**Written by.** Two blind authors: each drafted the definition from the sources without seeing the other's draft, and the two drafts were reconciled.
+
+```lean
+/-- Table III.5, row by row: the result type, or `none` for ✗. "Used for and, div.un, not, or,
+rem.un, xor." (§III.1.5) No box is shaded, lists instructions or has a footnote, so a box is its
+result type, and the table reads alike for the five binary instructions. The rows and columns
+are not labelled as first and second operand; the table is symmetric
+(`integerTable_symmetric`). -/
+def IntegerTable (a b : Kind) (x : Option Kind) : Prop :=
+  match a with
+  | .int32 => Row b x (some .int32) none (some .nativeInt) none none none
+  | .int64 => Row b x none (some .int64) none none none none
+  | .nativeInt => Row b x (some .nativeInt) none (some .nativeInt) none none none
+  | .float => Row b x none none none none none none
+  | .managed => Row b x none none none none none none
+  | .object => Row b x none none none none none none
+
+/-- Table III.5 as a function, box by box. -/
+def integerTable : Kind → Kind → Option Kind
+  | .int32, .int32 => some .int32
+  | .int32, .nativeInt => some .nativeInt
+  | .int64, .int64 => some .int64
+  | .nativeInt, .int32 => some .nativeInt
+  | .nativeInt, .nativeInt => some .nativeInt
+  | _, _ => none
+
+theorem integerTable_iff (a b : Kind) (x : Option Kind) :
+    IntegerTable a b x ↔ x = integerTable a b
+  -- proved in the file
+
+/-- Table III.5 is symmetric. -/
+theorem integerTable_symmetric (a b : Kind) : integerTable a b = integerTable b a
+  -- proved in the file
+
+/-- Table III.5 read for `not`: "The not instruction is unary and returns the same type as the
+input." (§III.1.5, the paragraph before the table) -/
+def Complement (a : Kind) (x : Option Kind) : Prop :=
+  Row a x (some .int32) (some .int64) (some .nativeInt) none none none
+
+/-- `Complement` as a function: the box of the table for the type taken twice. -/
+def complement (a : Kind) : Option Kind := integerTable a a
+
+theorem complement_iff (a : Kind) (x : Option Kind) : Complement a x ↔ x = complement a
+  -- proved in the file
+```
+
+<a id="Codicil.Numeric.ShiftTable"></a>
+
+#### `Numeric.ShiftTable`
+
+**With.** `Numeric.shiftTable`, `Numeric.shiftTable_iff`, `Numeric.integerTable_shiftTable_differ`.
+
+**Defines.** Table III.6, Shift Operations, and where it and Table III.5 disagree.
+
+**Written from.**
+
+- §III.1.5, the paragraph before Table III.6 and Table III.6, printed pages 303-304 ([§III.1.5](by-section.md#III.1.5))
+
+**Depends on.** [F-127](by-finding.md#f-127).
+
+**Written by.** Two blind authors: each drafted the definition from the sources without seeing the other's draft, and the two drafts were reconciled.
+
+```lean
+/-- Table III.6, row by row: the result type, or `none` for ✗. The row is the type of the
+operand "To Be Shifted", and the column that of "Shift-By". It is for "the shift instructions:
+shl, shr, shr.un" (§III.1.5), and reads alike for the three: no box is shaded, lists
+instructions or has a footnote. -/
+def ShiftTable (a b : Kind) (x : Option Kind) : Prop :=
+  match a with
+  | .int32 => Row b x (some .int32) none (some .int32) none none none
+  | .int64 => Row b x (some .int64) none (some .int64) none none none
+  | .nativeInt => Row b x (some .nativeInt) none (some .nativeInt) none none none
+  | .float => Row b x none none none none none none
+  | .managed => Row b x none none none none none none
+  | .object => Row b x none none none none none none
+
+/-- Table III.6 as a function, box by box. -/
+def shiftTable : Kind → Kind → Option Kind
+  | .int32, .int32 => some .int32
+  | .int32, .nativeInt => some .int32
+  | .int64, .int32 => some .int64
+  | .int64, .nativeInt => some .int64
+  | .nativeInt, .int32 => some .nativeInt
+  | .nativeInt, .nativeInt => some .nativeInt
+  | _, _ => none
+
+theorem shiftTable_iff (a b : Kind) (x : Option Kind) :
+    ShiftTable a b x ↔ x = shiftTable a b
+  -- proved in the file
+
+/-- Tables III.5 and III.6 disagree on exactly four pairs (finding F-127): int32 by native int,
+where they give different result types; int64 by int32 and by native int, which only Table III.6
+admits; and int64 by int64, which only Table III.5 admits. -/
+theorem integerTable_shiftTable_differ (a b : Kind) :
+    integerTable a b ≠ shiftTable a b ↔
+      (a = .int32 ∧ b = .nativeInt) ∨ (a = .int64 ∧ (b = .int32 ∨ b = .nativeInt ∨ b = .int64))
+  -- proved in the file
+```
+
+<a id="Codicil.Numeric.ConversionTable"></a>
+
+#### `Numeric.ConversionTable`
+
+**With.** `Numeric.conversionTable`, `Numeric.conversionTable_iff`, `Numeric.ConvertRow`, `Numeric.ConvertAction`, `Numeric.ConvertBox`, `Numeric.truncateBox`, `Numeric.toZeroBox`, `Numeric.stopGCBox`.
+
+**Defines.** Table III.8, Conversion Operations, with its footnotes.
+
+**Written from.**
+
+- §III.1.5, the paragraph before Table III.8, Table III.8 and footnotes 1-4, printed pages 304-305 ([§III.1.5](by-section.md#III.1.5))
+
+**Depends on.** [F-130](by-finding.md#f-130), [F-131](by-finding.md#f-131), [F-132](by-finding.md#f-132), [F-136](by-finding.md#f-136).
+
+**Written by.** Two blind authors: each drafted the definition from the sources without seeing the other's draft, and the two drafts were reconciled.
+
+```lean
+/-- Table III.8, row by row. The columns are the "Input (from evaluation stack)".
+
+Footnote 1, on every "Truncate": "“Truncate” means that the number is truncated to the desired
+size (i.e., the most significant bytes of the input value are simply ignored). If the result is
+narrower than the minimum stack width of 4 bytes, then this result is zero extended (if the
+result type is unsigned) or sign-extended (if the result type is signed)", with an example.
+
+Footnote 2, on every "Truncate to zero": "“Truncate to zero” means that the floating-point
+number will be converted to an integer by truncation toward zero. Thus 1.1 is converted to 1,
+and –1.1 is converted to –1."
+
+Footnote 3, on "Change precision": "Converts from the current precision available on the
+evaluation stack to the precision specified by the instruction. If the stack has more precision
+than the output size the conversion is performed using the IEC 60559:1989 “round-to-nearest”
+mode to compute the low order bit of the result."
+
+Footnote 4: "“Stop GC Tracking” means that, following the conversion, the item’s value will not
+be reported to subsequent garbage-collection operations (and therefore will not be updated by
+such operations)." No box of the printed table has the mark 4, so none has it here. -/
+def ConversionTable (row : ConvertRow) (b : Kind) (x : Option ConvertBox) : Prop :=
+  match row with
+  | .short => Row b x truncateBox truncateBox truncateBox toZeroBox none none
+  | .word => Row b x (some { action := .nop }) truncateBox truncateBox toZeroBox none none
+  | .int64 =>
+    Row b x (some { action := .signExtend }) (some { action := .nop })
+      (some { action := .signExtend }) toZeroBox stopGCBox stopGCBox
+  | .unsignedInt64 =>
+    Row b x (some { action := .zeroExtend }) (some { action := .nop })
+      (some { action := .zeroExtend }) toZeroBox stopGCBox stopGCBox
+  | .nativeInt =>
+    Row b x (some { action := .signExtend }) truncateBox (some { action := .nop }) toZeroBox
+      stopGCBox stopGCBox
+  | .nativeUnsignedInt =>
+    Row b x (some { action := .zeroExtend }) truncateBox (some { action := .nop }) toZeroBox
+      stopGCBox stopGCBox
+  | .floats =>
+    Row b x (some { action := .toFloat }) (some { action := .toFloat })
+      (some { action := .toFloat }) (some { action := .changePrecision, footnote := some 3 })
+      none none
+
+/-- Table III.8 as a function, box by box. -/
+def conversionTable : ConvertRow → Kind → Option ConvertBox
+  | .short, .int32 => truncateBox
+  | .short, .int64 => truncateBox
+  | .short, .nativeInt => truncateBox
+  | .short, .float => toZeroBox
+  | .word, .int32 => some { action := .nop }
+  | .word, .int64 => truncateBox
+  | .word, .nativeInt => truncateBox
+  | .word, .float => toZeroBox
+  | .int64, .int32 => some { action := .signExtend }
+  | .int64, .int64 => some { action := .nop }
+  | .int64, .nativeInt => some { action := .signExtend }
+  | .int64, .float => toZeroBox
+  | .int64, .managed => stopGCBox
+  | .int64, .object => stopGCBox
+  | .unsignedInt64, .int32 => some { action := .zeroExtend }
+  | .unsignedInt64, .int64 => some { action := .nop }
+  | .unsignedInt64, .nativeInt => some { action := .zeroExtend }
+  | .unsignedInt64, .float => toZeroBox
+  | .unsignedInt64, .managed => stopGCBox
+  | .unsignedInt64, .object => stopGCBox
+  | .nativeInt, .int32 => some { action := .signExtend }
+  | .nativeInt, .int64 => truncateBox
+  | .nativeInt, .nativeInt => some { action := .nop }
+  | .nativeInt, .float => toZeroBox
+  | .nativeInt, .managed => stopGCBox
+  | .nativeInt, .object => stopGCBox
+  | .nativeUnsignedInt, .int32 => some { action := .zeroExtend }
+  | .nativeUnsignedInt, .int64 => truncateBox
+  | .nativeUnsignedInt, .nativeInt => some { action := .nop }
+  | .nativeUnsignedInt, .float => toZeroBox
+  | .nativeUnsignedInt, .managed => stopGCBox
+  | .nativeUnsignedInt, .object => stopGCBox
+  | .floats, .int32 => some { action := .toFloat }
+  | .floats, .int64 => some { action := .toFloat }
+  | .floats, .nativeInt => some { action := .toFloat }
+  | .floats, .float => some { action := .changePrecision, footnote := some 3 }
+  | .short, .managed | .short, .object | .word, .managed | .word, .object => none
+  | .floats, .managed | .floats, .object => none
+
+theorem conversionTable_iff (row : ConvertRow) (b : Kind) (x : Option ConvertBox) :
+    ConversionTable row b x ↔ x = conversionTable row b
+  -- proved in the file
+
+/-- The rows of Table III.8, "Convert-To", as printed: `short` is "int8, unsigned int8, int16,
+unsigned int16", `word` is "int32, unsigned int32", and `floats` is "All Float Types". -/
+inductive ConvertRow where
+  | short | word | int64 | unsignedInt64 | nativeInt | nativeUnsignedInt | floats
+  deriving DecidableEq, Repr
+
+/-- What the boxes of Table III.8 say: "Truncate", "Nop", "Sign extend", "Zero extend",
+"Truncate to zero", "Stop GC tracking", "To Float" and "Change precision". -/
+inductive ConvertAction where
+  | truncate | nop | signExtend | zeroExtend | truncateToZero | stopGCTracking | toFloat
+  | changePrecision
+  deriving DecidableEq, Repr
+
+/-- A box of Table III.8 that is not marked ✗: what it says, its footnote mark, and whether it
+is shaded. -/
+structure ConvertBox where
+  action : ConvertAction
+  footnote : Option Nat := none
+  shaded : Bool := false
+  deriving DecidableEq, Repr
+
+/-- "Truncate", with the mark 1. -/
+def truncateBox : Option ConvertBox := some { action := .truncate, footnote := some 1 }
+
+/-- "Truncate to zero", with the mark 2. -/
+def toZeroBox : Option ConvertBox := some { action := .truncateToZero, footnote := some 2 }
+
+/-- "Stop GC tracking", shaded. -/
+def stopGCBox : Option ConvertBox := some { action := .stopGCTracking, shaded := true }
+```
+
+### Shared definitions in `Codicil/Families/Numeric.lean`
+
+#### [`Numeric.KindOf`](definitions.md#Codicil.Numeric.KindOf)
+
+**With.** `Numeric.kindOf`, `Numeric.kindOf_iff`, `Numeric.Kind`, `Numeric.KindsOf`, `Numeric.kindsOf`, `Numeric.kindsOf_iff`, `Numeric.kindOf_intermediate`.
+
+**Defines.** which of the six types tracked by the CLI a type counts as.
+
+**Written from.**
+
+- §III.1.5, paragraph 1 ("The types tracked by the CLI are: int32, int64, native int, F, O, and &.") ([§III.1.5](by-section.md#III.1.5))
+- §III.1.1, the list of basic CLI types ([§III.1.1](by-section.md#III.1.1))
+- §III.1.1.1, the opening list, and the items "Short integers", "Unsigned integers" and "Floating-point numbers" ([§III.1.1.1](by-section.md#III.1.1.1))
+- §III.1.5, the paragraph before Table III.5, sentence 4 ("the CLI makes no distinction between signed and unsigned integers on the stack") ([§III.1.5](by-section.md#III.1.5))
+- §I.12.1, the paragraph after Table I.6 ([§I.12.1](by-section.md#I.12.1))
+- §I.12.1.1.1, last paragraph ([§I.12.1.1.1](by-section.md#I.12.1.1.1))
+- §I.12.1.1.2, paragraphs 1-2 (O and &) ([§I.12.1.1.2](by-section.md#I.12.1.1.2))
+- §I.12.3.2.1, paragraph 3, the list of what the evaluation stack holds ([§I.12.3.2.1](by-section.md#I.12.3.2.1))
+- Augments, Transient pointers, “Transient pointers”, amending §I.12.3.2.1 ([§I.12.3.2.1](by-section.md#I.12.3.2.1))
+- §III.1.1.5.1, paragraphs 1-2 ([§III.1.1.5.1](by-section.md#III.1.1.5.1))
+- §I.8.7, Definitions, "The underlying type of a type T", "The intermediate type of a type T", and "A type T is a reference type if and only if" ([§I.8.7](by-section.md#I.8.7))
+- §I.8.9, the note after the list of explicit type definers ("Array types, explicitly defined object types, and boxed types are object types") ([§I.8.9](by-section.md#I.8.9))
+- §I.8.2.4, the list of boxable types, item 1 ([§I.8.2.4](by-section.md#I.8.2.4))
+- Augments, Ref Fields, “I.8.6.1.1”, amending §I.8.6.1.1 ([§I.8.6.1.1](by-section.md#I.8.6.1.1))
+- §III.1.8.1.1, the paragraph "In the verification semantics" ([§III.1.8.1.1](by-section.md#III.1.8.1.1))
+- §III.1.8.1.2.1, paragraphs 1-3, and the informative table ([§III.1.8.1.2.1](by-section.md#III.1.8.1.2.1))
+- §III.1.8.1.2.2, paragraph 1 (controlled-mutability managed pointers) ([§III.1.8.1.2.2](by-section.md#III.1.8.1.2.2))
+- §III.3.41, Verifiability, sentence 1 ([§III.3.41](by-section.md#III.3.41))
+- §III.3.45, Description, sentence 1 ([§III.3.45](by-section.md#III.3.45))
+- §III.4.1, Verifiability, sentences 2-3 ([§III.4.1](by-section.md#III.4.1))
+
+**Depends on.** [F-007](by-finding.md#f-007), [F-121](by-finding.md#f-121), [F-122](by-finding.md#f-122), [F-129](by-finding.md#f-129).
+
+**Written by.** Two blind authors: each drafted the definition from the sources without seeing the other's draft, and the two drafts were reconciled.
+
+<a id="Codicil.Numeric.ExplicitAddress"></a>
+
+#### `Numeric.ExplicitAddress`
+
+**With.** `Numeric.explicitAddress`, `Numeric.explicitAddress_iff`.
+
+**Defines.** whether a type on the stack is an unmanaged pointer type.
+
+**Written from.**
+
+- §III.1.1.5.1, paragraph 1 ([§III.1.1.5.1](by-section.md#III.1.1.5.1))
+
+**Depends on.** [F-011](by-finding.md#f-011), [F-123](by-finding.md#f-123).
+
+**Written by.** Two blind authors: each drafted the definition from the sources without seeing the other's draft, and the two drafts were reconciled.
+
+```lean
+/-- The type is an unmanaged pointer type. A value has such a type on the stack only under the
+reading of the library's finding F-011 that keeps it apart (`Reading.unmanagedAsOwnType`). -/
+def ExplicitAddress (t : Ty) : Prop := ∃ v, t = .unmanaged v
+
+/-- The executable form of `ExplicitAddress`. -/
+def explicitAddress : Ty → Bool
+  | .unmanaged _ => true
+  | _ => false
+
+theorem explicitAddress_iff (t : Ty) : ExplicitAddress t ↔ explicitAddress t = true
+  -- proved in the file
+```
+
+<a id="Codicil.Numeric.White"></a>
+
+#### `Numeric.White`
+
+**With.** `Numeric.white`, `Numeric.white_iff`, `Numeric.StackType`, `Numeric.stackType`, `Numeric.stackType_iff`, `Numeric.white_isSome`, `Numeric.mul_white`, `Numeric.integerTable_stackType`, `Numeric.shiftTable_stackType`.
+
+**Defines.** the type on the stack that an unshaded box gives.
+
+**Written from.**
+
+- §III.1.5, paragraph 2 and Tables III.2, III.5 and III.6, the result types in the boxes ([§III.1.5](by-section.md#III.1.5))
+
+**Depends on.** [F-139](by-finding.md#f-139).
+
+**Written by.** Two blind authors: each drafted the definition from the sources without seeing the other's draft, and the two drafts were reconciled.
+
+```lean
+/-- The box of Table III.2 is not shaded, and its result has type `t` on the stack. -/
+def White (box : NumericBox) (t : Ty) : Prop := box.shaded = false ∧ StackType box.result t
+
+/-- The executable form of `White`. -/
+def white (box : NumericBox) : Option Ty :=
+  if box.shaded then none else stackType box.result
+
+theorem white_iff (box : NumericBox) (t : Ty) : White box t ↔ white box = some t
+  -- proved in the file
+
+/-- The type on the stack of a result of kind `k`, for the kinds that an unshaded box gives. For
+& and O there is none: no unshaded box gives either (finding F-139). -/
+def StackType (k : Kind) (t : Ty) : Prop :=
+  match k with
+  | .int32 => t = int32
+  | .int64 => t = int64
+  | .nativeInt => t = nativeInt
+  | .float => t = .floating
+  | .managed | .object => False
+
+/-- The executable form of `StackType`. -/
+def stackType : Kind → Option Ty
+  | .int32 => some int32
+  | .int64 => some int64
+  | .nativeInt => some nativeInt
+  | .float => some .floating
+  | .managed => none
+  | .object => none
+
+theorem stackType_iff (k : Kind) (t : Ty) : StackType k t ↔ stackType k = some t
+  -- proved in the file
+
+/-- For a box of Table III.2, `white` fails exactly when the box is shaded. -/
+theorem white_isSome (a b : Kind) (box : NumericBox) (h : binaryTable a b = some box) :
+    (white box).isSome = !box.shaded
+  -- proved in the file
+
+/-- Every box of Table III.2 that admits `mul` gives a type: for `mul`, `white` rejects nothing
+that the table admits. -/
+theorem mul_white (a b : Kind) (box : NumericBox) (h : binaryFor .mul a b = some box) :
+    (white box).isSome = true
+  -- proved in the file
+
+/-- Every box of Table III.5 that is not marked ✗ gives a type. -/
+theorem integerTable_stackType (a b k : Kind) (h : integerTable a b = some k) :
+    (stackType k).isSome = true
+  -- proved in the file
+
+/-- Every box of Table III.6 that is not marked ✗ gives a type. -/
+theorem shiftTable_stackType (a b k : Kind) (h : shiftTable a b = some k) :
+    (stackType k).isSome = true
+  -- proved in the file
+```
 
 ### Shared definitions in `Codicil/Types/Types.lean`
 
@@ -4187,21 +4796,68 @@ theorem controlled_iff (t : Ty) : Controlled t ↔ controlled t = true
   -- proved in the file
 ```
 
+### Shared definitions in `Codicil/Families/Conv.lean`
+
+<a id="Codicil.Conv.Destination"></a>
+
+#### `Conv.Destination`
+
+**With.** `Conv.destination`, `Conv.destination_iff`, `Conv.Form`, `Conv.pushes`.
+
+**Defines.** the target type of each form of conv, and its row of Table III.8.
+
+**Written from.**
+
+- §III.3.27, the table of formats ([§III.3.27](by-section.md#III.3.27))
+- §III.1.5, Table III.8, column "Convert-To" ([§III.1.5](by-section.md#III.1.5))
+
+**Written by.** Two blind authors: each drafted the definition from the sources without seeing the other's draft, and the two drafts were reconciled.
+
+```lean
+/-- `Destination form row target`: the form converts to `target`, and `row` is the row of Table
+III.8 for it. From the table of formats of §III.3.27: "Convert to native int", "Convert to
+int64", "Convert to native unsigned int", "Convert to unsigned int16" and "Convert to unsigned
+int64". -/
+def Destination (form : Form) (row : ConvertRow) (target : Ty) : Prop :=
+  match form with
+  | .i => row = .nativeInt ∧ target = .integer .native false
+  | .i8 => row = .int64 ∧ target = .integer .w64 false
+  | .u => row = .nativeUnsignedInt ∧ target = .integer .native true
+  | .u2 => row = .short ∧ target = .integer .w16 true
+  | .u8 => row = .unsignedInt64 ∧ target = .integer .w64 true
+
+/-- The executable form of `Destination`. -/
+def destination : Form → ConvertRow × Ty
+  | .i => (.nativeInt, .integer .native false)
+  | .i8 => (.int64, .integer .w64 false)
+  | .u => (.nativeUnsignedInt, .integer .native true)
+  | .u2 => (.short, .integer .w16 true)
+  | .u8 => (.unsignedInt64, .integer .w64 true)
+
+theorem destination_iff (form : Form) (row : ConvertRow) (target : Ty) :
+    Destination form row target ↔ destination form = (row, target)
+  -- proved in the file
+
+/-- The forms the rule covers: conv.i, conv.i8, conv.u, conv.u2 and conv.u8. -/
+inductive Form where
+  | i | i8 | u | u2 | u8
+  deriving DecidableEq, Repr
+
+/-- Under every reading of the shared definitions, each form pushes what the table of formats of
+§III.3.27 says: "pushing native int", "pushing int64", "pushing native int", "pushing int32" and
+"pushing int64". So the result rests on no finding of those definitions. -/
+theorem pushes (rd : Reading) :
+    intermediateIn rd (destination .i).2 = nativeInt ∧
+    intermediateIn rd (destination .i8).2 = int64 ∧
+    intermediateIn rd (destination .u).2 = nativeInt ∧
+    intermediateIn rd (destination .u2).2 = int32 ∧
+    intermediateIn rd (destination .u8).2 = int64
+  -- proved in the file
+```
+
 ## Every definition the rules use
 
 A clause is one named condition or step of a rule, and a rule's shape gives the clauses it uses, in order, and the kind of line each stands on (`bind`, `test`, `note` or `done`). Below is every predicate, function, table and structure that a rule or a group of shared clauses mentions, as it is written in the library, found by following the rules' own references. How a rule is read (when it accepts, which clauses fail, the verdict) is defined once, for every rule, in `Codicil/Tree.lean`.
-
-### `Codicil/Families/Add.lean`
-
-<a id="Codicil.Add.kinds"></a>
-
-```lean
-/-- The types tracked by the CLI for two operands, if both have one. -/
-def kinds {Ty : Type} (kind : Ty → Option Kind) (value1 value2 : Ty) : Option (Kind × Kind) :=
-  match kind value1, kind value2 with
-  | some k1, some k2 => some (k1, k2)
-  | _, _ => none
-```
 
 ### `Codicil/Families/Call.lean`
 
@@ -4236,6 +4892,29 @@ def thisAssignable {Ty : Type} (VA : Ty → Ty → Prop) [DecidableRel VA] (m : 
   match m.this, actuals.head? with
   | some tt, some a => decide (VA a tt)
   | _, _ => true
+```
+
+### `Codicil/Families/Conv.lean`
+
+<a id="Codicil.Conv.Form"></a>
+
+```lean
+/-- The forms the rule covers: conv.i, conv.i8, conv.u, conv.u2 and conv.u8. -/
+inductive Form where
+  | i | i8 | u | u2 | u8
+  deriving DecidableEq, Repr
+```
+
+<a id="Codicil.Conv.destination"></a>
+
+```lean
+/-- The executable form of `Destination`. -/
+def destination : Form → ConvertRow × Ty
+  | .i => (.nativeInt, .integer .native false)
+  | .i8 => (.int64, .integer .w64 false)
+  | .u => (.nativeUnsignedInt, .integer .native true)
+  | .u2 => (.short, .integer .w16 true)
+  | .u8 => (.unsignedInt64, .integer .w64 true)
 ```
 
 ### `Codicil/Families/Ldind.lean`
@@ -4558,6 +5237,123 @@ abbrev Decision (p : Program) (rd : Reading) (src dst : Option Ty) :=
   ∀ (x : {t // t ∈ src}) (y : {t // t ∈ dst}), Decidable (VerifierIn p rd x.val y.val)
 ```
 
+### `Codicil/Families/Numeric.lean`
+
+<a id="Codicil.Numeric.int32"></a>
+
+```lean
+/-- int32, as a type on the stack. -/
+abbrev int32 : Ty := .integer .w32 false
+```
+
+<a id="Codicil.Numeric.int64"></a>
+
+```lean
+/-- int64, as a type on the stack. -/
+abbrev int64 : Ty := .integer .w64 false
+```
+
+<a id="Codicil.Numeric.nativeInt"></a>
+
+```lean
+/-- native int, as a type on the stack. -/
+abbrev nativeInt : Ty := .integer .native false
+```
+
+<a id="Codicil.Numeric.KindOf"></a>
+
+```lean
+/-- `KindOf t k`: for the operand type tables, a value of type `t` is one of the type `k` "as
+tracked by the CLI" (§III.1.5, paragraph 1).
+
+* An integer type has the kind of its size: int32 for one of 1, 2 or 4 bytes, int64 for one of 8,
+  native int for one of native size, signed or not. "the CLI makes no distinction between signed
+  and unsigned integers on the stack" (§III.1.5). `bool` and `char` are int32: "For the purpose of
+  stack operations the bool (§III.1.1.2) and char types are treated as unsigned 1-byte and 2-byte
+  integers respectively" (§III.1.1.1). An enumeration has the kind of its underlying type.
+* An unmanaged pointer type is a native int (finding F-122).
+* `float32`, `float64` and F are F.
+* A managed pointer is a &, and a controlled-mutability managed pointer is one too; a clause of
+  its own rejects it, where a table admits a &.
+* The null type, the boxed form of a type that has one, and the reference types are O.
+
+No other type has a kind. Of those the stack can hold, they are the method pointers (finding
+F-121), the generic parameters (finding F-129), and the user-defined value types and the typed
+reference (finding F-007). -/
+def KindOf (t : Ty) (k : Kind) : Prop :=
+  match k with
+  | .int32 =>
+    ∃ v, Underlying t v ∧ (v = .boolean ∨ v = .character ∨
+      ∃ u, v = .integer .w8 u ∨ v = .integer .w16 u ∨ v = .integer .w32 u)
+  | .int64 => ∃ u, Underlying t (.integer .w64 u)
+  | .nativeInt => (∃ u, Underlying t (.integer .native u)) ∨ ∃ v, t = .unmanaged v
+  | .float => t = .f32 ∨ t = .f64 ∨ t = .floating
+  | .managed => ∃ v, t = .byref v ∨ t = .controlled v
+  | .object => t = .null ∨ (∃ v, t = .boxed v ∧ HasBoxedForm v) ∨ Reference t
+```
+
+<a id="Codicil.Numeric.kindOf"></a>
+
+```lean
+/-- The executable form of `KindOf`. -/
+def kindOf (t : Ty) : Option Kind :=
+  match t with
+  | .integer .w8 _ | .integer .w16 _ | .integer .w32 _ => some .int32
+  | .integer .w64 _ => some .int64
+  | .integer .native _ => some .nativeInt
+  | .boolean | .character | .boolEnum _ | .charEnum _ => some .int32
+  | .enumeration _ .w8 _ | .enumeration _ .w16 _ | .enumeration _ .w32 _ => some .int32
+  | .enumeration _ .w64 _ => some .int64
+  | .enumeration _ .native _ => some .nativeInt
+  | .unmanaged _ => some .nativeInt
+  | .f32 | .f64 | .floating => some .float
+  | .byref _ => some .managed
+  | .controlled _ => some .managed
+  | .null => some .object
+  | .boxed v => if hasBoxedForm v then some .object else none
+  | t => if reference t then some .object else none
+```
+
+<a id="Codicil.Numeric.kindsOf"></a>
+
+```lean
+/-- The executable form of `KindsOf`. -/
+def kindsOf (value1 value2 : Ty) : Option (Kind × Kind) :=
+  match kindOf value1, kindOf value2 with
+  | some a, some b => some (a, b)
+  | _, _ => none
+```
+
+<a id="Codicil.Numeric.explicitAddress"></a>
+
+```lean
+/-- The executable form of `ExplicitAddress`. -/
+def explicitAddress : Ty → Bool
+  | .unmanaged _ => true
+  | _ => false
+```
+
+<a id="Codicil.Numeric.stackType"></a>
+
+```lean
+/-- The executable form of `StackType`. -/
+def stackType : Kind → Option Ty
+  | .int32 => some int32
+  | .int64 => some int64
+  | .nativeInt => some nativeInt
+  | .float => some .floating
+  | .managed => none
+  | .object => none
+```
+
+<a id="Codicil.Numeric.white"></a>
+
+```lean
+/-- The executable form of `White`. -/
+def white (box : NumericBox) : Option Ty :=
+  if box.shaded then none else stackType box.result
+```
+
 ### `Codicil/Groups/Calls.lean`
 
 <a id="Codicil.Calls.Callee"></a>
@@ -4720,7 +5516,6 @@ inductive Prefix where
 the same value: `ldloc.0`, `ldloc.s 0` and `ldloc 0` are all `ldloc 0`. -/
 inductive Op where
   | ldloc (index : Nat)
-  | add
   | call (token : Nat)
   | callvirt (token : Nat)
   | leave (target : Nat)
@@ -4938,70 +5733,278 @@ def Succ.branchTo {Ty : Type} (target : Nat) (s : State Ty) : Succ Ty := ⟨none
 
 ### `Codicil/Tables/Numeric.lean`
 
-<a id="Codicil.Num"></a>
+<a id="Codicil.Numeric.Kind"></a>
 
 ```lean
-/-- The numeric types "tracked by the CLI" (§III.1.5, paragraph 1). -/
-inductive Num where
-  | int32 | int64 | nativeInt | F
-  deriving DecidableEq, Repr
-```
-
-<a id="Codicil.Kind"></a>
-
-```lean
-/-- The six types "tracked by the CLI" (§III.1.5, paragraph 1): the row and
-column headings of the operand type tables. `byref` is the tables' `&` and `obj`
-their `O`. -/
+/-- "The types tracked by the CLI are: int32, int64, native int, F, O, and &." (§III.1.5,
+paragraph 1). They are the headings of the rows and columns of the tables. `float` is the
+tables' F, `managed` their & and `object` their O. -/
 inductive Kind where
-  | num (n : Num) | byref | obj
+  | int32 | int64 | nativeInt | float | managed | object
   deriving DecidableEq, Repr
 ```
 
-<a id="Codicil.Cell"></a>
+<a id="Codicil.Numeric.BinaryOp"></a>
 
 ```lean
-/-- A cell of an operand type table. -/
-inductive Cell where
-  /-- The cell holds a result type and is not shaded. -/
-  | verifiable (result : Num)
-  /-- The cell is shaded: "a CIL instruction that is not verifiable". -/
-  | unverifiable
-  /-- The cell is marked ✗, or lists instructions that do not include this one. -/
-  | invalid
+/-- The instructions Table III.2 is for: "Table III.2 shows the result type for A op B—where
+op is add, div, mul, rem, or sub" (§III.1.5, paragraph 2). -/
+inductive BinaryOp where
+  | add | div | mul | rem | sub
   deriving DecidableEq, Repr
 ```
 
-<a id="Codicil.Cell.valid?"></a>
+<a id="Codicil.Numeric.NumericBox"></a>
 
 ```lean
-/-- What a cell gives an instruction. A cell that holds a result type `r` and is
-not shaded gives `some (some r)`. A shaded cell admits the instruction and holds
-no result type that verification uses: it gives `some none`. A cell that is
-marked ✗, or that does not admit the instruction, gives `none`. -/
-def Cell.valid? : Cell → Option (Option Num)
-  | .verifiable r => some (some r)
-  | .unverifiable => some none
-  | .invalid => none
+/-- A box of Table III.2 that is not marked ✗: the result type; the instructions the box is
+restricted to, or `none` for a box "holding simply a result type", which applies "to all five
+instructions"; and whether it is shaded. No box of the table has a footnote. -/
+structure NumericBox where
+  result : Kind
+  only : Option (List BinaryOp) := none
+  shaded : Bool := false
+  deriving DecidableEq, Repr
 ```
 
-<a id="Codicil.addCell"></a>
+<a id="Codicil.Numeric.binaryTable"></a>
 
 ```lean
-/-- Table III.2 as a function, for `add`. Every cell not listed is marked ✗ or
-admits only another instruction. -/
-def addCell : Kind → Kind → Cell
-  | .num .int32,     .num .int32     => .verifiable .int32
-  | .num .int32,     .num .nativeInt => .verifiable .nativeInt
-  | .num .int32,     .byref          => .unverifiable
-  | .num .int64,     .num .int64     => .verifiable .int64
-  | .num .nativeInt, .num .int32     => .verifiable .nativeInt
-  | .num .nativeInt, .num .nativeInt => .verifiable .nativeInt
-  | .num .nativeInt, .byref          => .unverifiable
-  | .num .F,         .num .F         => .verifiable .F
-  | .byref,          .num .int32     => .unverifiable
-  | .byref,          .num .nativeInt => .unverifiable
-  | _,               _               => .invalid
+/-- Table III.2 as a function, box by box. -/
+def binaryTable : Kind → Kind → Option NumericBox
+  | .int32, .int32 => some { result := .int32 }
+  | .int32, .nativeInt => some { result := .nativeInt }
+  | .int32, .managed => some { result := .managed, only := some [.add], shaded := true }
+  | .int64, .int64 => some { result := .int64 }
+  | .nativeInt, .int32 => some { result := .nativeInt }
+  | .nativeInt, .nativeInt => some { result := .nativeInt }
+  | .nativeInt, .managed => some { result := .managed, only := some [.add], shaded := true }
+  | .float, .float => some { result := .float }
+  | .managed, .int32 => some { result := .managed, only := some [.add, .sub], shaded := true }
+  | .managed, .nativeInt => some { result := .managed, only := some [.add, .sub], shaded := true }
+  | .managed, .managed => some { result := .nativeInt, only := some [.sub], shaded := true }
+  | _, _ => none
+```
+
+<a id="Codicil.Numeric.NumericBox.admits"></a>
+
+```lean
+/-- The executable form of `NumericBox.Admits`. -/
+def NumericBox.admits (box : NumericBox) (op : BinaryOp) : Bool :=
+  match box.only with
+  | none => true
+  | some ops => ops.contains op
+```
+
+<a id="Codicil.Numeric.binaryFor"></a>
+
+```lean
+/-- The executable form of `BinaryFor`. -/
+def binaryFor (op : BinaryOp) (a b : Kind) : Option NumericBox :=
+  match binaryTable a b with
+  | none => none
+  | some box => if box.admits op then some box else none
+```
+
+<a id="Codicil.Numeric.CompareOp"></a>
+
+```lean
+/-- The instructions Table III.4 is for: "Used for beq, beq.s, bge, bge.s, bge.un, bge.un.s,
+bgt, bgt.s, bgt.un, bgt.un.s, ble, ble.s, ble.un, ble.un.s, blt, blt.s, blt.un, blt.un.s,
+bne.un, bne.un.s, ceq, cgt, cgt.un, clt, clt.un." (§III.1.5) -/
+inductive CompareOp where
+  | beq | beq_s | bge | bge_s | bge_un | bge_un_s | bgt | bgt_s | bgt_un | bgt_un_s
+  | ble | ble_s | ble_un | ble_un_s | blt | blt_s | blt_un | blt_un_s | bne_un | bne_un_s
+  | ceq | cgt | cgt_un | clt | clt_un
+  deriving DecidableEq, Repr
+```
+
+<a id="Codicil.Numeric.CompareBox"></a>
+
+```lean
+/-- A box of Table III.4 that is not marked ✗: the instructions it lists, or `none` for the
+check mark ("Boxes marked ✓ indicate that all instructions are valid for that combination of
+operand types"); its footnote mark; and whether it is shaded.
+
+"beq[.s]" stands for `beq` and `beq.s`, and "bne.un[.s]" for `bne.un` and `bne.un.s`: "The
+notation “[.s]” means both the long and short forms of these instructions." (§I.12.1.4) -/
+structure CompareBox where
+  only : Option (List CompareOp) := none
+  footnote : Option Nat := none
+  shaded : Bool := false
+  deriving DecidableEq, Repr
+```
+
+<a id="Codicil.Numeric.equalityOps"></a>
+
+```lean
+/-- The instructions that every box of Table III.4 with a list lists: "beq[.s], bne.un[.s],
+ceq". -/
+def equalityOps : List CompareOp := [.beq, .beq_s, .bne_un, .bne_un_s, .ceq]
+```
+
+<a id="Codicil.Numeric.comparisonTable"></a>
+
+```lean
+/-- Table III.4 as a function, box by box. -/
+def comparisonTable : Kind → Kind → Option CompareBox
+  | .int32, .int32 => some {}
+  | .int32, .nativeInt => some {}
+  | .int64, .int64 => some {}
+  | .nativeInt, .int32 => some {}
+  | .nativeInt, .nativeInt => some {}
+  | .nativeInt, .managed => some { only := some equalityOps, shaded := true }
+  | .float, .float => some {}
+  | .managed, .nativeInt => some { only := some equalityOps, shaded := true }
+  | .managed, .managed => some { footnote := some 1 }
+  | .object, .object => some { only := some equalityOps, footnote := some 2 }
+  | _, _ => none
+```
+
+<a id="Codicil.Numeric.CompareBox.admits"></a>
+
+```lean
+/-- The executable form of `CompareBox.Admits`. -/
+def CompareBox.admits (box : CompareBox) (op : CompareOp) : Bool :=
+  match box.only with
+  | none => true
+  | some ops => ops.contains op || (box.footnote == some 2 && op == .cgt_un)
+```
+
+<a id="Codicil.Numeric.compareFor"></a>
+
+```lean
+/-- The executable form of `CompareFor`. -/
+def compareFor (op : CompareOp) (a b : Kind) : Option CompareBox :=
+  match comparisonTable a b with
+  | none => none
+  | some box => if box.admits op then some box else none
+```
+
+<a id="Codicil.Numeric.integerTable"></a>
+
+```lean
+/-- Table III.5 as a function, box by box. -/
+def integerTable : Kind → Kind → Option Kind
+  | .int32, .int32 => some .int32
+  | .int32, .nativeInt => some .nativeInt
+  | .int64, .int64 => some .int64
+  | .nativeInt, .int32 => some .nativeInt
+  | .nativeInt, .nativeInt => some .nativeInt
+  | _, _ => none
+```
+
+<a id="Codicil.Numeric.shiftTable"></a>
+
+```lean
+/-- Table III.6 as a function, box by box. -/
+def shiftTable : Kind → Kind → Option Kind
+  | .int32, .int32 => some .int32
+  | .int32, .nativeInt => some .int32
+  | .int64, .int32 => some .int64
+  | .int64, .nativeInt => some .int64
+  | .nativeInt, .int32 => some .nativeInt
+  | .nativeInt, .nativeInt => some .nativeInt
+  | _, _ => none
+```
+
+<a id="Codicil.Numeric.ConvertRow"></a>
+
+```lean
+/-- The rows of Table III.8, "Convert-To", as printed: `short` is "int8, unsigned int8, int16,
+unsigned int16", `word` is "int32, unsigned int32", and `floats` is "All Float Types". -/
+inductive ConvertRow where
+  | short | word | int64 | unsignedInt64 | nativeInt | nativeUnsignedInt | floats
+  deriving DecidableEq, Repr
+```
+
+<a id="Codicil.Numeric.ConvertAction"></a>
+
+```lean
+/-- What the boxes of Table III.8 say: "Truncate", "Nop", "Sign extend", "Zero extend",
+"Truncate to zero", "Stop GC tracking", "To Float" and "Change precision". -/
+inductive ConvertAction where
+  | truncate | nop | signExtend | zeroExtend | truncateToZero | stopGCTracking | toFloat
+  | changePrecision
+  deriving DecidableEq, Repr
+```
+
+<a id="Codicil.Numeric.ConvertBox"></a>
+
+```lean
+/-- A box of Table III.8 that is not marked ✗: what it says, its footnote mark, and whether it
+is shaded. -/
+structure ConvertBox where
+  action : ConvertAction
+  footnote : Option Nat := none
+  shaded : Bool := false
+  deriving DecidableEq, Repr
+```
+
+<a id="Codicil.Numeric.truncateBox"></a>
+
+```lean
+/-- "Truncate", with the mark 1. -/
+def truncateBox : Option ConvertBox := some { action := .truncate, footnote := some 1 }
+```
+
+<a id="Codicil.Numeric.toZeroBox"></a>
+
+```lean
+/-- "Truncate to zero", with the mark 2. -/
+def toZeroBox : Option ConvertBox := some { action := .truncateToZero, footnote := some 2 }
+```
+
+<a id="Codicil.Numeric.stopGCBox"></a>
+
+```lean
+/-- "Stop GC tracking", shaded. -/
+def stopGCBox : Option ConvertBox := some { action := .stopGCTracking, shaded := true }
+```
+
+<a id="Codicil.Numeric.conversionTable"></a>
+
+```lean
+/-- Table III.8 as a function, box by box. -/
+def conversionTable : ConvertRow → Kind → Option ConvertBox
+  | .short, .int32 => truncateBox
+  | .short, .int64 => truncateBox
+  | .short, .nativeInt => truncateBox
+  | .short, .float => toZeroBox
+  | .word, .int32 => some { action := .nop }
+  | .word, .int64 => truncateBox
+  | .word, .nativeInt => truncateBox
+  | .word, .float => toZeroBox
+  | .int64, .int32 => some { action := .signExtend }
+  | .int64, .int64 => some { action := .nop }
+  | .int64, .nativeInt => some { action := .signExtend }
+  | .int64, .float => toZeroBox
+  | .int64, .managed => stopGCBox
+  | .int64, .object => stopGCBox
+  | .unsignedInt64, .int32 => some { action := .zeroExtend }
+  | .unsignedInt64, .int64 => some { action := .nop }
+  | .unsignedInt64, .nativeInt => some { action := .zeroExtend }
+  | .unsignedInt64, .float => toZeroBox
+  | .unsignedInt64, .managed => stopGCBox
+  | .unsignedInt64, .object => stopGCBox
+  | .nativeInt, .int32 => some { action := .signExtend }
+  | .nativeInt, .int64 => truncateBox
+  | .nativeInt, .nativeInt => some { action := .nop }
+  | .nativeInt, .float => toZeroBox
+  | .nativeInt, .managed => stopGCBox
+  | .nativeInt, .object => stopGCBox
+  | .nativeUnsignedInt, .int32 => some { action := .zeroExtend }
+  | .nativeUnsignedInt, .int64 => truncateBox
+  | .nativeUnsignedInt, .nativeInt => some { action := .nop }
+  | .nativeUnsignedInt, .float => toZeroBox
+  | .nativeUnsignedInt, .managed => stopGCBox
+  | .nativeUnsignedInt, .object => stopGCBox
+  | .floats, .int32 => some { action := .toFloat }
+  | .floats, .int64 => some { action := .toFloat }
+  | .floats, .nativeInt => some { action := .toFloat }
+  | .floats, .float => some { action := .changePrecision, footnote := some 3 }
+  | .short, .managed | .short, .object | .word, .managed | .word, .object => none
+  | .floats, .managed | .floats, .object => none
 ```
 
 ### `Codicil/Types/Functions.lean`
@@ -5725,6 +6728,31 @@ def BoxableValue : Ty → Prop
 def boxableValue : Ty → Bool
   | .typedref => false
   | t => valueType t
+```
+
+<a id="Codicil.Types.HasBoxedForm"></a>
+
+```lean
+/-- The types whose boxed form is defined: "For every value type, the CTS defines a
+corresponding reference type called the boxed type" (§I.8.2.4, paragraph 1), and
+"This notion of boxed type is extended to generic parameters" (§III.1.8.1.1). By the
+ruling on finding F-033 (R-002) no other type has a boxed form, and a typed reference,
+although it is a value type, has none either (`BoxableValue`).
+
+This is not the standard's notion of a *boxable* type, the types the box instruction
+can be applied to (§I.8.2.4): that includes the reference types other than managed
+pointers, whose boxing gives the same type (§III.4.1). -/
+def HasBoxedForm (t : Ty) : Prop := BoxableValue t ∨ ∃ x, t = .param x
+```
+
+<a id="Codicil.Types.hasBoxedForm"></a>
+
+```lean
+/-- The executable form of `HasBoxedForm`. -/
+def hasBoxedForm (t : Ty) : Bool :=
+  boxableValue t || match t with
+    | .param _ => true
+    | _ => false
 ```
 
 <a id="Codicil.Types.UnmanagedReading"></a>

@@ -59,6 +59,8 @@ ruling is recorded as a divergence; it does not change the ruling by itself.
 | [OR-019](requests/OR-019.md) | F-104, F-108, F-110 and F-117 | Before the base constructor is called, may `this` be copied, discarded or stored, or its argument slot be written or have its address taken? |
 | [OR-020](requests/OR-020.md) | F-102 | In a virtual method of a value type, is argument 0 a managed pointer to the value or its boxed form? |
 | [OR-021](requests/OR-021.md) | F-011 | May the address of a local of unmanaged pointer type be stored to a local whose type is a managed pointer to that type, or a managed pointer to `native int`? |
+| [OR-022](requests/OR-022.md) | F-120 | Before the base constructor is called, may `this` be compared with null by `ceq`? |
+| [OR-023](requests/OR-023.md) | F-121 | May a method pointer be compared, added to or converted, as a `native int` may? |
 
 ## Findings without a request
 
@@ -87,3 +89,12 @@ ruling is recorded as a divergence; it does not change the ruling by itself.
   F-111, F-112, F-113, F-114, F-116, F-118 and F-119. Requests are still to be
   written. The readings of F-101 and F-109 differ only in the kind of rejection.
   F-113 is about values and changes no verdict.
+- **The other findings of the numeric instructions,** F-122 to F-139. The case of OR-016
+  bears on F-123 as well as on F-011. For the rest:
+  - F-122, F-126, F-127, F-128 and F-129: requests are still to be written. The readings of
+    F-122 differ only where a reading of F-011 keeps an unmanaged pointer type on the stack.
+  - F-124, F-125, F-130 and F-131: requests are still to be written. The readings of each
+    differ only in the kind of rejection.
+  - F-134, F-135 and F-136 are about instructions that have no rule yet.
+  - F-132, F-133, F-137, F-138 and F-139: no clause cites them, and the effect of their other
+    readings on a verdict is not established.

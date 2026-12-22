@@ -15,13 +15,13 @@
 > clauses fail, the verdict, the executable checker, and the proofs that these agree
 > are all defined **once**, for every rule. An author writes a clause table, a rule
 > of about seven lines and its *shape* (the rule's lines with the conditions and the
-> result left out), and no proof that the checker agrees with the rule. Seven worked
+> result left out), and no proof that the checker agrees with the rule. Six worked
 > rule families show the format, one of them for a prefix that changes what its
 > instruction requires. **Status: the design was approved by the maintainer on
 > 2026-12-20, with changes required before the rules for the first slice of
 > instructions are written.** Those changes have now been made, one of them only in
 > part, and the maintainer approved them on 2026-12-20. The three conditions that the
-> maintainer set for writing those rules are met, and two of six batches of them are
+> maintainer set for writing those rules are met, and three of six batches of them are
 > written ([`process.md`](process.md), section 7). Section 14 gives the decisions and says
 > where each change is.
 
@@ -315,27 +315,31 @@ not rulings. Their text is `Convention.statement` in `Codicil/Source.lean`.
 
 ## 7. Named predicates, functions and tables
 
-Much of the reading sits in what the conditions mention: `addCell` is Table III.2,
+Much of the reading sits in what the conditions mention: `binaryTable` is Table III.2,
 `SrcProtected` is a rule of §I.12.4.2.8.2.8. Each family page prints, for each clause,
 the Lean line that states it, and then the rule as written and the definitions it uses,
 found by following the rule's own references. Each group page lists the definitions
 its lines use. [`generated/definitions.md`](generated/definitions.md) prints each of
 these definitions as it is written. Among them are the definitions in
 `Codicil/Instr.lean` that give the conditions of the prefix lines; the page of the
-prefix group lists them. A *shared definition*, such as `addCell`, is also recorded
+prefix group lists them. A *shared definition*, such as `binaryTable`, is also recorded
 with the places in the sources it is written from, and the same page lists those
 places. A shared definition may also record the findings its statement depends on,
 what a failure of the condition makes the code, and what it leaves out. The
 definitions of the types, the type relations, the merge and exception handling, which
 two blind authors drafted, are recorded in this way. The rules for the loads and stores
-use those on the types and the type relations. No rule yet uses the merge or those on
+use those on the types and the type relations. The rules for the numeric instructions use
+those on the types. No rule yet uses the merge or those on
 exception handling.
 A declaration added to them afterwards, to carry out a decision of the maintainer, is
 recorded as written by one author, and its entry on the definitions page says so.
 
 Each predicate over the exception table is written twice, as a proposition and as a
-function to `Bool`, with a proof that the two agree. So are Table III.2 for `add`
-(the relations `AddResult` and `AddShaded`, and the function `addCell`), the reading
+function to `Bool`, with a proof that the two agree. So are the five operand type tables in
+`Codicil/Tables/Numeric.lean`: for Table III.2, the relation `BinaryTable`, row by row as
+printed, and the function `binaryTable`, box by box. So are the reading of Tables III.2 and
+III.4 for one instruction (`BinaryFor` and `binaryFor`, `CompareFor` and `compareFor`), the
+kind of a type, which says which row and column it takes (`KindOf` and `kindOf`), the reading
 of the stack (`PopsN` and `popN`, `PopsCall` and `popCall`), and the predicates of
 `ldind` and of the rules for calls. The type relations will be delivered in the same
 way.
@@ -403,7 +407,7 @@ unverifiable by `callvirt.this`, and `constrained. callvirt` is accepted.
 
 Which operation a prefix may stand on, and how prefixes combine, are ordinary clauses
 of the prefix lines: `prefixes.permitted.constrained` requires that the instruction be
-a `callvirt`, and fails for `constrained. add`; `prefixes.once.constrained` fails for a
+a `callvirt`, and fails for `constrained. ldloc.0`; `prefixes.once.constrained` fails for a
 doubled prefix; and `prefixes.together` fails, with `prefixes.permitted.volatile`, for
 `constrained. volatile. callvirt`. The examples in `Codicil/Instr.lean` check each of
 these, and that `volatile. constrained. callvirt` gives the same result.
@@ -563,7 +567,7 @@ proof that the checker agrees with a rule.
   must carry besides the stack.
 - **Controlled-mutability managed pointers.** §III.1.8.1.2.2 allows them only in
   certain operand positions. The placeholder types do not tell such a pointer from
-  another managed pointer, so the rules for `add`, `call`, `callvirt` and
+  another managed pointer, so the rules for `call`, `callvirt` and
   `constrained. callvirt` state no such condition.
 - **`leave` within a filter or handler.** The rule follows §I.12.4.2.8.2.8 alone, and
   accepts a `leave` within a filter, a fault handler or a finally handler when its
@@ -588,9 +592,9 @@ proof that the checker agrees with a rule.
 - **The blind authors see one worked family, `ldloc`.** Every worked instruction is in
   the first slice of instructions to be drafted. The two authors are given the format
   as `authoring/FORMAT.md` states it, the conventions in force and the `ldloc` family,
-  which is marked as not blind-authored. They are not given the other six worked
+  which is marked as not blind-authored. They are not given the other five worked
   families, the groups of shared clauses, the predicates and tables those use, their
-  examples or the findings they state. For those six families the worked rule is a
+  examples or the findings they state. For those five families the worked rule is a
   third draft when the two authors' drafts are reconciled, with the caveat that its
   author is also the reconciler; a difference from it is recorded like any other.
 
@@ -694,11 +698,11 @@ with them made.
   validity clause that needs a verifiability clause, with the reason (section 7).
 - *Helper definitions in two forms: made in part.* Decision 1 keeps "written twice and
   proved to agree" for every named predicate, table or function that a rule's
-  condition uses and that is more than a lookup of input data. The table `addCell` and the functions `popN` and `popCall` now have
+  condition uses and that is more than a lookup of input data. The operand type tables and the functions `popN` and `popCall` now have
   their second form and its proof (section 7). `volatileAllowed` and
   `constrainedCallvirt?` are replaced by `Op.volatileMayPrecede`,
   `Op.constrainedMayPrecede` and `Instr.base`, in `Codicil/Instr.lean`, which are each
-  written once. So are, among others, `kinds` in the rule for `add`, `thisCount` and
+  written once. So are, among others, `thisCount` and
   `arity` in the rule for `call`, and the functions on regions and entries in the rule
   for `leave`. The library does not record whether each of these is more than a lookup
   of input data.
