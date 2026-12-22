@@ -4,6 +4,7 @@ import Codicil.Tree
 import Codicil.State
 import Codicil.Stack
 import Codicil.Family
+import Codicil.Slice
 import Codicil.Unowned
 import Codicil.Tables.Numeric
 import Codicil.Exceptions.Findings
