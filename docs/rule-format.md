@@ -15,7 +15,7 @@
 > clauses fail, the verdict, the executable checker, and the proofs that these agree
 > are all defined **once**, for every rule. An author writes a clause table, a rule
 > of about seven lines and its *shape* (the rule's lines with the conditions and the
-> result left out), and no proof that the checker agrees with the rule. Eight worked
+> result left out), and no proof that the checker agrees with the rule. Seven worked
 > rule families show the format, one of them for a prefix that changes what its
 > instruction requires. **Status: the design was approved by the maintainer on
 > 2026-12-20, with changes required before the rules for the first slice of
@@ -98,16 +98,15 @@ reading classifies each condition as a matter of validity or of verifiability.
 
 ## 3. A rule is a clause tree
 
-From `Codicil/Families/Stloc.lean`:
+From `Codicil/Families/Ldloc.lean`:
 
 ```lean
-def rule {Ty : Type} (VerifierAssignableTo : Ty → Ty → Prop) [DecidableRel VerifierAssignableTo]
-    (locals : List Ty) (indx : Nat) (s : State Ty) : Rule Clause (Succ Ty) shape :=
+def rule {Ty : Type} (intermediate : Ty → Ty) (locals : List Ty) (localsInit : Bool)
+    (indx : Nat) (s : State Ty) : Rule Clause (Succ Ty) shape :=
   .test Clause.range (indx ≤ 65534) <|
-  .bind Clause.stack (top1 s.stack) fun (value, rest) =>
+  .test Clause.init (localsInit = true) <|
   .bind Clause.index locals[indx]? fun t =>
-  .test Clause.assignable (VerifierAssignableTo value t) <|
-  .done Clause.result (.fallThrough (s.withStack rest))
+  .done Clause.result (.fallThrough (s.push (intermediate t)))
 ```
 
 Read it from the top. There are four kinds of line:
@@ -119,9 +118,9 @@ Read it from the top. There are four kinds of line:
 | `.note c` | clause `c` always holds |
 | `.done c result` | clause `c` defines the result |
 
-So the rule above says: indx is at most 65534; the stack has a top item `value` over
-`rest`; local `indx` exists, with type `t`; `value` is verifier-assignable-to `t`; and
-the instruction falls through with the stack `rest`.
+So the rule above says: indx is at most 65534; the method's localsinit flag is set;
+local `indx` exists, with type `t`; and the instruction falls through with the
+intermediate type of `t` pushed on the stack.
 
 **What a clause needs is declared, and checked by Lean.** A clause *needs* every
 `bind` clause above it: it is checked only when all of them hold, because it may be
@@ -131,9 +130,8 @@ lines with the conditions and the result left out.
 ```lean
 def shape : Shape Clause :=
   .test .range <|
-  .bind .stack <|
+  .test .init <|
   .bind .index <|
-  .test .assignable <|
   .done .result
 ```
 
@@ -142,9 +140,9 @@ lines differ from its declared shape does not compile. The generated documentati
 prints, for each clause, the clauses it needs.
 
 Two `bind` lines are always ordered, so the later is recorded as needing the earlier
-even when the two are independent, as `stloc.index` and `stloc.stack` are. Here the
-only effect is on which failures are reported: on an empty stack, a missing local is
-not reported as well. In general, such a need cannot change a verdict without the
+even when the two are independent, as `stloc.stack` and `stloc.index` are in the rule
+for `stloc`. There the only effect is on which failures are reported: on an empty
+stack, a missing local is not reported as well. In general, such a need cannot change a verdict without the
 case being listed (section 5).
 
 **Successors.** The result gives the state on falling through, if the instruction can
@@ -189,19 +187,10 @@ instruction. Its agreement theorems for an instruction with its prefixes
 `accepted_not_failed`) are instances of the six above.
 
 A rule can still be restated in the classical form, premises over a conclusion, and
-the restatement proved. `Stloc.accepts_iff` does this for `stloc`:
-
-```lean
-theorem accepts_iff {Ty : Type} {VA : Ty → Ty → Prop} [DecidableRel VA] {locals : List Ty}
-    {indx : Nat} {s : State Ty} {σ : Succ Ty} :
-    (rule VA locals indx s).Accepts σ ↔
-      ∃ value rest t,
-        indx ≤ 65534
-        ∧ s.stack = value :: rest
-        ∧ locals[indx]? = some t
-        ∧ VA value t
-        ∧ σ = .fallThrough (s.withStack rest) := by
-```
+the restatement proved from `r.Accepts`. No rule in the library carries such a
+restatement at present. The lead's earlier rule for `stloc` had one, `accepts_iff`; it
+went when that rule was replaced by the rule reconciled from two authors' drafts
+([`docs/differences/loads-stores.md`](differences/loads-stores.md)).
 
 **What none of this proves.** Agreement shows that the checker computes what the
 rules say. It does not show that the rules say what the standard says. Nothing but
@@ -265,9 +254,10 @@ clause cites yet says why.
 that its failed clauses cite. An acceptance rests only on those findings, among the
 ones its rule's clauses cite, that have a reading which would reject. `Result.basis`
 gives the weakest ground among them: the text, a ruling, or a working choice. An
-accepted `ldloc` rests on no finding. An accepted `stloc` rests on F-021: under one
-reading of that finding, "match" is narrower than verifier-assignable-to, and some
-stores the rule accepts are invalid. An accepted `leave` rests on F-020 and F-005. An
+accepted `ldloc` rests on no finding. An accepted `stloc` rests on F-021 and F-111.
+Under one reading of F-021, "match" is narrower than verifier-assignable-to, and some
+stores the rule accepts are invalid. Under one reading of F-111, a managed pointer may
+not be copied into a local variable. An accepted `leave` rests on F-020 and F-005. An
 accepted `volatile. ldind.i4` rests on F-027, for the same kind of reason as `stloc`,
 and on F-011, whose other reading rejects some code that the working choice accepts
 (arithmetic on an unmanaged pointer). What an acceptance rests on is computed clause by
@@ -542,7 +532,7 @@ proof that the checker agrees with a rule.
   must carry besides the stack.
 - **Controlled-mutability managed pointers.** §III.1.8.1.2.2 allows them only in
   certain operand positions. The placeholder types do not tell such a pointer from
-  another managed pointer, so the rules for `stloc`, `add`, `call`, `callvirt` and
+  another managed pointer, so the rules for `add`, `call`, `callvirt` and
   `constrained. callvirt` state no such condition.
 - **`leave` within a filter or handler.** The rule follows §I.12.4.2.8.2.8 alone, and
   accepts a `leave` within a filter, a fault handler or a finally handler when its
@@ -567,9 +557,9 @@ proof that the checker agrees with a rule.
 - **The blind authors see one worked family, `ldloc`.** Every worked instruction is in
   the first slice of instructions to be drafted. The two authors are given the format
   as `authoring/FORMAT.md` states it, the conventions in force and the `ldloc` family,
-  which is marked as not blind-authored. They are not given the other seven worked
+  which is marked as not blind-authored. They are not given the other six worked
   families, the groups of shared clauses, the predicates and tables those use, their
-  examples or the findings they state. For those seven families the worked rule is a
+  examples or the findings they state. For those six families the worked rule is a
   third draft when the two authors' drafts are reconciled, with the caveat that its
   author is also the reconciler; a difference from it is recorded like any other.
 

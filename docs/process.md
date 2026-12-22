@@ -121,9 +121,42 @@ runs of one of the author processes, the text of the test that the sandbox runs 
 it starts was not saved. The advisor audited the full transcripts and request logs of
 those two runs instead, and found no access outside the folder and the toolchain.
 
-Each draft records how its author was confined. If an author reaches the network, or
-reads a file in neither its folder nor the Lean toolchain, its draft is discarded, the
-batch is drafted again by a fresh author, and the breach is recorded with the batch.
+The first two batches of step 4, `relations-decide` and `loads-stores`, were drafted in
+the same sandboxes. Every run saved the output of the test that the sandbox runs when it
+starts, and the advisor audited the records of all four runs. No run reached the network.
+None read a file outside its folder and the Lean toolchain, apart from the output of its
+own commands, which author 1's process had saved in the sandbox.
+
+In both of its runs, author 1 departed from the working rules that its prompt then gave.
+The prompt allowed shell commands only for building and for reading files, allowed no
+file to be written outside the author's folder, and said that a draft breaking a rule
+would be discarded.
+
+- Author 1 wrote and edited files of its draft with shell commands and scripts: about
+  forty commands in `relations-decide`, a handful in `loads-stores`.
+- In `relations-decide` it left a folder of test files beside its draft. Some of them
+  used a construct the library does not allow (`native_decide`). The check of the
+  working copy, described below, failed on that folder.
+- In each run it wrote one file in the sandbox's own temporary folder.
+- Its notes reported some of this and not all of it.
+
+The maintainer decided that both drafts stand. The confinement held, by enforcement, in
+every run. The test files are not part of the draft and are left out. Neither draft holds
+a construct the library does not allow. The prompt was changed afterwards. How an author
+writes its files is no longer a ground for discarding a draft, and the prompt asks an
+author to report every departure in its notes.
+
+Each draft records how its author was confined. A draft is discarded for what is enforced
+or checked, and for nothing else:
+
+- the author reached the network;
+- it read a file in neither its folder nor the Lean toolchain;
+- it changed a file it was given;
+- it left files other than its draft and its notes;
+- the draft uses a construct the library does not allow.
+
+The batch is then drafted again by a fresh author, and the breach is recorded with the
+batch.
 Where an author process keeps a log of the files it opened, a script checks every path
 in the log against the folder and the toolchain. That is a second check; the
 confinement rests on the sandbox.
@@ -248,7 +281,8 @@ specification library. Work on it starts when the first batch of rules for the f
 slice has been reconciled and the maintainer says so. It ships with milestone 2.
 
 **The batches of the first slice.** The rules for the first slice are to be drafted
-in six batches, each by two authors as in section 2. None has been started. The
+in six batches, each by two authors as in section 2. The first two have been drafted and
+reconciled. The other four have not been drafted. The
 maintainer decided on 2026-12-20 that the batches may start once three things are
 true:
 
@@ -263,13 +297,20 @@ true:
    (compatible-with, assignable-to and verifier-assignable-to) for a given program,
    with a proof that it agrees with the relations as the shared definitions state
    them. The rules need it for every condition that tests a relation, and so does the
-   command-line driver, so it comes before any batch of rules. The shared definitions
-   have only a checker of certificates today. If the relations cannot be decided for
-   every program, the batch says under what condition on a program's declarations the
-   procedure is complete, and that condition is listed with the conditions on the
-   input.
+   command-line driver, so it comes before any batch of rules. **Drafted and
+   reconciled:** [the differences](differences/relations-decide.md). The library keeps
+   both authors' procedures and one combined answer. All are proved sound, and none is
+   complete for every program. The conditions under which each is proved complete are not
+   conditions on a program's declarations. Whether the standard implies them is open, and
+   is listed with the conditions on the input
+   ([`shared-conditions.md`](shared-conditions.md), section 2.3).
 2. `loads-stores`: `ldarg`, `ldarga`, `starg`, `ldloc`, `ldloca`, `stloc`, the `ldc`
-   instructions, `ldnull`, `ldstr`, `dup`, `pop` and `nop`.
+   instructions, `ldnull`, `ldstr`, `dup`, `pop` and `nop`. **Drafted and reconciled,**
+   except `ldloc`, which is the example the authors are given:
+   [the differences](differences/loads-stores.md). Two questions are for the
+   maintainer to decide. The rule for an instruction with its prefixes (`Codicil/Instr.lean`) does
+   not yet include the twelve new families. They are stated over the shared definitions
+   on types, and that rule is still stated over any type of types.
 3. `numeric`: `add`, `sub`, `mul`, `and`, `or`, `xor`, `shl`, `ceq` and the `conv`
    instructions.
 4. `branches`: `br`, the conditional branches, `switch`, `ret`, `leave`, `throw`,

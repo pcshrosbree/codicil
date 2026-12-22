@@ -16,6 +16,16 @@ definitions (step 3 of the project), by the procedure in
 [`docs/process.md`](docs/process.md), section 3. The maintainer decides
 which readings to adopt.
 
+## Later batches
+
+This page is about the shared definitions (step 3). Each batch of rules after them has a
+page of its own under `docs/differences/`.
+
+| Batch | Page | Questions for the maintainer | State |
+|---|---|---|---|
+| `relations-decide` | [the two procedures that decide the relations on types](docs/differences/relations-decide.md) | None | Reconciled |
+| `loads-stores` | [the rules for twelve families of loads and stores](docs/differences/loads-stores.md) | A: what may be done with an uninitialized `this` (F-103, F-104, F-108, F-110, F-117). B: the type of `this` in a virtual method of a value type (F-102). | Reconciled. A and B are for the maintainer to decide; no decision yet. |
+
 ## The maintainer's decisions
 
 The maintainer decided on 2026-12-20. A decision that chooses a reading is a *ruling*
@@ -85,7 +95,9 @@ does not change the ruling by itself.
   written. Where a reading is recorded only in the text
   of its finding, the question says so. [The definitions
   page](docs/generated/definitions.md) lists each recorded definition with the passages it
-  rests on. None of the rules written so far uses these definitions yet.
+  rests on. When this page was written, no rule used these definitions. The rules for
+  the loads and stores now use those on types
+  ([`docs/differences/loads-stores.md`](docs/differences/loads-stores.md)).
 - **A convention, proposed.** In questions 2 and 10 the lead finds no ground in the
   text for preferring a reading. After question 10 the lead proposes a third working
   convention for such cases, where one reading accepts more than the other: take the

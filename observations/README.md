@@ -56,6 +56,8 @@ ruling is recorded as a divergence; it does not change the ruling by itself.
 | [OR-016](requests/OR-016.md) | F-011 | Is adding an integer to a value loaded from a location of unmanaged pointer type verifiable? |
 | [OR-017](requests/OR-017.md) | F-030 (ruled, R-001) | Is a vector verifier-assignable-to a general array of rank 1, or the reverse? |
 | [OR-018](requests/OR-018.md) | F-044 | Which parts of the calling convention are compared between two method pointer types? |
+| [OR-019](requests/OR-019.md) | F-104, F-108, F-110 and F-117 | Before the base constructor is called, may `this` be copied, discarded or stored, or its argument slot be written or have its address taken? |
+| [OR-020](requests/OR-020.md) | F-102 | In a virtual method of a value type, is argument 0 a managed pointer to the value or its boxed form? |
 
 ## Findings without a request
 
@@ -77,5 +79,10 @@ ruling is recorded as a divergence; it does not change the ruling by itself.
   so no method that separates their readings can be written yet with instructions that
   have rules.
 - **The other findings of the shared definitions,** F-029 to F-050 apart from F-030
-  and F-044, and F-062 to F-080. No rule uses the shared definitions yet. Requests
+  and F-044, and F-062 to F-080. The rules for the loads and stores use the
+  definitions on types, and no rule uses those on exception handling yet. Requests
   for the findings whose readings differ on valid code are still to be written.
+- **The other findings of the loads and stores:** F-101, F-105, F-106, F-107, F-109,
+  F-111, F-112, F-113, F-114, F-116, F-118 and F-119. Requests are still to be
+  written. The readings of F-101 and F-109 differ only in the kind of rejection.
+  F-113 is about values and changes no verdict.

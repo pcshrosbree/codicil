@@ -99,6 +99,11 @@ condition of section 2.1 reads. The fourth and the fifth are about the declarati
 that the shared definitions read. The library takes what they say as given and does not
 check it.
 
+The next four rows come from the rules for the loads and stores. The bound on an argument
+index is met before the checker starts, like the first two conditions. The other three
+are about inputs that those rules are given and do not check. The last row is an open
+question, not a condition.
+
 | Condition | Where the standard states it | The text's word |
 |---|---|---|
 | The code of a method is a sequence of whole instructions. | §III.1.7.1: "It is invalid for the instruction block (as" | invalid |
@@ -106,6 +111,11 @@ check it.
 | A method with a tiny header uses at most 8 stack entries. | §II.25.4.2: "The operand stack shall be no bigger than 8 entries" | shall. For such a method, 8 is the limit on the depth of the stack in section 2.1. |
 | The base class and the interfaces of an instantiated generic type are given with the generic arguments already substituted for the parameters of its declaration. | §I.8.7, the definitions of the direct base class (rule 3) and of the interfaces directly implemented (rule 1): "replaced by the corresponding T1,...,Tn" | a definition, not a requirement. `Program.extendsAt` and `Program.implementsAt` in `Codicil/Types/Types.lean` hold the substituted types; the library does not carry out or check the substitution. |
 | A generic type that declares a covariant or contravariant parameter is an interface or a delegate type, and its declaration is valid in the sense of §II.9.7. | §II.9.7: "is valid if G is an interface or delegate type, and each of the following holds"; the augments document, under "Static Interface Methods", amends the list that follows | a definition of "valid". `Program.variance` in `Codicil/Types/Types.lean` holds the declared variance of each parameter; the library does not check that the declaration is valid. |
+| An argument index is at most 65535, which is what its encoding holds. | §III.3.38, §III.3.39 and §III.3.61, the tables of forms: `<unsigned int16>` for the long form, `<unsigned int8>` for the short form | a matter of the encoding. These sections set no lower limit, unlike those on local variables. So the rules for `ldarg`, `ldarga` and `starg` state no range. |
+| A declared argument or local variable never has a type that can occur only on the stack: a controlled-mutability managed pointer, the null type or a boxed type. | §III.1.8.1.2.3, the note after the rules: "types that can occur only on the stack, namely boxed types, controlled-mutability managed pointer types, and the null type" | said in a note. The types of the arguments and of the local variables are inputs of the rules, and no rule checks this. Finding F-102 asks whether `this` is an exception. |
+| The input says which tokens are valid string literal tokens. | §III.4.16: "Correct CIL requires that string is a valid string literal metadata token." | "Correct CIL requires" it. The rule for `ldstr` tests the token against this input, and does not look into the heap. Finding F-119 asks whether a token with offset 0 is one; the working choice is that it is not. |
+| The list of the types of a method's arguments is given, with `this` first for an instance method, and with the fixed arguments only for a method with a variable-length argument list. | §III.3.38: "as specified by the current method’s signature"; §III.3.19: "the arg0 parameter/this pointer is accessed as argument 0"; §I.12.3.2.3: "only these can be accessed directly using the ldarg, starg, and ldarga instructions" | a description. For a virtual method of a value type the standard gives two answers for the type of `this`. Finding F-102 records the conflict; under its working choice the list holds a managed pointer to the value type. |
+| **Open:** whether the standard's requirements on declarations imply the conditions under which the procedures of `Codicil/Types/Decide.lean` are proved complete. | §I.8.9.9: "The graph of the inherits-relation shall form a singly rooted tree with System.Object at the base"; §II.9.1: "there shall be no cycles in the inheritance/interface hierarchy"; §II.9.2: "Each type definition shall generate a finite instantiation closure." | shall, of declarations. `Program` in `Codicil/Types/Types.lean` holds functions and not declarations, so the link cannot be stated yet ([the differences of that batch](differences/relations-decide.md)). |
 
 ## 3. What a verifier must know besides the stack
 
@@ -122,6 +132,17 @@ locals have been assigned.
 | Which local variables have been assigned. | §III.1.8.1.1: "a CLI might optionally choose to perform definite-assignment analysis" | The analysis is optional. Without it, a verifiable method has all its locals initialised on entry, and nothing about assignment is tracked for each local. |
 
 Each open point will be a finding when the clauses that read the state are written.
+
+The rules for the loads and stores already read the first of these. The state does not
+carry it, so they take two marks as input (§III.1.8.1.4):
+
+- that argument 0 is an uninitialized `this`, read by `ldarga` and `starg`;
+- that the value on top of the stack is an uninitialized `this`, read by `starg`,
+  `stloc`, `dup` and `pop`.
+
+The judgment on a whole method, which is not written yet, is to supply them. What these
+instructions may do with an uninitialized `this` is a question for the maintainer
+([the differences of that batch](differences/loads-stores.md), question A).
 
 ### 3.2 What is part of a stack item's type
 

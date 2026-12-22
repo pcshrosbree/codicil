@@ -300,7 +300,7 @@ May starg 0 replace this before the base class constructor has been called? §II
 
 **About.** §III.3.61, Correctness, sentence 2; §III.3.61, Description, paragraph 1, sentence 2; §III.3.61, Verifiability; §I.8.3.1, sentence 1; §III.1.5, paragraph 1; §III.1.6, paragraph 2, and Table III.9 (informative), printed pages 305 and 306; Augments, Implict argument coercion rules, “Implict argument coercion rules”, amending §III.1.6
 
-The Correctness paragraph of starg says: "In addition to the stores allowed by Verified CIL, Correct CIL also allows a native int to be stored as a byref (&)". Does that close the set of correct stores, so that any other store of a value not verifier-assignable-to the argument's type is invalid? Or does it only say of one case that it is correct, and leave every other mismatch unverifiable? Table III.9, for the implicit starg of a call, marks most mismatched pairs as invalid and shades, as not verifiable, only the native int passed to a byref. The table is informative, and the augments document says that §III.1.6 does not match existing practice. Finding F-001 asks the same of the parallel sentence on call, and its working choice is the other reading: a wrong argument makes a call unverifiable. The two sentences differ in their opening words, "In addition to the stores allowed by Verified CIL" here and "Unlike Verified CIL" for call. Whether that can carry the difference is open, and the two findings should be ruled on together.
+The Correctness paragraph of starg says: "In addition to the stores allowed by Verified CIL, Correct CIL also allows a native int to be stored as a byref (&)". Does that close the set of correct stores, so that any other store of a value not verifier-assignable-to the argument's type is invalid? Or does it only say of one case that it is correct, and leave every other mismatch unverifiable? Table III.9, for the implicit starg of a call, marks most mismatched pairs as invalid and shades, as not verifiable, only the native int passed to a byref. The table is informative, and the augments document says that §III.1.6 does not match existing practice. Finding F-001 asks the same of the parallel sentences on call and callvirt, and its working choice is the other reading: a wrong argument makes a call unverifiable. The sentence for call opens "Unlike Verified CIL"; the one for callvirt opens as this one does, "In addition to the arguments types allowed by Verified CIL". So the opening words do not set starg apart from the calls, and the two findings should be ruled on together.
 
 **Working choice.** It closes the set. A store is correct when the value's type is verifier-assignable-to the argument's type, or the value is a native int and the argument's type is a managed pointer type. Any other store is invalid. The store of a native int to a byref is correct and unverifiable. This applies convention [C-1](../conventions.md).
 
@@ -403,7 +403,7 @@ Does the localsinit flag alone make a local variable of value type initialized, 
 
 **Clauses.** [`ldloca.init`](rules/ldloca.md#ldloca.init)
 
-## F-115
+## F-021
 
 **Kind.** ambiguous
 

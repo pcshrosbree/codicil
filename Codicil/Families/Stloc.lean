@@ -180,7 +180,7 @@ example : run .boolean (.integer .w32 false) (yes (.assignment (.representation 
     = .ok (.fallThrough ⟨[.null]⟩) := by decide
 example : run (.byref left) (.byref left) (yes .equal) = .ok (.fallThrough ⟨[.null]⟩) := by decide
 
--- A class to an unrelated class: unverifiable, by the working choice of finding F-115.
+-- A class to an unrelated class: unverifiable, by the working choice of finding F-021.
 example : (run right left (no incomparable.1)).failed = [.verifiable] := by decide
 example : (run right left (no incomparable.1)).verdict? = some .unverifiable := by decide
 example : (run right left (no incomparable.1)).restsOn shape = [.stlocMatch] := by decide

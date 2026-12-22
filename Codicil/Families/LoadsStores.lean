@@ -9,8 +9,10 @@ The families are `ldarg`, `ldarga`, `starg`, `ldloca`, `stloc`, `ldc.i4`, `ldc.i
 `ldnull`, `ldstr`, `dup`, `pop` and `nop`. Their rules are reconciled from the drafts of
 two authors, neither of whom saw the other's. This module holds
 
-* the findings of these families, F-101 to F-119, as one type, so that a question that
-  arises for several families is one finding that each of them can cite;
+* the findings of these families, as one type, so that a question that arises for
+  several families is one finding that each of them can cite. They are F-101 to F-114,
+  F-116 to F-119, and F-021, which the lead's earlier rule for `stloc` had raised and
+  which keeps its number;
 * the predicate "is a controlled-mutability managed pointer", written twice;
 * the places in the standard that several families cite;
 * `Decision`, the form in which `starg` and `stloc` take the fact that
@@ -283,11 +285,11 @@ def FindingId.info : FindingId → Finding
         implicit starg of a call, marks most mismatched pairs as invalid and shades, as not \
         verifiable, only the native int passed to a byref. The table is informative, and the \
         augments document says that §III.1.6 does not match existing practice. Finding F-001 \
-        asks the same of the parallel sentence on call, and its working choice is the other \
-        reading: a wrong argument makes a call unverifiable. The two sentences differ in their \
-        opening words, \"In addition to the stores allowed by Verified CIL\" here and \"Unlike \
-        Verified CIL\" for call. Whether that can carry the difference is open, and the two \
-        findings should be ruled on together."
+        asks the same of the parallel sentences on call and callvirt, and its working choice \
+        is the other reading: a wrong argument makes a call unverifiable. The sentence for \
+        call opens \"Unlike Verified CIL\"; the one for callvirt opens as this one does, \"In \
+        addition to the arguments types allowed by Verified CIL\". So the opening words do \
+        not set starg apart from the calls, and the two findings should be ruled on together."
       workingChoice := "It closes the set. A store is correct when the value's type is \
         verifier-assignable-to the argument's type, or the value is a native int and the \
         argument's type is a managed pointer type. Any other store is invalid. The store of a \
@@ -412,7 +414,7 @@ def FindingId.info : FindingId → Finding
               address."
             effect := .rejectsMore } ] }
   | .stlocMatch =>
-    { number := 115
+    { number := 21
       kind := .ambiguous
       about :=
         [ std .III [3, 63] "Description, paragraph 1, sentence 2"
