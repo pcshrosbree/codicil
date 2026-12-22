@@ -3,9 +3,9 @@
 # for a source document its SHA-256 as given in SOURCES.md.
 # The copy holds these files, the batch's brief as BRIEF.md, and an empty Draft
 # folder. It holds nothing else.
-# This is the list for the batch loads-stores. To the list of the first two batches
-# it adds the shared definitions on types (Codicil/Types/). The shared definitions on
-# exception handling are not in it: that batch does not use them.
+# This is the list for the batches loads-stores and numeric. To the list of the first
+# two batches it adds the shared definitions on types (Codicil/Types/). The shared
+# definitions on exception handling are not in it: those batches do not use them.
 # The batch before it, relations-decide, had this list and Codicil/Augments.lean as
 # well, which the definitions on types then imported; its list is this file at commit
 # 1bb2b15.

@@ -136,13 +136,48 @@ compared with what the other author did.
 
 A family module holds its findings, its clauses, its shape, its rule, a `Family`
 record, the checks on its form as theorems, and its examples, as `Ldloc.lean` does.
+Where your brief puts the findings of a whole batch in one module, follow the brief.
+Set `authorship := .blind` on every record you write: of the values of `Authorship`,
+it is the one for what the two authors draft.
 
 Each example is checked by Lean's kernel, by evaluation. Examples show that the
 checker computes and what its answers look like. They do not show that the rule
 reads the standard correctly. Where a rule has a numeric limit, test it on both
 sides.
 
-## 8. What is not allowed
+## 8. Prefixes
+
+A prefix is not an instruction with a rule of its own. "Instruction prefixes extend
+the length of an instruction without introducing a new instruction; an instruction
+having one or more prefixes introduces only one instruction that begins at the first
+byte of the first instruction prefix" (§III.1.7.1), and prefixes "do not constitute
+full instructions in their own right" (§III.2). So the subject of a rule is an
+instruction together with the list of its prefixes.
+
+Unless your brief asks for prefixes, write the rule for the instruction without a
+prefix. If the standard lets a prefix stand on an instruction of your batch, say so in
+your notes.
+
+A batch that writes prefixes writes them in this form:
+
+- **One rule on the list of prefixes.** Its parameters are the prefixes as they stand
+  on the instruction, in order, each with its operand, and which instruction follows
+  them. The brief names the types for both. Like any rule, it takes as further
+  parameters whatever else it reads (section 3). Its clauses are what the standard
+  asks of the list. Its result is not a state. It is a record, which you define, of
+  what the rule of the instruction that follows has to read from its prefixes.
+- **The rule of the instruction that follows takes that record as a parameter.** It
+  states, as clauses of its own, whatever a prefix changes in what the instruction
+  requires or produces.
+- **A prefix that changes nothing.** Where you read a prefix as changing nothing in
+  the rule of the instruction it stands on, say so in a `note` clause of the rule on
+  the list, with its source. The record then carries nothing for that prefix.
+- **An instruction outside your batch.** Where a prefix may stand on an instruction
+  whose rule is not in your batch, write no rule for that instruction. If you read the
+  prefix as changing that rule, the record carries what the rule would read, and your
+  notes say what the rule would do with it, with the passage.
+
+## 9. What is not allowed
 
 The library imports only Lean's core library. It may not use `sorry`, new axioms,
 `partial`, `unsafe`, `native_decide`, `implemented_by`, `extern`, `opaque`, `csimp`,
