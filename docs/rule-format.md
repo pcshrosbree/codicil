@@ -593,7 +593,10 @@ points below are about the rules for the calls and the prefixes, unless they say
   families, the groups of shared clauses, the predicates and tables those use, their
   examples or the findings they state. For each of those families the worked rule is a
   third draft when the two authors' drafts are reconciled, with the caveat that its
-  author is also the reconciler; a difference from it is recorded like any other.
+  author is also the reconciler; a difference from it is recorded like any other. One
+  batch is prepared as an exception: the authors who are to write the rule for `ldloc`
+  itself are given the rule for `ldstr` as their example, and not `ldloc`
+  ([`process.md`](process.md), section 2).
 
 Each family page also lists the open points against its rule.
 

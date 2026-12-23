@@ -144,14 +144,24 @@ reach these authors:
 
 The folder holds neither the definitions on exception handling nor the module of names.
 
-What these authors do see of the matter is what the authors of `loads-stores` saw. The
-files of that commit use §III.3.43 as an example of how a place is written and F-006 as
-an example of how a finding is numbered, without saying what the finding is about. One
-of them names "the type of a local" as an example of a value that a rule looks up. And
-the laws of the definitions on types, with the finding F-042, say that a load from an
-argument or a local puts the intermediate type of the declared type on the stack, with
-the Verifiability paragraphs of §III.3.38 and §III.3.43 as their source, and what that
-type is for an unmanaged pointer type under each reading of F-011.
+What these authors do see of the matter comes with the files of that commit. The authors
+of `loads-stores` saw the same, and the worked rule for `ldloc` besides, which these
+authors do not.
+
+- The files that give the form use §III.3.43 as an example of how a place is written,
+  and F-006 as an example of how a finding is numbered, without saying what the finding
+  is about. One of them names "the type of a local" as an example of a value that a rule
+  looks up.
+- The definitions on types are given whole, as to every batch of rules. They, their laws
+  and their findings read what the standard says of types, and some of that is said of
+  loads and stores. They say that a load from an argument or a local puts the
+  intermediate type of the declared type on the stack, with the Verifiability paragraphs
+  of §III.3.38 and §III.3.43 as their source. They say what that type is for an unmanaged
+  pointer type under each reading of F-011, a finding they name together with the module
+  that states it, and that for `float32` and `float64` it is F and not `float64`
+  (F-042). Two more of their findings touch neighbouring instructions: F-031 reads the
+  sentence of §III.3.45, the section of `ldnull`, on what the null type is assignable
+  to, and F-051 quotes what §III.3.20 and §III.1.6 say of an implicit `starg`.
 
 [`scripts/author_copy.py`](../scripts/author_copy.py) builds the folder from the
 manifest and writes a record of every file in it with its SHA-256. A line of the manifest
