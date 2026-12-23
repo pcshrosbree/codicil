@@ -493,7 +493,7 @@ theorem every_clause_sourced :
     | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
     | rfl | rfl
   · exact sourced_part .prefixes .prefixes (fun _ => rfl) Prefixes.sourced
-  · exact sourced_part .ldloc .ldloc (fun _ => rfl) Ldloc.sourced
+  · exact sourced_part .ldloc .ofCited (fun _ => rfl) Ldloc.sourced
   · exact sourced_part .ldloca .ofCited (fun _ => rfl) Ldloca.sourced
   · exact sourced_part .stloc .ofCited (fun _ => rfl) Stloc.sourced
   · exact sourced_part .ldarg .ofCited (fun _ => rfl) Ldarg.sourced
@@ -582,9 +582,9 @@ theorem finding_places_known :
   simp only [findingParts, List.mem_cons, List.not_mem_nil, or_false] at h
   rcases h with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> decide
 
-/-- The clauses of the five families that can cite the findings of `LoadsStores.Cited`. -/
+/-- The clauses of the six families that can cite the findings of `LoadsStores.Cited`. -/
 def slotClauses : List Clause :=
-  Clause.of .ldloca ++ Clause.of .stloc ++ Clause.of .ldarg ++ Clause.of .ldarga
+  Clause.of .ldloc ++ Clause.of .ldloca ++ Clause.of .stloc ++ Clause.of .ldarg ++ Clause.of .ldarga
     ++ Clause.of .starg
 
 /-- The clauses of the nine numeric families. -/
@@ -617,7 +617,7 @@ def callClauses : List Clause := Clause.of .call ++ Clause.of .callvirt
 findings of its own family and of the groups its family uses, so a finding of a
 family can be cited only by that family's clauses, a finding of the module for the calls
 only by the clauses of `call` and `callvirt`, and a finding of the loads and
-stores only by the clauses of those families. The exception is the five families among them
+stores only by the clauses of those families. The exception is the six families among them
 whose clauses cite findings of the type `LoadsStores.Cited`. Their clauses can also cite the
 findings of the shared definitions on types and those of `ldind` and `ldloc`. A finding of the
 numeric instructions can be cited by the clauses of those nine families, and those of `add` and
@@ -635,7 +635,7 @@ clause out. -/
 def FindingId.citerParts : FindingId → List (List Clause)
   | .prefixes _ => [prefixClauses]
   | .calls _ => [callClauses]
-  | .ldloc _ => [Clause.of .ldloc, slotClauses]
+  | .ldloc _ => [slotClauses]
   | .loadsStores _ =>
     [ slotClauses
     , Clause.of .ldcI4 ++ Clause.of .ldcI8 ++ Clause.of .ldnull ++ Clause.of .ldstr
@@ -823,7 +823,11 @@ def callOpenPoints : List String :=
 
 /-- The open points against each family's rule, by the family's name. -/
 def openPoints : List (String × List String) :=
-  [ ("stloc",
+  [ ("ldloc",
+      [ "Whether a proof that the local variable has been assigned may take the place of the \
+         localsinit flag at a load is a question for the maintainer (finding F-006). The two \
+         authors of the rule differ on it. The rule asks for the flag." ])
+  , ("stloc",
       [ "Whether an uninitialized this may be used here is not settled (finding F-110). The \
          working choice follows the words \"No operations can be performed\" of \
          §III.1.8.1.4. The state carries no mark for such a value: the rule takes the mark as an input, which \
@@ -1303,17 +1307,17 @@ def loadStoreAugmentNotes : List (List AugmentNote) :=
       "The text under this heading adds a relation, covariant-return-compatible-with, that \
         governs the overriding of methods. The rule cites the definitions of the \
         verification type and the intermediate type, which the text leaves as they are."
-      [ "ldarg", "ldarga", "ldloca" ]
+      [ "ldarg", "ldarga", "ldloc", "ldloca" ]
   , notesFor 955
       "The text under this heading changes which part of a calling convention belongs to a \
         function pointer type. It does not change the definitions of the verification type \
         and the intermediate type, which the rule cites."
-      [ "ldarg", "ldarga", "ldloca" ]
+      [ "ldarg", "ldarga", "ldloc", "ldloca" ]
   , notesFor 1019
       "The text under this heading changes only the section from which the byref constraint \
         is referenced. It does not change the definitions of the verification type and the \
         intermediate type, which the rule cites."
-      [ "ldarg", "ldarga", "ldloca" ]
+      [ "ldarg", "ldarga", "ldloc", "ldloca" ]
   , notesFor 1039
       "The text under this heading changes what a managed pointer may point to by adding \
         addresses past the end of a field, and permits a null managed pointer. It leaves the \
@@ -1322,7 +1326,13 @@ def loadStoreAugmentNotes : List (List AugmentNote) :=
   , notesFor 1163
       "The text deletes what §I.12.3.2.1 says of transient pointers. The rule cites \
         §I.12.3.2 for its item on the local variable array, which the text leaves as it is."
-      [ "stloc" ]
+      [ "ldloc", "stloc" ]
+  , notesFor 192
+      "The text under this heading replaces the diagram of a locals signature, so that a custom \
+        modifier may stand in more places. The rule cites the sentence that the signature captures \
+        the type of all the local variables, which the text leaves as it is, and takes those types \
+        without custom modifiers."
+      [ "ldloc" ]
   , notesFor 1224
       "The text under this heading says that implicit argument coercion as defined in \
         §III.1.6 does not match existing practice. It gives one example and no replacement \
@@ -1652,7 +1662,7 @@ theorem augment_notes_needed :
     rcases h with rfl | rfl | rfl | rfl | rfl | rfl <;> decide
   · refine all_flatten_of loadStoreAugmentNotes _ fun part h => ?_
     simp only [loadStoreAugmentNotes, List.mem_cons, List.not_mem_nil, or_false] at h
-    rcases h with rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> decide
+    rcases h with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> decide
   · refine all_flatten_of numericAugmentNotes _ fun part h => ?_
     simp only [numericAugmentNotes, List.mem_cons, List.not_mem_nil, or_false] at h
     rcases h with rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> decide

@@ -21,7 +21,7 @@ in the text, and where the text does not settle something, say so as a **finding
 | `Codicil/Tree.lean` | What a rule is, what it means, and the checker. The proof that the checker agrees with what a rule means is made once, and holds for every rule. |
 | `Codicil/State.lean` | The verification state, and the operations a rule's result may use. |
 | `Codicil/Family.lean` | What a family states about itself, and the checks on its form. |
-| `Codicil/Families/Ldloc.lean` | One family, whole: the example. It was written by one reader. It is not the product of two independent readings, and it may be wrong. |
+| `Codicil/Families/Ldloc.lean` | One family, whole: the example. It is the rule the library has for `ldloc`. Two authors drafted that rule without seeing each other's draft, and the drafts were reconciled. The findings it cites are in other modules. It may be wrong. |
 | `Codicil/Types/` | The shared definitions on types: the types, the functions on them, the three relations with a checker of certificates, the merge of stack states, their laws and their findings. Two authors drafted them without seeing each other's draft, and the drafts were reconciled. Your brief says what to build on them. |
 | `BRIEF.md` | What this batch asks you to write, and where to put it. |
 
@@ -58,12 +58,12 @@ clause with what it states: a test, a lookup, the result, or nothing, for a clau
 always holds. This is the rule for `ldloc`:
 
 ```lean
-def rule {Ty : Type} (intermediate : Ty → Ty) (locals : List Ty) (localsInit : Bool)
-    (indx : Nat) (s : State Ty) : Rule Clause (Succ Ty) shape :=
+def rule (rd : Reading) (locals : List Ty) (localsInit : Bool) (indx : Nat) (s : State Ty) :
+    Rule Clause (Succ Ty) shape :=
   .test Clause.range (indx ≤ 65534) <|
   .test Clause.init (localsInit = true) <|
   .bind Clause.index locals[indx]? fun t =>
-  .done Clause.result (.fallThrough (s.push (intermediate t)))
+  .done Clause.result (.fallThrough (s.push (intermediateIn rd t)))
 ```
 
 - `.bind c found fun x => …`: clause `c` holds when `found` yields a value, and the
@@ -91,9 +91,9 @@ Before the rule comes its **shape**: every clause in the same order, each with i
 of line (`bind`, `test`, `note` or `done`), but without what the line tests, looks up
 or gives. Lean rejects a rule that does not have the shape declared for it.
 
-A rule takes as parameters exactly what it reads: here a function on types
-(`intermediate`), the types of the local variables (`locals`), a flag (`localsInit`),
-the instruction's operand (`indx`) and the state (`s`).
+A rule takes as parameters exactly what it reads: here the reading of the shared
+definitions in force (`rd`), the types of the local variables (`locals`), a flag
+(`localsInit`), the instruction's operand (`indx`) and the state (`s`).
 
 **What you do not write.** `Tree.lean` defines these once, for all rules: when a rule
 accepts, which clauses fail, the verdict, the checker, and the proofs that these agree.
@@ -140,7 +140,8 @@ compared with what the other author did.
 ## 7. What a family states about itself
 
 A family module holds its findings, its clauses, its shape, its rule, a `Family`
-record, the checks on its form as theorems, and its examples, as `Ldloc.lean` does.
+record, the checks on its form as theorems, and its examples. `Ldloc.lean` holds all of
+these but its findings, which stand in two modules that it shares with other families.
 Where your brief puts the findings of a whole batch in one module, follow the brief.
 Set `authorship := .blind` on every record you write: of the values of `Authorship`,
 it is the one for what the two authors draft.

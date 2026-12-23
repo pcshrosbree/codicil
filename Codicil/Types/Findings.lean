@@ -26,7 +26,7 @@ The first rules to use the definitions are those for the loads and stores. The c
 of `starg` and `stloc` that test
 verifier-assignable-to cite F-011 and the fourteen findings here of which some
 reading changes a store: F-030, F-031, F-036 to F-038, F-040, F-041, F-043 to F-047,
-F-049 and F-051. The clauses that say what `ldarg`, `ldarga` and `ldloca` push cite F-011
+F-049 and F-051. The clauses that say what `ldarg`, `ldarga`, `ldloc` and `ldloca` push cite F-011
 and F-037. The clause that tests delegate-assignable-to cites F-052. Rules that ask whether a
 type has a boxed form cite F-033. A rule for an instruction that can push a
 controlled-mutability managed pointer cites F-032, for the type pushed. The other nine

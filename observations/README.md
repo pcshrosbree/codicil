@@ -116,6 +116,11 @@ instructions the project now has a rule.
   written. The readings of F-101 and F-109 differ only in the kind of rejection. Request OR-040
   says how its cases can be turned into cases for F-109.
   F-113 is about values and changes no verdict.
+- **The findings that the rule for `ldloc` raised,** F-301 to F-304. Requests for F-301 and
+  F-302 are still to be written: a case for F-301 loads a local variable of a class type in a
+  method without the localsinit bit, and a case for F-302 is `ldloc.s 0`. No clause cites
+  F-303, which is about how many local variables a method may declare. F-304 is about what
+  happens when a method is entered, and no verdict of the rules written so far depends on it.
 - **The other findings of the numeric instructions,** F-122 to F-139. The case of OR-016
   bears on F-123 as well as on F-011. For the rest:
   - F-122, F-126, F-127, F-128 and F-129: requests are still to be written. The readings of

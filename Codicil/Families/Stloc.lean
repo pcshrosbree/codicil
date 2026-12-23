@@ -80,7 +80,8 @@ def Clause.info : Clause → ClauseInfo LoadsStores.Cited
       sources :=
         [ .text (std .III [3, 63] "Correctness, sentence 1")
         , .text (std .III [3, 63] "Description, paragraph 1, sentence 1")
-        , .text (std .I [12, 3, 2, 2] "paragraph 1 (\"Both arrays start at 0\")") ] }
+        , .text (std .I [12, 3, 2, 2] "paragraph 1 (\"Both arrays start at 0\")")
+        , .finding (.own .shortFormLow) ] }
   | .verifiable =>
     { kind := requires unverifiable
       text := "the value's type is verifier-assignable-to the local variable's type"
@@ -154,7 +155,8 @@ theorem sourced : family.sourced = true := by decide
 theorem wellKinded : shape.wellKinded = true := by decide
 theorem findingsCited :
     family.findingsCited
-      ([ .own .storeUninitThis, .own .byrefTransport, .own .stlocMatch, .own .controlledUse ]
+      ([ .own .storeUninitThis, .own .byrefTransport, .own .stlocMatch, .own .controlledUse
+       , .own .shortFormLow ]
         ++ LoadsStores.relationFindings) = true := by decide
 
 /-- No validity clause of this rule needs a verifiability clause. -/
@@ -195,11 +197,11 @@ example : (run right left (no incomparable.1)).restsOn shape
 example : (run (.byref left) (.integer .native false) (no (native_not_byref left))).failed
     = [.verifiable] := by decide
 
--- An accepted store rests on the findings that have a reading which rejects more: two of the
--- loads and stores (F-111 and F-021), and seven on the shared definitions (F-011, F-037,
+-- An accepted store rests on the findings that have a reading which rejects more: three of the
+-- loads and stores (F-111, F-302 and F-021), and seven on the shared definitions (F-011, F-037,
 -- F-044, F-045, F-047, F-049 and F-051).
 example : (run root left (yes upper.1)).restsOn shape
-    = [ .own .byrefTransport, .own .stlocMatch, .ldind .unmanagedPointer
+    = [ .own .byrefTransport, .own .shortFormLow, .own .stlocMatch, .ldind .unmanagedPointer
       , .types .reducedItself, .types .callingConvention, .types .immediateBaseClass
       , .types .voidResult, .types .methodPointerLocations, .types .signatureDirections ] := by
   decide

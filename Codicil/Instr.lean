@@ -87,11 +87,8 @@ Each family's rule has parameters of its own. Here they come from six places:
 * the decisions of the relations on types that the rule tests (`Decisions`). A caller gives
   them. `Codicil/Instr/Decide.lean` has a function that tries to find them.
 
-The types are those of `Codicil/Types/`. The rules for `ldloc` and `leave` are stated over any
-type of types, and are used here at that one. The rule for `ldloc` also takes as an input the
-function that gives the intermediate type of a type. Here it is given `Types.intermediateIn` of the
-reading in force. That is the one place where this module chooses something for a rule: the rule
-for `ldloc`, which is one reader's, leaves the function open.
+The types are those of `Codicil/Types/`. The rule for `leave` is stated over any type of types,
+and is used here at that one.
 
 Agreement between the checker and the rules is an instance of the theorems of
 `Codicil.Tree`, which hold for every rule. Examples are in `Codicil/Instr/Examples.lean`.
@@ -375,7 +372,7 @@ inductive FindingId where
   | types (f : Types.FindingId)
   deriving DecidableEq, Repr
 
-/-- A finding that a clause of `ldarg`, `ldarga`, `starg`, `ldloca` or `stloc` cites, under
+/-- A finding that a clause of `ldarg`, `ldarga`, `starg`, `ldloc`, `ldloca` or `stloc` cites, under
 the group, the family or the shared definitions that state it. -/
 def FindingId.ofCited : LoadsStores.Cited → FindingId
   | .own f => .loadsStores f
@@ -582,7 +579,7 @@ def clauseParts : List (List Clause) :=
 instance : Clauses Clause FindingId where
   info
     | .prefixes c => (Clauses.info c).map .prefixes
-    | .ldloc c => (Clauses.info c).map .ldloc
+    | .ldloc c => (Clauses.info c).map .ofCited
     | .ldloca c => (Clauses.info c).map .ofCited
     | .stloc c => (Clauses.info c).map .ofCited
     | .ldarg c => (Clauses.info c).map .ofCited
@@ -763,8 +760,7 @@ def opRule (pc : Nat) : (op : Op) → OpDecisions M F pre s op → Rule Clause (
       s).map Clause.ldarga
   | .starg num, d => (Starg.rule M.program M.reading M.args F.argument0IsUninitThis num
       F.topIsUninitThis s (d := d)).map Clause.starg
-  | .ldloc indx, _ => (Ldloc.rule (Types.intermediateIn M.reading) M.locals M.localsInit indx
-      s).map Clause.ldloc
+  | .ldloc indx, _ => (Ldloc.rule M.reading M.locals M.localsInit indx s).map Clause.ldloc
   | .ldloca indx, _ => (Ldloca.rule M.reading M.locals M.localsInit indx s).map Clause.ldloca
   | .stloc indx, d => (Stloc.rule M.program M.reading M.locals indx F.topIsUninitThis s
       (d := d)).map Clause.stloc

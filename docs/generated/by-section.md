@@ -100,20 +100,20 @@ Cited by: ldarg, ldarga, starg, calls, Codicil.Calls.ThisSig.
 
 ## §I.8.7
 
-Cited by: ldloca, ldarg, ldarga, add, sub, mul, and, or, xor, shl, ceq, conv, initobj, ldflda, ldsfld, stfld, ldobj, newarr, stelem, brfalse, brtrue, beq, bge, bge.un, bgt, bgt.un, ble, ble.un, blt, blt.un, bne.un, switch, throw, endfilter, ldind, Codicil.Numeric.KindOf, Codicil.Types.Ty, Codicil.Types.ArityOk, Codicil.Types.Reading, Codicil.Types.Underlying, Codicil.Types.Reduced, Codicil.Types.Pointee, Codicil.Types.Verification, Codicil.Types.Intermediate, Codicil.Types.DirectBase, Codicil.Types.Interfaces, Codicil.Types.Reference, Codicil.Types.Compatible, Codicil.Types.Assignable, Codicil.Types.Verifier, Codicil.Types.Closest, Codicil.Types.verifier_refl, Codicil.Types.unmanaged_loaded_as, Codicil.Types.unmanaged_byref_verification, Codicil.Types.verifier_working_of_other, Codicil.Types.controlled_assignable_differs, Codicil.Types.Vectors.array_not_least.
+Cited by: ldloc, ldloca, ldarg, ldarga, add, sub, mul, and, or, xor, shl, ceq, conv, initobj, ldflda, ldsfld, stfld, ldobj, newarr, stelem, brfalse, brtrue, beq, bge, bge.un, bgt, bgt.un, ble, ble.un, blt, blt.un, bne.un, switch, throw, endfilter, ldind, Codicil.Numeric.KindOf, Codicil.Types.Ty, Codicil.Types.ArityOk, Codicil.Types.Reading, Codicil.Types.Underlying, Codicil.Types.Reduced, Codicil.Types.Pointee, Codicil.Types.Verification, Codicil.Types.Intermediate, Codicil.Types.DirectBase, Codicil.Types.Interfaces, Codicil.Types.Reference, Codicil.Types.Compatible, Codicil.Types.Assignable, Codicil.Types.Verifier, Codicil.Types.Closest, Codicil.Types.verifier_refl, Codicil.Types.unmanaged_loaded_as, Codicil.Types.unmanaged_byref_verification, Codicil.Types.verifier_working_of_other, Codicil.Types.controlled_assignable_differs, Codicil.Types.Vectors.array_not_least.
 
 - Augments, line 892, Covariant Return Types, “I.8.7.1 Assignment compatibility for signature types”.
-  - ldloca, ldarg, ldarga: The text under this heading adds a relation, covariant-return-compatible-with, that governs the overriding of methods. The rule cites the definitions of the verification type and the intermediate type, which the text leaves as they are.
+  - ldloc, ldloca, ldarg, ldarga: The text under this heading adds a relation, covariant-return-compatible-with, that governs the overriding of methods. The rule cites the definitions of the verification type and the intermediate type, which the text leaves as they are.
   - add, sub, mul, and, or, xor, shl, ceq, conv, brfalse, brtrue, beq, bge, bge.un, bgt, bgt.un, ble, ble.un, blt, blt.un, bne.un, switch, throw, endfilter, Codicil.Numeric.KindOf: The text under this heading adds a relation, covariant-return-compatible-with, that governs the overriding of methods. The definitions of the underlying type, the intermediate type and a reference type, which are what is cited here, stay as they are.
   - initobj, ldflda, ldsfld, stfld, ldobj, newarr, stelem, ldind: The text under this heading adds a relation, covariant-return-compatible-with, that governs the overriding of methods. The definitions of §I.8.7 and the relations of §I.8.7.1 that are cited here stay as they are.
   - Codicil.Types.Ty, Codicil.Types.ArityOk, Codicil.Types.Reading, Codicil.Types.Underlying, Codicil.Types.Reduced, Codicil.Types.Pointee, Codicil.Types.Verification, Codicil.Types.Intermediate, Codicil.Types.DirectBase, Codicil.Types.Interfaces, Codicil.Types.Reference, Codicil.Types.Assignable, Codicil.Types.Verifier, Codicil.Types.Closest, Codicil.Types.verifier_refl, Codicil.Types.unmanaged_loaded_as, Codicil.Types.unmanaged_byref_verification, Codicil.Types.verifier_working_of_other, Codicil.Types.controlled_assignable_differs, Codicil.Types.Vectors.array_not_least: The text under this heading adds a relation, covariant-return-compatible-with, that governs the overriding of methods. It changes no rule of the relations of §I.8.7.1, and no definition under `Codicil/Types/` uses the new relation, which the library does not define.
 - Augments, line 955, Function Pointer Type Identity, “I.8.7 Assignment compatibility”.
-  - ldloca, ldarg, ldarga: The text under this heading changes which part of a calling convention belongs to a function pointer type. It does not change the definitions of the verification type and the intermediate type, which the rule cites.
+  - ldloc, ldloca, ldarg, ldarga: The text under this heading changes which part of a calling convention belongs to a function pointer type. It does not change the definitions of the verification type and the intermediate type, which the rule cites.
   - add, sub, mul, and, or, xor, shl, ceq, conv, brfalse, brtrue, beq, bge, bge.un, bgt, bgt.un, ble, ble.un, blt, blt.un, bne.un, switch, throw, endfilter, Codicil.Numeric.KindOf: The text under this heading changes which part of a calling convention belongs to a function pointer type. It does not change the definitions of the underlying type, the intermediate type and a reference type, which are what is cited here.
   - initobj, ldflda, ldsfld, stfld, ldobj, newarr, stelem, ldind: The text under this heading changes which part of a calling convention belongs to a function pointer type, which the library's relations take into account (finding F-044). It does not change the definitions of §I.8.7 that are cited here, nor what is said there of void and of literal fields.
   - Codicil.Types.ArityOk, Codicil.Types.Reading, Codicil.Types.Underlying, Codicil.Types.Reduced, Codicil.Types.Pointee, Codicil.Types.Verification, Codicil.Types.Intermediate, Codicil.Types.DirectBase, Codicil.Types.Interfaces, Codicil.Types.Reference, Codicil.Types.Assignable, Codicil.Types.Verifier, Codicil.Types.Closest, Codicil.Types.verifier_refl, Codicil.Types.unmanaged_loaded_as, Codicil.Types.unmanaged_byref_verification, Codicil.Types.verifier_working_of_other, Codicil.Types.controlled_assignable_differs, Codicil.Types.Vectors.array_not_least: The text under this heading changes item iv of the list on determining a type from a signature: only whether a calling convention is managed or unmanaged is part of a function pointer type. The model of method signature types (`Codicil.Types.Ty`) and the rules of compatible-with (`Codicil.Types.Compatible`, finding F-044) cite it. This definition takes method signature types as that model gives them, and the text changes nothing else that §I.8.7 defines.
 - Augments, line 1019, Ref Fields, “I.8.7”.
-  - ldloca, ldarg, ldarga: The text under this heading changes only the section from which the byref constraint is referenced. It does not change the definitions of the verification type and the intermediate type, which the rule cites.
+  - ldloc, ldloca, ldarg, ldarga: The text under this heading changes only the section from which the byref constraint is referenced. It does not change the definitions of the verification type and the intermediate type, which the rule cites.
   - add, sub, mul, and, or, xor, shl, ceq, conv, brfalse, brtrue, beq, bge, bge.un, bgt, bgt.un, ble, ble.un, blt, blt.un, bne.un, switch, throw, endfilter, Codicil.Numeric.KindOf: The text under this heading changes only the section from which the byref constraint is referenced. It does not change the definitions of the underlying type, the intermediate type and a reference type, which are what is cited here.
   - initobj, ldflda, ldsfld, stfld, ldobj, newarr, stelem, ldind: The text under this heading changes only the section from which the byref constraint is referenced. It does not change the definitions of §I.8.7 that are cited here, nor what is said there of void and of literal fields.
   - Codicil.Types.ArityOk, Codicil.Types.Reading, Codicil.Types.Underlying, Codicil.Types.Reduced, Codicil.Types.Pointee, Codicil.Types.Verification, Codicil.Types.Intermediate, Codicil.Types.DirectBase, Codicil.Types.Interfaces, Codicil.Types.Reference, Codicil.Types.Compatible, Codicil.Types.Assignable, Codicil.Types.Verifier, Codicil.Types.Closest, Codicil.Types.verifier_refl, Codicil.Types.unmanaged_loaded_as, Codicil.Types.unmanaged_byref_verification, Codicil.Types.verifier_working_of_other, Codicil.Types.controlled_assignable_differs, Codicil.Types.Vectors.array_not_least: The text under this heading changes only the section from which the byref constraint is referenced, in the list on determining a type from a signature. It changes no definition of §I.8.7.
@@ -278,10 +278,10 @@ Cited by: calls, Codicil.Calls.ThisSig.
 
 ## §I.12.3.2
 
-Cited by: stloc.
+Cited by: ldloc, stloc.
 
 - Augments, line 1163, Transient pointers, “Transient pointers”.
-  - stloc: The text deletes what §I.12.3.2.1 says of transient pointers. The rule cites §I.12.3.2 for its item on the local variable array, which the text leaves as it is.
+  - ldloc, stloc: The text deletes what §I.12.3.2.1 says of transient pointers. The rule cites §I.12.3.2 for its item on the local variable array, which the text leaves as it is.
 
 <a id="I.12.3.2.1"></a>
 
@@ -295,7 +295,7 @@ Cited by: add, sub, mul, and, or, xor, shl, ceq, conv, brfalse, brtrue, beq, bge
 
 ## §I.12.3.2.2
 
-Cited by: ldloca, stloc, ldarg, ldarga, starg.
+Cited by: ldloc, ldloca, stloc, ldarg, ldarga, starg.
 
 
 <a id="I.12.3.2.3"></a>
@@ -560,6 +560,13 @@ Cited by: call, calls, Codicil.Calls.ThisSig.
 - Augments, line 771, Static Interface Methods, “II.15.2 Static, Instance and Virtual Methods (page 177)”.
   - calls, Codicil.Calls.ThisSig: The text under this heading replaces the first paragraph of §II.15.2, on static methods. What is cited here is the paragraph on instance methods and the type of this, which the text leaves as it is.
 
+<a id="II.15.4.1.3"></a>
+
+## §II.15.4.1.3
+
+Cited by: ldloc.
+
+
 <a id="II.15.4.5"></a>
 
 ## §II.15.4.5
@@ -623,6 +630,15 @@ Cited by: Codicil.Exceptions.HandlerEndsNormally.
 Cited by: Codicil.Exceptions.HandlerEndsNormally.
 
 
+<a id="II.23.2.6"></a>
+
+## §II.23.2.6
+
+Cited by: ldloc.
+
+- Augments, line 192, Signatures, “3. Custom modifiers can go in more places than specified › Proposed specification change”.
+  - ldloc: The text under this heading replaces the diagram of a locals signature, so that a custom modifier may stand in more places. The rule cites the sentence that the signature captures the type of all the local variables, which the text leaves as it is, and takes those types without custom modifiers.
+
 <a id="II.23.2.14"></a>
 
 ## §II.23.2.14
@@ -640,6 +656,20 @@ Cited by: box, initobj, isinst, ldobj, newarr.
 ## §II.24.2.4
 
 Cited by: ldstr.
+
+
+<a id="II.25.4.3"></a>
+
+## §II.25.4.3
+
+Cited by: ldloc.
+
+
+<a id="II.25.4.4"></a>
+
+## §II.25.4.4
+
+Cited by: ldloc.
 
 
 <a id="III.1.1"></a>
@@ -754,6 +784,13 @@ Cited by: br, brfalse, brtrue, beq, bge, bge.un, bgt, bgt.un, ble, ble.un, blt, 
 ## §III.1.8
 
 Cited by: stloc, starg, dup, pop, add, sub, mul, and, or, xor, shl, ceq, conv, box, initobj, isinst, ldflda, stfld, ldobj, stind, newarr, newobj, stelem, brfalse, brtrue, beq, bge, bge.un, bgt, bgt.un, ble, ble.un, blt, blt.un, bne.un, switch, ret, throw, endfilter, ldind, calls.
+
+
+<a id="III.1.8.1"></a>
+
+## §III.1.8.1
+
+Cited by: ldloc.
 
 
 <a id="III.1.8.1.1"></a>
