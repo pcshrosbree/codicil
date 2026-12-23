@@ -557,11 +557,21 @@ def ldindForms : List (String × Ldind.Form) :=
 def stindForms : List (String × Stind.Form) := [("i4", .i4), ("i8", .i8)]
 def offsetForms : List (String × Branches.OffsetForm) := [("long", .long), ("short", .short)]
 
+/-- The mnemonic of an instruction written as assembly code writes it, without its operands:
+`br.s` for `br.s target`. The library records one form with a prefix in front, `constrained.` with
+its operand, which is passed over. -/
+def mnemonic (form : String) : String :=
+  match (form.splitOn " ").filter (· ≠ "") with
+  | "constrained." :: _ :: name :: _ => name
+  | name :: _ => name
+  | [] => ""
+
 /-- The constructor of the family that has the name as its own or as one of its forms, for a
 name written as assembly code writes it. -/
 def constructorOfForm (name : String) : Option String :=
-  (families.find? fun f => f.name == name || f.forms.contains name).map fun f =>
-    (moduleOfFamily f.name).decapitalize
+  let sought := mnemonic name
+  (families.find? fun f => f.name == sought || f.forms.any fun form => mnemonic form == sought).map
+    fun f => (moduleOfFamily f.name).decapitalize
 
 /-- An operation. A name that is no constructor of `Op` is outside the slice, unless it is the
 assembly name of an instruction that the slice has: that is a mistake in the case. -/
@@ -618,19 +628,18 @@ def instruction (reading : Types.Reading) (j : Json) : Read Case := do
   let F ← o.field "facts" facts
   let pc ← o.field "pc" nat
   let s ← o.field "state" state
-  let i ← o.field "instr" fun p j => do
-    let o ← object ["prefixes", "op"] p j
-    let prefixes ← o.field "prefixes" (list slicePrefix)
-    return { prefixes, op := ← o.field "op" op : Instr }
+  let i ← o.field "instr" (object ["prefixes", "op"])
+  let prefixes ← i.field "prefixes" (list slicePrefix)
   -- Two functions have no default that would not be a guess. A row is asked for where a rule may
   -- read one.
   if (nextRows.lookup pc).isNone then
     bad "method.nextOf" s!"there is no row for {pc}, the address of the instruction (pc)"
-  if let (.newobj t, some _) := (i.op, F.sequence.function) then
+  let op ← i.field "op" op
+  if let (.newobj t, some _) := (op, F.sequence.function) then
     if (invokeRows.lookup t).isNone then
       bad "method.invokeOf" s!"there is no row for {t}, the token of newobj. One is needed \
         where facts.sequence is not \"other\""
-  return ⟨M, F, pc, i, s⟩
+  return ⟨M, F, pc, ⟨prefixes, op⟩, s⟩
 
 /-- Read the text of a case. `Json.parse` refuses an object that gives a field twice. -/
 def readCase (reading : Types.Reading) (text : String) : Read Case := do
@@ -673,7 +682,17 @@ def namedAsWritten {α : Type} [Repr α] (values : List (String × α)) : Bool :
   | .ok c => c == ⟨[0], 7⟩
   | .error _ => false
 
--- Each family has the name of its constructor as `constructorOfForm` gives it.
-#guard families.all fun f => (constructorOfForm f.name).any fun c => (opConstructors.lookup c).isSome
+-- Each family's name, the mnemonic of each form recorded for it, and the form as recorded give the
+-- constructor of that family, which is one of `Op`.
+#guard families.all fun f => (opConstructors.lookup (moduleOfFamily f.name).decapitalize).isSome &&
+  (f.name :: f.forms.map mnemonic ++ f.forms).all fun name =>
+    constructorOfForm name == some (moduleOfFamily f.name).decapitalize
+
+-- No mnemonic has an operand left in it.
+#guard families.all fun f => f.forms.all fun form =>
+  !(mnemonic form).contains ' ' && !(mnemonic form).isEmpty
+
+-- A prefix in front, and its operand, are passed over.
+#guard mnemonic "constrained. thisType callvirt method" == "callvirt"
 
 end Codicil.Tools

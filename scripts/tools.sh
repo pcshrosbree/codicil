@@ -6,6 +6,7 @@
 # Run by scripts/docs.sh and scripts/check.sh:  scripts/tools.sh MODULE...
 # Everything it prints goes to standard error.
 set -eu
+unset CDPATH
 cd "$(dirname "$0")/.."
 lake build Codicil >&2
 out=.lake/build/lib/lean/Tools

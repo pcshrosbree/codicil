@@ -9,11 +9,14 @@
 #
 # A test shows that the driver gives what its author expected. It proves nothing.
 set -eu
+unset CDPATH
 cd "$(dirname "$0")/.."
 scripts/tools.sh Ids Case
 tests=tests/check
-work=$(mktemp -d)
+mkdir -p .lake
+work=$(mktemp -d "$PWD/.lake/check_tests.XXXXXX")
 trap 'rm -rf "$work"' EXIT
+trap 'exit 1' HUP INT TERM
 commit=unknown
 if [ -z "$(git rev-parse --show-cdup 2>/dev/null || echo none)" ]; then
   commit=$(git rev-parse HEAD)
@@ -66,6 +69,13 @@ for path in "$case" "$root/$tests/$case"; do
     > "$work/out" 2> "$work/err" < /dev/null || status=$?
   compare "$name" "$status" "$code"
 done
+
+# The same, with a space in the path of the case.
+cp "$tests/$case" "$work/a case.json"
+status=0
+(cd "$work" && env -u CODICIL_CHECK_FROM "$script" "a case.json") \
+  > "$work/out" 2> "$work/err" < /dev/null || status=$?
+compare "$name" "$status" "$code"
 
 # A case or an expected output that no line names is never compared.
 for file in "$tests"/*.json; do

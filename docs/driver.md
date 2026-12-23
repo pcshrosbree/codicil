@@ -10,10 +10,11 @@
 # Checking a case from outside: the command-line driver
 
 > *`scripts/check.sh CASE.json` gives the library's checker one CIL instruction, with
-> the state before it and everything the rules take as given, and prints what the checker
-> answers: accepted, invalid, unverifiable, undecided, or outside the slice. A rejection names
-> the clauses that failed. The case is a JSON file, and this page gives its format. The driver
-> infers nothing: what the case says is what the rules are given. It is tested, not proved.*
+> the state before it and everything the rules take as given, and prints the checker's verdict:
+> accepted, invalid or unverifiable. A rejection names the clauses that failed. Where there is no
+> verdict, the answer is undecided or outside the slice, and neither of these is a rejection. The
+> case is a JSON file, and this page gives its format. The driver infers nothing: what the case
+> says is what the rules are given. It is tested, not proved.*
 
 ## 1. What it does, and what its answer is worth
 
@@ -23,6 +24,11 @@ say. The driver, [`Tools/Check.lean`](../Tools/Check.lean), lets anyone run that
 without writing Lean. It reads the case, builds the inputs of `stepWith`
 ([`Codicil/Instr/Decide.lean`](../Codicil/Instr/Decide.lean)) from it, runs that function, and
 prints what it gave. It adds no judgment of its own.
+
+There are five answers. Three are verdicts of the checker: `accepted`, `invalid` and
+`unverifiable`. The other two say that there is no verdict, and are not rejections: `undecided`,
+where a comparison of types was not settled, and `outside the slice`, where the library has no rule
+for the instruction. Section 10 explains each.
 
 **The driver is tested, not proved.** Its answer is computed by interpreted code, and Lean's
 kernel, which checks every proof and every example of the library, does not check it. The code
@@ -45,23 +51,35 @@ scripts/check.sh CASE.json [--reading NAME] [--fuel N]
 
 It can be run from any folder. The first run builds the library, which takes some minutes.
 After that a run takes about a second. The answer goes to standard output, and what the build
-prints goes to standard error.
+prints goes to standard error. To try it, run this from the root of the repository:
+
+```sh
+scripts/check.sh tests/check/worked.json
+```
+
+The answer is `unverifiable`, and the exit code is 11. Section 12 shows the case and the answer in
+full.
 
 - `--reading NAME` chooses one of the named readings of the standard in
   [`Codicil/Types/Types.lean`](../Codicil/Types/Types.lean) (`Types.Reading`): `working`,
   `vectorsInRule6`, `controlledAsOrdinary`, `unmanagedNativeAtIntermediate` or
   `unmanagedAsOwnType`. The default is `working`, the project's working choices.
-- `--fuel N` bounds the search that decides the relations on types. The default is 40, the fuel
-  of the library's examples of `stepWith`.
+- `--fuel N` bounds a search for the answer to a comparison of types. `N` is a natural number, and
+  the default is 40, the fuel of the library's examples of `stepWith`. The library compares types
+  in two steps ([`Codicil/Types/Decide.lean`](../Codicil/Types/Decide.lean)). The first uses no
+  fuel. Only where it does not know is the second asked: it collects the types that can play a
+  part, and then searches among them. The fuel bounds the number of rounds of the collection and the
+  depth of the search. 0 is allowed. The second step then settles nothing, and what the first
+  does not settle is `undecided`.
 
 ## 3. How a case is written
 
 A case is one JSON document. It follows the declarations of the library, field for field and
 name for name, by five rules.
 
-1. **A structure** is an object with the structure's field names. A field that the structure does
-   not have is an error, and so is a field that is missing, unless this page says that it may be
-   left out.
+1. **A structure** is an object with the structure's field names, each given once. A field that the
+   structure does not have is an error, and so is a field that is missing, unless this page says
+   that it may be left out.
 2. **A value of an inductive type** (a type made of named *constructors*) is the name of the
    constructor, as a string: `"add"`, `"void"`. If the constructor has arguments, it is an array
    of the name and the arguments, in the order of the declaration: `["ldloc", 0]`,
@@ -71,11 +89,28 @@ name for name, by five rules.
    which is the string `"null"`.
 5. **A function** is a *table*: an array of rows. Each row is an array of the arguments and then
    the value: `"typeOf": [[2, "boolean"]]` says that token 2 names the type bool. Two rows with
-   the same argument are an error. A table may be left out, and is then empty. What the rows do
-   not cover has a default, and sections 5 and 6 give it for each table.
+   the same argument are an error. Where the value is `true` or `false`, a row may say either.
 
-Names of types, metadata tokens, addresses and indices are natural numbers. You choose the
-numbers for the names and tokens. Only whether two of them are equal matters.
+**Two lookups need a row,** because a default would be a guess that could decide the verdict:
+
+- `nextOf` needs a row for `pc`, the address of the instruction, in every case;
+- `invokeOf` needs a row for the token of the constructor where the instruction is `newobj` and
+  `facts.sequence` is not `"other"`. It gives the signature of the `Invoke` method of a delegate type.
+  The rule reads it for the constructor of a delegate only, but the search compares signatures for
+  any constructor that comes after `ldftn` or `ldvirtftn`. So the row is needed for every
+  constructor there. For one of no delegate, any signature gives the same verdict, if there is one.
+
+What the rows of the tables do not cover otherwise has a default, and sections 5 and 6 give it for
+each table. A table that needs no row may be left out, and is then empty.
+
+**Numbers.**
+
+- The names of types, the tokens and the generic parameters are natural numbers that you choose.
+  Only whether two of them are equal matters.
+- Addresses, lengths, counts, the indices of arguments and local variables, the flags of `no.` and the
+  alignment of `unaligned.` are natural numbers that mean what they mean in the method.
+- The constants of `ldc.i4` and `ldc.i8` and the offsets of branches are integers, and may be
+  negative.
 
 ## 4. The parts of a case
 
@@ -121,11 +156,11 @@ rules judge the instruction on it.
 | `fieldOf` | `[token, field]` | The field that a token names | The token names no field |
 | `ctorOf` | `[token, constructor]` | What `newobj` reads of the method that a token names | The token names no method, for `newobj` |
 | `calleeOf` | `[token, method]` | What `call` and `callvirt` read of the method that a token names | The token names no method, for `call` and `callvirt` |
-| `invokeOf` | `[token, signature]` | For the constructor of a delegate type, the signature of that type's `Invoke` method | For `newobj` of a token `t`, a row for `t` has to be there if `facts.sequence` is not `"other"`. No rule reads it otherwise |
-| `stringLiteral` | `[token, true]` | The token is a valid string literal token | `false`: it is not one |
-| `names` | `[token, true]` | The token names something. Only `ldtoken` reads this | `false`: it names nothing, whatever the other tables say of it |
+| `invokeOf` | `[token, signature]` | For the constructor of a delegate type, the signature of that type's `Invoke` method | For `newobj` of a token `t`, a row for `t` has to be there if `facts.sequence` is not `"other"`: section 3 says why. No rule reads it otherwise |
+| `stringLiteral` | `[token, true or false]` | Whether the token is a valid string literal token | `false`: it is not one |
+| `names` | `[token, true or false]` | Whether the token names something. Only `ldtoken` reads this | `false`: it names nothing, whatever the other tables say of it |
 | `nullable` | `[type, type]` | The first type is `System.Nullable` of the second | The type is not a nullable type |
-| `byrefLike` | `[type, true]` | The type is byref-like, or a generic parameter that allows byref-like types | `false`: it is neither |
+| `byrefLike` | `[type, true or false]` | Whether the type is byref-like, or a generic parameter that allows byref-like types | `false`: it is neither |
 
 ### What a token names
 
@@ -163,16 +198,16 @@ them:
 | `ret` | Its return type; `"void"` for none | |
 | `explicitThis` | The type of `this` that an `instance explicit` signature gives, or `null` | `null` |
 | `isVirtual`, `isFinal`, `isAbstract` | It is virtual; final; abstract | `false` |
-| `accessible` | It can be used from the instruction | `true` |
+| `accessible` | Its visibility and accessibility allow a use from the instruction. For family access, §I.8.5.3.2 of the standard asks more, about the item that the method is called through. That is not included, and the rule does not test it | `true` |
 | `returnsByrefLike` | It returns a byref-like type other than the typed reference, or a generic parameter that allows one | `false` |
 | `takesByrefLike` | Some parameter has such a type | `false` |
 | `isArrayAddress` | It is the `Address` method of an array type | `false` |
 | `isBeginInvoke` | It is the `BeginInvoke` method of a delegate type | `false` |
 | `isChainConstructor` | It is an instance constructor of the class of the calling method, or of its base class | `false` |
 
-A **signature** has the fields `convention`, a calling convention as in section 9, `params`, a
-list of types, and `result`, a type (`Signature` in
-[`Codicil/Families/Newobj.lean`](../Codicil/Families/Newobj.lean)).
+A **signature**, for the binding of a delegate, has the fields `convention`, a calling convention as
+in section 9, `params`, the types of the parameters without `this`, and `result`, the return type
+(`Signature` in [`Codicil/Families/Newobj.lean`](../Codicil/Families/Newobj.lean)).
 
 ## 6. The program
 
@@ -195,8 +230,9 @@ parameters.
 ## 7. The facts
 
 The state holds the stack and nothing else, so what the rules need to know besides is given in
-`facts` (`Facts` in [`Codicil/Instr.lean`](../Codicil/Instr.lean)). Every field has to be there:
-to leave one out would be to say `false`. All but the last are `true` or `false`.
+`facts` (`Facts` in [`Codicil/Instr.lean`](../Codicil/Instr.lean)). It has twelve fields that are
+`true` or `false`, and `sequence`. All thirteen are required, and a missing one is an error of the
+input. Write `false` where the fact does not hold.
 
 | Field | What it says when it is `true` |
 |---|---|
@@ -253,7 +289,8 @@ the method that the token names, with the fields `kind` (a kind of token), `this
 
 **Any other name is answered with `outside the slice`,** a misspelt one included: the driver
 cannot tell the two apart. The one exception is the assembly name of an instruction that the slice
-has, such as `"ldc.i4"`. That is an error of the input, and the message gives the name to write.
+has, in any of its forms: `"ldc.i4"`, `"ldloc.s"`, `"br.s"`, or `"brzero"`, which is another name of
+`brfalse`. That is an error of the input, and the message gives the name to write.
 
 ## 9. Types
 
@@ -279,9 +316,19 @@ form is one-to-one with the constructors, and the driver prints types in it too.
 | `["method", convention, receiver, parameters, result]` | The type of a method pointer |
 
 A calling convention is an object (`ConventionKey`): `managed`, `true` or `false`; `genericArity`,
-a number; and `varargAfter`, the position where a variable argument list starts, or `null`. A receiver is
-`"staticMethod"`, `"included"` (the first parameter is `this`), `"missing"` or
-`"explicitVariable"` (`Receiver`, in the same file, explains the last two).
+a number; and `varargAfter`, the position where a variable argument list starts, or `null`.
+
+The receiver says how the signature carries `this` (`Receiver`, in the same file):
+
+- `"staticMethod"`: the signature is of a static method, and has no `this`;
+- `"included"`: it is of an instance method, and the first of the parameters is the type of `this`;
+- `"missing"`: the type of `this` is not known;
+- `"explicitVariable"`: it is of a variable whose signature has both HASTHIS and EXPLICITTHIS, the
+  marks of a `this` whose type the signature gives explicitly. The standard says that this is not
+  supported where two method signatures are compared.
+
+Where two method signatures are compared part by part, the comparison holds only if each has the
+receiver `"staticMethod"` or `"included"`. Two identical signatures are related whatever the receiver.
 
 ## 10. The answer
 
@@ -293,9 +340,9 @@ the commit.
 | `answer` | One of the five answers below |
 | `succ` | For `accepted`: where control goes, and with what state. `next` is the state on falling through to the next instruction, or `null` if control does not fall through. `jumps` has a row `[address, state]` for each target (`Succ` in [`Codicil/State.lean`](../Codicil/State.lean)) |
 | `failed` | For a rejection: every clause that failed, in the order of the checker |
-| `restsOn` | For an acceptance or a rejection: the open or ruled questions that the outcome rests on, by the identifiers of [the findings](generated/by-finding.md) |
-| `basis` | The weakest ground among them, in the words of [the rule format](rule-format.md) |
-| `note` | Present under a reading other than `working`: see below |
+| `restsOn` | For a verdict only: the open or ruled questions that it rests on, by the identifiers of [the findings](generated/by-finding.md). The list can be empty |
+| `basis` | For a verdict only: the weakest ground among those questions, such as `a working choice under an open finding`. If `restsOn` is empty, it is `the text` |
+| `note` | For a verdict under a reading other than `working` only: see below |
 | `judgment` | For `undecided`: the judgment that was not settled |
 | `instruction` | For `outside the slice`: the name in the case |
 | `kind`, `reading`, `fuel` | The kind of the case, and the reading and the fuel used |
@@ -306,31 +353,39 @@ on the [page of its family](generated/README.md), where its statement and its so
 
 **The answers.**
 
+The first three are verdicts of the checker. The last two are not, and neither is a rejection.
+
 - `accepted`: every clause of the rule holds.
 - `invalid`: some clause failed, and at least one that failed is a condition of validity. The
   instruction is not correct CIL here.
 - `unverifiable`: some clause failed, and none that failed is a condition of validity.
-- `undecided`: the procedure for the relations on types did not settle a judgment that the rule
-  takes. `judgment` gives it as a constructor of `Fact` in
-  [`Codicil/Types/Relations.lean`](../Codicil/Types/Relations.lean): `["ver", t, u]` asks whether
-  `t` is verifier-assignable-to `u`, `["assign", t, u]` whether it is assignable-to `u`, and
-  `["sig", t, u]` whether it is compatible-with `u`.
+- `undecided`: the library did not settle a comparison of two types. `judgment` gives the comparison,
+  as a constructor of `Fact` in
+  [`Codicil/Types/Relations.lean`](../Codicil/Types/Relations.lean). It is one of four:
+  `["ver", t, u]` asks whether `t` is verifier-assignable-to `u`, and gives the verification type of
+  each of the two; `["assign", t, u]` asks whether `t` is assignable-to `u`; `["sig", t, u]`
+  whether `t` is compatible-with `u`; and `["elem", t, u]`, for `stelem.ref`, whether `t` is
+  array-element-compatible-with `u`.
 - `outside the slice`: the library has no rule for the instruction yet. The driver has checked
-  that the rest of the case is well written, and has judged nothing.
+  that the rest of the case is well written, with the row of `nextOf` for `pc`, and has judged
+  nothing. It has not looked at the operands of the instruction.
 
 **`undecided` is not "no".** In the words of
 [`Codicil/Instr/Decide.lean`](../Codicil/Instr/Decide.lean): "The judgment may hold and may not. A
 caller must not treat it as a refusal: it says nothing about whether the instruction is accepted.
-More fuel may turn it into an answer; for some judgments no fuel does." The search asks for every
-judgment that the type of the decisions names, whether or not the outcome depends on it. So the
-answer can be `undecided` for an instruction that the rules would reject for another reason.
+More fuel may turn it into an answer; for some judgments no fuel does." The comparisons are made
+before the conditions of the rule are tested, in a fixed order, and the search stops at the first
+that it cannot settle. It can ask for a comparison even where another condition already settles the
+verdict. So the answer can be `undecided` for an instruction that the rules would reject for another
+reason.
 Storing an int32 in an int64 local variable is `undecided` at present, although the library has a
 proof that the rule rejects it: the procedure is not complete.
 
 **Under another reading** the verdict, the failed clauses and the successors are those of that
-reading. `restsOn` and `basis` are not: the records of the findings describe the working choice,
-and say of each other reading what it would change, compared with that choice. `note` repeats this
-in the output.
+reading. The driver does not run the case again under the working reading, and does not say whether
+the two agree. `restsOn` and `basis` are found from this run's outcome, but in the records of the
+findings, and those records describe the working choices: which questions are open, and what each
+other reading would change compared with the working choice. `note` says so in the output.
 
 **The exit code** tells the answers apart:
 

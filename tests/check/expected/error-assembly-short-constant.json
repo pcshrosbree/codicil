@@ -1,0 +1,6 @@
+{
+  "error": "input",
+  "path": "instr.op",
+  "message": "\"ldc.i4.s\" is the assembly name of an instruction of the slice. In a case it is written [\"ldcI4\", num]",
+  "commit": "COMMIT"
+}

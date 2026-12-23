@@ -7,6 +7,7 @@
 # is one JSON document; what the build prints goes to standard error. docs/driver.md describes
 # the case, the answer and the exit codes.
 set -eu
+unset CDPATH
 CODICIL_CHECK_FROM=$PWD
 export CODICIL_CHECK_FROM
 cd "$(dirname "$0")/.."

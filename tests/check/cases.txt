@@ -20,6 +20,7 @@ ldcI8-accepted 0 ldcI8-accepted.json
 ldnull-accepted 0 ldnull-accepted.json
 ldstr-accepted 0 ldstr-accepted.json
 ldstr-invalid 10 ldstr-invalid.json
+ldstr-false-row 10 ldstr-false-row.json
 dup-top-mark 11 dup-top-mark.json
 dup-below-mark 0 dup-below-mark.json
 pop-accepted 0 pop-accepted.json
@@ -54,6 +55,7 @@ endfinally-fault 0 endfinally-fault.json
 box-accepted 0 box-accepted.json
 box-nullable 0 box-nullable.json
 box-byreflike 11 box-byreflike.json
+box-byreflike-false 0 box-byreflike-false.json
 box-field-token 10 box-field-token.json
 initobj-accepted 0 initobj-accepted.json
 isinst-accepted 0 isinst-accepted.json
@@ -84,7 +86,7 @@ newobj-dup-ldvirtftn-branch 11 newobj-dup-ldvirtftn-branch.json
 newobj-ldftn-argument0 11 newobj-ldftn-argument0.json
 newobj-ldftn-virtual 11 newobj-ldftn-virtual.json
 newobj-ldftn-final 11 newobj-ldftn-final.json
-newobj-ldftn-field-token 11 newobj-ldftn-field-token.json
+newobj-dup-ldvirtftn-field-token 11 newobj-dup-ldvirtftn-field-token.json
 newobj-delegate-unmanaged 11 newobj-delegate-unmanaged.json
 newobj-delegate-generic 11 newobj-delegate-generic.json
 newobj-delegate-vararg 11 newobj-delegate-vararg.json
@@ -95,6 +97,7 @@ ldtoken-field 0 ldtoken-field.json
 ldtoken-method 0 ldtoken-method.json
 ldtoken-nothing 10 ldtoken-nothing.json
 ldtoken-string 10 ldtoken-string.json
+ldtoken-false-row 10 ldtoken-false-row.json
 call-accepted 0 call-accepted.json
 call-invalid 10 call-invalid.json
 call-argument-mark 11 call-argument-mark.json
@@ -173,9 +176,16 @@ error-nextOf-missing 20 error-nextOf-missing.json
 error-no-row-for-invoke 20 error-no-row-for-invoke.json
 error-assembly-name 20 error-assembly-name.json
 error-assembly-form 20 error-assembly-form.json
+error-assembly-short 20 error-assembly-short.json
+error-assembly-short-branch 20 error-assembly-short-branch.json
+error-assembly-short-constant 20 error-assembly-short-constant.json
+error-assembly-alias 20 error-assembly-alias.json
+error-assembly-short-alias 20 error-assembly-short-alias.json
+error-assembly-with-operand 20 error-assembly-with-operand.json
 error-unknown-prefix 20 error-unknown-prefix.json
 error-form 20 error-form.json
 error-before-outside 20 error-before-outside.json
+error-no-row-before-outside 20 error-no-row-before-outside.json
 error-field-twice 20 error-field-twice.json
 use-no-case 21 
 use-no-such-file 21 no-such-case.json
