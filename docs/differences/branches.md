@@ -349,6 +349,9 @@ raised that, and answered yes.
 | F-222 | May a path end with a `rethrow`? | author 2 | pending |
 | F-223 | Are `bne` and `bne.s` names of `bne.un` and `bne.un.s`? | author 2 | pending |
 
+F-219 and F-222 were pending when this table was written. Since 2026-12-23 clauses of the judgment on
+control flow in a whole method cite them ([its differences](method-flow.md), Part 4).
+
 F-203, F-209 and F-214 name convention C-1. F-201, F-204 and F-207 name C-2. None names C-3.
 
 The clauses of the batch also cite earlier findings: the four of the third draft of `leave` (F-004, F-005,
@@ -407,6 +410,9 @@ not, and never both.
 - F-063 is about what an entry of the table holds. The form of the data fixes that before any instruction
   is looked at.
 - F-071 is about the restrictions on fall through, which are for the judgment on a whole method too.
+
+That was so when this page was written. Since 2026-12-23 clauses of the judgment on control flow in a
+whole method cite all of these but F-063 ([its differences](method-flow.md), Part 4).
 
 **F-078 and the five conditions of `leave`.** §III.3.46 says that "it is valid from within a catch block to
 use a leave instruction to transfer control to any instruction within the associated try block". The working

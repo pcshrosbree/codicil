@@ -29,9 +29,10 @@ correctly.
 
 **The test of every setting here is a list** of the types above each type that the method uses.
 `testSiblings_right` proves the list that most settings share right for those types. No list is
-right for every pair of types, so `TestRight` holds of none of these settings. The theorems that the conditions of `steps_settle` are needed do not rest on these
-examples: `settles_carry` holds of every setting, and `noManagedBase_not_enough` has a test that is
-right for every pair.
+right for every pair of types, so `TestRight` holds of none of these settings. Two theorems of `Codicil/Method/Whole.lean` do not rest on these examples.
+`settles_carry` shows that `CarrySettles` is needed, in every setting. `noManagedBase_not_enough`
+shows that `NoManagedBase` in place of `ObjectBases` is not enough, with a test that is right for
+every pair. That `ObjectBases` or `TestRight` is needed is proved nowhere.
 
 `decide +kernel` is used where two classes merge by rule 3, whose chains of base classes come from a
 recursion that plain `decide` does not unfold; the kernel still checks the result, and nothing

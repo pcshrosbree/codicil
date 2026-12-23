@@ -412,10 +412,11 @@ they do not merge (finding F-035), and the map keeps the third. So option 3 acce
 method that option 1 rejects. The rule of the instructions in the example is made up;
 the merge is the library's. The scheme also proves, under a second condition, which
 compares what instructions and arrivals do at smaller and larger frames, that a method
-with such a map is never stopped when it is followed (`runs_not_stopped`). The same
-example shows that this merge does not meet the second condition in every program: its
-steps meet it for no relation between frames (`interfaces_not_monotone`). The scheme
-does not prove that following ends.
+with such a map is never stopped when it is followed (`runs_not_stopped`). The steps of
+the same example meet that second condition for no relation between frames
+(`interfaces_not_monotone`). Its steps are its made-up rule, its test and the arrival
+tree together, so this is not a statement about the merge alone. The scheme does not
+prove that following ends.
 
 Under option 1 an implementation that follows the algorithm in any order accepts every
 verifiable method. Under option 2 an implementation that follows one order can reject a
