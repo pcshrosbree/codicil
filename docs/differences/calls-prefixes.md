@@ -5,14 +5,17 @@
 > places. Three are questions that await the maintainer's decision: the type of `this` for a method of
 > a value type (N), a call of an array's `Address` method (Q), and the verdict of an argument or a
 > `this` of the wrong type (R). The others are settled below, by the text, by decisions already made or
-> by the project's conventions. Three earlier findings, F-001, F-018 and F-024, have a new working choice. The
+> by the project's conventions. Three earlier findings (recorded
+> questions on the text), F-001, F-018 and F-024, have a new working choice, which is the reading that the
+> library follows meanwhile. The
 > batch records thirty-one new findings, F-260 to F-290. Clauses cite all of them.
 
 This page records how the lead compared and reconciled the two drafts of the batch `calls-prefixes`
-(step 4 of the project), by the procedure in [`docs/process.md`](../process.md), section 3. The batch has
-the families `call` and `callvirt`, and one rule on the list of prefixes. The prefixes are `constrained.`,
+(step 4 of the project), by the procedure in [`docs/process.md`](../process.md), section 3. The batch covers
+two families of instructions, `call` and `callvirt`, and has one rule on the list of prefixes. The prefixes
+are `constrained.`,
 `no.`, `readonly.`, `tail.`, `unaligned.` and `volatile.`. The maintainer decides which readings to
-adopt.
+adopt. The questions for the maintainer are in Part 1. What was checked mechanically is described after Part 9.
 
 ## How to read this page
 
@@ -22,23 +25,24 @@ adopt.
   the format. They are called **the third drafts** here, and *worked rules* elsewhere. They have no more
   weight than either author's draft, and the reconciled rules replace them.
 - **How the drafts were written.** Both authors stayed within their sandboxes. The project's advisor
-  audited the records of both, and found no departure from that. Author 1 reports a module that its
-  instructions do not name, for the program of the examples, and decisions in the examples that rest on
-  classical logic as a fallback. It says that no example reaches the fallback. It reports as not done the
-  special cases of a call of a constructor, and what the state would have to carry. Author 2 reports
+  audited the records of both, and found no departure from that. Author 1 reports that, for the program of the
+  examples, it used a module that its instructions do not name. It also reports that decisions in the
+  examples rest on classical logic as a fallback, and that no example reaches the fallback. It reports two
+  things as not done: the special cases of a call of a constructor, and what the state would have to carry.
+  Author 2 reports
   that nothing asked for was left unfinished.
 - **Kinds of difference.** A difference of *reading* is one where the two rules give different answers on
   some input: one accepts and the other rejects, or both accept and push different types. A
   difference of *verdict* is one where both reject the same input, one as invalid and the other as
   unverifiable. A difference of *scope* is one where one draft states something that the other leaves
   out. A difference of *form* changes no answer. The 35 differences are 12 of reading, 5 of verdict, 8 of
-  scope and 10 of form.
+  scope and 10 of form. A table at the end of Part 6 says where each is.
 - **Findings.** Each question the text leaves open is a finding, with a number, the reading the library
   follows meanwhile (its *working choice*) and the other readings recorded for it. A *clause* is one
   condition of a rule, or one statement about it, such as `callvirt.pointer`. It cites the findings that
   it depends on. All are on [the page of findings](../generated/by-finding.md).
 - **Types.** `S` is a value type, `C` a class and `I` an interface. `S&` is a managed pointer to `S`, and
-  boxed `S` its boxed form. A stack is written top first.
+  boxed `S` is the type of a boxed value of `S`. A stack is written top first.
 - **Examples.** Where the page names a Lean module for an example, the example is there, and Lean's
   kernel evaluates it. An example shows what the rule computes. It does not show that the rule reads the
   standard correctly.
@@ -46,9 +50,11 @@ adopt.
 ## The rule on the list of prefixes
 
 An instruction and its prefixes are one instruction (§III.1.7.1). What the standard asks of the list
-is stated once, in `Codicil/Groups/Prefixes.lean`, and holds for every instruction of the first slice.
+is stated once, in `Codicil/Groups/Prefixes.lean`, and holds for every instruction of the first slice. **What is
+not stated yet,** below, says which rules it does not stand in front of so far.
 
-**The lines.** The rule has nineteen clauses:
+**The lines.** The rule has nineteen clauses. Eighteen of them are the lines that can stand in front of
+another rule. The last gives the record.
 
 - For each of the six prefixes, two: it stands on an instruction that it may precede, and it appears no
   more than once.
@@ -57,14 +63,17 @@ is stated once, in `Codicil/Groups/Prefixes.lean`, and holds for every instructi
 - The operand of `constrained.` names a type. The flags of `no.` name at least one of the three
   checks and nothing else. The alignment is 1, 2 or 4.
 - `no.` is never verifiable.
-- A note says that `no.`, `unaligned.` and `volatile.` change nothing else about the instruction.
+- A note says that `no.`, `unaligned.` and `volatile.` change nothing in what the instruction asks of the
+  stack or leaves on it. It names what they do change when the instruction is run: a fault check that may be
+  skipped, the alignment assumed, and the ordering of memory accesses.
 - The last clause gives the record.
 
 Every condition is a test of its own, so the rule reports each one that fails.
 
 **In front of any rule.** The function `lines` puts these lines in front of the rule of any instruction.
-Their shape does not depend on which prefixes are present: a line whose prefix is absent holds
-trivially. The third drafts had one shape for each set of prefixes, which would not have grown to six.
+The lines are the same whichever prefixes are present: a line whose prefix is absent holds
+trivially. The third drafts had different lines for each set of prefixes, which would have been unwieldy for
+six prefixes.
 
 **The record.** For `call` and `callvirt` the rule gives a record: whether `tail.`, `readonly.` and
 `constrained.` are there, and which type the operand of `constrained.` names. The two rules take the record
@@ -93,12 +102,13 @@ instructions may have a prefix each list that as an open point: `call`, `callvir
   `volatile.` on those and `ldsfld`. A failure is invalid.
 - **`no.`, check by check.** `rangecheck` stands on `stelem`, `nullcheck` on `stfld`, `callvirt`
   and `stelem`, and `typecheck` on none of the slice (F-262, F-263).
-- **A repeated prefix is invalid,** and so is any other pair (F-003, F-026).
+- **A repeated prefix is invalid,** and so is any pair of different prefixes but `unaligned.` with
+  `volatile.`, which may stand in either order (F-003, F-026).
 - **"Should" in the section on `volatile.`** is read as "shall" (F-002).
 - **The method.** A token that names no method is invalid (F-009). A method that is not accessible makes
   the call unverifiable (F-287). An instance method outside any type is invalid (F-289).
-- **`call` of an abstract method is invalid** (F-017), but for a static one after `constrained.`
-  (F-282).
+- **`call` of an abstract method is invalid** (F-017), except for a static one after
+  `constrained.` (F-282).
 - **`callvirt` of a static method is invalid** (F-280). Of an instance method that is not virtual it is
   accepted (F-019), and so it is of a constructor, for an object that is initialized (F-281).
 - **A `native int` or an unmanaged pointer for a parameter of managed pointer type** is correct and
@@ -112,7 +122,7 @@ instructions may have a prefix each list that as an open point: `call`, `callvir
 - **After `constrained.`, before `call`,** the method is a virtual static method of an interface, and the
   type named implements it (F-282).
 - **After `constrained.`, before `callvirt`,** a pointer that is not a managed pointer is invalid (F-025). A
-  managed pointer to another type is unverifiable, and the types are compared by verification type (F-024).
+  managed pointer to a type with another verification type is unverifiable (F-024).
 - **The value pushed** is the intermediate type of the return type, and nothing for `void`.
 
 ## Part 1. Questions for the maintainer
@@ -125,8 +135,9 @@ Part 4.
 ### Question N. The type of `this` for a method of a value type (finding F-268, with F-269)
 
 **The question.** A method reference names a value type `S` as its class. What type shall the `this`
-pointer have? The passages agree on a method that is not virtual, and contradict each other on one that
-is.
+pointer have? For a method that is not virtual, the passages on the type of `this` agree on `S&`. For a
+virtual one they contradict each other. Whether `callvirt` may be used there at all is a separate question,
+finding F-018.
 
 **The text for boxed `S`,** where the method is virtual.
 
@@ -161,6 +172,11 @@ is.
 - §III.3.19, a note: "for calls to methods on value types, the this pointer is a managed pointer, not an
   instance reference". The note in §III.4.2 says that it "may be a managed pointer".
 
+**The text against `callvirt` (F-018).** Two passages are about the use of the instruction, and not about the
+type of `this`. §II.13.3, the section of Table II.2, says: "The callvirt instruction shall not be used with
+unboxed value types (see Partition I), but it can be used on boxed value types." §III.2.1 says: "Normally the
+callvirt instruction is not valid on value types."
+
 **The text for both.** §II.13.3 also says: "both instance and virtual methods of a boxed or unboxed value
 type can be called using the call instruction." And: "The CLI shall convert a boxed value type into a
 managed pointer to the unboxed value type when a boxed value type is passed as the this pointer to a
@@ -183,8 +199,8 @@ standard's own example, author 1's rule says invalid.
 **The options, and what each changes.**
 
 1. **By the class that the reference names.** If it is a value type `S`, `this` is `S&`, virtual or not.
-   A boxed value is passed where the reference names a base class or an interface. `S&` is accepted, the
-   standard's example with it, and boxed `S` is invalid.
+   A boxed value is passed where the reference names a base class or an interface. `S&` is accepted, and so
+   is the standard's example. Boxed `S` is invalid.
 2. **The item of §I.8.6.1.5 as printed.** For a virtual method boxed `S` is accepted, and `S&` is
    invalid. So the standard's example is invalid.
 3. **Both.** For a virtual method each passage names one permitted way. `S&` and boxed `S` are accepted.
@@ -202,12 +218,20 @@ condition as one on "the instance reference". The note in the same section says 
 `this` is "not an instance reference". And §II.10.1.4 says "All value types shall be sealed", so there is
 no override that the condition could protect. **On this point the library goes against both drafts.**
 
-**Recommendation.** Option 1, with F-269 as the library has it. Options 1 and 2 each accept what the
+**Recommendation.** Option 1 (`S&`, virtual or not), with F-269 as the library has it. Options 1 and 2 each
+accept what the
 other rejects, so no convention chooses between them. Most of the passages that speak of a call are for
 option 1, and §I.8.6.1.5 contradicts itself. Option 1 also agrees with the working choice of F-102, which
 asks the same of argument 0 inside the method (question B of [the batch
 `loads-stores`](loads-stores.md)). The advisor read the passages independently and agrees, on F-269 too.
 Request [OR-038](../../observations/requests/OR-038.md) has cases that separate the options.
+
+For `callvirt` the recommendation follows Table II.2, which gives "managed pointer to value type" in the row for
+`callvirt`, for a value type "Boxed or Unboxed". The sentence that `callvirt` shall not be used with unboxed value
+types stands in the same section. So the section does not say plainly what the sentence forbids: a method that
+belongs to a value type, or a `this` that points to one. Question N asks only for the type of `this`. Whether
+`callvirt` is permitted there is F-018. Under its working choice the rule has no condition on that, and an answer
+to N does not settle it.
 
 **In the library meanwhile.** Option 1, for `call` and for `callvirt`. It stands until the maintainer
 decides and the cases have been observed. **For a virtual method under `callvirt` this goes against both
@@ -235,7 +259,7 @@ pointer?
   the result of the address-of operation as a controlled-mutability managed pointer".
 
 What the verifier does with the result of a call matters only if the call can be verifiable. So the
-last sentence speaks for an exception. It keeps its full sense for `ldelema` without one.
+last sentence speaks for an exception. But it also has its full sense without an exception, for `ldelema`.
 
 **What each draft says.** Author 1: unverifiable, with `readonly.` or without. Author 2: accepted, with
 the prefix or without. The third drafts had no case for the method. Their finding F-023 followed the first
@@ -259,14 +283,16 @@ case for it.
 exception. Options 2 and 3 rest on §III.2.3. That section speaks of the call with the prefix. Option 2 must
 extend it to the call without.
 
-**Recommendation.** Option 1. The general sentence is plain, and the text for the exception does not say
+**Recommendation.** Option 1 (no exception). The general sentence is plain, and the text for the exception
+does not say
 that the call is verifiable. The advisor read the passages independently, finds a genuine conflict, and
 agrees with the working choice. Request [OR-039](../../observations/requests/OR-039.md) has both cases.
 
 **In the library meanwhile.** Option 1. It stands until the maintainer decides and the cases have been
 observed. The clause `byrefReturn` of both rules cites F-023. The rules still say what the call pushes: after
-`readonly.`, a controlled-mutability pointer. Under the working choice of F-032 its element is not
-reduced, as in author 2's draft. Examples in `Codicil/Families/Call.lean` check both cases and the type
+`readonly.`, a controlled-mutability pointer. Under the working choice of F-032 it points to the
+element type itself, and not to the reduced form of that type, as in author 2's draft. Examples in
+`Codicil/Families/Call.lean` check both cases and the type
 pushed.
 
 ### Question R. The verdict of an argument or a `this` of the wrong type (finding F-001, with F-109)
@@ -295,16 +321,20 @@ maintainer in full.**
   instruction, is determined by the verifier-assignable-to relation (§III.1.8.1.2.3)."
 - Table III.9, in the informative part of §III.1.6, compares the kinds of the two types. It marks most
   boxes that do not match as invalid, and shades the box for a `native int` passed to a byref.
-- The augments document: "Implicit argument coercion as defined in section III.1.6 does not match with
+- The augments document (the .NET runtime project's addendum to ECMA-335): "Implicit argument coercion as
+  defined in section III.1.6 does not match with
   existing practice in CLR runtimes." It gives one example and no replacement wording.
 - §I.12.4.1.4, item 1: "For methods on objects (including boxed value types), the this pointer is of type
   O (object reference)."
+- §I.12.3.2.1: "When a method is called, an unmanaged pointer (type native unsigned int or *) is permitted to
+  match a parameter that requires a managed pointer (type & ). The reverse, however, is not permitted".
+- §III.1.1.5.1: "Unverified code can pass an unmanaged pointer to a method that expects a managed pointer."
 
 **What each draft says.** Author 1: an argument is correct if it is verifier-assignable-to the
 parameter's type, or if it is a `native int` or an unmanaged pointer and the parameter is a managed pointer.
 The second is unverifiable. Any other is invalid. Author 2: a mismatch is invalid where the kinds of the
 two types do not fit, as the categories of Table III.9 have them, and unverifiable otherwise. The third
-drafts: every mismatch is unverifiable. All three say the same of `this`.
+drafts: every mismatch is unverifiable. Each says the same of `this` as of an argument.
 
 **Inputs on which they differ.**
 
@@ -322,10 +352,16 @@ verdict. Option 3 also rejects a few calls that the others accept.
    authors of the batch `loads-stores` gave the sentence of `starg`, and the working choice of F-109.
 2. Unverifiable always. This was the working choice of F-001 until this batch.
 3. Invalid where the categories of Table III.9 do not fit, and unverifiable otherwise. Author 2's rule
-   compares the categories of every argument, also of one that is verifier-assignable-to its parameter. So it
-   rejects a boxed generic parameter for a parameter whose type is its constraint, where the constraint is
-   itself a generic parameter (F-040). The same holds of a constraint such as `int8`, if there may be one
+   compares the categories of every argument, also of one that is verifier-assignable-to its parameter. Suppose
+   that the constraint of a generic parameter `T` is another generic parameter `U`. This option rejects a boxed
+   `T` for a parameter of type `U` (F-040). The same holds of a constraint such as `int8`, if there may be one
    (F-031). Part 4 has the first case.
+
+F-109 has one more reading, which F-001 does not record for the calls. By it other stores that keep the
+representation of the value are correct too, and only unverifiable. An example is an object reference stored to an
+argument of an unrelated class. Carried over to the calls, it would make the object of an unrelated class in the
+table above unverifiable, as option 3 does, but on another ground: it does not compare kinds. So a joint decision
+has to say whether that reading is taken, for the stores and for the calls.
 
 F-001 records a fourth reading, that Table III.9 governs as printed. It rejects more: the table
 marks every box for a typed reference as invalid, so that one could not be passed at all. F-112 asks the
@@ -336,11 +372,20 @@ completing the list of what is correct, and on the sentence on implicit `starg`.
 fact that neither paragraph says by what relation "the correct number and type" is judged. Option 3 rests on
 the six types that the CLI tracks (§III.1.5) and on a table that is informative.
 
-**Recommendation.** Option 1, and that F-001 and F-109 be ruled on together. Three parallel sentences are
+The passages on an unmanaged pointer name a second pair that is correct and not verifiable: an unmanaged pointer
+for a managed pointer. Option 1 takes the pair so. By option 2 it is unverifiable like every mismatch. The words
+"The reverse, however, is not permitted" say nothing of verification. They speak against option 2, by which no
+mismatch is invalid, and for options 1 and 3, by which some are. But they are about one pair, and do not say which
+other mismatches are invalid.
+
+**Recommendation.** Option 1 (invalid, but for the case named), and that F-001 and F-109 be ruled on
+together. Three parallel sentences are
 then read one way. The advisor read the passages independently and agrees. A null is allowed where a
 reference type is asked for. §III.1.8.1.2.1 says of such a place that "a value of null type is also
-permitted". Request [OR-040](../../observations/requests/OR-040.md) has cases. Only an implementation
-that tells invalid code from unverifiable code can separate the options.
+permitted". Request [OR-040](../../observations/requests/OR-040.md) has cases. Options 1 and 2
+differ only in the kind of rejection, so only an implementation that tells invalid code from unverifiable code can
+separate them. Option 3 differs from both also in what it accepts, in the case of the generic parameters above. The
+request has no case for that.
 
 **In the library meanwhile.** Option 1. It stands until the maintainer decides and the cases have been
 observed. The clauses `correct` and `thisCorrect` of both rules cite F-001. Examples in
@@ -356,7 +401,7 @@ agreed that the choices may change with the rules, if this page says so.
 | Finding | The working choice before | The working choice now | What changes |
 |---|---|---|---|
 | **F-001**, a wrong argument or `this` | The call is unverifiable, always. | It is invalid, but for a `native int` or an unmanaged pointer where a managed pointer is asked for (question R). | Unverifiable becomes invalid. No call is accepted or rejected otherwise. |
-| **F-018**, `callvirt` and value types | No condition about value types. `this` has the type that §I.8.6.1.5 gives: `S&` for a method that is not virtual, boxed `S` for one that is. | Still no condition. The type of `this` is now the question of F-268: `S&` for both. | For a virtual method of `S`, `callvirt` with `S&` is accepted, and with boxed `S` rejected. Before, it was the other way round. |
+| **F-018**, `callvirt` and value types | No condition about value types. `this` has the type that §I.8.6.1.5 gives: `S&` for a method that is not virtual, boxed `S` for one that is. | There is still no condition about value types. The type of `this` is now the question of F-268: `S&`, whether or not the method is virtual. | For a virtual method of `S`, `callvirt` with `S&` is accepted, and with boxed `S` rejected. Before, it was the other way round. |
 | **F-024**, the pointer after `constrained.` | It points to the very type that the prefix names. | The two pointer types are pointer-element-compatible-with each other (§I.8.7.2): the types have the same verification type. | An `int32&` with `constrained. unsigned int32` is accepted. Before, it was unverifiable. |
 
 For F-024 both authors answered alike, against the third draft. Two requests were written while the
@@ -382,8 +427,9 @@ name, and each now ends with a dated note.
   condition to both instructions, by §II.15.2: instance methods "shall only be defined in classes or value
   types". Neither draft states the condition in its rule for `callvirt`.
 - **A typed reference after `constrained.` (F-283).** Author 1 accepts it. Author 2 makes it invalid, and so
-  did the library when the rules were first reconciled, under convention C-2, by a plan that the advisor had
-  agreed with. One of the two readers named below then pointed out that the sources are not silent here. A
+  did the library when the rules were first reconciled, under convention C-2 (a use that the
+  sources do not define is invalid), by a plan that the advisor had agreed with. One of the two readers
+  named below then pointed out that the sources are not silent here. A
   typed reference is a value type. §III.2.1 says that for a value type that implements the method "ptr is passed
   unmodified as the ‘this’ pointer to a call of method implemented by thisType". For a byref-like type that does
   not, the augments document adds an exception, and says that the case "can only occur when method was defined
@@ -392,7 +438,8 @@ name, and each now ends with a dated note.
   the class which method belongs to": a typed reference has no boxed form (ruling R-002). **The lead therefore
   changed the working choice: the use is unverifiable.** This goes against author 2's verdict and against that
   plan. The former choice is recorded as another reading. C-2 still covers an unmanaged pointer type and a
-  method pointer type, which are neither a reference type nor a value type. They are invalid.
+  method pointer type. Under the working choice of F-036 neither is a reference type or a value type, so §III.2.1
+  gives neither a case. They are invalid.
 
 ## Part 4. Differences that the text, a convention or an existing decision settles
 
@@ -444,7 +491,7 @@ that the text allows. F-026 records the doubt.
 - **The marks and the facts about the caller are inputs.** These are: which values are an uninitialized
   `this`; whether `this` came from `ldarg 0`; whether the body stores to argument 0 or takes its address; and
   whether a `ret` follows. The judgment on a whole method, which is not written yet, is to supply them.
-  What the call of a constructor does to the mark is left out.
+  The rules do not say what the call of a constructor does to the mark.
 - **A pointer into the frame, after `tail.` (F-274).** §III.2.4 says that "no managed pointers can be passed
   to the method being called if they point into the stack frame that is about to be removed". Author 2 takes
   the fact as an input, and makes such a call invalid. The library follows author 1. The state does not say
@@ -484,8 +531,28 @@ that the text allows. F-026 records the doubt.
 | 7 | The condition on `ldarg 0`. One clause in author 1's draft, two in author 2's. | One. |
 | 8 | The conditions of `tail.`. Author 1 writes them once for both rules. Author 2 writes them in each. | Once. There are five. |
 | 9 | What `tail.` looks at for managed pointers. Author 1 looks at the values. Author 2 looks at the values and the parameters. | The values, and an input for parameters of other byref-like types. |
-| 10 | How a rule decides a relation. Author 1 asks for a way to decide it for every pair of types. Author 2 asks for the pairs of the method found. | Author 2's, as in the earlier batches. No example uses a classical step. |
-| 11 | Clauses that record what is accepted. The two drafts have different ones. | Notes on delegates, `tail.`, methods that are not virtual, constructors, and the prefixes that change nothing. |
+| 10 | How a rule decides a relation. Author 1 asks for a way to decide it for every pair of types. Author 2 asks for one for the pairs of types of the method found. | Author 2's, as in the earlier batches. No example uses a classical step. |
+| 11 | Clauses that record what is accepted. The two drafts have different ones. | Notes on delegates, `tail.`, methods that are not virtual, constructors, and the three prefixes that change nothing in what is asked of the stack or left on it. |
+
+**Where the 35 differences are.** A difference that the page treats in two places is counted once.
+
+| Where | Which | Reading | Verdict | Scope | Form |
+|---|---|---|---|---|---|
+| Question N | `call` of a virtual method; `callvirt` of a method that is not virtual (also a row of Part 4) | 2 | | | |
+| Question Q | the call of `Address`; the element of the pointer pushed after `readonly.` | 2 | | | |
+| Question R | an argument; a `this` | | 2 | | |
+| Part 3 | an explicit `this` after `constrained.` | | 1 | | |
+| Part 4, the table on an uninitialized `this` | the rows on an argument, on `call` for any other method, and on `callvirt` | | | 3 | |
+| Part 4, the second table | the two rows on `no.` with the flags 0 | | 2 | | |
+| the same | the other rows, without the one counted under N | 8 | | | |
+| Part 4, the last paragraph | the ground for rejecting two prefixes together | | | | 1 |
+| Part 5 | a pointer into the frame; the call site and the definition; the constraints of a generic method; the method found after `constrained.` | | | 4 | |
+| Part 6 | row 1 | | | 1 | |
+| the same | rows 2 to 7 and 9 to 11 | | | | 9 |
+| **All** | **35** | **12** | **5** | **8** | **10** |
+
+Row 8 of Part 6 is about where the conditions are written, and is not counted. Nor are the points of Parts 3 and 5
+on which the two drafts do not differ.
 
 ## Part 7. The findings
 
@@ -555,7 +622,8 @@ cite nineteen findings of the shared definitions, of `ldind` and of the numeric 
 - **F-033**, on what has a boxed form, on which the maintainer has ruled (R-002). Two clauses of `callvirt`
   now cite it, `boxed` and `subclass`. A typed reference after `constrained.` is the case. Under the ruled reading
   it has no boxed form. It fails `boxed`, and `subclass` has nothing to compare and holds. Under the third other
-  reading it has one. Then `boxed` holds, and `subclass` compares: it holds for a method of `System.Object`, and
+  reading of F-033 a typed reference has a boxed form. Then `boxed` holds, and `subclass` compares: it holds
+  for a method of `System.Object`, and
   fails for one of an unrelated class. The first two other readings are about a class. They change nothing here, since the rule
   never forms the boxed form of a class.
 - **The words "a boxed thisType", said of a reference type,** are a question of F-013 and not of F-033. F-013
@@ -631,17 +699,17 @@ changed one at a time. The library was built after each change.
 |---|---|---|---|
 | the rule on the list of prefixes, `Codicil/Groups/Prefixes.lean` | 71 | 56 | 56 |
 | what the calls share, `Codicil/Groups/Calls.lean` | none; those of the two families | 47 | 47 |
-| `call` | 118 | 24 | 24 |
+| `call` | 119 | 24 | 24 |
 | `callvirt` | 92 | 17 | 17 |
 | `Codicil/Instr.lean` | 39 | 4 | 4 |
-| **All** | **320** | **148** | **148** |
+| **All** | **321** | **148** | **148** |
 
 For 48 of the changes a theorem ties the helper to its second form, and would have failed first. Its proof
 was set aside for the test, so that only the examples decided. Every change was undone.
 
-The table is of the first run. After the two reads described below, some conditions and helpers changed. For
-those and the ones beside them, 41 changes were run, some of them the same as before. An example noticed each.
-The counts of examples are those after the reads.
+The changes counted in the table are those of the first run. The examples are counted as they are now. After the
+two reads described below, some conditions and helpers changed. For those and the ones beside them, 41 changes were
+run, some of them repeated from the first run. An example noticed each.
 
 **What a reader can check, and what this page only reports.** The examples and the theorems are in the
 repository. Building the library checks them, and the examples can be counted there. The one-at-a-time
@@ -680,7 +748,8 @@ main ones:
   frame is not stated (F-274). Two comments promised examples that were missing, and they were added.
 
 Another reader then read the changes made after these two reads, again with five faults planted in the copy,
-and found all five. It had four corrections of text and of records, and all were taken. F-283 now gives the limit
+and found all five. It proposed four corrections of text and of records, and all four were taken. F-283 now
+gives the limit
 of the exception, and keeps its two questions apart. F-287 now says who has family access. F-266 no longer says of
 every instruction what holds only of those that `unaligned.` may precede. And the record of the definitions behind
 `call.argument0` now names F-129. No condition and no verdict changed.

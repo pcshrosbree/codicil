@@ -142,10 +142,11 @@ carry it, so they take two marks as input (§III.1.8.1.4):
 
 The rules for the numeric instructions and for the instructions on objects and addresses take
 marks of the same kind, for the operands that may be an uninitialized `this`. The rule for
-`newobj` also takes the second as input, for a delegate made by `ldftn`: whether the target is
+`newobj` also takes the second fact of the table as input, for a delegate made by `ldftn`: whether the target is
 argument 0 and the method neither stores to argument 0 nor takes its address. The rules for `call` and
-`callvirt` take two marks, for an argument and for the `this` pointer, and the rule for `call` takes
-the second as input too.
+`callvirt` take two marks, for an argument and for the `this` pointer, that say whether it is an uninitialized
+`this`. The rule for `call` also takes the second fact of the table as input: whether the `this` pointer is the result
+of `ldarg.0`, and whether the method stores to argument 0 or takes its address.
 
 The judgment on a whole method, which is not written yet, is to supply them. What these
 instructions may do with an uninitialized `this` stays open under a working choice, by the
@@ -202,8 +203,8 @@ current frame." (§III.2.4).
   `branchTo`). Adding a field therefore means changing those operations; only a rule
   that reads the field may have to be edited.
 - **The verification types will carry what section 3.2 lists.**
-- **Each family is given the fixed inputs its rule reads**, from section 3.3, as a
-  record of lookups. The rules do this now. When the judgments on a whole method
+- **Each family is given the fixed inputs its rule reads**, from section 3.3, singly or in
+  records, as each family has them. When the judgments on a whole method
   are written, one record for the method will supply them.
 - **Two groups of shared clauses exist,** for the calls and for the prefixes. Two more were
   planned, for access to a local and for the use of `this` in a constructor, and are not written:

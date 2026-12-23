@@ -366,7 +366,8 @@ prefixes of the first slice: `constrained.`, `no.`, `readonly.`, `tail.`, `unali
 - the operands are right: `constrained.` names a type (`prefixes.thisType`), and the flags of `no.`
   (`prefixes.flags`) and the alignment (`prefixes.alignment`) are ones that the standard defines;
 - `no.` is never verifiable (`prefixes.noVerifiable`);
-- `no.`, `unaligned.` and `volatile.` change nothing else (`prefixes.transparent`, a note).
+- `no.`, `unaligned.` and `volatile.` change nothing in what the instruction asks of the stack or leaves on it
+  (`prefixes.transparent`, a note).
 
 The function `Prefixes.lines` puts these lines in front of any rule. Their shape is the same
 whatever prefixes are present: the line of a prefix that is absent holds trivially. With no prefix
@@ -374,14 +375,16 @@ the lines ask nothing, which is proved (`lines_nil`). The rule for a prefixed in
 `Codicil/Instr.lean`, begins with these lines.
 
 On the order of prefixes the standard says one thing: `unaligned.` and `volatile.` can
-be combined in either order (§III.2.6). No line reads the order in which prefixes
-stand. It is proved that the lines on repetition and combination allow the empty list, one prefix, and
+be combined in either order (§III.2.6). The conditions on repetition and combination
+impose no order. It is proved that the lines on repetition and combination allow the empty list, one prefix, and
 those two in either order, and nothing else (`arranged_iff`). Finding F-026 records what the
-standard leaves unsaid about other pairs and their order.
+standard leaves unsaid about other pairs and their order. The record described below does read the order in one
+case: if `constrained.` is repeated, which is invalid, the record takes the first.
 
 There are two kinds of prefix.
 
-**A prefix that leaves the instruction as it is: `volatile.`, `unaligned.` and `no.`** It adds its
+**A prefix that changes nothing in what the instruction asks of the stack or leaves on it: `volatile.`, `unaligned.`
+and `no.`** It adds its
 conditions in front of the instruction's rule, and the rule itself does not know of it.
 
 **A prefix that changes what the instruction requires or gives: `constrained.`, `tail.` and
@@ -662,8 +665,8 @@ with them made.
 - *Prefixes: made.* The treatment of the list of prefixes is stated once, as clauses
   with sources, in `Codicil/Groups/Prefixes.lean`, for the six prefixes of the first slice: which
   instruction each may precede, that none is repeated, which two may stand
-  together, and what their operands may be (section 8). No line reads the order in
-  which prefixes stand: the one pair that the standard allows may stand in either order.
+  together, and what their operands may be (section 8). The conditions on repetition
+  and combination impose no order: the one pair that the standard allows may stand in either order.
 - *Exception entries: made.* "Associated" is defined once, in
   `Codicil/Exceptions/Regions.lean`, from the two sides: `Block.associatedProtected`, the
   protected block of a handler, and `AssociatedCatchOrFiltered`, the handlers of a protected

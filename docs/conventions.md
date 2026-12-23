@@ -223,7 +223,8 @@ for `leave`. C-2 gives no ground for rejecting `leave`.
   `callvirt.takesThis`.
 - F-283: `constrained. callvirt` with an unmanaged pointer type or a method pointer type is invalid.
   The section gives the prefix a meaning for a reference type and for a value type only, and works
-  for a generic parameter as for what it stands for. The clause is `callvirt.domain`. C-2 does not
+  for a generic parameter as for what it stands for. Under the working choice of F-036 an unmanaged pointer
+  type and a method pointer type are neither. The clause is `callvirt.domain`. C-2 does not
   reach a typed reference: the sources say what the prefix does with one, and only the condition of
   verification cannot be met. That use is unverifiable, by `callvirt.boxed`.
 - F-065: a protected block or a handler region of length 0 is invalid. This
