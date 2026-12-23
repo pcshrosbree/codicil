@@ -438,6 +438,9 @@ def toString : Callee := { onInstance int32 [] left with isVirtual := true }
 -- The example of §II.13.3 (F-268): the address of an int32 local, and call of System.Int32::ToString.
 -- Accepted. By sub-item 3 of §I.8.6.1.5 as printed it is invalid. The boxed value is invalid.
 example : run toString [.byref int32] = leaves [left] := by decide
+-- The same where the pointer is argument 0 of the caller (F-269): accepted too.
+example : run toString [.byref int32] (c := { site with thisIsArgument0 := true }) = leaves [left] := by
+  decide
 example : (run toString [.boxed int32] (t := fun _ => thisApart (boxed_not_byref _ _))).failed
     = [.calls .thisCorrect, .calls .thisVerifiable] := by decide
 example : (run toString [.boxed int32] (t := fun _ => thisApart (boxed_not_byref _ _))).verdict?

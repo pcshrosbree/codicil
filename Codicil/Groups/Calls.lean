@@ -701,8 +701,9 @@ def FindingId.info : FindingId → Finding
         , std .II [23, 2, 14] "the grammar of TypeSpecBlob" ]
       summary := "The section says what constrained. callvirt does where thisType is a reference type \
         and where it is a value type. Two sorts of type raise two different questions. First, a token \
-        can name an unmanaged pointer type or a method pointer type (§II.23.2.14). They are neither, \
-        and the sources are silent on what the prefix then does. Second, a typed reference is a value \
+        can name an unmanaged pointer type or a method pointer type (§II.23.2.14). Under the \
+        working choice of finding F-036, neither is a reference type or a value type, so §III.2.1 gives \
+        neither a case, and the sources are silent on what the prefix then does. Second, a typed reference is a value \
         type that has no boxed form (ruling R-002 on finding F-033). Here the sources are not silent. \
         For a value type that implements the method the section says that \"ptr is passed unmodified as \
         the ‘this’ pointer to a call of method implemented by thisType\". The augments document, by \
@@ -720,8 +721,8 @@ def FindingId.info : FindingId → Finding
         augments document describes is an exception when the program runs."
       convention := some .C2
       alternatives :=
-        [ { reading := "A typed reference is accepted for a method that it implements itself, since \
-              nothing is boxed then. The type itself is compared with the class that the method \
+        [ { reading := "A typed reference is accepted for a method that is declared on the typed \
+              reference type itself, since nothing is boxed then. The type itself is compared with the class that the method \
               belongs to, and the two are the same."
             effect := .acceptsMore }
         , { reading := "The use of a typed reference is not defined either, and is invalid. This is \
