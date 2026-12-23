@@ -11,9 +11,29 @@ checked, and how one is looked for.
 
 **It carries no reading of the standard.** It is written over three functions that it takes
 as given (`Steps`), and over any type of frames. It does not say what the arrivals of an
-instruction are or what frame is kept. One thing it does fix: when the frame kept at an
-address changes, that address is visited again. Whether the standard's algorithm does so is
-a question of reading; it is answered where the scheme is used, not here.
+instruction are or what frame is kept.
+
+**What the scheme fixes.** These are choices of the scheme. Whether the standard's algorithm
+makes them is a question of reading, answered where the scheme is used and not here.
+
+* Following begins with nothing kept, and the arrivals of the entry land like any others.
+* The first arrival at an address is given to `Steps.arrive` with no frame kept; a later one
+  with the frame kept there.
+* When the frame kept at an address changes, that address is visited again.
+* The arrivals of one origin land in the order in which the origin gives them.
+* The first answer that is refused stops everything. Nothing is said of what lies beyond it.
+* A map is stable only if every address with a frame in it is as it should be, whether or
+  not control can reach that address from the entry.
+* An address that is waiting to be visited is not put among those to visit a second time,
+  and a visit takes it off wholly. The solver takes the address that has waited longest;
+  `Runs` takes any.
+
+**What a use of the scheme has to keep apart.** `E` is whatever is said when there is no
+answer. A use may have an answer that is neither yes nor no: the rule of an instruction
+takes decisions of judgments on types, and the search for them can end without one. A stop
+or a fault that carries such an answer is not a rejection, and the use must not report it as
+one. The checker of a map does not ask `Steps.arrive` about an arrival at an address with no
+frame kept: it reports that no frame is kept, and not what that answer would have been.
 
 * `Steps`: the three functions.
 * `Kept`: at most one frame for each address.
@@ -87,7 +107,7 @@ def Stable (S : Steps Fr E) (k : Kept Fr) : Prop :=
 
 /-- One thing wrong with a map of kept frames. -/
 inductive Fault (Fr E : Type) where
-  /-- The origin gives no arrivals. -/
+  /-- The origin is refused: it gives no list of arrivals, not even an empty one. -/
   | refused (origin : Origin) (why : E)
   /-- An arrival finds no frame kept at its address. -/
   | noFrame (origin : Origin) (target : Nat) (arriving : Fr)
@@ -324,7 +344,7 @@ structure Work (Fr : Type) where
 
 /-- Why following the method stops before it is done. -/
 inductive Stop (Fr E : Type) where
-  /-- The origin gives no arrivals. -/
+  /-- The origin is refused: it gives no list of arrivals, not even an empty one. -/
   | refused (origin : Origin) (why : E)
   /-- An arrival cannot be combined with what is kept at its address. -/
   | arrivalRefused (origin : Origin) (target : Nat) (arriving : Fr) (kept : Option Fr) (why : E)

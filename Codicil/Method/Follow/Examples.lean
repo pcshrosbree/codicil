@@ -102,7 +102,7 @@ theorem loop10_start : start (loop 10) =
 example : solve (loop 10) 0 =
     .stopped (.arrivalRefused .entry 0 10 none "too large to arrive") := by decide
 
-/-- A method whose entry gives no arrivals. -/
+/-- A method whose entry is refused: it gives no list of arrivals, not even an empty one. -/
 def noEntry : Steps Nat String where
   entry := .error "no beginning"
   after _ _ := .ok []
@@ -114,8 +114,9 @@ example : solve noEntry 0 = .stopped (.refused .entry "no beginning") := by deci
 /-- The checker reports the entry's refusal, even of a map that keeps nothing. -/
 example : check noEntry [] = [.refused .entry "no beginning"] := by decide
 
-/-- Only an arrival puts an address among those to visit: where the entry gives none, nothing
-is kept and nothing is visited. -/
+/-- An entry that is not refused, and gives an empty list of arrivals. Only an arrival puts
+an address among those to visit, so nothing is kept and nothing is visited; and following
+the method ends with that, not stopped. -/
 example : start { loop 1 with entry := .ok [] } = .ok ⟨[], []⟩ ∧
     solve { loop 1 with entry := .ok [] } 0 = .kept [] := ⟨rfl, rfl⟩
 
@@ -183,8 +184,10 @@ example : land (loop 1) .entry ⟨[(0, 3)], [1, 2]⟩ (0, 4) =
 example : land (loop 1) .entry ⟨[(0, 3)], [0, 2]⟩ (0, 4) =
     .ok ⟨[(0, 4), (0, 3)], [0, 2]⟩ := rfl
 
-/-- Arrivals land in order: the second finds the frame that the first left. The first that
-is refused stops the rest. -/
+/-- Arrivals land in order. In the first list the first two go to different addresses, and
+the third finds the frame that the second left, and leaves it as it is. In the second list
+the second arrival is refused, at the frame that the first left, and the third is not
+reached. -/
 example : landAll (loop 1) .entry ⟨[], []⟩ [(1, 2), (0, 4), (0, 3)] =
       .ok ⟨[(0, 4), (1, 2)], [1, 0]⟩ ∧
     landAll (loop 1) .entry ⟨[], []⟩ [(0, 4), (0, 11), (0, 12)] =
@@ -284,13 +287,13 @@ theorem loop_not_stable : ¬ Stable (loop 1) [(0, 3), (1, 3), (2, 2)] := by
   cases hf
   exact absurd ha (by simp [loop])
 
-/-- Nor is one with a frame at which an instruction gives no arrivals. -/
+/-- Nor is one with a frame at which an instruction is refused. -/
 theorem loop_not_stable_refused : ¬ Stable (loop 1) [(0, 6), (1, 6), (2, 6)] := by
   rintro ⟨_, hi⟩
   obtain ⟨as, he, _⟩ := hi 2 6 rfl
   exact absurd he (by simp [loop])
 
-/-- An origin that gives no arrivals. -/
+/-- An origin that is refused. -/
 example : Faulty (loop 1) [(0, 6), (1, 6), (2, 6)]
     (.refused (.instruction 2) "too large to end with") :=
   .refused ⟨6, rfl, rfl⟩
@@ -414,8 +417,9 @@ theorem loop_monotone (n : Nat) : Monotone (loop n) (· ≤ ·) where
         exact ⟨_, rfl, by omega⟩
 
 /-- So what is kept is below each stable map, in whatever order the addresses are taken. -/
-example {k : Kept Nat} (h : Runs (loop 1) (.kept k)) : k.Below (· ≤ ·) threes :=
-  runs_below (loop_monotone 1) loop_stable h
+example {k c : Kept Nat} (h : Runs (loop 1) (.kept k)) (hc : Stable (loop 1) c) :
+    k.Below (· ≤ ·) c :=
+  runs_below (loop_monotone 1) hc h
 
 /-- From the definition: the kept map is below 4 everywhere, and that is not below it. A map
 with a frame where the other has none is not below the other. -/
@@ -624,7 +628,7 @@ theorem noGrowth_stopped :
 
 /-- **That the order is reflexive is needed.** For the relation that never holds, the other
 parts of `Monotone` hold of every machine, because each supposes that two frames are
-related; and `noGrowth` has a stable map and is stopped. -/
+related. And `noGrowth` is stopped, though 2 is a stable map of it (`noGrowth_stopped`). -/
 theorem refl_needed :
     (∀ (pc f f' : Nat) (as' : List (Nat × Nat)), False → noGrowth.after pc f' = .ok as' →
       ∃ as, noGrowth.after pc f = .ok as ∧ ∀ a ∈ as, ∃ a' ∈ as', a.1 = a'.1 ∧ False) ∧
@@ -635,8 +639,8 @@ theorem refl_needed :
   ⟨fun _ _ _ _ h => h.elim, fun _ _ _ _ _ h => h.elim,
     .refusedAtEntry rfl⟩
 
-/-- 1 arrives at the one instruction, which gives no arrivals at 1 and does at any other
-frame. The larger frame is kept. -/
+/-- 1 arrives at the one instruction, which is refused at 1 and gives an empty list of
+arrivals at any other frame. The larger frame is kept. -/
 def oneRefused : Steps Nat String where
   entry := .ok [(0, 1)]
   after _ f := if f = 1 then .error "not at 1" else .ok []
@@ -680,6 +684,31 @@ def fromZero (after : Nat → List (Nat × Nat)) : Steps Nat String where
   after pc f := .ok (if pc = 0 then after f else [])
   arrive _ f o := .ok (max f (o.getD 0))
 
+/-- Whatever `after` says, `fromZero` satisfies the part of `Monotone` on `Steps.arrive`. -/
+theorem fromZero_arrive (after : Nat → List (Nat × Nat)) : ArriveMonotone (fromZero after) := by
+  intro t g g' o u hle ho h
+  simp only [fromZero, Option.getD_some] at h ⊢
+  injection h with h
+  refine ⟨_, rfl, ?_⟩
+  cases o with
+  | none => simp only [Option.getD_none]; omega
+  | some f =>
+    have := ho f rfl
+    simp only [Option.getD_some]
+    omega
+
+/-- `AfterMonotone` without its condition on addresses: each arrival at the smaller frame has
+a frame below that of some arrival at the larger, wherever the two go. -/
+def AfterFrames (S : Steps Nat String) : Prop :=
+  ∀ (pc : Nat) (f f' : Nat) (as' : List (Nat × Nat)), f ≤ f' → S.after pc f' = .ok as' →
+    ∃ as, S.after pc f = .ok as ∧ ∀ a ∈ as, ∃ a' ∈ as', a.2 ≤ a'.2
+
+/-- `AfterMonotone` without its condition on frames: each arrival at the smaller frame is at
+the address of some arrival at the larger, whatever their frames. -/
+def AfterAddresses (S : Steps Nat String) : Prop :=
+  ∀ (pc : Nat) (f f' : Nat) (as' : List (Nat × Nat)), f ≤ f' → S.after pc f' = .ok as' →
+    ∃ as, S.after pc f = .ok as ∧ ∀ a ∈ as, ∃ a' ∈ as', a.1 = a'.1
+
 /-- **Fewer arrivals at a smaller frame are allowed.** 0 leads to 1 only at a frame of 2 or
 more. The machine is monotone, and the solver keeps no frame at 1, where the stable map has
 one. -/
@@ -687,7 +716,8 @@ theorem fewer_allowed (S : Steps Nat String)
     (hS : S = fromZero fun f => if 2 ≤ f then [(1, f)] else []) :
     Monotone S (· ≤ ·) ∧ Stable S [(0, 2), (1, 2)] ∧ solve S 1 = .kept [(0, 1)] := by
   subst hS
-  refine ⟨(monotone_iff _).2 ⟨?_, ?_⟩, (stable_iff_check _ _).2 (by decide), by decide⟩
+  refine ⟨(monotone_iff _).2 ⟨?_, fromZero_arrive _⟩, (stable_iff_check _ _).2 (by decide),
+    by decide⟩
   · intro pc f f' as' hle h
     cases h
     refine ⟨_, rfl, fun a ha => ?_⟩
@@ -699,50 +729,69 @@ theorem fewer_allowed (S : Steps Nat String)
         exact ⟨(1, f'), by simp [hp, hf'], rfl, hle⟩
       · simp [hp, hf] at ha
     · simp [hp] at ha
-  · intro t g g' o u hle ho h
-    simp only [fromZero, Option.getD_some] at h ⊢
-    injection h with h
-    refine ⟨_, rfl, ?_⟩
-    cases o with
-    | none => simp only [Option.getD_none]; omega
-    | some f =>
-      have := ho f rfl
-      simp only [Option.getD_some]
-      omega
 
-/-- **An arrival at another address is not.** From 1, 0 leads to 1; from 2, back to 0. The
+/-- **An arrival at another address is not.** From 0 and 1, instruction 0 leads to 1, with 1;
+from a larger frame, back to 0, with 2. Of `Monotone` only the condition on addresses fails:
+the frames of the arrivals grow with the frame, and the part on `Steps.arrive` holds. The
 map that keeps 2 at 0 is stable, and what the solver keeps is not below it: it has a frame
 at 1. -/
 theorem address_needed (S : Steps Nat String)
-    (hS : S = fromZero fun f => if f = 1 then [(1, 1)] else [(0, 2)]) :
-    ¬ AfterMonotone S ∧ Stable S [(0, 2)] ∧ solve S 2 = .kept [(1, 1), (0, 1)] ∧
+    (hS : S = fromZero fun f => if f ≤ 1 then [(1, 1)] else [(0, 2)]) :
+    ¬ AfterMonotone S ∧ AfterFrames S ∧ ArriveMonotone S ∧
+    Stable S [(0, 2)] ∧ solve S 2 = .kept [(1, 1), (0, 1)] ∧
     ¬ Kept.Below (· ≤ ·) [(1, 1), (0, 1)] [(0, 2)] := by
   subst hS
-  refine ⟨?_, (stable_iff_check _ _).2 (by decide), by decide, ?_⟩
+  refine ⟨?_, ?_, fromZero_arrive _, (stable_iff_check _ _).2 (by decide), by decide, ?_⟩
   · intro h
     obtain ⟨as, he, hu⟩ := h 0 1 2 [(0, 2)] (by decide) rfl
     cases he
     obtain ⟨a', ha', e, _⟩ := hu (1, 1) (List.mem_cons_self ..)
     cases List.mem_singleton.1 ha'
     exact absurd e (by decide)
+  · intro pc f f' as' hle h
+    cases h
+    refine ⟨_, rfl, fun a ha => ?_⟩
+    by_cases hp : pc = 0
+    · by_cases hf : f ≤ 1
+      · simp only [hp, hf, ite_true, List.mem_singleton] at ha
+        by_cases hf' : f' ≤ 1
+        · exact ⟨(1, 1), by simp [hp, hf'], by simp [ha]⟩
+        · exact ⟨(0, 2), by simp [hp, hf'], by simp [ha]⟩
+      · have hf' : ¬ f' ≤ 1 := by omega
+        simp only [hp, hf, ite_true, ite_false, List.mem_singleton] at ha
+        exact ⟨(0, 2), by simp [hp, hf'], by simp [ha]⟩
+    · simp [hp] at ha
   · intro h
     obtain ⟨_, hf, _⟩ := h 1 1 rfl
     cases hf
 
-/-- **Nor is one with a larger frame.** 0 leads back to itself, from 1 with 3 and from any
-other frame with 2. The map that keeps 2 is stable, and the solver keeps 3. -/
+/-- **Nor is one with a larger frame.** Instruction 0 leads back to itself, from 1 with 3 and
+from any other frame with 2. Of `Monotone` only the condition on frames fails: every arrival
+is at 0, and the part on `Steps.arrive` holds. The map that keeps 2 at 0 is stable, and what
+the solver keeps is not below it: it keeps 3 there. -/
 theorem frame_needed (S : Steps Nat String)
     (hS : S = fromZero fun f => if f = 1 then [(0, 3)] else [(0, 2)]) :
-    ¬ AfterMonotone S ∧ Stable S [(0, 2)] ∧ solve S 2 = .kept [(0, 3), (0, 1)] ∧
+    ¬ AfterMonotone S ∧ AfterAddresses S ∧ ArriveMonotone S ∧
+    Stable S [(0, 2)] ∧ solve S 2 = .kept [(0, 3), (0, 1)] ∧
     ¬ Kept.Below (· ≤ ·) [(0, 3), (0, 1)] [(0, 2)] := by
   subst hS
-  refine ⟨?_, (stable_iff_check _ _).2 (by decide), by decide, ?_⟩
+  refine ⟨?_, ?_, fromZero_arrive _, (stable_iff_check _ _).2 (by decide), by decide, ?_⟩
   · intro h
     obtain ⟨as, he, hu⟩ := h 0 1 2 [(0, 2)] (by decide) rfl
     cases he
     obtain ⟨a', ha', _, hle⟩ := hu (0, 3) (List.mem_cons_self ..)
     cases List.mem_singleton.1 ha'
     exact absurd hle (by decide)
+  · intro pc f f' as' _ h
+    cases h
+    refine ⟨_, rfl, fun a ha => ?_⟩
+    by_cases hp : pc = 0
+    · have h0 : a.1 = 0 := by
+        by_cases hf : f = 1 <;> simp [hp, hf] at ha <;> simp [ha]
+      by_cases hf' : f' = 1
+      · exact ⟨(0, 3), by simp [hp, hf'], h0⟩
+      · exact ⟨(0, 2), by simp [hp, hf'], h0⟩
+    · simp [hp] at ha
   · intro h
     obtain ⟨_, hf, hle⟩ := h 0 3 rfl
     cases hf
