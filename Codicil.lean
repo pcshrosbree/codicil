@@ -5,6 +5,7 @@ import Codicil.State
 import Codicil.Stack
 import Codicil.Family
 import Codicil.Slice
+import Codicil.Method.Frame
 import Codicil.Unowned
 import Codicil.Tables.Numeric
 import Codicil.Tables.Objects
@@ -108,4 +109,6 @@ import Codicil.Instr.Examples.Calls
 import Codicil.Instr.Examples.Prefixes
 import Codicil.Instr.Examples.Found
 import Codicil.Instr.Examples
+import Codicil.Method.Stored
+import Codicil.Method.Orders
 import Codicil.Registry

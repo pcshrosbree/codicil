@@ -1,11 +1,11 @@
 Codicil audit
 Lean 4.37.1
 
-Declarations checked: 15236 (6375 theorems, compiler-generated ones included).
-Source files scanned: 112.
+Declarations checked: 15584 (6519 theorems, compiler-generated ones included).
+Source files scanned: 115.
 Allowed axioms: [propext, Classical.choice, Quot.sound].
 
-#print axioms, for each of the 968 theorems written in the source:
+#print axioms, for each of the 1030 theorems written in the source:
 
 'Codicil.Add.crossVerdict' depends on axioms: [propext]
 'Codicil.Add.eachClauseOnce' depends on axioms: [propext]
@@ -394,6 +394,62 @@ Allowed axioms: [propext, Classical.choice, Quot.sound].
 'Codicil.LoadsStores.controlled_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Codicil.LoadsStores.findingsHaveReadings' does not depend on any axioms
 'Codicil.LoadsStores.rulingsChooseAReading' does not depend on any axioms
+'Codicil.Method.DeclaredClass.closedLeft' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Codicil.Method.DeclaredClass.closedRight' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Codicil.Method.DeclaredClass.closedRoot' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Codicil.Method.DeclaredClass.closedThird' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Codicil.Method.DeclaredClass.needed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Codicil.Method.ManagedBase.counterexample' depends on axioms: [propext, Classical.choice]
+'Codicil.Method.OnTree.isClass' depends on axioms: [propext, Classical.choice]
+'Codicil.Method.OnTree.line' depends on axioms: [propext, Classical.choice]
+'Codicil.Method.Orders.apart' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Codicil.Method.Orders.below_root' depends on axioms: [propext, Classical.choice]
+'Codicil.Method.Orders.classes_onTree' depends on axioms: [propext, Classical.choice]
+'Codicil.Method.Orders.closedOther' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Codicil.Method.Orders.closedShared' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Codicil.Method.Orders.closest_other' depends on axioms: [propext, Classical.choice]
+'Codicil.Method.Orders.leastClosest_other' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Codicil.Method.Orders.order_decides_result' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Codicil.Method.Orders.order_decides_success' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Codicil.Method.Orders.order_decides_success_types' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Codicil.Method.classes_orders_agree' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Codicil.Method.closest_not_managed' depends on axioms: [propext, Classical.choice]
+'Codicil.Method.closest_upper' depends on axioms: [propext, Classical.choice]
+'Codicil.Method.directBase_not_managed' depends on axioms: [propext, Classical.choice]
+'Codicil.Method.firstCommon_exists' depends on axioms: [propext]
+'Codicil.Method.firstCommon_least' depends on axioms: [propext, Classical.choice]
+'Codicil.Method.firstCommon_mem' does not depend on any axioms
+'Codicil.Method.least_orders_agree' does not depend on any axioms
+'Codicil.Method.line_directBase' depends on axioms: [propext, Classical.choice]
+'Codicil.Method.line_head' depends on axioms: [propext, Classical.choice]
+'Codicil.Method.line_unique' depends on axioms: [propext, Classical.choice]
+'Codicil.Method.managed_base_breaks_upper' depends on axioms: [propext, Classical.choice]
+'Codicil.Method.managed_base_only_itself' depends on axioms: [propext, Classical.choice]
+'Codicil.Method.mergeLeast_orders_agree' depends on axioms: [propext, Classical.choice]
+'Codicil.Method.merge_int32_native' depends on axioms: [propext, Classical.choice]
+'Codicil.Method.merge_keeps_iff' depends on axioms: [propext, Classical.choice]
+'Codicil.Method.merge_self' depends on axioms: [propext, Classical.choice]
+'Codicil.Method.merge_upper' depends on axioms: [propext, Classical.choice]
+'Codicil.Method.merge_upper_of_result' depends on axioms: [propext, Classical.choice]
+'Codicil.Method.objectType_not_managed' depends on axioms: [propext, Classical.choice]
+'Codicil.Method.onTree_above' depends on axioms: [propext, Classical.choice]
+'Codicil.Method.onTree_merge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Codicil.Method.ordersStated_sourced' does not depend on any axioms
+'Codicil.Method.stackLE_refl' depends on axioms: [propext, Classical.choice]
+'Codicil.Method.stackLE_trans' depends on axioms: [propext, Classical.choice]
+'Codicil.Method.stackMerge_keeps_iff' depends on axioms: [propext, Classical.choice]
+'Codicil.Method.stackMerge_self' depends on axioms: [propext, Classical.choice]
+'Codicil.Method.stackMerge_upper' depends on axioms: [propext, Classical.choice]
+'Codicil.Method.storeAll_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Codicil.Method.storeAll_keeps' depends on axioms: [propext, Classical.choice]
+'Codicil.Method.storeAll_keeps_iff' depends on axioms: [propext, Classical.choice]
+'Codicil.Method.storeAll_upper' depends on axioms: [propext, Classical.choice]
+'Codicil.Method.store_int32_native' depends on axioms: [propext, Classical.choice]
+'Codicil.Method.store_keeps_iff' depends on axioms: [propext, Classical.choice]
+'Codicil.Method.store_upper' depends on axioms: [propext, Classical.choice]
+'Codicil.Method.storedStated_sourced' does not depend on any axioms
+'Codicil.Method.verifier_directBase' depends on axioms: [propext, Classical.choice]
+'Codicil.Method.verifier_line' depends on axioms: [propext, Classical.choice]
 'Codicil.Mul.crossVerdict' depends on axioms: [propext]
 'Codicil.Mul.eachClauseOnce' depends on axioms: [propext]
 'Codicil.Mul.findingsCited' depends on axioms: [propext]
@@ -904,7 +960,9 @@ Allowed axioms: [propext, Classical.choice, Quot.sound].
 'Codicil.Types.working_after_other' depends on axioms: [propext, Classical.choice]
 'Codicil.accepted_not_failed' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Codicil.accepted_unique' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Codicil.all_both' depends on axioms: [propext]
 'Codicil.all_flatten_of' depends on axioms: [propext]
+'Codicil.apart_flatten' depends on axioms: [propext, Quot.sound]
 'Codicil.augment_note_reasons_given' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Codicil.augment_notes_needed' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Codicil.augment_places_known' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -916,12 +974,16 @@ Allowed axioms: [propext, Classical.choice, Quot.sound].
 'Codicil.cited_findings_have_established_effects' depends on axioms: [propext]
 'Codicil.citers_complete' depends on axioms: [propext]
 'Codicil.citing_all_of' depends on axioms: [propext, Classical.choice]
+'Codicil.citing_any_eq' depends on axioms: [propext, Classical.choice]
 'Codicil.citing_any_of_part' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Codicil.citing_any_of_rule' depends on axioms: [propext, Classical.choice]
-'Codicil.citing_names_distinct' depends on axioms: [propext, Classical.choice]
+'Codicil.citing_names_distinct' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Codicil.citing_names_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Codicil.ctorDecisions_one' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Codicil.definition_findings_listed' depends on axioms: [propext]
 'Codicil.definitions_overlook_nothing' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Codicil.distinct_append' depends on axioms: [propext, Quot.sound]
+'Codicil.distinct_flatten' depends on axioms: [propext, Quot.sound]
 'Codicil.eachDecision_one' depends on axioms: [propext, Classical.choice]
 'Codicil.every_clause_has_a_line' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Codicil.every_clause_listed' depends on axioms: [propext, Quot.sound]
@@ -976,7 +1038,7 @@ Allowed axioms: [propext, Classical.choice, Quot.sound].
 'Codicil.step_ok_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Codicil.step_total' depends on axioms: [propext, Classical.choice, Quot.sound]
 
-Generated by the Lean compiler and listed in ALLOWED.md (315):
+Generated by the Lean compiler and listed in ALLOWED.md (317):
 
   Codicil.Add.Clause.ctorIdx: constructor index, with a compiled replacement
   Codicil.Add.Clause.ctorIdx._impl: the compiled replacement of a constructor index, unsafe
@@ -1130,6 +1192,7 @@ Generated by the Lean compiler and listed in ALLOWED.md (315):
   Codicil.LoadsStores.Cited.ctorIdx._impl: the compiled replacement of a constructor index, unsafe
   Codicil.LoadsStores.FindingId.ctorIdx: constructor index, with a compiled replacement
   Codicil.LoadsStores.FindingId.ctorIdx._impl: the compiled replacement of a constructor index, unsafe
+  Codicil.Method.storeAll._unsafe_rec: the compiled copy of a recursive definition, partial
   Codicil.Mul.Clause.ctorIdx: constructor index, with a compiled replacement
   Codicil.Mul.Clause.ctorIdx._impl: the compiled replacement of a constructor index, unsafe
   Codicil.Newarr.Clause.ctorIdx: constructor index, with a compiled replacement
@@ -1291,6 +1354,7 @@ Generated by the Lean compiler and listed in ALLOWED.md (315):
   Codicil.WithGroup.ctorIdx._impl: the compiled replacement of a constructor index, unsafe
   Codicil.attemptEach._unsafe_rec: the compiled copy of a recursive definition, partial
   Codicil.distinct._unsafe_rec: the compiled copy of a recursive definition, partial
+  Codicil.distinctParts._unsafe_rec: the compiled copy of a recursive definition, partial
   Codicil.instDecidableEqShape.decEq._unsafe_rec: the compiled copy of a recursive definition, partial
   Codicil.instReprShape.repr._unsafe_rec: the compiled copy of a recursive definition, partial
 
