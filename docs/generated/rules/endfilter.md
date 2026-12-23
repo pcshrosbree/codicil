@@ -22,7 +22,7 @@ One row for each clause of the rule (a clause is one named condition or step), i
 | <a id="endfilter.value"></a>`endfilter.value` | note | records what is accepted | `endfilter.pop` | value is not shown to be 0 or 1<br>**Left out.** That value is exception_continue_search (0) or exception_execute_handler (1). The types on the stack do not show it. | §III.3.34, Description, the list, and the sentence after it ("The result of using any other integer value is unspecified.") ([§III.3.34](../by-section.md#III.3.34))<br>§III.1.8.1.1, the paragraph on data values ("does not take advantage of any data values") ([§III.1.8.1.1](../by-section.md#III.1.8.1.1))<br>Finding [F-216](../by-finding.md#f-216) | a working choice under an open finding | `.note Clause.value <\|` |
 | <a id="endfilter.result"></a>`endfilter.result` | done | defines the result | `endfilter.pop` | control goes back to the exception mechanism; there is no fall through | §III.3.34, Description, paragraph 2 ("After executing the endfilter instruction, control logically flows back to the CLI exception handling mechanism.") ([§III.3.34](../by-section.md#III.3.34))<br>§I.12.4.2.8.2.5, target, rule 1 ([§I.12.4.2.8.2.5](../by-section.md#I.12.4.2.8.2.5))<br>§I.12.4.2.8.1, the note beginning "Most instructions can allow control to fall through" ([§I.12.4.2.8.1](../by-section.md#I.12.4.2.8.1))<br>Finding [F-217](../by-finding.md#f-217) | a working choice under an open finding | `.done Clause.result exits` |
 
-The limit on the depth of the stack (§III.1.7.4) is not a clause of this rule. The judgment on a whole method states it, in its clause [`method-flow.maxStack`](../judgments/method-flow.md#method-flow.maxStack).
+The limit on the depth of the stack (§III.1.7.4) is not a clause of this rule. The judgment on control flow in a whole method states it, in its clause [`method-flow.maxStack`](../judgments/method-flow.md#method-flow.maxStack).
 
 ## The rule as written
 
@@ -49,7 +49,7 @@ Found by following the rule's own references: [`Exceptions.endfilterSource`](../
 
 Points raised against this rule that are not settled. Each is to be taken up when the rule is drafted again.
 
-- §III.3.34 asks more of a filter than this rule states: that it end with an endfilter, and that it hold no try block. These are conditions on the method and its exception table. The judgment on a whole method states them, in its clauses `method-flow.filterEndsWithEndfilter` and `method-flow.pairAllowed`.
+- §III.3.34 asks more of a filter than this rule states: that it end with an endfilter, and that it hold no try block. These are conditions on the method and its exception table. The judgment on control flow in a whole method states them, in its clauses `method-flow.filterEndsWithEndfilter` and `method-flow.pairAllowed`.
 
 ## Findings
 

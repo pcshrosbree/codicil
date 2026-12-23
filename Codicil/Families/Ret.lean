@@ -160,8 +160,10 @@ def Clause.info : Clause → ClauseInfo Cited
         , .finding (.own .thisEscapes) ]
       leftOut := some "In a module that opts in, valid IL ensures that this, in an instance method \
         of a value type, does not escape, and returning it is one way to escape. Whether a value \
-        comes from this is a fact about the data flow of the whole method, and the condition is for \
-        a later judgment on a whole method. Where the instance resides, which \
+        comes from this is a fact about the data flow of the whole method. The judgment \
+        method-marks, which says what is kept along the paths of a method, keeps nothing of where \
+        a pointer came from (finding F-340), so that no judgment states the condition. Where the \
+        instance resides, which \
         exempts it, is a fact of run time." }
   | .value =>
     { kind := requires invalid
@@ -206,8 +208,8 @@ def Clause.info : Clause → ClauseInfo Cited
         , .text noFallThrough ]
       leftOut := some "That the value goes onto the stack of the caller belongs to the rule for the \
         call. Whether a short value is truncated on the way is finding F-220. The demand of \
-        §I.12.4, item 5, on the stack at the instruction after ret is for the judgment on a whole \
-        method (finding F-219)." }
+        §I.12.4, item 5, on the stack at the instruction after ret is for the judgment on control \
+        flow in a whole method (finding F-219)." }
 
 instance : Clauses Clause Cited where
   info := Clause.info

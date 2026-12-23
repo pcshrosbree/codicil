@@ -295,7 +295,8 @@ def FindingId.info : FindingId → Finding
         and cpobj)\". And the informative §I.12.1.6.2.4 calls the this of a method of a value type a byref \
         parameter, so the sentence taken by its letter would make every access of such a method to \
         a field of its own value unverifiable. Finding F-111 has the storing of such a pointer. \
-        Author 2 raised this. Author 1's draft does not mention it."
+        Author 2 raised this. Author 1's draft does not mention it. Finding F-340 has the other \
+        uses of such a pointer."
       workingChoice := "No condition: the two instructions of the sentence stand for the instructions \
         that use what a pointer points to, as the list does. The sections of the four \
         instructions state no such condition. A clause of each of the four says that the origin of \
@@ -589,7 +590,9 @@ def FindingId.info : FindingId → Finding
       summary := "§III.1.8.1.4 allows \"storing into and loading from the object’s fields\" on an \
         uninitialized this. Does that cover stfld to a static field with the uninitialized this as \
         obj, and stfld of the uninitialized this as the value? Author 2 raised this. Author 1's \
-        draft accepts both, and says that the section allows stores into the fields."
+        draft accepts both, and says that the section allows stores into the fields. Of the two \
+        authors of the judgment method-marks, author 2 refuses a store to a static field through \
+        the uninitialized this, and author 1's draft accepts it without a word on static fields."
       workingChoice := "Neither. A static field is not one of the object's fields, and a store of \
         the reference itself uses it as an operand (finding F-110 has the like for starg and \
         stloc). stfld to an instance field with the uninitialized this as obj is accepted."

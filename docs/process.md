@@ -299,9 +299,10 @@ and the manifest names the files, so that anyone can read what the authors read.
 
 The authors of the batch `method-marks` write what the open component of a frame holds:
 what the standard has a verifier keep track of along the paths of a method that the
-types on the stack do not show. The batch is prepared and has not been run. Its folder
-holds what the authors of `method-flow` were given, as those files now are, and differs
-in three ways:
+types on the stack do not show. The batch was run on 2026-12-23, and its two drafts are
+reconciled: [the differences](differences/method-marks.md). Its folder held what the
+authors of `method-flow` were given, as those files then were, and differed in three
+ways:
 
 - It holds one more module,
   [`Codicil/Method/Tracked.lean`](../Codicil/Method/Tracked.lean), which the lead wrote.
@@ -314,7 +315,10 @@ in three ways:
   of its base class; and how many items the
   instruction takes from the stack and puts on it. It states nothing that a method must
   satisfy. But what it gives is a choice, and the authors are told to take any further
-  fact they need as a parameter and to name the passage that calls for it.
+  fact they need as a parameter and to name the passage that calls for it. Since the
+  batch ran the module has gained one sentence: the two counts are given no meaning for
+  an instruction whose rule passes a stack on to no instruction. The two authors had
+  taken the counts differently there.
 - `Codicil/Method/Frame.lean` has changed since the first batch. The operation that gives
   the open component on entry to a filter or a handler is now told what is entered: a
   catch handler, a filter, the handler of a filtered entry, a finally handler or a fault
@@ -333,8 +337,11 @@ facts about `this` and about where a value came from that the rules take as give
 are not given the judgment on the flow of control that the first batch wrote, its
 findings, or the module that follows a method with it, which states what the combining
 of two components must satisfy for following to keep a certificate. Whether what the
-authors read out of the standard satisfies that is learned when the drafts are
-reconciled.
+authors read out of the standard satisfies that was to be learned when the drafts were
+reconciled. It does: the combining of each draft meets the three conditions, as was
+worked out by hand when the drafts were compared, and of the reconciled judgment it is
+proved
+(`Codicil.Method.Marks.carry_settles`).
 
 The brief names two passages to start from: §III.1.8.1.4, on the initialization of
 classes and objects, and the paragraph of §III.3.19 on a call of a non-final virtual
@@ -688,10 +695,24 @@ module. It reads the standard through the four trees only, and its header lists 
 chooses beyond them: choices that the text does not make, on which the maintainer has
 not been asked to decide except where a question of the differences page covers one. It
 takes what the rule of each instruction gives as something supplied, so it is not yet a
-verdict on a method of real instructions. Three things are not written yet: the joining
-of that judgment to the rule for an instruction; what the open component of a frame
-holds, which a later batch is to state; and a case that is a whole method, for the
-driver.
+verdict on a method of real instructions.
+
+The second, the batch `method-marks`, is drafted and reconciled too:
+[the differences](differences/method-marks.md). It says what the open component of a
+frame holds: in a constructor, whether another constructor has still to be called on
+`this`, and for each value on the stack whether it is that uninitialized `this` and
+whether it is the result of `ldarg.0`. Each draft also stated conditions on what it
+kept. The reconciled judgment states none: the rules of the instructions already test
+those conditions, each with its finding, and the judgment gives what they read, as named
+functions. An assistant, an AI model that the lead directed, wrote the reconciled module
+to the lead's decisions on each difference, with its proofs and examples; the lead read
+it and wrote the pages. Three questions of reading are put to the maintainer (Y, Z and
+AA), with a note on three points where both authors read otherwise than a rule that is
+already published.
+
+Two things are not written yet: the module that joins the two judgments to the rule for
+an instruction, by filling what a rule takes as given from what `method-marks` keeps; and
+a case that is a whole method, for the driver.
 
 **Milestone releases.** Three milestones are planned:
 

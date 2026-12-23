@@ -18,7 +18,7 @@ One row for each clause of the rule (a clause is one named condition or step), i
 | <a id="nop.verifiable"></a>`nop.verifiable` | note | records what is accepted |  | the instruction is always verifiable | §III.3.51, Verifiability ("The nop instruction is always verifiable.") ([§III.3.51](../by-section.md#III.3.51)) | the text | `.note Clause.verifiable <\|` |
 | <a id="nop.result"></a>`nop.result` | done | defines the result |  | the state is unchanged, and control falls through | §III.3.51, Stack Transition ([§III.3.51](../by-section.md#III.3.51))<br>§III.3.51, Description, sentence 1 ("The nop instruction does nothing.") ([§III.3.51](../by-section.md#III.3.51))<br>§III.1.8.1.1, the paragraph beginning "With the exception of the unconditional branch instructions", sentence 1 ([§III.1.8.1.1](../by-section.md#III.1.8.1.1)) | the text | `.done Clause.result (.fallThrough s)` |
 
-The limit on the depth of the stack (§III.1.7.4) is not a clause of this rule. The judgment on a whole method states it, in its clause [`method-flow.maxStack`](../judgments/method-flow.md#method-flow.maxStack).
+The limit on the depth of the stack (§III.1.7.4) is not a clause of this rule. The judgment on control flow in a whole method states it, in its clause [`method-flow.maxStack`](../judgments/method-flow.md#method-flow.maxStack).
 
 ## The rule as written
 

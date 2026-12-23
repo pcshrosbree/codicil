@@ -208,9 +208,12 @@ def FindingId.info : FindingId → Finding
         since the rules of starg and ldarga refuse to change it (findings F-108 and F-104). Any other \
         call is not refused for that: it earns nothing (finding F-290)."
       alternatives :=
-        [ { reading := "It counts where the pointer is this on some path. A constructor that calls \
-              the base constructor on a slot that is this on one path and an argument on the other, \
-              and returns, is then accepted."
+        [ { reading := "It counts where the pointer is this on some path. Take a constructor with two \
+              paths to one call of the base constructor: on the first it has called that constructor \
+              on this already, and the slot holds an argument; on the second it has called none, and \
+              the slot holds this. Each path alone may return after the call. Under the working \
+              choice the call earns nothing where the paths have met, and the ret after it is \
+              refused; under this reading the method is accepted."
             effect := .acceptsMore } ] }
   | .laterCall =>
     { number := 334
@@ -389,7 +392,7 @@ def FindingId.info : FindingId → Finding
               A pointer from such a parameter may then be copied, stored in an argument or a local \
               variable, dropped, passed to a method, and used by the instructions that load, store or \
               initialize what it points to or that access a field; any other use of it, such as ceq or \
-              brtrue, is unverifiable. In a module that opts in, and where no exemption of F-213 holds, a \
+              brfalse, is unverifiable. In a module that opts in, and where no exemption of F-213 holds, a \
               method is invalid if it returns the this of a value type or passes it to any method: \
               every call of one instance method of a value type by another on its own this is \
               then invalid. And a call after tail. that passes a pointer into the frame is invalid, \

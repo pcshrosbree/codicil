@@ -23,7 +23,7 @@ One row for each clause of the rule (a clause is one named condition or step), i
 | <a id="isinst.stack"></a>`isinst.stack` | bind | condition; **invalid** if it fails | `isinst.type` | the stack holds a value, obj | §III.4.6, Stack Transition ([§III.4.6](../by-section.md#III.4.6))<br>§III.1.3, sentence 1 ("The stack transition diagram displays the state of the evaluation stack before and after the instruction is executed.") ([§III.1.3](../by-section.md#III.1.3))<br>§III.1.8, paragraph 5 ("Correct CIL generation always requires guaranteeing that the top items on the stack correspond to the types shown in the stack transition diagram.") ([§III.1.8](../by-section.md#III.1.8)) | the text | `.bind Clause.stack (top1 s.stack) fun (_, rest) =>` |
 | <a id="isinst.result"></a>`isinst.result` | done | defines the result | `isinst.type`, `isinst.stack` | obj is popped, and control falls through. Pushed is boxed typeTok for a value type or a generic parameter, boxed T for Nullable<T>, and typeTok itself for a reference type<br>**Left out.** The test itself, which compares "the actual type (not the verifier tracked type) of obj" with typeTok, and that the result is null where it fails. The section states that test with verifier-assignable-to, and §I.8.7 names isinst among the uses of compatible-with; neither changes what verification tracks. | §III.4.6, Stack Transition ([§III.4.6](../by-section.md#III.4.6))<br>§III.4.6, Description, paragraph 1, sentences 2-3 ([§III.4.6](../by-section.md#III.4.6))<br>§III.4.6, Verifiability ("Verification tracks the type of result as typeTok.") ([§III.4.6](../by-section.md#III.4.6))<br>§III.1.8.1.1, the paragraph beginning "With the exception of the unconditional branch instructions", sentence 1 ([§III.1.8.1.1](../by-section.md#III.1.8.1.1))<br>Finding [F-148](../by-finding.md#f-148) | a working choice under an open finding | `.done Clause.result (.fallThrough (s.withStack (boxedForm nullable t :: rest)))` |
 
-The limit on the depth of the stack (§III.1.7.4) is not a clause of this rule. The judgment on a whole method states it, in its clause [`method-flow.maxStack`](../judgments/method-flow.md#method-flow.maxStack).
+The limit on the depth of the stack (§III.1.7.4) is not a clause of this rule. The judgment on control flow in a whole method states it, in its clause [`method-flow.maxStack`](../judgments/method-flow.md#method-flow.maxStack).
 
 ## The rule as written
 
@@ -52,7 +52,7 @@ Found by following the rule's own references: [`Numeric.kindOf`](../definitions.
 
 Points raised against this rule that are not settled. Each is to be taken up when the rule is drafted again.
 
-- Whether an uninitialized this may be used here is not settled (finding F-140). The working choice follows the words "No operations can be performed" of §III.1.8.1.4, and what they except. The state carries no mark for such a value: the rule takes the mark as an input, which a later judgment on a whole method is to supply.
+- Whether an uninitialized this may be used here is not settled (finding F-140). The working choice follows the words "No operations can be performed" of §III.1.8.1.4, and what they except. The state carries no mark for such a value: the rule takes the mark as an input. The judgment method-marks states which items of the stack are one, in the function `itemIsUninitThis` of `Codicil/Method/Marks.lean`. The module that joins that function to the record `Facts` of `Codicil/Instr.lean`, which the rules read, is not written.
 
 ## Findings
 

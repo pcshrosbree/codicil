@@ -65,9 +65,12 @@ def Mark.neutral : Mark := ⟨false, false⟩
 
 /-- The open component of a frame. -/
 structure Tracked where
-  /-- On some path to the instruction a constructor is *owed*: the method is a constructor, and no
-  constructor whose call counts (F-332) has been called on `this`. §III.1.8.1.4 asks that it be called
-  before the method returns. -/
+  /-- A constructor is *owed*: the method is a constructor, and on some path to the instruction no
+  call has counted as a call of a constructor on `this`. Which calls count is in F-332 and F-333: a
+  call of the method itself does not, nor a call on a value that is not the result of `ldarg 0` on
+  every path to it. So one can be owed although each path, taken alone, has called a constructor on
+  `this`: what holds on each path is not kept apart (F-335). §III.1.8.1.4 asks that a constructor be
+  called before the method returns. -/
   owed : Bool
   /-- One mark for each item of the stack, the top first. -/
   stack : List Mark
@@ -356,8 +359,10 @@ def argument0IsUninitThis (t : Tracked) : Bool := t.owed
 the item `n` places below the top is an uninitialized `this` on some path. A lookup. -/
 def itemIsUninitThis (t : Tracked) (n : Nat) : Bool := (markAt t n).raw
 
-/-- For the field `constructorPending`: the method is an object constructor, and on some path to the
-instruction no constructor whose call counts (F-332) has been called on `this`. A lookup. -/
+/-- For the field `constructorPending`: the method is an object constructor, and a constructor is owed
+(`Tracked.owed`). The field is worded of the paths one by one. This is true wherever that is, and also
+where each path alone has called a constructor and the call counts on none of them once they have met
+(F-333, F-335). A lookup. -/
 def constructorPending (t : Tracked) : Bool := t.owed
 
 /-- The instruction is `call` or `callvirt`, the method that it names is called on an instance, and it
@@ -557,7 +562,7 @@ def Clause.info : Clause → ClauseInfo Cited
             unconditional branch instructions” (“There is also a control flow path from each branch \
             instruction (conditional or unconditional) to the branch target (or targets, in the case \
             of the switch instruction).”)")
-        , onLoads .storeUninitThis, .finding (.objects .uninitThis) ]
+        , own .copies, onLoads .storeUninitThis, .finding (.objects .uninitThis) ]
       leftOut := some "That no other instruction gives back an uninitialized this rests on the rules: \
         each instruction that could pass one on refuses it as an operand. So stloc and starg refuse \
         to store it, and no load gives it back (finding F-110); and box and isinst, which can give \

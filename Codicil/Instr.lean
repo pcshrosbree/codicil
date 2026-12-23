@@ -3,6 +3,7 @@ import Codicil.Unowned
 import Codicil.Exceptions.Findings
 import Codicil.Types.Findings
 import Codicil.Method.Flow.Findings
+import Codicil.Method.Marks.Findings
 import Codicil.Groups.Prefixes
 import Codicil.Families.Ldloc
 import Codicil.Families.Ldloca
@@ -327,8 +328,8 @@ structure Facts where
   implementsInterface : Bool
   /-- The instruction that follows is `ret`. -/
   nextIsRet : Bool
-  /-- The method is an object constructor, and on some path to the instruction no constructor of the base
-  class or of the class has been called on `this`. Read by `ret`. -/
+  /-- The method is an object constructor, and on some path to the instruction no constructor of the
+  base class, and no other constructor of the class, has been called on `this`. Read by `ret`. -/
   constructorPending : Bool
   /-- The instruction stands in the type initializer of the type that declares the field of `stfld`. -/
   inTypeInitializer : Bool
@@ -360,8 +361,8 @@ def Method.caller (M : Method) (F : Facts) (pc : Nat) : Calls.Caller Nat where
 
 /-- Every finding, each under the group, the family or the judgment that states it. A finding of a
 shared group has one identifier here, whichever family's clause cites it. No rule of an instruction
-cites a finding of the judgment on a whole method. They are here so that there is one type of findings
-of the library. Of that judgment this module imports the findings alone, and not its trees. -/
+cites a finding of a judgment on a whole method. They are here so that there is one type of findings
+of the library. Of the two judgments this module imports the findings alone, and not their trees. -/
 inductive FindingId where
   | prefixes (f : Prefixes.FindingId)
   | calls (f : Calls.FindingId)
@@ -377,6 +378,7 @@ inductive FindingId where
   | exceptions (f : Exceptions.FindingId)
   | types (f : Types.FindingId)
   | methodFlow (f : Method.Flow.FindingId)
+  | methodMarks (f : Method.Marks.FindingId)
   deriving DecidableEq, Repr
 
 /-- A finding that a clause of `ldarg`, `ldarga`, `starg`, `ldloc`, `ldloca` or `stloc` cites, under
@@ -423,10 +425,17 @@ def FindingId.ofMethodFlowCited : Method.Flow.Cited → FindingId
   | .unowned f => .unowned f
   | .augments f => .augments f
 
+/-- A finding that a clause of the judgment on what is kept of `this` cites, under the module that
+states it. -/
+def FindingId.ofMethodMarksCited : Method.Marks.Cited → FindingId
+  | .own f => .methodMarks f
+  | .flow f => .ofMethodFlowCited f
+  | .objects f => .objects f
+
 /-- The findings of the library, in parts: those of each group of shared clauses,
 of each family, of the augments document, those no module owns yet, those of
-the shared definitions of exception handling and of the types, and those of the judgment on control
-flow in a whole method. The
+the shared definitions of exception handling and of the types, and those of the two judgments on a
+whole method, on control flow and on what is kept of `this`. The
 checks across the library are proved part by part, so that none of them
 evaluates one list of every clause. One check does read one list about every
 finding: that no two findings share a number. -/
@@ -444,7 +453,8 @@ def findingParts : List (List FindingId) :=
   , (Findings.all (F := Unowned.FindingId)).map .unowned
   , (Findings.all (F := Exceptions.FindingId)).map .exceptions
   , (Findings.all (F := Types.FindingId)).map .types
-  , (Findings.all (F := Method.Flow.FindingId)).map .methodFlow ]
+  , (Findings.all (F := Method.Flow.FindingId)).map .methodFlow
+  , (Findings.all (F := Method.Marks.FindingId)).map .methodMarks ]
 
 instance : Findings FindingId where
   info
@@ -462,6 +472,7 @@ instance : Findings FindingId where
     | .exceptions f => Findings.info f
     | .types f => Findings.info f
     | .methodFlow f => Findings.info f
+    | .methodMarks f => Findings.info f
   all := findingParts.flatten
 
 inductive Clause where

@@ -20,7 +20,7 @@ One row for each clause of the rule (a clause is one named condition or step), i
 | <a id="pop.notControlled"></a>`pop.notControlled` | test | condition; **invalid** if it fails | `pop.stack` | the value is not a controlled-mutability managed pointer | §III.1.8.1.2.2, paragraph 2, its list, and the sentence after the list ("All other operations (including stobj, stind.*, initobj, and mkrefany) are invalid.") ([§III.1.8.1.2.2](../by-section.md#III.1.8.1.2.2))<br>Finding [F-116](../by-finding.md#f-116) | a working choice under an open finding | `.test Clause.notControlled (controlled v = false) <\|` |
 | <a id="pop.result"></a>`pop.result` | done | defines the result | `pop.stack` | the value is removed, and control falls through<br>**Left out.** If the state recorded where a value came from, the record would be dropped with the slot. | §III.3.54, Stack Transition ([§III.3.54](../by-section.md#III.3.54))<br>§III.3.54, Description ([§III.3.54](../by-section.md#III.3.54))<br>§III.3.54, Verifiability ("No additional requirements.") ([§III.3.54](../by-section.md#III.3.54))<br>§III.1.8.1.1, the paragraph beginning "With the exception of the unconditional branch instructions", sentence 1 ([§III.1.8.1.1](../by-section.md#III.1.8.1.1)) | the text | `.done Clause.result (.fallThrough (s.withStack rest))` |
 
-The limit on the depth of the stack (§III.1.7.4) is not a clause of this rule. The judgment on a whole method states it, in its clause [`method-flow.maxStack`](../judgments/method-flow.md#method-flow.maxStack).
+The limit on the depth of the stack (§III.1.7.4) is not a clause of this rule. The judgment on control flow in a whole method states it, in its clause [`method-flow.maxStack`](../judgments/method-flow.md#method-flow.maxStack).
 
 ## The rule as written
 
@@ -44,7 +44,7 @@ Found by following the rule's own references: [`LoadsStores.controlled`](../defi
 
 Points raised against this rule that are not settled. Each is to be taken up when the rule is drafted again.
 
-- Whether an uninitialized this may be used here is not settled (finding F-117). The working choice follows the words "No operations can be performed" of §III.1.8.1.4. The state carries no mark for such a value: the rule takes the mark as an input, which a later judgment on a whole method is to supply.
+- Whether an uninitialized this may be used here is not settled (finding F-117). The working choice follows the words "No operations can be performed" of §III.1.8.1.4. The state carries no mark for such a value: the rule takes the mark as an input. The judgment method-marks states which items of the stack are one, in the function `itemIsUninitThis` of `Codicil/Method/Marks.lean`. The module that joins that function to the record `Facts` of `Codicil/Instr.lean`, which the rules read, is not written.
 
 ## Findings
 

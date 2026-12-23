@@ -152,7 +152,8 @@ named operations of `Codicil/State.lean` (`State.push`, `State.withStack`,
 `Succ.fallThrough`, `Succ.branchTo`, `Succ.fallThroughOr`), so that the state can gain
 fields without any rule being edited. `leave` ends
 `.done Clause.result (.branchTo target (s.withStack []))`: no fall-through, one
-target, empty stack. Merging states at a target belongs to the whole-method judgment.
+target, empty stack. Merging states at a target belongs to the judgment on control flow in a whole
+method.
 
 ## 4. What is defined once, for every rule
 
@@ -489,9 +490,9 @@ As theorems, checked whenever the library is built:
   - family names are distinct (`family_names_distinct`);
   - every clause stands on a line of some family's rule or is one of the clauses of
     the prefix lines (`every_clause_has_a_line`);
-  - the same three checks hold of the clauses of the library, which are those of the
-    instructions and those of the judgment on a whole method
-    (`every_library_clause_listed`, `every_library_clause_has_a_line`,
+  - the same three checks hold of the clauses of the library, which are those of the instructions
+    and those of the two judgments on a whole method (`every_library_clause_listed`,
+    `every_library_clause_has_a_line`,
     `every_library_clause_sourced`);
   - every clause of the rule on the list of prefixes stands on a line of that rule
     (`every_prefix_clause_has_a_line`);
@@ -501,8 +502,8 @@ As theorems, checked whenever the library is built:
   - finding numbers are distinct;
   - every finding gives another reading (`findings_have_readings`);
   - every finding is cited or says why not (`findings_cited_or_pending`, section 6),
-    where a finding is looked for among the clauses that can cite it, those of the
-    judgment on a whole method included, and `citers_complete` proves that no citing clause
+    where a finding is looked for among the clauses that can cite it, those of the two judgments on
+    a whole method included, and `citers_complete` proves that no citing clause
     is left out; the reason given is
     not empty (`pending_reasons_given`);
   - every place in the augments document that a finding is about is in the table of
@@ -522,8 +523,8 @@ As theorems, checked whenever the library is built:
 
   A check about every clause is proved for each family from the theorems of the
   family's own module, and the whole follows from the parts; a check about everything
-  that cites the sources is proved for each family, group and definition, and for the judgment
-  on a whole method, in turn.
+  that cites the sources is proved for each family, group and definition, and for each judgment on a
+  whole method, in turn.
   None evaluates one list of every clause;
 - in `Codicil/Augments.lean`: the table of headings has 76 entries, in the order of
   their lines, and each misprint of the augments document is recorded by one test.
@@ -603,7 +604,8 @@ points below are about the rules for the calls and the prefixes, unless they say
   accepts a `leave` within a filter, a fault handler or a finally handler when its
   target is within the same region. The descriptions of `endfilter` and `endfinally`
   call such a `leave` not valid (finding F-020).
-- **`maxstack`** is not checked by any rule. The judgment on a whole method states it (§III.1.7.4),
+- **`maxstack`** is not checked by any rule. The judgment on control flow in a whole method states
+  it (§III.1.7.4),
   as approved in section 14, in its clause `method-flow.maxStack`. Each family page says so.
 - **The prefixes of the first slice only.** `constrained.` may also stand on `ldftn`, `tail.` on
   `calli`, and `readonly.` on `ldelema`. These instructions are not in the slice. The clause

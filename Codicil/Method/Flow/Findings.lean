@@ -221,7 +221,8 @@ def FindingId.info : FindingId → Finding
         variables. The sentence after the requirement places the consequence where a local variable \
         is accessed, not on the method. Both authors raised this and answered alike. Whether a load \
         in a method without the bit can be verifiable is finding F-006, and whether the bit is \
-        enough for a local variable of value type is finding F-114."
+        enough for a local variable of value type is finding F-114. Both authors of the judgment \
+        method-marks stated the condition again, with the same working choice."
       workingChoice := "Every method: a method whose header does not set the bit is unverifiable, \
         whether or not it has local variables. As both authors say, no method with a tiny header is \
         then verifiable, since a tiny header has no flags."
@@ -236,7 +237,12 @@ def FindingId.info : FindingId → Finding
             effect := .acceptsMore }
         , { reading := "A proof that every local variable is assigned before it is read may stand in \
               for the bit, as the rationale says a CLI may allow."
-            effect := .acceptsMore } ] }
+            effect := .acceptsMore }
+        , { reading := "For a local variable of value type the bit is not enough: the entry code of the \
+              method shall also call an initializer for it, as §I.12.4.1 says that verified code does. \
+              Finding F-114 has the same doubt for a load of the variable or of its address. Author 2 of \
+              the judgment method-marks records this reading, and does not take it."
+            effect := .rejectsMore } ] }
   | .unreached =>
     { number := 310
       kind := .ambiguous
@@ -509,8 +515,12 @@ def FindingId.info : FindingId → Finding
               component of the frame: there is one arrival less to combine."
             effect := .acceptsMore }
         , { reading := "An endfinally also causes arrivals, from its own frame, at each place where \
-              the mechanism may pass control. As for the first reading, this can change a verdict only \
-              through the open component of the frame."
+              the mechanism may pass control. As for the first reading, this can change a verdict \
+              only through the open component of the frame. With what the judgment method-marks \
+              keeps, it does change a verdict: in a constructor, `.try { ldarg.0; call B::.ctor; \
+              leave L } finally { endfinally } L: ret` is accepted under the working choice, and \
+              under this reading the endfinally brings to L a frame in which a constructor is \
+              still owed, so that the ret is refused."
             effect := .rejectsMore }
         , { reading := "The target of a leave is reached only if each finally handler between can \
               complete: code after a finally handler that always throws is not reached, and is not \
@@ -702,8 +712,10 @@ def FindingId.info : FindingId → Finding
             fail.”)" ]
       summary := "Where control arrives again at an instruction, the open component of the frame kept \
         there is combined with the one that arrives (`Carry.combine`). What the component holds is \
-        not settled here, and so neither is what the text says of it. What does a failure to combine \
-        make the method? Both authors raised this and answered alike."
+        not settled here, and so neither is what the text says of it. What does a failure to \
+        combine make the method? Both authors raised this and answered alike. With what the \
+        judgment method-marks keeps, the combination never fails, so the question does not arise \
+        for it."
       workingChoice := "Unverifiable: the verification algorithm terminates unsuccessfully, as it does \
         when no valid stack state can be computed."
       alternatives :=
@@ -767,7 +779,8 @@ def FindingId.info : FindingId → Finding
               Following a method that succeeds then leaves such states \
               (`Codicil.Method.runs_stable`). The arrivals of this judgment settle under \
               the conditions of `Codicil.Method.Whole.steps_settle`; for the open component of a \
-              frame that is a condition on what a later judgment defines. Where arrivals do not \
+              frame that is a condition on what it holds, and what the judgment method-marks keeps \
+              meets it (`Codicil.Method.Marks.carry_settles`). Where arrivals do not \
               settle, a method can be followed in every order and have no such states."
             effect := .acceptsMore }
         , { reading := "The order is a fixed one, such as the lowest address first. The text gives \

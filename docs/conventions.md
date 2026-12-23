@@ -231,7 +231,8 @@ for `leave`. C-2 gives no ground for rejecting `leave`.
   verification cannot be met. That use is unverifiable, by `callvirt.boxed`.
 - F-065: a protected block or a handler region of length 0 is invalid. This
   application is a shared definition, `Exceptions.NonEmpty`. No rule of an instruction uses it. The
-  judgment on a whole method does, in its clause `method-flow.nonEmpty`, which cites the finding too.
+  judgment on control flow in a whole method does, in its clause `method-flow.nonEmpty`, which cites
+  the finding too.
 - F-305: a method whose instruction block holds no instruction is invalid. §III.1.7.1 says where the
   first instruction is, and does not say what a method without one is. The clause is
   `method-flow.firstInstruction`.

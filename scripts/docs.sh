@@ -2,7 +2,7 @@
 # Build the library, then generate the rule documentation under docs/generated/
 # from it. The generator first writes one data file, codicil.json, and then
 # renders every page from that file: one page per instruction family, one per
-# group of shared clauses, one for the judgment on a whole method, the indexes, and RULINGS.md at
+# group of shared clauses, one for each judgment on a whole method, the indexes, and RULINGS.md at
 # the repository root.
 #
 # Run from the repository root:  scripts/docs.sh

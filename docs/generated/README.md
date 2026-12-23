@@ -78,9 +78,12 @@ A clause is one named condition or step of a rule. Clauses that several rules sh
 - [prefixes](groups/prefixes.md)
 - [calls](groups/calls.md)
 
-A judgment on a whole method states what the standard asks of a method beyond the rule of each of its instructions:
+A judgment on a whole method is about a method's instructions taken together and the paths through it. There are two. The second states no condition: it says what is kept along the paths for the rules of the instructions to read.
 
-- [method-flow](judgments/method-flow.md): What the standard asks of a method beyond the rule of each of its instructions, as far as it concerns the flow of control and the evaluation stack. How its clause trees are put together to follow a method is stated in `Codicil/Method/Whole.lean`, and not on its page.
+- [method-flow](judgments/method-flow.md): What the standard asks of a method beyond the rule of each of its instructions, as far as it concerns the flow of control and the evaluation stack.
+- [method-marks](judgments/method-marks.md): What is kept of `this` along the paths of a method, beside the state of the stack: in a constructor, whether another constructor has still to be called on it and which values are that uninitialized `this`; and which values are the result of `ldarg 0`.
+
+How a method is followed with the clause trees of the first is stated in `Codicil/Method/Whole.lean`, and not on its page. That module takes the operations on the second's component as given, and `Codicil/Method/Marks/Laws.lean` gives them.
 
 Other indexes and reference pages:
 
@@ -91,7 +94,7 @@ Other indexes and reference pages:
 - [the definitions the rules use](definitions.md)
 - [the axiom audit](axiom-audit.txt): the axioms the proofs depend on
 
-57 families of instructions, 2 groups of shared clauses, 1 judgment on a whole method, 546 clauses and 233 findings.
+57 families of instructions, 2 groups of shared clauses, 2 judgments on a whole method, 558 clauses and 245 findings.
 
 Section 10 of [the rule format](../rule-format.md) lists what is proved about the form of the rules whenever the library is built. Those proofs check the form of the rules and of what is recorded about them, such as their sources and findings, not whether a rule reads the standard correctly.
 

@@ -19,7 +19,7 @@ One row for each clause of the rule (a clause is one named condition or step), i
 | <a id="ldstr.noMore"></a>`ldstr.noMore` | note | records what is accepted |  | verification asks nothing more | §III.4.16, Verifiability ("There are no additional verification requirements.") ([§III.4.16](../by-section.md#III.4.16)) | the text | `.note Clause.noMore <\|` |
 | <a id="ldstr.result"></a>`ldstr.result` | done | defines the result |  | the class System.String is pushed, and control falls through<br>**Left out.** String interning (Description, paragraph 2), which decides whether two loads give the same object, is a matter of execution, not of types. | §III.4.16, Stack Transition ([§III.4.16](../by-section.md#III.4.16))<br>§III.4.16, Description, paragraph 1 ([§III.4.16](../by-section.md#III.4.16))<br>§I.8.2.2, Table I.1, row string ([§I.8.2.2](../by-section.md#I.8.2.2))<br>§III.1.8.1.1, the paragraph beginning "With the exception of the unconditional branch instructions", sentence 1 ([§III.1.8.1.1](../by-section.md#III.1.8.1.1))<br>Finding [F-118](../by-finding.md#f-118) | a working choice under an open finding | `.done Clause.result (.fallThrough (s.push (.named .classType stringName .nil)))` |
 
-The limit on the depth of the stack (§III.1.7.4) is not a clause of this rule. The judgment on a whole method states it, in its clause [`method-flow.maxStack`](../judgments/method-flow.md#method-flow.maxStack).
+The limit on the depth of the stack (§III.1.7.4) is not a clause of this rule. The judgment on control flow in a whole method states it, in its clause [`method-flow.maxStack`](../judgments/method-flow.md#method-flow.maxStack).
 
 ## The rule as written
 

@@ -2,7 +2,7 @@
 
 > Generated from the Lean source by `scripts/docs.sh`. Do not edit.
 
-Each section that a family, a group of shared clauses, a judgment on a whole method or a shared definition cites, with what cites it, the headings of the [augments document](augments.md) that amend it, a section within it or a section containing it, and the note that says why an amendment is not cited. In **Cited by**, a name such as `call` is a family, the forms of an instruction that one rule covers; `prefixes` and `calls` are groups of shared clauses; `method-flow` is the [judgment on a whole method](judgments/method-flow.md); a name that begins `Codicil.` is a shared definition, listed on [the definitions page](definitions.md). Each note under a heading begins with the family, group, judgment or definition it is about. Where a heading has no note for a name under **Cited by**, that name cites the heading itself. The findings the notes name are listed in [the index by finding](by-finding.md).
+Each section that a family, a group of shared clauses, a judgment on a whole method or a shared definition cites, with what cites it, the headings of the [augments document](augments.md) that amend it, a section within it or a section containing it, and the note that says why an amendment is not cited. In **Cited by**, a name such as `call` is a family, the forms of an instruction that one rule covers; `prefixes` and `calls` are groups of shared clauses; `method-flow` is the [judgment on control flow in a whole method](judgments/method-flow.md), and `method-marks` the [judgment on what is kept of `this` along its paths](judgments/method-marks.md); a name that begins `Codicil.` is a shared definition, listed on [the definitions page](definitions.md). Each note under a heading begins with the family, group, judgment or definition it is about. Where a heading has no note for a name under **Cited by**, that name cites the heading itself. The findings the notes name are listed in [the index by finding](by-finding.md).
 
 <a id="I.4.2"></a>
 
@@ -318,7 +318,7 @@ Cited by: ret, method-flow, Codicil.Exceptions.NoFallThroughIntoFilterOrHandler,
 
 ## §I.12.4.1
 
-Cited by: method-flow.
+Cited by: method-flow, method-marks.
 
 
 <a id="I.12.4.1.2"></a>
@@ -367,7 +367,7 @@ Cited by: method-flow.
 
 ## §I.12.4.2.5
 
-Cited by: method-flow, Codicil.Exceptions.HandlerKind, Codicil.Exceptions.Table, Codicil.Exceptions.InnerTryBlocksFirst, Codicil.Exceptions.WellFormed, Codicil.Method.Flow.CaughtAs, Codicil.Method.Flow.ExceptionArrival.
+Cited by: method-flow, method-marks, Codicil.Exceptions.HandlerKind, Codicil.Exceptions.Table, Codicil.Exceptions.InnerTryBlocksFirst, Codicil.Exceptions.WellFormed, Codicil.Method.Flow.CaughtAs, Codicil.Method.Flow.ExceptionArrival, Codicil.Method.Marks.IntoHandler.
 
 
 <a id="I.12.4.2.6"></a>
@@ -636,7 +636,7 @@ Cited by: method-flow, Codicil.Exceptions.HandlerKind, Codicil.Method.Flow.Catch
 
 ## §II.19.4
 
-Cited by: method-flow, Codicil.Exceptions.HandlerKind, Codicil.Exceptions.Entry.tryRegion, Codicil.Exceptions.FilterPrecedesHandler.
+Cited by: method-flow, method-marks, Codicil.Exceptions.HandlerKind, Codicil.Exceptions.Entry.tryRegion, Codicil.Exceptions.FilterPrecedesHandler.
 
 
 <a id="II.19.5"></a>
@@ -851,7 +851,7 @@ Cited by: ldloc.
 
 ## §III.1.8.1.1
 
-Cited by: ldloc, ldloca, stloc, ldarg, ldarga, starg, ldc.i4, ldc.i8, ldnull, ldstr, dup, pop, nop, add, sub, mul, and, or, xor, shl, ceq, conv, box, initobj, isinst, ldflda, ldsfld, stfld, ldobj, stind, newarr, newobj, stelem, ldtoken, br, brfalse, brtrue, beq, bge, bge.un, bgt, bgt.un, ble, ble.un, blt, blt.un, bne.un, switch, ret, throw, rethrow, endfilter, callvirt, ldind, calls, method-flow, Codicil.Numeric.KindOf, Codicil.Types.Ty, Codicil.Types.ValueType, Codicil.Types.BoxedConstraintRule, Codicil.Types.ObjectType, Codicil.Types.StackMerge, Codicil.Types.boxed_param_not_assignable, Codicil.Exceptions.FallThroughClass, Codicil.Branches.exits, Codicil.Callvirt.Compared, Codicil.Method.Flow.ExceptionArrival, Codicil.Method.Flow.ArrivesFrom.
+Cited by: ldloc, ldloca, stloc, ldarg, ldarga, starg, ldc.i4, ldc.i8, ldnull, ldstr, dup, pop, nop, add, sub, mul, and, or, xor, shl, ceq, conv, box, initobj, isinst, ldflda, ldsfld, stfld, ldobj, stind, newarr, newobj, stelem, ldtoken, br, brfalse, brtrue, beq, bge, bge.un, bgt, bgt.un, ble, ble.un, blt, blt.un, bne.un, switch, ret, throw, rethrow, endfilter, callvirt, ldind, calls, method-flow, method-marks, Codicil.Numeric.KindOf, Codicil.Types.Ty, Codicil.Types.ValueType, Codicil.Types.BoxedConstraintRule, Codicil.Types.ObjectType, Codicil.Types.StackMerge, Codicil.Types.boxed_param_not_assignable, Codicil.Exceptions.FallThroughClass, Codicil.Branches.exits, Codicil.Callvirt.Compared, Codicil.Method.Flow.ExceptionArrival, Codicil.Method.Flow.ArrivesFrom, Codicil.Method.Marks.AtEntry, Codicil.Method.Marks.AfterInstruction.
 
 
 <a id="III.1.8.1.2"></a>
@@ -886,14 +886,14 @@ Cited by: stloc, starg, box, stfld, stind, newobj, ret, calls, Codicil.Types.Dir
 
 ## §III.1.8.1.3
 
-Cited by: method-flow, Codicil.Types.ObjectType, Codicil.Types.Closest, Codicil.Types.Merge, Codicil.Types.StackMerge, Codicil.Types.controlled_merge, Codicil.Types.comparable_least, Codicil.Types.mergeLeast_isLUB, Codicil.Types.Siblings.typeCounterexample, Codicil.Types.Siblings.mergedLeast, Codicil.Types.merge_not_complete, Codicil.Types.Vectors.array_not_least, Codicil.Method.merge_keeps_iff, Codicil.Method.merge_upper, Codicil.Method.managed_base_breaks_upper, Codicil.Method.verifier_line, Codicil.Method.merge_self, Codicil.Method.merge_int32_native, Codicil.Method.StoreAll, Codicil.Method.storeAll_upper, Codicil.Method.Orders.order_decides_success, Codicil.Method.Orders.order_decides_result, Codicil.Method.mergeLeast_orders_agree, Codicil.Method.classes_orders_agree, Codicil.Method.DeclaredClass.needed.
+Cited by: method-flow, method-marks, Codicil.Types.ObjectType, Codicil.Types.Closest, Codicil.Types.Merge, Codicil.Types.StackMerge, Codicil.Types.controlled_merge, Codicil.Types.comparable_least, Codicil.Types.mergeLeast_isLUB, Codicil.Types.Siblings.typeCounterexample, Codicil.Types.Siblings.mergedLeast, Codicil.Types.merge_not_complete, Codicil.Types.Vectors.array_not_least, Codicil.Method.merge_keeps_iff, Codicil.Method.merge_upper, Codicil.Method.managed_base_breaks_upper, Codicil.Method.verifier_line, Codicil.Method.merge_self, Codicil.Method.merge_int32_native, Codicil.Method.StoreAll, Codicil.Method.storeAll_upper, Codicil.Method.Orders.order_decides_success, Codicil.Method.Orders.order_decides_result, Codicil.Method.mergeLeast_orders_agree, Codicil.Method.classes_orders_agree, Codicil.Method.DeclaredClass.needed, Codicil.Method.Marks.Combined.
 
 
 <a id="III.1.8.1.4"></a>
 
 ## §III.1.8.1.4
 
-Cited by: stloc, ldarg, ldarga, starg, dup, pop, add, sub, mul, and, or, xor, shl, ceq, conv, box, isinst, ldflda, stfld, stind, newobj, stelem, brfalse, brtrue, beq, bne.un, ret, throw, call, callvirt, calls.
+Cited by: stloc, ldarg, ldarga, starg, dup, pop, add, sub, mul, and, or, xor, shl, ceq, conv, box, isinst, ldflda, stfld, stind, newobj, stelem, brfalse, brtrue, beq, bne.un, ret, throw, call, callvirt, calls, method-marks, Codicil.Method.Marks.Tracked, Codicil.Method.Marks.AtEntry, Codicil.Method.Marks.Constructs, Codicil.Method.Marks.AfterInstruction, Codicil.Method.Marks.Combined, Codicil.Method.Marks.IntoHandler, Codicil.Method.Marks.ArgumentIsUninitThis.
 
 
 <a id="III.1.8.1.5"></a>
@@ -1088,12 +1088,13 @@ Cited by: brtrue, Codicil.Branches.KindIn.
 
 ## §III.3.19
 
-Cited by: ldarg, ldarga, starg, newobj, call, calls, Codicil.Calls.ThisSig, Codicil.Calls.Pops, Codicil.Calls.ThisCorrect, Codicil.Calls.Pushed, Codicil.Call.Bound.
+Cited by: ldarg, ldarga, starg, newobj, call, calls, method-marks, Codicil.Calls.ThisSig, Codicil.Calls.Pops, Codicil.Calls.ThisCorrect, Codicil.Calls.Pushed, Codicil.Call.Bound, Codicil.Method.Marks.Tracked, Codicil.Method.Marks.Constructs, Codicil.Method.Marks.AfterInstruction, Codicil.Method.Marks.Combined, Codicil.Method.Marks.ReceiverIsArgument0, Codicil.Method.Marks.ArgumentIsUninitThis, Codicil.Method.Marks.WritesArgument0.
 
 - Augments, line 846, Static Interface Methods, “III.3.19, call - call a method (page 342)”.
   - ldarg, ldarga, starg: The text under this heading changes the second paragraph of the Description of call, and an item of its list, to cover virtual static methods. The rule cites the sentence that numbers the arguments on the callee side, which the text leaves as it is.
   - newobj: The text under this heading changes the second paragraph of the Description of call, and an item of its list, to cover virtual static methods. What is cited here is the paragraph on a call to a non-final virtual method on an instance, which the text leaves as it is.
   - calls, Codicil.Calls.ThisSig, Codicil.Calls.Pops, Codicil.Calls.ThisCorrect, Codicil.Calls.Pushed, Codicil.Call.Bound: The text under this heading changes the second paragraph of the Description of call, and an item of its list, to cover virtual static methods. What is cited here is what the section says of the operands, of this, of the verification of a call and of its result, which the text leaves as it is.
+  - method-marks, Codicil.Method.Marks.Tracked, Codicil.Method.Marks.Constructs, Codicil.Method.Marks.AfterInstruction, Codicil.Method.Marks.Combined, Codicil.Method.Marks.ReceiverIsArgument0, Codicil.Method.Marks.ArgumentIsUninitThis, Codicil.Method.Marks.WritesArgument0: The text under this heading changes the second paragraph of the Description of call, and the second item of its list, to cover virtual static methods. What is cited here is what the section says of the this pointer and of the verification of a call, which the text leaves as it is.
 
 <a id="III.3.21"></a>
 
@@ -1113,7 +1114,7 @@ Cited by: conv, Codicil.Conv.Destination.
 
 ## §III.3.33
 
-Cited by: dup.
+Cited by: dup, method-marks, Codicil.Method.Marks.AfterInstruction.
 
 
 <a id="III.3.34"></a>
@@ -1141,7 +1142,7 @@ Cited by: Codicil.Exceptions.JmpSource.
 
 ## §III.3.38
 
-Cited by: ldarg.
+Cited by: ldarg, method-marks, Codicil.Method.Marks.AfterInstruction.
 
 
 <a id="III.3.39"></a>
@@ -1362,10 +1363,11 @@ Cited by: newarr, Codicil.Objects.Points.
 
 ## §III.4.21
 
-Cited by: newobj, br, brfalse, brtrue, beq, bge, bge.un, bgt, bgt.un, ble, ble.un, blt, blt.un, bne.un, switch, leave, Codicil.Newobj.DelegateType.
+Cited by: newobj, br, brfalse, brtrue, beq, bge, bge.un, bgt, bgt.un, ble, ble.un, blt, blt.un, bne.un, switch, leave, method-marks, Codicil.Newobj.DelegateType, Codicil.Method.Marks.ArgumentIsUninitThis.
 
 - Augments, line 1169, Creating arrays using newobj, “Creating arrays using newobj”.
   - br, brfalse, brtrue, beq, bge, bge.un, bgt, bgt.un, ble, ble.un, blt, blt.un, bne.un, switch, leave: The text under this heading replaces the note in §III.4.21 on creating zero-based, one-dimensional arrays with newobj. The rule cites the verification rules for creating a delegate, which the text leaves as they are.
+  - method-marks, Codicil.Method.Marks.ArgumentIsUninitThis: The text under this heading replaces the note in §III.4.21 on creating zero-based, one-dimensional arrays with newobj. What is cited here is what that section says of the object that a constructor is called on, which the text leaves as it is.
   - Codicil.Newobj.DelegateType: The text under this heading replaces what §III.4.21 says of zero-based, one-dimensional arrays. What is cited here is what that section asks of the arguments.
 
 <a id="III.4.24"></a>

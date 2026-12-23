@@ -69,8 +69,9 @@ def Clause.info : Clause → ClauseInfo Cited
         , .text (std .I [12, 4, 2, 8, 2, 2] "target, rule 1")
         , .text (std .III [1, 8, 1, 1] "the paragraph beginning \"With the exception of the unconditional branch instructions\", sentence 1")
         , .text noFallThrough ]
-      leftOut := some "Which filter or handler control arrives at is for the judgment on a whole \
-        method; so is whether a path of the method may end with a rethrow (finding F-222)." }
+      leftOut := some "Which filter or handler control arrives at is for the judgment on control \
+        flow in a whole method; so is whether a path of the method may end with a rethrow (finding \
+        F-222)." }
 where
   correctness : Place :=
     std .III [4, 24] "Correctness (\"Correct CIL uses this instruction only within the body of a catch handler (not of any exception handlers embedded within that catch handler).\")"

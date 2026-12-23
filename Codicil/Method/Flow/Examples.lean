@@ -343,7 +343,8 @@ example : bad { catchOf 99 with localsInit := false } = [.catchTokenNamed, .loca
 
 -- An accepted method rests on these findings of this module: each has a reading that would reject.
 example : ((method catching nothing).run.restsOn methodShape).filterMap
-    (fun f => match f with | .own x => some x | _ => none) = [.catchType, .exceptionPaths] := by
+    (fun f => match f with | .own x => some x | _ => none) =
+      [.catchType, .localsInitScope, .exceptionPaths] := by
   decide
 
 /-! ## Every instruction -/

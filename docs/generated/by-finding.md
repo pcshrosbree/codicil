@@ -440,7 +440,7 @@ What type shall the this pointer have, in a call of a virtual method through a r
 
 **About.** §III.3.19, Verifiability, the paragraph beginning "When using the call opcode to call a non-final virtual method", and the rationale after it; §III.3.19, Description, special case 1, the note; §II.10.1.4, the paragraph on sealed ("All value types shall be sealed.")
 
-A call of a non-final virtual method "on an instance other than a boxed value type" is verifiable only if "the instance reference to the method being called is the result of ldarg.s 0, ldarg 0 or ldarg.0", in a body that does not store to argument 0 or take its address. Does it bind a managed pointer to a value type, as in the example of §II.13.3? Does it bind a method that is not marked final but whose class is sealed, so that nothing can override it? And how exactly is it to be followed? Author 2 raised the last question.
+A call of a non-final virtual method "on an instance other than a boxed value type" is verifiable only if "the instance reference to the method being called is the result of ldarg.s 0, ldarg 0 or ldarg.0", in a body that does not store to argument 0 or take its address. Does it bind a managed pointer to a value type, as in the example of §II.13.3? Does it bind a method that is not marked final but whose class is sealed, so that nothing can override it? And how exactly is it to be followed? Author 2 raised the last question. Both authors of the judgment method-marks bind a managed pointer too. They differ on a boxed generic parameter: author 1's draft binds it, and author 2's exempts it. What counts as the result of ldarg.0 is in findings F-330 (a static method), F-331 (copies) and F-339 (what the body contains).
 
 **Working choice.** It binds a this pointer that is an object reference, since it speaks of "the instance reference". A note in the same section says that for a value type the this pointer is "a managed pointer, not an instance reference", and a value type is sealed, so that no override exists for the rule to protect. A boxed value type is exempt by the words of the text; a boxed generic parameter is not known to be one, and is bound. Whether a class is sealed is not asked, nor whether the caller belongs to a subclass.
 
@@ -455,7 +455,7 @@ A call of a non-final virtual method "on an instance other than a boxed value ty
 
 **Clauses.** [`call.argument0`](rules/call.md#call.argument0)
 
-**Shared definitions.** [`Call.Bound`](definitions.md#Codicil.Call.Bound)
+**Shared definitions.** [`Call.Bound`](definitions.md#Codicil.Call.Bound), [`Method.Marks.AfterInstruction`](definitions.md#Codicil.Method.Marks.AfterInstruction), [`Method.Marks.ReceiverIsArgument0`](definitions.md#Codicil.Method.Marks.ReceiverIsArgument0), [`Method.Marks.WritesArgument0`](definitions.md#Codicil.Method.Marks.WritesArgument0)
 
 ## F-270
 
@@ -541,7 +541,7 @@ After tail. no managed pointer is passed in verifiable code. Is the this pointer
 
 **About.** §III.2.4, Correctness, sentence 2 ("In addition, no managed pointers can be passed to the method being called if they point into the stack frame that is about to be removed."); §I.12.4.1.5.3, the paragraph beginning "Like a regular byref parameter"
 
-After tail. it is not correct to pass a managed pointer into the frame that is removed. The state does not say where a pointer points. How is the condition stated? The two authors answered differently.
+After tail. it is not correct to pass a managed pointer into the frame that is removed. The state does not say where a pointer points. How is the condition stated? The two authors answered differently. The two authors of the judgment method-marks differ in the same way; finding F-340 has what author 2's draft keeps for it.
 
 **Working choice.** It is not. A call that passes any managed pointer after tail. is unverifiable by the Verifiability paragraph, and is not told apart as invalid. This is author 1's answer.
 
@@ -633,7 +633,7 @@ assignable-to relates types of locations, and void is none. May a method that re
 
 **About.** §III.1.8.1.4, paragraph 2; §III.3.19, Verifiability, the paragraph beginning "The call instruction can also be used"; §II.10.5.1, paragraph 1
 
-What may a call do with an uninitialized this? §III.1.8.1.4 says that "No operations can be performed on an uninitialized this except for storing into and loading from the object’s fields". §III.3.19 says that call "can also be used to call an object’s base class constructor", a special case of verification that it does not describe. Author 2 raised this. Author 1's draft accepts every such call and names the special case as left out. Findings F-103, F-104, F-108, F-110 and F-117 ask the same of the loads and stores.
+What may a call do with an uninitialized this? §III.1.8.1.4 says that "No operations can be performed on an uninitialized this except for storing into and loading from the object’s fields". §III.3.19 says that call "can also be used to call an object’s base class constructor", a special case of verification that it does not describe. Author 2 raised this. Author 1's draft accepts every such call and names the special case as left out. Findings F-103, F-104, F-108, F-110 and F-117 ask the same of the loads and stores. Under the working choice a constructor may call itself on the uninitialized this: it is a constructor of the same class. Both authors of the judgment method-marks refuse that call, since §III.1.8.1.4 asks for a different constructor of the class. By finding F-332 such a call does not end the uninitialized state, so a constructor that makes no other call of a constructor is refused at its ret.
 
 **Working choice.** It may be the this pointer of a call that names a constructor of the same class or of the base class, and of no other call; callvirt is never such a call. As an argument it is unverifiable. This follows the working choice that the maintainer let stand for the loads and stores.
 
@@ -642,11 +642,15 @@ What may a call do with an uninitialized this? §III.1.8.1.4 says that "No opera
 - Passing the reference on does nothing to the object, and calling a method of it is for the method to answer for. The rules of author 1's draft accept both. *Effect: it accepts something the working choice rejects.*
 - callvirt may call the constructor too, since its section says nothing against it. *Effect: it accepts something the working choice rejects.*
 - Only a constructor of the base class may be called, since §III.3.19 names no other. One of the same class is then unverifiable. *Effect: it rejects something the working choice accepts.*
+- Only a constructor of the base class, or a different constructor of the same class, may be called: a call of the method itself on the uninitialized this is unverifiable. Both authors of the judgment method-marks read it so. *Effect: it rejects something the working choice accepts.*
+- The prohibition has no exception for a call at all: no call may take the uninitialized this, and the usual call of the base constructor is unverifiable. Author 2 of the judgment method-marks records this reading, and does not take it. *Effect: it rejects something the working choice accepts.*
 - The prohibition is a condition of correct CIL: the call is invalid. *Effect: it changes only the verdict of a rejection (invalid or unverifiable).*
 
 **Ruling.** None yet.
 
-**Clauses.** [`call.calls.initialized`](rules/call.md#call.calls.initialized), [`call.chain`](rules/call.md#call.chain), [`callvirt.calls.initialized`](rules/callvirt.md#callvirt.calls.initialized), [`callvirt.notUninit`](rules/callvirt.md#callvirt.notUninit)
+**Clauses.** [`call.calls.initialized`](rules/call.md#call.calls.initialized), [`call.chain`](rules/call.md#call.chain), [`callvirt.calls.initialized`](rules/callvirt.md#callvirt.calls.initialized), [`callvirt.notUninit`](rules/callvirt.md#callvirt.notUninit), [`method-marks.constructs`](judgments/method-marks.md#method-marks.constructs)
+
+**Shared definitions.** [`Method.Marks.Constructs`](definitions.md#Codicil.Method.Marks.Constructs)
 
 ## F-280
 
@@ -790,7 +794,7 @@ A method token may instantiate a generic method, or a method of a generic type, 
 
 Is "the method is accessible from the call site" a condition on visibility and accessibility alone, or also on the permissions of the caller? And is a call that breaks it invalid? For family access §I.8.5.3.2 has "an additional requirement" for verifiable code, "that can require a runtime check: the reference shall be made through an item whose exact type supports the exact type of the referent". Author 2 raised this. Author 1's draft answers alike, without a finding.
 
-**Working choice.** On visibility and accessibility alone, which can be read from the metadata. §I.8.5.3.2 gives family access to "referents that support the same type (i.e., an exact type and all of the types that inherit from it)". So the type that declares the member has it, and so has a type that inherits from that type. The augments document adds the types that "implement it as an interface (either explicitly or implicitly)". A nested type has more: its methods "have access to all members of its enclosing type, as well as family access to members of the type from which it inherits" (§I.8.5.3.4). The augments document gives an example in which a type nested in a class that implements an interface "can access protected members" of the interface, and the nested type does not itself implement it. A call that breaks the condition is unverifiable, as its place in the two lists says. The additional requirement on the item is not part of the input, and no clause states it. It needs the type that the calling method belongs to, and is left to a later judgment on a whole method.
+**Working choice.** On visibility and accessibility alone, which can be read from the metadata. §I.8.5.3.2 gives family access to "referents that support the same type (i.e., an exact type and all of the types that inherit from it)". So the type that declares the member has it, and so has a type that inherits from that type. The augments document adds the types that "implement it as an interface (either explicitly or implicitly)". A nested type has more: its methods "have access to all members of its enclosing type, as well as family access to members of the type from which it inherits" (§I.8.5.3.4). The augments document gives an example in which a type nested in a class that implements an interface "can access protected members" of the interface, and the nested type does not itself implement it. A call that breaks the condition is unverifiable, as its place in the two lists says. The additional requirement on the item is not part of the input, and no clause states it. It needs the type that the calling method belongs to, and no judgment of the library states it.
 
 **Other readings.**
 
@@ -846,17 +850,19 @@ Is a call of an instance method that belongs to no type invalid, or only unverif
 
 **About.** §III.3.19, Verifiability, the paragraph beginning "The call instruction can also be used"; §II.10.5.1, paragraph 1
 
-May call name a constructor where the this pointer is an object that is already initialized? Author 2 raised this. Author 1's draft answers alike, without a finding.
+May call name a constructor where the this pointer is an object that is already initialized? Author 2 raised this. Author 1's draft answers alike, without a finding. The two authors of the judgment method-marks answered differently: author 2's draft states no condition, and author 1's allows a call of a constructor of the base class or of the own class only while this is uninitialized, and on a this pointer that is the result of ldarg.0 on every path.
 
 **Working choice.** Yes. The standard states no condition against it, and the ordinary conditions hold.
 
 **Other readings.**
 
-- A constructor of a class is called only by newobj and in a chain of constructors. Any other call of one is unverifiable. *Effect: it rejects something the working choice accepts.*
+- A constructor of a class is called only by newobj and in a chain of constructors. Any other call of one is unverifiable. Author 1's draft of the judgment method-marks reads it so. Its condition gets easier to meet as paths meet: where two paths meet, this is uninitialized if it is on either. So the order in which a method is followed can decide. In `ldarg.1; brfalse Q; ldarg.0; call B::.ctor; br L; Q: nop; L: ldarg.0; call B::.ctor; ret`, the second call is refused if L is visited before the path through Q has arrived there, and allowed if it is visited after (finding F-328). *Effect: it rejects something the working choice accepts.*
 
 **Ruling.** None yet.
 
 **Clauses.** [`call.chain`](rules/call.md#call.chain)
+
+**Shared definitions.** [`Method.Marks.Constructs`](definitions.md#Codicil.Method.Marks.Constructs)
 
 ## F-006
 
@@ -902,7 +908,7 @@ The Correctness paragraphs of ldarg and ldarga ask for "a valid argument index",
 
 What is the type of argument 0 inside a virtual method of a value type V? The passages contradict each other, and Partition I has passages on both sides. §I.8.6.1.5 says that the type of the this pointer is "inferred as “boxed” T, if T is a value type and the method definition is virtual", and §I.8.9.7: "Instance methods on value types receive a this pointer that is a managed pointer to the unboxed type whereas virtual methods (including those on interfaces implemented by the value type) receive an instance of the boxed type." §II.13.3 says: "instance and virtual methods of value types shall be coded to expect a managed pointer (see Partition I) to an unboxed instance of the value type. The CLI shall convert a boxed value type into a managed pointer to the unboxed value type when a boxed value type is passed as the this pointer to a virtual method whose implementation is provided by the unboxed value type." Its note calls that conversion "the same as unboxing the instance". §III.2.1 agrees with Partition II: for a value type that implements the method, the managed pointer "is passed unmodified as the ‘this’ pointer to a call of method implemented by thisType". Table II.2 of §II.13.3 gives "managed pointer to value type" as the type of this for call and for callvirt alike, where the declaring type is a value type, "Boxed or Unboxed". Partition I itself says the same in the informative §I.12.1.6.2.4: "Non-static methods (i.e., instance and virtual methods) are supported on value types", and "the this pointer on a non-static method of a value type is a byref parameter of the value type rather than an ordinary by-value parameter". The first paragraph of §I.8.9.7, item 1, tells the two cases apart by how the method is called and not by whether it is virtual: "When a non-static method (i.e., an instance or virtual method) is called on the value type, its this pointer is a managed reference to the instance, whereas when the method is called on the associated boxed type, the this pointer is an object reference." A note in §I.8.6.1.5 gives &T for the type's own method definition, against the sub-item it follows, and boxed T for an interface's. The rules for ldarg, ldarga and starg read the type of argument 0 from the list of argument types they are given. The choice shows most plainly in ldarga 0: with V& in the list it is invalid, since it would give a pointer to a pointer (finding F-105); with boxed V it is accepted, and pushes a managed pointer to boxed V.
 
-**Working choice.** Inside the body of a virtual method that V implements, argument 0 has type V&, a managed pointer to the unboxed value: §II.13.3 says what the method "shall be coded to expect", and that the CLI converts a boxed value to it. A later judgment on a whole method is to supply the list of argument types so.
+**Working choice.** Inside the body of a virtual method that V implements, argument 0 has type V&, a managed pointer to the unboxed value: §II.13.3 says what the method "shall be coded to expect", and that the CLI converts a boxed value to it. The rules take the list of argument types as given, and it is to be given so. No judgment of the library states it.
 
 **Other readings.**
 
@@ -910,7 +916,7 @@ What is the type of argument 0 inside a virtual method of a value type V? The pa
 
 **Ruling.** None yet.
 
-**Clauses.** None yet. The list of argument types is an input of the rules, so no clause states this choice. It belongs to a later judgment on a whole method, which is to supply the list.
+**Clauses.** None yet. The list of argument types is an input of the rules, so no clause states this choice. The judgments on a whole method do not supply the list either.
 
 ## F-103
 
@@ -946,7 +952,9 @@ May ldarga 0 take the address of the argument slot that holds an uninitialized t
 
 **Ruling.** None yet.
 
-**Clauses.** [`ldarga.early`](rules/ldarga.md#ldarga.early)
+**Clauses.** [`ldarga.early`](rules/ldarga.md#ldarga.early), [`method-marks.loadsArgument0`](judgments/method-marks.md#method-marks.loadsArgument0)
+
+**Shared definitions.** [`Method.Marks.Tracked`](definitions.md#Codicil.Method.Marks.Tracked), [`Method.Marks.AfterInstruction`](definitions.md#Codicil.Method.Marks.AfterInstruction), [`Method.Marks.ArgumentIsUninitThis`](definitions.md#Codicil.Method.Marks.ArgumentIsUninitThis)
 
 ## F-105
 
@@ -1009,17 +1017,19 @@ May ldarga or ldloca take the address of a slot of type typedref? The same quest
 
 **About.** §III.1.8.1.4, paragraph 2; §III.3.61, Verifiability
 
-May starg 0 replace this before the base class constructor has been called? §III.1.8.1.4 allows no operation on an uninitialized this except storing into and loading from the object's fields, and the Verifiability paragraph of starg states no exception for a constructor. The text does not say whether writing to the slot is an operation on the value it held.
+May starg 0 replace this before the base class constructor has been called? §III.1.8.1.4 allows no operation on an uninitialized this except storing into and loading from the object's fields, and the Verifiability paragraph of starg states no exception for a constructor. The text does not say whether writing to the slot is an operation on the value it held. The two authors of the judgment method-marks answered differently: author 1's draft refuses the store, and author 2's allows it and no longer takes argument 0 for this.
 
 **Working choice.** A store to argument 0 while it holds an uninitialized this replaces that value. Replacing an uninitialized this is an operation outside those §III.1.8.1.4 allows, and is unverifiable.
 
 **Other readings.**
 
-- The store writes to the argument slot and does nothing to the uninitialized object. It is judged like any other store. *Effect: it accepts something the working choice rejects.*
+- The store writes to the argument slot and does nothing to the uninitialized object. It is judged like any other store. A judgment on the whole method then has to keep whether argument 0 still holds this, as author 2's draft of the judgment method-marks does. Even so, a store in a finally handler is not seen at the target of the leave, which has the frame of the leave (finding F-318): in `.try { leave L } finally { ldnull; starg.s 0; endfinally } L: ldarg.0; call B::.ctor; ret` the ldarg.0 at L loads null and is taken for this, and the method is accepted though no constructor is called on the object. *Effect: it accepts something the working choice rejects.*
 
 **Ruling.** None yet.
 
-**Clauses.** [`starg.early`](rules/starg.md#starg.early)
+**Clauses.** [`starg.early`](rules/starg.md#starg.early), [`method-marks.loadsArgument0`](judgments/method-marks.md#method-marks.loadsArgument0)
+
+**Shared definitions.** [`Method.Marks.Tracked`](definitions.md#Codicil.Method.Marks.Tracked), [`Method.Marks.AfterInstruction`](definitions.md#Codicil.Method.Marks.AfterInstruction), [`Method.Marks.ArgumentIsUninitThis`](definitions.md#Codicil.Method.Marks.ArgumentIsUninitThis)
 
 ## F-109
 
@@ -1056,7 +1066,9 @@ May an uninitialized this be stored in an argument or a local variable? §III.1.
 
 **Ruling.** None yet.
 
-**Clauses.** [`stloc.sourceThis`](rules/stloc.md#stloc.sourceThis), [`starg.sourceThis`](rules/starg.md#starg.sourceThis)
+**Clauses.** [`stloc.sourceThis`](rules/stloc.md#stloc.sourceThis), [`starg.sourceThis`](rules/starg.md#starg.sourceThis), [`method-marks.afterInstruction`](judgments/method-marks.md#method-marks.afterInstruction)
+
+**Shared definitions.** [`Method.Marks.Tracked`](definitions.md#Codicil.Method.Marks.Tracked), [`Method.Marks.AfterInstruction`](definitions.md#Codicil.Method.Marks.AfterInstruction)
 
 ## F-111
 
@@ -1064,7 +1076,7 @@ May an uninitialized this be stored in an argument or a local variable? §III.1.
 
 **About.** §I.12.4.1.5.2, last paragraph; §I.12.4.1.5.3, the paragraph beginning "Like a regular byref parameter"; §III.1.1.5.2, the item "Managed pointers can be passed as arguments and stored in local variables."; §I.12.1.6.1, Table I.8, row Argument, informative
 
-§I.12.4.1.5.2 says that for code to be verifiable "byref parameters shall only be passed to other methods or referenced via the appropriate stind or ldind instructions", and §I.12.4.1.5.3 that verification imposes the same restrictions on typed reference parameters. Read strictly, that forbids storing such a parameter in another argument or a local variable of the same method. §III.1.1.5.2 says that managed pointers can be stored in local variables.
+§I.12.4.1.5.2 says that for code to be verifiable "byref parameters shall only be passed to other methods or referenced via the appropriate stind or ldind instructions", and §I.12.4.1.5.3 that verification imposes the same restrictions on typed reference parameters. Read strictly, that forbids storing such a parameter in another argument or a local variable of the same method. §III.1.1.5.2 says that managed pointers can be stored in local variables. Finding F-340 has the other uses of such a pointer.
 
 **Working choice.** Storing a byref or a typed reference within the method's own frame is allowed. The restriction is on what is done with the pointer in the end: passing it on or using what it points to.
 
@@ -1176,18 +1188,20 @@ The Description of stloc says that "The type of value shall match the type of th
 
 **About.** §III.1.8.1.4, paragraph 2; §III.3.33, Correctness and Verifiability; §III.3.54, Verifiability
 
-May dup copy, or pop drop, an uninitialized this? §III.1.8.1.4 says that "No operations can be performed on an uninitialized this except for storing into and loading from the object’s fields". The sections of dup and pop say "No additional requirements."
+May dup copy, or pop drop, an uninitialized this? §III.1.8.1.4 says that "No operations can be performed on an uninitialized this except for storing into and loading from the object’s fields". The sections of dup and pop say "No additional requirements." The two authors of the judgment method-marks answered differently: author 1's draft refuses both, and author 2's allows both.
 
 **Working choice.** Neither dup nor pop of an uninitialized this is one of the operations §III.1.8.1.4 allows, and both are unverifiable.
 
 **Other readings.**
 
-- Both only move the value. They are allowed, and a copy made by dup is an uninitialized this too. *Effect: it accepts something the working choice rejects.*
+- Both only move the value. They are allowed, and a copy made by dup is an uninitialized this too. Author 2's draft of the judgment method-marks reads it so: `ldarg.0; dup; call B::.ctor; pop; ret` is then accepted. *Effect: it accepts something the working choice rejects.*
 - Dropping the value makes no use of the object: pop alone is allowed. *Effect: it accepts something the working choice rejects.*
 
 **Ruling.** None yet.
 
 **Clauses.** [`dup.early`](rules/dup.md#dup.early), [`pop.early`](rules/pop.md#pop.early)
+
+**Shared definitions.** [`Method.Marks.AfterInstruction`](definitions.md#Codicil.Method.Marks.AfterInstruction)
 
 ## F-118
 
@@ -1267,7 +1281,7 @@ May the short form name a slot from 0 to 3? §III.3.43 says that "The ldloc.s in
 
 **About.** §III.3.43, Correctness, sentence 2, and the rationale after it; §III.3.44, Correctness, sentence 2, and the rationale after it; §III.3.63, Correctness, sentence 2, and the rationale after it; §II.23.2.6, the paragraph on Count, sentence 2
 
-How many local variables can a method have? §III.3.43 says that "indx shall lie in the range 0–65534 inclusive (specifically, 65535 is not valid)". Its rationale is that "likely implementations will use a 2-byte integer to track both a local’s index, as well as the total number of locals for a given method", which leaves room for 65535 local variables, the last with index 65534. The sections of ldloca and stloc give the same range and the same rationale. §II.23.2.6 says of Count, the number of local variables in a locals signature: "It can be any number between 1 and 0xFFFE." That is at most 65534 local variables, the last with index 65533. So the last index that the three sections admit is one that no local variable can have. Author 2 of the judgment on a whole method, who did not see this finding, had a clause that a signature declares between 1 and 65534 local variables, which is the working choice. It is a condition on the input and not on the judgment.
+How many local variables can a method have? §III.3.43 says that "indx shall lie in the range 0–65534 inclusive (specifically, 65535 is not valid)". Its rationale is that "likely implementations will use a 2-byte integer to track both a local’s index, as well as the total number of locals for a given method", which leaves room for 65535 local variables, the last with index 65534. The sections of ldloca and stloc give the same range and the same rationale. §II.23.2.6 says of Count, the number of local variables in a locals signature: "It can be any number between 1 and 0xFFFE." That is at most 65534 local variables, the last with index 65533. So the last index that the three sections admit is one that no local variable can have. Author 2 of the judgment method-flow, who did not see this finding, had a clause that a signature declares between 1 and 65534 local variables, which is the working choice. It is a condition on the input and not on the judgment.
 
 **Working choice.** §II.23.2.6 says what a locals signature may hold: at most 0xFFFE local variables. The range in the three sections is a condition of its own, and index 65534 fails because no local variable has it. Both authors of the rule for ldloc raised the question, and both answered so.
 
@@ -1277,7 +1291,7 @@ How many local variables can a method have? §III.3.43 says that "indx shall lie
 
 **Ruling.** None yet.
 
-**Clauses.** None yet. The rules for ldloc, ldloca and stloc take the types of the local variables as input. This finding is about how many that input may hold, and no clause states it. The judgment on a whole method takes the method as decoded, and does not state it either.
+**Clauses.** None yet. The rules for ldloc, ldloca and stloc take the types of the local variables as input. This finding is about how many that input may hold, and no clause states it. The judgment on control flow in a whole method takes the method as decoded, and does not state it either.
 
 ## F-304
 
@@ -1727,7 +1741,9 @@ May an uninitialized this be the operand of box, isinst, stind or stelem.ref, or
 
 **Ruling.** None yet.
 
-**Clauses.** [`box.initialized`](rules/box.md#box.initialized), [`isinst.initialized`](rules/isinst.md#isinst.initialized), [`stind.initialized`](rules/stind.md#stind.initialized), [`newobj.initialized`](rules/newobj.md#newobj.initialized), [`stelem.initialized`](rules/stelem.md#stelem.initialized)
+**Clauses.** [`box.initialized`](rules/box.md#box.initialized), [`isinst.initialized`](rules/isinst.md#isinst.initialized), [`stind.initialized`](rules/stind.md#stind.initialized), [`newobj.initialized`](rules/newobj.md#newobj.initialized), [`stelem.initialized`](rules/stelem.md#stelem.initialized), [`method-marks.afterInstruction`](judgments/method-marks.md#method-marks.afterInstruction)
+
+**Shared definitions.** [`Method.Marks.AfterInstruction`](definitions.md#Codicil.Method.Marks.AfterInstruction)
 
 ## F-141
 
@@ -1828,7 +1844,7 @@ The augments document adds to §III.1.1.5.2 that managed pointers past the end o
 
 **About.** §I.12.4.1.5.2, last paragraph ("For code to be verifiable (see §I.8.8) byref parameters shall only be passed to other methods or referenced via the appropriate stind or ldind instructions."); §I.12.4.1.5.2, the list after "The CLI provides instructions to support byref parameters", items 2-3; §I.12.1.6.2.3, item 2 ("use the ldarg instruction to load the address of the value type and then the ldobj instruction to load the value type onto the evaluation stack"), which is informative; §I.12.1.6.2.4, paragraph 1, last sentence ("the this pointer on a non-static method of a value type is a byref parameter of the value type rather than an ordinary by-value parameter"), which is informative; §III.4.13, Verifiability
 
-§I.12.4.1.5.2 says that verifiable code may only pass a byref parameter on, or use it with stind or ldind. Is initobj, ldobj, ldflda or stfld through such a parameter unverifiable? Five lines above that sentence, a list of the "instructions to support byref parameters" names "ldind.*, stind.*, ldfld, etc." and "copy value types (ldobj and cpobj)". And the informative §I.12.1.6.2.4 calls the this of a method of a value type a byref parameter, so the sentence taken by its letter would make every access of such a method to a field of its own value unverifiable. Finding F-111 has the storing of such a pointer. Author 2 raised this. Author 1's draft does not mention it.
+§I.12.4.1.5.2 says that verifiable code may only pass a byref parameter on, or use it with stind or ldind. Is initobj, ldobj, ldflda or stfld through such a parameter unverifiable? Five lines above that sentence, a list of the "instructions to support byref parameters" names "ldind.*, stind.*, ldfld, etc." and "copy value types (ldobj and cpobj)". And the informative §I.12.1.6.2.4 calls the this of a method of a value type a byref parameter, so the sentence taken by its letter would make every access of such a method to a field of its own value unverifiable. Finding F-111 has the storing of such a pointer. Author 2 raised this. Author 1's draft does not mention it. Finding F-340 has the other uses of such a pointer.
 
 **Working choice.** No condition: the two instructions of the sentence stand for the instructions that use what a pointer points to, as the list does. The sections of the four instructions state no such condition. A clause of each of the four says that the origin of the address is not tested.
 
@@ -2085,7 +2101,7 @@ The augments document allows instance fields of managed pointer type in byref-li
 
 **About.** §III.1.8.1.4, paragraph 2; §III.4.28, Correctness and Verifiability
 
-§III.1.8.1.4 allows "storing into and loading from the object’s fields" on an uninitialized this. Does that cover stfld to a static field with the uninitialized this as obj, and stfld of the uninitialized this as the value? Author 2 raised this. Author 1's draft accepts both, and says that the section allows stores into the fields.
+§III.1.8.1.4 allows "storing into and loading from the object’s fields" on an uninitialized this. Does that cover stfld to a static field with the uninitialized this as obj, and stfld of the uninitialized this as the value? Author 2 raised this. Author 1's draft accepts both, and says that the section allows stores into the fields. Of the two authors of the judgment method-marks, author 2 refuses a store to a static field through the uninitialized this, and author 1's draft accepts it without a word on static fields.
 
 **Working choice.** Neither. A static field is not one of the object's fields, and a store of the reference itself uses it as an operand (finding F-110 has the like for starg and stloc). stfld to an instance field with the uninitialized this as obj is accepted.
 
@@ -2650,7 +2666,7 @@ May verifiable code return a managed pointer, a typed reference or a value of an
 
 **Clauses.** [`ret.holdsNoAddress`](rules/ret.md#ret.holdsNoAddress)
 
-**Shared definitions.** [`Ret.HoldsAddress`](definitions.md#Codicil.Ret.HoldsAddress)
+**Shared definitions.** [`Ret.HoldsAddress`](definitions.md#Codicil.Ret.HoldsAddress), [`Method.Marks.Tracked`](definitions.md#Codicil.Method.Marks.Tracked)
 
 ## F-211
 
@@ -2658,7 +2674,7 @@ May verifiable code return a managed pointer, a typed reference or a value of an
 
 **About.** §III.1.8.1.4, paragraph 2, sentence 1; §III.1.8.1, last paragraph
 
-"An object constructor shall not return unless a constructor for the base class or a different construct for the object’s class has been called on the newly constructed object." Is a ret that breaks this invalid, or only unverifiable? The sentence is in the description of the verification algorithm, and the section of ret does not repeat it. Both authors raised the question.
+"An object constructor shall not return unless a constructor for the base class or a different construct for the object’s class has been called on the newly constructed object." Is a ret that breaks this invalid, or only unverifiable? The sentence is in the description of the verification algorithm, and the section of ret does not repeat it. Both authors raised the question. The two authors of the judgment method-marks differ in the same way: for author 1 such a ret is invalid, for author 2 unverifiable.
 
 **Working choice.** Unverifiable. The sentence says what verification asks, and §III.1.8.1 says that validity conditions are given with the instructions and in Partition II.
 
@@ -2676,7 +2692,7 @@ May verifiable code return a managed pointer, a typed reference or a value of an
 
 **About.** §III.1.8.1.4, paragraph 2, sentence 1; §I.8.9.9, paragraph 1, sentence 1
 
-System.Object "does not inherit from any other object type" (§I.8.9.9), so its constructor has no constructor of a base class to call. Is it exempt from the condition that a constructor calls another before it returns? Author 2 raised the question. Author 1's draft makes no exemption and records no question.
+System.Object "does not inherit from any other object type" (§I.8.9.9), so its constructor has no constructor of a base class to call. Is it exempt from the condition that a constructor calls another before it returns? Author 2 raised the question. Author 1's draft makes no exemption and records no question. Both authors of the judgment method-marks exempt it: in their drafts the constructor of System.Object starts with no constructor owed. That judgment follows the working choice here, and does not tell System.Object apart.
 
 **Working choice.** No exemption: the text states none.
 
@@ -2686,7 +2702,9 @@ System.Object "does not inherit from any other object type" (§I.8.9.9), so its 
 
 **Ruling.** None yet.
 
-**Clauses.** [`ret.constructed`](rules/ret.md#ret.constructed)
+**Clauses.** [`ret.constructed`](rules/ret.md#ret.constructed), [`method-marks.owedAtStart`](judgments/method-marks.md#method-marks.owedAtStart)
+
+**Shared definitions.** [`Method.Marks.AtEntry`](definitions.md#Codicil.Method.Marks.AtEntry)
 
 ## F-213
 
@@ -2696,7 +2714,7 @@ System.Object "does not inherit from any other object type" (§I.8.9.9), so its 
 
 In a module that opts in, with version 11 or above in its RefSafetyRulesAttribute, "Valid IL shall ensure that the `this` argument of an instance method on a value type does not escape the method" unless one of two conditions holds. The first is an annotation: "The method and any method it overrides are annotated with `System.Diagnostics.CodeAnalysis.UnscopedRefAttribute`. For a property accessor, the annotation may be applied to the property instead." The second is about where the instance is: "The value type instance resides in unmanaged memory, stack-allocated storage, or pinned GC heap storage." Returning the pointer, or one derived from it, is one way to escape. What does the rule for ret make of it? Whether a value comes from this is a fact about the data flow of the whole method, and where the instance resides is a fact of run time. Author 1's draft has one input, that the value escapes and the exemption by annotation does not hold, makes such a ret invalid, and does not count the exemption by residence. Author 2's draft has inputs for the escape and for each of the exemptions, and makes a ret invalid where the value escapes and no exemption holds.
 
-**Working choice.** The rule for ret states no condition and takes no input. It records the passage, and leaves the condition to a later judgment on a whole method.
+**Working choice.** The rule for ret states no condition and takes no input. It records the passage. The judgment method-marks, which says what is kept along the paths of a method, keeps nothing of where a pointer came from (finding F-340), so that no judgment states the condition.
 
 **Other readings.**
 
@@ -2806,7 +2824,7 @@ Verification fails "if a branch target is within these instruction sequences (ot
 
 **About.** §I.12.4, the list of restrictions, item 5; §III.1.7.5, paragraphs 1-3; Augments, Backward branch constraints, “Backward branch constraints”
 
-The augments document deletes the section "Backward branch constraints", and gives its number as II.1.7.5, for §III.1.7.5. Item 5 of the list in §I.12.4 makes a like demand: that the stack "shall normally be empty at the instruction following an unconditional control transfer instruction". The augments document does not mention it. Does it still stand? Both authors raised the question. Both authors of the judgment on a whole method raised it again, and answered differently: author 2's draft states item 5, author 1's does not.
+The augments document deletes the section "Backward branch constraints", and gives its number as II.1.7.5, for §III.1.7.5. Item 5 of the list in §I.12.4 makes a like demand: that the stack "shall normally be empty at the instruction following an unconditional control transfer instruction". The augments document does not mention it. Does it still stand? Both authors raised the question. Both authors of the judgment method-flow raised it again, and answered differently: author 2's draft states item 5, author 1's does not.
 
 **Working choice.** It stands: the deletion is of §III.1.7.5 only.
 
@@ -4172,7 +4190,7 @@ What type may the class token of a catch handler name? The text speaks of “a s
 
 **About.** §III.1.8.1.1, paragraph 2, sentences 3 and 4 (“Furthermore, verifiable methods shall have the localsinit bit set, see Partition II (Flags for Method Headers). If this bit is not set, then a CLI might throw a Verification exception at any point where a local variable is accessed, and where the assembly containing that method has not been granted SecurityPermission.SkipVerification.”), and the rationale after it, informative; §II.25.4.4, sentence 1 (“valid only for the Fat format”) and the row CorILMethod_InitLocals of the table; §II.25.4.2, the list (“No local variables are allowed”)
 
-Which methods does the requirement of localsinit bind? A tiny header carries no flags, so a method with a tiny header cannot set the bit; such a method has no local variables. The sentence after the requirement places the consequence where a local variable is accessed, not on the method. Both authors raised this and answered alike. Whether a load in a method without the bit can be verifiable is finding F-006, and whether the bit is enough for a local variable of value type is finding F-114.
+Which methods does the requirement of localsinit bind? A tiny header carries no flags, so a method with a tiny header cannot set the bit; such a method has no local variables. The sentence after the requirement places the consequence where a local variable is accessed, not on the method. Both authors raised this and answered alike. Whether a load in a method without the bit can be verifiable is finding F-006, and whether the bit is enough for a local variable of value type is finding F-114. Both authors of the judgment method-marks stated the condition again, with the same working choice.
 
 **Working choice.** Every method: a method whose header does not set the bit is unverifiable, whether or not it has local variables. As both authors say, no method with a tiny header is then verifiable, since a tiny header has no flags.
 
@@ -4182,10 +4200,13 @@ Which methods does the requirement of localsinit bind? A tiny header carries no 
 - A method with a tiny header is exempt, since the bit has no place in it. *Effect: it accepts something the working choice rejects.*
 - The method as a whole is not bound: only an instruction that accesses a local variable, in a method without the bit, is unverifiable. *Effect: it accepts something the working choice rejects.*
 - A proof that every local variable is assigned before it is read may stand in for the bit, as the rationale says a CLI may allow. *Effect: it accepts something the working choice rejects.*
+- For a local variable of value type the bit is not enough: the entry code of the method shall also call an initializer for it, as §I.12.4.1 says that verified code does. Finding F-114 has the same doubt for a load of the variable or of its address. Author 2 of the judgment method-marks records this reading, and does not take it. *Effect: it rejects something the working choice accepts.*
 
 **Ruling.** None yet.
 
 **Clauses.** [`method-flow.localsInit`](judgments/method-flow.md#method-flow.localsInit)
+
+**Shared definitions.** [`Method.Marks.Tracked`](definitions.md#Codicil.Method.Marks.Tracked)
 
 ## F-310
 
@@ -4269,7 +4290,7 @@ From which instructions does control arrive at which filters and handlers throug
 
 **Clauses.** [`method-flow.entry`](judgments/method-flow.md#method-flow.entry), [`method-flow.throughExceptions`](judgments/method-flow.md#method-flow.throughExceptions)
 
-**Shared definitions.** [`Method.Flow.ExceptionArrival`](definitions.md#Codicil.Method.Flow.ExceptionArrival)
+**Shared definitions.** [`Method.Flow.ExceptionArrival`](definitions.md#Codicil.Method.Flow.ExceptionArrival), [`Method.Marks.IntoHandler`](definitions.md#Codicil.Method.Marks.IntoHandler)
 
 ## F-314
 
@@ -4309,9 +4330,9 @@ With what stack are a filter and a filtered handler entered? The text says that 
 
 **Ruling.** None yet.
 
-**Clauses.** [`method-flow.throughExceptions`](judgments/method-flow.md#method-flow.throughExceptions), [`method-flow.fromEndfilter`](judgments/method-flow.md#method-flow.fromEndfilter)
+**Clauses.** [`method-flow.throughExceptions`](judgments/method-flow.md#method-flow.throughExceptions), [`method-flow.fromEndfilter`](judgments/method-flow.md#method-flow.fromEndfilter), [`method-marks.marksInHandler`](judgments/method-marks.md#method-marks.marksInHandler)
 
-**Shared definitions.** [`Method.Flow.CaughtAs`](definitions.md#Codicil.Method.Flow.CaughtAs), [`Method.Flow.FilteredArrival`](definitions.md#Codicil.Method.Flow.FilteredArrival)
+**Shared definitions.** [`Method.Flow.CaughtAs`](definitions.md#Codicil.Method.Flow.CaughtAs), [`Method.Flow.FilteredArrival`](definitions.md#Codicil.Method.Flow.FilteredArrival), [`Method.Marks.IntoHandler`](definitions.md#Codicil.Method.Marks.IntoHandler)
 
 ## F-316
 
@@ -4329,9 +4350,9 @@ With what stack is a finally or a fault handler entered? The sentence on the exc
 
 **Ruling.** None yet.
 
-**Clauses.** [`method-flow.throughExceptions`](judgments/method-flow.md#method-flow.throughExceptions), [`method-flow.fromLeave`](judgments/method-flow.md#method-flow.fromLeave)
+**Clauses.** [`method-flow.throughExceptions`](judgments/method-flow.md#method-flow.throughExceptions), [`method-flow.fromLeave`](judgments/method-flow.md#method-flow.fromLeave), [`method-marks.marksInHandler`](judgments/method-marks.md#method-marks.marksInHandler)
 
-**Shared definitions.** [`Method.Flow.CaughtAs`](definitions.md#Codicil.Method.Flow.CaughtAs), [`Method.Flow.FinallyArrival`](definitions.md#Codicil.Method.Flow.FinallyArrival)
+**Shared definitions.** [`Method.Flow.CaughtAs`](definitions.md#Codicil.Method.Flow.CaughtAs), [`Method.Flow.FinallyArrival`](definitions.md#Codicil.Method.Flow.FinallyArrival), [`Method.Marks.IntoHandler`](definitions.md#Codicil.Method.Marks.IntoHandler)
 
 ## F-317
 
@@ -4351,7 +4372,7 @@ From where does control arrive at a filtered handler? Its filter is entered when
 
 **Clauses.** [`method-flow.throughExceptions`](judgments/method-flow.md#method-flow.throughExceptions), [`method-flow.fromEndfilter`](judgments/method-flow.md#method-flow.fromEndfilter)
 
-**Shared definitions.** [`Method.Flow.ExceptionArrival`](definitions.md#Codicil.Method.Flow.ExceptionArrival), [`Method.Flow.FilteredArrival`](definitions.md#Codicil.Method.Flow.FilteredArrival)
+**Shared definitions.** [`Method.Flow.ExceptionArrival`](definitions.md#Codicil.Method.Flow.ExceptionArrival), [`Method.Flow.FilteredArrival`](definitions.md#Codicil.Method.Flow.FilteredArrival), [`Method.Marks.IntoHandler`](definitions.md#Codicil.Method.Marks.IntoHandler)
 
 ## F-318
 
@@ -4366,14 +4387,14 @@ Which arrivals do a leave and an endfinally cause beyond what their rules give? 
 **Other readings.**
 
 - Author 2's: a leave causes no arrival at a finally handler, which is reached only as it is for an exception, from the instructions of its protected block. With the stack alone no method separates this reading from the working choice. That is argued, and not proved: the leave lies in the protected block, so the handler has an arrival with an empty stack in any case. The reading can change a verdict only through the open component of the frame: there is one arrival less to combine. *Effect: it accepts something the working choice rejects.*
-- An endfinally also causes arrivals, from its own frame, at each place where the mechanism may pass control. As for the first reading, this can change a verdict only through the open component of the frame. *Effect: it rejects something the working choice accepts.*
+- An endfinally also causes arrivals, from its own frame, at each place where the mechanism may pass control. As for the first reading, this can change a verdict only through the open component of the frame. With what the judgment method-marks keeps, it does change a verdict: in a constructor, `.try { ldarg.0; call B::.ctor; leave L } finally { endfinally } L: ret` is accepted under the working choice, and under this reading the endfinally brings to L a frame in which a constructor is still owed, so that the ret is refused. *Effect: it rejects something the working choice accepts.*
 - The target of a leave is reached only if each finally handler between can complete: code after a finally handler that always throws is not reached, and is not checked. *Effect: it accepts something the working choice rejects.*
 
 **Ruling.** None yet.
 
 **Clauses.** [`method-flow.fromLeave`](judgments/method-flow.md#method-flow.fromLeave), [`method-flow.arrivals`](judgments/method-flow.md#method-flow.arrivals)
 
-**Shared definitions.** [`Method.Flow.FinallyArrival`](definitions.md#Codicil.Method.Flow.FinallyArrival), [`Method.Flow.ArrivesFrom`](definitions.md#Codicil.Method.Flow.ArrivesFrom)
+**Shared definitions.** [`Method.Flow.FinallyArrival`](definitions.md#Codicil.Method.Flow.FinallyArrival), [`Method.Flow.ArrivesFrom`](definitions.md#Codicil.Method.Flow.ArrivesFrom), [`Method.Marks.IntoHandler`](definitions.md#Codicil.Method.Marks.IntoHandler)
 
 ## F-319
 
@@ -4525,7 +4546,7 @@ Which kind has a method pointer, where the kinds of two slots that meet are comp
 
 **About.** §III.1.8.1.1, the list of the ways the algorithm terminates, items 2 and 3 (“Unsuccessfully when it is not possible to compute a valid stack state for a particular CIL instruction.”; “Unsuccessfully when additional tests specified in this clause fail.”)
 
-Where control arrives again at an instruction, the open component of the frame kept there is combined with the one that arrives (`Carry.combine`). What the component holds is not settled here, and so neither is what the text says of it. What does a failure to combine make the method? Both authors raised this and answered alike.
+Where control arrives again at an instruction, the open component of the frame kept there is combined with the one that arrives (`Carry.combine`). What the component holds is not settled here, and so neither is what the text says of it. What does a failure to combine make the method? Both authors raised this and answered alike. With what the judgment method-marks keeps, the combination never fails, so the question does not arise for it.
 
 **Working choice.** Unverifiable: the verification algorithm terminates unsuccessfully, as it does when no valid stack state can be computed.
 
@@ -4568,10 +4589,260 @@ In which order are the paths followed, and does the order matter? The text names
 **Other readings.**
 
 - A method is accepted if following it succeeds in some order. *Effect: it accepts something the working choice rejects.*
-- A method is accepted if a state can be given to each instruction that control reaches such that every arrival leaves the states as they are, whatever the algorithm does: “ensure that a valid stack state exists for every reachable CIL instruction”. This accepts more where arrivals settle, in the sense of `Codicil.Method.Settles`: an arrival that has been taken in changes nothing if it comes again, and still changes nothing after another arrival has been taken in. Following a method that succeeds then leaves such states (`Codicil.Method.runs_stable`). The arrivals of this judgment settle under the conditions of `Codicil.Method.Whole.steps_settle`; for the open component of a frame that is a condition on what a later judgment defines. Where arrivals do not settle, a method can be followed in every order and have no such states. *Effect: it accepts something the working choice rejects.*
+- A method is accepted if a state can be given to each instruction that control reaches such that every arrival leaves the states as they are, whatever the algorithm does: “ensure that a valid stack state exists for every reachable CIL instruction”. This accepts more where arrivals settle, in the sense of `Codicil.Method.Settles`: an arrival that has been taken in changes nothing if it comes again, and still changes nothing after another arrival has been taken in. Following a method that succeeds then leaves such states (`Codicil.Method.runs_stable`). The arrivals of this judgment settle under the conditions of `Codicil.Method.Whole.steps_settle`; for the open component of a frame that is a condition on what it holds, and what the judgment method-marks keeps meets it (`Codicil.Method.Marks.carry_settles`). Where arrivals do not settle, a method can be followed in every order and have no such states. *Effect: it accepts something the working choice rejects.*
 - The order is a fixed one, such as the lowest address first. The text gives none. *Effect: it accepts something the working choice rejects.*
 
 **Ruling.** None yet.
 
 **Clauses.** None yet. No clause cites this finding. It is about how the four trees are put together to follow a method. `Codicil/Method/Whole.lean` puts them together, by definitions and not by clauses.
+
+## F-329
+
+**Kind.** ambiguous
+
+**About.** §III.1.8.1.4, paragraph 2, sentence 1 (“An object constructor shall not return unless a constructor for the base class or a different construct for the object’s class has been called on the newly constructed object.”; “construct” is so printed); §III.1.8.1.4, paragraph 2, sentence 2 (“The verification algorithm shall treat the this pointer as uninitialized unless the base class constructor has been called.”); §I.8.9.7, item 5 (“Unlike object types, instances of value types do not require a constructor to be called when an instance is created.”), and item 3 (“A value type does not inherit”); §I.8.9.6.6, CLS Rule 21, last sentence (“This does not apply to value types, which need not have constructors.”); §II.13.2, paragraph 1 (“value types can have both instance constructors”)
+
+§III.1.8.1.4 speaks of “an object constructor” and of the constructor of the base class. Is an instance constructor of a value type an object constructor, so that it has to call another before it returns, and its this is uninitialized until then? The section does not say. The rules of the instructions take as given whether an uninitialized this is on the stack, and have no statement on it. Both authors raised this and answered alike.
+
+**Working choice.** No. A value type is not an object type and does not inherit, so there is no constructor of a base class for it to call. In an instance constructor of a value type no constructor is owed, and no value counts as an uninitialized this.
+
+**Other readings.**
+
+- It owes one too. An instance constructor of a value type that sets its fields and returns, and calls no other constructor of the type, is then unverifiable. *Effect: it rejects something the working choice accepts.*
+
+**Ruling.** None yet.
+
+**Clauses.** [`method-marks.owedAtStart`](judgments/method-marks.md#method-marks.owedAtStart)
+
+**Shared definitions.** [`Method.Marks.AtEntry`](definitions.md#Codicil.Method.Marks.AtEntry)
+
+## F-330
+
+**Kind.** ambiguous
+
+**About.** §III.3.19, Verifiability, the paragraph beginning “When using the call opcode to call a non-final virtual method” (“verification checks that the instance reference to the method being called is the result of ldarg.s 0, ldarg 0 or ldarg.0 and the caller’s body does not contain starg.s 0, starg 0 or ldarga.s 0, ldarga 0.”); §III.3.19, Verifiability, the rationale after that paragraph, informative (“in the case where the subclass methods calls one of its superclasses using the same this object reference”)
+
+In a static method argument 0 is a parameter, and not this. Is the result of ldarg 0 there “the result of ldarg.s 0, ldarg 0 or ldarg.0” that §III.3.19 asks for? The sentence names the instruction only. The rationale speaks of the same this object reference. The two authors answered differently. That the caller need not belong to a subclass is the working choice of finding F-269.
+
+**Working choice.** Author 2's: yes, by the letter of the sentence. What ldarg 0 pushes is its result in every method, static or not.
+
+**Other readings.**
+
+- Author 1's: only in a method that has a this, as the rationale describes the use. A static method with an object as its first parameter that is ldarg.0, a call of the virtual method System.Object::ToString by the call instruction, pop and ret is accepted under the working choice and unverifiable here. *Effect: it rejects something the working choice accepts.*
+
+**Ruling.** None yet.
+
+**Clauses.** [`method-marks.loadsArgument0`](judgments/method-marks.md#method-marks.loadsArgument0)
+
+**Shared definitions.** [`Method.Marks.AfterInstruction`](definitions.md#Codicil.Method.Marks.AfterInstruction), [`Method.Marks.ReceiverIsArgument0`](definitions.md#Codicil.Method.Marks.ReceiverIsArgument0)
+
+## F-331
+
+**Kind.** ambiguous
+
+**About.** §III.3.19, Verifiability, the paragraph beginning “When using the call opcode to call a non-final virtual method” (“verification checks that the instance reference to the method being called is the result of ldarg.s 0, ldarg 0 or ldarg.0 and the caller’s body does not contain starg.s 0, starg 0 or ldarga.s 0, ldarga 0.”); §III.3.33, Description (“The dup instruction duplicates the top element of the stack.”); §III.3.63, Description, sentence 1 (“pops the top value off the evaluation stack and moves it into local variable number indx”); §III.3.43, Description, sentence 1 (“pushes the contents of the local variable number indx onto the evaluation stack”); §III.4.6, Description (“obj (as result) is returned unchanged while verification tracks its type as typeTok”)
+
+Is a copy of the result of ldarg 0 still the result of ldarg 0? A copy is made by dup, or by a store to a local variable or an argument and a load from it; and isinst gives back the object that it is given. Both authors raised this and answered alike. Finding F-269 has the condition itself, and in its last other reading a this pointer known to be the caller's own in some other way.
+
+**Working choice.** Both values that dup leaves are, where the value that it duplicates is. A value that ldloc, or ldarg of another argument, loads is not, whatever was stored there; nor is what isinst gives. Each of these is the result of another instruction. An uninitialized this is followed in the same way: both values that dup leaves would be one. The rule of dup refuses an uninitialized this (finding F-117), so that has an effect only under the other readings of F-117.
+
+**Other readings.**
+
+- Only the value that ldarg 0 itself pushed is its result, and a copy that dup makes is not. *Effect: it rejects something the working choice accepts.*
+- The value is followed through a store and a load back as well, and through an isinst that succeeds: it is the same object. *Effect: it accepts something the working choice rejects.*
+
+**Ruling.** None yet.
+
+**Clauses.** [`method-marks.copies`](judgments/method-marks.md#method-marks.copies), [`method-marks.afterInstruction`](judgments/method-marks.md#method-marks.afterInstruction)
+
+**Shared definitions.** [`Method.Marks.AfterInstruction`](definitions.md#Codicil.Method.Marks.AfterInstruction), [`Method.Marks.ReceiverIsArgument0`](definitions.md#Codicil.Method.Marks.ReceiverIsArgument0)
+
+## F-332
+
+**Kind.** ambiguous
+
+**About.** §III.1.8.1.4, paragraph 2, sentence 1 (“An object constructor shall not return unless a constructor for the base class or a different construct for the object’s class has been called on the newly constructed object.”; “construct” is so printed); §III.1.8.1.4, paragraph 2, sentence 2 (“The verification algorithm shall treat the this pointer as uninitialized unless the base class constructor has been called.”); §III.3.19, Verifiability, the paragraph beginning “The call instruction can also be used” (“to call an object’s base class constructor, or to initialize a value type location by calling an appropriate constructor, both of which are treated as special cases by verification”)
+
+Which call ends the state in which this is uninitialized? Sentence 1 of §III.1.8.1.4 lets a constructor return once a constructor of the base class, or “a different construct for the object’s class”, has been called. Sentence 2 treats this as uninitialized “unless the base class constructor has been called”, and names no other. Do the two have one set of calls or two, and does a call of the method itself count? Both authors raised this and answered alike. That only call can do it, and callvirt cannot, is the working choice of finding F-279.
+
+**Working choice.** One set for both: a call of a constructor of the base class, or of a constructor of the own class other than the method itself. A different constructor of the class has to call one in its turn before it returns, so that this is initialized when it has returned. A call of the method itself does not count, since the sentence says “different”. The rule of call lets such a call through (F-279: a constructor of the same class); here it earns nothing, and this is as uninitialized after it as before.
+
+**Other readings.**
+
+- Two sets, by the letter of sentence 2. A call of a different constructor of the class lets the method return, and this stays uninitialized for use until a constructor of the base class is called. *Effect: it rejects something the working choice accepts.*
+- Only a call of a constructor of the base class counts, for return as well. *Effect: it rejects something the working choice accepts.*
+- A call of the method itself counts too. A constructor whose only call is one of itself may then return. The rule of ret takes as given whether a constructor of the base class or of the class has been called, which can be read so. *Effect: it accepts something the working choice rejects.*
+
+**Ruling.** None yet.
+
+**Clauses.** [`method-marks.constructs`](judgments/method-marks.md#method-marks.constructs)
+
+**Shared definitions.** [`Method.Marks.Constructs`](definitions.md#Codicil.Method.Marks.Constructs), [`Method.Marks.ArgumentIsUninitThis`](definitions.md#Codicil.Method.Marks.ArgumentIsUninitThis)
+
+## F-333
+
+**Kind.** silent
+
+**About.** §III.1.8.1.4, paragraph 2, sentence 1 (“An object constructor shall not return unless a constructor for the base class or a different construct for the object’s class has been called on the newly constructed object.”; “construct” is so printed); §III.1.8.1.3, paragraphs 1 and 2, which merge types and nothing else
+
+The constructor has to be called “on the newly constructed object”. A slot of the stack may hold this on one path to the call and another object on another. Does a call on it count? The text does not say. Both authors answered alike; neither has a finding on it alone.
+
+**Working choice.** No. A call counts only where its this pointer is the result of ldarg 0 on every path to it. While a constructor is owed, argument 0 holds the newly constructed object, since the rules of starg and ldarga refuse to change it (findings F-108 and F-104). Any other call is not refused for that: it earns nothing (finding F-290).
+
+**Other readings.**
+
+- It counts where the pointer is this on some path. Take a constructor with two paths to one call of the base constructor: on the first it has called that constructor on this already, and the slot holds an argument; on the second it has called none, and the slot holds this. Each path alone may return after the call. Under the working choice the call earns nothing where the paths have met, and the ret after it is refused; under this reading the method is accepted. *Effect: it accepts something the working choice rejects.*
+
+**Ruling.** None yet.
+
+**Clauses.** [`method-marks.constructs`](judgments/method-marks.md#method-marks.constructs)
+
+**Shared definitions.** [`Method.Marks.Constructs`](definitions.md#Codicil.Method.Marks.Constructs)
+
+## F-334
+
+**Kind.** silent
+
+**About.** §III.1.8.1.4, paragraph 2, sentence 1 (“An object constructor shall not return unless a constructor for the base class or a different construct for the object’s class has been called on the newly constructed object.”; “construct” is so printed); §III.1.8.1.4, paragraph 2, sentence 2 (“The verification algorithm shall treat the this pointer as uninitialized unless the base class constructor has been called.”); §III.1.8.1.4, the note, informative (“If the constructor generates an exception the this pointer in the corresponding catch block is still uninitialized.”); §III.1.8.1.3, paragraph 1 (“it shall merge the simulated stack state with any existing stack state at the next CIL instruction in the flow”); §I.8.9.6.6, CLS Rule 22 (“an object shall not be initialized twice”)
+
+A path on which a constructor has been called on this meets one on which none has. this is then uninitialized on some path (finding F-335). Can a call that comes after the meeting end that state? On the path that had constructed this, the constructor then runs a second time. The two authors answered differently. The case is not rare in a protected block that calls the constructor: every instruction of the block arrives at its handler (finding F-313), those before the call with this uninitialized and those after it, such as the leave, with this initialized.
+
+**Working choice.** Author 1's: yes. After the call a constructor has been called on every path, which is what sentence 1 of §III.1.8.1.4 asks. That one runs twice is allowed by the working choice of finding F-290; the rule against it in §I.8.9.6.6 is a CLS rule.
+
+**Other readings.**
+
+- Author 2's draft: no. After such a meeting argument 0 is not certainly the uninitialized object, so no later call counts. A constructor that calls the base constructor on one path only, and again where the paths have met, is then unverifiable at its ret; and so is one that calls it in a protected block and again in the catch handler. Author 2's notes foresee such a rejection. *Effect: it rejects something the working choice accepts.*
+
+**Ruling.** None yet.
+
+**Clauses.** [`method-marks.constructs`](judgments/method-marks.md#method-marks.constructs)
+
+**Shared definitions.** [`Method.Marks.Constructs`](definitions.md#Codicil.Method.Marks.Constructs)
+
+## F-335
+
+**Kind.** silent
+
+**About.** §III.1.8.1.3, paragraph 1 (“it shall merge the simulated stack state with any existing stack state at the next CIL instruction in the flow”); §III.1.8.1.3, paragraph 2 (“If they match, then the overall merge shall be computed by merging the states slot-by-slot as follows.”) and rules 1 to 4, which are about types; §III.1.8.1.4, paragraph 2, sentence 2 (“The verification algorithm shall treat the this pointer as uninitialized unless the base class constructor has been called.”); §III.1.8.1.4, paragraph 2, sentence 3 (“No operations can be performed on an uninitialized this except for storing into and loading from the object’s fields.”); §III.3.19, Verifiability, the paragraph beginning “When using the call opcode to call a non-final virtual method” (“verification checks that the instance reference to the method being called is the result of ldarg.s 0, ldarg 0 or ldarg.0 and the caller’s body does not contain starg.s 0, starg 0 or ldarga.s 0, ldarga 0.”)
+
+§III.1.8.1.3 merges the types of two stack states, and says nothing of anything else that is kept. What is kept where two paths meet that differ in whether a constructor is owed, or in whether a slot holds an uninitialized this or the result of ldarg 0? Both authors raised this and answered alike.
+
+**Working choice.** What can go wrong is kept if it holds on either path: that a constructor is owed, and that a slot holds an uninitialized this. What is guaranteed is kept only if it holds on both: that a slot is the result of ldarg 0. The meeting never fails. So the clause `combine` of the judgment on control flow never fails for this component, and finding F-326, on what such a failure makes the method, has no effect.
+
+**Other readings.**
+
+- The meeting fails where the two paths differ, as the merge of two stacks fails where their types do not merge. *Effect: it rejects something the working choice accepts.*
+- A slot that is the result of ldarg 0 on some path counts as such for §III.3.19. *Effect: it accepts something the working choice rejects.*
+- What holds on each path is kept apart, and each is checked. One call may then construct this on the only path that still owes a constructor, where on the other path the same slot holds another object. *Effect: it accepts something the working choice rejects.*
+- One of the two is kept, and the other is dropped. A use that is wrong on the path that was dropped then passes. *Effect: it accepts something the working choice rejects.*
+
+**Ruling.** None yet.
+
+**Clauses.** [`method-marks.owedAfterMeeting`](judgments/method-marks.md#method-marks.owedAfterMeeting), [`method-marks.marksAfterMeeting`](judgments/method-marks.md#method-marks.marksAfterMeeting), [`method-marks.keep`](judgments/method-marks.md#method-marks.keep)
+
+**Shared definitions.** [`Method.Marks.Combined`](definitions.md#Codicil.Method.Marks.Combined), [`Method.Marks.ReceiverIsArgument0`](definitions.md#Codicil.Method.Marks.ReceiverIsArgument0)
+
+## F-336
+
+**Kind.** silent
+
+**About.** §III.1.8.1.3, paragraph 1 (“it shall merge the simulated stack state with any existing stack state at the next CIL instruction in the flow”); §III.1.8.1.3, paragraph 2 (“If they match, then the overall merge shall be computed by merging the states slot-by-slot as follows.”) and rules 1 to 4, which are about types; §III.1.8.1.4, paragraph 2, sentence 2 (“The verification algorithm shall treat the this pointer as uninitialized unless the base class constructor has been called.”); §III.1.8.1.4, paragraph 2, sentence 3 (“No operations can be performed on an uninitialized this except for storing into and loading from the object’s fields.”)
+
+On one path a constructor has been called on this, and this has then been loaded; on the other none has been called, and the same slot holds another value. Where the two meet, a constructor is owed on some path, and the slot is this on some path, but not on the same one. Is the slot an uninitialized this? The two authors' drafts answered differently, and neither records the question.
+
+**Working choice.** Author 2's draft: no. A value is restricted only for what it is on one and the same path. That a slot holds an uninitialized this is kept for the slot, from the load on, and is cleared on a path when a constructor is called there.
+
+**Other readings.**
+
+- Author 1's draft: yes. One flag is kept for the path, and a slot that is this on some path is restricted wherever a constructor is owed on some path. A constructor that on one path calls the base constructor and loads this, on the other loads null, stores the slot in a local variable where the paths meet, and then throws, is accepted under the working choice and unverifiable here. *Effect: it rejects something the working choice accepts.*
+
+**Ruling.** None yet.
+
+**Clauses.** [`method-marks.marksAfterMeeting`](judgments/method-marks.md#method-marks.marksAfterMeeting)
+
+**Shared definitions.** [`Method.Marks.Tracked`](definitions.md#Codicil.Method.Marks.Tracked), [`Method.Marks.Combined`](definitions.md#Codicil.Method.Marks.Combined), [`Method.Marks.ArgumentIsUninitThis`](definitions.md#Codicil.Method.Marks.ArgumentIsUninitThis)
+
+## F-337
+
+**Kind.** silent
+
+**About.** §III.1.8.1.4, the note, informative (“If the constructor generates an exception the this pointer in the corresponding catch block is still uninitialized.”); §III.1.8.1.4, paragraph 2, sentence 2 (“The verification algorithm shall treat the this pointer as uninitialized unless the base class constructor has been called.”); §III.1.8.1.1, the paragraph beginning “Verification simulates” (“for conditional branches or instructions within a try block there might be more than one such address”)
+
+Is this uninitialized where a filter or a handler is entered? The note of §III.1.8.1.4, which is informative, speaks of a catch block, after an exception from a constructor. It says nothing of a filter, a filtered handler, a finally handler or a fault handler. Both authors raised this and answered alike.
+
+**Working choice.** For each of the five, a constructor is owed on entry exactly if it is owed in the frame from which control enters. Which frame that is, the judgment on control flow says (findings F-313, F-317 and F-318): for an exception raised by the call of the constructor it is the frame before the call, so that the catch block is as the note says.
+
+**Other readings.**
+
+- In an object constructor every filter and handler is entered with this uninitialized, whatever the frame from which control enters. A constructor whose handler leaves to a ret is then unverifiable even where a constructor was called before the protected block, unless the handler calls one again. The reading accepts nothing that the working choice rejects: where a constructor is owed, no condition of a rule is easier to meet. *Effect: it rejects something the working choice accepts.*
+- Only a catch block can be entered with this uninitialized, since the note names no other: in a filter, a filtered handler, a finally handler and a fault handler this counts as constructed. *Effect: it accepts something the working choice rejects.*
+
+**Ruling.** None yet.
+
+**Clauses.** [`method-marks.owedInHandler`](judgments/method-marks.md#method-marks.owedInHandler)
+
+**Shared definitions.** [`Method.Marks.IntoHandler`](definitions.md#Codicil.Method.Marks.IntoHandler)
+
+## F-338
+
+**Kind.** ambiguous
+
+**About.** §III.1.8.1.4, the note, informative (“If the constructor generates an exception the this pointer in the corresponding catch block is still uninitialized.”); §III.1.8.1.4, paragraph 2, sentence 1 (“An object constructor shall not return unless a constructor for the base class or a different construct for the object’s class has been called on the newly constructed object.”; “construct” is so printed); §I.12.4.2.5, “Some things to notice”, bullets 2 and 3
+
+“If the constructor generates an exception”: is that the constructor that is called, or the one that is being verified? And does a call that ends with an exception count as a call? Author 2 raised this; author 1 took the same side within the finding on the entry of a handler.
+
+**Working choice.** The constructor that is called. Its call counts once it has returned: an exception that the call raises leaves this uninitialized, and one that is raised after the call has returned leaves this constructed.
+
+**Other readings.**
+
+- The constructor being verified: after any exception within it, this is uninitialized in the catch block, even where a constructor had been called on it before. *Effect: it rejects something the working choice accepts.*
+- A call counts even where it ends with an exception, except in a catch block, which is all that the note names. A method may then leave a filtered handler, and return, after a call of the constructor that failed. *Effect: it accepts something the working choice rejects.*
+
+**Ruling.** None yet.
+
+**Clauses.** [`method-marks.owedInHandler`](judgments/method-marks.md#method-marks.owedInHandler)
+
+**Shared definitions.** [`Method.Marks.IntoHandler`](definitions.md#Codicil.Method.Marks.IntoHandler)
+
+## F-339
+
+**Kind.** ambiguous
+
+**About.** §III.3.19, Verifiability, the paragraph beginning “When using the call opcode to call a non-final virtual method” (“verification checks that the instance reference to the method being called is the result of ldarg.s 0, ldarg 0 or ldarg.0 and the caller’s body does not contain starg.s 0, starg 0 or ldarga.s 0, ldarga 0.”)
+
+A call of a virtual method that is not final, by the call instruction, asks that “the caller’s body does not contain starg.s 0, starg 0 or ldarga.s 0, ldarga 0”. Does an instruction that no path reaches count? Both authors raised this and answered alike.
+
+**Working choice.** Yes. The sentence speaks of what the body contains, and not of what is reached: every instruction of the method counts.
+
+**Other readings.**
+
+- Only an instruction that some path from the entry reaches counts. *Effect: it accepts something the working choice rejects.*
+
+**Ruling.** None yet.
+
+**Clauses.** None yet. No clause cites this finding. What the body contains is a function of the method (`writesArgument0` in `Codicil/Method/Marks.lean`), which the rule of call takes as given.
+
+**Shared definitions.** [`Method.Marks.WritesArgument0`](definitions.md#Codicil.Method.Marks.WritesArgument0)
+
+## F-340
+
+**Kind.** ambiguous
+
+**About.** §I.12.4.1.5.2, last paragraph (“For code to be verifiable (see §I.8.8) byref parameters shall only be passed to other methods or referenced via the appropriate stind or ldind instructions.”); §I.12.4.1.5.3, the paragraph beginning “Like a regular byref parameter” (“verification imposes the same restrictions on the use of typed reference parameters as it does on byref parameters”); §III.2.4, Correctness, sentence 2 (“In addition, no managed pointers can be passed to the method being called if they point into the stack frame that is about to be removed.”) and Verifiability (“since it does not track pointers into the current frame”); Augments, Ref Fields, “III.1.7.7 Opt-in restrictions › III.1.7.7.1 (Version 11 and above) Escaping `this` from value type instance methods”; §III.3.15, Verifiability (“the type-consistency of the stack, locals and arguments for every possible path to the destination instruction”)
+
+Does verification keep, for a managed pointer, where it came from? Three matters would read it. A parameter that is a managed pointer or a typed reference may only be put to certain uses (findings F-111 and F-146). After tail. no pointer into the frame may be passed (finding F-274). And in a module that opts in, the this of an instance method of a value type may not escape (finding F-213, which left the question to this judgment). A fourth question has the same scope: whether “type-consistency” of the local variables and arguments, where paths meet, asks that the pointers stored in them came from the same place. Author 1 keeps nothing of it. Author 2 keeps three origins for every value, argument, local variable and other place of storage.
+
+**Working choice.** Author 1's: nothing is kept of it. Author 2's conditions depend on a summary, given for each instruction and not checked, of how pointers flow through storage and through the methods that are called; author 2 says that an incomplete summary can miss an escape. On the call after tail. and on the escape of this, the working choices of F-274 and F-213 state no condition on where a pointer came from, and the rule on escape binds only a module that opts in. On parameters the two authors differ less. F-111 and F-146 allow the stores to arguments and local variables and the instructions on fields and objects, and so does author 2's condition. It restricts only the other uses, such as a comparison of the pointer or a branch on it: no rule restricts those for where the pointer came from, and no finding of the rules records the question. Author 2's component holds a function on an unbounded set of places, so two components cannot be compared as following a method needs. A finite table of the arguments and local variables of the method would mend that, so it is not a ground for this choice.
+
+**Other readings.**
+
+- Author 2's draft: for each value it is kept whether it may point into the frame, whether it may be, or be derived from, the this of a value type, and whether it may come from a parameter that is a managed pointer or a typed reference. The three are followed through copies, storage and the offsets of fields, and joined where paths meet. A pointer from such a parameter may then be copied, stored in an argument or a local variable, dropped, passed to a method, and used by the instructions that load, store or initialize what it points to or that access a field; any other use of it, such as ceq or brfalse, is unverifiable. In a module that opts in, and where no exemption of F-213 holds, a method is invalid if it returns the this of a value type or passes it to any method: every call of one instance method of a value type by another on its own this is then invalid. And a call after tail. that passes a pointer into the frame is invalid, where it is unverifiable in any case. *Effect: it rejects something the working choice accepts.*
+- The same, but passing this to a method that does not keep the pointer is no escape. Author 2 records this reading. *Effect: it rejects something the working choice accepts.*
+- The pointers stored in a local variable or an argument on two paths that meet shall have come from the same place, or the method is unverifiable. Author 2 records this reading, and does not take it. *Effect: it rejects something the working choice accepts.*
+
+**Ruling.** None yet.
+
+**Clauses.** None yet. No clause cites this finding: under the working choice the judgment keeps nothing of where a managed pointer came from, and so no clause states anything of it.
+
+**Shared definitions.** [`Method.Marks.Tracked`](definitions.md#Codicil.Method.Marks.Tracked)
 

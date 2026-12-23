@@ -9,8 +9,8 @@ Run with `scripts/docs.sh`. It works in two steps, kept apart.
 
 1. **Data.** Elaborating this file reads the built `Codicil` library and writes
    one structured file, `docs/generated/codicil.json`, holding everything the
-   pages show: the families, the groups of shared clauses, the judgment on control
-   flow in a whole method, every clause with its kind, its sources and its Lean line, the findings with their readings, the
+   pages show: the families, the groups of shared clauses, the judgments on a whole
+   method, every clause with its kind, its sources and its Lean line, the findings with their readings, the
    rulings, the conventions, the shared definitions, every definition the rules
    use, the headings of the augments document, and the sections of the standard
    that are cited.
@@ -20,7 +20,7 @@ Run with `scripts/docs.sh`. It works in two steps, kept apart.
 
 Every family, clause, finding, ruling and cited section has an identifier that
 does not depend on the page it is printed on: a family's name, a clause's dotted
-name such as `callvirt.calls.method` or `method-flow.sameKinds`, `F-006`, `R-001`, `III.3.19`. Links use them.
+name such as `callvirt.calls.method`, `method-flow.sameKinds` or `method-marks.constructs`, `F-006`, `R-001`, `III.3.19`. Links use them.
 
 Each Lean line is the source text of the line that states the clause, found
 through the position Lean records for the rule. This tool fails if it cannot find
@@ -270,8 +270,9 @@ family's rule. -/
 def clauseJson (c : Clause) (line : String) (needs : List Clause) : CommandElabM Json := do
   return libraryClauseJson (.instr c) line (needs.map .instr) (← leanLine c)
 
-/-- The declaration of one of the trees of the judgment on control flow in a whole method. -/
-def treeName (site : String) : Name := Name.mkStr `Codicil.Method.Flow site
+/-- The declaration of one of the trees of a judgment on a whole method, whose module's namespace is
+`space`. -/
+def treeName (space : Name) (site : String) : Name := Name.mkStr space site
 
 /-- The lines of a tree that state a clause, put on one line: from the line that holds the token to
 the one before the next line of the tree. A condition there can go over several lines. -/
@@ -290,6 +291,43 @@ def sectLt : List Nat → List Nat → Bool
   | [], _ => true
   | _, [] => false
   | a :: as, b :: bs => a < b || (a == b && sectLt as bs)
+
+/-- A judgment on a whole method, as data: the judgment itself, and its clauses, with those of each tree
+in order. `space` is the namespace of its trees, `toLibrary` names a clause of it as one of the library,
+`what` says what the judgment states, `definitions` are the names of its definitions, and `own` are the
+findings of its module. -/
+def judgmentJson {C : Type} [Repr C] [DecidableEq C] {F : Type} [Clauses C F]
+    (judgment : Method.Judgment C) (space : Name) (toLibrary : C → LibraryClause) (what : String)
+    (definitions : List String) (own : List FindingId) : CommandElabM (Json × Array Json) := do
+  let mut clauses : Array Json := #[]
+  let mut trees : Array Json := #[]
+  for part in judgment.parts do
+    let some text ← sourceOf (treeName space part.site)
+      | throwError "no source found for the tree {treeName space part.site}"
+    let needs := part.shape.needs
+    for (c, line) in part.shape.lines do
+      let ns := ((needs.find? fun (d, _) => d == c).map (·.2)).getD []
+      let token := "Clause." ++ ".".intercalate (words c)
+      let some lean := treeLine text token
+        | throwError "no source line found for clause {libraryClauseId (toLibrary c)}"
+      clauses := clauses.push (libraryClauseJson (toLibrary c) line (ns.map toLibrary) lean)
+    trees := trees.push <| Json.mkObj
+      [ ("site", part.site), ("about", part.about)
+      , ("clauses", strs (part.shape.clauses.map fun c => libraryClauseId (toLibrary c)))
+      , ("id", toString (treeName space part.site)), ("lean", text) ]
+  unless judgment.crossVerdict.isEmpty do
+    throwError "{judgment.name}: a validity clause needs a verifiability clause, and no page says so"
+  let json := Json.mkObj
+    [ ("id", judgment.name)
+    , ("what", what)
+    , ("writtenBy", authorshipId judgment.authorship)
+    , ("trees", Json.arr trees)
+    , ("definitions", strs definitions)
+    , ("findings", strs ((judgment.clauses.flatMap fun c =>
+        Clauses.findingsOf (toLibrary c)).eraseDups.map fun x => (Findings.info x).id))
+    , ("notCited", strs ((own.filter fun x => (Findings.info x).pending.isSome).map fun x =>
+        (Findings.info x).id)) ]
+  return (json, clauses)
 
 /-- Everything the pages show, as one value. -/
 def collect : CommandElabM Json := do
@@ -342,41 +380,26 @@ def collect : CommandElabM Json := do
     clauses := clauses.push (← clauseJson c line ns)
   used := note used (← definitionsUsedBy (builders "prefixes" ++ prefixRoots) true) "prefixes"
   used := note used (← definitionsUsedBy (builders "calls") true) "calls"
-  -- The judgment on control flow in a whole method: its trees, each with its clauses in order.
-  let judgment := Method.Flow.judgment
-  let mut trees : Array Json := #[]
-  for part in judgment.parts do
-    let some text ← sourceOf (treeName part.site)
-      | throwError "no source found for the tree {treeName part.site}"
-    let needs := part.shape.needs
-    for (c, line) in part.shape.lines do
-      let ns := ((needs.find? fun (d, _) => d == c).map (·.2)).getD []
-      let token := "Clause." ++ ".".intercalate (words c)
-      let some lean := treeLine text token
-        | throwError "no source line found for clause {libraryClauseId (.methodFlow c)}"
-      clauses := clauses.push
-        (libraryClauseJson (.methodFlow c) line (ns.map .methodFlow) lean)
-    trees := trees.push <| Json.mkObj
-      [ ("site", part.site), ("about", part.about)
-      , ("clauses", strs (part.shape.clauses.map fun c => libraryClauseId (.methodFlow c)))
-      , ("id", toString (treeName part.site)), ("lean", text) ]
-  unless judgment.crossVerdict.isEmpty do
-    throwError "{judgment.name}: a validity clause needs a verifiability clause, and no page says so"
-  used := note used
-    (← definitionsUsedBy (judgment.parts.map fun part => treeName part.site) false) judgment.name
-  let judgments : Array Json := #[
-    Json.mkObj
-      [ ("id", judgment.name)
-      , ("what", "What the standard asks of a method beyond the rule of each of its instructions, as \
-          far as it concerns the flow of control and the evaluation stack.")
-      , ("writtenBy", authorshipId judgment.authorship)
-      , ("trees", Json.arr trees)
-      , ("definitions", strs (Method.Flow.flowStated.map fun d => d.toDefinition.name))
-      , ("findings", strs ((judgment.clauses.flatMap fun c =>
-          Clauses.findingsOf (LibraryClause.methodFlow c)).eraseDups.map fun x =>
-            (Findings.info x).id))
-      , ("notCited", strs (((Findings.all (F := Method.Flow.FindingId)).filter fun x =>
-          (Findings.info x).pending.isSome).map fun x => (Findings.info x).id)) ] ]
+  -- The judgments on a whole method: the trees of each, each with its clauses in order.
+  let (flowJ, flowClauses) ← judgmentJson Method.Flow.judgment `Codicil.Method.Flow .methodFlow
+    "What the standard asks of a method beyond the rule of each of its instructions, as far as it \
+      concerns the flow of control and the evaluation stack."
+    (Method.Flow.flowStated.map fun d => d.toDefinition.name)
+    ((Findings.all (F := Method.Flow.FindingId)).map .methodFlow)
+  let (marksJ, marksClauses) ← judgmentJson Method.Marks.judgment `Codicil.Method.Marks .methodMarks
+    "What is kept of `this` along the paths of a method, beside the state of the stack: in a \
+      constructor, whether another constructor has still to be called on it and which values are that \
+      uninitialized `this`; and which values are the result of `ldarg 0`."
+    (Method.Marks.marksStated.map fun d => d.toDefinition.name)
+    ((Findings.all (F := Method.Marks.FindingId)).map .methodMarks)
+  clauses := clauses ++ flowClauses ++ marksClauses
+  used := note used (← definitionsUsedBy
+    (Method.Flow.judgment.parts.map fun part => treeName `Codicil.Method.Flow part.site) false)
+    Method.Flow.judgment.name
+  used := note used (← definitionsUsedBy
+    (Method.Marks.judgment.parts.map fun part => treeName `Codicil.Method.Marks part.site) false)
+    Method.Marks.judgment.name
+  let judgments : Array Json := #[flowJ, marksJ]
   -- In file order. A field of a structure lies inside the structure's own text,
   -- so a declaration that starts inside the one before it is not printed again.
   let sorted := used.qsort fun (a, _) (b, _) =>
@@ -563,14 +586,15 @@ def clauseFaults (data : Json) (ids : List String) : List String := Id.run do
   return faults.reverse
 
 /-- The page a clause is printed on, from its identifier. The identifier begins with the name of a
-judgment on a whole method (`method-flow.sameKinds`), with `prefixes`, or with
-the name of the family's module, with a small first letter (`ldcI4.result`); the page
+judgment on a whole method (`method-flow.sameKinds`, `method-marks.constructs`), which has a hyphen,
+as no other first word does; with `prefixes`; or with
+the name of the family's module, with a small first letter (`ldcI4.result`). The page of a family
 has the family's name (`rules/ldc.i4.md`). `families` holds the names of the families. -/
 def clausePage (families : List String) (id : String) : String :=
   match id.splitOn "." with
   | "prefixes" :: _ => "groups/prefixes.md"
-  | "method-flow" :: _ => "judgments/method-flow.md"
   | word :: _ =>
+    if word.contains '-' then s!"judgments/{word}.md" else
     let family := (families.find? fun f => (moduleOfFamily f).decapitalize == word).getD word
     s!"rules/{family}.md"
   | [] => ""
@@ -682,7 +706,7 @@ def familyPage (data f : Json) : String := Id.run do
     group.\n\n"
   md := md ++ clauseRows 1 data (SS f "clauses")
   md := md ++ "\nThe limit on the depth of the stack (§III.1.7.4) is not a clause of this \
-    rule. The judgment on a whole method states it, in its clause "
+    rule. The judgment on control flow in a whole method states it, in its clause "
     ++ clauseLink [] 1 "method-flow.maxStack" ++ ".\n"
   md := md ++ "\n## The rule as written\n\n"
   md := md ++ "Each row of the table is a line of this rule. Where the rule uses a group of \
@@ -725,40 +749,79 @@ def familyPage (data f : Json) : String := Id.run do
       md := md ++ s!"- {findingLink 1 id}{mark}: {S fi "workingChoice"}\n"
   return md
 
-/-- The page of a judgment on a whole method. -/
-def judgmentPage (data j : Json) : String := Id.run do
-  let trees := A j "trees"
-  let mut md := s!"# Judgment on a whole method: {S j "id"}\n\n" ++ header
-  md := md ++ S j "what" ++ "\n\n"
-  md := md ++ "| | |\n|---|---|\n"
-  md := md ++ s!"| Clause trees | " ++ ", ".intercalate (trees.map fun t => s!"`{S t "site"}`") ++ " |\n"
-  md := md ++ s!"| Written by | {authorText "judgment" (S j "writtenBy")} |\n\n"
-  md := md ++ "A rule says what the standard asks of one instruction. A judgment on a whole method \
-    says what it asks of the method: of its instructions taken together, of its exception table and \
-    of the paths through it. What is kept for an instruction as a method is followed is a *frame*: \
-    the state of the stack, and one more component that this judgment carries and does not read, \
-    which a later judgment is to define. An *arrival* is control reaching an instruction with a \
-    frame. The judgment has the form of a rule, a list of clauses with their sources, and it \
-    has one list, a *tree*, for each kind of place where it is checked:\n\n"
-  for t in trees do
-    md := md ++ s!"- [`{S t "site"}`](#the-tree-{S t "site"}): {S t "about"}\n"
-  md := md ++ s!"\n**What this page does not state.** This page gives the conditions at each place. \
+/-- What the page of a judgment says of the component of a frame that is kept beside the stack. -/
+def componentText : String → String
+  | "method-flow" => "one more component that this judgment carries and does not read, and whose \
+      contents the judgment [method-marks](method-marks.md) states"
+  | _ => "one more component, whose contents this judgment states"
+
+/-- What the page of a judgment says that it does not state. `openFindings` are links to the findings of
+its module that no clause cites. -/
+def notStatedText (openFindings : String) : String → String
+  | "method-flow" => "**What this page does not state.** This page gives the conditions at each place. \
     It does not say how the trees are put together to follow a method: which instructions are looked \
     at, in which order, how often an instruction is looked at again when control arrives there once \
     more, and when the method as a whole is accepted. `Codicil/Method/Whole.lean` states that, over a \
     scheme for following a method (`Codicil/Method/Follow.lean`) which carries no reading of the \
     standard. It takes what the rule of each instruction gives as something supplied, and is not \
     joined to the rules of this library yet. So nothing here is a verdict on a method of real \
-    instructions. Findings \
-    {" and ".intercalate ((SS j "notCited").map (findingLink 1))} record the open questions.\n\n"
+    instructions. Findings " ++ openFindings ++ " record the open questions.\n\n"
+  | _ => "**What this page does not state.** This judgment states no condition, and no method is \
+    rejected by a clause of it. The conditions that read what it keeps are those of the rules of the \
+    instructions: when a constructor may return ([ret](../rules/ret.md)), what may be done with an \
+    uninitialized `this` ([stloc](../rules/stloc.md), [dup](../rules/dup.md) and others), and what the \
+    `this` pointer of a call has to be ([call](../rules/call.md)). A rule takes what it asks of `this` \
+    as given, and the last of the definitions below give it, as functions of what is kept. The module \
+    that joins those functions to the rules is not written yet. So nothing here is a verdict on a \
+    method of real instructions. How a method is followed is stated in `Codicil/Method/Whole.lean`, for \
+    any component; that the trees of this judgment meet what it asks of one is proved in \
+    `Codicil/Method/Marks/Laws.lean`. No clause cites findings " ++ openFindings ++ ": they are about what \
+    the body of a method contains, and about what is not kept.\n\n"
+
+/-- The page of a judgment on a whole method. -/
+def judgmentPage (data j : Json) : String := Id.run do
+  let trees := A j "trees"
+  let clauses := A data "clauses"
+  -- Does some clause state a condition, or does every one define a part of a result?
+  let conditions := trees.any fun t => (SS t "clauses").any fun id =>
+    S (lookup clauses id) "kind" != "defines"
+  let mut md := s!"# Judgment on a whole method: {S j "id"}\n\n" ++ header
+  md := md ++ S j "what" ++ "\n\n"
+  md := md ++ "| | |\n|---|---|\n"
+  md := md ++ s!"| Clause trees | " ++ ", ".intercalate (trees.map fun t => s!"`{S t "site"}`") ++ " |\n"
+  md := md ++ s!"| Written by | {authorText "judgment" (S j "writtenBy")} |\n\n"
+  if conditions then
+    md := md ++ "A rule says what the standard asks of one instruction. A judgment on a whole method \
+      says what it asks of the method: of its instructions taken together, of its exception table and \
+      of the paths through it. "
+  else
+    md := md ++ "A rule says what the standard asks of one instruction. A judgment on a whole method \
+      is about its instructions taken together and the paths through it. "
+  md := md ++ "What is kept for an instruction as a method is followed is a *frame*: \
+    the state of the stack, and " ++ componentText (S j "id") ++ ". An *arrival* is control reaching an \
+    instruction with a \
+    frame. The judgment has the form of a rule, a list of clauses with their sources, and it \
+    has one list, a *tree*, for each kind of place where it is checked:\n\n"
+  for t in trees do
+    md := md ++ s!"- [`{S t "site"}`](#the-tree-{S t "site"}): {S t "about"}\n"
+  md := md ++ "\n"
+    ++ notStatedText (" and ".intercalate ((SS j "notCited").map (findingLink 1))) (S j "id")
   md := md ++ "## Clauses\n\n"
-  md := md ++ "One table for each tree, with one row for each clause (a clause is one named condition \
-    or step), in the order of the tree. **Line** is how the clause stands in the tree: a `bind` line \
-    finds a value that later lines use, a `test` line states a condition, a `note` line states \
-    something that always holds, and the `done` line gives the result. **Needs** lists the clauses \
-    that must hold before this one is checked. If several conditions fail, the verdict is **invalid** \
-    if any of them is marked invalid, and **unverifiable** otherwise (section 5 of \
-    [the rule format](../../rule-format.md)). **Rests on** is the weakest ground among the clause's \
+  if conditions then
+    md := md ++ "One table for each tree, with one row for each clause (a clause is one named condition \
+      or step), in the order of the tree. **Line** is how the clause stands in the tree: a `bind` line \
+      finds a value that later lines use, a `test` line states a condition, a `note` line states \
+      something that always holds, and the `done` line gives the result. **Needs** lists the clauses \
+      that must hold before this one is checked. If several conditions fail, the verdict is **invalid** \
+      if any of them is marked invalid, and **unverifiable** otherwise (section 5 of \
+      [the rule format](../../rule-format.md)). "
+  else
+    md := md ++ "One table for each tree, with one row for each clause (a clause is one named step), in \
+      the order of the tree. **Line** is how the clause stands in the tree: a `note` line states \
+      something that always holds, and the `done` line gives the result. No clause is a condition: each \
+      defines a part of the result, and no tree fails. **Needs** is empty, since no clause waits for \
+      another to hold. "
+  md := md ++ "**Rests on** is the weakest ground among the clause's \
     sources; a working choice is the reading used while a finding is open, and findings are explained \
     under **Findings** below. **Lean** is the line that states the clause.\n\n"
   for t in trees do
@@ -768,7 +831,12 @@ def judgmentPage (data j : Json) : String := Id.run do
   for t in trees do
     md := md ++ "```lean\n" ++ S t "lean" ++ "\n```\n\n"
   md := md ++ "## Named definitions\n\n"
-  md := md ++ "The conditions use these definitions, which are written with the judgment. Each has its \
+  if conditions then
+    md := md ++ "The conditions use these definitions, which are written with the judgment. "
+  else
+    md := md ++ "These definitions are written with the judgment. The trees use some of them, and the \
+      others give what the rules of the instructions take as given. "
+  md := md ++ "Each has its \
     sources, and the findings it depends on, on [the definitions page](../definitions.md).\n\n"
   for id in SS j "definitions" do
     md := md ++ s!"- {declLink 1 id}: {S (lookup (A data "definitions") id) "defines"}\n"
@@ -777,8 +845,14 @@ def judgmentPage (data j : Json) : String := Id.run do
   md := md ++ "## Findings\n\n"
   md := md ++ "A finding records a question about how to read the sources, with the reading used \
     meanwhile and, where the maintainer has ruled, the ruling. The clauses of this \
-    judgment cite these findings. A rejection rests on the findings of the clauses that failed. An \
-    acceptance rests on those marked, which have a reading that would reject more.\n\n"
+    judgment cite these findings. "
+  if conditions then
+    md := md ++ "A rejection rests on the findings of the clauses that failed. An \
+      acceptance rests on those marked, which have a reading that would reject more.\n\n"
+  else
+    md := md ++ "No clause of it fails, so that a verdict can rest on them only through a rule of an \
+      instruction that reads what is kept. An acceptance by such a rule rests on those marked, which \
+      have a reading that would reject more.\n\n"
   for id in SS j "findings" do
     let fi := lookup (A data "findings") id
     let mark := if B fi "couldReject" then " (an acceptance rests on it)" else ""
@@ -871,7 +945,9 @@ def sectionsPage (data : Json) : String := Id.run do
     containing it, and the note that says why an amendment is not cited. "
   md := md ++ "In **Cited by**, a name such as `call` is a family, the forms of an \
     instruction that one rule covers; `prefixes` and `calls` are groups of shared clauses; \
-    `method-flow` is the [judgment on a whole method](judgments/method-flow.md); a \
+    `method-flow` is the [judgment on control flow in a whole method](judgments/method-flow.md), and \
+    `method-marks` the [judgment on what is kept of `this` along its \
+    paths](judgments/method-marks.md); a \
     name that begins `Codicil.` is a shared definition, listed on \
     [the definitions page](definitions.md). Each note under a heading begins with the \
     family, group, judgment or definition it is about. Where a heading has no note for a name under \
@@ -990,11 +1066,14 @@ def indexPage (data : Json) : String := Id.run do
     share, each group written once:\n\n"
   for g in A data "groups" do
     md := md ++ s!"- [{S g "id"}](groups/{S g "id"}.md)\n"
-  md := md ++ "\nA judgment on a whole method states what the standard asks of a method beyond the rule \
-    of each of its instructions:\n\n"
+  md := md ++ "\nA judgment on a whole method is about a method's instructions taken together and the \
+    paths through it. There are two. The second states no condition: it says what is kept along the \
+    paths for the rules of the instructions to read.\n\n"
   for j in A data "judgments" do
-    md := md ++ s!"- [{S j "id"}](judgments/{S j "id"}.md): {S j "what"} How its clause trees are put \
-      together to follow a method is stated in `Codicil/Method/Whole.lean`, and not on its page.\n"
+    md := md ++ s!"- [{S j "id"}](judgments/{S j "id"}.md): {S j "what"}\n"
+  md := md ++ "\nHow a method is followed with the clause trees of the first is stated in \
+    `Codicil/Method/Whole.lean`, and not on its page. That module takes the operations on the second's \
+    component as given, and `Codicil/Method/Marks/Laws.lean` gives them.\n"
   md := md ++ "\nOther indexes and reference pages:\n\n"
   md := md ++ "- [by section of the standard](by-section.md)\n"
   md := md ++ "- [by finding](by-finding.md): the open questions met in writing the rules, the \
@@ -1005,7 +1084,7 @@ def indexPage (data : Json) : String := Id.run do
   md := md ++ "- [the definitions the rules use](definitions.md)\n"
   md := md ++ "- [the axiom audit](axiom-audit.txt): the axioms the proofs depend on\n\n"
   md := md ++ s!"{(A data "families").length} families of instructions, \
-    {(A data "groups").length} groups of shared clauses, {(A data "judgments").length} judgment on a \
+    {(A data "groups").length} groups of shared clauses, {(A data "judgments").length} judgments on a \
     whole method, {(A data "clauses").length} clauses \
     and {(A data "findings").length} findings.\n\n"
   md := md ++ "Section 10 of [the rule format](../rule-format.md) lists what is proved about \
@@ -1060,5 +1139,5 @@ run_cmd do
   IO.FS.writeFile (out / "definitions.md") (definitionsPage data)
   IO.FS.writeFile (out / "README.md") (indexPage data)
   logInfo m!"wrote the data file, {(A data "families").length} family pages, \
-    {(A data "groups").length} group pages, {(A data "judgments").length} page of a judgment on a \
+    {(A data "groups").length} group pages, {(A data "judgments").length} pages of judgments on a \
     whole method and 5 indexes to {out}, and RULINGS.md"

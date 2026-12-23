@@ -91,8 +91,7 @@ example : (entry static).run = .ok ⟨false, []⟩ := by decide
 example : (instruction (ldarg 0) ⟨true, [neither]⟩).run = .ok ⟨true, [rawThis, neither]⟩ := by decide
 -- While none is owed, only the first.
 example : (instruction (ldarg 0) ⟨false, []⟩).run = .ok ⟨false, [result0]⟩ := by decide
--- ldarg 1 pushes neither, and so does any other instruction that names 0: here ldloc 0, and starg 0,
--- which pushes nothing.
+-- ldarg 1 pushes neither, and so does any other instruction that names 0: here ldloc 0 and ldarga 0.
 example : (instruction (ldarg 1) ⟨true, []⟩).run = .ok ⟨true, [neither]⟩ := by decide
 example : (instruction (ins .ldloc 0 1 (.localVariable 0)) ⟨true, []⟩).run = .ok ⟨true, [neither]⟩ := by
   decide
@@ -138,7 +137,8 @@ example : (instruction callBase ⟨false, [result0, result0]⟩).run = .ok ⟨fa
 -- Whether one is owed is not asked: a mark that ought not to be there, since none is owed, is cleared
 -- too. No method reaches this (`afterInstruction_tidy`).
 example : (instruction callBase ⟨false, [rawThis, rawThis]⟩).run = .ok ⟨false, [result0]⟩ := by decide
--- What the call puts has neither mark. No constructor returns a value; another call does.
+-- What a call puts has neither mark. No constructor returns a value, so this input is made up: it is
+-- given as putting one item, to show what the function does with it.
 example : (instruction (ins .call 1 1 (called .constructorOfBase)) ⟨true, [rawThis]⟩).run =
     .ok ⟨false, [neither]⟩ := by decide
 
@@ -432,8 +432,9 @@ theorem onePath_accepted : Accepted onePath :=
 
 example : componentAt onePath 16 7 = some ⟨true, [neither]⟩ := by decide +kernel
 
-/-- The same, where the path from 5 has not constructed `this`: the item is an uninitialized `this` on
-that path, and the store is refused. -/
+/-- A shorter method, in which the path that loads `this` has not constructed it. The paths meet at 5,
+from 3 with `this` and from 4 with null: the item is an uninitialized `this` on the path from 3, and the
+store at 5 is refused. -/
 example : StopsAt (following ctor [ldarg 1, brfalse 4, ldarg 0, br 5, ldnull, stloc, ldnull, throw]) 16 5
     .storesUninitThis := by decide +kernel
 
@@ -449,8 +450,8 @@ example : StopsAt (following ctor [ldarg 1, brfalse 4, ldarg 0, br 5, ldnull, st
 8  ret
 ```
 Which path comes to 6 first depends on the order of the visits. The method is accepted in every order. In
-author 1's draft a constructor may be called only while one is owed, and that condition is met at 7 only
-where the path from 5 has come first. -/
+author 1's draft a constructor may be called only while one is owed. That condition fails at 7 in an
+order that visits 7 before what the path through 5 brings has come there, and holds in the others. -/
 def twoOrders : Setting Tracked Why :=
   following ctor [ldarg 1, brfalse 5, ldarg 0, callBase, br 6, nop, ldarg 0, callBase, ret]
 
@@ -554,7 +555,7 @@ example : Accepted (following ctor [ldarg 0, callBase, nop, leave 6, pop, leave 
 /-- ```
 0  leave 4          // try [0,1)
 1  ldnull           // finally handler [1,4)
-2  starg.0
+2  starg.s 0
 3  endfinally
 4  ldarg.0
 5  call B::.ctor

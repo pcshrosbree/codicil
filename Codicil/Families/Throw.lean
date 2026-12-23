@@ -69,7 +69,8 @@ def Clause.info : Clause → ClauseInfo Cited
         , .text (std .III [1, 8, 1, 1] "the paragraph beginning \"With the exception of the unconditional branch instructions\", sentence 1")
         , .text noFallThrough ]
       leftOut := some "Which filter or handler control arrives at, and with what stack, is for the \
-        judgment on a whole method. The stack transition diagram shows the items beneath the \
+        judgment on control flow in a whole method. The stack transition diagram shows the items \
+        beneath the \
         object left on the stack, where the Description says that the stack is emptied. The rule \
         names no successor, so the two do not differ here." }
 

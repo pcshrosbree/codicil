@@ -1,11 +1,11 @@
 Codicil audit
 Lean 4.37.1
 
-Declarations checked: 17696 (7474 theorems, compiler-generated ones included).
-Source files scanned: 124.
+Declarations checked: 18332 (7755 theorems, compiler-generated ones included).
+Source files scanned: 128.
 Allowed axioms: [propext, Classical.choice, Quot.sound].
 
-#print axioms, for each of the 1243 theorems written in the source:
+#print axioms, for each of the 1339 theorems written in the source:
 
 'Codicil.Add.crossVerdict' depends on axioms: [propext]
 'Codicil.Add.eachClauseOnce' depends on axioms: [propext]
@@ -274,6 +274,7 @@ Allowed axioms: [propext, Classical.choice, Quot.sound].
 'Codicil.FindingId.cited_eq' depends on axioms: [propext, Classical.choice]
 'Codicil.FindingId.citers_instr' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Codicil.FindingId.citers_methodFlow' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Codicil.FindingId.citers_methodMarks' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Codicil.Initobj.crossVerdict' does not depend on any axioms
 'Codicil.Initobj.eachClauseOnce' does not depend on any axioms
 'Codicil.Initobj.enumeration_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -486,6 +487,100 @@ Allowed axioms: [propext, Classical.choice, Quot.sound].
 'Codicil.Method.Kept.frame_set' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Codicil.Method.Kept.mem_addresses' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Codicil.Method.ManagedBase.counterexample' depends on axioms: [propext, Classical.choice]
+'Codicil.Method.Marks.Below.refl' depends on axioms: [propext]
+'Codicil.Method.Marks.Below.trans' depends on axioms: [propext]
+'Codicil.Method.Marks.Examples.StopsAt.rejected' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Codicil.Method.Marks.Examples.accepted_of_check' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Codicil.Method.Marks.Examples.constructsAgain_accepted' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Codicil.Method.Marks.Examples.laterCall_accepted' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Codicil.Method.Marks.Examples.onSomePath_accepted' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Codicil.Method.Marks.Examples.onePath_accepted' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Codicil.Method.Marks.Examples.twoOrders_accepted' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Codicil.Method.Marks.Examples.usual_accepted' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Codicil.Method.Marks.Mark.below_iff' depends on axioms: [propext]
+'Codicil.Method.Marks.Mark.meet_assoc' depends on axioms: [propext]
+'Codicil.Method.Marks.Mark.meet_comm' depends on axioms: [propext]
+'Codicil.Method.Marks.Mark.meet_iff' depends on axioms: [propext]
+'Codicil.Method.Marks.Mark.meet_self' depends on axioms: [propext]
+'Codicil.Method.Marks.Tidy.markAt' depends on axioms: [propext, Classical.choice]
+'Codicil.Method.Marks.afterInstruction_below' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Codicil.Method.Marks.afterInstruction_guard' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Codicil.Method.Marks.afterInstruction_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Codicil.Method.Marks.afterInstruction_length' depends on axioms: [propext, Classical.choice]
+'Codicil.Method.Marks.afterInstruction_tidy' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Codicil.Method.Marks.argument0IsUninitThis_below' does not depend on any axioms
+'Codicil.Method.Marks.argumentCount_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Codicil.Method.Marks.argumentIsUninitThis_below' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Codicil.Method.Marks.argumentIsUninitThis_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Codicil.Method.Marks.arrival_combine' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Codicil.Method.Marks.atEntry_iff' depends on axioms: [propext]
+'Codicil.Method.Marks.atEntry_tidy' does not depend on any axioms
+'Codicil.Method.Marks.below_combine' depends on axioms: [propext]
+'Codicil.Method.Marks.below_direct' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Codicil.Method.Marks.below_markAt' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Codicil.Method.Marks.below_owed' does not depend on any axioms
+'Codicil.Method.Marks.below_stack' does not depend on any axioms
+'Codicil.Method.Marks.callsConstructor_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Codicil.Method.Marks.callsOnInstance_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Codicil.Method.Marks.carry_settles' depends on axioms: [propext]
+'Codicil.Method.Marks.changesArgument0_iff' depends on axioms: [propext]
+'Codicil.Method.Marks.citedEffectsEstablished' does not depend on any axioms
+'Codicil.Method.Marks.combineMore_some' does not depend on any axioms
+'Codicil.Method.Marks.combine_assoc' depends on axioms: [propext]
+'Codicil.Method.Marks.combine_below' depends on axioms: [propext]
+'Codicil.Method.Marks.combine_comm' depends on axioms: [propext]
+'Codicil.Method.Marks.combine_iff' depends on axioms: [propext]
+'Codicil.Method.Marks.combine_self' depends on axioms: [propext]
+'Codicil.Method.Marks.combine_tidy' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Codicil.Method.Marks.constructorPending_below' does not depend on any axioms
+'Codicil.Method.Marks.constructs_below' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Codicil.Method.Marks.constructs_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Codicil.Method.Marks.crossVerdict' does not depend on any axioms
+'Codicil.Method.Marks.depth_needed' depends on axioms: [propext, Classical.choice]
+'Codicil.Method.Marks.eachClauseOnce' does not depend on any axioms
+'Codicil.Method.Marks.effectsEstablished' does not depend on any axioms
+'Codicil.Method.Marks.entryMarks_iff' depends on axioms: [propext]
+'Codicil.Method.Marks.entry_run' does not depend on any axioms
+'Codicil.Method.Marks.findingsCited' does not depend on any axioms
+'Codicil.Method.Marks.findingsHaveReadings' does not depend on any axioms
+'Codicil.Method.Marks.findingsPending' does not depend on any axioms
+'Codicil.Method.Marks.handler_run' does not depend on any axioms
+'Codicil.Method.Marks.instruction_run' depends on axioms: [propext, Classical.choice]
+'Codicil.Method.Marks.intoHandler_below' depends on axioms: [propext]
+'Codicil.Method.Marks.intoHandler_iff' depends on axioms: [propext]
+'Codicil.Method.Marks.intoHandler_tidy' depends on axioms: [propext]
+'Codicil.Method.Marks.itemIsUninitThis_below' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Codicil.Method.Marks.leftMarks_below' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Codicil.Method.Marks.leftMarks_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Codicil.Method.Marks.leftMarks_length' depends on axioms: [propext, Classical.choice]
+'Codicil.Method.Marks.loadsArgument0_iff' depends on axioms: [propext]
+'Codicil.Method.Marks.map_cleared_iff' depends on axioms: [propext, Quot.sound]
+'Codicil.Method.Marks.marksStated_sourced' does not depend on any axioms
+'Codicil.Method.Marks.meetStacks_assoc' depends on axioms: [propext]
+'Codicil.Method.Marks.meetStacks_cleared' depends on axioms: [propext]
+'Codicil.Method.Marks.meetStacks_comm' depends on axioms: [propext]
+'Codicil.Method.Marks.meetStacks_iff' depends on axioms: [propext]
+'Codicil.Method.Marks.meetStacks_length' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Codicil.Method.Marks.meetStacks_self' depends on axioms: [propext]
+'Codicil.Method.Marks.meeting_run' does not depend on any axioms
+'Codicil.Method.Marks.noCondition' does not depend on any axioms
+'Codicil.Method.Marks.noStrayClause' does not depend on any axioms
+'Codicil.Method.Marks.numbered' does not depend on any axioms
+'Codicil.Method.Marks.owed_after' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Codicil.Method.Marks.owesAtStart_iff' depends on axioms: [propext]
+'Codicil.Method.Marks.pendingNotCited' depends on axioms: [propext, Classical.choice]
+'Codicil.Method.Marks.putMark_below' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Codicil.Method.Marks.putMark_iff' depends on axioms: [propext, Classical.choice]
+'Codicil.Method.Marks.putMark_of_constructs' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Codicil.Method.Marks.putMark_raw' depends on axioms: [propext, Classical.choice]
+'Codicil.Method.Marks.receiverIsArgument0_below' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Codicil.Method.Marks.receiverIsArgument0_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Codicil.Method.Marks.receiverIsUninitThis_below' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Codicil.Method.Marks.receiverIsUninitThis_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Codicil.Method.Marks.rulingsChooseAReading' does not depend on any axioms
+'Codicil.Method.Marks.sourced' does not depend on any axioms
+'Codicil.Method.Marks.wellKinded' depends on axioms: [propext, Classical.choice]
+'Codicil.Method.Marks.writesArgument0_iff' depends on axioms: [propext, Quot.sound]
 'Codicil.Method.Monotone.after' does not depend on any axioms
 'Codicil.Method.Monotone.arrive' does not depend on any axioms
 'Codicil.Method.Monotone.refl' does not depend on any axioms
@@ -1205,7 +1300,7 @@ Allowed axioms: [propext, Classical.choice, Quot.sound].
 'Codicil.finding_numbers_distinct' does not depend on any axioms
 'Codicil.finding_places_known' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Codicil.findings_cited_or_pending' depends on axioms: [propext, Classical.choice]
-'Codicil.findings_have_readings' does not depend on any axioms
+'Codicil.findings_have_readings' depends on axioms: [propext]
 'Codicil.honest_attempt' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Codicil.honest_bind' depends on axioms: [propext, Classical.choice]
 'Codicil.honest_call' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -1222,6 +1317,7 @@ Allowed axioms: [propext, Classical.choice, Quot.sound].
 'Codicil.line_in_families' depends on axioms: [propext, Quot.sound]
 'Codicil.listed_of_part' depends on axioms: [propext, Quot.sound]
 'Codicil.method_flow_citers_complete' depends on axioms: [propext, Classical.choice]
+'Codicil.method_marks_citers_complete' depends on axioms: [propext, Classical.choice]
 'Codicil.misprint_findings_cite_the_table' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Codicil.misprint_findings_exist' does not depend on any axioms
 'Codicil.misprints_recorded_by_the_test' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -1251,7 +1347,7 @@ Allowed axioms: [propext, Classical.choice, Quot.sound].
 'Codicil.step_ok_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Codicil.step_total' depends on axioms: [propext, Classical.choice, Quot.sound]
 
-Generated by the Lean compiler and listed in ALLOWED.md (358):
+Generated by the Lean compiler and listed in ALLOWED.md (367):
 
   Codicil.Add.Clause.ctorIdx: constructor index, with a compiled replacement
   Codicil.Add.Clause.ctorIdx._impl: the compiled replacement of a constructor index, unsafe
@@ -1423,6 +1519,15 @@ Generated by the Lean compiler and listed in ALLOWED.md (358):
   Codicil.Method.Flow.FindingId.ctorIdx._impl: the compiled replacement of a constructor index, unsafe
   Codicil.Method.Flow.SlotKind.ctorIdx: constructor index, with a compiled replacement
   Codicil.Method.Flow.SlotKind.ctorIdx._impl: the compiled replacement of a constructor index, unsafe
+  Codicil.Method.Marks.Cited.ctorIdx: constructor index, with a compiled replacement
+  Codicil.Method.Marks.Cited.ctorIdx._impl: the compiled replacement of a constructor index, unsafe
+  Codicil.Method.Marks.Clause.ctorIdx: constructor index, with a compiled replacement
+  Codicil.Method.Marks.Clause.ctorIdx._impl: the compiled replacement of a constructor index, unsafe
+  Codicil.Method.Marks.Examples.Why.ctorIdx: constructor index, with a compiled replacement
+  Codicil.Method.Marks.Examples.Why.ctorIdx._impl: the compiled replacement of a constructor index, unsafe
+  Codicil.Method.Marks.Examples.search._unsafe_rec: the compiled copy of a recursive definition, partial
+  Codicil.Method.Marks.FindingId.ctorIdx: constructor index, with a compiled replacement
+  Codicil.Method.Marks.FindingId.ctorIdx._impl: the compiled replacement of a constructor index, unsafe
   Codicil.Method.Operand.ctorIdx: constructor index, with a compiled replacement
   Codicil.Method.Operand.ctorIdx._impl: the compiled replacement of a constructor index, unsafe
   Codicil.Method.Origin.ctorIdx: constructor index, with a compiled replacement

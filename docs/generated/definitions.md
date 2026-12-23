@@ -6715,6 +6715,508 @@ theorem sameKinds_iff (kept arriving : StackState) :
   -- proved in the file
 ```
 
+### Shared definitions in `Codicil/Method/Marks.lean`
+
+#### [`Method.Marks.Tracked`](definitions.md#Codicil.Method.Marks.Tracked)
+
+**With.** `Method.Marks.Mark`, `Method.Marks.Mark.neutral`, `Method.Marks.markAt`.
+
+**Defines.** what is kept along the paths of a method: whether a constructor is owed, and of each item of the stack whether it is the result of ldarg 0 and whether it is an uninitialized this.
+
+**Written from.**
+
+- §III.1.8.1.4, paragraph 2, sentence 1 (“An object constructor shall not return unless a constructor for the base class or a different construct for the object’s class has been called on the newly constructed object.”; “construct” is so printed) ([§III.1.8.1.4](by-section.md#III.1.8.1.4))
+- §III.1.8.1.4, paragraph 2, sentence 2 (“The verification algorithm shall treat the this pointer as uninitialized unless the base class constructor has been called.”) ([§III.1.8.1.4](by-section.md#III.1.8.1.4))
+- §III.1.8.1.4, paragraph 2, sentence 3 (“No operations can be performed on an uninitialized this except for storing into and loading from the object’s fields.”) ([§III.1.8.1.4](by-section.md#III.1.8.1.4))
+- §III.3.19, Verifiability, the paragraph beginning “When using the call opcode to call a non-final virtual method” (“verification checks that the instance reference to the method being called is the result of ldarg.s 0, ldarg 0 or ldarg.0 and the caller’s body does not contain starg.s 0, starg 0 or ldarga.s 0, ldarga 0.”) ([§III.3.19](by-section.md#III.3.19))
+
+**Depends on.** [F-104](by-finding.md#f-104), [F-108](by-finding.md#f-108), [F-110](by-finding.md#f-110), [F-210](by-finding.md#f-210), [F-309](by-finding.md#f-309), [F-340](by-finding.md#f-340), [F-336](by-finding.md#f-336).
+
+**Left out.** Where a managed pointer came from is not kept (F-340), and so nothing is kept of where a pointer that is returned points (F-210).
+
+**Written by.** Two blind authors: each drafted the definition from the sources without seeing the other's draft, and the two drafts were reconciled.
+
+<a id="Codicil.Method.Marks.AtEntry"></a>
+
+#### `Method.Marks.AtEntry`
+
+**With.** `Method.Marks.atEntry`, `Method.Marks.atEntry_iff`, `Method.Marks.OwesAtStart`, `Method.Marks.owesAtStart`, `Method.Marks.owesAtStart_iff`.
+
+**Defines.** the component at the first instruction of a method.
+
+**Written from.**
+
+- §III.1.8.1.4, paragraph 2, sentence 1 (“An object constructor shall not return unless a constructor for the base class or a different construct for the object’s class has been called on the newly constructed object.”; “construct” is so printed) ([§III.1.8.1.4](by-section.md#III.1.8.1.4))
+- §III.1.8.1.4, paragraph 2, sentence 2 (“The verification algorithm shall treat the this pointer as uninitialized unless the base class constructor has been called.”) ([§III.1.8.1.4](by-section.md#III.1.8.1.4))
+- §III.1.8.1.1, paragraph 1, sentence 3 ([§III.1.8.1.1](by-section.md#III.1.8.1.1))
+
+**Depends on.** [F-212](by-finding.md#f-212), [F-329](by-finding.md#f-329).
+
+**Written by.** Two blind authors: each drafted the definition from the sources without seeing the other's draft, and the two drafts were reconciled.
+
+```lean
+/-- `AtEntry d r`: `r` is the component at the first instruction. It has no marks: "The initial stack
+state is empty" (§III.1.8.1.1). -/
+def AtEntry (d : Declared) (r : Tracked) : Prop :=
+  (r.owed = true ↔ OwesAtStart d) ∧ r.stack = []
+
+/-- `AtEntry`, computed. -/
+def atEntry (d : Declared) : Tracked := { owed := owesAtStart d, stack := [] }
+
+theorem atEntry_iff (d : Declared) (r : Tracked) : AtEntry d r ↔ r = atEntry d
+  -- proved in the file
+
+/-- A constructor is owed at the start: the method is "an object constructor" (§III.1.8.1.4), an
+instance constructor of a type that is not a value type (F-329). System.Object is not told apart
+(F-212). -/
+def OwesAtStart (d : Declared) : Prop :=
+  d.instanceConstructor = true ∧ d.declaredByValueType = false
+
+/-- `OwesAtStart`, computed. -/
+def owesAtStart (d : Declared) : Bool := d.instanceConstructor && !d.declaredByValueType
+
+theorem owesAtStart_iff (d : Declared) : owesAtStart d = true ↔ OwesAtStart d
+  -- proved in the file
+```
+
+<a id="Codicil.Method.Marks.Constructs"></a>
+
+#### `Method.Marks.Constructs`
+
+**With.** `Method.Marks.constructs`, `Method.Marks.constructs_iff`, `Method.Marks.CallsConstructor`, `Method.Marks.callsConstructor`, `Method.Marks.callsConstructor_iff`.
+
+**Defines.** whether an instruction is a call of a constructor on this that counts.
+
+**Written from.**
+
+- §III.1.8.1.4, paragraph 2, sentence 1 (“An object constructor shall not return unless a constructor for the base class or a different construct for the object’s class has been called on the newly constructed object.”; “construct” is so printed) ([§III.1.8.1.4](by-section.md#III.1.8.1.4))
+- §III.1.8.1.4, paragraph 2, sentence 2 (“The verification algorithm shall treat the this pointer as uninitialized unless the base class constructor has been called.”) ([§III.1.8.1.4](by-section.md#III.1.8.1.4))
+- §III.3.19, Verifiability, the paragraph beginning “The call instruction can also be used” (“to call an object’s base class constructor, or to initialize a value type location by calling an appropriate constructor, both of which are treated as special cases by verification”) ([§III.3.19](by-section.md#III.3.19))
+- §III.3.19, Description, special case 1 ([§III.3.19](by-section.md#III.3.19))
+
+**Depends on.** [F-279](by-finding.md#f-279), [F-290](by-finding.md#f-290), [F-332](by-finding.md#f-332), [F-333](by-finding.md#f-333), [F-334](by-finding.md#f-334).
+
+**Written by.** Two blind authors: each drafted the definition from the sources without seeing the other's draft, and the two drafts were reconciled.
+
+```lean
+/-- The instruction constructs `this`: it calls a constructor whose call can count "on the newly
+constructed object" (§III.1.8.1.4). The `this` pointer of the call, the lowest of the items that it
+takes, is the result of `ldarg 0` on every path (F-333). That a constructor is owed is not asked:
+where none is, no mark is `raw`, so that there is nothing to end (`afterInstruction_guard` in
+`Codicil/Method/Marks/Laws.lean`). -/
+def Constructs (i : Seen) (t : Tracked) : Prop :=
+  CallsConstructor i ∧ 1 ≤ i.taken ∧ (markAt t (i.taken - 1)).direct = true
+
+/-- `Constructs`, computed. -/
+def constructs (i : Seen) (t : Tracked) : Bool :=
+  callsConstructor i && decide (1 ≤ i.taken) && (markAt t (i.taken - 1)).direct
+
+theorem constructs_iff (i : Seen) (t : Tracked) : constructs i t = true ↔ Constructs i t
+  -- proved in the file
+
+/-- The instruction calls a constructor whose call can count: it is `call`, and the method that it
+names is a constructor of the base class, or a constructor of the own class other than the method
+itself (F-332, F-279). -/
+def CallsConstructor (i : Seen) : Prop :=
+  i.decoded.name = .call ∧ ∃ m, i.operand = .method m ∧
+    (m.standing = .constructorOfBase ∨ m.standing = .constructorOfOwn false)
+
+/-- `CallsConstructor`, computed. -/
+def callsConstructor (i : Seen) : Bool :=
+  i.decoded.name == .call &&
+    match i.operand with
+    | .method m =>
+      match m.standing with
+      | .constructorOfBase => true
+      | .constructorOfOwn itself => !itself
+      | .other => false
+    | _ => false
+
+theorem callsConstructor_iff (i : Seen) : callsConstructor i = true ↔ CallsConstructor i
+  -- proved in the file
+```
+
+<a id="Codicil.Method.Marks.AfterInstruction"></a>
+
+#### `Method.Marks.AfterInstruction`
+
+**With.** `Method.Marks.afterInstruction`, `Method.Marks.afterInstruction_iff`, `Method.Marks.LoadsArgument0`, `Method.Marks.loadsArgument0`, `Method.Marks.loadsArgument0_iff`, `Method.Marks.PutMark`, `Method.Marks.putMark`, `Method.Marks.putMark_iff`, `Method.Marks.LeftMarks`, `Method.Marks.leftMarks`, `Method.Marks.leftMarks_iff`, `Method.Marks.map_cleared_iff`, `Method.Marks.Mark.cleared`.
+
+**Defines.** the component after an instruction.
+
+**Written from.**
+
+- §III.3.19, Verifiability, the paragraph beginning “When using the call opcode to call a non-final virtual method” (“verification checks that the instance reference to the method being called is the result of ldarg.s 0, ldarg 0 or ldarg.0 and the caller’s body does not contain starg.s 0, starg 0 or ldarga.s 0, ldarga 0.”) ([§III.3.19](by-section.md#III.3.19))
+- §III.3.33, Description (“The dup instruction duplicates the top element of the stack.”) ([§III.3.33](by-section.md#III.3.33))
+- §III.1.8.1.4, paragraph 2, sentence 2 (“The verification algorithm shall treat the this pointer as uninitialized unless the base class constructor has been called.”) ([§III.1.8.1.4](by-section.md#III.1.8.1.4))
+- §III.3.38, Description, sentence 1 ([§III.3.38](by-section.md#III.3.38))
+- §III.1.8.1.1, the paragraph beginning “Verification simulates” ([§III.1.8.1.1](by-section.md#III.1.8.1.1))
+
+**Depends on.** [F-104](by-finding.md#f-104), [F-108](by-finding.md#f-108), [F-110](by-finding.md#f-110), [F-117](by-finding.md#f-117), [F-140](by-finding.md#f-140), [F-269](by-finding.md#f-269), [F-330](by-finding.md#f-330), [F-331](by-finding.md#f-331).
+
+**Written by.** Two blind authors: each drafted the definition from the sources without seeing the other's draft, and the two drafts were reconciled.
+
+```lean
+/-- `AfterInstruction i t r`: `r` is the component after the instruction, where `t` is the one before
+it. A constructor is owed after it if one was before and the instruction does not construct `this`.
+The marks of the items that it takes are gone, those of the items that it puts are on top, and
+beneath them are those of the items that it leaves. -/
+def AfterInstruction (i : Seen) (t r : Tracked) : Prop :=
+  (r.owed = true ↔ t.owed = true ∧ ¬ Constructs i t) ∧
+  ∃ pushed left, r.stack = pushed ++ left ∧ pushed.length = i.put ∧
+    (∀ m ∈ pushed, PutMark i t m) ∧ LeftMarks i t left
+
+/-- `AfterInstruction`, computed. -/
+def afterInstruction (i : Seen) (t : Tracked) : Tracked :=
+  { owed := t.owed && !constructs i t
+    stack := List.replicate i.put (putMark i t) ++ leftMarks i t }
+
+theorem afterInstruction_iff (i : Seen) (t r : Tracked) :
+    AfterInstruction i t r ↔ r = afterInstruction i t
+  -- proved in the file
+
+/-- The instruction is `ldarg 0`, in any of its forms and in any method (F-330). -/
+def LoadsArgument0 (i : Seen) : Prop := i.decoded.name = .ldarg ∧ i.operand = .argument 0
+
+/-- `LoadsArgument0`, computed. -/
+def loadsArgument0 (i : Seen) : Bool := i.decoded.name == .ldarg && i.operand == .argument 0
+
+theorem loadsArgument0_iff (i : Seen) : loadsArgument0 i = true ↔ LoadsArgument0 i
+  -- proved in the file
+
+/-- `PutMark i t m`: `m` is the mark of each item that the instruction puts. What `ldarg 0` pushes is
+its result, and is an uninitialized `this` if a constructor is owed. What `dup` leaves has the marks of
+the item that was on top (F-331). Any other result is neither. -/
+def PutMark (i : Seen) (t : Tracked) (m : Mark) : Prop :=
+  (LoadsArgument0 i → m.direct = true ∧ (m.raw = true ↔ t.owed = true)) ∧
+  (i.decoded.name = .dup → m = markAt t 0) ∧
+  (¬ LoadsArgument0 i → i.decoded.name ≠ .dup → m.direct = false ∧ m.raw = false)
+
+/-- `PutMark`, computed. -/
+def putMark (i : Seen) (t : Tracked) : Mark :=
+  if loadsArgument0 i then { direct := true, raw := t.owed }
+  else if i.decoded.name = .dup then markAt t 0
+  else .neutral
+
+theorem putMark_iff (i : Seen) (t : Tracked) (m : Mark) : PutMark i t m ↔ m = putMark i t
+  -- proved in the file
+
+/-- `LeftMarks i t l`: `l` are the marks of the items that the instruction leaves where they were.
+They stay as they are; where the instruction constructs `this`, none of the items is an uninitialized
+`this` after it. -/
+def LeftMarks (i : Seen) (t : Tracked) (l : List Mark) : Prop :=
+  (¬ Constructs i t → l = t.stack.drop i.taken) ∧
+  (Constructs i t →
+    l.map (·.direct) = (t.stack.drop i.taken).map (·.direct) ∧ ∀ m ∈ l, m.raw = false)
+
+/-- `LeftMarks`, computed. -/
+def leftMarks (i : Seen) (t : Tracked) : List Mark :=
+  if constructs i t then (t.stack.drop i.taken).map Mark.cleared else t.stack.drop i.taken
+
+theorem leftMarks_iff (i : Seen) (t : Tracked) (l : List Mark) :
+    LeftMarks i t l ↔ l = leftMarks i t
+  -- proved in the file
+
+theorem map_cleared_iff (xs l : List Mark) :
+    (l.map (·.direct) = xs.map (·.direct) ∧ ∀ m ∈ l, m.raw = false) ↔ l = xs.map Mark.cleared
+  -- proved in the file
+
+/-- The mark once `this` is constructed: the item is no uninitialized `this` any more, and is the
+result of `ldarg 0` if it was. -/
+def Mark.cleared (m : Mark) : Mark := { m with raw := false }
+```
+
+<a id="Codicil.Method.Marks.Combined"></a>
+
+#### `Method.Marks.Combined`
+
+**With.** `Method.Marks.combine`, `Method.Marks.combine_iff`, `Method.Marks.StacksMeet`, `Method.Marks.meetStacks`, `Method.Marks.meetStacks_iff`, `Method.Marks.Mark.Meets`, `Method.Marks.Mark.meet`, `Method.Marks.Mark.meet_iff`.
+
+**Defines.** the component to keep where two paths meet.
+
+**Written from.**
+
+- §III.1.8.1.3, paragraph 1 (“it shall merge the simulated stack state with any existing stack state at the next CIL instruction in the flow”) ([§III.1.8.1.3](by-section.md#III.1.8.1.3))
+- §III.1.8.1.3, paragraph 2 (“If they match, then the overall merge shall be computed by merging the states slot-by-slot as follows.”) and rules 1 to 4, which are about types ([§III.1.8.1.3](by-section.md#III.1.8.1.3))
+- §III.1.8.1.4, paragraph 2, sentence 2 (“The verification algorithm shall treat the this pointer as uninitialized unless the base class constructor has been called.”) ([§III.1.8.1.4](by-section.md#III.1.8.1.4))
+- §III.1.8.1.4, paragraph 2, sentence 3 (“No operations can be performed on an uninitialized this except for storing into and loading from the object’s fields.”) ([§III.1.8.1.4](by-section.md#III.1.8.1.4))
+- §III.3.19, Verifiability, the paragraph beginning “When using the call opcode to call a non-final virtual method” (“verification checks that the instance reference to the method being called is the result of ldarg.s 0, ldarg 0 or ldarg.0 and the caller’s body does not contain starg.s 0, starg 0 or ldarga.s 0, ldarga 0.”) ([§III.3.19](by-section.md#III.3.19))
+
+**Depends on.** [F-335](by-finding.md#f-335), [F-336](by-finding.md#f-336).
+
+**Written by.** Two blind authors: each drafted the definition from the sources without seeing the other's draft, and the two drafts were reconciled.
+
+```lean
+/-- `Combined kept arriving r`: `r` is the component to keep. A constructor is owed if it is owed on
+either path. -/
+def Combined (kept arriving r : Tracked) : Prop :=
+  (r.owed = true ↔ kept.owed = true ∨ arriving.owed = true) ∧
+  StacksMeet kept.stack arriving.stack r.stack
+
+/-- `Combined`, computed. It never fails. -/
+def combine (kept arriving : Tracked) : Tracked :=
+  { owed := kept.owed || arriving.owed, stack := meetStacks kept.stack arriving.stack }
+
+theorem combine_iff (kept arriving r : Tracked) :
+    Combined kept arriving r ↔ r = combine kept arriving
+  -- proved in the file
+
+/-- `StacksMeet xs ys zs`: `zs` are the marks of two stacks that meet, slot by slot from the top. Two
+stacks that meet have the same depth, by the clause `sameDepth` of `Codicil/Method/Flow.lean`, which
+stands above the combination of the components. So that the longer list is cut to the shorter decides
+nothing. -/
+inductive StacksMeet : List Mark → List Mark → List Mark → Prop where
+  | slot {a b m : Mark} {xs ys zs : List Mark} :
+      Mark.Meets a b m → StacksMeet xs ys zs → StacksMeet (a :: xs) (b :: ys) (m :: zs)
+  | keptEnds {ys : List Mark} : StacksMeet [] ys []
+  | arrivingEnds {xs : List Mark} : StacksMeet xs [] []
+
+/-- `StacksMeet`, computed. -/
+def meetStacks (xs ys : List Mark) : List Mark := List.zipWith Mark.meet xs ys
+
+theorem meetStacks_iff (xs ys zs : List Mark) : StacksMeet xs ys zs ↔ zs = meetStacks xs ys
+  -- proved in the file
+
+/-- `Mark.Meets a b m`: `m` is the mark of a slot that has the mark `a` on one path and `b` on the
+other. What is guaranteed is kept if it holds on both, and what can go wrong if it holds on either
+(F-335), each for the slot itself (F-336). -/
+def Mark.Meets (a b m : Mark) : Prop :=
+  (m.direct = true ↔ a.direct = true ∧ b.direct = true) ∧
+  (m.raw = true ↔ a.raw = true ∨ b.raw = true)
+
+/-- `Mark.Meets`, computed. -/
+def Mark.meet (a b : Mark) : Mark := { direct := a.direct && b.direct, raw := a.raw || b.raw }
+
+theorem Mark.meet_iff (a b m : Mark) : Mark.Meets a b m ↔ m = Mark.meet a b
+  -- proved in the file
+```
+
+<a id="Codicil.Method.Marks.IntoHandler"></a>
+
+#### `Method.Marks.IntoHandler`
+
+**With.** `Method.Marks.intoHandler`, `Method.Marks.intoHandler_iff`, `Method.Marks.EntryMarks`, `Method.Marks.entryMarks`, `Method.Marks.entryMarks_iff`.
+
+**Defines.** the component with which a filter or a handler is entered.
+
+**Written from.**
+
+- §III.1.8.1.4, the note, informative (“If the constructor generates an exception the this pointer in the corresponding catch block is still uninitialized.”) ([§III.1.8.1.4](by-section.md#III.1.8.1.4))
+- §III.1.8.1.4, paragraph 2, sentence 2 (“The verification algorithm shall treat the this pointer as uninitialized unless the base class constructor has been called.”) ([§III.1.8.1.4](by-section.md#III.1.8.1.4))
+- §I.12.4.2.5, “Some things to notice”, bullets 2 and 3 (“any intermediate results on the evaluation stack at the time the exception was thrown are lost”; “An exception object describing the exception is automatically created by the CLI and pushed onto the evaluation stack as the first item upon entry of a filter or catch clause.”) ([§I.12.4.2.5](by-section.md#I.12.4.2.5))
+
+**Depends on.** [F-313](by-finding.md#f-313), [F-315](by-finding.md#f-315), [F-316](by-finding.md#f-316), [F-317](by-finding.md#f-317), [F-318](by-finding.md#f-318), [F-337](by-finding.md#f-337), [F-338](by-finding.md#f-338).
+
+**Written by.** Two blind authors: each drafted the definition from the sources without seeing the other's draft, and the two drafts were reconciled.
+
+```lean
+/-- `IntoHandler what t r`: `r` is the component with which `what` is entered from a frame whose
+component is `t`. A constructor is owed exactly if it is owed there (F-337, F-338). -/
+def IntoHandler (what : Entered) (t r : Tracked) : Prop :=
+  (r.owed = true ↔ t.owed = true) ∧ EntryMarks what r.stack
+
+/-- `IntoHandler`, computed. -/
+def intoHandler (what : Entered) (entering : Tracked) : Tracked :=
+  { owed := entering.owed, stack := entryMarks what }
+
+theorem intoHandler_iff (what : Entered) (t r : Tracked) :
+    IntoHandler what t r ↔ r = intoHandler what t
+  -- proved in the file
+
+/-- `EntryMarks what l`: `l` are the marks of the stack with which `what` is entered. The stack is that
+of the judgment on control flow: one item, the exception object, for a catch handler, a filter and a
+filtered handler (F-315), and none for a finally and a fault handler (F-316). The exception object is
+neither the result of `ldarg 0` nor an uninitialized `this`. -/
+def EntryMarks (what : Entered) (l : List Mark) : Prop :=
+  (what = .catchHandler ∨ what = .filter ∨ what = .filteredHandler → l = [.neutral]) ∧
+  (what = .finallyHandler ∨ what = .faultHandler → l = [])
+
+/-- `EntryMarks`, computed. -/
+def entryMarks : Entered → List Mark
+  | .catchHandler | .filter | .filteredHandler => [.neutral]
+  | .finallyHandler | .faultHandler => []
+
+theorem entryMarks_iff (what : Entered) (l : List Mark) :
+    EntryMarks what l ↔ l = entryMarks what
+  -- proved in the file
+```
+
+<a id="Codicil.Method.Marks.ReceiverIsArgument0"></a>
+
+#### `Method.Marks.ReceiverIsArgument0`
+
+**With.** `Method.Marks.receiverIsArgument0`, `Method.Marks.receiverIsArgument0_iff`, `Method.Marks.CallsOnInstance`, `Method.Marks.callsOnInstance`, `Method.Marks.callsOnInstance_iff`.
+
+**Defines.** whether the this pointer of a call is the result of ldarg 0.
+
+**Written from.**
+
+- §III.3.19, Verifiability, the paragraph beginning “When using the call opcode to call a non-final virtual method” (“verification checks that the instance reference to the method being called is the result of ldarg.s 0, ldarg 0 or ldarg.0 and the caller’s body does not contain starg.s 0, starg 0 or ldarga.s 0, ldarga 0.”) ([§III.3.19](by-section.md#III.3.19))
+- §III.3.19, Description, special case 1 ([§III.3.19](by-section.md#III.3.19))
+
+**Depends on.** [F-269](by-finding.md#f-269), [F-330](by-finding.md#f-330), [F-331](by-finding.md#f-331), [F-335](by-finding.md#f-335).
+
+**Left out.** Which calls need it is a condition of the rule of call (F-269).
+
+**Written by.** Two blind authors: each drafted the definition from the sources without seeing the other's draft, and the two drafts were reconciled.
+
+```lean
+/-- The `this` pointer of the call "is the result of ldarg.s 0, ldarg 0 or ldarg.0" (§III.3.19), on every
+path. -/
+def ReceiverIsArgument0 (i : Seen) (t : Tracked) : Prop :=
+  CallsOnInstance i ∧ (markAt t (i.taken - 1)).direct = true
+
+/-- `ReceiverIsArgument0`, computed: for the field `receiverIsArgument0`. -/
+def receiverIsArgument0 (i : Seen) (t : Tracked) : Bool :=
+  callsOnInstance i && (markAt t (i.taken - 1)).direct
+
+theorem receiverIsArgument0_iff (i : Seen) (t : Tracked) :
+    receiverIsArgument0 i t = true ↔ ReceiverIsArgument0 i t
+  -- proved in the file
+
+/-- The instruction is `call` or `callvirt`, the method that it names is called on an instance, and it
+takes at least one item. The `this` pointer is then the lowest of the items that it takes: it is pushed
+first (§III.3.19, Description, special case 1). -/
+def CallsOnInstance (i : Seen) : Prop :=
+  (i.decoded.name = .call ∨ i.decoded.name = .callvirt) ∧
+    (∃ m, i.operand = .method m ∧ m.hasThis = true) ∧ 1 ≤ i.taken
+
+/-- `CallsOnInstance`, computed. -/
+def callsOnInstance (i : Seen) : Bool :=
+  (i.decoded.name == .call || i.decoded.name == .callvirt) &&
+    (match i.operand with
+      | .method m => m.hasThis
+      | _ => false) &&
+    decide (1 ≤ i.taken)
+
+theorem callsOnInstance_iff (i : Seen) : callsOnInstance i = true ↔ CallsOnInstance i
+  -- proved in the file
+```
+
+<a id="Codicil.Method.Marks.ArgumentIsUninitThis"></a>
+
+#### `Method.Marks.ArgumentIsUninitThis`
+
+**With.** `Method.Marks.argumentIsUninitThis`, `Method.Marks.argumentIsUninitThis_iff`, `Method.Marks.IsArgument`, `Method.Marks.argumentCount`, `Method.Marks.argumentCount_iff`, `Method.Marks.ReceiverIsUninitThis`, `Method.Marks.receiverIsUninitThis`, `Method.Marks.receiverIsUninitThis_iff`, `Method.Marks.itemIsUninitThis`, `Method.Marks.argument0IsUninitThis`, `Method.Marks.constructorPending`.
+
+**Defines.** which operands of an instruction are an uninitialized this, whether argument 0 is one, and whether a constructor is owed.
+
+**Written from.**
+
+- §III.1.8.1.4, paragraph 2, sentence 1 (“An object constructor shall not return unless a constructor for the base class or a different construct for the object’s class has been called on the newly constructed object.”; “construct” is so printed) ([§III.1.8.1.4](by-section.md#III.1.8.1.4))
+- §III.1.8.1.4, paragraph 2, sentence 2 (“The verification algorithm shall treat the this pointer as uninitialized unless the base class constructor has been called.”) ([§III.1.8.1.4](by-section.md#III.1.8.1.4))
+- §III.1.8.1.4, paragraph 2, sentence 3 (“No operations can be performed on an uninitialized this except for storing into and loading from the object’s fields.”) ([§III.1.8.1.4](by-section.md#III.1.8.1.4))
+- §III.3.19, Description, special case 1, and the paragraph beginning “call pops the this pointer, if any” ([§III.3.19](by-section.md#III.3.19))
+- §III.4.21, Description (“It then calls the constructor with the given arguments along with the newly created instance.”) ([§III.4.21](by-section.md#III.4.21))
+
+**Depends on.** [F-104](by-finding.md#f-104), [F-108](by-finding.md#f-108), [F-332](by-finding.md#f-332), [F-336](by-finding.md#f-336).
+
+**Left out.** What may be done with an uninitialized this is a condition of the rule of each instruction.
+
+**Written by.** Two blind authors: each drafted the definition from the sources without seeing the other's draft, and the two drafts were reconciled.
+
+```lean
+/-- Some explicit argument of the call or the `newobj` is an uninitialized `this` on some path. -/
+def ArgumentIsUninitThis (i : Seen) (t : Tracked) : Prop :=
+  ∃ n, IsArgument i n ∧ (markAt t n).raw = true
+
+/-- `ArgumentIsUninitThis`, computed: for the field `argumentIsUninitThis`. -/
+def argumentIsUninitThis (i : Seen) (t : Tracked) : Bool :=
+  (List.range (argumentCount i)).any fun n => (markAt t n).raw
+
+theorem argumentIsUninitThis_iff (i : Seen) (t : Tracked) :
+    argumentIsUninitThis i t = true ↔ ArgumentIsUninitThis i t
+  -- proved in the file
+
+/-- The item `n` places below the top is an explicit argument of the call or the `newobj`. For a call on
+an instance these are the items above the `this` pointer; for a call of another method, and for
+`newobj`, which makes its own `this`, they are all the items that it takes. -/
+def IsArgument (i : Seen) (n : Nat) : Prop :=
+  (i.decoded.name = .newobj ∧ n < i.taken) ∨
+    ((i.decoded.name = .call ∨ i.decoded.name = .callvirt) ∧ ∃ m, i.operand = .method m ∧
+      ((m.hasThis = true ∧ n + 1 < i.taken) ∨ (m.hasThis = false ∧ n < i.taken)))
+
+/-- How many explicit arguments there are: `IsArgument`, computed. -/
+def argumentCount (i : Seen) : Nat :=
+  if i.decoded.name = .newobj then i.taken
+  else if i.decoded.name = .call ∨ i.decoded.name = .callvirt then
+    match i.operand with
+    | .method m => if m.hasThis then i.taken - 1 else i.taken
+    | _ => 0
+  else 0
+
+theorem argumentCount_iff (i : Seen) (n : Nat) : n < argumentCount i ↔ IsArgument i n
+  -- proved in the file
+
+/-- The `this` pointer of the call is an uninitialized `this` on some path. -/
+def ReceiverIsUninitThis (i : Seen) (t : Tracked) : Prop :=
+  CallsOnInstance i ∧ (markAt t (i.taken - 1)).raw = true
+
+/-- `ReceiverIsUninitThis`, computed: for the field `receiverIsUninitThis`. -/
+def receiverIsUninitThis (i : Seen) (t : Tracked) : Bool :=
+  callsOnInstance i && (markAt t (i.taken - 1)).raw
+
+theorem receiverIsUninitThis_iff (i : Seen) (t : Tracked) :
+    receiverIsUninitThis i t = true ↔ ReceiverIsUninitThis i t
+  -- proved in the file
+
+/-- For the fields `topIsUninitThis`, `belowIsUninitThis` and `thirdIsUninitThis`, with `n` 0, 1 and 2:
+the item `n` places below the top is an uninitialized `this` on some path. A lookup. -/
+def itemIsUninitThis (t : Tracked) (n : Nat) : Bool := (markAt t n).raw
+
+/-- For the field `argument0IsUninitThis`: argument 0 is an uninitialized `this`. While a constructor is
+owed on a path, argument 0 holds `this` there (F-108, F-104). A lookup. -/
+def argument0IsUninitThis (t : Tracked) : Bool := t.owed
+
+/-- For the field `constructorPending`: the method is an object constructor, and a constructor is owed
+(`Tracked.owed`). The field is worded of the paths one by one. This is true wherever that is, and also
+where each path alone has called a constructor and the call counts on none of them once they have met
+(F-333, F-335). A lookup. -/
+def constructorPending (t : Tracked) : Bool := t.owed
+```
+
+<a id="Codicil.Method.Marks.WritesArgument0"></a>
+
+#### `Method.Marks.WritesArgument0`
+
+**With.** `Method.Marks.writesArgument0`, `Method.Marks.writesArgument0_iff`, `Method.Marks.ChangesArgument0`, `Method.Marks.changesArgument0`, `Method.Marks.changesArgument0_iff`.
+
+**Defines.** whether the body of a method contains a store to argument 0 or takes its address.
+
+**Written from.**
+
+- §III.3.19, Verifiability, the paragraph beginning “When using the call opcode to call a non-final virtual method” (“verification checks that the instance reference to the method being called is the result of ldarg.s 0, ldarg 0 or ldarg.0 and the caller’s body does not contain starg.s 0, starg 0 or ldarga.s 0, ldarga 0.”) ([§III.3.19](by-section.md#III.3.19))
+
+**Depends on.** [F-269](by-finding.md#f-269), [F-339](by-finding.md#f-339).
+
+**Written by.** Two blind authors: each drafted the definition from the sources without seeing the other's draft, and the two drafts were reconciled.
+
+```lean
+/-- The body contains "starg.s 0, starg 0 or ldarga.s 0, ldarga 0" (§III.3.19): some instruction of the
+method is one of them, whether or not a path reaches it (F-339). -/
+def WritesArgument0 {Ty : Type} (b : Body Ty) : Prop :=
+  ∃ pc ∈ b.given.code.starts, ∃ i, b.seen pc = some i ∧ ChangesArgument0 i
+
+/-- `WritesArgument0`, computed: for the field `writesArgument0` of `Method`. -/
+def writesArgument0 {Ty : Type} (b : Body Ty) : Bool :=
+  b.given.code.starts.any fun pc => (b.seen pc).any changesArgument0
+
+theorem writesArgument0_iff {Ty : Type} (b : Body Ty) :
+    writesArgument0 b = true ↔ WritesArgument0 b
+  -- proved in the file
+
+/-- The instruction is `starg 0` or `ldarga 0`, in any of their forms. -/
+def ChangesArgument0 (i : Seen) : Prop :=
+  (i.decoded.name = .starg ∨ i.decoded.name = .ldarga) ∧ i.operand = .argument 0
+
+/-- `ChangesArgument0`, computed. -/
+def changesArgument0 (i : Seen) : Bool :=
+  (i.decoded.name == .starg || i.decoded.name == .ldarga) && i.operand == .argument 0
+
+theorem changesArgument0_iff (i : Seen) : changesArgument0 i = true ↔ ChangesArgument0 i
+  -- proved in the file
+```
+
 ## Every definition the rules use
 
 A clause is one named condition or step of a rule, and a rule's shape gives the clauses it uses, in order, and the kind of line each stands on (`bind`, `test`, `note` or `done`). Below is every predicate, function, table and structure that a rule, a group of shared clauses or a judgment on a whole method mentions, as it is written in the library, found by following their own references. How a rule is read (when it accepts, which clauses fail, the verdict) is defined once, for every rule, in `Codicil/Tree.lean`.
@@ -9593,6 +10095,264 @@ structure Given (Ty : Type) where
   decoded : Nat → Option Decoded
   /-- The type that a metadata token names, if it names one. -/
   typeOf : Nat → Option Ty
+```
+
+### `Codicil/Method/Marks.lean`
+
+<a id="Codicil.Method.Marks.Mark"></a>
+
+```lean
+/-- What is kept of one item of the stack. -/
+structure Mark where
+  /-- On every path the item is the result of `ldarg 0`, copied at most by `dup`. §III.3.19 asks it of
+  the `this` pointer of some calls, and it makes sure that a constructor is called on `this`. -/
+  direct : Bool
+  /-- On some path the item is `this`, loaded while a constructor was owed, and none has been called
+  on `this` since. §III.1.8.1.4 restricts what may be done with such a value. -/
+  raw : Bool
+  deriving DecidableEq, Repr
+```
+
+<a id="Codicil.Method.Marks.Mark.neutral"></a>
+
+```lean
+/-- The mark of a value of which nothing is known: it is not the result of `ldarg 0`, and not an
+uninitialized `this`. -/
+def Mark.neutral : Mark := ⟨false, false⟩
+```
+
+<a id="Codicil.Method.Marks.Tracked"></a>
+
+```lean
+/-- The open component of a frame. -/
+structure Tracked where
+  /-- A constructor is *owed*: the method is a constructor, and on some path to the instruction no
+  call has counted as a call of a constructor on `this`. Which calls count is in F-332 and F-333: a
+  call of the method itself does not, nor a call on a value that is not the result of `ldarg 0` on
+  every path to it. So one can be owed although each path, taken alone, has called a constructor on
+  `this`: what holds on each path is not kept apart (F-335). §III.1.8.1.4 asks that a constructor be
+  called before the method returns. -/
+  owed : Bool
+  /-- One mark for each item of the stack, the top first. -/
+  stack : List Mark
+  deriving DecidableEq, Repr
+```
+
+<a id="Codicil.Method.Marks.markAt"></a>
+
+```lean
+/-- The mark of the item `n` places below the top. An item with no mark is read as neutral. A
+lookup. -/
+def markAt (t : Tracked) (n : Nat) : Mark := t.stack.getD n .neutral
+```
+
+<a id="Codicil.Method.Marks.owesAtStart"></a>
+
+```lean
+/-- `OwesAtStart`, computed. -/
+def owesAtStart (d : Declared) : Bool := d.instanceConstructor && !d.declaredByValueType
+```
+
+<a id="Codicil.Method.Marks.atEntry"></a>
+
+```lean
+/-- `AtEntry`, computed. -/
+def atEntry (d : Declared) : Tracked := { owed := owesAtStart d, stack := [] }
+```
+
+<a id="Codicil.Method.Marks.loadsArgument0"></a>
+
+```lean
+/-- `LoadsArgument0`, computed. -/
+def loadsArgument0 (i : Seen) : Bool := i.decoded.name == .ldarg && i.operand == .argument 0
+```
+
+<a id="Codicil.Method.Marks.callsConstructor"></a>
+
+```lean
+/-- `CallsConstructor`, computed. -/
+def callsConstructor (i : Seen) : Bool :=
+  i.decoded.name == .call &&
+    match i.operand with
+    | .method m =>
+      match m.standing with
+      | .constructorOfBase => true
+      | .constructorOfOwn itself => !itself
+      | .other => false
+    | _ => false
+```
+
+<a id="Codicil.Method.Marks.constructs"></a>
+
+```lean
+/-- `Constructs`, computed. -/
+def constructs (i : Seen) (t : Tracked) : Bool :=
+  callsConstructor i && decide (1 ≤ i.taken) && (markAt t (i.taken - 1)).direct
+```
+
+<a id="Codicil.Method.Marks.putMark"></a>
+
+```lean
+/-- `PutMark`, computed. -/
+def putMark (i : Seen) (t : Tracked) : Mark :=
+  if loadsArgument0 i then { direct := true, raw := t.owed }
+  else if i.decoded.name = .dup then markAt t 0
+  else .neutral
+```
+
+<a id="Codicil.Method.Marks.Mark.cleared"></a>
+
+```lean
+/-- The mark once `this` is constructed: the item is no uninitialized `this` any more, and is the
+result of `ldarg 0` if it was. -/
+def Mark.cleared (m : Mark) : Mark := { m with raw := false }
+```
+
+<a id="Codicil.Method.Marks.leftMarks"></a>
+
+```lean
+/-- `LeftMarks`, computed. -/
+def leftMarks (i : Seen) (t : Tracked) : List Mark :=
+  if constructs i t then (t.stack.drop i.taken).map Mark.cleared else t.stack.drop i.taken
+```
+
+<a id="Codicil.Method.Marks.afterInstruction"></a>
+
+```lean
+/-- `AfterInstruction`, computed. -/
+def afterInstruction (i : Seen) (t : Tracked) : Tracked :=
+  { owed := t.owed && !constructs i t
+    stack := List.replicate i.put (putMark i t) ++ leftMarks i t }
+```
+
+<a id="Codicil.Method.Marks.Mark.meet"></a>
+
+```lean
+/-- `Mark.Meets`, computed. -/
+def Mark.meet (a b : Mark) : Mark := { direct := a.direct && b.direct, raw := a.raw || b.raw }
+```
+
+<a id="Codicil.Method.Marks.meetStacks"></a>
+
+```lean
+/-- `StacksMeet`, computed. -/
+def meetStacks (xs ys : List Mark) : List Mark := List.zipWith Mark.meet xs ys
+```
+
+<a id="Codicil.Method.Marks.combine"></a>
+
+```lean
+/-- `Combined`, computed. It never fails. -/
+def combine (kept arriving : Tracked) : Tracked :=
+  { owed := kept.owed || arriving.owed, stack := meetStacks kept.stack arriving.stack }
+```
+
+<a id="Codicil.Method.Marks.entryMarks"></a>
+
+```lean
+/-- `EntryMarks`, computed. -/
+def entryMarks : Entered → List Mark
+  | .catchHandler | .filter | .filteredHandler => [.neutral]
+  | .finallyHandler | .faultHandler => []
+```
+
+<a id="Codicil.Method.Marks.intoHandler"></a>
+
+```lean
+/-- `IntoHandler`, computed. -/
+def intoHandler (what : Entered) (entering : Tracked) : Tracked :=
+  { owed := entering.owed, stack := entryMarks what }
+```
+
+### `Codicil/Method/Tracked.lean`
+
+<a id="Codicil.Method.Declared"></a>
+
+```lean
+/-- What is given about the declaration of the method that is checked. -/
+structure Declared where
+  /-- The method is called on an instance: it is an instance method or an instance
+  constructor, and not a static method. -/
+  hasThis : Bool
+  /-- The method is an instance constructor. -/
+  instanceConstructor : Bool
+  /-- The type that declares the method is a value type. -/
+  declaredByValueType : Bool
+  deriving DecidableEq, Repr
+```
+
+<a id="Codicil.Method.Standing"></a>
+
+```lean
+/-- How a method that an instruction names stands to the method that is checked. -/
+inductive Standing where
+  /-- It is an instance constructor of the base class of the class that declares the method
+  that is checked. -/
+  | constructorOfBase
+  /-- It is an instance constructor of the class that declares the method that is checked.
+  `itself` says whether it is that very method. -/
+  | constructorOfOwn (itself : Bool)
+  /-- It is neither. -/
+  | other
+  deriving DecidableEq, Repr
+```
+
+<a id="Codicil.Method.Called"></a>
+
+```lean
+/-- What is given about a method that an instruction names by a metadata token. -/
+structure Called where
+  /-- The method is called on an instance. -/
+  hasThis : Bool
+  /-- The method is declared virtual. -/
+  virtual : Bool
+  /-- The method is declared final. -/
+  final : Bool
+  /-- How it stands to the method that is checked. -/
+  standing : Standing
+  deriving DecidableEq, Repr
+```
+
+<a id="Codicil.Method.Operand"></a>
+
+```lean
+/-- What is given of the operand of an instruction. An operand that names addresses is in
+`Decoded.targets`, and not here. -/
+inductive Operand where
+  /-- The number of the argument that the instruction names. For the families `ldarg`,
+  `ldarga` and `starg`, in each of their forms. -/
+  | argument (index : Nat)
+  /-- The number of the local variable that the instruction names. For the families `ldloc`,
+  `ldloca` and `stloc`, in each of their forms. -/
+  | localVariable (index : Nat)
+  /-- The method that the instruction names. For the families `call`, `callvirt` and
+  `newobj`. -/
+  | method (called : Called)
+  /-- Any other operand, and no operand. It is not given. -/
+  | other
+  deriving DecidableEq, Repr
+```
+
+<a id="Codicil.Method.Seen"></a>
+
+```lean
+/-- One instruction, as a judgment on the open component is given it.
+
+`taken` and `put` are given, and come from the rule of the instruction. The rule gives a stack
+for the next instruction, where the instruction falls through, and one for each target that
+its operand names. Each is the stack before the instruction without its top `taken` items, and
+with `put` items on top. Where the rule gives a stack to neither, the two counts are given no
+meaning. -/
+structure Seen where
+  /-- The instruction as `Frame.lean` gives it. -/
+  decoded : Decoded
+  /-- Its operand, as far as it is given. -/
+  operand : Operand
+  /-- How many items the instruction takes from the top of the stack. -/
+  taken : Nat
+  /-- How many items it puts on the stack. -/
+  put : Nat
+  deriving DecidableEq, Repr
 ```
 
 ### `Codicil/Slice.lean`

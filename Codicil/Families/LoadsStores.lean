@@ -145,8 +145,9 @@ def FindingId.info : FindingId → Finding
         pointer to boxed V."
       workingChoice := "Inside the body of a virtual method that V implements, argument 0 has \
         type V&, a managed pointer to the unboxed value: §II.13.3 says what the method \"shall \
-        be coded to expect\", and that the CLI converts a boxed value to it. A later judgment on a \
-        whole method is to supply the list of argument types so."
+        be coded to expect\", and that the CLI converts a boxed value to it. The rules take the \
+        list of argument types as given, and it is to be given so. No judgment of the library \
+        states it."
       alternatives :=
         [ { reading := "§I.8.6.1.5 and the second paragraph of §I.8.9.7, item 1, govern inside the \
               body as well: argument 0 has type boxed V. The reading accepts some code that \
@@ -156,8 +157,7 @@ def FindingId.info : FindingId → Finding
               since boxed V is not verifier-assignable-to V&."
             effect := .rejectsMore } ]
       pending := some "The list of argument types is an input of the rules, so no clause \
-        states this choice. It belongs to a later judgment on a whole method, which is to supply \
-        the list." }
+        states this choice. The judgments on a whole method do not supply the list either." }
   | .loadUninitThis =>
     { number := 103
       kind := .ambiguous
@@ -294,13 +294,21 @@ def FindingId.info : FindingId → Finding
         §III.1.8.1.4 allows no operation on an uninitialized this except storing into and \
         loading from the object's fields, and the Verifiability paragraph of starg states no \
         exception for a constructor. The text does not say whether writing to the slot is an \
-        operation on the value it held."
+        operation on the value it held. The two authors of the judgment method-marks answered \
+        differently: author 1's draft refuses the store, and author 2's allows it and no longer \
+        takes argument 0 for this."
       workingChoice := "A store to argument 0 while it holds an uninitialized this replaces \
         that value. Replacing an uninitialized this is an operation outside those \
         §III.1.8.1.4 allows, and is unverifiable."
       alternatives :=
         [ { reading := "The store writes to the argument slot and does nothing to the \
-              uninitialized object. It is judged like any other store."
+              uninitialized object. It is judged like any other store. A judgment on the whole \
+              method then has to keep whether argument 0 still holds this, as author 2's draft of \
+              the judgment method-marks does. Even so, a store in a finally handler is not seen at \
+              the target of the leave, which has the frame of the leave (finding F-318): in `.try \
+              { leave L } finally { ldnull; starg.s 0; endfinally } L: ldarg.0; call B::.ctor; ret` \
+              the ldarg.0 at L loads null and is taken for this, and the method is accepted though \
+              no constructor is called on the object."
             effect := .acceptsMore } ] }
   | .stargCorrectness =>
     { number := 109
@@ -372,8 +380,9 @@ def FindingId.info : FindingId → Finding
         only be passed to other methods or referenced via the appropriate stind or ldind \
         instructions\", and §I.12.4.1.5.3 that verification imposes the same restrictions on \
         typed reference parameters. Read strictly, that forbids storing such a parameter in \
-        another argument or a local variable of the same method. §III.1.1.5.2 says that \
-        managed pointers can be stored in local variables."
+        another argument or a local variable of the same method. §III.1.1.5.2 says that managed \
+        pointers can be stored in local variables. Finding F-340 has the other uses of such a \
+        pointer."
       workingChoice := "Storing a byref or a typed reference within the method's own frame is \
         allowed. The restriction is on what is done with the pointer in the end: passing it on \
         or using what it points to."
@@ -544,13 +553,15 @@ def FindingId.info : FindingId → Finding
       summary := "May dup copy, or pop drop, an uninitialized this? §III.1.8.1.4 says that \"No \
         operations can be performed on an uninitialized this except for storing into and \
         loading from the object’s fields\". The sections of dup and pop say \"No additional \
-        requirements.\""
+        requirements.\" The two authors of the judgment method-marks answered differently: author \
+        1's draft refuses both, and author 2's allows both."
       workingChoice := "Neither dup nor pop of an uninitialized this is one of the operations \
         §III.1.8.1.4 allows, and both are \
         unverifiable."
       alternatives :=
-        [ { reading := "Both only move the value. They are allowed, and a copy made by dup is \
-              an uninitialized this too."
+        [ { reading := "Both only move the value. They are allowed, and a copy made by dup is an \
+              uninitialized this too. Author 2's draft of the judgment method-marks reads it so: \
+              `ldarg.0; dup; call B::.ctor; pop; ret` is then accepted."
             effect := .acceptsMore }
         , { reading := "Dropping the value makes no use of the object: pop alone is allowed."
             effect := .acceptsMore } ] }
@@ -668,8 +679,9 @@ def FindingId.info : FindingId → Finding
         same range and the same rationale. §II.23.2.6 says of Count, the number of local \
         variables in a locals signature: \"It can be any number between 1 and 0xFFFE.\" That is \
         at most 65534 local variables, the last with index 65533. So the last index that the \
-        three sections admit is one that no local variable can have. Author 2 of the judgment on a \
-        whole method, who did not see this finding, had a clause that a signature declares between 1 \
+        three sections admit is one that no local variable can have. Author 2 of the judgment \
+        method-flow, who did not see this finding, had a clause that a signature declares between \
+        1 \
         and 65534 local variables, which is the working choice. It is a condition on the input and \
         not on the judgment."
       workingChoice := "§II.23.2.6 says what a locals signature may hold: at most 0xFFFE local \
@@ -682,8 +694,8 @@ def FindingId.info : FindingId → Finding
             effect := .acceptsMore } ]
       pending := some "The rules for ldloc, ldloca and stloc take the types of the local \
         variables as input. This finding is about how many that input may hold, and no clause \
-        states it. The judgment on a whole method takes the method as decoded, and does not state it \
-        either." }
+        states it. The judgment on control flow in a whole method takes the method as decoded, and \
+        does not state it either." }
   | .entryConstructors =>
     { number := 304
       kind := .conflict

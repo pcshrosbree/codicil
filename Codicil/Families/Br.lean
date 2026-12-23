@@ -45,8 +45,9 @@ def Clause.info : Clause → ClauseInfo Cited
         , .text (std .III [1, 8, 1, 1] "the paragraph beginning \"With the exception of the unconditional branch instructions\"")
         , .text noFallThrough ]
       leftOut := some "The merge of the states that arrive at the target, the \"type-consistency of \
-        the stack, locals and arguments\" that Verifiability asks for, is for the judgment on a \
-        whole method (§III.1.8.1.3). So is the demand of §I.12.4, item 5, on the stack at the \
+        the stack, locals and arguments\" that Verifiability asks for, is for the judgment on \
+        control flow in a whole method (§III.1.8.1.3). So is the demand of §I.12.4, item 5, on the \
+        stack at the \
         instruction after the branch (finding F-219)." }
 
 instance : Clauses Clause Cited where

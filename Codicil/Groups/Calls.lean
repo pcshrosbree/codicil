@@ -427,7 +427,10 @@ def FindingId.info : FindingId → Finding
         take its address. Does it bind a managed pointer to a value type, as in the example of \
         §II.13.3? Does it bind a method that is not marked final but whose class is sealed, so that \
         nothing can override it? And how exactly is it to be followed? Author 2 raised the last \
-        question."
+        question. Both authors of the judgment method-marks bind a managed pointer too. They \
+        differ on a boxed generic parameter: author 1's draft binds it, and author 2's exempts it. \
+        What counts as the result of ldarg.0 is in findings F-330 (a static method), F-331 \
+        (copies) and F-339 (what the body contains)."
       workingChoice := "It binds a this pointer that is an object reference, since it speaks of \"the \
         instance reference\". A note in the same section says that for a value type the this pointer \
         is \"a managed pointer, not an instance reference\", and a value type is sealed, so that no \
@@ -535,8 +538,9 @@ def FindingId.info : FindingId → Finding
         [ std .III [2, 4] "Correctness, sentence 2 (\"In addition, no managed pointers can be passed to the method being called if they point into the stack frame that is about to be removed.\")"
         , std .I [12, 4, 1, 5, 3] "the paragraph beginning \"Like a regular byref parameter\"" ]
       summary := "After tail. it is not correct to pass a managed pointer into the frame that is \
-        removed. The state does not say where a pointer points. How is the condition stated? The two \
-        authors answered differently."
+        removed. The state does not say where a pointer points. How is the condition stated? The \
+        two authors answered differently. The two authors of the judgment method-marks differ in \
+        the same way; finding F-340 has what author 2's draft keeps for it."
       workingChoice := "It is not. A call that passes any managed pointer after tail. is unverifiable \
         by the Verifiability paragraph, and is not told apart as invalid. This is author 1's answer."
       alternatives :=
@@ -617,7 +621,12 @@ def FindingId.info : FindingId → Finding
         from the object’s fields\". §III.3.19 says that call \"can also be used to call an object’s \
         base class constructor\", a special case of verification that it does not describe. Author 2 \
         raised this. Author 1's draft accepts every such call and names the special case as left \
-        out. Findings F-103, F-104, F-108, F-110 and F-117 ask the same of the loads and stores."
+        out. Findings F-103, F-104, F-108, F-110 and F-117 ask the same of the loads and stores. \
+        Under the working choice a constructor may call itself on the uninitialized this: it is a \
+        constructor of the same class. Both authors of the judgment method-marks refuse that call, \
+        since §III.1.8.1.4 asks for a different constructor of the class. By finding F-332 such a \
+        call does not end the uninitialized state, so a constructor that makes no other call of a \
+        constructor is refused at its ret."
       workingChoice := "It may be the this pointer of a call that names a constructor of the same \
         class or of the base class, and of no other call; callvirt is never such a call. As an \
         argument it is unverifiable. This follows the working choice that the maintainer let stand \
@@ -631,6 +640,14 @@ def FindingId.info : FindingId → Finding
             effect := .acceptsMore }
         , { reading := "Only a constructor of the base class may be called, since §III.3.19 names no \
               other. One of the same class is then unverifiable."
+            effect := .rejectsMore }
+        , { reading := "Only a constructor of the base class, or a different constructor of the \
+              same class, may be called: a call of the method itself on the uninitialized this is \
+              unverifiable. Both authors of the judgment method-marks read it so."
+            effect := .rejectsMore }
+        , { reading := "The prohibition has no exception for a call at all: no call may take the \
+              uninitialized this, and the usual call of the base constructor is unverifiable. \
+              Author 2 of the judgment method-marks records this reading, and does not take it."
             effect := .rejectsMore }
         , { reading := "The prohibition is a condition of correct CIL: the call is invalid."
             effect := .verdictOnly } ] }
@@ -815,8 +832,8 @@ def FindingId.info : FindingId → Finding
         example in which a type nested in a class that implements an interface \"can access protected \
         members\" of the interface, and the nested type does not itself implement it. A call \
         that breaks the condition is unverifiable, as its place in the two lists says. The additional \
-        requirement on the item is not part of the input, and no clause states it. It needs the type \
-        that the calling method belongs to, and is left to a later judgment on a whole method."
+        requirement on the item is not part of the input, and no clause states it. It needs the \
+        type that the calling method belongs to, and no judgment of the library states it."
       alternatives :=
         [ { reading := "The security demands of §I.8.5.3 are part of it, and a call is verifiable only \
               if the caller is known to have the permissions."
@@ -866,12 +883,22 @@ def FindingId.info : FindingId → Finding
         [ std .III [3, 19] "Verifiability, the paragraph beginning \"The call instruction can also be used\""
         , std .II [10, 5, 1] "paragraph 1" ]
       summary := "May call name a constructor where the this pointer is an object that is already \
-        initialized? Author 2 raised this. Author 1's draft answers alike, without a finding."
+        initialized? Author 2 raised this. Author 1's draft answers alike, without a finding. The \
+        two authors of the judgment method-marks answered differently: author 2's draft states no \
+        condition, and author 1's allows a call of a constructor of the base class or of the own \
+        class only while this is uninitialized, and on a this pointer that is the result of \
+        ldarg.0 on every path."
       workingChoice := "Yes. The standard states no condition against it, and the ordinary conditions \
         hold."
       alternatives :=
         [ { reading := "A constructor of a class is called only by newobj and in a chain of \
-              constructors. Any other call of one is unverifiable."
+              constructors. Any other call of one is unverifiable. Author 1's draft of the \
+              judgment method-marks reads it so. Its condition gets easier to meet as paths meet: \
+              where two paths meet, this is uninitialized if it is on either. So the order in \
+              which a method is followed can decide. In `ldarg.1; brfalse Q; ldarg.0; call \
+              B::.ctor; br L; Q: nop; L: ldarg.0; call B::.ctor; ret`, the second call is refused \
+              if L is visited before the path through Q has arrived there, and allowed if it is \
+              visited after (finding F-328)."
             effect := .rejectsMore } ] }
 
 instance : Findings FindingId where
@@ -1235,8 +1262,8 @@ def Clause.info : Clause → ClauseInfo Cited
         , .finding (.own .access) ]
       leftOut := some "Whether visibility and accessibility allow the call is input. For family access \
         §I.8.5.3.2 asks more of verifiable code: \"the reference shall be made through an item whose \
-        exact type supports the exact type of the referent\". That is not part of the input, and is \
-        not tested. It is left to a later judgment on a whole method." }
+        exact type supports the exact type of the referent\". That is not part of the input, and \
+        is not tested. No judgment of the library states it." }
   | .address =>
     { kind := requires invalid
       text := "after readonly., the method is the Address method of an array type"

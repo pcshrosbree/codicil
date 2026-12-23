@@ -400,7 +400,9 @@ def FindingId.info : FindingId → Finding
         class or a different construct for the object’s class has been called on the newly \
         constructed object.\" Is a ret that breaks this invalid, or only unverifiable? The \
         sentence is in the description of the verification algorithm, and the section of ret does \
-        not repeat it. Both authors raised the question."
+        not repeat it. Both authors raised the question. The two authors of the judgment \
+        method-marks differ in the same way: for author 1 such a ret is invalid, for author 2 \
+        unverifiable."
       workingChoice := "Unverifiable. The sentence says what verification asks, and §III.1.8.1 \
         says that validity conditions are given with the instructions and in Partition II."
       alternatives :=
@@ -416,7 +418,10 @@ def FindingId.info : FindingId → Finding
       summary := "System.Object \"does not inherit from any other object type\" (§I.8.9.9), so its \
         constructor has no constructor of a base class to call. Is it exempt from the condition \
         that a constructor calls another before it returns? Author 2 raised the question. Author \
-        1's draft makes no exemption and records no question."
+        1's draft makes no exemption and records no question. Both authors of the judgment \
+        method-marks exempt it: in their drafts the constructor of System.Object starts with no \
+        constructor owed. That judgment follows the working choice here, and does not tell \
+        System.Object apart."
       workingChoice := "No exemption: the text states none."
       alternatives :=
         [ { reading := "The constructor of System.Object may return at once: there is nothing to \
@@ -443,7 +448,9 @@ def FindingId.info : FindingId → Finding
         2's draft has inputs for the escape and for each of the exemptions, and makes a ret \
         invalid where the value escapes and no exemption holds."
       workingChoice := "The rule for ret states no condition and takes no input. It records the \
-        passage, and leaves the condition to a later judgment on a whole method."
+        passage. The judgment method-marks, which says what is kept along the paths of a method, \
+        keeps nothing of where a pointer came from (finding F-340), so that no judgment states the \
+        condition."
       alternatives :=
         [ { reading := "Author 1's: ret is invalid if the value returned is this, or is derived \
               from it, unless the exemption by annotation holds in full (the method, any method \
@@ -560,8 +567,8 @@ def FindingId.info : FindingId → Finding
         gives its number as II.1.7.5, for §III.1.7.5. Item 5 of the list in §I.12.4 makes a like \
         demand: that the stack \"shall normally be empty at the instruction following an \
         unconditional control transfer instruction\". The augments document does not mention it. \
-        Does it still stand? Both authors raised the question. Both authors of \
-        the judgment on a whole method raised it again, and answered differently: author 2's draft \
+        Does it still stand? Both authors raised the question. Both authors of the judgment \
+        method-flow raised it again, and answered differently: author 2's draft \
         states item 5, author 1's does not."
       workingChoice := "It stands: the deletion is of §III.1.7.5 only."
       alternatives :=
@@ -883,11 +890,13 @@ def noTransfer : String :=
   "Description (\"Control transfers into and out of try, catch, filter, and finally blocks cannot \
    be performed by this instruction.\")"
 
-/-- What the judgment on a whole method adds, for a branch that also falls through. -/
+/-- What the judgment on control flow in a whole method adds, for a branch that also falls
+through. -/
 def pathsLeftOut : String :=
   "The merge of the states that arrive at an instruction, the \"type-consistency of the stack, \
-   locals and arguments\" that Verifiability asks for, is for the judgment on a whole method \
-   (§III.1.8.1.3), whose clause `method-flow.merge` states it for the stack. So are the rules on fall through: \"Since the conditional branches and switch \
+   locals and arguments\" that Verifiability asks for, is for the judgment on control flow in a \
+   whole method (§III.1.8.1.3), whose clause `method-flow.merge` states it for the stack. So are \
+   the rules on fall through: \"Since the conditional branches and switch \
    have a fall-through case, they shall also obey the rules for fall through\" \
    (§I.12.4.2.8.2.7, last note). By §I.12.4.2.8.1 control does not fall through into a filter or a \
    handler, or out of a protected block, a filter or a handler, and it falls into a protected \

@@ -25,7 +25,7 @@ One row for each clause of the rule (a clause is one named condition or step), i
 | <a id="stelem.compatible"></a>`stelem.compatible` | test | condition; **unverifiable** if it fails | `stelem.stack` | where array is a vector of T, the type of value is array-element-compatible-with T, or value is null | §III.4.27, Verifiability, item 2 ("and is (array-element-)compatible-with T") ([§III.4.27](../by-section.md#III.4.27))<br>§I.8.7.1, array-element-compatible-with, rules 1-2 ([§I.8.7.1](../by-section.md#I.8.7.1))<br>§III.1.8.1.2.1, paragraph 3 ([§III.1.8.1.2.1](../by-section.md#III.1.8.1.2.1))<br>Finding [F-174](../by-finding.md#f-174)<br>Finding [F-030](../by-finding.md#f-030)<br>Finding [F-036](../by-finding.md#f-036)<br>Finding [F-037](../by-finding.md#f-037)<br>Finding [F-038](../by-finding.md#f-038)<br>Finding [F-043](../by-finding.md#f-043)<br>Finding [F-044](../by-finding.md#f-044)<br>Finding [F-046](../by-finding.md#f-046)<br>Finding [F-047](../by-finding.md#f-047)<br>Finding [F-049](../by-finding.md#f-049)<br>Finding [F-051](../by-finding.md#f-051) | a working choice under an open finding | `.test Clause.compatible` |
 | <a id="stelem.result"></a>`stelem.result` | done | defines the result | `stelem.stack` | array, index and value are popped, and control falls through<br>**Left out.** "Note that stelem.ref implicitly casts value to the element type of array before assigning the value to the array element. This cast can fail, even for verified code." (Description, paragraph 4.) That is a matter of execution, and so are the bounds of the array and the exception for a null one. | §III.4.27, Stack Transition ([§III.4.27](../by-section.md#III.4.27))<br>§III.1.8.1.1, the paragraph beginning "With the exception of the unconditional branch instructions", sentence 1 ([§III.1.8.1.1](../by-section.md#III.1.8.1.1)) | the text | `.done Clause.result (.fallThrough (s.withStack rest))` |
 
-The limit on the depth of the stack (§III.1.7.4) is not a clause of this rule. The judgment on a whole method states it, in its clause [`method-flow.maxStack`](../judgments/method-flow.md#method-flow.maxStack).
+The limit on the depth of the stack (§III.1.7.4) is not a clause of this rule. The judgment on control flow in a whole method states it, in its clause [`method-flow.maxStack`](../judgments/method-flow.md#method-flow.maxStack).
 
 ## The rule as written
 
@@ -62,7 +62,7 @@ Found by following the rule's own references: [`Numeric.kindOf`](../definitions.
 
 Points raised against this rule that are not settled. Each is to be taken up when the rule is drafted again.
 
-- Whether an uninitialized this may be used here is not settled (finding F-140). The working choice follows the words "No operations can be performed" of §III.1.8.1.4, and what they except. The state carries no mark for such a value: the rule takes the mark as an input, which a later judgment on a whole method is to supply.
+- Whether an uninitialized this may be used here is not settled (finding F-140). The working choice follows the words "No operations can be performed" of §III.1.8.1.4, and what they except. The state carries no mark for such a value: the rule takes the mark as an input. The judgment method-marks states which items of the stack are one, in the function `itemIsUninitThis` of `Codicil/Method/Marks.lean`. The module that joins that function to the record `Facts` of `Codicil/Instr.lean`, which the rules read, is not written.
 
 ## Findings
 

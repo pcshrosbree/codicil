@@ -248,7 +248,7 @@ def Clause.info : Clause → ClauseInfo Cited
         , .finding (.group (.own .noPathAfter)) ]
       leftOut := some "The finally handlers that run on the way are entered by the exception \
         mechanism, and not by this instruction. The merge of the states that arrive at the target \
-        is for the judgment on a whole method (§III.1.8.1.3)." }
+        is for the judgment on control flow in a whole method (§III.1.8.1.3)." }
 
 instance : Clauses Clause Cited where
   info := Clause.info

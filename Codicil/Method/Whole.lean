@@ -20,9 +20,11 @@ the standard. This module joins them: it gives the scheme the four trees, and st
 program and the test for verifier-assignable-to, which the trees take, this module takes one
 thing more: what the rule of the instruction at an address gives at a frame, a flow or a
 refusal (`Setting.rule`). It does not call the rule for an instruction of
-`Codicil/Instr.lean`. That rule reads facts about one instruction which a later judgment on a
-whole method is to supply, and the flow has to carry the open component of the frame, which
-this module does not read. So nothing here is yet a verdict on a method of real instructions.
+`Codicil/Instr.lean`. That rule reads facts about one instruction. Those about `this` are functions
+of what the judgment `method-marks` keeps along the paths of a method (`Codicil/Method/Marks.lean`),
+and no judgment gives the others. The flow has to carry the open component of the frame, which this
+module does not read, and the module that joins the rules, that component and this scheme is not
+written. So nothing here is a verdict on a method of real instructions.
 
 **What this module chooses.** A use of the scheme has to say how it is used, and each of
 these is a choice that the text does not make:

@@ -31,7 +31,8 @@ which readings to adopt.
 - **A judgment on a method** is not the rule of an instruction. It is a set of clause
   trees, each checked at its own kind of place. What is kept for an instruction as a method
   is followed is a *frame*: the state of the stack, and one more component that this batch
-  carries and does not read, which a later batch is to define. An *arrival* is control
+  carries and does not read; the batch [`method-marks`](method-marks.md) has since said
+  what it holds. An *arrival* is control
   reaching an instruction with a frame.
 - **Kinds of difference.** A difference of *reading* is one where the two drafts give
   different answers on some method. A difference of *scope* is one where one draft states
@@ -407,8 +408,9 @@ successful run in any order leaves a map that every arrival leaves unchanged
 arrivals of this judgment settle under three conditions (`steps_settle` in
 [`Codicil/Method/Whole.lean`](../../Codicil/Method/Whole.lean)): every type that a class
 or delegate is declared to extend has the kind of an object reference; the test that is
-given for verifier-assignable-to is right; and the open component of a frame, which a
-later judgment is to define, meets three conditions of its own. The other way fails. An
+given for verifier-assignable-to is right; and the open component of a frame meets three
+conditions of its own. The judgment that has since defined the component, in the batch
+[`method-marks`](method-marks.md), is proved to meet them. The other way fails. An
 example (`interfaces` in
 [`Codicil/Method/Whole/Examples.lean`](../../Codicil/Method/Whole/Examples.lean)) has
 such a map, and no order of the visits follows it to an end with frames kept: every
@@ -520,6 +522,21 @@ has been reconciled and the cases have been observed. The clause `throughExcepti
 no arrival from within a filter and cites F-313. The clause `fromLeave` makes the arrival
 at each finally handler and cites F-318. Each finding says that with the stack alone no
 method separates the readings.
+
+**Since then.** The batch [`method-marks`](method-marks.md) is reconciled, and says what
+the component holds: whether a constructor has still to be called on `this`, and two
+flags for each value on the stack. With that component neither point is separated either,
+as far as is argued. For (ii), a filter or a handler is entered with what is owed in the
+frame from which control enters and with new flags, and a `leave` does not change what
+is owed (`owed_after` in
+[`Codicil/Method/Marks/Laws.lean`](../../Codicil/Method/Marks/Laws.lean)); so the arrival
+from the `leave` brings what the arrival through the exception mechanism has brought.
+For (i), an instruction can end what is owed and cannot start it, so a frame within a
+filter owes no more than the frame from which the filter was entered, which has already
+arrived at the outer handlers. The first is proved of the functions, and that the
+arrivals are otherwise the same is argued, as before. One of the six further readings
+does change a verdict with this component: an `endfinally` that causes arrivals of its
+own (finding F-318 has the method).
 
 ## Part 2. A consequence on which the drafts agree: no method with a tiny header is verifiable
 

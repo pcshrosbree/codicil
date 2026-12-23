@@ -60,7 +60,7 @@ what is fixed for the method.
 | Where a rule requires a reference type, a value of the null type is also accepted. | §III.1.8.1.2.1: "reference type, then a value of null type is also permitted." | a relaxation, not a failure | In the shared type relations, so that no rule states it separately. |
 | A controlled-mutability managed pointer is used only in the ways the standard lists. | §III.1.8.1.2.2: "All other operations (including stobj, stind.*, initobj, and mkrefany) are invalid."; §III.2.3: "must obey the verifier rules given in (2) of" that subclause | invalid. §III.2.3 calls the list verifier rules. §III.1.8 says that verification tests the requirements for correct CIL as well, so that name gives no other verdict. | In the verification types and their relations; and a clause in each rule that takes a managed pointer. |
 | A local variable is used with one type. | §I.12.3.2: "a particular slot shall be used in a type consistent way" | shall | In a group of clauses shared by the rules that read or write a local. |
-| In a constructor, an uninitialised `this` is used only to load and store fields. The constructor does not return unless a constructor for the base class, or a different constructor of the object's class, has been called. | §III.1.8.1.4: "No operations can be performed on an uninitialized this except for storing into and"; "An object constructor shall not return unless a constructor for the base class or a different"; "shall treat the this pointer as uninitialized unless the base class constructor has been" called | a rule of "the verification algorithm"; shall for the return. The sentence on returning names two constructors and the sentence on when `this` is uninitialised names one; the clauses will keep the two apart. | In a group of clauses shared by every rule that takes `this`, and by `ret`. It reads state that the library does not yet have (section 3). |
+| In a constructor, an uninitialised `this` is used only to load and store fields. The constructor does not return unless a constructor for the base class, or a different constructor of the object's class, has been called. | §III.1.8.1.4: "No operations can be performed on an uninitialized this except for storing into and"; "An object constructor shall not return unless a constructor for the base class or a different"; "shall treat the this pointer as uninitialized unless the base class constructor has been" called | a rule of "the verification algorithm"; shall for the return. The sentence on returning names two constructors and the sentence on when `this` is uninitialised names one; both authors of the judgment `method-marks` read one set of calls for both (finding F-332). | In clauses of each rule that takes `this`, and of `ret`; the group of shared clauses that was planned is not written. They read what the judgment `method-marks` keeps along the paths of a method (section 3). |
 | The arguments of a call are verifier-assignable-to the parameter types. A call to a method that returns a managed pointer is not verifiable. | §III.1.6: "In Verified CLI the validity of implicit argument coercion"; §III.1.8.1.2.1: "calls upon such methods are not" verifiable | not verifiable. For the arguments, a second clause makes a type that is not correct invalid (finding F-001). | In `Codicil/Groups/Calls.lean`, as now. Findings F-001 and F-023 are about these two conditions. |
 | No arithmetic on pointers, and no reading of memory through an unmanaged pointer. | §III.1.1.5: "None of these operations is allowed in verifiable code.", said of the arithmetic on pointers that the section lists; §III.1.1.5.1: "Verifiable code cannot use unmanaged pointers to reference memory." | not verifiable | In the tables, where the cell is shaded, and in the rules that dereference a pointer. |
 | A managed pointer is not stored in a static variable or an array element, nor in a field other than an instance field of a byref-like type. | §III.1.1.5.2: "Managed pointers cannot be stored in static variables, array elements, or fields of" objects or value types. The augments document, "Ref Fields", amends §I.8.2.1.1 to allow managed pointer types for "instance fields of byref-like types"; it does not reword the sentence of §III.1.1.5.2. | cannot. The amended §I.8.2.1.1 and the sentence of §III.1.1.5.2 disagree about such fields. Finding F-158 records that for `stfld`; the working choice is that a field which may have such a type may be stored to. | In the type definitions, and in the rules of the instructions that store. |
@@ -169,7 +169,13 @@ locals have been assigned.
 | Whether a stack item is "the result of ldarg.s 0, ldarg 0 or ldarg.0". | §III.3.19, on a call to a virtual method that is not final "on an instance other than a boxed" value type; §III.4.21, on constructing a delegate, when "the target on the stack is not a boxed" value type | Whether that origin is kept after `dup`, after a store to a local and a load back, or where two paths meet. |
 | Which local variables have been assigned. | §III.1.8.1.1: "a CLI might optionally choose to perform definite-assignment analysis" | The analysis is optional. Without it, a verifiable method has all its locals initialised on entry, and nothing about assignment is tracked for each local. |
 
-Each open point will be a finding when the clauses that read the state are written.
+The first two rows are now stated by the judgment `method-marks`
+([its page](generated/judgments/method-marks.md)), and their open points are findings:
+F-335 and F-336 on what is kept where two paths meet, F-331 on copies. Initialisation is
+kept as one flag for the path and one for each stack item; nothing is kept for argument 0
+apart, since the rule of `starg` lets nothing replace an uninitialized `this` there
+(finding F-108). Nothing is kept for the third row: by the working choice of finding
+F-309 every verifiable method has its locals initialised on entry.
 
 The rules for the loads and stores already read the first of these. The state does not
 carry it, so they take two marks as input (§III.1.8.1.4):
@@ -187,8 +193,12 @@ rule for `call` also takes the second fact of the table as input: whether the `t
 `ldarg.s 0`, `ldarg 0` or `ldarg.0`. Apart from that it takes a fact about the whole calling method, which section 3.3
 lists: whether its body stores to argument 0 or takes its address.
 
-A later judgment on a whole method is to supply them. The judgment on the flow of control
-and the stack carries a component of the frame for such marks and does not read it. What these
+The judgment `method-marks` says what each of them is, as a named function of what it
+keeps. It states no condition itself: the conditions stay in the rules. The module that
+joins its functions to the rules is not written yet, so the rules still take the marks as
+given. The judgment on the flow of control and the stack carries what `method-marks` keeps
+as a component of the frame, and does not read it. The fact that `newobj` takes for a
+delegate is not among them: `ldftn` and `ldvirtftn` are outside the first slice. What these
 instructions may do with an uninitialized `this` stays open under a working choice, by the
 maintainer's decision, until the cases of request OR-019 have been observed
 ([the differences of that batch](differences/loads-stores.md), question A).
@@ -238,17 +248,20 @@ current frame." (§III.2.4).
 
 ## 4. What this means for the library
 
-- **The state will gain at most three fields**, for what section 3.1 lists. Rules build
-  their results with named operations (`push`, `withStack`, `fallThrough`,
-  `branchTo`). Adding a field therefore means changing those operations; only a rule
-  that reads the field may have to be edited.
+- **What section 3.1 lists is kept beside the state, and not in it.** The plan was that
+  the state would gain at most three fields. Instead a frame holds the state and one more
+  component, and the judgment `method-marks` says what that component holds: whether a
+  constructor has still to be called on `this`, and for each stack item whether it is
+  the result of `ldarg.0` and whether it is an uninitialized `this`. No rule was edited
+  for it: a rule reads these as given facts.
 - **The verification types will carry what section 3.2 lists.**
 - **Each family is given the fixed inputs its rule reads**, from section 3.3, singly or in
   records, as each family has them. One record for the method (`Method`, in `Codicil/Instr.lean`)
   holds what is fixed for the method, and the rule for an instruction with its prefixes reads
   them there. The facts about one instruction, such as that a value is an uninitialized
-  `this`, are still inputs: they stand in a second record (`Facts`), which a later judgment on a
-  whole method is to supply.
+  `this`, are still inputs: they stand in a second record (`Facts`). The judgment
+  `method-marks` gives those about `this` as functions of what it keeps; the module that
+  fills the record from them is not written yet.
 - **Two groups of shared clauses exist,** for the calls and for the prefixes. Two more were
   planned, for access to a local and for the use of `this` in a constructor, and are not written:
   each rule has clauses of its own for these. Two others were planned, for the target of a branch
