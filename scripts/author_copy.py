@@ -38,7 +38,8 @@ Where a file comes from:
 
 The manifest is UTF-8 with a line feed at the end of each line. Every path is
 relative, with `/` between its parts, and has no part that is empty, `.` or
-`..`, and no control or format character of Unicode. A path in the working tree or
+`..`, and no control, format or line-separating character of Unicode. A path in
+the working tree or
 under sources/ must lead to an ordinary file without passing through a symbolic
 link. A place in the copy may not be, or lie under, BRIEF.md, Draft, Draft.lean,
 NOTES.md, .lake or lake-manifest.json, and no two lines may give the same place,
@@ -107,9 +108,11 @@ def listing(dest):
 
 def plain(path):
     """A relative path with `/` between its parts, no part empty, `.` or `..`, and no
-    character of a Unicode category that begins with C (control, format and the like)."""
+    character of a Unicode category that begins with C (control, format and the like) or
+    that separates lines or paragraphs (Zl, Zp)."""
     return (path != "" and "\\" not in path and ":" not in path
-            and all(not unicodedata.category(ch).startswith("C") for ch in path)
+            and all(unicodedata.category(ch)[0] != "C" and unicodedata.category(ch) not in ("Zl", "Zp")
+                    for ch in path)
             and all(part not in ("", ".", "..") for part in path.split("/")))
 
 
@@ -225,6 +228,8 @@ def build(dest, brief, record, sources):
         brief_text = brief.read_bytes()
     if inside(record, dest):
         problems.append(f"the record lies inside the copy: {record}")
+    if inside(dest, record):
+        problems.append(f"the copy lies inside the record's path: {record}")
     if record.exists() or record.is_symlink():
         problems.append(f"the record exists already: {record}")
     if problems:

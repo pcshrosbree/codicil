@@ -131,7 +131,8 @@ folder differs from the others in three ways, so that what the library has writt
 reach these authors:
 
 - It does not hold the worked rule for `ldloc`. The example is the rule for `ldstr`,
-  copied into one file with the two findings and the place it cites
+  copied into one file with the two findings recorded for it, one of which a clause
+  cites, and a place that its last clause cites
   ([`authoring/ldloc/Ldstr.lean`](../authoring/ldloc/Ldstr.lean)).
 - Its format page is the page as the authors of `loads-stores` had it, with that example
   in place of `ldloc`, and with a made-up rule, which is not a rule of the standard, to

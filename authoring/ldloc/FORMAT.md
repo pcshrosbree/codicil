@@ -21,7 +21,7 @@ in the text, and where the text does not settle something, say so as a **finding
 | `Codicil/Tree.lean` | What a rule is, what it means, and the checker. The proof that the checker agrees with what a rule means is made once, and holds for every rule. |
 | `Codicil/State.lean` | The verification state, and the operations a rule's result may use. |
 | `Codicil/Family.lean` | What a family states about itself, and the checks on its form. |
-| `Codicil/Families/Ldstr.lean` | One family, whole: the example. It is the rule the library has for `ldstr`. Two authors drafted that rule without seeing each other's draft, and the drafts were reconciled. The findings and the place it cites are copied into the file, so that it stands alone. It may be wrong. |
+| `Codicil/Families/Ldstr.lean` | One family, whole: the example. It is the rule the library has for `ldstr`. Two authors drafted that rule without seeing each other's draft, and the drafts were reconciled. The two findings recorded for it, and a place that it cites, are copied into the file, so that it stands alone. It may be wrong. |
 | `Codicil/Types/` | The shared definitions on types: the types, the functions on them, the three relations with a checker of certificates, the merge of stack states, their laws and their findings. Two authors drafted them without seeing each other's draft, and the drafts were reconciled. Your brief says what to build on them. |
 | `BRIEF.md` | What this batch asks you to write, and where to put it. |
 
