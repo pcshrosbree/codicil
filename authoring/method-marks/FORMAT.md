@@ -223,9 +223,10 @@ rule of the instruction reads, and one more component (`Frame`). `Frame.lean` le
 that component open. A judgment on the open component says what it holds.
 
 **Where the component is produced.** In four kinds of place, and in no other: at the
-first instruction of the method; after an instruction, for the instructions to which
-control passes from it; where control arrives at an instruction for which a component is
-already kept; and where control enters a filter or a handler. `Carry` names the first,
+first instruction of the method; after an instruction, for the next instruction, where
+the instruction falls through, and for each target that its operand names; where control
+arrives at an instruction for which a component is already kept; and where control
+enters a filter or a handler. `Carry` names the first,
 the third and the fourth as operations (`atEntry`, `combine`, `intoHandler`), and
 `Entered` says what control enters.
 
@@ -236,8 +237,9 @@ shape. The result of each is a component.
 - `entry` is checked once for the method. Its result is the component at the first
   instruction.
 - `instruction` is checked at an instruction, with the frame before it. Its result is
-  the component after the instruction: the component of the frame that goes to each
-  instruction to which control passes from it.
+  the component after the instruction: the component of the frame that goes to the next
+  instruction, where the instruction falls through, and to each target that its operand
+  names. It is not the component with which a filter or a handler is entered.
 - `meeting` is checked where control arrives at an instruction for which a component is
   kept. It is given the component kept and the component that arrives. Its result is the
   component to keep. It fails where the two cannot be combined.
@@ -263,6 +265,11 @@ def handler (what : Entered) (entering : Tracked) … :
 A tree that reads the shared definitions on types is written for their type of types,
 not for every `Ty`. A tree takes as parameters exactly what it reads, so a parameter
 shown here that a tree does not read is left out.
+
+**Where the result stands.** The result of a tree is on its `done` line, as in a rule
+(section 3). A step that cannot fail is not a condition: write it as a named function
+and use it on the `done` line. A `bind` line is for a step that can fail and whose
+value later lines read, and its clause is a condition with a verdict (section 2).
 
 **What the trees are given.** `Tracked.lean` has it: the method (`Body`), with its
 declaration (`Declared`) and each of its instructions (`Seen`); of an instruction, what

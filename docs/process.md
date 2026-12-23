@@ -310,7 +310,8 @@ in three ways:
   whether a value type declares it; of an instruction, the number of the argument or
   local variable it names, or, for a method it names, whether that method is called on an
   instance, whether it is virtual or final, and whether it is an instance constructor of
-  the class of the method that is checked or of its base class; and how many items the
+  the class of the method that is checked (and then whether it is that very method) or
+  of its base class; and how many items the
   instruction takes from the stack and puts on it. It states nothing that a method must
   satisfy. But what it gives is a choice, and the authors are told to take any further
   fact they need as a parameter and to name the passage that calls for it.
@@ -351,8 +352,11 @@ method with an instruction outside the slice is given no judgment. So no method 
 library judges holds such a sequence. The rules of `newobj` and of the branches state
 their conditions on the sequences as conditions on something they are given, and no
 method exercises them until the slice has those two instructions. Until then a `newobj`
-of a delegate's constructor is unverifiable in every method that is judged, by the
-sentence "No other cases are verifiable" of §III.4.21.
+of a delegate's constructor cannot meet the condition on the sequence in any method of
+the slice. Where it is valid otherwise, the rule of `newobj` makes it unverifiable when
+it is given that there is no sequence, by the sentence "No other cases are verifiable"
+of §III.4.21. The module that follows a method does not call the rules yet, so this is
+what the rule says, and not yet a verdict on a method.
 
 [`scripts/author_copy.py`](../scripts/author_copy.py) builds the folder from the
 manifest and writes a record of every file in it with its SHA-256. A line of the manifest

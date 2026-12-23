@@ -34,9 +34,9 @@ open Codicil
 /-! ## Frames -/
 
 /-- What is kept for one instruction: the state that the rule of the instruction reads, and
-one more component, `more`. What `more` holds is not settled by this file. A judgment
-written over this type does not look into it: it moves it with the operations of `Carry`,
-and with nothing else. -/
+one more component, `more`. What `more` holds is not settled by this file. A judgment that
+is not about that component does not look into it: it moves it with the operations of
+`Carry`, and with nothing else. A judgment on the component says what it holds. -/
 structure Frame (Ty X : Type) where
   state : State Ty
   more : X
@@ -54,7 +54,8 @@ inductive Entered where
   | catchHandler | filter | filteredHandler | finallyHandler | faultHandler
   deriving DecidableEq, Repr
 
-/-- The operations on the component `more` of a frame. A judgment takes them as given. -/
+/-- The operations on the component `more` of a frame. A judgment that is not about the
+component takes them as given. -/
 structure Carry (X : Type) where
   /-- The component at the first instruction of the method. -/
   atEntry : X
@@ -121,7 +122,7 @@ structure Given (Ty : Type) where
 
 /-- One tree of a judgment: the kind of site it is checked at, and its shape. -/
 structure Part (C : Type) where
-  /-- A name for the kind of site: `method`, `instruction`, `arrival`. -/
+  /-- A name for the kind of site, such as `method`, `instruction` or `arrival`. -/
   site : String
   /-- What a site of this kind is, in one line. -/
   about : String

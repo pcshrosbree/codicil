@@ -74,9 +74,10 @@ inductive Operand where
 
 /-- One instruction, as a judgment on the open component is given it.
 
-`taken` and `put` are given, and come from the rule of the instruction: the stack that the rule
-gives each instruction to which control passes is the stack before the instruction without its
-top `taken` items, and with `put` items on top. -/
+`taken` and `put` are given, and come from the rule of the instruction. The rule gives a stack
+for the next instruction, where the instruction falls through, and one for each target that
+its operand names. Each is the stack before the instruction without its top `taken` items, and
+with `put` items on top. -/
 structure Seen where
   /-- The instruction as `Frame.lean` gives it. -/
   decoded : Decoded
