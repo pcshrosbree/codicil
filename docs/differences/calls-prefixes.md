@@ -520,7 +520,7 @@ that the text allows. F-026 records the doubt.
 
 - **The marks and the facts about the caller are inputs.** These are: which values are an uninitialized
   `this`; whether `this` came from `ldarg 0`; whether the body stores to argument 0 or takes its address; and
-  whether a `ret` follows. The judgment on a whole method, which is not written yet, is to supply them.
+  whether a `ret` follows. A later judgment on a whole method is to supply them.
   The rules do not say what the call of a constructor does to the mark.
 - **A pointer into the frame, after `tail.` (F-274).** §III.2.4 says that "no managed pointers can be passed
   to the method being called if they point into the stack frame that is about to be removed". Author 2 takes

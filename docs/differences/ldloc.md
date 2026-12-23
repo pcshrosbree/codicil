@@ -119,7 +119,10 @@ it is accepted.
 | `stloc` | as now | also records that the variable has been assigned | the same as option 2 |
 | The judgment on a whole method | asks for the flag | asks for the flag, and follows the assignments | follows the assignments, and asks for the flag only where a proof is missing |
 
-This is worked out from the text and not proved: the judgment on a whole method is not written.
+This is worked out from the text and not proved. When it was written, no judgment on a whole
+method was. The one written since, on the flow of control and the stack, asks for the flag of
+every method, as option 1 does ([its differences](method-flow.md), Part 2); the judgment that
+follows a method with it is not written.
 Four things follow.
 
 - Options 1 and 2 make the same methods verifiable. A method without the flag fails the

@@ -169,9 +169,10 @@ authors do not.
 The authors of the batch `method-flow` write no rule for an instruction. They write the
 first part of the judgments on a whole method: what the standard asks of a method about
 the flow of control and the evaluation stack, beyond what it asks of each instruction.
-This batch was run on 2026-12-23. Its two drafts are being reconciled, and the library
-does not hold the reconciled judgment yet. Its folder holds the files made for it, as its
-authors were given them, and differs from the others in three ways:
+This batch was run on 2026-12-23, and its two drafts are reconciled
+([the differences](differences/method-flow.md)). The reconciled judgment has four trees,
+one more than the form its authors were given. Its folder holds the files made for it, as
+its authors were given them, and differs from the others in three ways:
 
 - It holds the rule of no instruction but the example, and the example is the rule for
   `ldstr`, in the file made for the batch `ldloc`. The rule for `ldloc`, the example of
@@ -239,8 +240,9 @@ and the manifest names the files, so that anyone can read what the authors read.
   throwing (F-079). Where such a handler ends is an input of that definition, not
   something it works out.
 - *The exception table.* They state the conditions on a table, among them that a filter
-  ends with one `endfilter`. The findings of these definitions are F-060 to F-080. Several
-  say that no clause cites them yet because the judgment on a whole method is not written.
+  ends with one `endfilter`. The findings of these definitions are F-060 to F-080. In the
+  copies that these authors were given, several said that no clause cited them yet, because
+  the judgment on a whole method was not written.
 - *Verdicts.* They class a failure of each condition on the table and on the flow of
   control as invalid, also where the text does not say which it is (F-068, F-071 and
   F-080).
@@ -512,8 +514,9 @@ The requests written so far are listed in
 
 [`Tools/GenDocs.lean`](../Tools/GenDocs.lean) works in two steps. It first writes
 everything the pages show to one data file,
-[`docs/generated/codicil.json`](generated/codicil.json). The file lists the families
-and the groups of shared clauses. For each clause it gives the kind, the sources and
+[`docs/generated/codicil.json`](generated/codicil.json). The file lists the families,
+the groups of shared clauses and the judgments on a whole method. For each clause it gives
+the kind, the sources and
 the Lean line that states it. It also lists the findings with their readings, the
 rulings, the conventions, the definitions the rules use, the headings of the augments
 document, and the sections of the standard that are cited. The generator then reads
@@ -609,6 +612,14 @@ true:
 Each batch was reconciled as section 3 says, and its questions of
 reading go to the maintainer. A later batch does not wait for the answers unless it
 depends on one.
+
+**The judgments on a whole method** come after the rules. The first, the batch
+`method-flow`, is drafted and reconciled: [the differences](differences/method-flow.md).
+Five questions of reading are before the maintainer, and the library follows a working
+choice on each meanwhile. Three things are not written yet: the judgment that follows a
+method with these trees from its entry, for which the certificate checker and the solver
+of milestone 3 are made; what the open component of a frame holds, which a later batch
+is to state; and a case that is a whole method, for the driver.
 
 **Milestone releases.** Three milestones are planned:
 

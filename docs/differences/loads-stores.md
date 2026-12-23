@@ -411,8 +411,8 @@ says what is argued and not proved.
 
 | Finding | Why no clause cites it |
 |---|---|
-| F-028, F-029, F-034, F-035 | They are about the merge of stack states, which no rule uses yet. |
-| F-032, F-039 | For these rules their readings change only how controlled-mutability pointers are related, alone or inside a method signature. No argument or local variable has a type with such a pointer in it. The rules for the calls cite F-032 since 2026-12-22. |
+| F-028, F-029, F-034, F-035 | They are about the merge of stack states, which no rule of an instruction uses. The judgment on a whole method cites F-028, F-034 and F-035 since 2026-12-23. |
+| F-032, F-039 | For these rules their readings change only how controlled-mutability pointers are related, alone or inside a method signature. No argument or local variable has a type with such a pointer in it. The rules for the calls cite F-032 since 2026-12-22, and the judgment on a whole method cites F-039 since 2026-12-23: where paths meet, a managed pointer can meet a controlled-mutability one. |
 | F-033 | Its readings need the boxed form of a class or of a typed reference on the stack. No instruction pushes one. |
 | F-042 | Its other reading changes the name of the type that `ldarg` pushes for a floating-point argument, F or `float64`. The two are verifier-assignable-to the same types, so no verdict changes. |
 | F-048 | Its other reading removes the identity of a transient type from the relations of §I.8.7, and rule 1 of verifier-assignable-to restores it. The other judgments it removes are on method signatures with a transient type in them, which no argument or local variable has. |
