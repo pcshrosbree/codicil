@@ -386,7 +386,8 @@ name, and each now ends with a dated note.
   agreed with. One of the two readers named below then pointed out that the sources are not silent here. A
   typed reference is a value type. §III.2.1 says that for a value type that implements the method "ptr is passed
   unmodified as the ‘this’ pointer to a call of method implemented by thisType". For a byref-like type that does
-  not, the augments document adds an exception. So C-2, which is for a use that the sources do not define, does
+  not, the augments document adds an exception, and says that the case "can only occur when method was defined
+  on System.Object or is a Default Interface Method". So C-2, which is for a use that the sources do not define, does
   not apply. What cannot be met is the condition of verification, that "a boxed thisType must be a subclass of
   the class which method belongs to": a typed reference has no boxed form (ruling R-002). **The lead therefore
   changed the working choice: the use is unverifiable.** This goes against author 2's verdict and against that
@@ -452,7 +453,10 @@ that the text allows. F-026 records the doubt.
 - **What `tail.` might ask besides (F-276).** §III.3.19 calls a call after `tail.` "a special case", and
   §III.4.2 sends the reader to §III.1.8 for "additional considerations". That section has none. The rules
   ask nothing beyond §III.2.4, and a note says so.
-- **Family access (F-287).** Whether visibility and accessibility allow the call is one input. For family
+- **Family access (F-287).** Whether visibility and accessibility allow the call is one input. The type that
+  declares the member has family access, and so has a type that inherits from it or, by the augments document,
+  implements it as an interface. A nested type also has access through the type that encloses it (§I.8.5.3.4).
+  For family
   access §I.8.5.3.2 asks more of verifiable code: "the reference shall be made through an item whose exact type
   supports the exact type of the referent". The input does not include that, and no clause states it. It needs the
   type that the calling method belongs to, and is left to the judgment on a whole method. It is an open point
@@ -674,6 +678,12 @@ main ones:
 - **An input was not described in full.** F-287 now says what "accessible" leaves out (Part 5).
 - **Texts that said too much.** The rules test five conditions of `tail.`, and not six: the one on pointers into the
   frame is not stated (F-274). Two comments promised examples that were missing, and they were added.
+
+Another reader then read the changes made after these two reads, again with five faults planted in the copy,
+and found all five. It had four corrections of text and of records, and all were taken. F-283 now gives the limit
+of the exception, and keeps its two questions apart. F-287 now says who has family access. F-266 no longer says of
+every instruction what holds only of those that `unaligned.` may precede. And the record of the definitions behind
+`call.argument0` now names F-129. No condition and no verdict changed.
 
 ## What is argued and not proved
 
