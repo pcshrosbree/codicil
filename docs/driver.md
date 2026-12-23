@@ -27,8 +27,9 @@ prints what it gave. It adds no judgment of its own.
 
 There are five answers. Three are verdicts of the checker: `accepted`, `invalid` and
 `unverifiable`. The other two say that there is no verdict, and are not rejections: `undecided`,
-where a comparison of types was not settled, and `outside the slice`, where the library has no rule
-for the instruction. Section 10 explains each.
+where a comparison of types was not settled, and `outside the slice`, where the driver does not
+know the name of the instruction: the library has no rule for it, or the name is misspelt. Section
+10 explains each.
 
 **The driver is tested, not proved.** Its answer is computed by interpreted code, and Lean's
 kernel, which checks every proof and every example of the library, does not check it. The code
@@ -95,10 +96,11 @@ name for name, by five rules.
 
 - `nextOf` needs a row for `pc`, the address of the instruction, in every case;
 - `invokeOf` needs a row for the token of the constructor where the instruction is `newobj` and
-  `facts.sequence` is not `"other"`. It gives the signature of the `Invoke` method of a delegate type.
-  The rule reads it for the constructor of a delegate only, but the search compares signatures for
-  any constructor that comes after `ldftn` or `ldvirtftn`. So the row is needed for every
-  constructor there. For one of no delegate, any signature gives the same verdict, if there is one.
+  `facts.sequence` is not `"other"`. For the constructor of a delegate type, the row gives the
+  signature of that type's `Invoke` method. For any other constructor the rule does not read the
+  signature, but the search for the answer still compares it with the signature of the function
+  that was loaded, so the row is needed there too. What you write in it can then decide whether the
+  answer is `undecided`. It cannot change the verdict where there is one.
 
 What the rows of the tables do not cover otherwise has a default, and sections 5 and 6 give it for
 each table. A table that needs no row may be left out, and is then empty.
@@ -288,9 +290,11 @@ the method that the token names, with the fields `kind` (a kind of token), `this
 | `switch` | `["switch", [offset, …]]` |
 
 **Any other name is answered with `outside the slice`,** a misspelt one included: the driver
-cannot tell the two apart. The one exception is the assembly name of an instruction that the slice
-has, in any of its forms: `"ldc.i4"`, `"ldloc.s"`, `"br.s"`, or `"brzero"`, which is another name of
-`brfalse`. That is an error of the input, and the message gives the name to write.
+cannot tell the two apart. The one exception is a name whose first word is the assembly name of an
+instruction that the slice has, in any of its forms: `"ldc.i4"`, `"ldloc.s"`, `"br.s"`,
+`"ldloc.s 0"`, or `"brzero"`, which is another name of `brfalse`. That is an error of the input,
+and the message gives the name to write. Words are divided by spaces, and only the first is
+compared; after `constrained.` and its operand, it is the third.
 
 ## 9. Types
 
@@ -327,8 +331,9 @@ The receiver says how the signature carries `this` (`Receiver`, in the same file
   marks of a `this` whose type the signature gives explicitly. The standard says that this is not
   supported where two method signatures are compared.
 
-Where two method signatures are compared part by part, the comparison holds only if each has the
-receiver `"staticMethod"` or `"included"`. Two identical signatures are related whatever the receiver.
+Two identical types of method pointers are compatible by the rule for identical types, whatever
+their receivers. Where two method signatures are compared part by part, the comparison holds only
+if each has the receiver `"staticMethod"` or `"included"`.
 
 ## 10. The answer
 
@@ -340,7 +345,7 @@ the commit.
 | `answer` | One of the five answers below |
 | `succ` | For `accepted`: where control goes, and with what state. `next` is the state on falling through to the next instruction, or `null` if control does not fall through. `jumps` has a row `[address, state]` for each target (`Succ` in [`Codicil/State.lean`](../Codicil/State.lean)) |
 | `failed` | For a rejection: every clause that failed, in the order of the checker |
-| `restsOn` | For a verdict only: the open or ruled questions that it rests on, by the identifiers of [the findings](generated/by-finding.md). The list can be empty |
+| `restsOn` | For a verdict only: the open or ruled questions that it rests on, by the identifiers of [the findings](generated/by-finding.md). For a rejection, these are the findings that the failed clauses cite. For `accepted`, they are the findings cited by the clauses of the rule under which some other reading could reject something that the working choice accepts; the driver does not work out whether that reading would reject this case. The list can be empty |
 | `basis` | For a verdict only: the weakest ground among those questions, such as `a working choice under an open finding`. If `restsOn` is empty, it is `the text` |
 | `note` | For a verdict under a reading other than `working` only: see below |
 | `judgment` | For `undecided`: the judgment that was not settled |
@@ -366,9 +371,11 @@ The first three are verdicts of the checker. The last two are not, and neither i
   each of the two; `["assign", t, u]` asks whether `t` is assignable-to `u`; `["sig", t, u]`
   whether `t` is compatible-with `u`; and `["elem", t, u]`, for `stelem.ref`, whether `t` is
   array-element-compatible-with `u`.
-- `outside the slice`: the library has no rule for the instruction yet. The driver has checked
-  that the rest of the case is well written, with the row of `nextOf` for `pc`, and has judged
-  nothing. It has not looked at the operands of the instruction.
+- `outside the slice`: the driver does not know the name of the instruction. Either the library
+  has no rule for the instruction yet, or the name is misspelt, and the driver cannot tell which:
+  check the name against section 8. The driver has checked that the rest of the case is well
+  written, with the row of `nextOf` for `pc`, and has judged nothing. It has not looked at the
+  operands of the instruction.
 
 **`undecided` is not "no".** In the words of
 [`Codicil/Instr/Decide.lean`](../Codicil/Instr/Decide.lean): "The judgment may hold and may not. A
@@ -413,8 +420,10 @@ at 1. An empty path is the whole document. The driver stops at the first error.
   another table. If `typeOf` says what a token names and `names` has no row for it, `ldtoken` is
   told that the token names nothing.
 - **It does not check that the inputs agree** with each other, that the program's declarations
-  are well formed, that a type may occur where it stands, or that an operand fits its encoding. A
-  case with inconsistent inputs gets the answer that the rules give for those inputs.
+  are well formed, that a type may occur where it stands, or that an operand fits its encoding.
+  The exception is what a rule of the library tests itself: the rule for a short branch, for
+  one, tests that its offset fits the short form. A case with inconsistent inputs gets the answer
+  that the rules give for those inputs.
 - It checks one instruction. Whether a method is verifiable is a judgment on the whole method,
   which the library does not state yet.
 
