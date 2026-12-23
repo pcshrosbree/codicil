@@ -33,22 +33,29 @@ Where a file comes from:
   is allowed, so a shortened identifier is refused and is not taken for a path.
 
 Every path is relative, with `/` between its parts, and has no part that is
-empty, `.` or `..`. A place in the copy may not be BRIEF.md or the Draft folder,
-nor a place where the author or Lean may add a file (the list under `verify`
-above), and no two lines may give the same place, or one a folder that holds
-another. Where a line gives a SHA-256, the file must have it.
+empty, `.` or `..`, and no control character. A path in the working tree or
+under sources/ must lead to an ordinary file without passing through a symbolic
+link. A place in the copy may not be, or lie under, BRIEF.md, Draft, Draft.lean,
+NOTES.md, .lake or lake-manifest.json, and no two lines may give the same place,
+or one a folder that holds another. Where a line gives a SHA-256, the file must
+have it. A line that is not empty and does not begin with `#` is a line of the
+manifest, and must have its fields.
+
+`build` reads every file once, while it checks the manifest, and writes what it
+read: the SHA-256 it checked is that of the bytes it writes.
 """
 import argparse
 import hashlib
 import pathlib
 import re
-import shutil
 import subprocess
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 MANIFEST = ROOT / "authoring" / "MANIFEST.tsv"
 MAY_ADD = ("Draft.lean", "Draft/", ".lake/", "lake-manifest.json", "NOTES.md")
+# What a given file's place may not be or lie under: the brief, and what MAY_ADD names.
+KEPT_FREE = ("BRIEF.md", "Draft", "Draft.lean", "NOTES.md", ".lake", "lake-manifest.json")
 HEX64 = re.compile(r"^[0-9a-f]{64}$")
 AT_COMMIT = re.compile(r"^([0-9a-f]{40}):([^:]+)$")
 FILE_MODES = ("100644", "100755")
@@ -66,7 +73,7 @@ def manifest():
     """The lines of the manifest, as (from, to, sha256), and the lines that are malformed."""
     rows, problems = [], []
     for line in MANIFEST.read_text().splitlines():
-        if not line.strip() or line.startswith("#"):
+        if line == "" or line.startswith("#"):
             continue
         parts = line.split("\t")
         if len(parts) not in (2, 3):
@@ -87,8 +94,10 @@ def listing(dest):
 
 
 def plain(path):
-    """A relative path with `/` between its parts and no part empty, `.` or `..`."""
+    """A relative path with `/` between its parts, no part empty, `.` or `..`, and no
+    control character."""
     return (path != "" and "\\" not in path and ":" not in path
+            and all(ord(ch) >= 32 and ord(ch) != 127 for ch in path)
             and all(part not in ("", ".", "..") for part in path.split("/")))
 
 
@@ -102,11 +111,19 @@ def inside(path, folder):
     return path == folder or folder in path.parents
 
 
-def origin(src, sources):
-    """Where a manifest entry is read from: source documents come from `sources`."""
+def from_tree(src, sources):
+    """The bytes of a manifest entry that is a path in the working tree or under sources/,
+    and None; or None and why it is not an ordinary file reached without a symbolic link."""
     if src.startswith("sources/"):
-        return sources / src[len("sources/"):]
-    return ROOT / src
+        root, rest = sources, src[len("sources/"):]
+    else:
+        root, rest = ROOT, src
+    path = root / rest
+    if path.resolve() != root.resolve() / rest:
+        return None, "the path passes through a symbolic link, or is one"
+    if not path.is_file():
+        return None, "there is no ordinary file there"
+    return path.read_bytes(), None
 
 
 def git(*args):
@@ -141,7 +158,7 @@ def at_commit(commit, path):
 
 
 def check_manifest(sources):
-    """The lines of the manifest, what was read from git for the lines COMMIT:PATH, and every
+    """The lines of the manifest, the bytes read for each place in the copy, and every
     problem found. Nothing is written."""
     rows, problems = manifest()
     places = [dst for _, dst, _ in rows]
@@ -149,13 +166,13 @@ def check_manifest(sources):
         if places.count(dst) > 1:
             problems.append(f"named twice as a place in the copy: {dst}")
         if not plain(dst):
-            problems.append(f"not a plain relative path: {dst}")
-        elif dst in ("BRIEF.md", "Draft") or may_add(dst):
+            problems.append(f"not a plain relative path: {dst!r}")
+        elif dst.split("/")[0] in KEPT_FREE:
             problems.append(f"not a place a given file may have: {dst}")
         elif any(other.startswith(dst + "/") for other in places):
             problems.append(f"a place that is also a folder of another: {dst}")
-    old = {}
-    for src, _, digest in rows:
+    content = {}
+    for src, dst, digest in rows:
         if digest and not HEX64.match(digest):
             problems.append(f"not a SHA-256: {src}: {digest}")
             continue
@@ -165,48 +182,44 @@ def check_manifest(sources):
                 problems.append(f"not COMMIT:PATH with a full commit identifier: {src}")
                 continue
             data, why = at_commit(m.group(1), m.group(2))
-            if data is None:
-                problems.append(f"missing: {src} ({why})")
-            elif digest and hashlib.sha256(data).hexdigest() != digest:
-                problems.append(f"wrong SHA-256: {src}")
-            else:
-                old[src] = data
+        elif not plain(src):
+            problems.append(f"not a plain relative path: {src!r}")
             continue
-        if not plain(src):
-            problems.append(f"not a plain relative path: {src}")
-            continue
-        if src.startswith("sources/") and not digest:
+        elif src.startswith("sources/") and not digest:
             problems.append(f"a source document without its SHA-256: {src}")
             continue
-        path = origin(src, sources)
-        if path.is_symlink() or not path.is_file():
-            problems.append(f"missing, or not an ordinary file: {src}")
-        elif digest and sha256(path) != digest:
+        else:
+            data, why = from_tree(src, sources)
+        if data is None:
+            problems.append(f"missing: {src} ({why})")
+        elif digest and hashlib.sha256(data).hexdigest() != digest:
             problems.append(f"wrong SHA-256: {src}")
-    return rows, old, problems
+        else:
+            content[dst] = data
+    return rows, content, problems
 
 
 def build(dest, brief, record, sources):
     if dest.exists() and any(dest.iterdir()):
         sys.exit(f"refusing: {dest} exists and is not empty")
-    rows, old, problems = check_manifest(sources)
-    if not brief.is_file():
-        problems.append(f"missing brief: {brief}")
+    rows, content, problems = check_manifest(sources)
+    brief_text = None
     if inside(brief, dest):
         problems.append(f"the brief lies inside the copy: {brief}")
+    elif not brief.is_file():
+        problems.append(f"missing brief: {brief}")
+    else:
+        brief_text = brief.read_bytes()
     if inside(record, dest):
         problems.append(f"the record lies inside the copy: {record}")
     if problems:
         sys.exit("refusing:\n  " + "\n  ".join(problems))
     dest.mkdir(parents=True, exist_ok=True)
-    for src, dst, _ in rows:
+    for _, dst, _ in rows:
         target = dest / dst
         target.parent.mkdir(parents=True, exist_ok=True)
-        if src in old:
-            target.write_bytes(old[src])
-        else:
-            shutil.copyfile(origin(src, sources), target)
-    shutil.copyfile(brief, dest / "BRIEF.md")
+        target.write_bytes(content[dst])
+    (dest / "BRIEF.md").write_bytes(brief_text)
     (dest / "Draft").mkdir()
     expected = {dst for _, dst, _ in rows} | {"BRIEF.md"}
     found = listing(dest)
