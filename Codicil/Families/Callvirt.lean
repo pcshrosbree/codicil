@@ -127,7 +127,8 @@ def Clause.info : Clause → ClauseInfo Cited
         , .finding (.own .constrainedDomain)
         , .finding (.objects (.types .boxedForm)) ]
       leftOut := some "That thisType is byref-like and does not implement the method is a cause of an \
-        exception when the program runs, and is not tested." }
+        exception when the program runs, and is not tested. By the augments document this \"can only \
+        occur when method was defined on System.Object or is a Default Interface Method\"." }
   | .takesThis =>
     { kind := requires invalid
       text := "the method takes a this pointer"

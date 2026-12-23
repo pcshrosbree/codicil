@@ -263,7 +263,8 @@ def FindingId.info : FindingId → Finding
         , { reading := "The sign governs: with unaligned. the address is a managed pointer or a \
               native int. An object is then rejected for stfld, although §III.4.28 lets obj be \
               \"an O\" and lets the prefix stand there. An unmanaged pointer that is kept as a type \
-              of its own is rejected too, but no instruction is verifiable with one in any case."
+              of its own is rejected too, but no instruction of this slice that unaligned. may \
+              precede is verifiable with one as its address in any case (§III.1.1.5.1)."
             effect := .rejectsMore } ] }
   | .implementorToken =>
     { number := 267

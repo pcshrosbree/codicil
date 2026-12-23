@@ -691,7 +691,7 @@ def FindingId.info : FindingId → Finding
             effect := .rejectsMore } ] }
   | .constrainedDomain =>
     { number := 283
-      kind := .silent
+      kind := .ambiguous
       about :=
         [ std .III [2, 1] "Description, the three cases of thisType"
         , std .III [2, 1] "Verifiability, sentence 3"
@@ -700,22 +700,24 @@ def FindingId.info : FindingId → Finding
         , std .I [8, 2, 4] "the list of boxable types"
         , std .II [23, 2, 14] "the grammar of TypeSpecBlob" ]
       summary := "The section says what constrained. callvirt does where thisType is a reference type \
-        and where it is a value type. Two sorts of type raise a question. A token can name an \
-        unmanaged pointer type or a method pointer type (§II.23.2.14), and they are neither. And a \
-        typed reference is a value type that has no boxed form (ruling R-002 on finding F-033). For a \
-        value type that implements the method the section says that \"ptr is passed unmodified as the \
-        ‘this’ pointer to a call of method implemented by thisType\". The augments document, by which \
-        typed references \"are byref-like types\", adds that an exception is thrown where thisType is \
-        byref-like and does not implement the method. But the condition of verification, that \"a \
-        boxed thisType must be a subclass of the class which method belongs to\", cannot be stated of \
-        a type with no boxed form. Author 2 raised this, and makes every such use invalid. Author 1's \
-        draft has no condition."
-      workingChoice := "thisType is a reference type, a value type or a generic parameter. The use of \
-        any other type is not defined, and is invalid: convention C-2 is applied to these types only. \
-        Which types count as reference types is finding F-036. A typed reference is unverifiable: the \
-        sources say what the prefix does with one, and the condition of verification is not met. \
-        Another byref-like type is not rejected: what the augments document describes is an exception \
-        when the program runs."
+        and where it is a value type. Two sorts of type raise two different questions. First, a token \
+        can name an unmanaged pointer type or a method pointer type (§II.23.2.14). They are neither, \
+        and the sources are silent on what the prefix then does. Second, a typed reference is a value \
+        type that has no boxed form (ruling R-002 on finding F-033). Here the sources are not silent. \
+        For a value type that implements the method the section says that \"ptr is passed unmodified as \
+        the ‘this’ pointer to a call of method implemented by thisType\". The augments document, by \
+        which typed references \"are byref-like types\", adds a case: an exception is thrown where \
+        thisType is byref-like and does not implement the method. It limits that case: it \"can only \
+        occur when method was defined on System.Object or is a Default Interface Method\". The question \
+        is about the condition of verification, that \"a boxed thisType must be a subclass of the class \
+        which method belongs to\", which cannot be stated of a type with no boxed form. Author 2 raised \
+        this, and makes every such use invalid. Author 1's draft has no condition."
+      workingChoice := "On the first question: thisType is a reference type, a value type or a generic \
+        parameter. The use of any other type is not defined, and is invalid: convention C-2 is applied \
+        to these types only. Which types count as reference types is finding F-036. On the second: a \
+        typed reference is unverifiable. This rests on the condition of verification, which is not met, \
+        and on ruling R-002, and on no convention. Another byref-like type is not rejected: what the \
+        augments document describes is an exception when the program runs."
       convention := some .C2
       alternatives :=
         [ { reading := "A typed reference is accepted for a method that it implements itself, since \
@@ -782,6 +784,7 @@ def FindingId.info : FindingId → Finding
         [ std .I [8, 5, 3] "whole section"
         , std .I [8, 5, 3, 2] "the item on family access"
         , familyAmended
+        , std .I [8, 5, 3, 4] "sentence 5"
         , std .III [3, 19] "Verifiability, item (d), and Exceptions"
         , std .III [4, 2] "Verifiability, item (d)" ]
       summary := "Is \"the method is accessible from the call site\" a condition on visibility and \
@@ -789,10 +792,16 @@ def FindingId.info : FindingId → Finding
         invalid? For family access §I.8.5.3.2 has \"an additional requirement\" for verifiable code, \
         \"that can require a runtime check: the reference shall be made through an item whose exact \
         type supports the exact type of the referent\". Author 2 raised this. Author 1's draft answers alike, without a finding."
-      workingChoice := "On visibility and accessibility alone, which can be read from the metadata. For \
-        family access that is whether the type that holds the call supports the type of the member: \
-        it inherits from it or, as the augments document adds, implements it as an interface. A \
-        call that breaks it is unverifiable, as its place in the two lists says. The additional \
+      workingChoice := "On visibility and accessibility alone, which can be read from the metadata. \
+        §I.8.5.3.2 gives family access to \"referents that support the same type (i.e., an exact type \
+        and all of the types that inherit from it)\". So the type that declares the member has it, and \
+        so has a type that inherits from that type. The augments document adds the types that \
+        \"implement it as an interface (either explicitly or implicitly)\". A nested type has more: \
+        its methods \"have access to all members of its enclosing type, as well as family access to \
+        members of the type from which it inherits\" (§I.8.5.3.4). The augments document gives an \
+        example in which a type nested in a class that implements an interface \"can access protected \
+        members\" of the interface, and the nested type does not itself implement it. A call \
+        that breaks the condition is unverifiable, as its place in the two lists says. The additional \
         requirement on the item is not part of the input, and no clause states it. It needs the type \
         that the calling method belongs to, and is left to the judgment on a whole method."
       alternatives :=

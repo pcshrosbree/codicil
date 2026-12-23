@@ -221,7 +221,8 @@ def callStated : List (Stated Calls.FindingId) :=
         [ std .III [3, 19] "Verifiability, the paragraph beginning \"When using the call opcode to call a non-final virtual method\""
         , std .III [3, 19] "Description, special case 1, the note"
         , std .II [13, 3] "Table II.2, the row for call" ]
-      findings := [ .argument0, .interfaceCall ] } ]
+      findings := [ .argument0, .interfaceCall ]
+      elsewhere := [129] } ]
 
 /-! ## Examples
 
