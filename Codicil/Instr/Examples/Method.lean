@@ -5,12 +5,13 @@ import Codicil.Instr
 
 The examples in this directory run the checker (`step`) on instructions of one made-up method, `M`, of the
 program `Siblings.program` of `Codicil/Types/Laws.lean`, in which two classes, `left` and `right`, extend
-System.Object, here `root`. Where an example needs another method, it changes one field of `M`. What the
-rules take as given about the instruction is `F`, in which no fact holds, or `F` with one fact set.
+System.Object, here `root`. Where an example needs another method, it changes one field of `M`, or two. What
+the rules take as given about the instruction is `F`, in which no fact holds, or `F` with one fact set.
 
-They show that `opRule` gives each family's rule its own arguments. So each is chosen to fail if another
-argument of the same type stood in the place of one that the rule reads. A passing example shows only that
-the checker agrees with what its author expected.
+Together they test that `opRule` gives each family's rule its own arguments. They are chosen so that some
+example fails if another argument of the same type stands in the place of one that the rule reads. That is
+not possible where a rule reads two marks alike. Section 8 of `docs/rule-format.md` lists the exchanges that
+no example can notice. A passing example shows only that the checker agrees with what its author expected.
 -/
 
 namespace Codicil.Instr.Examples
@@ -44,9 +45,17 @@ open Codicil.Numeric.Examples (value)
 | 20 | a virtual method of `left`, not final |
 | 21 | the constructor of the base class, `root` |
 | 22 | a string literal |
+
+Two lookups answer for a token that names a method: `calleeOf`, which `call` and `callvirt` read, and `ctorOf`,
+which `newobj` reads. The second is computed from the first, so they agree on the class of the method, its
+parameters and whether it is accessible. What only `newobj` reads is given beside it: which tokens name a
+constructor, and which class is abstract.
 -/
 
-/-- `System.Nullable<int32>`. -/
+/-- `System.Nullable<int32>`. The program does not declare this type: it gives the name no generic parameter, and
+the type has one argument. No rule of the first slice tests that a type that a token names is well formed in this
+way (`Types.ArityOk`). So the examples that use the type show only that `M.nullable` and the type that the token
+names reach the rule. -/
 def nullableInt : Types.Ty := Box.Examples.nullableInt32
 
 /-- A value type that is byref-like. -/
@@ -76,16 +85,14 @@ def fieldOf : Nat → Option Objects.Field
   | 14 => some { Ldsfld.Examples.plain with type := .unmanaged int32 }
   | _ => none
 
-def ctorOf : Nat → Option Objects.Ctor
-  | 5 => some (Newobj.Examples.ctor [])
-  | 15 => some (Newobj.Examples.ctor [left])
-  | 16 => some Newobj.Examples.ctorDel
-  | _ => none
-
+/-- The method that a token names, as `call` and `callvirt` read it. -/
 def calleeOf : Nat → Option Calls.Callee
+  | 5 => some (Call.Examples.onInstance right)
   | 6 => some Callvirt.Examples.ofObject
   | 7 => some (Call.Examples.static [])
   | 8 => some { Call.Examples.static [] with owner := some Call.Examples.iface, isVirtual := true }
+  | 15 => some (Call.Examples.onInstance right [left])
+  | 16 => some (Call.Examples.onInstance Newobj.Examples.del (Newobj.delegateParams program))
   | 17 => some (Call.Examples.static [left])
   | 18 => some (Call.Examples.static [] left)
   | 19 => some (Call.Examples.onInstance left)
@@ -93,11 +100,32 @@ def calleeOf : Nat → Option Calls.Callee
   | 21 => some { Call.Examples.onInstance root with isChainConstructor := true }
   | _ => none
 
+/-- The method that a token names is an instance constructor. -/
+def isConstructor : Nat → Bool
+  | 5 | 15 | 16 | 21 => true
+  | _ => false
+
+/-- The method that a token names, as `newobj` reads it: the same method, with its class. Of the classes, only the
+interface is taken as abstract. -/
+def ctorOf (token : Nat) : Option Objects.Ctor :=
+  (calleeOf token).bind fun m => m.owner.map fun owner =>
+    { owner, params := m.params, isCtor := isConstructor token
+      isAbstract := decide (owner = Call.Examples.iface), accessible := m.accessible }
+
+def stringLiteral (token : Nat) : Bool := token = 22
+
+/-- An exception table in which every catch handler is for the class `left`, which token 2 names. The tables of the
+families' examples have the token 0 there, which names nothing here. The blocks stay as they are. -/
+def catchingLeft (table : Exceptions.Table Nat) : Exceptions.Table Nat :=
+  table.map fun e => { e with handler := match e.handler with
+    | .catch _ => .catch 2
+    | h => h }
+
 /-! ## The method and the facts -/
 
 /-- A method with two arguments, `left` and int32*, and local variables of types int32, `left`, int64 and
 int32*. It returns nothing. It has a protected block over the addresses 3 and 4, with a catch handler over
-5 and 6, and the address 8 is within a sequence that creates a delegate.
+5 and 6 for the class `left`, and the address 8 is within a sequence that creates a delegate.
 
 Its addresses are made up. There is an instruction at each of the addresses 0 to 11, and every one is
 taken to be one address long, a branch, a call and a `switch` included. A decoded method would have the
@@ -116,7 +144,7 @@ def M : Method where
   returnsByrefLike := false
   writesArgument0 := false
   code := Branches.Examples.code
-  table := Branches.Examples.table
+  table := catchingLeft Branches.Examples.table
   interior := [8]
   nextOf pc := pc + 1
   kindOf := kindOf
@@ -125,9 +153,9 @@ def M : Method where
   ctorOf := ctorOf
   invokeOf _ := Newobj.Examples.plain
   calleeOf := calleeOf
-  stringLiteral token := token = 22
-  names token := (typeOf token).isSome || (fieldOf token).isSome || (ctorOf token).isSome ||
-    (calleeOf token).isSome
+  stringLiteral := stringLiteral
+  names token := (typeOf token).isSome || (fieldOf token).isSome || (calleeOf token).isSome ||
+    stringLiteral token
 
 /-- The same, under the reading of finding F-011 in which an unmanaged pointer type is a type of its own on
 the stack. -/
@@ -179,6 +207,21 @@ def leavesMethod : Result Clause (Succ Types.Ty) := .ok ⟨none, []⟩
 /-- Accepted, and control goes to `target` with this stack, or falls through with it. -/
 def orTo (target : Nat) (stack : List Types.Ty) : Result Clause (Succ Types.Ty) :=
   .ok (.fallThroughOr target ⟨stack⟩)
+
+-- The lookups agree with the table. Every token from 1 to 22 but 3 names something.
+example : (List.range 24).filter M.names = (List.range 23).filter fun t => t ≠ 0 ∧ t ≠ 3 := by decide
+-- Both lookups of a method answer for the tokens whose kind is that of a method, and for no other.
+example : (List.range 24).filter (fun t => (M.calleeOf t).isSome)
+    = (List.range 24).filter fun t => (M.kindOf t).isMethod := by decide
+example : (List.range 24).filter (fun t => (M.ctorOf t).isSome)
+    = (List.range 24).filter fun t => (M.kindOf t).isMethod := by decide
+-- For the constructors `ctorOf` gives what the examples of `newobj` use.
+example : [5, 15, 16].map M.ctorOf = [ some (Newobj.Examples.ctor []), some (Newobj.Examples.ctor [left])
+    , some Newobj.Examples.ctorDel ] := by decide
+-- The catch handler is for a class.
+example : M.table = [⟨3, 2, 5, 2, .catch 2⟩] ∧ M.typeOf 2 = some left := by decide
+-- `Nullable<int32>` does not have the number of arguments that the program declares for its name.
+example : Types.arityOk M.program nullableInt = false := by decide
 
 -- Every name of a family has an operation, and `Op.follower` gives each its own.
 example : ([ .ldarg 0, .ldarga 0, .starg 0, .ldloc 0, .ldloca 0, .stloc 0, .ldcI4 0, .ldcI8 0, .ldnull

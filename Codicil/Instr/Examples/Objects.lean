@@ -7,8 +7,9 @@ One group for each family, in the order of `Slice.Follower`. They run in the met
 `Codicil/Instr/Examples/Method.lean`. A passing example shows only that the checker agrees with what its
 author expected.
 
-For each instruction that takes a token there is an example with a token of another kind. It shows that the
-kind and what the token names are both looked up.
+For each instruction that takes a token there is an example with a token of a kind that the instruction does
+not take. It fails the clause on the kind. Where the rule also looks up what the token names as a type, a field
+or a method, the token names none, and that clause fails as well.
 -/
 
 namespace Codicil.Instr.Examples
@@ -124,8 +125,23 @@ example : (run [] (.newarr 4) [int32]).failed = [.newarr .token, .newarr .type] 
 open Newobj.Examples (forCtor noFunction settledEach) in
 example : run [] (.newobj 5) [.null] (d := forCtor ⟨(), noSecond, noFunction⟩) = leaves [right, .null] := by
   decide
+-- A token that names a type, and so no method.
 example : (run [] (.newobj 1) [] (d := fun c => nomatch c.property)).failed
     = [.newobj .token, .newobj .method] := by decide
+-- Tokens that name a method that is no constructor: a static one, an instance one, and a static one of the
+-- interface, which is abstract.
+open Newobj.Examples (forCtor noFunction) in
+example : (run [] (.newobj 7) [] (d := forCtor ⟨(), noSecond, noFunction⟩)).failed
+    = [.newobj .constructor] := by decide
+open Newobj.Examples (forCtor noFunction) in
+example : (run [] (.newobj 19) [] (d := forCtor ⟨(), noSecond, noFunction⟩)).failed
+    = [.newobj .constructor] := by decide
+open Newobj.Examples (forCtor noFunction) in
+example : (run [] (.newobj 8) [] (d := forCtor ⟨(), noSecond, noFunction⟩)).failed
+    = [.newobj .constructor, .newobj .concrete] := by decide
+-- The constructor of the base class. `Calls.lean` calls the same tokens 5, 7, 19 and 21.
+open Newobj.Examples (forCtor noFunction) in
+example : run [] (.newobj 21) [] (d := forCtor ⟨(), noSecond, noFunction⟩) = leaves [root] := by decide
 
 open Newobj.Examples (forCtor noFunction settledEach) in
 /-- newobj of the constructor that takes a `left`. -/
@@ -188,5 +204,7 @@ example : run [] (.ldtoken 2) [.null] = leaves [.named .value 21 .nil, .null] :=
 example : run [] (.ldtoken 4) [.null] = leaves [.named .value 22 .nil, .null] := by decide
 example : run [] (.ldtoken 7) [.null] = leaves [.named .value 20 .nil, .null] := by decide
 example : (run [] (.ldtoken 3) []).failed = [.ldtoken .valid] := by decide
+-- A string literal. The token names something, and its kind has no handle.
+example : (run [] (.ldtoken 22) []).failed = [.ldtoken .token] := by decide
 
 end Codicil.Instr.Examples

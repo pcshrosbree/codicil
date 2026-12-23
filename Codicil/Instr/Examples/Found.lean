@@ -41,4 +41,19 @@ example : find 40 [] (.stloc 2) [int32] = .undecided (.ver int32 int64) := by de
 example : (run [] (.stloc 2) [int32] (d := no Objects.Examples.int32_not_int64)).failed
     = [.stloc .verifiable] := by decide
 
+/-- A static method that takes nothing and returns an int64. -/
+def returnsInt64 : Newobj.Function :=
+  { Newobj.Examples.static with signature := { Newobj.Examples.plain with result := int64 } }
+
+/-- ldftn of that method comes before the instruction. -/
+def afterInt64 : Facts := { F with sequence := .ldftn returnsInt64 false false }
+
+-- newobj of a constructor that is not a delegate's, after ldftn. The rule does not compare the signatures, and the
+-- result is the same at any value of the decisions. The search asks for the comparison all the same, and without
+-- fuel it does not settle it.
+example (d : Decisions M afterInt64 ⟨[], .newobj 5⟩ ⟨[]⟩) :
+    step M afterInt64 0 ⟨[], .newobj 5⟩ ⟨[]⟩ d = leaves [right] :=
+  stepWith_found (fuel := 40) (by decide) d
+example : find 0 [] (.newobj 5) [] afterInt64 = .undecided (.assign .void int64) := by decide
+
 end Codicil.Instr.Examples

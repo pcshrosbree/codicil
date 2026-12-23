@@ -294,7 +294,10 @@ structure Method where
   /-- What `newobj` reads of the method that a token names, if it names one. -/
   ctorOf : Nat → Option Objects.Ctor
   /-- For a token that names the constructor of a delegate type, the signature of the `Invoke` method of
-  that type. For another token it is not read. -/
+  that type. The rule for `newobj` reads it for such a constructor only. But the type of the decisions names
+  a comparison with it for every function that the instructions before `newobj` load, whatever the
+  constructor. So the search in `Codicil/Instr/Decide.lean` asks about it for any constructor that follows
+  `ldftn` or `ldvirtftn`. -/
   invokeOf : Nat → Newobj.Signature
   /-- What `call` and `callvirt` read of the method that a token names, if it names one. -/
   calleeOf : Nat → Option Calls.Callee
