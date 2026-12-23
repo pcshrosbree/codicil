@@ -624,7 +624,7 @@ def familyPage (data f : Json) : String := Id.run do
   if !cross.isEmpty then
     md := md ++ "\n## Where a validity clause needs a verifiability clause\n\n"
     md := md ++ "If the verifiability clause fails, the validity clause is not checked, and \
-      the verdict is *unverifiable* although the instruction might also have been \
+      the verdict can be *unverifiable* although the instruction is also \
       *invalid*. A theorem of the family's module proves that this list is complete.\n\n"
     for x in cross do
       md := md ++ s!"- `{S x "clause"}` needs `{S x "needs"}`.\n"

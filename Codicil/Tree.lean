@@ -153,8 +153,8 @@ def Shape.wellKinded : Shape C → Bool
       | _ => true) && rest.wellKinded
 
 /-- The pairs `(c, b)` where `c` is a validity clause that needs `b`, and `b` is
-a verifiability clause. When `b` fails, `c` is not checked, so the verdict is
-*unverifiable* although `c` might have made it *invalid*. Each such pair must be
+a verifiability clause. When `b` fails, `c` is not checked, so the verdict can be
+*unverifiable* where `c` would have made it *invalid*. Each such pair must be
 listed by its family with the reason it has to be so. -/
 def Shape.crossVerdict (sh : Shape C) : List (C × C) :=
   sh.needs.flatMap fun (c, ns) =>

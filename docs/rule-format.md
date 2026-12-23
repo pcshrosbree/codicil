@@ -209,8 +209,8 @@ verdict independent of the order in which conditions are tested.
 
 There is one way this could be defeated: a validity clause that needs a
 verifiability clause. If the verifiability clause fails, the validity clause is not
-checked, and the verdict is *unverifiable* although the instruction might also have
-been *invalid*. Every such pair is therefore listed, with its reason, in a theorem of
+checked, and the verdict can be *unverifiable* although the instruction is also
+*invalid*. Every such pair is therefore listed, with its reason, in a theorem of
 its family, `crossVerdict`, which states that the family's shape has exactly the
 pairs listed. The family's page prints the pairs, with the reason that the theorem's
 doc comment gives. No rule has such a pair at present. A condition of validity on T, the type

@@ -244,8 +244,11 @@ and the manifest names the files, so that anyone can read what the authors read.
 - *The instructions that transfer control.* They say where each such instruction may
   stand and where its targets may stand, the same for a call with `tail.`, and that such
   a call is followed by `ret`. Some of these definitions are readings that the rules do
-  not follow. The rules of those instructions state these conditions, and this batch does
-  not. The modules name four findings of the rule for `leave` (F-004, F-005, F-010 and
+  not follow. Where an instruction and its targets may stand is for the rules of those
+  instructions to state, and not for this batch. What must hold at another instruction,
+  such as the `ret` after such a call, the authors of this batch state if they read it
+  so, although a rule tests it too; the overlap is settled when the drafts are
+  reconciled. The modules name four findings of the rule for `leave` (F-004, F-005, F-010 and
   F-020), as the authors of `branches` saw them, and the definitions on types name F-011
   and F-013.
 - *What an instruction is, and what a target is.* The format page and the definitions say
