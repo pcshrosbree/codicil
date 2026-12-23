@@ -125,7 +125,8 @@ give its working choice. The rules reconciled from these authors' drafts have re
 rules ([the differences](differences/calls-prefixes.md), Part 8).
 
 The authors of the batch `ldloc` write the rule for `ldloc` itself, which until then is
-the worked example and one reader's. This batch is prepared and has not been run. Its
+the worked example and one reader's. This batch has been run, and its two drafts are not
+reconciled yet. Its
 folder differs from the others in three ways, so that what the library has written about
 `ldloc`, and since the batch `loads-stores` about the other loads and stores, does not
 reach these authors:
@@ -163,6 +164,60 @@ authors do not.
   (F-042). Two more of their findings touch neighbouring instructions: F-031 reads the
   sentence of §III.3.45, the section of `ldnull`, on what the null type is assignable
   to, and F-051 quotes what §III.3.20 and §III.1.6 say of an implicit `starg`.
+
+The authors of the batch `method-flow` write no rule for an instruction. They write the
+first part of the judgments on a whole method: what the standard asks of a method about
+the flow of control and the evaluation stack, beyond what it asks of each instruction.
+This batch is prepared and has not been run. Its folder holds the files as they are now,
+and differs from the others in three ways:
+
+- It holds the rule of no instruction but the example, and the example is the rule for
+  `ldstr`, in the file made for the batch `ldloc`. The worked rule for `ldloc` records a
+  question about the method header (F-006), and what the header must hold is part of
+  what these authors read for themselves.
+- Its format page is [`authoring/FORMAT.md`](../authoring/FORMAT.md) with that example in
+  place of `ldloc`, the made-up rule that shows a lookup, and one more section, on the
+  form of a judgment on a method
+  ([`authoring/method-flow/FORMAT.md`](../authoring/method-flow/FORMAT.md)).
+- It holds one more module, [`Codicil/Method/Frame.lean`](../Codicil/Method/Frame.lean):
+  the types that a judgment on a method is written over. The lead wrote it. It states
+  nothing that a method must satisfy. But its form is a choice, and the authors are told
+  to say where the text does not fit it. What is kept for an instruction is one *frame*:
+  the state that the instruction's rule reads, and one more component that this batch
+  carries and does not read, which a later batch is to define. A judgment is three clause
+  trees, each checked at its own kind of place: once for the method, at an instruction
+  that its own rule has accepted, and where control arrives at an instruction. The module
+  also says what is given about the method: its code and exception table, the two fields
+  of its header that are not about the encoding (the declared depth of the stack and the
+  localsinit flag), each instruction as decoded, and what type a token names.
+
+These authors are given the definitions on types and on exception handling whole, and
+the module of names. They are not given the rules of the instructions, the findings
+recorded with those rules, or the page that lists the conditions that instructions
+share. What they do see of the matter:
+
+- The definitions on types state the merge of two stack states (§III.1.8.1.3), with the
+  three findings on it (F-008, F-028 and F-029), and their laws prove that a merge under
+  the working choice need not give a least upper bound (F-034) and that two types with
+  one may fail to merge (F-035).
+- The definitions on exception handling state the conditions on an exception table and
+  on fall through into and out of protected blocks, filters and handlers, with their
+  findings, F-060 to F-080. Several of those findings say that no clause cites them yet
+  because the judgment on a whole method is not written.
+- The example cites, for where control goes after `ldstr`, the paragraph of §III.1.8.1.1
+  on the path from an instruction to the next.
+- The brief names the chapters where the matter stands (§III.1.7 and §III.1.8, §I.12.3
+  and §I.12.4, §II.25.4). It says what the rules of the instructions already state, so
+  that these authors do not state it again: what the standard asks of an instruction's
+  operand and of the stack, and of the source and each target of an instruction that
+  transfers control. It leaves to another batch what the standard says of an
+  uninitialized `this`, of where a value on the stack came from, of the sequences that
+  create a delegate, and of an analysis of which local variables have been assigned.
+  And it asks the authors to say in their notes, from the text, how the standard
+  describes following a method: where it starts, what is done where control arrives
+  again at an instruction, in what order paths are followed, and what is said of an
+  instruction that control never reaches or reaches through the exception mechanism.
+  The authors write no function that follows a method.
 
 [`scripts/author_copy.py`](../scripts/author_copy.py) builds the folder from the
 manifest and writes a record of every file in it with its SHA-256. A line of the manifest
