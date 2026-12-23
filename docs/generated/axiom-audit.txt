@@ -1,11 +1,11 @@
 Codicil audit
 Lean 4.37.1
 
-Declarations checked: 17456 (7397 theorems, compiler-generated ones included).
+Declarations checked: 17459 (7399 theorems, compiler-generated ones included).
 Source files scanned: 123.
 Allowed axioms: [propext, Classical.choice, Quot.sound].
 
-#print axioms, for each of the 1242 theorems written in the source:
+#print axioms, for each of the 1243 theorems written in the source:
 
 'Codicil.Add.crossVerdict' depends on axioms: [propext]
 'Codicil.Add.eachClauseOnce' depends on axioms: [propext]
@@ -515,6 +515,7 @@ Allowed axioms: [propext, Classical.choice, Quot.sound].
 'Codicil.Method.Whole.Examples.followed_of_solve' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Codicil.Method.Whole.Examples.interfaces_certified' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Codicil.Method.Whole.Examples.interfaces_never_kept' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Codicil.Method.Whole.Examples.interfaces_not_monotone' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Codicil.Method.Whole.Examples.interfaces_outcomes' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Codicil.Method.Whole.Examples.interfaces_rejected' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Codicil.Method.Whole.Examples.landAll_arrive' depends on axioms: [propext, Classical.choice, Quot.sound]

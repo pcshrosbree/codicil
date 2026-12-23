@@ -14,7 +14,7 @@ the standard. This module joins them: it gives the scheme the four trees, and st
 * what it is for the method to be **followed** to an end, and to be **stopped**
   (`Followed`, `Stopped`);
 * the judgment **accepted in every order**, the working choice of finding F-328 (`Accepted`),
-  and its opposite (`Rejected`).
+  and a judgment that no accepted method meets (`Rejected`).
 
 **What is given.** Beside the method, the operations on the open component of a frame, the
 program and the test for verifier-assignable-to, which the trees take, this module takes one
@@ -29,15 +29,22 @@ these is a choice that the text does not make:
 
 * The conditions that read no frame are asked of every instruction, before and apart from
   following (`Lexical`; finding F-310).
-* A frame kept at an address where no instruction is decoded is a refusal, and not nothing.
+* A frame kept at an address where no instruction starts, or where none is decoded, is a
+  refusal, and not nothing.
 * The scheme lands the arrivals of one instruction in the order in which the trees list them.
   "Every order" here means every order of the visits and every order of each such list
-  (`Reordered`).
+  (`Reordered`). A reordering fixes one order for the arrivals of the entry, and one for those of
+  each instruction at each frame: an instruction that is visited twice with the same frame has
+  its arrivals in the same order both times.
 * `Accepted` asks that following ends in some order, as well as that it is stopped in none.
   That following a method always ends is not proved, and without it "stopped in no order"
-  would hold of a method that is never finished.
-* Nothing here excludes a method that is neither `Accepted` nor `Rejected`: one whose
-  following is stopped in no order and ends in none. No such method is exhibited either.
+  would hold of a method that is never finished. So `Accepted` is not "following succeeds in
+  every order" where some order goes on without end: such an order is neither a success nor a
+  stop, and `Accepted` does not speak of it.
+* `Rejected` is not the opposite of `Accepted`. No method is both
+  (`not_accepted_and_rejected`), and nothing here excludes a method that is neither: one whose
+  following is stopped in no order and ends in none. With a rule and a component that are made
+  up, a loop whose component grows at each visit would be one; no example of it is proved here.
 
 **What is proved.** Each relation agrees with its function. Whether a map is a certificate
 does not depend on the order of the arrivals (`stable_reordered`). Where arrivals settle, in
@@ -48,8 +55,8 @@ has the kind of an object reference, the test for verifier-assignable-to is righ
 component settles (`steps_settle`). Each of the three parts asked of the component is needed
 (`settles_carry`), and the weaker condition on the program that the laws of the merge use is
 not enough (`noManagedBase_not_enough`). That following a method ends is not proved. The
-examples have a method with a certificate, which following stops in whatever order the
-instructions are visited: the two judgments are not one.
+examples have a method with a certificate that no order of the visits follows to an end with
+frames kept: every order that ends is stopped. So the two judgments are not one.
 
 **Which judgment the standard asks for** is question W of `docs/differences/method-flow.md`.
 This module states the certificate and the algorithm side by side, proves how they stand to
@@ -80,7 +87,8 @@ inductive Refusal (R : Type) where
   | clauses (failed : List Flow.Clause)
   /-- The rule of the instruction refuses. -/
   | rule (why : R)
-  /-- A frame is kept at an address where no instruction is decoded. -/
+  /-- A frame is kept at an address that is not among the instruction starts, or where no
+  instruction is decoded. -/
   | noInstruction (pc : Nat)
   deriving DecidableEq, Repr
 
@@ -90,16 +98,20 @@ def ofResult {σ : Type} : Result Flow.Clause σ → Except (Refusal R) σ
   | .fail cs => .error (.clauses cs)
 
 /-- The three functions that the scheme takes, from the trees `method`, `instruction` and
-`arrival` and the rule of each instruction. -/
+`arrival` and the rule of each instruction. The tree `instruction` and the rule are asked only at
+an address that is among the instruction starts, with the instruction decoded there, which is the
+condition under which `Codicil/Method/Flow.lean` states the tree. -/
 def steps (s : Setting X R) : Steps (Frame Ty X) (Refusal R) where
   entry := ofResult (Flow.method s.given s.carry).run
   after pc f :=
-    match s.given.decoded pc with
-    | none => .error (.noInstruction pc)
-    | some i =>
-      match s.rule pc i f with
-      | .error r => .error (.rule r)
-      | .ok fl => ofResult (Flow.instruction s.given s.carry s.program pc i f fl).run
+    if pc ∈ s.given.code.starts then
+      match s.given.decoded pc with
+      | none => .error (.noInstruction pc)
+      | some i =>
+        match s.rule pc i f with
+        | .error r => .error (.rule r)
+        | .ok fl => ofResult (Flow.instruction s.given s.carry s.program pc i f fl).run
+    else .error (.noInstruction pc)
   arrive t f o := ofResult (Flow.arrival s.given s.carry s.height s.test t f o).run
 
 /-! ## The conditions that read no frame -/

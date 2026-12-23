@@ -17,8 +17,8 @@ authors, neither of whom saw the other's. It is stated in four trees over one ty
 * `arrival`, checked for each arrival: the depth of the stack, what may be on it there, and what is
   kept where control arrives again (§III.1.8.1.3).
 
-How the four are put together to follow a method is not stated here. Two findings on it, F-327 and
-F-328, are recorded for the judgment that does so.
+How the four are put together to follow a method is not stated here: `Codicil/Method/Whole.lean`
+does that. Two findings on it, F-327 and F-328, are recorded here, and no clause cites them.
 
 **What is given.** The method is taken as decoded (`Given`): its instructions, its exception table,
 its maximum stack, its localsinit flag. The encoding of the method header and of the sections after

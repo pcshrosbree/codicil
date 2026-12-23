@@ -99,7 +99,7 @@ inductive FindingId where
 /-- Why no clause cites a finding on how a method is followed. -/
 private def following : Option String :=
   some "No clause cites this finding. It is about how the four trees are put together to follow a \
-    method, and the judgment that puts them together is not written yet."
+    method. `Codicil/Method/Whole.lean` puts them together, by definitions and not by clauses."
 
 def FindingId.info : FindingId → Finding
   | .emptyBlock =>
@@ -743,10 +743,13 @@ def FindingId.info : FindingId → Finding
       summary := "In which order are the paths followed, and does the order matter? The text names \
         none. It would not matter if the merge gave one result for every order in which three states \
         arrive. That law fails, by rules 3 and 4 of the merge. The order can decide whether the merge \
-        succeeds (`Codicil.Method.Orders.order_decides_success`), and, where every order succeeds, \
+        succeeds (`Codicil.Method.Orders.order_decides_success`), and, where two orders both succeed, \
         which state is stored (`Codicil.Method.Orders.order_decides_result`), and so whether a later \
-        use of it is accepted. It decides neither for class types, under the conditions of \
-        `Codicil.Method.classes_orders_agree`. That the kinds of two slots that meet must be the same \
+        use of it is accepted. For class types, under the conditions of \
+        `Codicil.Method.classes_orders_agree`, exchanging the last two of three arrivals decides \
+        less: if the merges succeed in one order they succeed in the other, and each slot of either \
+        result is verifier-assignable-to the same slot of the other. The other orders of three \
+        arrivals are not treated. That the kinds of two slots that meet must be the same \
         (finding F-324) does not remove the question: the types of those counterexamples are all \
         object references, which have one kind. Both authors raised this and answered alike."
       workingChoice := "A method is accepted only if following it succeeds in every order in which its \
@@ -759,10 +762,10 @@ def FindingId.info : FindingId → Finding
               reaches such that every arrival leaves the states as they are, whatever the algorithm \
               does: “ensure that a valid stack state exists for every reachable CIL instruction”. \
               This accepts more where arrivals settle, in the sense of \
-              `Codicil.Method.Follow.Settles`: an arrival that has been taken in changes nothing if \
+              `Codicil.Method.Settles`: an arrival that has been taken in changes nothing if \
               it comes again, and still changes nothing after another arrival has been taken in. \
               Following a method that succeeds then leaves such states \
-              (`Codicil.Method.Follow.runs_stable`). The arrivals of this judgment settle under \
+              (`Codicil.Method.runs_stable`). The arrivals of this judgment settle under \
               the conditions of `Codicil.Method.Whole.steps_settle`; for the open component of a \
               frame that is a condition on what a later judgment defines. Where arrivals do not \
               settle, a method can be followed in every order and have no such states."

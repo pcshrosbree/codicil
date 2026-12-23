@@ -742,12 +742,14 @@ def judgmentPage (data j : Json) : String := Id.run do
     has one list, a *tree*, for each kind of place where it is checked:\n\n"
   for t in trees do
     md := md ++ s!"- [`{S t "site"}`](#the-tree-{S t "site"}): {S t "about"}\n"
-  md := md ++ s!"\n**What is not stated yet.** This page gives the conditions at each place. It does \
-    not say how the trees are put together to follow a method: which instructions are looked at, in \
-    which order, how often an instruction is looked at again when control arrives there once more, and \
-    when the method as a whole is accepted. The library has a scheme for following a method \
-    (`Codicil/Method/Follow.lean`), which carries no reading of the standard, and nothing joins it to \
-    these trees yet. So nothing here is a verdict on a method. Findings \
+  md := md ++ s!"\n**What this page does not state.** This page gives the conditions at each place. \
+    It does not say how the trees are put together to follow a method: which instructions are looked \
+    at, in which order, how often an instruction is looked at again when control arrives there once \
+    more, and when the method as a whole is accepted. `Codicil/Method/Whole.lean` states that, over a \
+    scheme for following a method (`Codicil/Method/Follow.lean`) which carries no reading of the \
+    standard. It takes what the rule of each instruction gives as something supplied, and is not \
+    joined to the rules of this library yet. So nothing here is a verdict on a method of real \
+    instructions. Findings \
     {" and ".intercalate ((SS j "notCited").map (findingLink 1))} record the open questions.\n\n"
   md := md ++ "## Clauses\n\n"
   md := md ++ "One table for each tree, with one row for each clause (a clause is one named condition \
@@ -992,7 +994,7 @@ def indexPage (data : Json) : String := Id.run do
     of each of its instructions:\n\n"
   for j in A data "judgments" do
     md := md ++ s!"- [{S j "id"}](judgments/{S j "id"}.md): {S j "what"} How its clause trees are put \
-      together to follow a method is not stated yet.\n"
+      together to follow a method is stated in `Codicil/Method/Whole.lean`, and not on its page.\n"
   md := md ++ "\nOther indexes and reference pages:\n\n"
   md := md ++ "- [by section of the standard](by-section.md)\n"
   md := md ++ "- [by finding](by-finding.md): the open questions met in writing the rules, the \

@@ -404,15 +404,18 @@ arrivals of this judgment settle under three conditions (`steps_settle` in
 or delegate is declared to extend has the kind of an object reference; the test that is
 given for verifier-assignable-to is right; and the open component of a frame, which a
 later judgment is to define, meets three conditions of its own. The other way fails. An
-example in that module has such a map, and following it is stopped in whatever order its
-instructions are visited (`interfaces`): two interfaces that require a third meet, they
-do not merge (finding F-035), and the map keeps the third. So option 3 accepts a method
-that option 1 rejects. The rule of the instructions in the example is made up; the merge
-is the library's. The scheme also proves, under a second
-condition, which compares what instructions and arrivals do at smaller and larger frames,
-that a method with such a map is never stopped when it is followed (`runs_not_stopped`).
-It does not prove that following ends, and this merge is not known to meet that second
-condition.
+example (`interfaces` in
+[`Codicil/Method/Whole/Examples.lean`](../../Codicil/Method/Whole/Examples.lean)) has
+such a map, and no order of the visits follows it to an end with frames kept: every
+order that ends is stopped, and one is. Two interfaces that require a third meet there;
+they do not merge (finding F-035), and the map keeps the third. So option 3 accepts a
+method that option 1 rejects. The rule of the instructions in the example is made up;
+the merge is the library's. The scheme also proves, under a second condition, which
+compares what instructions and arrivals do at smaller and larger frames, that a method
+with such a map is never stopped when it is followed (`runs_not_stopped`). The same
+example shows that this merge does not meet the second condition in every program: its
+steps meet it for no relation between frames (`interfaces_not_monotone`). The scheme
+does not prove that following ends.
 
 Under option 1 an implementation that follows the algorithm in any order accepts every
 verifiable method. Under option 2 an implementation that follows one order can reject a
@@ -440,7 +443,13 @@ merge different pairs.
 
 **In the library meanwhile.** F-328 records the failed law (that the order decides
 nothing) and option 1 as the working choice. No clause of the four trees cites it: the
-judgment that puts the trees together is not written yet, and the finding says so.
+trees are put together in [`Codicil/Method/Whole.lean`](../../Codicil/Method/Whole.lean),
+by definitions and not by clauses. That module states option 1 as `Accepted`: every
+instruction obeys the conditions that are asked at every instruction, following ends in
+some order, and it is stopped in none. Where some order could go on without end,
+`Accepted` says nothing of that order, so it is not quite "succeeds in every order";
+that following a method always ends is not proved. The module also states option 3, as
+`Certified`, and proves how the two stand to each other.
 
 ### Question X. Two arrivals that the stack alone cannot tell apart (findings F-313 and F-318)
 

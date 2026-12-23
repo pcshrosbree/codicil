@@ -21,9 +21,17 @@ correctly.
 * `siblings`: a certificate exists, and following ends at a frame that a rule refuses (F-034).
 * `thrice`: the order of the arrivals of one instruction decides (F-328).
 * `single`: the smallest accepted method.
-* `never`, `climbing`, `lastWins` and `valueBases`: what `steps_settle` asks. The first three each
-  fail one of the three parts of `CarrySettles` alone, and the last fails `ObjectBases` alone. Each
-  is a method that is followed to an end with frames that are not a certificate.
+* `never`, `climbing`, `lastWins` and `valueBases`: what `steps_settle` asks of the component and of
+  the program. Of the three parts of `CarrySettles` and `ObjectBases`, the first three each fail one
+  part of `CarrySettles` and meet the rest, and the last fails `ObjectBases` and meets
+  `CarrySettles`. Each is a method that is followed to an end with frames that are not a
+  certificate.
+
+**The test of every setting here is a list** of the types above each type that the method uses.
+`testSiblings_right` proves the list that most settings share right for those types. No list is
+right for every pair of types, so `TestRight` holds of none of these settings. The theorems that the conditions of `steps_settle` are needed do not rest on these
+examples: `settles_carry` holds of every setting, and `noManagedBase_not_enough` has a test that is
+right for every pair.
 
 `decide +kernel` is used where two classes merge by rule 3, whose chains of base classes come from a
 recursion that plain `decide` does not unfold; the kernel still checks the result, and nothing
@@ -351,6 +359,16 @@ arrival comes there. -/
 example : certify diamond (diamondMap (fr [root]) ++ [(4, fr [])]) =
     [.flow (.refused (.instruction 4) (.noInstruction 4))] := by decide
 
+/-- `diamond` with the address 3 left out of the instruction starts, although an instruction is
+decoded there. -/
+def strayStart : Setting Unit String :=
+  { diamond with given := { meth meeting with code := ⟨[0, 1, 2], 4⟩ } }
+
+/-- The instruction at 3 is not asked for its arrivals: a frame kept there is refused, as it is where
+nothing is decoded. In `diamond` the same frame at 3 gives no arrivals and no refusal. -/
+example : (steps strayStart).after 3 (fr []) = .error (.noInstruction 3) ∧
+    (steps diamond).after 3 (fr []) = .ok [] := ⟨rfl, rfl⟩
+
 /-- `diamond` with a rule that refuses at 2. -/
 def refusing : Setting Unit String :=
   over (meth meeting) nothing
@@ -522,6 +540,13 @@ theorem interfaces_never_kept : ∀ k, ¬ Runs (steps interfaces) (.kept k) :=
 theorem interfaces_rejected : Rejected interfaces :=
   solve_rejected (fuel := 2) (st := interfacesStop) (by decide)
 
+/-- So the steps of this method are monotone for no relation between frames: where they are, a
+method with a certificate is never stopped (`runs_not_stopped`), and this one is. -/
+theorem interfaces_not_monotone (le : Frame Ty Unit → Frame Ty Unit → Prop) :
+    ¬ Monotone (steps interfaces) le := fun h =>
+  runs_not_stopped h interfaces_certified.2 interfacesStop
+    (runs_of_inOrder ((solve_iff_runs _ (.stopped interfacesStop)).1 ⟨2, by decide⟩))
+
 /-! ## A certificate, where following ends at a frame that a rule refuses (F-034) -/
 
 /-- `Left` and `Right` come to 2, whose rule takes what is verifier-assignable-to the interface that
@@ -655,8 +680,9 @@ example : (explored (steps (single nothing)) 6).length = 2 ∧
 /-! ## What settling needs
 
 Four methods that are followed to an end with frames that are not a certificate. In each, one part
-of `CarrySettles` fails, or `ObjectBases` does, and the rest hold: the second part in `climbing`,
-the third in `lastWins`, the first in `never`, and `ObjectBases` in `valueBases`. In `climbing` and
+of `CarrySettles` fails, or `ObjectBases` does, and the others of those four hold: the second part
+in `climbing`, the third in `lastWins`, the first in `never`, and `ObjectBases` in `valueBases`.
+`TestRight` is claimed of none of them: the test of each is a list. In `climbing` and
 `lastWins` the stacks are empty, and the component is a number: 1 comes to the meeting place by the
 instruction at 1, and 2 by the branch. -/
 

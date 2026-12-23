@@ -4553,7 +4553,7 @@ Control arrives again at an instruction that has been checked, and the merge rep
 
 **Ruling.** None yet.
 
-**Clauses.** None yet. No clause cites this finding. It is about how the four trees are put together to follow a method, and the judgment that puts them together is not written yet.
+**Clauses.** None yet. No clause cites this finding. It is about how the four trees are put together to follow a method. `Codicil/Method/Whole.lean` puts them together, by definitions and not by clauses.
 
 ## F-328
 
@@ -4561,17 +4561,17 @@ Control arrives again at an instruction that has been checked, and the merge rep
 
 **About.** §III.1.8.1.1, the paragraph beginning “The verification algorithm shall simulate all possible control flow paths” (“ensure that a valid stack state exists for every reachable CIL instruction”); §III.1.8.1.3, paragraph 2, rules 1 to 4; §III.1.8.1, paragraph 2 (“The algorithm specified here creates a minimum level for all compliant implementations of the CLI”)
 
-In which order are the paths followed, and does the order matter? The text names none. It would not matter if the merge gave one result for every order in which three states arrive. That law fails, by rules 3 and 4 of the merge. The order can decide whether the merge succeeds (`Codicil.Method.Orders.order_decides_success`), and, where every order succeeds, which state is stored (`Codicil.Method.Orders.order_decides_result`), and so whether a later use of it is accepted. It decides neither for class types, under the conditions of `Codicil.Method.classes_orders_agree`. That the kinds of two slots that meet must be the same (finding F-324) does not remove the question: the types of those counterexamples are all object references, which have one kind. Both authors raised this and answered alike.
+In which order are the paths followed, and does the order matter? The text names none. It would not matter if the merge gave one result for every order in which three states arrive. That law fails, by rules 3 and 4 of the merge. The order can decide whether the merge succeeds (`Codicil.Method.Orders.order_decides_success`), and, where two orders both succeed, which state is stored (`Codicil.Method.Orders.order_decides_result`), and so whether a later use of it is accepted. For class types, under the conditions of `Codicil.Method.classes_orders_agree`, exchanging the last two of three arrivals decides less: if the merges succeed in one order they succeed in the other, and each slot of either result is verifier-assignable-to the same slot of the other. The other orders of three arrivals are not treated. That the kinds of two slots that meet must be the same (finding F-324) does not remove the question: the types of those counterexamples are all object references, which have one kind. Both authors raised this and answered alike.
 
 **Working choice.** A method is accepted only if following it succeeds in every order in which its arrivals can be taken. The algorithm sets a minimum that every implementation accepts, whichever order it follows.
 
 **Other readings.**
 
 - A method is accepted if following it succeeds in some order. *Effect: it accepts something the working choice rejects.*
-- A method is accepted if a state can be given to each instruction that control reaches such that every arrival leaves the states as they are, whatever the algorithm does: “ensure that a valid stack state exists for every reachable CIL instruction”. This accepts more where arrivals settle, in the sense of `Codicil.Method.Follow.Settles`: an arrival that has been taken in changes nothing if it comes again, and still changes nothing after another arrival has been taken in. Following a method that succeeds then leaves such states (`Codicil.Method.Follow.runs_stable`). The arrivals of this judgment settle under the conditions of `Codicil.Method.Whole.steps_settle`; for the open component of a frame that is a condition on what a later judgment defines. Where arrivals do not settle, a method can be followed in every order and have no such states. *Effect: it accepts something the working choice rejects.*
+- A method is accepted if a state can be given to each instruction that control reaches such that every arrival leaves the states as they are, whatever the algorithm does: “ensure that a valid stack state exists for every reachable CIL instruction”. This accepts more where arrivals settle, in the sense of `Codicil.Method.Settles`: an arrival that has been taken in changes nothing if it comes again, and still changes nothing after another arrival has been taken in. Following a method that succeeds then leaves such states (`Codicil.Method.runs_stable`). The arrivals of this judgment settle under the conditions of `Codicil.Method.Whole.steps_settle`; for the open component of a frame that is a condition on what a later judgment defines. Where arrivals do not settle, a method can be followed in every order and have no such states. *Effect: it accepts something the working choice rejects.*
 - The order is a fixed one, such as the lowest address first. The text gives none. *Effect: it accepts something the working choice rejects.*
 
 **Ruling.** None yet.
 
-**Clauses.** None yet. No clause cites this finding. It is about how the four trees are put together to follow a method, and the judgment that puts them together is not written yet.
+**Clauses.** None yet. No clause cites this finding. It is about how the four trees are put together to follow a method. `Codicil/Method/Whole.lean` puts them together, by definitions and not by clauses.
 

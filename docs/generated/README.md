@@ -80,7 +80,7 @@ A clause is one named condition or step of a rule. Clauses that several rules sh
 
 A judgment on a whole method states what the standard asks of a method beyond the rule of each of its instructions:
 
-- [method-flow](judgments/method-flow.md): What the standard asks of a method beyond the rule of each of its instructions, as far as it concerns the flow of control and the evaluation stack. How its clause trees are put together to follow a method is not stated yet.
+- [method-flow](judgments/method-flow.md): What the standard asks of a method beyond the rule of each of its instructions, as far as it concerns the flow of control and the evaluation stack. How its clause trees are put together to follow a method is stated in `Codicil/Method/Whole.lean`, and not on its page.
 
 Other indexes and reference pages:
 
