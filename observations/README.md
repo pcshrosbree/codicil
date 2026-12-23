@@ -80,18 +80,23 @@ instructions the project now has a rule.
 | [OR-035](requests/OR-035.md) | F-210 | May a method return a managed pointer or a typed reference verifiably? |
 | [OR-036](requests/OR-036.md) | F-121 | May a method pointer be the operand of a branch, as a `native int` may? |
 | [OR-037](requests/OR-037.md) | F-202 | Before the base constructor is called, may `this` be tested by `brfalse` or thrown by `throw`? |
+| [OR-038](requests/OR-038.md) | F-268 and F-269 | In a call that names a value type as the class of the method, is `this` a managed pointer or the boxed value? And does the condition on `ldarg 0` bind a managed pointer? |
+| [OR-039](requests/OR-039.md) | F-023 | Is a call of an array's `Address` method verifiable, with `readonly.` or without? |
+| [OR-040](requests/OR-040.md) | F-001 | Is a call with an argument or a `this` of the wrong type invalid, or only unverifiable? |
+| [OR-041](requests/OR-041.md) | F-271 | May `call` name an instance method of an interface that has a body? |
 
 ## Findings without a request
 
 - **F-005.** Its readings give the same verdict for every method whose exception table
   §I.12.4.2.7 allows, so no valid method separates them.
-- **F-026.** No instruction written so far may carry two different prefixes under
-  either reading.
-- **F-001, F-004, F-007, F-009, F-017, F-022 and F-025.** The readings of each
+- **F-026.** A request is still to be written. Its readings differ for `tail. constrained. call`
+  of a static virtual method of an interface.
+- **F-004, F-007, F-009, F-017, F-022 and F-025.** The readings of each
   differ only in the kind of rejection, invalid or unverifiable. Requests for them are
   still to be written; they can tell the readings apart only on an implementation that
   distinguishes the two kinds.
-- **F-008, F-012, F-014, F-015 and F-016.** No clause written so far cites any of
+- **F-012.** A request is still to be written. A case needs `volatile.` before `ldsfld`.
+- **F-008, F-014, F-015 and F-016.** No clause written so far cites any of
   these findings. The index by finding says, for each, what is still to be written.
   The other readings of F-015 and F-016 have an effect that is not established; a
   request is written for such a reading once its effect has been worked out.
@@ -103,11 +108,13 @@ instructions the project now has a rule.
   readings can be written yet with instructions that have rules.
 - **The other findings of the shared definitions,** F-029 to F-050 apart from F-030
   and F-044, and F-062 to F-080. The rules for the loads and stores use the
-  definitions on types, and those for the branches use the ones on exception handling. Requests
+  definitions on types, those for the branches use the ones on exception handling, and those for
+  the calls use both. Requests
   for the findings whose readings differ on valid code are still to be written.
 - **The other findings of the loads and stores:** F-101, F-105, F-106, F-107, F-109,
   F-111, F-112, F-113, F-114, F-116, F-118 and F-119. Requests are still to be
-  written. The readings of F-101 and F-109 differ only in the kind of rejection.
+  written. The readings of F-101 and F-109 differ only in the kind of rejection. Request OR-040
+  says how its cases can be turned into cases for F-109.
   F-113 is about values and changes no verdict.
 - **The other findings of the numeric instructions,** F-122 to F-139. The case of OR-016
   bears on F-123 as well as on F-011. For the rest:
@@ -135,3 +142,10 @@ instructions the project now has a rule.
   - F-213: the rule for `ret` states no condition on it. It is for the judgment on a whole method.
   - F-219 to F-223: no clause cites them.
   - F-205 to F-207, F-209, F-212 and F-215 to F-218: requests are still to be written.
+- **The other findings of the calls and of the list of prefixes,** F-260 to F-290 without a row in the
+  index:
+  - F-260 to F-264, F-267, F-274 and F-289: requests are still to be written. The readings of each
+    differ only in the kind of rejection.
+  - F-265, F-266, F-270, F-272, F-273, F-275 to F-288 and F-290: requests are still to be written.
+- **Other readings added to findings that have a request.** F-013 now has four other readings, and
+  OR-008 has a case for one of them. F-018 has a second one, which OR-038 covers.

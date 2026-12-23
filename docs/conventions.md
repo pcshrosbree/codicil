@@ -91,16 +91,21 @@ transition diagrams name the operands without typing them.
   unverifiable. The Description's "the type of value shall match the type of the
   local variable" does not say at which level of type, so it creates no separate
   validity condition.
-- `call` with an argument that is not verifier-assignable-to its parameter is
-  unverifiable. The Correctness paragraph of `call` asks for "the correct number and
-  type of arguments", but, like "shall match" for `stloc`, it does not say at which
-  level of type or by what relation, so no validity condition can be stated from it.
-  Table III.9, which would mark some such calls invalid, is informative, and
-  informative text is not used to make code invalid. This is a place where the rules
-  state less than the first sentence of C-1 would allow: finding F-001 records the
-  requirement that is left unstated, for `call` and `callvirt`, and the reading under
-  which such a call would be invalid. Finding F-027 records the same two things for
-  `ldind`: its rule has no clause of validity for "in a manner consistent with the type of the
+- `call` and `callvirt` with an argument that is not verifier-assignable-to its parameter are
+  invalid, with one exception: a native int, or an unmanaged pointer, for a parameter of
+  managed pointer type is correct and unverifiable. The same holds of the `this` pointer. This is
+  the working choice of finding F-001. The Correctness paragraphs ask for "the correct number and
+  type of arguments", in the words of `call`, and name that one case as correct besides. Until the
+  batch that wrote these rules, the working choice was that the paragraphs do not say by what
+  relation the type is judged, so that no validity condition can be stated from them, and such a
+  call was unverifiable. Table III.9, which marks some such calls invalid, is informative, and
+  informative text is not used to make code invalid. The question awaits the maintainer's decision
+  ([`differences/calls-prefixes.md`](differences/calls-prefixes.md), question R).
+- After `constrained.`, a value in the place of `this` that is no managed pointer makes the call
+  invalid: the Description names the type. A managed pointer to another type makes it
+  unverifiable. This is finding F-025. The clauses are `callvirt.pointer` and `callvirt.pointsTo`.
+- `ldind` is a place where the rules state less than the first sentence of C-1 would allow
+  (finding F-027): its rule has no clause of validity for "in a manner consistent with the type of the
   pointer". The two authors who drafted that rule each made the sentence a condition of
   validity, over different relations
   ([`differences/objects.md`](differences/objects.md)).
@@ -109,9 +114,8 @@ transition diagrams name the operands without typing them.
   correct and unverifiable. This is the working choice of finding F-109. The Correctness
   paragraph of `starg` says: "In addition to the stores allowed by Verified CIL, Correct
   CIL also allows a native int to be stored as a byref (&)". The working choice reads
-  that sentence as the complete list of correct stores. **This is the opposite of the
-  choice on `call` and `callvirt` in the item above,** although the sentence for
-  `callvirt` opens in the same way as the one for `starg`. C-1 does not settle which
+  that sentence as the complete list of correct stores. The rules for `call` and `callvirt`
+  read their parallel sentences in the same way. C-1 does not settle whether that
   is right. It says that a Correctness paragraph can make an instruction invalid. It
   does not say whether this sentence names every correct store, or only adds one. The
   two findings, F-001 and F-109, are to be ruled on together
@@ -151,8 +155,10 @@ managed pointer type), F-121 (a method pointer as an operand of a numeric instru
 F-129 (a value whose type is a generic parameter, as such an operand), F-147 (`isinst` of a
 type that no object has), F-157 (the address of a field whose type is a managed pointer
 type), F-201 (a value type or a typed reference as the operand of `brfalse`, `brtrue` or `switch`),
-F-204 (an `int64` or a managed pointer as the operand of `brtrue`) and F-207 (an operand of `switch`
-that is no integer). Before convention C-2 the working choices disagreed: F-003 accepted the repeated prefix, and F-007 rejected
+F-204 (an `int64` or a managed pointer as the operand of `brtrue`), F-207 (an operand of `switch`
+that is no integer), F-261 (a flag of `no.` that the standard does not define), F-280 (`callvirt` of a
+static method) and F-283 (`constrained.` with a type that is neither a reference type, nor a value type,
+nor a generic parameter). Before convention C-2 the working choices disagreed: F-003 accepted the repeated prefix, and F-007 rejected
 the unlisted operand type.
 
 **The question.** When the standard neither permits nor forbids a use, does the
@@ -199,14 +205,27 @@ for `leave`. C-2 gives no ground for rejecting `leave`.
   branches on two operands (`beq`, `bne.un`, and `bge`, `bgt`, `ble` and `blt` with their `.un` forms).
 - F-003 changed: a repeated prefix is invalid. The clause `volatile_repeat` used to
   record that a repeated `volatile.` prefix is accepted. In its place is now a
-  condition, `prefixes.once.volatile`, that the prefix appears only once. The text already leans
+  condition, `prefixes.once.volatile`, that the prefix appears only once. Each of the other five
+  prefixes has the like. The text already leans
   this way: §III.2.6 says the prefix "shall immediately precede" one of the listed
   instructions, and names only `unaligned.` as a prefix it may be combined with.
   Because the text leans one way, F-003 is recorded as ambiguous, not as silent. C-2
   still applies, because the sources do not say what a prefix that appears twice on
   one instruction means.
 - F-026: two different prefixes on one instruction are invalid unless the standard
-  says that they can be combined. The clause is `prefixes.together`.
+  says that they can be combined. The clause is `prefixes.together`. One of the two authors who
+  drafted the rule doubts that C-2 is needed: the word "immediately" may forbid the other pairs by
+  itself. The answer is the same.
+- F-261: a byte after `no.` with a bit that names none of the three checks is invalid. The clause is
+  `prefixes.flags`.
+- F-280: `callvirt` of a static method is invalid. The section says that a `this` pointer is always
+  required, and does not say what the instruction does without one. The clause is
+  `callvirt.takesThis`.
+- F-283: `constrained. callvirt` with an unmanaged pointer type or a method pointer type is invalid.
+  The section gives the prefix a meaning for a reference type and for a value type only, and works
+  for a generic parameter as for what it stands for. The clause is `callvirt.domain`. C-2 does not
+  reach a typed reference: the sources say what the prefix does with one, and only the condition of
+  verification cannot be met. That use is unverifiable, by `callvirt.boxed`.
 - F-065: a protected block or a handler region of length 0 is invalid. This
   application is a shared definition, `Exceptions.NonEmpty`, which no rule uses yet.
   The clause of the first rule that uses it will cite the finding too.
@@ -344,5 +363,7 @@ F-129, which apply C-2. The findings of the instructions on objects and addresse
 F-175, are of these classes too, with seven exceptions: F-141, F-149 and F-160 apply C-1,
 F-147 and F-157 apply C-2, and F-165 and F-167 apply C-3. The findings of the branches and the other
 transfers of control, F-200 to F-223, are of these classes too, with six exceptions: F-203, F-209 and
-F-214 apply C-1, and F-201, F-204 and F-207 apply C-2. [The index by
+F-214 apply C-1, and F-201, F-204 and F-207 apply C-2. The findings of the calls and of the list of
+prefixes, F-260 to F-290, are of these classes too, with three exceptions: F-261, F-280 and F-283
+apply C-2. [The index by
 finding](generated/by-finding.md) gives each finding.

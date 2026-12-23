@@ -257,9 +257,14 @@ by Verified CIL, Correct CIL also allows a native int to be passed as a byref (&
 sentence for `callvirt` opens in nearly the same words as the one for `starg`. The
 sentence for `call` opens in different words.
 
-The library keeps both working choices for now. The rule for `starg` follows F-109,
-because both authors read it so. F-001 stays as it is until the batch that writes
+The library kept both working choices when this page was written. The rule for `starg` follows
+F-109, because both authors read it so. F-001 stayed as it was until the batch that writes
 `call`. Finding F-109 says that the two should be ruled on together.
+
+**Since then (2026-12-22),** that batch has been reconciled, and the working choice of F-001 has
+changed. It is now the same reading as that of F-109: a wrong argument makes a call invalid, with
+the same exception for a `native int`. Whether the two are to stay so awaits the maintainer's decision
+([the batch `calls-prefixes`](calls-prefixes.md), question R).
 
 ## Part 2. Differences of scope, with the resolution
 

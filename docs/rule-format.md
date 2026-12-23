@@ -15,13 +15,13 @@
 > clauses fail, the verdict, the executable checker, and the proofs that these agree
 > are all defined **once**, for every rule. An author writes a clause table, a rule
 > of about seven lines and its *shape* (the rule's lines with the conditions and the
-> result left out), and no proof that the checker agrees with the rule. Four worked
-> rule families show the format, one of them for a prefix that changes what its
-> instruction requires. **Status: the design was approved by the maintainer on
+> result left out), and no proof that the checker agrees with the rule. The format was
+> first shown on worked rules, each by one author. Rules reconciled from the drafts of two
+> authors have since replaced them all but one, `ldloc`. **Status: the design was approved by the maintainer on
 > 2026-12-20, with changes required before the rules for the first slice of
 > instructions are written.** Those changes have now been made, one of them only in
 > part, and the maintainer approved them on 2026-12-20. The three conditions that the
-> maintainer set for writing those rules are met, and five of six batches of them are
+> maintainer set for writing those rules are met, and all six batches of them are
 > written ([`process.md`](process.md), section 7). Section 14 gives the decisions and says
 > where each change is.
 
@@ -41,8 +41,9 @@ generated with it. Every family, clause, finding, ruling and cited
 section has an identifier that does not depend on the page, such as `leave`,
 `callvirt.calls.method`, `F-006`, `R-001` and `III.3.19`; this document names clauses by
 these identifiers.
-The definitions that decide which rule applies to an instruction with prefixes are
-in `Codicil/Instr.lean`.
+What the standard asks of the prefixes on an instruction is one rule on the list of them, in
+`Codicil/Groups/Prefixes.lean`. `Codicil/Instr.lean` puts its lines in front of an instruction's
+rule (section 8).
 
 The first version of this proposal wrote every failure rule and every agreement proof
 by hand. It is kept in the repository's history and compared in section 12.
@@ -235,18 +236,16 @@ document, in passages that no rule written so far reads. F-032 has two: they hav
 worked out for the loads and stores, and change nothing there. No clause may cite a finding
 that has such a reading. When a rule first needs the finding, the effect is worked
 out in the same batch, and until it is the build fails
-(`cited_findings_have_established_effects`). The other reading of F-026 keeps the
-effect "accepts more": it would accept two different prefixes on one instruction,
-although none of the instructions written so far may carry two different prefixes
-even then, and its text says so.
+(`cited_findings_have_established_effects`).
 
 **Working choices are carried by clauses.** A clause whose statement depends on a
 finding cites the finding among its sources. A choice to reject is a `requires`
 clause: `prefixes.once.volatile` makes a repeated `volatile.` prefix invalid, and cites
 F-003, whose working choice applies convention C-2. A choice to accept may be carried
-by a `requires` clause that states less than its sources do: `callvirt.this` cites
-F-018, whose working choice is that the rule has no condition about value types. A choice to accept can
-also be an `allows` clause, which always holds; no worked rule has one at present. The
+by a `requires` clause that states less than its sources do: `call.argument0` cites
+F-269, whose working choice is that the condition does not bind a managed pointer to a value type. A
+choice to accept can also be an `allows` clause, which always holds: `callvirt.nonVirtual` says that the
+method need not be virtual, and cites F-019 and F-018. The
 index by finding lists, for each finding, the clauses that cite it. A finding that no
 clause cites yet says why.
 
@@ -287,7 +286,9 @@ of F-111, a managed pointer may not be copied into a local variable. The other s
 findings of the shared definitions that the clause on verifier-assignable-to cites: F-011,
 F-037, F-044, F-045, F-047, F-049 and F-051. Each has a reading that rejects some store the
 rule accepts. An accepted `leave` rests on F-020, F-066, F-005, F-077 and F-217. An
-accepted `volatile. ldind.i4` rests on five. F-027 is there for the same kind of reason as for
+accepted `volatile. ldind.i4` rests on eight. Three are findings on the prefixes: F-012, whether
+the diagram of `volatile.` is a condition, and F-265 and F-266, which are about `unaligned.`. The clause
+that says that these prefixes change nothing cites all three. Of the other five, F-027 is there for the same kind of reason as for
 `stloc`. F-011, F-037 and F-122 are about how types are read, and F-145 is about a pointer past
 the end of an object or an array. Each has a reading that rejects some code that the working
 choice accepts. What an acceptance rests on is computed clause by clause, so these findings are
@@ -322,7 +323,7 @@ the Lean line that states it, and then the rule as written and the definitions i
 found by following the rule's own references. Each group page lists the definitions
 its lines use. [`generated/definitions.md`](generated/definitions.md) prints each of
 these definitions as it is written. Among them are the definitions in
-`Codicil/Instr.lean` that give the conditions of the prefix lines; the page of the
+`Codicil/Groups/Prefixes.lean` that give the conditions of the prefix lines; the page of the
 prefix group lists them. A *shared definition*, such as `binaryTable`, is also recorded
 with the places in the sources it is written from, and the same page lists those
 places. A shared definition may also record the findings its statement depends on,
@@ -331,9 +332,10 @@ definitions of the types, the type relations, the merge and exception handling, 
 two blind authors drafted, are recorded in this way. The rules for the loads and stores
 use those on the types and the type relations. The rules for the numeric instructions use
 those on the types. The rules for the instructions on objects and addresses use those on the
-types and the type relations. The rules for the branches and the other transfers of control use
-those on exception handling, and `ret` uses those on the types and the type relations. No rule yet
-uses the merge.
+types and the type relations, and so do those for `call` and `callvirt`. The rules for the branches
+and the other transfers of control use those on exception handling, and `ret` uses those on the types
+and the type relations. The rules for `call` and `callvirt` use those on exception handling too, for a
+call after `tail.`. No rule yet uses the merge.
 A declaration added to them afterwards, to carry out a decision of the maintainer, is
 recorded as written by one author, and its entry on the definitions page says so.
 
@@ -353,34 +355,42 @@ An instruction and its prefixes are one instruction (§III.1.7.1), so a rule's s
 is the list of prefixes together with the operation.
 
 What the standard asks of the list of prefixes is stated once, in
-`Codicil/Groups/Prefixes.lean`, as clauses with sources: each prefix stands on an
-instruction it may precede (`prefixes.permitted.volatile`,
-`prefixes.permitted.constrained`), no prefix is repeated (`prefixes.once.volatile`,
-`prefixes.once.constrained`), and two different prefixes stand together only where the
-standard says they can be combined, in an order it allows (`prefixes.together`). The
-rule for a prefixed instruction, in `Codicil/Instr.lean`, begins with these lines.
+`Codicil/Groups/Prefixes.lean`, as clauses with sources. It is a rule on the list, for the six
+prefixes of the first slice: `constrained.`, `no.`, `readonly.`, `tail.`, `unaligned.` and
+`volatile.`. Its clauses say that:
+
+- each prefix stands on an instruction it may precede (`prefixes.permitted.volatile`, and so for each);
+- no prefix is repeated (`prefixes.once.volatile`, and so for each);
+- two different prefixes stand together only where the standard says they can be combined
+  (`prefixes.together`);
+- the operands are right: `constrained.` names a type (`prefixes.thisType`), and the flags of `no.`
+  (`prefixes.flags`) and the alignment (`prefixes.alignment`) are ones that the standard defines;
+- `no.` is never verifiable (`prefixes.noVerifiable`);
+- `no.`, `unaligned.` and `volatile.` change nothing else (`prefixes.transparent`, a note).
+
+The function `Prefixes.lines` puts these lines in front of any rule. Their shape is the same
+whatever prefixes are present: the line of a prefix that is absent holds trivially. With no prefix
+the lines ask nothing, which is proved (`lines_nil`). The rule for a prefixed instruction, in
+`Codicil/Instr.lean`, begins with these lines.
 
 On the order of prefixes the standard says one thing: `unaligned.` and `volatile.` can
 be combined in either order (§III.2.6). No line reads the order in which prefixes
-stand. Each reads only how often a prefix appears, and the line for two different
-prefixes asks whether the standard says that the two can be combined. It does not say
-so of `volatile.` and `constrained.`, the two prefixes written, so no question of order
-arises yet.
-Finding F-026 records what the standard leaves unsaid about other pairs and their
-order.
+stand. It is proved that the lines on repetition and combination allow the empty list, one prefix, and
+those two in either order, and nothing else (`arranged_iff`). Finding F-026 records what the
+standard leaves unsaid about other pairs and their order.
 
-There are two kinds of prefix, and one of each is worked.
+There are two kinds of prefix.
 
-**A prefix that leaves the instruction as it is: `volatile.`** It adds lines in front
-of that instruction's rule: a condition on what follows it, a condition that it
-appears only once, and a note, `prefixes.transparent`, that the instruction is
-otherwise unchanged. The second condition makes a repeated prefix invalid; it cites
-F-003, whose working choice applies convention C-2.
+**A prefix that leaves the instruction as it is: `volatile.`, `unaligned.` and `no.`** It adds its
+conditions in front of the instruction's rule, and the rule itself does not know of it.
 
-**A prefix that changes what the instruction requires: `constrained.`** The prefixed
-instruction has a rule of its own, with its own clauses and five that it shares with
-`callvirt`. It is not the rule for `callvirt` with lines added, because the two ask
-different things of the same stack:
+**A prefix that changes what the instruction requires or gives: `constrained.`, `tail.` and
+`readonly.`** The rule on the list gives a record of these (`Prefixes.Prefixed`), and the rules for
+`call` and `callvirt` take the record as an input. For `constrained.` the record says whether the
+prefix is there and, apart from that, which type its operand names. If the operand names no type, the
+instruction is invalid, and a condition that asks only for the prefix is still tested. A condition that
+depends on a prefix is an ordinary clause of the call, and holds trivially without the prefix. So
+`constrained. callvirt` has no rule of its own, although it asks something else of the same stack:
 
 | | `callvirt method` | `constrained. thisType callvirt method` |
 |---|---|---|
@@ -388,40 +398,40 @@ different things of the same stack:
 | what it must be | of a type verifier-assignable-to the method's `this` type | a managed pointer to thisType |
 | the further condition | none | boxed thisType is verifier-assignable-to the type the method belongs to |
 
-From `Codicil/Families/Constrained.lean`:
+Where thisType is a reference type, the type itself takes the place of its boxed form. Where the
+signature gives an explicit type for `this`, that type takes the place of the class.
+
+From `Codicil/Families/Callvirt.lean`:
 
 ```lean
-  .test Clause.this (VerifierAssignableTo (boxed thisType) m.owner) <|
-  .bind Clause.stack (popCall m.params.length s.stack) fun (ptr, args, rest) =>
-  argsLine Clause.calls VerifierAssignableTo args m.params <|
-  .bind Clause.ptrByref (pointee ptr) fun pointedTo =>
-  .test Clause.ptrType (pointedTo = thisType) <|
+  .test Clause.subclass (∀ t ∈ pre.thisType, ∀ u ∈ comparedWith m.val, boxable t = true →
+    VerifierIn p rd (compared nullable m.val.owner t) u) <|
+  stackLines Clause.calls p rd pre m.val s.stack argumentIsUninitThis (d m).shared fun q =>
+  .test Clause.notUninit (thisIsUninitThis = false) <|
+  .test Clause.pointer
+    (pre.constrained.isSome = true → ∀ a ∈ q.this, (points a).isSome = true) <|
+  .test Clause.pointsTo (∀ t ∈ pre.thisType, ∀ v ∈ q.this.bind points,
+    verificationIn rd v = verificationIn rd t) <|
 ```
 
 In this excerpt, each condition stands below only the `bind` lines whose values it
-reads. The condition on boxed thisType reads neither the stack nor ptr, so it comes
-first in this excerpt, and its failure is reported whatever the stack holds.
-`argsLine` places the clause on the arguments, which is written once in
-`Codicil/Groups/Calls.lean` and used by `callvirt` as well.
+reads. The condition on boxed thisType does not read the stack, so it comes
+first, and its failure is reported whatever the stack holds.
+`stackLines` places the shared clauses that find the values and test them. They are written once in
+`Codicil/Groups/Calls.lean` and used by `call` as well.
 
-The examples use one method, with the same two items on top of the stack: a managed
-pointer to a value type, under an `int32`. There, `callvirt` is rejected as
-unverifiable by `callvirt.this`, and `constrained. callvirt` is accepted.
+The examples in `Codicil/Instr.lean` use one method, with the same two items on top of the stack: a
+managed pointer to a value type, under an `int32`. There `callvirt` alone is invalid, by
+`callvirt.calls.thisCorrect`, and `constrained. callvirt` is accepted. They also check that
+`prefixes.permitted.constrained` fails for `constrained. ldloc.0`, that
+`prefixes.once.constrained` fails for a doubled prefix, that `prefixes.together` fails, with
+`prefixes.permitted.volatile`, for `constrained. volatile. callvirt`, and that the other order gives the
+same result.
 
-Which operation a prefix may stand on, and how prefixes combine, are ordinary clauses
-of the prefix lines: `prefixes.permitted.constrained` requires that the instruction be
-a `callvirt`, and fails for `constrained. ldloc.0`; `prefixes.once.constrained` fails for a
-doubled prefix; and `prefixes.together` fails, with `prefixes.permitted.volatile`, for
-`constrained. volatile. callvirt`. The examples in `Codicil/Instr.lean` check each of
-these, and that `volatile. constrained. callvirt` gives the same result.
-
-Still to be written in the same two ways:
-
-- the prefixes `readonly.` and `tail.`, which change what the instruction produces or
-  where control goes;
-- the prefixes `unaligned.` and `no.`;
-- the joint restrictions, which are clauses over the whole list of prefixes, such as
-  §III.2.6 allowing `volatile.` on `ldsfld` and `stsfld` but not `unaligned.`.
+`Codicil/Instr.lean` states the rule for a prefixed instruction for two operations, `ldloc` and
+`leave`. The lines stand in front of the rules of `ldind`, `stfld`, `call` and `callvirt` there in
+examples. One definition for every instruction of the slice is still to be written, and the pages of
+the families that may have a prefix list that as an open point.
 
 ## 9. Instruction variants and encodings
 
@@ -452,13 +462,12 @@ As theorems, checked whenever the library is built:
   - `crossVerdict` (section 5);
 - in `Codicil/Registry.lean`, across the library:
   - the lists of clauses and of findings hold every identifier there is
-    (`every_clause_listed`, `every_finding_listed`), except four identifiers of `call`
-    that name no clause; so the checks below, which run over those lists, are about
+    (`every_clause_listed`, `every_finding_listed`); so the checks below, which run over those lists, are about
     every clause and every finding;
   - family names are distinct (`family_names_distinct`);
   - every clause stands on a line of some family's rule or is one of the clauses of
     the prefix lines (`every_clause_has_a_line`);
-  - every clause of the prefix lines stands on one of them
+  - every clause of the rule on the list of prefixes stands on a line of that rule
     (`every_prefix_clause_has_a_line`);
   - with the prefix lines in front, any rule is well kinded exactly when it is
     without them (`prefix_lines_well_kinded`);
@@ -511,9 +520,9 @@ results are reported with each delivery.
 
 ## 11. What the examples show
 
-Each family's module ends with examples that run the checker on a toy type system,
-or, for `leave`, on small exception tables, with each example checked by Lean's
-kernel. The examples in `Codicil/Instr.lean` do the same for instructions with
+Each family's module ends with examples that run the checker, each checked by Lean's
+kernel. Those of `ldloc` use a toy type system. Those of the reconciled rules use the library's own
+types, or small exception tables. The examples in `Codicil/Instr.lean` do the same for instructions with
 prefixes. The examples show that the checker computes and what its answers look like.
 They are **tested, not proved** to be right: a passing example shows only that the
 checker agrees with what the example's author expected.
@@ -535,23 +544,16 @@ checks on its form, and examples; and, where a condition needs one, a new predic
 table, written twice with a proof that the two forms agree. No failure rules, and no
 proof that the checker agrees with a rule.
 
-## 13. Limits of the worked rules
+## 13. Limits of the rules
 
-- **Placeholder types.** The worked rules take the verification types and the type
-  relations as a parameter. The definitions of both now exist, under `Codicil/Types/`,
-  drafted by two blind authors and reconciled, and the worked rules do not use them
-  yet. The rule for `leave` is no longer a worked rule: it is reconciled from two authors'
-  drafts, and uses the definitions under `Codicil/Exceptions/`.
-- **`call` is partial.** It covers the "typical use" of §III.3.19, items (a) to (e).
-  Constructors, `tail.`, the restriction on calling a non-final virtual method, and
-  calls to virtual static methods, which the augments document adds, are not
-  covered. Nor is the sentence "If the target method is global (defined
-  outside of any type), then the method shall be static": the description of a method
-  that the rules read does not say whether it is global.
-- **`call` and `callvirt` state no type condition of validity.** Their Correctness
-  paragraphs ask for arguments of the correct type in general words. The rules state
-  only the verifiability conditions; finding F-001 records why, and the other reading.
-  The rule for `ldind`, which is reconciled and no longer a worked rule, likewise states no
+This section lists what the rules leave out or leave open. One worked rule is left, `ldloc`. The
+points below are about the rules for the calls and the prefixes, unless they say otherwise.
+
+- **Placeholder types.** The rule for `ldloc` takes the types as a parameter. The definitions of the
+  types and their relations are under `Codicil/Types/`, and the reconciled rules use them.
+- **A wrong argument.** The rules for `call` and `callvirt` make an argument of the wrong type
+  invalid, with one exception. Finding F-001 records the question and the other readings, and it
+  awaits the maintainer's decision. The rule for `ldind` states no
   condition of validity for "in a manner consistent with the type of the pointer". Finding
   F-027 records the question and the other readings, and the clauses `ldind.reference` and
   `ldind.assignable` cite it. `ldind` also has no clause for the alignment of the address, which
@@ -560,39 +562,26 @@ proof that the checker agrees with a rule.
   virtual.** Partition II says that `callvirt` "shall not be used with unboxed value
   types" (finding F-018), and §I.12.4.1.3 says that the method token "shall refer to a
   virtual method on a class that is a direct ancestor of the class of the first
-  argument" (finding F-019). The worked rule follows §III.4.2 in both cases.
-- **Accessibility is one fact about the method.** The rules read whether the method is
-  accessible from the call site as given. For family access, §I.8.5.3.2 adds a
-  requirement for verifiable code on the item the member is accessed through, and
-  the rules do not pass that item on.
-- **The state is only the stack.** Constructors need to know whether `this` is
-  initialised; the virtual-call restriction needs to know that a stack item is the
-  `this` argument. [`shared-conditions.md`](shared-conditions.md) lists what the state
+  argument" (finding F-019). The rule follows §III.4.2 in both cases.
+- **Accessibility is one fact about the method.** The rules read whether visibility and
+  accessibility allow the call, as given. For family access, §I.8.5.3.2 adds a
+  requirement for verifiable code on the item the member is accessed through. The input does not
+  include it, and no clause states it (finding F-287).
+- **The state is only the stack.** A call needs to know whether a value is an uninitialized
+  `this`, and the condition on a call of a virtual method needs to know that `this` is the
+  result of `ldarg.0`. The rules take these facts as inputs.
+  [`shared-conditions.md`](shared-conditions.md) lists what the state
   must carry besides the stack.
-- **Controlled-mutability managed pointers.** §III.1.8.1.2.2 allows them only in
-  certain operand positions. The placeholder types do not tell such a pointer from
-  another managed pointer, so the rules for `call`, `callvirt` and
-  `constrained. callvirt` state no such condition.
-- **`leave` within a filter or handler.** The rule follows §I.12.4.2.8.2.8 alone, and
+- **`leave` within a filter or handler.** On where a `leave` may go, the rule follows §I.12.4.2.8.2.8 alone, and
   accepts a `leave` within a filter, a fault handler or a finally handler when its
   target is within the same region. The descriptions of `endfilter` and `endfinally`
   call such a `leave` not valid (finding F-020).
 - **`maxstack`** is to be checked in the whole-method judgment (§III.1.7.4), as
   approved in section 14. Each family page says so. That judgment is not written yet.
-- **Two prefixes only**, `volatile.` and `constrained.` (section 8).
-- **`constrained.` covers the `callvirt` form only.** The augments document also
-  allows the prefix on `call` and `ldftn`, for a virtual static method of an
-  interface. Those forms are not written. Until they are, the worked rules reject
-  `constrained. call`, which is wrong for such a method, and `constrained. ldftn`
-  cannot be written at all, since `ldftn` is not among the worked instructions. The
-  clause `prefixes.permitted.constrained` cites the augment and records, as data, what
-  it leaves out and why; the generated page prints it beside the clause.
-- **"A managed pointer to thisType" is tested as equality of types.** With the
-  placeholder types, `constrained.ptrType` asks that the type ptr points to be the
-  same type as thisType; finding F-024 records the question. Whether §III.2.1 means
-  identity of types, identity of verification types, or the standard's
-  pointer-element-compatible-with relation is to be settled when the type definitions
-  are written.
+- **The prefixes of the first slice only.** `constrained.` may also stand on `ldftn`, `tail.` on
+  `calli`, and `readonly.` on `ldelema`. These instructions are not in the slice. The clause
+  `prefixes.permitted.constrained`, for example, records as data what it leaves out, and the
+  generated page prints it beside the clause.
 - **The blind authors see one worked family, `ldloc`.** Every worked instruction is in
   the first slice of instructions to be drafted. The two authors are given the format
   as `authoring/FORMAT.md` states it, the conventions in force and the `ldloc` family,
@@ -664,20 +653,17 @@ with them made.
   or it is a choice where the sources are silent. The list of rulings is generated
   from them, as [`RULINGS.md`](../RULINGS.md) at the root of the repository.
 - *Shared clauses: made.* A named group of clauses may be shared by several rules.
-  `Codicil/Groups/Calls.lean` holds five clauses that `callvirt` and
-  `constrained. callvirt` both use, so the latter does not restate them; `call` uses
-  one of them. `WithGroup`, in `Codicil/Source.lean`, gives a finding of a group one
+  `Codicil/Groups/Calls.lean` holds the nineteen clauses that `call` and `callvirt` share, so
+  neither restates them. `WithGroup`, in `Codicil/Source.lean`, gives a finding of a group one
   identifier whichever family cites it.
   [`shared-conditions.md`](shared-conditions.md) lists the conditions of the standard
   that bear on every instruction or on a class of instructions, and says where each
   will be written.
 - *Prefixes: made.* The treatment of the list of prefixes is stated once, as clauses
-  with sources, in `Codicil/Groups/Prefixes.lean`, for the two prefixes written: which
-  instruction each may precede, that none is repeated, and which two may stand
-  together, in an order the standard allows (section 8). No line reads the order in
-  which prefixes stand: the standard does not say that `volatile.` and `constrained.`
-  can be combined, so the rules reject the two together, in either order, and no
-  question of order arises.
+  with sources, in `Codicil/Groups/Prefixes.lean`, for the six prefixes of the first slice: which
+  instruction each may precede, that none is repeated, which two may stand
+  together, and what their operands may be (section 8). No line reads the order in
+  which prefixes stand: the one pair that the standard allows may stand in either order.
 - *Exception entries: made.* "Associated" is defined once, in
   `Codicil/Exceptions/Regions.lean`, from the two sides: `Block.associatedProtected`, the
   protected block of a handler, and `AssociatedCatchOrFiltered`, the handlers of a protected
@@ -705,10 +691,9 @@ with them made.
 - *Helper definitions in two forms: made in part.* Decision 1 keeps "written twice and
   proved to agree" for every named predicate, table or function that a rule's
   condition uses and that is more than a lookup of input data. The operand type tables and the functions `popN` and `popCall` now have
-  their second form and its proof (section 7). `volatileAllowed` and
-  `constrainedCallvirt?` are replaced by `Op.volatileMayPrecede`,
-  `Op.constrainedMayPrecede` and `Instr.base`, in `Codicil/Instr.lean`, which are each
-  written once. So are, among others, `thisCount` and
-  `arity` in the rule for `call`, and `Fits`, on the offset of a branch, which the rule for
-  `leave` uses too. The library does not record whether each of these is more than a lookup
-  of input data.
+  their second form and its proof (section 7). So have the definitions of the rules for the calls and
+  for the list of prefixes that say which instruction a prefix may precede (`MayPrecede` and
+  `mayPrecede`), what type `this` has (`ThisSig` and `thisSig`), what a call takes from the stack
+  (`Pops` and `pop`) and what it pushes (`Pushed` and `pushed`). `Fits`, on the offset of a
+  branch, which the rule for `leave` uses too, is written once. The library does not record, of a
+  definition that is written once, whether it is more than a lookup of input data.

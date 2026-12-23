@@ -61,7 +61,7 @@ what is fixed for the method.
 | A controlled-mutability managed pointer is used only in the ways the standard lists. | §III.1.8.1.2.2: "All other operations (including stobj, stind.*, initobj, and mkrefany) are invalid."; §III.2.3: "must obey the verifier rules given in (2) of" that subclause | invalid. §III.2.3 calls the list verifier rules. §III.1.8 says that verification tests the requirements for correct CIL as well, so that name gives no other verdict. | In the verification types and their relations; and a clause in each rule that takes a managed pointer. |
 | A local variable is used with one type. | §I.12.3.2: "a particular slot shall be used in a type consistent way" | shall | In a group of clauses shared by the rules that read or write a local. |
 | In a constructor, an uninitialised `this` is used only to load and store fields. The constructor does not return unless a constructor for the base class, or a different constructor of the object's class, has been called. | §III.1.8.1.4: "No operations can be performed on an uninitialized this except for storing into and"; "An object constructor shall not return unless a constructor for the base class or a different"; "shall treat the this pointer as uninitialized unless the base class constructor has been" called | a rule of "the verification algorithm"; shall for the return. The sentence on returning names two constructors and the sentence on when `this` is uninitialised names one; the clauses will keep the two apart. | In a group of clauses shared by every rule that takes `this`, and by `ret`. It reads state that the library does not yet have (section 3). |
-| The arguments of a call are verifier-assignable-to the parameter types. A call to a method that returns a managed pointer is not verifiable. | §III.1.6: "In Verified CLI the validity of implicit argument coercion"; §III.1.8.1.2.1: "calls upon such methods are not" verifiable | not verifiable | In `Codicil/Groups/Calls.lean`, as now. Findings F-001 and F-023 are about these two conditions. |
+| The arguments of a call are verifier-assignable-to the parameter types. A call to a method that returns a managed pointer is not verifiable. | §III.1.6: "In Verified CLI the validity of implicit argument coercion"; §III.1.8.1.2.1: "calls upon such methods are not" verifiable | not verifiable. For the arguments, a second clause makes a type that is not correct invalid (finding F-001). | In `Codicil/Groups/Calls.lean`, as now. Findings F-001 and F-023 are about these two conditions. |
 | No arithmetic on pointers, and no reading of memory through an unmanaged pointer. | §III.1.1.5: "None of these operations is allowed in verifiable code.", said of the arithmetic on pointers that the section lists; §III.1.1.5.1: "Verifiable code cannot use unmanaged pointers to reference memory." | not verifiable | In the tables, where the cell is shaded, and in the rules that dereference a pointer. |
 | A managed pointer is not stored in a static variable or an array element, nor in a field other than an instance field of a byref-like type. | §III.1.1.5.2: "Managed pointers cannot be stored in static variables, array elements, or fields of" objects or value types. The augments document, "Ref Fields", amends §I.8.2.1.1 to allow managed pointer types for "instance fields of byref-like types"; it does not reword the sentence of §III.1.1.5.2. | cannot. The amended §I.8.2.1.1 and the sentence of §III.1.1.5.2 disagree about such fields. Finding F-158 records that for `stfld`; the working choice is that a field which may have such a type may be stored to. | In the type definitions, and in the rules of the instructions that store. |
 | A prefix is followed by an instruction it may precede. | §III.2: "It is not valid CIL to have a prefix without" | not valid | In `Codicil/Groups/Prefixes.lean`, as now. |
@@ -143,7 +143,9 @@ carry it, so they take two marks as input (§III.1.8.1.4):
 The rules for the numeric instructions and for the instructions on objects and addresses take
 marks of the same kind, for the operands that may be an uninitialized `this`. The rule for
 `newobj` also takes the second as input, for a delegate made by `ldftn`: whether the target is
-argument 0 and the method neither stores to argument 0 nor takes its address.
+argument 0 and the method neither stores to argument 0 nor takes its address. The rules for `call` and
+`callvirt` take two marks, for an argument and for the `this` pointer, and the rule for `call` takes
+the second as input too.
 
 The judgment on a whole method, which is not written yet, is to supply them. What these
 instructions may do with an uninitialized `this` stays open under a working choice, by the
@@ -201,9 +203,10 @@ current frame." (§III.2.4).
   that reads the field may have to be edited.
 - **The verification types will carry what section 3.2 lists.**
 - **Each family is given the fixed inputs its rule reads**, from section 3.3, as a
-  record of lookups. The worked rules do this now. When the judgments on a whole method
+  record of lookups. The rules do this now. When the judgments on a whole method
   are written, one record for the method will supply them.
-- **Four more groups of shared clauses are planned**, beside the two that exist (calls
-  and prefixes): access to a local; use of `this` in a constructor; the target of a
-  branch; and the rules of exception handling for the source and the targets of every
-  instruction.
+- **Two groups of shared clauses exist,** for the calls and for the prefixes. Two more were
+  planned, for access to a local and for the use of `this` in a constructor, and are not written:
+  each rule has clauses of its own for these. Two others were planned, for the target of a branch
+  and for the rules of exception handling. Shared definitions took their place, which the clauses
+  of each rule read (section 2.1).

@@ -28,6 +28,7 @@ page of its own under `docs/differences/`.
 | `numeric` | [the rules for nine families of arithmetic, comparison and conversion instructions](docs/differences/numeric.md) | D: a method pointer as an operand (F-121). E: whether the box of Table III.4 for two object references admits `cgt.un` (F-134). | Reconciled. D and E await the maintainer's decision. |
 | `objects` | [the rules for thirteen families of instructions on objects, fields, arrays and addresses](docs/differences/objects.md) | G: a load, a store or an initialization wider than the location (F-144, F-027). H: a store to an init-only field (F-161). J: `newobj` of a constructor of an abstract class (F-165). K: a delegate made by `ldftn` for a virtual method (F-167). | Reconciled. G, H, J and K await the maintainer's decision. |
 | `branches` | [the rules for twenty families of branches and other transfers of control](docs/differences/branches.md) | L: the operand of `brtrue` (F-204). | Reconciled. L awaits the maintainer's decision. |
+| `calls-prefixes` | [the rules for `call` and `callvirt`, and the rule on the list of prefixes](docs/differences/calls-prefixes.md) | N: the type of `this` for a method of a value type (F-268, F-269). Q: a call of an array's `Address` method (F-023). R: the verdict of an argument or a `this` of the wrong type (F-001, with F-109). | Reconciled. N, Q and R await the maintainer's decision. |
 
 ## The maintainer's decisions
 

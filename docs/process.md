@@ -15,8 +15,9 @@
 > shared definitions, have been written this way; their differences are in
 > [`DIFFERENCES.md`](../DIFFERENCES.md), with the maintainer's decision on each. The reading
 > is committed before anyone observes what an implementation does, and those who write
-> the rules never make the observations. The worked rules in the repository today,
-> which show the format, each had one author.
+> the rules never make the observations. The six batches of rules for the first slice of
+> instructions have been written in the same way (section 7). One worked rule is left in the
+> repository, `ldloc`, which shows the format and had one author.
 
 The [charter](../CHARTER.md), section 5, states the principles. This page gives the
 procedure. Where a step has not been carried out yet, it says so.
@@ -120,7 +121,8 @@ a list of prefixes, and the worked rules for `call` and `callvirt` and for the p
 `constrained.` and `volatile.` are in no author's folder. Of the findings of those worked rules, the files
 these authors are given name one, F-013: the definitions on types say that it is a
 question about what the prefix `constrained.` does with a reference type. They do not
-give its working choice.
+give its working choice. The rules reconciled from these authors' drafts have replaced those worked
+rules ([the differences](differences/calls-prefixes.md), Part 8).
 [`scripts/author_copy.py`](../scripts/author_copy.py) builds the folder from the
 manifest and writes a record of every file in it with its SHA-256.
 
@@ -364,8 +366,8 @@ specification library. Work on it starts when the first batch of rules for the f
 slice has been reconciled and the maintainer says so. It ships with milestone 2.
 
 **The batches of the first slice.** The rules for the first slice are to be drafted
-in six batches, each by two authors as in section 2. Five have been drafted and reconciled: all
-but `calls-prefixes`. The
+in six batches, each by two authors as in section 2. All six have been drafted and
+reconciled. The
 maintainer decided on 2026-12-20 that the batches may start once three things are
 true:
 
@@ -416,9 +418,13 @@ true:
    maintainer's decision. As with `loads-stores`, the rule for an instruction with its prefixes
    does not yet include these families.
 6. `calls-prefixes`: `call`, `callvirt` and the prefixes `constrained.`, `no.`,
-   `readonly.`, `tail.`, `unaligned.` and `volatile.`.
+   `readonly.`, `tail.`, `unaligned.` and `volatile.`. **Drafted and reconciled:**
+   [the differences](differences/calls-prefixes.md). Three questions of reading await the
+   maintainer's decision. The prefixes have one rule, on the list of them. The rule for an
+   instruction with its prefixes puts its lines in front of `ldloc` and `leave`, and does not yet
+   include the other families.
 
-Each batch is reconciled as those five were (section 3), and its questions of
+Each batch was reconciled as section 3 says, and its questions of
 reading go to the maintainer. A later batch does not wait for the answers unless it
 depends on one.
 
