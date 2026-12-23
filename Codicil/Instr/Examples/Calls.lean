@@ -46,6 +46,12 @@ example : run [] (.call 19) [left, .null] (d := onThis) = leaves [.null] := by d
 example : (run [] (.call 19) [left] receiverMark (d := onThis)).failed = [.call .chain] := by decide
 example : run [] (.call 21) [left] receiverMark (d := onThis) = leaves [] := by decide
 
+-- call of a constructor, on an object of its class. `newobj` takes the same token (`Objects.lean`). On an
+-- uninitialized `this`, a constructor of a class that is not the base class of the calling method's is rejected.
+example : run [] (.call 5) [right, .null] (d := onThis) = leaves [.null] := by decide
+example : (run [] (.call 5) [right] receiverMark (d := onThis)).failed = [.call .chain] := by decide
+example : run [] (.call 21) [left] (d := onThis) = leaves [] := by decide
+
 /-- The `this` pointer is the result of ldarg.0. -/
 def onArgument0 : Facts := { F with receiverIsArgument0 := true }
 

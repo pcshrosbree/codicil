@@ -162,7 +162,7 @@ example : run [] .throw [left, .null] belowMark = leavesMethod := by decide
 
 /-- The exception table of the examples of `rethrow`: a catch handler over 2 to 9, for a protected block over 0
 and 1. -/
-def withCatch : Method := { M with table := Rethrow.Examples.table }
+def withCatch : Method := { M with table := catchingLeft Rethrow.Examples.table }
 
 -- In the catch handler, and in the protected block.
 example : run [] .rethrow [] (method := withCatch) (pc := 2) = leavesMethod := by decide
@@ -186,7 +186,7 @@ example : run [] .endfilter [int32] (method := { withFilter with nextOf := (· +
 
 /-- The exception table of the examples of `endfinally`: a finally handler over 2 to 6, with a protected block at
 3 within it. -/
-def withinFinally : Method := { M with table := Endfinally.Examples.table }
+def withinFinally : Method := { M with table := catchingLeft Endfinally.Examples.table }
 
 example : run [] .endfinally [] (method := withinFinally) (pc := 2) = leavesMethod := by decide
 example : (run [] .endfinally [] (method := withinFinally) (pc := 3)).failed = [.endfinally .innermost] := by

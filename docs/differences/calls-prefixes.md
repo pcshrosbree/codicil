@@ -762,8 +762,8 @@ changed one at a time. The library was built after each change.
 | what the calls share, `Codicil/Groups/Calls.lean` | none; those of the two families | 47 | 47 |
 | `call` | 123 | 24 | 24 |
 | `callvirt` | 92 | 17 | 17 |
-| `Codicil/Instr.lean`, with its examples in `Codicil/Instr/Examples/` | 277 | 4 | 4 |
-| **All** | **563** | **148** | **148** |
+| `Codicil/Instr.lean`, with its examples in `Codicil/Instr/Examples/` | 292 | 4 | 4 |
+| **All** | **578** | **148** | **148** |
 
 For 48 of the changes a theorem ties the helper to its second form, and would have failed first. Its proof
 was set aside for the test, so that only the examples decided. Every change was undone.

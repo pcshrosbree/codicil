@@ -92,7 +92,9 @@ def attemptEach (judge : Ty → Ty → Fact) :
   | x :: xs, y :: ys =>
     (attempt p rd fuel (judge x y)).bind fun d => (attemptEach judge xs ys).map fun ds => (d, ds)
 
-/-- The decisions for a constructor, the instructions before it and a stack. -/
+/-- The decisions for a constructor, the instructions before it and a stack. The comparison of signatures is asked
+for wherever the instructions before load a function, although the rule reads it for a delegate's constructor
+only: the type of the decisions names it for any constructor. -/
 def attemptCtor (c : Objects.Ctor) (seq : Newobj.Sequence) (invoke : Newobj.Signature)
     (stack : List Ty) : Attempt (Newobj.Decisions p rd c seq invoke stack) :=
   (attemptEach p rd fuel (Objects.verifies rd) (Newobj.taken p c stack)

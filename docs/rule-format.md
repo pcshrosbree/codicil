@@ -426,9 +426,9 @@ first, and its failure is reported whatever the stack holds.
 `stackLines` places the shared clauses that find the values and test them. They are written once in
 `Codicil/Groups/Calls.lean` and used by `call` as well.
 
-The examples in `Codicil/Instr/Examples/Prefixes.lean` call one method, with the same two items on top of the
-stack: a managed pointer to a value type, under an `int32`. There `callvirt` alone is invalid, by
-`callvirt.calls.thisCorrect`, and `constrained. callvirt` is accepted. They also check that
+The examples of `callvirt` in `Codicil/Instr/Examples/Prefixes.lean` call one method, with the same two items on
+the stack: a managed pointer to a value type, under an `int32`. There `callvirt` alone is invalid, by
+`callvirt.calls.thisCorrect`, and `constrained. callvirt` is accepted. The examples of that module also check that
 `prefixes.permitted.constrained` fails for `constrained. ldloc.0`, that
 `prefixes.once.constrained` fails for a doubled prefix, that `prefixes.together` fails, with
 `prefixes.permitted.volatile`, for `constrained. volatile. callvirt`, and that the other order of these two gives the
@@ -442,12 +442,17 @@ tries to find them, with the procedure of `Codicil/Types/Decide.lean`. Where tha
 settle a judgment, the judgment is given back, which is not a refusal of the instruction. The examples in
 `Codicil/Instr/Examples/` run every family through this rule. They are a test, and not a proof, that each
 family's rule is given its own arguments: Lean checks only the types of those arguments. To see what the
-examples notice, 928 changes were made to the rule one at a time and undone: two arguments of one type
-exchanged, a field of one of the two records put in place of another of its type, an argument replaced by a
-fixed value. An example noticed 866 and Lean refused 49. The other 13 cannot be noticed by any example:
-twelve exchange two marks that a rule reads in one condition, and one gives `conv` another reading, on which
-its forms do not depend. After the first run three examples were added for three changes that had not been
-noticed, and only the changes that had not been noticed were run again.
+examples notice, 928 changes were made one at a time and undone, in one run over all of them, when the rule was
+first stated over the whole slice and with the examples of that time: two arguments of one type exchanged, a field of one of the two records put in place of another
+of its type, an argument replaced by a fixed or a shifted value. An example noticed 866, and Lean refused 49 for
+their types. The other 13 cannot be noticed by any example. Twelve exchange two marks for an uninitialized `this`
+that a rule reads alike, in one condition: the marks on the two operands of `add`, `sub`, `mul`, `and`, `or`,
+`xor`, `shl`, `ceq`, `beq` and `bne.un`, those on the value and the address of `stind`, and those on the value and
+the array of `stelem`. One gives `conv` another reading, on which the types that its forms name do not depend. The
+changes were made in three definitions of `Codicil/Instr.lean`: `opRule`, which gives each family's rule its
+arguments, and `Method.site` and `Method.caller`, which put together what a branch and a call read. They were not
+made in `OpDecisions`, the type of the decisions that each rule takes, nor in `Op.follower`, the name of each
+operation's family for the lines on the prefixes.
 
 ## 9. Instruction variants and encodings
 
