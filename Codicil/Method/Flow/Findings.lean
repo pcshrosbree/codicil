@@ -762,10 +762,10 @@ def FindingId.info : FindingId → Finding
               `Codicil.Method.Follow.Settles`: an arrival that has been taken in changes nothing if \
               it comes again, and still changes nothing after another arrival has been taken in. \
               Following a method that succeeds then leaves such states \
-              (`Codicil.Method.Follow.runs_stable`). That the arrivals of this judgment settle is \
-              not proved here, and for the open component of a frame it is a condition on what a \
-              later judgment defines. Where arrivals do not settle, a method can be followed in \
-              every order and have no such states."
+              (`Codicil.Method.Follow.runs_stable`). The arrivals of this judgment settle under \
+              the conditions of `Codicil.Method.Whole.steps_settle`; for the open component of a \
+              frame that is a condition on what a later judgment defines. Where arrivals do not \
+              settle, a method can be followed in every order and have no such states."
             effect := .acceptsMore }
         , { reading := "The order is a fixed one, such as the lowest address first. The text gives \
               none."

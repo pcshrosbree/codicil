@@ -398,8 +398,17 @@ that the scheme of [`Codicil/Method/Follow.lean`](../../Codicil/Method/Follow.le
 *settling*: an arrival that has been taken in changes nothing if it comes again, and
 still changes nothing after another arrival has been taken in. Where arrivals settle, a
 successful run in any order leaves a map that every arrival leaves unchanged
-(`runs_stable`), so a method accepted under option 2 is accepted under option 3. That the
-arrivals of this judgment settle is not proved yet. The scheme also proves, under a second
+(`runs_stable`), so a method accepted under option 2 is accepted under option 3. The
+arrivals of this judgment settle under three conditions (`steps_settle` in
+[`Codicil/Method/Whole.lean`](../../Codicil/Method/Whole.lean)): every type that a class
+or delegate is declared to extend has the kind of an object reference; the test that is
+given for verifier-assignable-to is right; and the open component of a frame, which a
+later judgment is to define, meets three conditions of its own. The other way fails. An
+example in that module has such a map, and following it is stopped in whatever order its
+instructions are visited (`interfaces`): two interfaces that require a third meet, they
+do not merge (finding F-035), and the map keeps the third. So option 3 accepts a method
+that option 1 rejects. The rule of the instructions in the example is made up; the merge
+is the library's. The scheme also proves, under a second
 condition, which compares what instructions and arrivals do at smaller and larger frames,
 that a method with such a map is never stopped when it is followed (`runs_not_stopped`).
 It does not prove that following ends, and this merge is not known to meet that second

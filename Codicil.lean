@@ -117,4 +117,6 @@ import Codicil.Method.Flow.Findings
 import Codicil.Method.Flow.Definitions
 import Codicil.Method.Flow
 import Codicil.Method.Flow.Examples
+import Codicil.Method.Whole
+import Codicil.Method.Whole.Examples
 import Codicil.Registry

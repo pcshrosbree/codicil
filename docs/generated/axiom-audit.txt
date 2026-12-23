@@ -1,11 +1,11 @@
 Codicil audit
 Lean 4.37.1
 
-Declarations checked: 16962 (7149 theorems, compiler-generated ones included).
-Source files scanned: 121.
+Declarations checked: 17456 (7397 theorems, compiler-generated ones included).
+Source files scanned: 123.
 Allowed axioms: [propext, Classical.choice, Quot.sound].
 
-#print axioms, for each of the 1167 theorems written in the source:
+#print axioms, for each of the 1242 theorems written in the source:
 
 'Codicil.Add.crossVerdict' depends on axioms: [propext]
 'Codicil.Add.eachClauseOnce' depends on axioms: [propext]
@@ -504,6 +504,81 @@ Allowed axioms: [propext, Classical.choice, Quot.sound].
 'Codicil.Method.Outcome.answer_inj' does not depend on any axioms
 'Codicil.Method.Settles.again' does not depend on any axioms
 'Codicil.Method.Settles.later' does not depend on any axioms
+'Codicil.Method.Whole.CarrySettles.again' does not depend on any axioms
+'Codicil.Method.Whole.CarrySettles.first' does not depend on any axioms
+'Codicil.Method.Whole.CarrySettles.later' does not depend on any axioms
+'Codicil.Method.Whole.Examples.accepted_of_orders' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Codicil.Method.Whole.Examples.climbing_unsettled' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Codicil.Method.Whole.Examples.diamond_accepted' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Codicil.Method.Whole.Examples.diamond_followed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Codicil.Method.Whole.Examples.diamond_solve' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Codicil.Method.Whole.Examples.followed_of_solve' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Codicil.Method.Whole.Examples.interfaces_certified' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Codicil.Method.Whole.Examples.interfaces_never_kept' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Codicil.Method.Whole.Examples.interfaces_outcomes' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Codicil.Method.Whole.Examples.interfaces_rejected' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Codicil.Method.Whole.Examples.landAll_arrive' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Codicil.Method.Whole.Examples.lastWins_unsettled' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Codicil.Method.Whole.Examples.mem_inserts' depends on axioms: [propext, Quot.sound]
+'Codicil.Method.Whole.Examples.mem_orders' depends on axioms: [propext, Quot.sound]
+'Codicil.Method.Whole.Examples.never_unsettled' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Codicil.Method.Whole.Examples.noLocalsInit_solve' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Codicil.Method.Whole.Examples.not_stopped_within' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Codicil.Method.Whole.Examples.outcomes_within' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Codicil.Method.Whole.Examples.siblings_certified' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Codicil.Method.Whole.Examples.siblings_outcomes' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Codicil.Method.Whole.Examples.siblings_rejected' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Codicil.Method.Whole.Examples.single_accepted' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Codicil.Method.Whole.Examples.testSiblings_right' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Codicil.Method.Whole.Examples.thriceExchanged_reordered' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Codicil.Method.Whole.Examples.thrice_followed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Codicil.Method.Whole.Examples.thrice_one_outcome' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Codicil.Method.Whole.Examples.thrice_rejected' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Codicil.Method.Whole.Examples.unreached_rejected' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Codicil.Method.Whole.Examples.unreached_solve' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Codicil.Method.Whole.Examples.valueBases_unsettled' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Codicil.Method.Whole.ObjectBases.noManagedBase' depends on axioms: [propext, Classical.choice]
+'Codicil.Method.Whole.Reordered.after' does not depend on any axioms
+'Codicil.Method.Whole.Reordered.afterRefused' does not depend on any axioms
+'Codicil.Method.Whole.Reordered.arrive' does not depend on any axioms
+'Codicil.Method.Whole.Reordered.entry' does not depend on any axioms
+'Codicil.Method.Whole.Reordered.entryRefused' does not depend on any axioms
+'Codicil.Method.Whole.Reordered.refl' does not depend on any axioms
+'Codicil.Method.Whole.Reordered.symm' does not depend on any axioms
+'Codicil.Method.Whole.ValueBase.closedLeft' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Codicil.Method.Whole.ValueBase.closedRight' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Codicil.Method.Whole.ValueBase.merged' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Codicil.Method.Whole.ValueBase.noManagedBase' depends on axioms: [propext, Classical.choice]
+'Codicil.Method.Whole.ValueBase.not_settles' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Codicil.Method.Whole.accepted_certified' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Codicil.Method.Whole.arrive_empty' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Codicil.Method.Whole.arrive_ok_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Codicil.Method.Whole.certified_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Codicil.Method.Whole.certified_iff_certify' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Codicil.Method.Whole.closest_kind' depends on axioms: [propext, Classical.choice]
+'Codicil.Method.Whole.directBase_kind' depends on axioms: [propext, Classical.choice]
+'Codicil.Method.Whole.first_needed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Codicil.Method.Whole.followed_certified' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Codicil.Method.Whole.lexical_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Codicil.Method.Whole.lexical_iff_faults' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Codicil.Method.Whole.mem_certify' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Codicil.Method.Whole.mem_lexicalFaults' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Codicil.Method.Whole.merge_kind' depends on axioms: [propext, Classical.choice]
+'Codicil.Method.Whole.noManagedBase_not_enough' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Codicil.Method.Whole.not_accepted_and_rejected' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Codicil.Method.Whole.objectType_kind' depends on axioms: [propext, Classical.choice]
+'Codicil.Method.Whole.sameKinds_iff_map' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Codicil.Method.Whole.settles_carry' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Codicil.Method.Whole.settles_reordered' does not depend on any axioms
+'Codicil.Method.Whole.solve_certified' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Codicil.Method.Whole.solve_lexical' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Codicil.Method.Whole.solve_of_solveChecked' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Codicil.Method.Whole.solve_rejected' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Codicil.Method.Whole.stable_of_reordered' depends on axioms: [propext]
+'Codicil.Method.Whole.stable_reordered' depends on axioms: [propext]
+'Codicil.Method.Whole.stackMerge_kinds' depends on axioms: [propext, Classical.choice]
+'Codicil.Method.Whole.stackMerge_length' depends on axioms: [propext, Classical.choice]
+'Codicil.Method.Whole.steps_settle' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Codicil.Method.anyOrder_of_inOrder' does not depend on any axioms
 'Codicil.Method.checkFrom_of_faulty' depends on axioms: [propext, Quot.sound]
 'Codicil.Method.check_mem' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -1175,7 +1250,7 @@ Allowed axioms: [propext, Classical.choice, Quot.sound].
 'Codicil.step_ok_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Codicil.step_total' depends on axioms: [propext, Classical.choice, Quot.sound]
 
-Generated by the Lean compiler and listed in ALLOWED.md (341):
+Generated by the Lean compiler and listed in ALLOWED.md (352):
 
   Codicil.Add.Clause.ctorIdx: constructor index, with a compiled replacement
   Codicil.Add.Clause.ctorIdx._impl: the compiled replacement of a constructor index, unsafe
@@ -1351,6 +1426,17 @@ Generated by the Lean compiler and listed in ALLOWED.md (341):
   Codicil.Method.Outcome.ctorIdx._impl: the compiled replacement of a constructor index, unsafe
   Codicil.Method.Stop.ctorIdx: constructor index, with a compiled replacement
   Codicil.Method.Stop.ctorIdx._impl: the compiled replacement of a constructor index, unsafe
+  Codicil.Method.Whole.CertificateFault.ctorIdx: constructor index, with a compiled replacement
+  Codicil.Method.Whole.CertificateFault.ctorIdx._impl: the compiled replacement of a constructor index, unsafe
+  Codicil.Method.Whole.Examples.explore._unsafe_rec: the compiled copy of a recursive definition, partial
+  Codicil.Method.Whole.Examples.inserts._unsafe_rec: the compiled copy of a recursive definition, partial
+  Codicil.Method.Whole.Examples.orders._unsafe_rec: the compiled copy of a recursive definition, partial
+  Codicil.Method.Whole.LexicalFault.ctorIdx: constructor index, with a compiled replacement
+  Codicil.Method.Whole.LexicalFault.ctorIdx._impl: the compiled replacement of a constructor index, unsafe
+  Codicil.Method.Whole.Refusal.ctorIdx: constructor index, with a compiled replacement
+  Codicil.Method.Whole.Refusal.ctorIdx._impl: the compiled replacement of a constructor index, unsafe
+  Codicil.Method.Whole.Solved.ctorIdx: constructor index, with a compiled replacement
+  Codicil.Method.Whole.Solved.ctorIdx._impl: the compiled replacement of a constructor index, unsafe
   Codicil.Method.iterate._unsafe_rec: the compiled copy of a recursive definition, partial
   Codicil.Method.landAll._unsafe_rec: the compiled copy of a recursive definition, partial
   Codicil.Method.storeAll._unsafe_rec: the compiled copy of a recursive definition, partial

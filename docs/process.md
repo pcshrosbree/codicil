@@ -616,10 +616,20 @@ depends on one.
 **The judgments on a whole method** come after the rules. The first, the batch
 `method-flow`, is drafted and reconciled: [the differences](differences/method-flow.md).
 Five questions of reading are before the maintainer, and the library follows a working
-choice on each meanwhile. Three things are not written yet: the judgment that follows a
-method with these trees from its entry, for which the certificate checker and the solver
-of milestone 3 are made; what the open component of a frame holds, which a later batch
-is to state; and a case that is a whole method, for the driver.
+choice on each meanwhile. The lead then wrote the judgment that follows a method with
+these trees from its entry, with the certificate checker and the solver of milestone 3
+([`Codicil/Method/Whole.lean`](../Codicil/Method/Whole.lean)): the lead wrote the
+definitions and the statements of the theorems, and an assistant, an AI model that the
+lead directed, wrote the proofs and the examples. One statement of the lead's was false;
+the assistant proved that, and the statement was changed. No blind authors drafted this
+module. It reads the standard through the four trees only, and its header lists what it
+chooses beyond them: choices that the text does not make, on which the maintainer has
+not been asked to decide except where a question of the differences page covers one. It
+takes what the rule of each instruction gives as something supplied, so it is not yet a
+verdict on a method of real instructions. Three things are not written yet: the joining
+of that judgment to the rule for an instruction; what the open component of a frame
+holds, which a later batch is to state; and a case that is a whole method, for the
+driver.
 
 **Milestone releases.** Three milestones are planned:
 
