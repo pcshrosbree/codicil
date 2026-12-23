@@ -19,9 +19,16 @@ a native int or an unmanaged pointer where a managed pointer is asked for. Any o
 second is correct and unverifiable (finding F-001). A controlled-mutability managed pointer counts as an
 ordinary one as `this`, and is no correct argument.
 
-**`tail.`** has six conditions, each stated once here. Two of them read neither the method nor the
+**`tail.`** has five conditions here, each stated once. Two of them read neither the method nor the
 stack, and stand above the line that finds the method; the one on the return type reads the method, and
-stands below it; three read the values taken from the stack.
+stands below it; two read the values taken from the stack. A sixth, that no pointer into the frame is
+passed, is a condition of correct CIL that no clause states, since the state does not say where a pointer
+points (finding F-274).
+
+**`constrained.`** may stand on the instruction with an operand that names no type. That is invalid, by the
+rule on the list of prefixes. A condition that depends only on the prefix is then tested as with any
+operand, and one that reads the type is not. The conditions of an ordinary call on `this` are not applied
+after the prefix, whatever its operand names.
 
 **The value pushed** is the intermediate type of the return type. After `readonly.` a managed pointer
 is pushed as a controlled-mutability one.
@@ -57,6 +64,10 @@ inductive FindingId where
 private def staticAmended : Place :=
   .augment "Static Interface Methods" "II.15.2 Static, Instance and Virtual Methods (page 177)"
     .II [15, 2]
+
+/-- The heading of the augments document on default interface methods, for family access. -/
+private def familyAmended : Place :=
+  .augment "Default Interface Methods" "Proposed specification change" .I [8, 5, 3, 2]
 
 private def byrefLikeAmended : Place :=
   .augment "Ref Fields" "I.8.2.1.1 Managed pointers and related types" .I [8, 2, 1, 1]
@@ -109,8 +120,12 @@ def FindingId.info : FindingId → Finding
         , { reading := "Author 2's: the call is invalid where the two types are of different kinds, \
               as the categories of Table III.9 have them, such as an int64 for an int32. Where the \
               kinds are the same and the types are not related, such as an object of another class, \
-              it is unverifiable."
-            effect := .verdictOnly }
+              it is unverifiable. The kinds are compared for every argument, also for one that is \
+              verifier-assignable-to its parameter. So this reading rejects a boxed generic \
+              parameter for a parameter whose type is its constraint, where the constraint is no \
+              type of objects: itself a generic parameter (finding F-040), or a type such as int8, if \
+              a constraint may be one (finding F-031). The working choice accepts it."
+            effect := .rejectsMore }
         , { reading := "Table III.9 governs as printed. Every box of its row for a parameter of \
               typed reference type is marked as invalid, so that a typed reference cannot be passed \
               as an argument. Finding F-112 has the same question for starg. This reading also \
@@ -679,22 +694,37 @@ def FindingId.info : FindingId → Finding
       kind := .silent
       about :=
         [ std .III [2, 1] "Description, the three cases of thisType"
+        , std .III [2, 1] "Verifiability, sentence 3"
         , .augment "ByRefLike types in generics" "III.2.1" .III [2, 1]
-        , std .I [8, 2, 4] "the list of boxable types" ]
+        , byrefLikeAmended
+        , std .I [8, 2, 4] "the list of boxable types"
+        , std .II [23, 2, 14] "the grammar of TypeSpecBlob" ]
       summary := "The section says what constrained. callvirt does where thisType is a reference type \
-        and where it is a value type, which may have to be boxed. A typed reference is a value type \
-        that has no boxed form (ruling R-002 on finding F-033), and a managed or an unmanaged pointer \
-        type is neither. The augments document adds that an exception is thrown where thisType is \
-        byref-like and does not implement the method. Author 2 raised this. Author 1's draft has no \
-        condition."
-      workingChoice := "thisType is a reference type, a value type that can be boxed, or a generic \
-        parameter. Any other use is not defined, and is invalid. A byref-like type is not rejected: \
-        what the augments document describes is an exception when the program runs."
+        and where it is a value type. Two sorts of type raise a question. A token can name an \
+        unmanaged pointer type or a method pointer type (§II.23.2.14), and they are neither. And a \
+        typed reference is a value type that has no boxed form (ruling R-002 on finding F-033). For a \
+        value type that implements the method the section says that \"ptr is passed unmodified as the \
+        ‘this’ pointer to a call of method implemented by thisType\". The augments document, by which \
+        typed references \"are byref-like types\", adds that an exception is thrown where thisType is \
+        byref-like and does not implement the method. But the condition of verification, that \"a \
+        boxed thisType must be a subclass of the class which method belongs to\", cannot be stated of \
+        a type with no boxed form. Author 2 raised this, and makes every such use invalid. Author 1's \
+        draft has no condition."
+      workingChoice := "thisType is a reference type, a value type or a generic parameter. The use of \
+        any other type is not defined, and is invalid: convention C-2 is applied to these types only. \
+        Which types count as reference types is finding F-036. A typed reference is unverifiable: the \
+        sources say what the prefix does with one, and the condition of verification is not met. \
+        Another byref-like type is not rejected: what the augments document describes is an exception \
+        when the program runs."
       convention := some .C2
       alternatives :=
         [ { reading := "A typed reference is accepted for a method that it implements itself, since \
-              nothing is boxed then."
+              nothing is boxed then. The type itself is compared with the class that the method \
+              belongs to, and the two are the same."
             effect := .acceptsMore }
+        , { reading := "The use of a typed reference is not defined either, and is invalid. This is \
+              author 2's verdict, and was the working choice when these rules were first reconciled."
+            effect := .verdictOnly }
         , { reading := "A byref-like type is rejected where the exception is possible."
             effect := .rejectsMore } ] }
   | .beginInvoke =>
@@ -750,13 +780,21 @@ def FindingId.info : FindingId → Finding
       kind := .ambiguous
       about :=
         [ std .I [8, 5, 3] "whole section"
+        , std .I [8, 5, 3, 2] "the item on family access"
+        , familyAmended
         , std .III [3, 19] "Verifiability, item (d), and Exceptions"
         , std .III [4, 2] "Verifiability, item (d)" ]
       summary := "Is \"the method is accessible from the call site\" a condition on visibility and \
         accessibility alone, or also on the permissions of the caller? And is a call that breaks it \
-        invalid? Author 2 raised this. Author 1's draft answers alike, without a finding."
-      workingChoice := "On visibility and accessibility alone, which can be read from the metadata. A \
-        call that breaks it is unverifiable, as its place in the two lists says."
+        invalid? For family access §I.8.5.3.2 has \"an additional requirement\" for verifiable code, \
+        \"that can require a runtime check: the reference shall be made through an item whose exact \
+        type supports the exact type of the referent\". Author 2 raised this. Author 1's draft answers alike, without a finding."
+      workingChoice := "On visibility and accessibility alone, which can be read from the metadata. For \
+        family access that is whether the type that holds the call supports the type of the member: \
+        it inherits from it or, as the augments document adds, implements it as an interface. A \
+        call that breaks it is unverifiable, as its place in the two lists says. The additional \
+        requirement on the item is not part of the input, and no clause states it. It needs the type \
+        that the calling method belongs to, and is left to the judgment on a whole method."
       alternatives :=
         [ { reading := "The security demands of §I.8.5.3 are part of it, and a call is verifiable only \
               if the caller is known to have the permissions."
@@ -863,7 +901,8 @@ structure Callee where
   isVirtual : Bool := false
   isFinal : Bool := false
   isAbstract : Bool := false
-  /-- It is accessible from the site of the instruction (§I.8.5.3). -/
+  /-- Its visibility and accessibility allow a use from the site of the instruction (§I.8.5.3). For family
+  access the additional requirement of §I.8.5.3.2 on the item it is called through is not included. -/
   accessible : Bool := true
   /-- The return type is a byref-like type other than the typed reference, or a generic parameter that
   allows byref-like types. -/
@@ -1169,8 +1208,13 @@ def Clause.info : Clause → ClauseInfo Cited
         [ call "Verifiability, item (d)"
         , callvirt "Verifiability, item (d)"
         , .text (std .I [8, 5, 3] "whole section")
+        , .text (std .I [8, 5, 3, 2] "the item on family access")
+        , .text familyAmended
         , .finding (.own .access) ]
-      leftOut := some "What makes a method accessible (§I.8.5.3) is input." }
+      leftOut := some "Whether visibility and accessibility allow the call is input. For family access \
+        §I.8.5.3.2 asks more of verifiable code: \"the reference shall be made through an item whose \
+        exact type supports the exact type of the referent\". That is not part of the input, and is \
+        not tested. It is left to the judgment on a whole method." }
   | .address =>
     { kind := requires invalid
       text := "after readonly., the method is the Address method of an array type"
@@ -1306,8 +1350,8 @@ instance : Clauses Clause Cited where
 /-! ## The decisions -/
 
 /-- The decisions that the shared lines need, for the method found: assignable-to for the return types,
-if `tail.` is there; verifier-assignable-to for `this`, unless `constrained.` is there, and for each
-argument. -/
+if `tail.` is there; verifier-assignable-to for `this`, unless `constrained.` is there, whatever its
+operand names, and for each argument. -/
 structure Decisions (p : Program) (rd : Reading) (pre : Prefixed) (m : Callee) (returns : Ty)
     (stack : List Ty) where
   result : pre.tail = true → Decidable (Holds p rd (.assign m.ret returns))

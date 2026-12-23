@@ -17,8 +17,9 @@ instruction with `no.` is not verifiable. Every line is a test, so every conditi
 reported.
 
 **What it gives.** A record (`Prefixed`) of what the rules for `call` and `callvirt` read: whether
-`tail.` and `readonly.` stand there, and the type that the operand of `constrained.` names; and the
-flags of `no.`, which no rule reads. What `tail.`, `constrained.` and `readonly.` then ask of a call is
+`tail.` and `readonly.` stand there, whether `constrained.` does, and the type that its operand names.
+That the prefix is there is kept apart from what its operand names: if the operand names no type, a
+condition that asks only for the prefix is still tested. What `tail.`, `constrained.` and `readonly.` then ask of a call is
 stated in those rules, and so is the condition that the method called with `readonly.` is the `Address`
 method of an array, since that is a fact about the method named.
 
@@ -256,10 +257,13 @@ def FindingId.info : FindingId → Finding
         is for the instruction that follows."
       alternatives :=
         [ { reading := "The word governs: with unaligned. the address is an unmanaged pointer or a \
-              native int, and a managed pointer is rejected."
+              native int, and a managed pointer is rejected, such as the address of an int32 local \
+              for ldind.i4. So is an object for stfld."
             effect := .rejectsMore }
         , { reading := "The sign governs: with unaligned. the address is a managed pointer or a \
-              native int, and an unmanaged pointer that is kept as a type of its own is rejected."
+              native int. An object is then rejected for stfld, although §III.4.28 lets obj be \
+              \"an O\" and lets the prefix stand there. An unmanaged pointer that is kept as a type \
+              of its own is rejected too, but no instruction is verifiable with one in any case."
             effect := .rejectsMore } ] }
   | .implementorToken =>
     { number := 267
@@ -444,25 +448,26 @@ def aligned : Prefix → Bool
 structure Prefixed where
   /-- `tail.` stands on it. -/
   tail : Bool := false
-  /-- `constrained.` stands on it, and its operand names this type. -/
-  constrained : Option Ty := none
+  /-- `none`: `constrained.` does not stand on it. `some none`: it does, and its operand names no type,
+  which is invalid. `some (some t)`: it does, and its operand names `t`. -/
+  constrained : Option (Option Ty) := none
   /-- `readonly.` stands on it. -/
   readonly : Bool := false
-  /-- `no.` stands on it, with these flags. -/
-  no : Option Nat := none
   deriving DecidableEq
+
+/-- The type that the operand of `constrained.` names, if the prefix is there and names one. A
+condition that reads the type looks here; one that asks only whether the prefix is there reads
+`constrained`. -/
+abbrev Prefixed.thisType (pre : Prefixed) : Option Ty := pre.constrained.join
 
 /-- The record of a list, whether or not the conditions on the list hold. If a prefix is repeated,
 which is invalid, the first counts. `resolve`: what a type token names, if it names a type. -/
 def record (resolve : Nat → Option Ty) (ps : List Prefix) : Prefixed :=
   { tail := ps.contains .tail
-    constrained := (ps.findSome? fun
+    constrained := ps.findSome? fun
       | .constrained t => some (resolve t)
-      | _ => none).join
-    readonly := ps.contains .readonly
-    no := ps.findSome? fun
-      | .no flags => some flags
-      | _ => none }
+      | _ => none
+    readonly := ps.contains .readonly }
 
 /-! ## Clauses -/
 
@@ -615,8 +620,8 @@ def Clause.info : Clause → ClauseInfo FindingId
         skipped, the alignment assumed, and the ordering of memory accesses." }
   | .record =>
     { kind := defines
-      text := "the rule for the instruction is told whether tail. and readonly. stand on it, the type \
-        that the operand of constrained. names, and the flags of no."
+      text := "the rule for the instruction is told whether tail., readonly. and constrained. stand on \
+        it, and the type that the operand of constrained. names"
       sources :=
         [ .text (std .III [2, 1] "Verifiability")
         , .text constrainedAmended
@@ -749,7 +754,8 @@ def prefixesStated : List (Stated FindingId) :=
         , std .III [2] "paragraph 1" ]
       findings := [ .repeated, .together ] }
   , { declarations :=
-        [ "Codicil.Prefixes.record", "Codicil.Prefixes.Prefixed", "Codicil.Prefixes.resolves"
+        [ "Codicil.Prefixes.record", "Codicil.Prefixes.Prefixed"
+        , "Codicil.Prefixes.Prefixed.thisType", "Codicil.Prefixes.resolves"
         , "Codicil.Prefixes.flagsDefined", "Codicil.Prefixes.aligned" ]
       defines := "what a list of prefixes tells the rule for the instruction, and which operands of a \
         prefix are defined"
@@ -779,8 +785,8 @@ def run (ps : List Prefix) (f : Follower) : Result Clause Prefixed := (rule reso
 example : Follower.all.all (fun f => decide (run [] f = .ok {})) = true := by decide
 
 -- Each prefix alone, where it may stand.
-example : run [.constrained 1] .call = .ok { constrained := some (.integer .w32 false) } := by decide
-example : run [.constrained 1] .callvirt = .ok { constrained := some (.integer .w32 false) } := by
+example : run [.constrained 1] .call = .ok { constrained := some (some (.integer .w32 false)) } := by decide
+example : run [.constrained 1] .callvirt = .ok { constrained := some (some (.integer .w32 false)) } := by
   decide
 example : run [.readonly] .call = .ok { readonly := true } := by decide
 example : run [.readonly] .callvirt = .ok { readonly := true } := by decide
@@ -843,16 +849,21 @@ example : (run [.tail, .constrained 1] .callvirt).restsOn shape = [.together] :=
 example : (run [.readonly, .tail] .call).failed = [.together] := by decide
 example : (run [.no 4, .volatile] .stfld).failed = [.together, .noVerifiable] := by decide
 
--- An operand of constrained. that names no type: invalid. The record then has none.
+-- An operand of constrained. that names no type: invalid. The record still has the prefix, and no type.
 example : (run [.constrained 2] .callvirt).failed = [.thisType] := by decide
 example : (run [.constrained 2] .callvirt).verdict? = some .invalid := by decide
-example : (record resolve [.constrained 2]).constrained = none := by decide
+example : (record resolve [.constrained 2]).constrained = some none := by decide
+example : (record resolve [.constrained 2]).thisType = none := by decide
+example : (record resolve [.constrained 1]).thisType = some (.integer .w32 false) := by decide
+example : (record resolve [.readonly]).constrained = none := by decide
 
 -- no. is never verifiable. A check on an instruction that is not on its list is invalid (F-262), and
 -- so is typecheck on stelem.ref (F-263).
 example : (run [.no 4] .callvirt).failed = [.noVerifiable] := by decide
 example : (run [.no 4] .callvirt).verdict? = some .unverifiable := by decide
-example : (record resolve [.no 4]).no = some 4 := by decide
+-- The record carries nothing for no., unaligned. and volatile.
+example : [Prefix.no 4, .unaligned 1, .volatile].all (fun q => decide (record resolve [q] = {})) = true := by
+  decide
 example : (run [.no 2] .stfld).failed = [.permitted .no, .noVerifiable] := by decide
 example : (run [.no 1] .callvirt).failed = [.permitted .no, .noVerifiable] := by decide
 example : (run [.no 1] .callvirt).verdict? = some .invalid := by decide

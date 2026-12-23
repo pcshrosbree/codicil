@@ -637,6 +637,8 @@ def stfld (ps : List Slice.Prefix) :
 
 -- no. nullcheck before stfld: correct, and unverifiable. no. rangecheck is invalid there.
 example : (stfld []).run = .ok (.fallThrough ⟨[]⟩) := by decide
+-- unaligned. before stfld to a field of an object: accepted. Each other reading of F-266 rejects it.
+example : (stfld [.unaligned 1]).run = .ok (.fallThrough ⟨[]⟩) := by decide
 example : (stfld [.no 4]).run.failed = [.prefixes .noVerifiable] := by decide
 example : (stfld [.no 4]).run.verdict? = some .unverifiable := by decide
 example : (stfld [.no 2]).run.failed = [.prefixes (.permitted .no), .prefixes .noVerifiable] := by decide
@@ -650,13 +652,13 @@ def callvirt (ps : List Slice.Prefix)
         ((Calls.receiver Callvirt.Examples.ofObject
           [Numeric.int32, .byref Numeric.Examples.value]).map Calls.seen)
         (Calls.thisSig Callvirt.Examples.ofObject) := by exact fun h => absurd h (by decide))
-    (b : ∀ (t : {t // t ∈ (Prefixes.record typeOf ps).constrained})
-        (u : {u // u ∈ Callvirt.comparedWith Callvirt.Examples.ofObject}),
+    (b : ∀ (t : {t // t ∈ (Prefixes.record typeOf ps).thisType})
+        (u : {u // u ∈ Callvirt.comparedWith Callvirt.Examples.ofObject}), Objects.boxable t.val = true →
         Decidable (Types.VerifierIn program .working
           (Callvirt.compared Objects.Examples.nullable Callvirt.Examples.ofObject.owner t.val)
           u.val) := by
       first
-        | exact Callvirt.Examples.forTwo (Objects.Examples.settled (by decide))
+        | exact Callvirt.Examples.forTwo fun _ => Objects.Examples.settled (by decide)
         | exact fun t => nomatch t.property) :
     Rule Clause (Succ Types.Ty) (Prefixes.linesShape .prefixes (Callvirt.shape.map .callvirt)) :=
   prefixed ps .callvirt
@@ -672,13 +674,12 @@ example : (callvirt [.constrained 1]).run = .ok (.fallThrough ⟨[]⟩) := by de
 example : (callvirt [] (t := fun _ => Call.Examples.thisApart (Callvirt.Examples.byref_not_root _))).run.failed
     = [.callvirt (.calls .thisCorrect), .callvirt (.calls .thisVerifiable)] := by decide
 
--- constrained. twice; an operand that names no type, after which callvirt is judged as it is alone.
+-- constrained. twice; an operand that names no type. What callvirt asks of obj without the prefix is not
+-- asked in either case.
 example : (callvirt [.constrained 1, .constrained 1]).run.failed
     = [.prefixes (.once .constrained)] := by decide
-example : (callvirt [.constrained 3]
-      (t := fun _ => Call.Examples.thisApart (Callvirt.Examples.byref_not_root _))).run.failed
-    = [.prefixes .thisType, .callvirt (.calls .thisCorrect), .callvirt (.calls .thisVerifiable)] := by
-  decide
+example : (callvirt [.constrained 3]).run.failed = [.prefixes .thisType] := by decide
+example : (callvirt [.constrained 3]).run.verdict? = some .invalid := by decide
 
 -- Two different prefixes that the standard does not say can be combined: volatile., which may not
 -- precede callvirt, with constrained.; and tail. with constrained., each of which may.
@@ -707,6 +708,15 @@ def call (ps : List Slice.Prefix) (c : Calls.Caller Nat)
 example : (call [.tail] Call.Examples.beforeRet).run = .ok (.fallThrough ⟨[]⟩) := by decide
 example : (call [.tail] Call.Examples.site).run.failed = [.call (.calls .tailRet)] := by decide
 example : (call [] Call.Examples.site).run = .ok (.fallThrough ⟨[]⟩) := by decide
+
+-- constrained. before call of a static method that is not virtual, with an operand that names a type and with
+-- one that names none. The method is unsuitable whatever the operand names, and is reported in both cases.
+-- That the type does not implement the interface is reported only where there is a type.
+example : (call [.constrained 2] Call.Examples.site).run.failed
+    = [.call .staticTarget, .call .implementor] := by decide
+example : (call [.constrained 3] Call.Examples.site).run.failed
+    = [.prefixes .thisType, .call .staticTarget] := by decide
+example : (call [.constrained 3] Call.Examples.site).run.verdict? = some .invalid := by decide
 
 end Instr.Examples
 

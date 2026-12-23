@@ -13,7 +13,8 @@ uninitialized `this` (finding F-279).
 
 **After `constrained.`** the value in the place of `this`, ptr, is a managed pointer to the type that the
 prefix names, thisType. A ptr that is no managed pointer is invalid, and one to another type unverifiable
-(findings F-024 and F-025). thisType is a type that the prefix has a meaning for (finding F-283). In place
+(findings F-024 and F-025). thisType is a type that the prefix has a meaning for; any other is invalid. A
+typed reference is one, and is unverifiable, since it has no boxed form (finding F-283). In place
 of ptr, the boxed form of thisType is compared with the class that the method belongs to, or with an
 explicit type of `this` (`Compared`, `comparedWith`, finding F-013). No condition on the type of ptr itself
 against the signature remains.
@@ -38,7 +39,7 @@ private def std (p : Partition) (sect : List Nat) (para : String) : Place :=
 `owner`, `u` stands in the place of the type of ptr (finding F-013). For a value type to which the method
 itself belongs it is the boxed form of that type. Otherwise it is what `box` gives for `t`: the boxed form
 of a value type or a generic parameter, boxed `T` for `Nullable<T>`, and a reference type itself. A type
-that cannot be boxed, for which the prefix has no meaning, stands as it is. -/
+that cannot be boxed stands as it is here, and the rule does not compare it. -/
 inductive Compared (nullable : Ty → Option Ty) (owner : Option Ty) : Ty → Ty → Prop where
   | itself {t : Ty} : some t = owner → HasBoxedForm t → Compared nullable owner t (.boxed t)
   | boxes {t u : Ty} : (some t = owner → ¬ HasBoxedForm t) → Boxable t → BoxedForm nullable t u →
@@ -98,7 +99,7 @@ def comparedWith (m : Callee) : Option Ty :=
 inductive Clause where
   /-- A clause that `call` states too. -/
   | calls (c : Calls.Clause)
-  | domain | takesThis | nonVirtual | constructors | subclass | notUninit | pointer | pointsTo
+  | domain | boxed | takesThis | nonVirtual | constructors | subclass | notUninit | pointer | pointsTo
   deriving DecidableEq, Repr
 
 /-- Why the conditions of `callvirt` hold of the prefixed instruction. -/
@@ -110,11 +111,18 @@ def Clause.info : Clause → ClauseInfo Cited
   | .calls c => Calls.Clause.info c
   | .domain =>
     { kind := requires invalid
-      text := "after constrained., thisType is a reference type, a value type other than a typed \
-        reference, or a generic parameter"
+      text := "after constrained., thisType is a reference type, a value type or a generic parameter"
       sources :=
         [ .text (std .III [2, 1] "Description, the three cases of thisType")
-        , .text (std .I [8, 2, 4] "the list of boxable types")
+        , .finding (.own .constrainedDomain)
+        , .finding (.objects (.types .referenceTypes)) ] }
+  | .boxed =>
+    { kind := requires unverifiable
+      text := "after constrained., thisType is not a typed reference, which is a value type with no \
+        boxed form"
+      sources :=
+        [ .text (std .III [2, 1] "Verifiability, sentence 3 (\"This is equivalent to requiring that a boxed thisType must be a subclass of the class which method belongs to.\")")
+        , .text (std .I [8, 2, 4] "the list of boxable types, item 1 (\"A value type (including instantiations of generic value types) excluding typed references\")")
         , .text (.augment "ByRefLike types in generics" "III.2.1" .III [2, 1])
         , .finding (.own .constrainedDomain)
         , .finding (.objects (.types .boxedForm)) ]
@@ -149,7 +157,7 @@ def Clause.info : Clause → ClauseInfo Cited
       text := "after constrained., boxed thisType is verifier-assignable-to the class that the method \
         belongs to, or to the type of this where the signature gives one: a reference type is taken as \
         it is, Nullable<T> as boxed T unless the method belongs to it, and a class that is a value type \
-        in its boxed form"
+        in its boxed form; a thisType with no boxed form that is no reference type is not compared"
       sources :=
         [ .text (std .III [2, 1] "Verifiability, sentence 3 (\"This is equivalent to requiring that a boxed thisType must be a subclass of the class which method belongs to.\")")
         , .text callvirtRulesApply
@@ -159,7 +167,8 @@ def Clause.info : Clause → ClauseInfo Cited
         , .text (std .III [4, 1] "Verifiability, sentences 2-3")
         , .text (.augment "Default Interface Methods" "Proposed specification change" .III [2, 1])
         , .finding (.own .subclass)
-        , .finding (.objects (.types .boxedForm)) ]
+        , .finding (.objects (.types .boxedForm))
+        , .finding (.objects (.types .referenceTypes)) ]
         ++ targetFindings.map fun f => .finding (.objects f) }
   | .notUninit =>
     { kind := requires unverifiable
@@ -188,7 +197,7 @@ def Clause.info : Clause → ClauseInfo Cited
 instance : Clauses Clause Cited where
   info := Clause.info
   all :=
-    [ .domain, .calls .tailRet, .calls .tailOutside, .calls .tailElse, .calls .delegates
+    [ .domain, .boxed, .calls .tailRet, .calls .tailOutside, .calls .tailElse, .calls .delegates
     , .calls .method, .calls .global, .calls .accessible, .calls .address, .calls .byrefReturn
     , .calls .tailResult, .takesThis, .nonVirtual, .constructors, .subclass
     , .calls .stack, .calls .initialized, .calls .thisCorrect, .calls .thisVerifiable, .calls .correct
@@ -199,6 +208,7 @@ instance : Clauses Clause Cited where
 
 def shape : Shape Clause :=
   .test .domain <|
+  .test .boxed <|
   beforeShape .calls <|
   methodShape .calls <|
   .test .takesThis <|
@@ -212,11 +222,11 @@ def shape : Shape Clause :=
   .done (.calls .result)
 
 /-- The decisions that the rule needs for the method found: those of the shared lines, and
-verifier-assignable-to for what is compared after `constrained.` -/
+verifier-assignable-to for what is compared after `constrained.`, if anything is. -/
 structure Decided (p : Program) (rd : Reading) (nullable : Ty → Option Ty) (pre : Prefixed)
     (m : Callee) (returns : Ty) (stack : List Ty) where
   shared : Decisions p rd pre m returns stack
-  subclass : ∀ (t : {t // t ∈ pre.constrained}) (u : {u // u ∈ comparedWith m}),
+  subclass : ∀ (t : {t // t ∈ pre.thisType}) (u : {u // u ∈ comparedWith m}), boxable t.val = true →
     Decidable (VerifierIn p rd (compared nullable m.owner t.val) u.val)
 
 /-- `p`: the program; `rd`: the reading of the shared definitions in force; `nullable`: `nullable t` is
@@ -228,22 +238,26 @@ def rule {Tok : Type} (p : Program) (rd : Reading) (nullable : Ty → Option Ty)
     (callee : Option Callee) (c : Caller Tok) (argumentIsUninitThis thisIsUninitThis : Bool)
     (s : State Ty) (d : ∀ m : {m // m ∈ callee}, Decided p rd nullable pre m.val c.returns s.stack) :
     Rule Clause (Succ Ty) shape :=
-  .test Clause.domain (∀ t ∈ pre.constrained, boxable t = true) <|
+  .test Clause.domain
+    (∀ t ∈ pre.thisType, (reference t || valueType t || parameter t) = true) <|
+  .test Clause.boxed (∀ t ∈ pre.thisType, valueType t = true → boxableValue t = true) <|
   beforeLines Clause.calls pre c <|
   methodLines Clause.calls p rd pre callee c.returns (fun m => (d m).shared.result) fun m =>
-  letI : Decidable (∀ t ∈ pre.constrained, ∀ u ∈ comparedWith m.val,
+  letI : Decidable (∀ t ∈ pre.thisType, ∀ u ∈ comparedWith m.val, boxable t = true →
       VerifierIn p rd (compared nullable m.val.owner t) u) :=
-    onFound pre.constrained fun t => onFound (comparedWith m.val) fun u => (d m).subclass t u
+    onFound pre.thisType fun t => onFound (comparedWith m.val) fun u =>
+      letI := (d m).subclass t u
+      inferInstance
   .test Clause.takesThis (m.val.takesThis = true) <|
   .note Clause.nonVirtual <|
   .note Clause.constructors <|
-  .test Clause.subclass (∀ t ∈ pre.constrained, ∀ u ∈ comparedWith m.val,
+  .test Clause.subclass (∀ t ∈ pre.thisType, ∀ u ∈ comparedWith m.val, boxable t = true →
     VerifierIn p rd (compared nullable m.val.owner t) u) <|
   stackLines Clause.calls p rd pre m.val s.stack argumentIsUninitThis (d m).shared fun q =>
   .test Clause.notUninit (thisIsUninitThis = false) <|
   .test Clause.pointer
     (pre.constrained.isSome = true → ∀ a ∈ q.this, (points a).isSome = true) <|
-  .test Clause.pointsTo (∀ t ∈ pre.constrained, ∀ v ∈ q.this.bind points,
+  .test Clause.pointsTo (∀ t ∈ pre.thisType, ∀ v ∈ q.this.bind points,
     verificationIn rd v = verificationIn rd t) <|
   resultLine Clause.calls rd pre m.val s q
 
@@ -269,7 +283,8 @@ theorem findingsCited :
       , .own .framePointers, .own .tailFault, .own .tailCrossReference, .own .tailFallsThrough
       , .own .voidResult, .own .uninitThis, .own .callvirtStatic, .own .callvirtConstructor
       , .own .constrainedDomain, .own .endInvoke, .own .genericConstraints, .own .access
-      , .own .explicitThis, .own .globalMethod, .objects (.types .boxedForm) ] = true := by decide
+      , .own .explicitThis, .own .globalMethod, .objects (.types .boxedForm)
+      , .objects (.types .referenceTypes) ] = true := by decide
 
 /-- No validity clause of this rule needs a verifiability clause. -/
 theorem crossVerdict : shape.crossVerdict = [] := by decide
@@ -301,7 +316,7 @@ namespace Examples
 open Siblings Objects.Examples Call.Examples
 open Codicil.Newobj.Examples (settledEach)
 open Codicil.Numeric (int32 int64 nativeInt)
-open Codicil.Numeric.Examples (value)
+open Codicil.Numeric.Examples (ftn value)
 open Codicil.LoadsStores.Examples (boxed_not_byref native_not_byref)
 
 /-- Decisions for the method that is there. -/
@@ -315,8 +330,8 @@ def forCallee {p : Program} {rd : Reading} {nullable : Ty → Option Ty} {pre : 
 
 /-- The decision for the type that constrained. names and what it is compared with. -/
 @[instance_reducible] def forTwo {p : Program} {rd : Reading} {nullable : Ty → Option Ty} {owner : Option Ty}
-    {t o : Ty} (d : Decidable (VerifierIn p rd (compared nullable owner t) o)) :
-    ∀ (t' : {t' // t' ∈ some t}) (o' : {o' // o' ∈ some o}),
+    {t o : Ty} (d : boxable t = true → Decidable (VerifierIn p rd (compared nullable owner t) o)) :
+    ∀ (t' : {t' // t' ∈ some t}) (o' : {o' // o' ∈ some o}), boxable t'.val = true →
       Decidable (VerifierIn p rd (compared nullable owner t'.val) o'.val) := by
   rintro ⟨t', ht⟩ ⟨o', ho⟩
   change some t = some t' at ht
@@ -421,40 +436,6 @@ theorem to_boxed {f : Fact} (h : Holds program .working f) :
 theorem boxed_int32_not_boxed : ¬ Verifier program (.boxed int32) (.boxed value) := fun h => by
   cases to_boxed h _ rfl
 
-/-- In `Siblings.program`, under the working choices, a typed reference is related to nothing but
-itself. -/
-theorem from_typedref {f : Fact} (h : Holds program .working f) :
-    match f with
-    | .sig x y | .method x y | .loc x y | .assign x y | .ver x y => x = .typedref → y = .typedref
-    | _ => True := by
-  induction h with
-  | same | identity | equal => exact id
-  | through _ _ a b | chain _ _ a b => exact fun e => b (a e)
-  | methods _ a | ordinary _ _ _ a | compatible _ a | assignment _ a => exact a
-  | parent hr _ | implements hr _ => rintro rfl; cases hr
-  | @representation t u e =>
-    rintro rfl
-    cases u with
-    | integer w _ => cases w <;> cases e
-    | enumeration _ w _ => cases w <;> cases e
-    | typedref => rfl
-    | _ => cases e
-  | native32 e | toNative e => rintro rfl; cases e
-  | @via t v u _ _ a b =>
-    rintro rfl
-    have h := b (a rfl)
-    cases u with
-    | integer w _ => cases w <;> cases h
-    | typedref => rfl
-    | _ => cases h
-  | vectors | arrays | list | variant | signature | pointers | controlled | restrict | boxParent
-  | boxInterface | constraintType | nullRef => intro e; cases e
-  | _ => trivial
-
-/-- A typed reference is not related to System.Object. -/
-theorem typedref_not_root : ¬ Verifier program .typedref root := fun h => by
-  cases from_typedref h rfl
-
 /-- callvirt of `m`. The decisions are found by the procedures where they settle them. -/
 def run (m : Callee) (stack : List Ty) (pre : Prefixed := {}) (c : Caller Nat := site)
     (argumentUninit thisUninit : Bool := false) (p : Program := program)
@@ -469,10 +450,11 @@ def run (m : Callee) (stack : List Ty) (pre : Prefixed := {}) (c : Caller Nat :=
         | exact fun _ => pair)
     (a : Newobj.EachDecision (VerifierIn p .working) (taken m stack) m.params := by
       exact settledEach _ _ (by decide))
-    (b : ∀ (t : {t // t ∈ pre.constrained}) (u : {u // u ∈ comparedWith m}),
+    (b : ∀ (t : {t // t ∈ pre.thisType}) (u : {u // u ∈ comparedWith m}), boxable t.val = true →
         Decidable (VerifierIn p .working (compared nullable m.owner t.val) u.val) := by
       first
-        | exact forTwo (settled (by decide))
+        | exact forTwo fun _ => settled (by decide)
+        | exact forTwo fun h => absurd h (by decide)
         | exact fun t => nomatch t.property) :
     Result Clause (Succ Ty) :=
   (rule p .working nullable pre (some m) c argumentUninit thisUninit ⟨stack⟩
@@ -491,6 +473,7 @@ example : run (onInstance root [int32] .boolean) [int32, left, .null] = leaves [
 example : run virtual [.null] = leaves [] := by decide
 
 -- A method of an interface, abstract or not, and an abstract method of a class: accepted.
+example : run { virtual with isAbstract := true } [left] = leaves [] := by decide
 example : run { onInstance iface with isAbstract := true, isVirtual := true } [iface] = leaves [] := by
   decide
 example : run (onInstance iface) [iface] = leaves [] := by decide
@@ -563,7 +546,10 @@ example : run { onInstance left with explicitThis := some (.byref left) } [.byre
 /-! ### After constrained. -/
 
 /-- The record of constrained. with the type. -/
-def on (t : Ty) : Prefixed := { constrained := some t }
+def on (t : Ty) : Prefixed := { constrained := some (some t) }
+
+/-- The record of constrained. with an operand that names no type. -/
+def onNothing : Prefixed := { constrained := some none }
 
 /-- A method of System.Object, virtual. -/
 def ofObject : Callee := { onInstance root [int32] with isVirtual := true }
@@ -581,7 +567,7 @@ example : run toString [.byref int32] (on int32) = leaves [left] := by decide
 example : run (onInstance value) [.byref value] (on value) = leaves [] := by decide
 -- A method of another value type: unverifiable.
 example : (run (onInstance value) [.byref int32] (on int32)
-    (b := forTwo (isFalse boxed_int32_not_boxed))).failed = [.subclass] := by decide
+    (b := forTwo fun _ => isFalse boxed_int32_not_boxed)).failed = [.subclass] := by decide
 
 -- A reference type, through a pointer to it: a method of its base class, of its own, and of the interface
 -- that it implements.
@@ -601,6 +587,8 @@ def nullableInt : Ty := .named .value 8 (.cons int32 .nil)
 -- Nullable<T> (F-013): boxed T is compared, and boxed Nullable<T> for its own methods.
 example : compared nullable (some root) nullableInt = .boxed int32 := by decide
 example : compared nullable (some nullableInt) nullableInt = .boxed nullableInt := by decide
+-- A typed reference has no boxed form, and the function gives the type itself. The rule does not compare it.
+example : compared nullable (some root) .typedref = .typedref := by decide
 example : run ofObject [int32, .byref nullableInt] (on nullableInt) = leaves [] := by decide
 example : run (onInstance nullableInt) [.byref nullableInt] (on nullableInt) = leaves [] := by decide
 
@@ -616,25 +604,38 @@ example : run (onInstance shared) [.byref nullableInt] (on nullableInt) (p := im
 -- An explicit this (F-288) is what thisType is compared with. One that is a managed pointer to the class
 -- is not met by the object that ptr points to.
 example : (run { onInstance left with explicitThis := some (.byref left) } [.byref left] (on left)
-    (b := forTwo (isFalse left_not))).failed = [.subclass] := by decide
+    (b := forTwo fun _ => isFalse left_not)).failed = [.subclass] := by decide
 example : run { onInstance left with explicitThis := some root } [.byref left] (on left) = leaves [] := by
   decide
 
--- A typed reference (F-283), of its own method, and an unmanaged pointer: invalid.
-example : (run (onInstance .typedref) [.byref .typedref] (on .typedref)).failed = [.domain] := by decide
-example : (run (onInstance .typedref) [.byref .typedref] (on .typedref)).verdict? = some .invalid := by
+-- An unmanaged pointer type and a method pointer type (F-283): invalid.
+example : (run ofObject [int32, .byref (.unmanaged int32)] (on (.unmanaged int32))).failed = [.domain] := by
+  decide
+example : (run ofObject [int32, .byref (.unmanaged int32)] (on (.unmanaged int32))).verdict?
+    = some .invalid := by decide
+example : (run ofObject [int32, .byref (.unmanaged int32)] (on (.unmanaged int32))).restsOn shape
+    = [.own .constrainedDomain, .objects (.types .referenceTypes)] := by decide
+example : (run ofObject [int32, .byref ftn] (on ftn)).failed = [.domain] := by decide
+-- A typed reference (F-283), for its own method and for one of System.Object: unverifiable. It has no boxed
+-- form to compare with the class of the method.
+example : (run (onInstance .typedref) [.byref .typedref] (on .typedref)).failed = [.boxed] := by decide
+example : (run (onInstance .typedref) [.byref .typedref] (on .typedref)).verdict? = some .unverifiable := by
   decide
 example : (run (onInstance .typedref) [.byref .typedref] (on .typedref)).restsOn shape
     = [.own .constrainedDomain, .objects (.types .boxedForm)] := by decide
 example : (run (onInstance .typedref) [.byref .typedref] (on .typedref)).basis shape = .workingChoice := by
   decide
--- Of a method of System.Object, of which a typed reference with a boxed form would be a subclass (F-033):
--- the comparison fails too.
-example : (run ofObject [int32, .byref .typedref] (on .typedref)
-    (b := forTwo (isFalse typedref_not_root))).failed = [.domain, .subclass] := by decide
+example : (run ofObject [int32, .byref .typedref] (on .typedref)).failed = [.boxed] := by decide
+example : (run (onInstance right) [.byref .typedref] (on .typedref)).failed = [.boxed] := by decide
 example : (Findings.info (Cited.objects (.types .boxedForm))).basis = .ruling .text := by decide
 example : ((run (onInstance right) [.byref left] (on left)).restsOn shape).contains
     (.objects (.types .boxedForm)) = true := by decide
+
+-- An operand that names no type, which the rule on the list makes invalid: that ptr is a managed pointer is
+-- still asked, and nothing that reads the type. Nor is what callvirt asks of obj without the prefix.
+example : run ofObject [int32, .byref value] onNothing = leaves [] := by decide
+example : (run virtual [left] onNothing).failed = [.pointer] := by decide
+example : (run (onInstance right) [left] onNothing).failed = [.pointer] := by decide
 
 -- ptr is no managed pointer (F-025): invalid. The value itself, an object, and a native int.
 example : (run (onInstance value) [value] (on value)).failed = [.pointer] := by decide
@@ -656,7 +657,7 @@ example : (run (onInstance right [right]) [] (on left)).failed = [.subclass, .ca
 
 /-! ### After tail. -/
 
--- Accepted; and each of the six conditions, failing alone.
+-- Accepted; and each of the five conditions, failing alone.
 example : run (onInstance left [] left) [left] tail { beforeRet with returns := root } = leaves [left] := by
   decide
 example : (run virtual [left] tail).failed = [.calls .tailRet] := by decide

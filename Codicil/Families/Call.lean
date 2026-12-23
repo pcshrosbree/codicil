@@ -12,7 +12,8 @@ what `call` asks and `callvirt` does not.
 
 **After `constrained.`** the method named is a virtual static method of an interface, and may be
 abstract. The type that the prefix names implements the interface; whether it does is input
-(finding F-282).
+(finding F-282). The first is tested whenever the prefix is there, and the second only if its operand names
+a type.
 
 **An uninitialized `this`** may be the `this` of a call of a constructor of the same class or its base
 class, and of no other (finding F-279).
@@ -107,7 +108,8 @@ def Clause.info : Clause → ClauseInfo Cited
       text := "after constrained., the type that the prefix names is constrained to implement the \
         interface that the method belongs to"
       sources := [ .text constrainedAmended, .finding (.own .constrainedCall) ]
-      leftOut := some "Whether it is so is input. That the method found on that type has a body is not \
+      leftOut := some "Whether it is so is input. It is not asked where the operand names no type, which \
+        is invalid by the rule on the list of prefixes. That the method found on that type has a body is not \
         asked." }
   | .chain =>
     { kind := requires unverifiable
@@ -129,7 +131,8 @@ def Clause.info : Clause → ClauseInfo Cited
       sources :=
         [ .text (std .III [3, 19] "Verifiability, the paragraph beginning \"When using the call opcode to call a non-final virtual method\"")
         , .text (std .III [3, 19] "Description, special case 1, the note")
-        , .finding (.own .argument0) ]
+        , .finding (.own .argument0)
+        , .finding (.objects (.numeric .genericOperand)) ]
       leftOut := some "Where the this pointer comes from is not in the state, and is input, as is what \
         the body contains." }
 
@@ -174,7 +177,7 @@ def rule {Tok : Type} (p : Program) (rd : Reading) (pre : Prefixed) (implements 
   .test Clause.interfaceCall (m.val.takesThis = true → ofInterface m.val = false) <|
   .test Clause.staticTarget (pre.constrained.isSome = true →
     m.val.takesThis = false ∧ m.val.isVirtual = true ∧ ofInterface m.val = true) <|
-  .test Clause.implementor (pre.constrained.isSome = true → implements = true) <|
+  .test Clause.implementor (pre.thisType.isSome = true → implements = true) <|
   stackLines Clause.calls p rd pre m.val s.stack argumentIsUninitThis (d m) fun q =>
   .test Clause.chain (thisIsUninitThis = true → m.val.isChainConstructor = true) <|
   .test Clause.argument0 (∀ a ∈ q.this, bound m.val a = true →
@@ -202,7 +205,7 @@ theorem findingsCited :
       , .own .framePointers, .own .tailFault, .own .tailCrossReference, .own .tailFallsThrough
       , .own .voidResult, .own .uninitThis, .own .constrainedCall, .own .beginInvoke, .own .endInvoke
       , .own .genericConstraints, .own .access, .own .explicitThis, .own .globalMethod
-      , .own .constructorAgain ] = true := by decide
+      , .own .constructorAgain, .objects (.numeric .genericOperand) ] = true := by decide
 
 /-- No validity clause of this rule needs a verifiability clause. -/
 theorem crossVerdict : shape.crossVerdict = [] := by decide
@@ -294,6 +297,40 @@ def leaves (stack : List Ty) : Result Clause (Succ Ty) := .ok (.fallThrough ⟨s
 @[instance_reducible] def thisApart {x y : Ty} (h : ¬ VerifierIn program .working x y) :
     Decides program .working (verifies .working) (some x) (some y) := given (isFalse h)
 
+/-- In `Siblings.program`, under the working choices, whatever a type with the intermediate type int64 is
+related to has that intermediate type too. -/
+theorem from_int64 {f : Fact} (h : Holds program .working f) :
+    let R := fun t => intermediateIn .working t = int64
+    match f with
+    | .sig x y | .method x y | .loc x y | .assign x y | .ver x y => R x → R y
+    | _ => True := by
+  dsimp only
+  have fixed : ∀ t, intermediateIn .working (verificationIn .working t) = intermediateIn .working t := by
+    intro t; simp only [intermediateIn, verification_fixed]
+  induction h with
+  | same | identity | equal => exact id
+  | through _ _ a b | chain _ _ a b => exact fun e => b (a e)
+  | methods _ a | ordinary _ _ _ a | compatible _ a | assignment _ a => exact a
+  | representation e => simp only [e]; exact id
+  | native32 a _ | toNative a _ => intro e; rw [e] at a; cases a
+  | @via t v u _ _ a b =>
+    simp only [fixed] at a b
+    exact fun e => b (a e)
+  | @parent t _ hr _ | @implements t _ hr _ =>
+    intro e
+    exfalso
+    clear fixed
+    cases t <;> first
+      | (cases hr; done)
+      | cases e
+  | vectors | arrays | list | variant | signature | pointers | controlled | restrict
+  | boxParent | boxInterface | constraintType | nullRef => intro e; cases e
+  | _ => trivial
+
+/-- An int64 is not related to an int32. -/
+theorem int64_not_int32 : ¬ Verifier program int64 int32 := fun h => by
+  cases from_int64 h rfl
+
 /-! ### The method and the arguments -/
 
 -- Static methods: no parameter; two, in the order they were pushed; a value returned, in its
@@ -351,10 +388,15 @@ example : run (static [int32]) [int32] = leaves [] := by decide
 example : (run (onInstance left [int32]) [int32]).failed = [.calls .stack] := by decide
 example : run (onInstance left [int32]) [int32, left] = leaves [] := by decide
 
--- An argument of the wrong type (F-001): invalid, for an unrelated class and for an int64. The former
--- working choice makes each unverifiable, and author 2's reading the first.
+-- An argument of the wrong type (F-001): invalid, for an unrelated class, and for an int64 and an object
+-- where an int32 is asked for. The former working choice makes each unverifiable, and author 2's reading
+-- the first.
 example : (run (static [right]) [left]).failed = [.calls .correct, .calls .verifiable] := by decide
 example : (run (static [right]) [left]).verdict? = some .invalid := by decide
+example : (run (static [int32]) [int64] (a := (isFalse int64_not_int32, ()))).failed
+    = [.calls .correct, .calls .verifiable] := by decide
+example : (run (static [int32]) [int64] (a := (isFalse int64_not_int32, ()))).verdict? = some .invalid := by
+  decide
 example : (run (static [int32]) [root] (a := (isFalse root_not, ()))).verdict? = some .invalid := by
   decide
 -- A native int, and an unmanaged pointer, for a managed pointer: correct, and unverifiable.
@@ -373,6 +415,7 @@ example : (run (static [.byref int32]) [.controlled int32]
 example : run (static [.typedref]) [.typedref] = leaves [] := by decide
 
 -- A boxed generic parameter where its constraint, itself a generic parameter, is asked for: accepted.
+-- Author 2's reading of F-001 rejects it.
 example : run (static [.param 0]) [.boxed (.param 1)] (p := generic) = leaves [] := by decide
 
 -- An uninitialized this as an argument (F-279): unverifiable.
@@ -447,9 +490,12 @@ example : run { virtual with isFinal := true } [left] = leaves [] := by decide
 -- null, too, is an object reference.
 example : (run virtual [.null]).failed = [.argument0] := by decide
 
--- A boxed value type is exempt. A boxed generic parameter is not (F-269).
+-- A boxed value type is exempt. A boxed generic parameter is not (F-269), as long as it counts as an
+-- object reference (F-129).
 example : run { virtual with owner := some root } [.boxed int32] = leaves [] := by decide
 example : (run virtual [.boxed (.param 2)] (p := generic)).failed = [.argument0] := by decide
+example : (run virtual [.boxed (.param 2)] (p := generic)).restsOn shape
+    = [.own .argument0, .objects (.numeric .genericOperand)] := by decide
 
 /-! ### readonly. and constrained. -/
 
@@ -486,7 +532,10 @@ def staticVirtual : Callee :=
     isAbstract := true }
 
 /-- The record of constrained. with `left`. -/
-def onLeft : Prefixed := { constrained := some left }
+def onLeft : Prefixed := { constrained := some (some left) }
+
+/-- The record of constrained. with an operand that names no type. -/
+def onNothing : Prefixed := { constrained := some none }
 
 -- constrained. call (F-282) of a virtual static method of an interface, which may be abstract.
 example : run staticVirtual [int32] onLeft = leaves [] := by decide
@@ -504,6 +553,11 @@ example : (run { staticVirtual with takesThis := true, isFinal := true } [int32,
 example : (run (static []) [] onLeft).verdict? = some .invalid := by decide
 -- An abstract method of another sort, after the prefix, fails that clause and not the one on bodies.
 example : (run { static [] with isAbstract := true } [] onLeft).failed = [.staticTarget] := by decide
+-- An operand that names no type, which the rule on the list makes invalid: what depends on the prefix alone
+-- is still asked of the method, and what reads the type is not.
+example : (run (static []) [] onNothing).failed = [.staticTarget] := by decide
+example : run staticVirtual [int32] onNothing (implements := false) = leaves [] := by decide
+example : (run (onInstance right) [left] onNothing).failed = [.staticTarget] := by decide
 
 /-! ### tail. -/
 
@@ -515,7 +569,7 @@ example : run (static []) [] tail beforeRet = leaves [] := by decide
 example : run (onInstance left [int32] left) [int32, left] tail { beforeRet with returns := root }
     = leaves [left] := by decide
 
--- Each of the six conditions, failing alone. No ret after it.
+-- Each of the five conditions, failing alone. No ret after it.
 example : (run (static []) [] tail).failed = [.calls .tailRet] := by decide
 example : (run (static []) [] tail).verdict? = some .invalid := by decide
 -- Within a protected block, a filter, a handler, and a fault handler (F-275).

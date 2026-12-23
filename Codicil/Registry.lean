@@ -823,9 +823,10 @@ def callOpenPoints : List String :=
   , "After tail., passing a managed pointer into the frame that is removed is not correct. The state \
      does not say where a pointer points, so the rule reports such a call as unverifiable and not as \
      invalid. Finding F-274."
-  , "Whether the method is accessible is read as one fact about the method. For family access, \
-     §I.8.5.3.2 adds a requirement for verifiable code on the item the member is accessed through, and \
-     the rule does not state it."
+  , "Whether visibility and accessibility allow the call is read as one fact about the method. For \
+     family access, §I.8.5.3.2 adds a requirement for verifiable code on the item the member is accessed \
+     through. The input does not include it, and the rule does not state it. It is for the judgment on \
+     a whole method. Finding F-287."
   , prefixOpenPoint ]
 
 /-- The open points against each family's rule, by the family's name. -/
@@ -1515,11 +1516,10 @@ def callAugmentNotes : List (List AugmentNote) :=
       , "Codicil.Prefixes.record" ]
   , notesFor 434
       "For §III.4.2 the text under this heading adds two exceptions that callvirt may throw when it \
-        runs, and in §III.2.1 it extends the paragraph on the case where ptr is boxed. For \
-        §I.8.5.3.2 it widens which types count as supporting the type of a member with family \
-        access; what makes a method accessible is input here. It changes no condition under \
-        Correctness or Verifiability, and nothing about what is taken from the stack or pushed."
-      [ "calls", "Codicil.Calls.Pops", "Codicil.Calls.ThisCorrect", "Codicil.Calls.Pushed" ]
+        runs, and in §III.2.1 it extends the paragraph on the case where ptr is boxed. It changes no \
+        condition under Correctness or Verifiability, and nothing about what is taken from the stack or \
+        pushed."
+      [ "Codicil.Calls.Pops", "Codicil.Calls.ThisCorrect", "Codicil.Calls.Pushed" ]
   , notesFor 434
       "In §III.2.1 the text under this heading extends the case in which a value type is boxed to a \
         method whose implementation an interface provides. What is compared after constrained. is \
