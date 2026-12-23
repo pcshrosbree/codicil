@@ -6796,7 +6796,7 @@
   {"workingChoice":
    "Invalid: the Description is normative text that names the types, among those the CLI tracks, that the operand has.",
    "summary":
-   "The Description of brfalse lists the types of value, and that of brtrue names two. The Correctness paragraphs of both ask only for \"a minimum of one item on the stack\". Is an operand of another type, an F for example, invalid, or only unverifiable? Author 2 raised the question. Author 1's draft gives the working choice and records no question.",
+   "The Description of brfalse lists the types of value, and that of brtrue names two. As to the operand, the Correctness paragraphs of both require only \"a minimum of one item on the stack\". Is an operand of another type, an F for example, invalid, or only unverifiable? Author 2 raised the question. Author 1's draft gives the working choice and records no question.",
    "ruling": null,
    "readings":
    [{"reading":
@@ -7236,7 +7236,7 @@
   {"workingChoice":
    "No. leave \"unconditionally transfers control to target\", so it is an unconditional branch; and the sections of endfilter and endfinally say that control goes back to the exception mechanism.",
    "summary":
-   "\"With the exception of the unconditional branch instructions, throw, rethrow, and ret, there is a control flow path from every instruction to the subsequent instruction\" (§III.1.8.1.1). The sentence does not name leave, endfilter or endfinally. The note in §I.12.4.2.8.1 names all three among the instructions that do not fall through. Is there a path from them to the next instruction? Both authors raised the question for endfilter and endfinally, and author 1 for leave too.",
+   "\"With the exception of the unconditional branch instructions, throw, rethrow, and ret, there is a control flow path from every instruction to the subsequent instruction\" (§III.1.8.1.1). The sentence does not name leave, endfilter or endfinally. The note in §I.12.4.2.8.1 names all three among the instructions that do not fall through. Do they have a fall-through successor, that is, a path to the next instruction besides any transfer to a target? (A leave with offset zero names that instruction as its target.) Both authors raised the question for endfilter and endfinally, and author 1 for leave too.",
    "ruling": null,
    "readings":
    [{"reading":
@@ -7434,7 +7434,11 @@
     {"section": "III.3.14",
      "locator": "the Format table",
      "kind": "standard",
-     "cite": "§III.3.14, the Format table"}]},
+     "cite": "§III.3.14, the Format table"},
+    {"section": "II.15.4.1",
+     "locator": "the grammar of MethodBodyItem, the item Instr",
+     "kind": "standard",
+     "cite": "§II.15.4.1, the grammar of MethodBodyItem, the item Instr"}]},
   {"workingChoice": "A token that does not refer to a method makes the call invalid.",
    "summary":
    "Under Verifiability, call lists \"method refers to a valid methodref, methoddef, or methodspec token\" among the things verification checks. §III.1.8 says that \"The verifiability section of each operation description specifies requirements both for correct CIL generation and for verification\", and item (a) does not say which of the two it is. The Description defines call only for a token that names a method, so it gives no meaning to a call whose token names none. For callvirt the standard differs. Its Correctness paragraph says that correct CIL \"ensures that the destination method exists\", so for callvirt a bad token is plainly invalid.",
@@ -16294,9 +16298,9 @@
     "prefixes"],
    "lean":
    "/-- The two forms of a branch: the long form, with an offset of 4 bytes, and the short form,\n`.s`, with one of 1 byte. -/\ninductive OffsetForm where\n  | long | short\n  deriving DecidableEq, Repr",
-   "last": 681,
+   "last": 683,
    "id": "Codicil.Branches.OffsetForm",
-   "first": 677,
+   "first": 679,
    "file": "Codicil/Families/Branches.lean"},
   {"usedBy":
    ["br",
@@ -16316,9 +16320,9 @@
     "leave"],
    "lean":
    "/-- The offset is one that the form can hold: a signed integer of 4 bytes or of 1 byte\n(§III.1.7.2, paragraphs 2 and 3). -/\ndef Fits (form : OffsetForm) (offset : Int) : Prop :=\n  match form with\n  | .long => -2147483648 ≤ offset ∧ offset ≤ 2147483647\n  | .short => -128 ≤ offset ∧ offset ≤ 127",
-   "last": 688,
+   "last": 690,
    "id": "Codicil.Branches.Fits",
-   "first": 683,
+   "first": 685,
    "file": "Codicil/Families/Branches.lean"},
   {"usedBy":
    ["br",
@@ -16338,16 +16342,16 @@
     "leave"],
    "lean":
    "/-- The executable form of `ValidTarget`: the target, if it is valid. -/\ndef validTarget (code : Code) (next : Nat) (offset : Int) : Option Nat :=\n  if 0 ≤ (next : Int) + offset ∧ ((next : Int) + offset).toNat ∈ code.starts then\n    some ((next : Int) + offset).toNat\n  else none",
-   "last": 706,
+   "last": 708,
    "id": "Codicil.Branches.validTarget",
-   "first": 702,
+   "first": 704,
    "file": "Codicil/Families/Branches.lean"},
   {"usedBy": ["switch"],
    "lean":
    "/-- The executable form of `ValidTargets`: the targets, if every one is valid. -/\ndef validTargets (code : Code) (next : Nat) : List Int → Option (List Nat)\n  | [] => some []\n  | offset :: offsets =>\n    match validTarget code next offset, validTargets code next offsets with\n    | some target, some targets => some (target :: targets)\n    | _, _ => none",
-   "last": 735,
+   "last": 737,
    "id": "Codicil.Branches.validTargets",
-   "first": 729,
+   "first": 731,
    "file": "Codicil/Families/Branches.lean"},
   {"usedBy":
    ["br",
@@ -16367,51 +16371,51 @@
     "leave"],
    "lean":
    "/-- What a branch reads about the method and about its own place in it. All of it is given. -/\nstructure Site (Tok : Type) where\n  /-- The addresses at which the instructions of the method begin. -/\n  code : Code\n  /-- The method's exception table. -/\n  table : Table Tok\n  /-- The addresses within the sequences that create a delegate, other than the first of each:\n  those of the `ldvirtftn` and the `newobj` in `dup; ldvirtftn; newobj`, and that of the `newobj`\n  in `ldftn; newobj` (§III.4.21). -/\n  interior : List Nat\n  /-- The address of the instruction, its source. -/\n  address : Nat\n  /-- The address of the instruction after it. -/\n  next : Nat",
-   "last": 763,
+   "last": 765,
    "id": "Codicil.Branches.Site",
-   "first": 750,
+   "first": 752,
    "file": "Codicil/Families/Branches.lean"},
   {"usedBy": ["ret", "throw", "rethrow", "endfilter", "endfinally"],
    "lean":
    "/-- Control goes to no instruction of the method that the rule can name: it leaves the method, or\ngoes to the exception mechanism. -/\ndef exits {α : Type} : Succ α := ⟨none, []⟩",
-   "last": 769,
+   "last": 771,
    "id": "Codicil.Branches.exits",
-   "first": 767,
+   "first": 769,
    "file": "Codicil/Families/Branches.lean"},
   {"usedBy": ["switch"],
    "lean":
    "/-- Control falls through in state `s`, or goes to any of `targets` in the same state. -/\ndef fallThroughOrEach {α : Type} (targets : List Nat) (s : State α) : Succ α :=\n  ⟨some s, targets.map fun target => (target, s)⟩",
-   "last": 773,
+   "last": 775,
    "id": "Codicil.Branches.fallThroughOrEach",
-   "first": 771,
+   "first": 773,
    "file": "Codicil/Families/Branches.lean"},
   {"usedBy": ["brfalse", "brtrue", "switch", "throw", "endfilter"],
    "lean":
    "/-- The executable form of `KindIn`. -/\ndef kindIn (ks : List Kind) (t : Ty) : Bool :=\n  match kindOf t with\n  | some k => ks.contains k\n  | none => false",
-   "last": 784,
+   "last": 786,
    "id": "Codicil.Branches.kindIn",
-   "first": 780,
+   "first": 782,
    "file": "Codicil/Families/Branches.lean"},
   {"usedBy": ["brfalse"],
    "lean":
    "/-- The kinds that brfalse takes: \"int32, int64, object reference, managed pointer, unmanaged\npointer or native int\" (§III.3.17). An unmanaged pointer has the kind native int. -/\ndef brfalseKinds : List Kind := [.int32, .int64, .nativeInt, .object, .managed]",
-   "last": 793,
+   "last": 795,
    "id": "Codicil.Branches.brfalseKinds",
-   "first": 791,
+   "first": 793,
    "file": "Codicil/Families/Branches.lean"},
   {"usedBy": ["brtrue"],
    "lean":
    "/-- The kinds that brtrue takes, by the working choice of finding F-204. -/\ndef brtrueKinds : List Kind := [.int32, .nativeInt, .object]",
-   "last": 796,
+   "last": 798,
    "id": "Codicil.Branches.brtrueKinds",
-   "first": 795,
+   "first": 797,
    "file": "Codicil/Families/Branches.lean"},
   {"usedBy": ["switch"],
    "lean":
    "/-- The kinds that switch takes, by the working choice of finding F-207. -/\ndef switchKinds : List Kind := [.int32, .int64, .nativeInt]",
-   "last": 799,
+   "last": 801,
    "id": "Codicil.Branches.switchKinds",
-   "first": 798,
+   "first": 800,
    "file": "Codicil/Families/Branches.lean"},
   {"usedBy": ["call"],
    "lean":

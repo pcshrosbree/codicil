@@ -186,8 +186,8 @@ def FindingId.info : FindingId → Finding
         , std .III [3, 18] "Description, paragraphs 1 and 2, and Correctness"
         , std .III [1, 8] "paragraph 5" ]
       summary := "The Description of brfalse lists the types of value, and that of brtrue names \
-        two. The Correctness paragraphs of both ask only for \"a minimum of one item on the \
-        stack\". Is an operand of another type, an F for example, invalid, or only unverifiable? \
+        two. As to the operand, the Correctness paragraphs of both require only \"a minimum of one \
+        item on the stack\". Is an operand of another type, an F for example, invalid, or only unverifiable? \
         Author 2 raised the question. Author 1's draft gives the working choice and records no \
         question."
       workingChoice := "Invalid: the Description is normative text that names the types, among \
@@ -518,8 +518,9 @@ def FindingId.info : FindingId → Finding
         and ret, there is a control flow path from every instruction to the subsequent \
         instruction\" (§III.1.8.1.1). The sentence does not name leave, endfilter or endfinally. \
         The note in §I.12.4.2.8.1 names all three among the instructions that do not fall \
-        through. Is there a path from them to the next instruction? Both authors raised the \
-        question for endfilter and endfinally, and author 1 for leave too."
+        through. Do they have a fall-through successor, that is, a path to the next instruction \
+        besides any transfer to a target? (A leave with offset zero names that instruction as its \
+        target.) Both authors raised the question for endfilter and endfinally, and author 1 for leave too."
       workingChoice := "No. leave \"unconditionally transfers control to target\", so it is an \
         unconditional branch; and the sections of endfilter and endfinally say that control goes \
         back to the exception mechanism."
@@ -620,7 +621,8 @@ def FindingId.info : FindingId → Finding
       kind := .ambiguous
       about :=
         [ std .I [12, 1, 5] "the list on object references, item 3, informative (\"beq, beq.s, bne, bne.s, ceq\")"
-        , std .III [3, 14] "the Format table" ]
+        , std .III [3, 14] "the Format table"
+        , std .II [15, 4, 1] "the grammar of MethodBodyItem, the item Instr" ]
       summary := "The informative §I.12.1.5 names the instructions bne and bne.s. §III.3.14 has \
         bne.un and bne.un.s only. Are bne and bne.s further names of these? Author 2 raised the \
         question."

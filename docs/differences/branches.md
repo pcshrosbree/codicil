@@ -22,12 +22,12 @@ decides which readings to adopt.
   the other's draft. Before the drafts, the lead had written a rule for one of the twenty families,
   `leave`, as a demonstration of the format. It is called **the third draft** here. It has no more
   weight than either author's draft, and the reconciled rule replaces it.
-- **What the authors were given.** On 2026-12-21 the maintainer decided to give both authors the shared
-  definitions on exception handling (`Codicil/Exceptions/`) whole. Those modules say which reading each
-  definition follows. They also name four findings of the third draft of `leave`. (A *finding* is a recorded
-  question on the text, as explained below.) [`docs/process.md`](../process.md), section 2, gives the ground
-  of the decision. So where the two drafts agree on where control may go, that is weaker evidence than an
-  agreement reached from the standard alone.
+- **What the authors were given.** Both authors had the shared definitions on exception handling
+  (`Codicil/Exceptions/`) whole. The maintainer decided on 2026-12-21 that they be given them. Those modules
+  say which reading each definition follows. They also name four findings of the third draft of `leave`. (A
+  *finding* is a recorded question on the text, as explained below.) [`docs/process.md`](../process.md),
+  section 2, gives the ground of the decision. So where the two drafts agree on where control may go, that is
+  weaker evidence than an agreement reached from the standard alone.
 - **How the drafts were written.** Both authors stayed within their sandboxes. The project's advisor, who also
   reads disputed passages independently, audited the records of both. Author 1's notes report no known
   omission from its brief. Author 2's notes say that it used scripts of its own to generate and revise the
@@ -53,8 +53,8 @@ decides which readings to adopt.
 
 **Table III.4.** Both authors transcribed the table of operand types for comparisons and branches from the
 PDF. The two transcriptions agree in all 36 boxes and in the shading. They also agree, box by box, with the
-table that the library has from the batch `numeric`, in `Codicil/Tables/Numeric.lean`. The rules use that
-table, and there is no second copy of it.
+table that the library has from the batch `numeric`, in `Codicil/Tables/Numeric.lean`. The branches use the
+existing table from `numeric` without transcribing it again.
 
 **The rules.** These are the main points on which the two drafts give the same answer:
 
@@ -104,9 +104,9 @@ in Part 4.
   int) is zero (false)."
 - §III.3.5, on `beq`: "The effect is identical to performing a ceq instruction followed by a brtrue
   target." By §III.3.21, `ceq` pushes an `int32`.
-- The Correctness paragraphs of `brfalse` and `brtrue` ask only for "a minimum of one item on the stack".
-  Finding F-203 asks whether an operand of a wrong type makes either instruction invalid, or only
-  unverifiable.
+- As to the operand, the Correctness paragraphs of `brfalse` and `brtrue` require only "a minimum of one item
+  on the stack". Finding F-203 asks whether an operand of a wrong type makes either instruction invalid, or
+  only unverifiable.
 
 **What each draft says.** Author 1 gives `brtrue` the list of `brfalse`. Author 2 accepts an `int32`, a
 `native int` and an object reference. Each records another reading, that only the two types §III.3.18
@@ -147,7 +147,8 @@ each of the six kinds.
 
 These are the two points on which the two authors gave the same answer and the library gives another. Each
 follows the working choice of an earlier batch for the same question. Neither is a ruling. The first awaits
-the maintainer's decision. The second stands until its cases have been observed.
+the maintainer's decision. The second stands until the cases of observation request
+[OR-019](../../observations/requests/OR-019.md) have been observed.
 
 ### A method pointer at a branch is invalid (finding F-121)
 
@@ -223,10 +224,11 @@ a class, and the boxed parameter.
 
 ### Operands of the types of locations (findings F-037 and F-042)
 
-A load changes some types of a variable or a field: a short integer, `bool` or `char`, an enumeration, and
-`float32` or `float64`. Four differences of reading are about an operand that still has such a type. Author 1
-gives it the kind that it would have after a load. Author 2 takes the stack to hold no such type, and gives it
-no kind. Under the working choices of the shared definitions no load leaves one there.
+For some declared types, a load puts a value of a different type on the stack; among them are the short
+integers, `bool` and `char`, the enumerations, and `float32` and `float64`. Four differences of reading are
+about an operand that still has such a type. Author 1 gives it the kind that it would have after a load.
+Author 2 takes the stack to hold no such type, and gives it no kind. Under the working choices of the shared
+definitions no load leaves one there.
 
 The batch `numeric` met the same difference, and took author 1's answer. [Its page](numeric.md), Part 3,
 gives the reason. The rules here use its function from types to kinds. Examples in the modules of the
@@ -238,9 +240,17 @@ conditional branches check a `bool`.
 |---|---|---|---|---|
 | `ret` of a managed pointer | accepted | unverifiable | Unverifiable (F-210), as below. | `Ret.lean` |
 | `ret` of a typed reference or of another byref-like value | accepted | unverifiable | Unverifiable (F-210), as below. | `Ret.lean` |
-| the condition of `ret` on the escape of `this` of a value type, taken alone, where the instance resides in storage that the text exempts | fails: invalid | holds | The rule has no such condition (F-213), as Part 5 says. | none |
+| `ret` of an unmanaged pointer derived from `this`, as below | invalid | accepted | The rule has no condition on the escape of `this` (F-213), as Part 5 says. | none |
 | a branch, a `switch` or a `leave` into a sequence that creates a delegate, not at its start | no condition | unverifiable | Unverifiable, as below. | every branch, `Switch.lean`, `Leave.lean` |
 | a conditional branch or a `switch` that breaks a rule on fall through | no condition | invalid | The rule has no such condition, as Part 5 says. | none |
+
+**The input on the escape of `this`.** The module opts in, at version 11 or above. An instance method of a
+value type is declared to return `int32*`, and returns an `int32*` derived from `this`, so `this` escapes. The
+exemption by annotation does not hold: the method has no `UnscopedRefAttribute`. The exemption by residence
+does: the instance resides in stack-allocated storage. Author 1's rule rejects the `ret` as invalid, and
+author 2's accepts it, so the difference is one of reading. The return type matters here. If it were a managed
+pointer, author 2's rule would reject the `ret` too, as unverifiable, by its condition on returning an
+address.
 
 **Returning an address (F-210).** §I.8.2.1.1 says: "Using a managed pointer type for the return type of
 methods (§I.8.6.1.5) is not verifiable (§I.8.8)." The augments document (the .NET runtime project's addendum
@@ -267,9 +277,9 @@ typed reference. Request [OR-035](../../observations/requests/OR-035.md) has cas
 **A branch into the creation of a delegate.** §III.1.8.1.5 says: "The verification algorithm shall fail if a
 branch target is within these instruction sequences (other than at the start of the sequence)." Every
 instruction with a target has the clause `delegate`. Which addresses lie within such a sequence is an input.
-The rule for `newobj` has the same condition, seen from the sequence: no branch goes into it
-(`newobj.noBranch`). Whether a `leave` counts as a branch here is F-218. Author 2 raised that, and answered
-yes.
+The rule for `newobj` states the same condition from the sequence's side: no branch targets an instruction of
+the sequence after its first (`newobj.noBranch`). Whether a `leave` counts as a branch here is F-218. Author 2
+raised that, and answered yes.
 
 ## Part 5. What the rules do not test, and why
 
@@ -277,10 +287,12 @@ yes.
   `this` of an instance method of a value type shall not escape the method, unless one of two conditions
   holds. Returning it is one way to escape. Whether a value comes from `this` is a fact about the data flow of
   the whole method. The second condition is about where the instance resides, and that is a fact of run time.
-  In both drafts `ret` has an input that says whether `this` escapes. Author 1's rule does not count the
-  exemption by residence. Author 2's has an input for that too. The library's rule takes no such input. A
-  clause of `ret` records the passage, and says that the question is not asked. The condition is for the
-  judgment on a whole method, which is not written yet.
+  Author 1's `ret` has one input for all of this: that `this` escapes, in a module that opts in, and that the
+  exemption by annotation does not hold. It does not count the exemption by residence. Author 2's has four
+  separate inputs: whether the module opts in at version 11 or above, whether `this` escapes, and whether each
+  of the two exemptions holds. The library's rule takes no such input. A clause of `ret` records the passage,
+  and says that the question is not asked. The condition is for the judgment on a whole method, which is not
+  written yet.
 - **The rules on fall through.** A note in §I.12.4.2.8.2.7 says: "Since the conditional branches and switch
   have a fall-through case, they shall also obey the rules for fall through." Author 2 states three of
   those rules as clauses of these families. Author 1 leaves them to the judgment on a whole method. The
@@ -448,7 +460,7 @@ form.
 | 1 | A target within a sequence that creates a delegate. Author 1 has no condition. Author 2 has a clause. | Author 2's. |
 | 2 | The rules on fall through. Author 1 leaves them to the judgment on a whole method. Author 2 has three clauses. | Author 1's. |
 | 3 | A controlled-mutability managed pointer at a conditional branch. Author 1 rejects it by a clause of its own. Author 2 gives it no kind. | Author 1's. The verdict is invalid either way. |
-| 4 | A bad target. In author 1's rules it hides the conditions on the stack. Author 2 still checks everything below it, with a number that is the address of no instruction. | The rule checks the stack before it looks for the target. So a bad target hides only the conditions that need the target. |
+| 4 | A bad target. In author 1's rules it hides the conditions on the stack. Author 2 still checks everything below it, with a number that is the address of no instruction. | Where the rule checks the stack, it does so before looking for the target. So a bad target hides only the conditions that need the target. |
 | 5 | The offset. Author 1 takes any integer and tests that the form can hold it. Author 2 takes a number of 8 or 32 bits. | Author 1's. |
 | 6 | The shaded boxes of Table III.4. Author 1 tests the shading in all ten branches on two operands. Author 2 tests it in `beq` and `bne.un`. | Author 2's. Lean proves that no box an ordering branch finds is shaded. |
 | 7 | The table itself. Author 1 records each box as printed. Author 2 records what the box means for each instruction. | The library's own, from `numeric`, which has the boxes as printed. |
@@ -478,7 +490,7 @@ These are not readings. The reconciled text corrects them.
 
 The comparison found no quotation in author 1's draft with a wrong word, among those that were checked. One
 stops before the end of its sentence, and two have a small letter where the standard has a capital. Author 2
-usually names the passage and does not quote it.
+quotes very little. It names the place.
 
 ## What was checked mechanically
 
@@ -559,8 +571,8 @@ standard forbids. Part 7 gives the reason.
   define that reading. It is read from its words.
 - **`leave`.** That the third draft's five conditions and the library's agree, as Part 8 says.
 - **The boxed parameter at `ret`.** Author 2's second condition rejects it, and verifier-assignable-to accepts
-  it. No other such case was found among the types that the stack can hold under the working choices. That
-  there is none is not proved.
+  it. It is the only such case found with a value of a type that a load leaves on the stack. That there is no
+  other is not proved.
 - **The findings of the shared definitions that no clause of `ret` cites.** The texts of F-032, F-033, F-039, F-042,
   F-048 and F-050 say what has been worked out for the instructions of earlier batches. They do not mention `ret`.
   Its clause tests the same relation as the stores do, so the arguments carry over by reading. That has not been
