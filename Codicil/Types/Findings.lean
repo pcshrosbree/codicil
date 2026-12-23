@@ -285,8 +285,11 @@ def FindingId.info : FindingId → Finding
               rejects some code that the working choice accepts, and accepts some that it rejects. \
               The second case supposes a field of int32 that the code may reach. The sources name \
               none, and §III.1.8.1.2.2 says that the classes representing primitive types \"do not \
-              expose mutators\". Whether a valid program can supply that case is therefore not \
-              settled, and the effect recorded rests on the first case. \
+              expose mutators\". The field of the examples is an instance field of the type int32 \
+              itself, which no valid declaration has: \"A struct shall have an acyclic finite \
+              flattening graph\" (§II.13). So the second case shows what the rules do with such a \
+              field, and not that a valid program has one. The effect recorded rests on the first \
+              case. \
               The types pushed, and both cases for each kind of pointer, are checked on examples. \
               That no other rule written so far tells the two pointers apart is argued: what a \
               pointer points to is otherwise compared only in ways that treat a type and its \

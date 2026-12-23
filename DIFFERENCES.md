@@ -947,8 +947,9 @@ The direction is the standard's own, and the reconciled text keeps it.
 After deciding the questions, the maintainer asked three more, about rules of the
 standard and of the augments document as they are printed, each to be checked against
 the sources before anything was recorded. All three are borne out by the text, and
-each is now a finding. The one rule among them that the library defines, for method
-signatures, stays as printed until the maintainer rules.
+each is now a finding. The library defines two of the three relations: the one for
+method signatures, and, since the rule of `newobj` was written, the one for delegates.
+Both stay as printed until the maintainer rules.
 
 - **F-051.** §II.14.5 makes T the method and U the pointer type in the rules of
   method-signature compatible-with. As printed, rules 3 and 4 then relate a method to a

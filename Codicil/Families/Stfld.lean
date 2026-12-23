@@ -313,6 +313,8 @@ def enum : Ty := .enumeration 3 .w32 false
 -- A controlled-mutability pointer to an enumeration, and one to int32: what an array of the enumeration
 -- gives after readonly. under the working choice of F-032, and under its other readings. The field of the
 -- enumeration is reached through the first only, and a field that int32 declares through the second only.
+-- The field that int32 declares is supposed, to show what the rule does: it has the type int32 itself, and
+-- no valid declaration of a value type has an instance field of its own type (§II.13).
 example : run { plain with owner := enum } int32 (.controlled enum) = stored := by decide
 example : (run { plain with owner := enum } int32 (.controlled int32)).failed = [.suits] := by decide
 example : (run { plain with owner := enum } int32 (.controlled int32)).verdict? = some .invalid := by

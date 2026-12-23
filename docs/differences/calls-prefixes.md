@@ -692,8 +692,10 @@ cite twenty findings of the shared definitions, of `ldind` and of the numeric in
   `System.Int32` declares through the second and not through the first. So each reading rejects some code
   that the working choice accepts and accepts some that it rejects, and is recorded as rejecting more. The
   second case supposes a field of `System.Int32` that the code may reach. The sources name none, and
-  §III.1.8.1.2.2 says that the classes representing primitive types "do not expose mutators". So the examples
-  show what the rules do with such a field, and not that a valid program has one. No other
+  §III.1.8.1.2.2 says that the classes representing primitive types "do not expose mutators". The field of
+  the examples is an instance field of the type `int32` itself, which no valid declaration has: "A struct
+  shall have an acyclic finite flattening graph" (§II.13). So the examples show what the rules do with such a
+  field, and not that a valid program has one. The effect recorded rests on the first case. No other
   clause cites F-032. The call is unverifiable in any case by the working choice of F-023 (question Q). Under
   that choice the readings differ only in what the field instruction after the call reports, accepted or
   invalid, in code that the call already makes unverifiable. Code that one reading accepts and another
