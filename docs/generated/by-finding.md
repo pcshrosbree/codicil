@@ -22,6 +22,8 @@ For volatile., the Description says the prefix "shall immediately precede" one o
 
 **Clauses.** [`prefixes.permitted.volatile`](groups/prefixes.md#prefixes.permitted.volatile)
 
+**Shared definitions.** [`Prefixes.MayPrecede`](definitions.md#Codicil.Prefixes.MayPrecede)
+
 ## F-003
 
 **Kind.** ambiguous
@@ -38,25 +40,29 @@ The standard never says whether the same prefix may appear twice on one instruct
 
 **Ruling.** None yet.
 
-**Clauses.** [`prefixes.once.volatile`](groups/prefixes.md#prefixes.once.volatile), [`prefixes.once.constrained`](groups/prefixes.md#prefixes.once.constrained)
+**Clauses.** [`prefixes.once.constrained`](groups/prefixes.md#prefixes.once.constrained), [`prefixes.once.no`](groups/prefixes.md#prefixes.once.no), [`prefixes.once.readonly`](groups/prefixes.md#prefixes.once.readonly), [`prefixes.once.tail`](groups/prefixes.md#prefixes.once.tail), [`prefixes.once.unaligned`](groups/prefixes.md#prefixes.once.unaligned), [`prefixes.once.volatile`](groups/prefixes.md#prefixes.once.volatile)
+
+**Shared definitions.** [`Prefixes.Together`](definitions.md#Codicil.Prefixes.Together)
 
 ## F-026
 
 **Kind.** silent
 
-**About.** §III.2.6, Description, paragraph 2, sentence 1; §III.2, paragraph 1
+**About.** §III.2.6, Description, paragraph 2, sentence 1; §III.2, paragraph 1; §III.2.1, Correctness, sentence 1 ("The constrained prefix will be immediately followed by a callvirt instruction."); §III.2.4, Description, sentence 1 ("The tail. prefix shall immediately precede a call, calli, or callvirt instruction.")
 
-The standard says of one pair of prefixes that they may stand together: "The unaligned. and volatile. prefixes can be combined in either order." It does not say whether any other two prefixes may stand on one instruction, or in which order.
+The standard says of one pair of prefixes that they may stand together: "The unaligned. and volatile. prefixes can be combined in either order." It does not say whether any other two prefixes may stand on one instruction, or in which order. Author 1 doubts that this is a case for the convention on silence: each prefix is said to stand "immediately" before its instruction, and read literally that word forbids every pair but the one the text allows, with no convention. The answer is the same.
 
 **Working choice.** Two different prefixes on one instruction are invalid unless the standard says that they can be combined. This applies convention [C-2](../conventions.md).
 
 **Other readings.**
 
-- Two different prefixes may stand together, in any order, wherever each alone is permitted on the instruction. No instruction with a rule so far may carry two different prefixes even so: volatile. is permitted on ldind, stind, ldobj, stfld and ldsfld, and constrained. only on callvirt. The rule for an instruction with its prefixes covers callvirt of these, and not yet the others. The effect is for instructions yet to be written. *Effect: it accepts something the working choice rejects.*
+- Two different prefixes may stand together, in any order, wherever each alone is permitted on the instruction. tail. constrained. call, of a static virtual method of an interface, is then accepted where its other conditions hold. *Effect: it accepts something the working choice rejects.*
 
 **Ruling.** None yet.
 
 **Clauses.** [`prefixes.together`](groups/prefixes.md#prefixes.together)
+
+**Shared definitions.** [`Prefixes.Together`](definitions.md#Codicil.Prefixes.Together)
 
 ## F-012
 
@@ -74,43 +80,264 @@ The stack transition of volatile. shows an addr on the stack before and after. T
 
 **Ruling.** None yet.
 
-**Clauses.** None yet. While volatile. may precede only the instructions the standard lists (the working choice of finding F-002), this finding bears on ldsfld and stsfld only. ldsfld has a rule, but the rule for an instruction with its prefixes does not cover it yet, and stsfld has none. No reading of it changes what is accepted for an instruction that takes an address.
+**Clauses.** [`prefixes.transparent`](groups/prefixes.md#prefixes.transparent)
+
+## F-260
+
+**Kind.** ambiguous
+
+**About.** §III.2.2, Description, paragraph 1, sentence 2 ("The byte that follows the instruction code indicates which checks can optionally be skipped."); §III.2.2, Description, paragraph 2 ("The prefix can be used in the following circumstances:") and the three values after it; §III.2.2, Correctness ("Correct IL permits the prefix only on the instructions specified above.")
+
+May the flags of no. be 0, which names no check? The two authors differ.
+
+**Working choice.** No, on any instruction. The section lists the circumstances in which the prefix can be used, each a check with its instructions, and says that the values can be OR-ed. With 0 no circumstance is named, and so no instruction is "specified above". This is author 2's verdict. It rests on the text and on no convention.
+
+**Other readings.**
+
+- The byte 0 has a plain meaning, that no check is skipped, and is allowed. The instruction is then only unverifiable, as every instruction with no. is. This is author 1's reading. *Effect: it changes only the verdict of a rejection (invalid or unverifiable).*
+
+**Ruling.** None yet.
+
+**Clauses.** [`prefixes.flags`](groups/prefixes.md#prefixes.flags)
+
+**Shared definitions.** [`Prefixes.record`](definitions.md#Codicil.Prefixes.record)
+
+## F-261
+
+**Kind.** silent
+
+**About.** §III.2.2, the format table, which names typecheck, rangecheck and nullcheck; §III.2.2, Description, the paragraph after the three checks ("The byte values can be OR-ed")
+
+The flags byte of no. names three checks, 0x01, 0x02 and 0x04. What does a byte with another bit set mean? Both authors raised this and answered alike.
+
+**Working choice.** Nothing is defined for it, and it is invalid. This applies convention [C-2](../conventions.md).
+
+**Other readings.**
+
+- Bits other than the three are ignored. The instruction is then only unverifiable. *Effect: it changes only the verdict of a rejection (invalid or unverifiable).*
+
+**Ruling.** None yet.
+
+**Clauses.** [`prefixes.flags`](groups/prefixes.md#prefixes.flags)
+
+**Shared definitions.** [`Prefixes.record`](definitions.md#Codicil.Prefixes.record)
+
+## F-262
+
+**Kind.** ambiguous
+
+**About.** §III.2.2, Description, the three checks, each with its list of instructions; §III.2.2, Correctness ("Correct IL permits the prefix only on the instructions specified above.")
+
+The section gives a list of instructions for each check that no. can name. May it name a check on an instruction that is on the list of another check only, as in no. typecheck callvirt? Both authors raised this and answered alike.
+
+**Working choice.** No. Each check that the flags name is permitted on the instructions listed with that check.
+
+**Other readings.**
+
+- The three lists together name the instructions that the prefix may stand on, and any check may be named on any of them. The instruction is then only unverifiable. *Effect: it changes only the verdict of a rejection (invalid or unverifiable).*
+
+**Ruling.** None yet.
+
+**Clauses.** [`prefixes.permitted.no`](groups/prefixes.md#prefixes.permitted.no)
+
+**Shared definitions.** [`Prefixes.MayPrecede`](definitions.md#Codicil.Prefixes.MayPrecede)
+
+## F-263
+
+**Kind.** ambiguous
+
+**About.** §III.2.2, Description, the item 0x01 ("typecheck (castclass, unbox, ldelema, stelem, stelem)"); §III.2.2, Description, the items 0x02 and 0x04 ("stelem.*")
+
+The list for typecheck names stelem twice, where the other two lists have "stelem.*". Is stelem.ref, the one stelem of the slice, on it? Both authors raised this and answered alike.
+
+**Working choice.** No. The list names stelem, the instruction of §III.4.26 with a type token.
+
+**Other readings.**
+
+- The second stelem stands for stelem.*, as in the other two lists, and no. typecheck is permitted on stelem.ref. The instruction is then only unverifiable. *Effect: it changes only the verdict of a rejection (invalid or unverifiable).*
+
+**Ruling.** None yet.
+
+**Clauses.** [`prefixes.permitted.no`](groups/prefixes.md#prefixes.permitted.no)
+
+**Shared definitions.** [`Prefixes.MayPrecede`](definitions.md#Codicil.Prefixes.MayPrecede)
+
+## F-264
+
+**Kind.** ambiguous
+
+**About.** §III.2.3, Description, sentence 1 ("This prefix can only appear only immediately preceding the ldelema instruction and calls to the special Address method on arrays.")
+
+Is a callvirt that names the Address method of an array one of the "calls" that readonly. may precede? Both authors raised this and answered alike.
+
+**Working choice.** Yes. A callvirt that names the method is a call to it.
+
+**Other readings.**
+
+- Only the call instruction is meant, and readonly. callvirt is invalid. While a call of the Address method is unverifiable with or without the prefix (the working choice of finding F-023), this changes the verdict only. *Effect: it changes only the verdict of a rejection (invalid or unverifiable).*
+
+**Ruling.** None yet.
+
+**Clauses.** [`prefixes.permitted.readonly`](groups/prefixes.md#prefixes.permitted.readonly)
+
+**Shared definitions.** [`Prefixes.MayPrecede`](definitions.md#Codicil.Prefixes.MayPrecede)
+
+## F-265
+
+**Kind.** ambiguous
+
+**About.** §III.2.5, Description, paragraph 1, last sentence ("Code generators that do not restrict their output to a 32-bit word size (see Partition I and Partition II) shall use unaligned. if the alignment is not known at compile time to be 8-byte.")
+
+The sentence follows two on initblk and cpblk. Does the duty it states bind the other instructions that unaligned. may precede? Author 2 raised this. Author 1's draft answers alike, without a finding.
+
+**Working choice.** No. It is read with the sentence before it, on the default alignment of initblk and cpblk, which are not in the slice.
+
+**Other readings.**
+
+- It binds every instruction that takes an address. ldind, stind, stfld or ldobj without unaligned. is then not correct in code that is not restricted to a 32-bit word size, where the alignment is not known to be 8-byte. *Effect: it rejects something the working choice accepts.*
+
+**Ruling.** None yet.
+
+**Clauses.** [`prefixes.transparent`](groups/prefixes.md#prefixes.transparent)
+
+## F-266
+
+**Kind.** ambiguous
+
+**About.** §III.2.5, Description, paragraph 1, sentence 1 ("The unaligned. prefix specifies that addr (an unmanaged pointer (&), or native int) on the stack")
+
+The sentence calls addr "an unmanaged pointer (&), or native int", and & is the sign of a managed pointer. Does it restrict the address that the prefixed instruction may take? Author 2 raised this. Author 1's draft answers alike, without a finding.
+
+**Working choice.** No. The sentence says what the prefix warns of. Which addresses are allowed is for the instruction that follows.
+
+**Other readings.**
+
+- The word governs: with unaligned. the address is an unmanaged pointer or a native int, and a managed pointer is rejected, such as the address of an int32 local for ldind.i4. So is an object for stfld. *Effect: it rejects something the working choice accepts.*
+- The sign governs: with unaligned. the address is a managed pointer or a native int. An object is then rejected for stfld, although §III.4.28 lets obj be "an O" and lets the prefix stand there. An unmanaged pointer that is kept as a type of its own is rejected too, but no instruction of this slice that unaligned. may precede is verifiable with one as its address in any case (§III.1.1.5.1). *Effect: it rejects something the working choice accepts.*
+
+**Ruling.** None yet.
+
+**Clauses.** [`prefixes.transparent`](groups/prefixes.md#prefixes.transparent)
+
+## F-267
+
+**Kind.** ambiguous
+
+**About.** §III.2.1, Correctness, sentence 2 ("thisType shall be a valid typedef, typeref, or typespec metadata token."); Augments, Static Interface Methods, “III.2.1, constrained. - (prefix) invoke a member on a value of a variable type (page 316)”, amending §III.2.1
+
+The amended text calls the operand of constrained. thisType before callvirt and implementorType before call, and asks that thisType be a valid token. Does it ask the same of implementorType? Author 2 raised this. Author 1's draft answers alike, without a finding.
+
+**Working choice.** Yes. It is the same operand, and one that names no type is invalid before either instruction.
+
+**Other readings.**
+
+- Before call the operand is bound only by the condition of verification on implementorType. One that names no type then makes the call unverifiable. *Effect: it changes only the verdict of a rejection (invalid or unverifiable).*
+
+**Ruling.** None yet.
+
+**Clauses.** [`prefixes.thisType`](groups/prefixes.md#prefixes.thisType)
+
+**Shared definitions.** [`Prefixes.record`](definitions.md#Codicil.Prefixes.record)
 
 ## F-001
 
 **Kind.** ambiguous
 
-**About.** §III.3.19, Correctness; §III.4.2, Correctness; §I.12.4.1.4, item 1; §I.12.3.2.1, the item beginning "When a method is called"; §III.1.6, Table III.9 (informative); Augments, Implict argument coercion rules, “Implict argument coercion rules”, amending §III.1.6
+**About.** §III.3.19, Correctness; §III.4.2, Correctness; §III.3.19, Description, the paragraph beginning "The arguments are passed as though by implicit starg (§III.3.61) instructions"; §III.4.2, Description, the paragraph beginning "The arguments are passed as though by implicit starg (§III.3.61) instructions"; §I.12.4.1.4, item 1; §I.12.3.2.1, the item beginning "When a method is called"; §III.1.8.1.2.1, paragraph 3 ("a value of null type is also permitted"); §III.1.6, paragraph 2, and Table III.9 (informative); Augments, Implict argument coercion rules, “Implict argument coercion rules”, amending §III.1.6
 
-The standard does not say when an argument of the wrong type makes a call invalid and when it makes it only unverifiable. The Correctness paragraph of call asks for "the correct number and type of arguments", and that of callvirt that "the values on the stack correspond to the types of the parameters of the method being called". Neither says at which level of type it is stated, or by what relation. Both add that correct CIL "also allows a native int to be passed as a byref (&)", which can be read as saying that correct CIL allows the argument types that verified CIL allows and that one more. Two places in Partition I do name a kind of type: §I.12.4.1.4 says that "For methods on objects (including boxed value types), the this pointer is of type O (object reference)", and §I.12.3.2.1 says that an unmanaged pointer may match a parameter that requires a managed pointer, and that "The reverse, however, is not permitted". The rules written so far state neither of these two requirements. Table III.9, in §III.1.6, would settle the matter for call, but it is informative. The augments document casts doubt on that section as a whole: "Implicit argument coercion as defined in section III.1.6 does not match with existing practice in CLR runtimes." It then gives one example, introduced by "Notably", and no replacement wording. So it gives nothing that can be applied, and it does not make the table normative.
+When does an argument, or a this pointer, of the wrong type make a call invalid, and when only unverifiable? The Correctness paragraph of call asks for "the correct number and type of arguments", and that of callvirt that "the values on the stack correspond to the types of the parameters of the method being called". Neither says by what relation. Both add that correct CIL "also allows a native int to be passed as a byref (&)", and both sections say that "The arguments are passed as though by implicit starg (§III.3.61) instructions". The Correctness paragraph of starg has the same sentence on a native int, and finding F-109 asks there what this one asks here. Two places in Partition I name a kind of type: §I.12.4.1.4 says that "For methods on objects (including boxed value types), the this pointer is of type O (object reference)", and §I.12.3.2.1 that an unmanaged pointer may match a parameter that requires a managed pointer, and that "The reverse, however, is not permitted". Table III.9, in §III.1.6, compares the kinds of the two types. It is informative, and the augments document says that "Implicit argument coercion as defined in section III.1.6 does not match with existing practice in CLR runtimes", with one example and no replacement wording. The two authors answered differently, and the third drafts gave a third answer.
 
-**Working choice.** A this pointer or an argument that is not verifier-assignable-to what the method's signature asks for makes the call unverifiable. The requirements on type that the Correctness paragraphs state in general words have no clause of their own, so such a call is reported as unverifiable even where the other reading of those paragraphs would make it invalid. This applies convention [C-1](../conventions.md).
+**Working choice.** The sentences close the set of correct arguments, as the working choice of finding F-109 reads the one of starg. An argument, or a this pointer, is correct if it is verifier-assignable-to the type that the signature asks for, or if it is a native int or an unmanaged pointer and the signature asks for a managed pointer. The second is correct and unverifiable. Any other makes the call invalid. A null is allowed where a reference type is asked for (§III.1.8.1.2.1). This is author 1's answer. This applies convention [C-1](../conventions.md).
 
 **Other readings.**
 
-- The Correctness paragraphs state a condition of validity: correct CIL allows the argument types that verified CIL allows, and a native int passed as a byref. Any other argument that is not verifier-assignable-to its parameter makes the call invalid. *Effect: it changes only the verdict of a rejection (invalid or unverifiable).*
+- The Correctness paragraphs state a requirement on types in general words only, and say of one case that it is correct. A this pointer or an argument that is not verifier-assignable-to what the signature asks for makes the call unverifiable, and never invalid. This was the working choice of this finding before the batch that wrote these rules. *Effect: it changes only the verdict of a rejection (invalid or unverifiable).*
+- Author 2's: the call is invalid where the two types are of different kinds, as the categories of Table III.9 have them, such as an int64 for an int32. Where the kinds are the same and the types are not related, such as an object of another class, it is unverifiable. The kinds are compared for every argument, also for one that is verifier-assignable-to its parameter. So this reading rejects a boxed generic parameter for a parameter whose type is its constraint, where the constraint is no type of objects: itself a generic parameter (finding F-040), or a type such as int8, if a constraint may be one (finding F-031). The working choice accepts it. *Effect: it rejects something the working choice accepts.*
+- Table III.9 governs as printed. Every box of its row for a parameter of typed reference type is marked as invalid, so that a typed reference cannot be passed as an argument. Finding F-112 has the same question for starg. This reading also turns some rejections as invalid into rejections as unverifiable. *Effect: it rejects something the working choice accepts.*
 
 **Ruling.** None yet.
 
-**Clauses.** [`call.this`](rules/call.md#call.this), [`call.args`](rules/call.md#call.args), [`callvirt.this`](rules/callvirt.md#callvirt.this), [`callvirt.calls.args`](rules/callvirt.md#callvirt.calls.args), [`constrained.calls.args`](rules/constrained.md#constrained.calls.args)
+**Clauses.** [`call.calls.thisCorrect`](rules/call.md#call.calls.thisCorrect), [`call.calls.correct`](rules/call.md#call.calls.correct), [`callvirt.calls.thisCorrect`](rules/callvirt.md#callvirt.calls.thisCorrect), [`callvirt.calls.correct`](rules/callvirt.md#callvirt.calls.correct)
 
-## F-023
+**Shared definitions.** [`Calls.ThisCorrect`](definitions.md#Codicil.Calls.ThisCorrect)
+
+## F-009
+
+**Kind.** ambiguous
+
+**About.** §III.1.8, paragraph 5, sentence 1; §III.3.19, Verifiability, item (a); §III.3.19, Description, paragraph 1; §III.4.2, Correctness, sentence 1
+
+Under Verifiability, call lists "method refers to a valid methodref, methoddef, or methodspec token" among the things verification checks. §III.1.8 says that "The verifiability section of each operation description specifies requirements both for correct CIL generation and for verification", and item (a) does not say which of the two it is. The Description defines call only for a token that names a method, so it gives no meaning to a call whose token names none. For callvirt the standard differs. Its Correctness paragraph says that correct CIL "ensures that the destination method exists", so for callvirt a bad token is plainly invalid.
+
+**Working choice.** A token that does not refer to a method makes the call invalid.
+
+**Other readings.**
+
+- Item (a) is a condition of verification, as its place in the list says: a token that does not refer to a method makes the call unverifiable, and not invalid. *Effect: it changes only the verdict of a rejection (invalid or unverifiable).*
+
+**Ruling.** None yet.
+
+**Clauses.** [`call.calls.method`](rules/call.md#call.calls.method), [`callvirt.calls.method`](rules/callvirt.md#callvirt.calls.method)
+
+## F-013
+
+**Kind.** ambiguous
+
+**About.** §III.2.1, Verifiability, sentences 2 and 3; §III.2.1, Description, the three cases of thisType; Augments, Static Interface Methods, “III.2.1, constrained. - (prefix) invoke a member on a value of a variable type (page 316)”, amending §III.2.1; §III.1.8.1.2.3, rules 6 and 7; §III.1.8.1.1, the paragraph "In the verification semantics" ("if the value type is Nullable<T> (Partition I.8.2.4), a value of type “boxed” T is introduced")
+
+For constrained. callvirt the standard says that the rules of callvirt apply "after the ptr transformation as described above", and that "This is equivalent to requiring that a boxed thisType must be a subclass of the class which method belongs to." "Subclass" is not one of the standard's type relations. Read literally, it leaves out a method that belongs to an interface thisType implements. Nor does the text say what the boxed form is of a reference type or of Nullable<T>, or how a method that belongs to the value type itself is compared: for such a method nothing is boxed, and ptr "is passed unmodified as the ‘this’ pointer to a call of method implemented by thisType".
+
+**Working choice.** "Subclass of" is read as verifier-assignable-to. Under that relation a boxed type is verifier-assignable-to its base class and to the interfaces it implements. A reference type is compared as it is, as box leaves it (ruling R-002 on finding F-033). Nullable<T> is compared as boxed T, as box makes it, but where the method belongs to Nullable<T> itself. The class that the method belongs to is compared in its boxed form where it is a value type, so that a method of the value type itself is accepted, virtual or not. Where the signature gives an explicit type for this, that type takes the place of the class. This is author 2's answer.
+
+**Other readings.**
+
+- "Subclass" is read literally: boxed thisType must derive from the class the method belongs to. A call to a method of an interface that thisType implements is then unverifiable. *Effect: it rejects something the working choice accepts.*
+- Boxed thisType is compared with the type of the this pointer that the signature gives. For a method of the value type itself that is a managed pointer, so the call is unverifiable. This is author 1's reading for a method that is not virtual. *Effect: it rejects something the working choice accepts.*
+- Boxed Nullable<T> is compared as it stands, with nothing said of T. This is author 1's draft. A method of an interface that T implements is then unverifiable. *Effect: it rejects something the working choice accepts.*
+- The words "a boxed thisType" are said of a reference type too, which has no boxed form. constrained. callvirt of a reference type is then never verifiable. *Effect: it rejects something the working choice accepts.*
+
+**Ruling.** None yet.
+
+**Clauses.** [`callvirt.subclass`](rules/callvirt.md#callvirt.subclass)
+
+**Shared definitions.** [`Callvirt.Compared`](definitions.md#Codicil.Callvirt.Compared)
+
+## F-017
+
+**Kind.** ambiguous
+
+**About.** §III.1.8, paragraph 5, sentence 1; §II.15.2, the sentence beginning "Abstract virtual methods"; §II.3, the sentence beginning "Note that even if a program follows the syntax"; §III.3.19, Verifiability, item (e)
+
+Partition II says that "Abstract virtual methods (which shall only be defined in abstract classes or interfaces) shall be called only with a callvirt instruction", and that "valid code shall adhere to restrictions presented in this Partition and in Partition III". Read together, the two say that a call instruction whose method is abstract is not valid CIL. §III.3.19 lists "the method is not abstract" among the things verification checks. That does not settle the verdict by itself: §III.1.8 says that "The verifiability section of each operation description specifies requirements both for correct CIL generation and for verification", and item (e) does not say which of the two it is. The augments document amends the first paragraph of §II.15.2 for static methods of interfaces. What becomes of this condition after constrained. is finding F-282.
+
+**Working choice.** A call instruction whose method is abstract is invalid.
+
+**Other readings.**
+
+- Item (e) is a condition of verification, as its place in the list says: a call to an abstract method is unverifiable, and not invalid. Against this reading, the two sentences of Partition II quoted above make such a call invalid whichever list item (e) stands in. *Effect: it changes only the verdict of a rejection (invalid or unverifiable).*
+
+**Ruling.** None yet.
+
+**Clauses.** [`call.notAbstract`](rules/call.md#call.notAbstract)
+
+## F-018
 
 **Kind.** conflict
 
-**About.** §III.1.8.1.2.1, paragraph after the table, sentences 1 and 2
+**About.** §II.13.3, paragraph 1, last sentence; §II.13.3, Table II.2, the row for callvirt; §III.2.1, Description, the sentence "Normally the callvirt instruction is not valid on value types."; §III.4.2, Description, the note on calls to methods on value types; §I.8.6.1.5, the item on the type of the this pointer; §II.13.3, paragraph 2; §I.4.2, the sentence "Unless text is identified as being informative, it is normative."
 
-The standard says that "A method can be defined as returning a managed pointer, but calls upon such methods are not verifiable." The next sentence says that "When returning byrefs, verification is done at the return site, not at the call site." If verification is done at the return site and not at the call site, it is not clear what makes the call unverifiable.
+§II.13.3 says that "The callvirt instruction shall not be used with unboxed value types (see Partition I), but it can be used on boxed value types." §III.2.1 says that "Normally the callvirt instruction is not valid on value types." Yet the description of callvirt itself has the note "For calls to methods on value types, the this pointer may be a managed pointer, not an instance reference". That passage is a note, and so informative. But Table II.2, in §II.13.3 itself, gives "managed pointer to value type" as the type of this for callvirt on an instance method of a value type, boxed or unboxed. So Partition II does not say plainly what it is for callvirt to be used with an unboxed value type: that the method belongs to a value type, or that obj is a managed pointer to one.
 
-**Working choice.** The first sentence after the table in §III.1.8.1.2.1 governs: a call to a method that returns a managed pointer is unverifiable.
+**Working choice.** The rule for callvirt has no condition about value types. It accepts a call whose obj is verifier-assignable-to the type of the this pointer that the method's signature gives. What that type is for a method of a value type is finding F-268: a managed pointer to the value type, under its working choice. What the body of such a method is coded to expect is a separate matter. §II.13.3 says that it is a managed pointer to the unboxed value type, and that the CLI converts a boxed value type to such a pointer when it is passed as this to a virtual method that the value type implements.
 
 **Other readings.**
 
-- The second sentence governs: nothing is checked at the call site, so the call is not rejected on this ground, and the returned pointer is checked where the called method returns it. *Effect: it accepts something the working choice rejects.*
+- §II.13.3 governs: a callvirt whose obj is a managed pointer to a value type, or whose method belongs to a value type, is invalid. *Effect: it rejects something the working choice accepts.*
+- Author 2's: obj is always an object reference, whatever the signature gives for this, an explicit type included. A method of a value type is called with the boxed value, and a callvirt with a managed pointer as obj is invalid. This reading also accepts the boxed value, which the working choice rejects. *Effect: it rejects something the working choice accepts.*
 
 **Ruling.** None yet.
 
-**Clauses.** [`call.calls.noByrefReturn`](rules/call.md#call.calls.noByrefReturn), [`callvirt.calls.noByrefReturn`](rules/callvirt.md#callvirt.calls.noByrefReturn), [`constrained.calls.noByrefReturn`](rules/constrained.md#constrained.calls.noByrefReturn)
+**Clauses.** [`callvirt.nonVirtual`](rules/callvirt.md#callvirt.nonVirtual)
 
 ## F-019
 
@@ -128,7 +355,508 @@ The description of callvirt says that "callvirt can be used to call both virtual
 
 **Ruling.** None yet.
 
-**Clauses.** [`callvirt.calls.method`](rules/callvirt.md#callvirt.calls.method), [`constrained.calls.method`](rules/constrained.md#constrained.calls.method)
+**Clauses.** [`callvirt.nonVirtual`](rules/callvirt.md#callvirt.nonVirtual)
+
+## F-023
+
+**Kind.** conflict
+
+**About.** §III.1.8.1.2.1, paragraph after the table, sentences 1 and 2; §III.2.3, Description, item 2; §II.14.2, the item on the Address method
+
+The standard says that "A method can be defined as returning a managed pointer, but calls upon such methods are not verifiable." The next sentence says that "When returning byrefs, verification is done at the return site, not at the call site." If verification is done at the return site and not at the call site, it is not clear what makes the call unverifiable. The Address method of an array returns a managed pointer, and §III.2.3 says of a call of it after readonly. that "The verifier treats the result of the address-of operation as a controlled-mutability managed pointer". Is that call an exception? The two authors answered differently.
+
+**Working choice.** The first sentence after the table in §III.1.8.1.2.1 governs: a call to a method that returns a managed pointer is unverifiable. It has no exception, and the Address method of an array falls under it, with readonly. or without. This is author 1's answer.
+
+**Other readings.**
+
+- The second sentence governs: nothing is checked at the call site, so the call is not rejected on this ground, and the returned pointer is checked where the called method returns it. *Effect: it accepts something the working choice rejects.*
+- Author 2's: a call of the Address method of an array is excepted, with readonly. or without, since §III.2.3 says what the verifier does with its result. *Effect: it accepts something the working choice rejects.*
+- Only a call of the Address method after readonly. is excepted, which is the one case that §III.2.3 speaks of. *Effect: it accepts something the working choice rejects.*
+
+**Ruling.** None yet.
+
+**Clauses.** [`call.calls.byrefReturn`](rules/call.md#call.calls.byrefReturn), [`callvirt.calls.byrefReturn`](rules/callvirt.md#callvirt.calls.byrefReturn)
+
+## F-024
+
+**Kind.** ambiguous
+
+**About.** §III.2.1, Verifiability, sentence 1; §III.2.1, Description, sentence 2; §I.8.7.2, the definition of pointer-element-compatible-with; §I.8.7, the definition of verification type
+
+The standard asks that ptr be "a managed pointer (&) to thisType". It does not say whether the type ptr points to must be the same type as thisType, or whether the type of ptr need only be related to the type managed pointer to thisType by the standard's relation between managed pointer types, pointer-element-compatible-with (§I.8.7.2). Both authors answered alike, against the third draft.
+
+**Working choice.** The type of ptr need only be pointer-element-compatible-with the type managed pointer to thisType. §I.8.7.2 defines that relation between the two pointer types: they have the same verification type. By the definition of verification type in §I.8.7, that is so when the type ptr points to and thisType have the same verification type, as int32 and unsigned int32 have.
+
+**Other readings.**
+
+- The type ptr points to must be the same type as thisType. This was the working choice of this finding before the batch that wrote these rules. *Effect: it rejects something the working choice accepts.*
+
+**Ruling.** None yet.
+
+**Clauses.** [`callvirt.pointsTo`](rules/callvirt.md#callvirt.pointsTo)
+
+## F-025
+
+**Kind.** ambiguous
+
+**About.** §III.2.1, Description, sentence 2; §III.2.1, Verifiability, sentence 1
+
+The Description says that "The type of ptr must be a managed pointer (&) to thisType." The Verifiability paragraph says nearly the same. The standard does not say whether a ptr that is not a managed pointer at all makes the instruction invalid or only unverifiable.
+
+**Working choice.** A ptr that is not a managed pointer makes the instruction invalid: the Description names the type, among those tracked by the CLI, that the operand must have. A managed pointer to another type makes it unverifiable. This applies convention [C-1](../conventions.md).
+
+**Other readings.**
+
+- Both conditions are conditions of verification only. A ptr that is not a managed pointer makes the instruction unverifiable, and not invalid. *Effect: it changes only the verdict of a rejection (invalid or unverifiable).*
+
+**Ruling.** None yet.
+
+**Clauses.** [`callvirt.pointer`](rules/callvirt.md#callvirt.pointer)
+
+## F-268
+
+**Kind.** conflict
+
+**About.** §I.8.6.1.5, the item on the type of the this pointer, sub-items 1 to 4; §I.8.6.1.5, the note on a method that satisfies both a type's and an interface's method definition; §I.8.9.7, item 1, paragraphs 1 and 2; §I.12.1.6.2.4, paragraph 1, and the two items after it; §I.12.4.1.4, item 1; §II.13.3, paragraphs 1 and 2, Table II.2 and the example after it; §II.15.2, the paragraph beginning "Instance methods are associated", items 1 to 3; §III.2.1, Description, the case "If thisType is a value type and thisType implements method"; §III.3.19, Description, special case 1, the note, and Verifiability, item (b)
+
+What type shall the this pointer have, in a call of a virtual method through a reference that names a value type S as its class? For boxed S speak: §I.8.6.1.5, by which the type is "inferred as “boxed” T, if T is a value type and the method definition is virtual"; §I.8.9.7, by which virtual methods "receive an instance of the boxed type"; and the phrase of §III.3.19, "a non-final virtual method on an instance other than a boxed value type", which supposes that call can have one. For a managed pointer to S speak: the note in §I.8.6.1.5 itself ("the this pointer in the method signature for the type’s own method definition is a managed pointer &T"); the note in §III.3.19 ("for calls to methods on value types, the this pointer is a managed pointer, not an instance reference"); the first paragraph of §I.8.9.7, item 1 ("When a non-static method (i.e., an instance or virtual method) is called on the value type, its this pointer is a managed reference to the instance"); §I.12.1.6.2.4 ("The metadata token used with the call instruction shall specify the value type itself as the class of the method", and for a boxed instance "unbox the instance and call the method directly using the value type as the class of the method"); §I.12.4.1.4 ("For methods on value types, the this pointer is provided as a byref parameter"); §II.13.3 ("instance and virtual methods of value types shall be coded to expect a managed pointer"), with Table II.2 and the example that calls System.Int32::ToString on the address of a local; and §III.2.1 ("ptr is passed unmodified as the ‘this’ pointer to a call of method implemented by thisType"). Both are allowed by §II.13.3 where it says "both instance and virtual methods of a boxed or unboxed value type can be called using the call instruction", and that "The CLI shall convert a boxed value type into a managed pointer to the unboxed value type when a boxed value type is passed as the this pointer to a virtual method whose implementation is provided by the unboxed value type". The authors answered differently. Finding F-102 asks the same of argument 0 inside the method.
+
+**Working choice.** The class that the reference names decides. If it is a value type S, the this pointer is a managed pointer to S, virtual or not. A boxed value is passed where the reference names a base class or an interface, and then that is the type. A boxed S for a method reference that names S is invalid. For call this is author 2's answer.
+
+**Other readings.**
+
+- §I.8.6.1.5 as its sub-item is printed: boxed S for a virtual method, and a managed pointer to S for any other. This is author 1's answer. It rejects the managed pointer, and with it the standard's own example in §II.13.3, and accepts the boxed value, which the working choice rejects. *Effect: it rejects something the working choice accepts.*
+- Each passage names one permitted way: for a virtual method of S both the managed pointer and the boxed value are accepted. *Effect: it accepts something the working choice rejects.*
+
+**Ruling.** None yet.
+
+**Clauses.** [`call.calls.thisCorrect`](rules/call.md#call.calls.thisCorrect), [`call.calls.thisVerifiable`](rules/call.md#call.calls.thisVerifiable), [`callvirt.calls.thisCorrect`](rules/callvirt.md#callvirt.calls.thisCorrect), [`callvirt.calls.thisVerifiable`](rules/callvirt.md#callvirt.calls.thisVerifiable)
+
+**Shared definitions.** [`Calls.ThisSig`](definitions.md#Codicil.Calls.ThisSig)
+
+## F-269
+
+**Kind.** ambiguous
+
+**About.** §III.3.19, Verifiability, the paragraph beginning "When using the call opcode to call a non-final virtual method", and the rationale after it; §III.3.19, Description, special case 1, the note; §II.10.1.4, the paragraph on sealed ("All value types shall be sealed.")
+
+A call of a non-final virtual method "on an instance other than a boxed value type" is verifiable only if "the instance reference to the method being called is the result of ldarg.s 0, ldarg 0 or ldarg.0", in a body that does not store to argument 0 or take its address. Does it bind a managed pointer to a value type, as in the example of §II.13.3? Does it bind a method that is not marked final but whose class is sealed, so that nothing can override it? And how exactly is it to be followed? Author 2 raised the last question.
+
+**Working choice.** It binds a this pointer that is an object reference, since it speaks of "the instance reference". A note in the same section says that for a value type the this pointer is "a managed pointer, not an instance reference", and a value type is sealed, so that no override exists for the rule to protect. A boxed value type is exempt by the words of the text; a boxed generic parameter is not known to be one, and is bound. Whether a class is sealed is not asked, nor whether the caller belongs to a subclass.
+
+**Other readings.**
+
+- The words "an instance other than a boxed value type" are taken literally, and a managed pointer to a value type is bound as well. The example of §II.13.3 is then unverifiable, unless the method is final. Both drafts read it so. *Effect: it rejects something the working choice accepts.*
+- A method of any sealed class counts as final, since nothing can override it. *Effect: it accepts something the working choice rejects.*
+- As the rationale describes the use, the caller shall also be an instance method of a subclass of the class that the method belongs to. *Effect: it rejects something the working choice accepts.*
+- A boxed generic parameter is exempt too, and a this pointer that is known to be the caller's own in some other way counts as the result of ldarg.0. *Effect: it accepts something the working choice rejects.*
+
+**Ruling.** None yet.
+
+**Clauses.** [`call.argument0`](rules/call.md#call.argument0)
+
+**Shared definitions.** [`Call.Bound`](definitions.md#Codicil.Call.Bound)
+
+## F-270
+
+**Kind.** conflict
+
+**About.** §III.1.8.1.2.2, paragraph 2, item 1 ("As the object parameter for an ldfld, ldflda, stfld, call, callvirt, or constrained. callvirt instruction."); §III.1.8.1.2.2, paragraph 1, sentence 2 ("a controlled-mutability managed pointer is not verifier-assignable-to (§III.1.8.1.2.3) ordinary managed pointers"); §III.3.19, Verifiability, item (b); §III.4.2, Verifiability, item (b); §III.2.3, the rationale ("Since we explicitly allow read-only pointers to be passed as the object of instance method calls")
+
+A controlled-mutability managed pointer may be the object parameter of call and callvirt. But item (b) of their Verifiability paragraphs asks that the this pointer be verifier-assignable-to the type that the signature gives, which for a method of a value type is an ordinary managed pointer, and a controlled-mutability one is not. Both authors raised this and answered alike.
+
+**Working choice.** As the this pointer it is judged as the ordinary managed pointer to the same type would be. As any other argument it is invalid, by the sentence after the list in §III.1.8.1.2.2.
+
+**Other readings.**
+
+- Item (b) as written: no signature gives a type that such a pointer is verifier-assignable-to, so the call is never verifiable with one. *Effect: it rejects something the working choice accepts.*
+
+**Ruling.** None yet.
+
+**Clauses.** [`call.calls.thisCorrect`](rules/call.md#call.calls.thisCorrect), [`call.calls.thisVerifiable`](rules/call.md#call.calls.thisVerifiable), [`callvirt.calls.thisCorrect`](rules/callvirt.md#callvirt.calls.thisCorrect), [`callvirt.calls.thisVerifiable`](rules/callvirt.md#callvirt.calls.thisVerifiable)
+
+**Shared definitions.** [`Calls.ThisCorrect`](definitions.md#Codicil.Calls.ThisCorrect)
+
+## F-271
+
+**Kind.** conflict
+
+**About.** §II.13.3, Table II.2, the row for call, column Interface ("invalid"); Augments, Default Interface Methods, “Proposed specification change”, amending §II.12; §II.15.2, the paragraph beginning "Instance methods are associated", sentence 2
+
+May call name an instance method of an interface that has a body? Table II.2 has "invalid" for call and a method of an interface. In the standard of 2012 the instance methods of an interface are all abstract. The augments document says that "Interfaces are now allowed to have instance methods (both virtual and non-virtual)". It amends neither the table nor §III.3.19, and says of its list of changes that it "doesn't attempt to be an exhaustive list". The two authors answered differently, author 1 without a finding.
+
+**Working choice.** No: the table stands, and the call is invalid. The method can still be called with callvirt, which need not name a virtual method (finding F-019). This is author 2's answer.
+
+**Other readings.**
+
+- The table goes with the sentence that an interface has no such methods, and the augments document has changed that. call may name a method of an interface that is not abstract. This is what author 1's draft does. *Effect: it accepts something the working choice rejects.*
+
+**Ruling.** None yet.
+
+**Clauses.** [`call.interfaceCall`](rules/call.md#call.interfaceCall)
+
+**Shared definitions.** [`Call.Bound`](definitions.md#Codicil.Call.Bound)
+
+## F-272
+
+**Kind.** ambiguous
+
+**About.** §III.1.8.1.2.1, the paragraph after the informative table, sentence 1; §I.8.2.1.1, the paragraph on the typed reference ("Typed references have the same restrictions as byrefs."); Augments, Ref Fields, “I.8.2.1.1 Managed pointers and related types”, amending §I.8.2.1.1; §I.12.4.1.5.3, the paragraph beginning "Like a regular byref parameter" ("verification imposes the same restrictions on the use of typed reference parameters as it does on byref parameters"); §III.2.4, Verifiability; Augments, ByRefLike types in generics, “II.10.1.7”, amending §II.10.1.7
+
+Two conditions name managed pointers only: a call of a method that returns one is not verifiable, and none is passed after tail. in verifiable code. Do they bind a typed reference, and a value of another byref-like type? The augments document says that "Byref-like types have the same restrictions as byrefs", and that a typed reference is a byref-like type. The two authors answered differently.
+
+**Working choice.** Yes, both, and a generic parameter that allows byref-like types counts as one. This is author 2's answer. Whether a type that is declared is a byref-like type other than the typed reference is an input: the types of the library do not say it. The rule for ret reads the return type in the same way (finding F-210).
+
+**Other readings.**
+
+- Author 1's: the two sentences bind managed pointers only. The restrictions of §I.8.2.1.1 are on where a type may be declared, and not on a call. *Effect: it accepts something the working choice rejects.*
+
+**Ruling.** None yet.
+
+**Clauses.** [`call.calls.byrefReturn`](rules/call.md#call.calls.byrefReturn), [`call.calls.tailPointers`](rules/call.md#call.calls.tailPointers), [`callvirt.calls.byrefReturn`](rules/callvirt.md#callvirt.calls.byrefReturn), [`callvirt.calls.tailPointers`](rules/callvirt.md#callvirt.calls.tailPointers)
+
+**Shared definitions.** [`Calls.ThisCorrect`](definitions.md#Codicil.Calls.ThisCorrect)
+
+## F-273
+
+**Kind.** ambiguous
+
+**About.** §III.2.4, Verifiability ("Verification requires that no managed pointers are passed to the method being called, since it does not track pointers into the current frame."); §III.3.19, Description, special case 1, the note; §I.12.4.1.2, the paragraph beginning "In addition, each of these instructions can be immediately preceded by a tail. instruction prefix."
+
+After tail. no managed pointer is passed in verifiable code. Is the this pointer, which is one for a method of a value type, among the values passed? Both authors raised this and answered alike.
+
+**Working choice.** Yes. Every value that the call takes from the stack is passed, and the frame that is removed may be the one that the this pointer points into.
+
+**Other readings.**
+
+- Only the arguments for the parameters count. A tail. call of a method of a value type can then be verifiable. *Effect: it accepts something the working choice rejects.*
+
+**Ruling.** None yet.
+
+**Clauses.** [`call.calls.tailPointers`](rules/call.md#call.calls.tailPointers), [`callvirt.calls.tailPointers`](rules/callvirt.md#callvirt.calls.tailPointers)
+
+## F-274
+
+**Kind.** ambiguous
+
+**About.** §III.2.4, Correctness, sentence 2 ("In addition, no managed pointers can be passed to the method being called if they point into the stack frame that is about to be removed."); §I.12.4.1.5.3, the paragraph beginning "Like a regular byref parameter"
+
+After tail. it is not correct to pass a managed pointer into the frame that is removed. The state does not say where a pointer points. How is the condition stated? The two authors answered differently.
+
+**Working choice.** It is not. A call that passes any managed pointer after tail. is unverifiable by the Verifiability paragraph, and is not told apart as invalid. This is author 1's answer.
+
+**Other readings.**
+
+- Author 2's: which values on the stack point into the frame is an input of the rule, and a call that passes one is invalid. *Effect: it changes only the verdict of a rejection (invalid or unverifiable).*
+
+**Ruling.** None yet.
+
+**Clauses.** [`call.calls.tailPointers`](rules/call.md#call.calls.tailPointers), [`callvirt.calls.tailPointers`](rules/callvirt.md#callvirt.calls.tailPointers)
+
+## F-275
+
+**Kind.** conflict
+
+**About.** §III.2.4, Description, the sentence "The tail. call (or calli or callvirt) instruction cannot be used to transfer control out of a try, filter, catch, or finally block."; §I.12.4.2.8.2.3, the second note ("tail calls are not allowed from within protected blocks, filters, or handlers")
+
+The section on tail. names try, filter, catch and finally, and sends the reader to Partition I, whose note names "handlers". May a tail. call stand in a fault handler? Author 1 raised this. Author 2's draft answers alike, without a finding.
+
+**Working choice.** No. It stands in no protected block, filter or handler of any kind, as the library's definition for the source of a tail. call has it.
+
+**Other readings.**
+
+- The list of §III.2.4 is complete, and this condition does not bind a fault handler. The ret that follows the call is then still invalid there, by its own rule. *Effect: it accepts something the working choice rejects.*
+
+**Ruling.** None yet.
+
+**Clauses.** [`call.calls.tailOutside`](rules/call.md#call.calls.tailOutside), [`callvirt.calls.tailOutside`](rules/callvirt.md#callvirt.calls.tailOutside)
+
+## F-276
+
+**Kind.** ambiguous
+
+**About.** §III.4.2, Verifiability, last sentence ("A callvirt annotated by tail. has additional considerations – see §III.1.8."); §III.3.19, Verifiability, the paragraph beginning "The call instruction can also be used" ("A call annotated by tail. is also a special case."); §III.1.8, the whole section, which says nothing of tail.
+
+Is anything asked of a call after tail. beyond §III.2.4? The two sections speak of a "special case" and of "additional considerations" in §III.1.8, which has none. Author 1 raised this. Author 2's draft answers alike, without a finding.
+
+**Working choice.** No. The considerations are those of §III.2.4.
+
+**Other readings.**
+
+- They are not stated, so that a call after tail. is never known to be verifiable. *Effect: it rejects something the working choice accepts.*
+
+**Ruling.** None yet.
+
+**Clauses.** [`call.calls.tailElse`](rules/call.md#call.calls.tailElse), [`callvirt.calls.tailElse`](rules/callvirt.md#callvirt.calls.tailElse)
+
+## F-277
+
+**Kind.** conflict
+
+**About.** §III.1.8.1.1, the paragraph beginning "With the exception of the unconditional branch instructions", sentence 1; §I.12.4, the list of restrictions, item 6 ("All paths shall terminate with one of these instructions: ret, throw, jmp, or (tail. followed by call, calli, or callvirt)."); §III.2.4, Description, paragraph 2, and the sentence "Security checks can therefore cause the tail. to be ignored, leaving a standard call instruction."
+
+Is there a path from a call after tail. to the ret that follows it? §III.1.8.1.1 does not except it from falling through, and the prefix can be ignored. §I.12.4 lists it among the instructions with which a path ends. Both authors raised this and answered alike.
+
+**Working choice.** Yes. It falls through to the ret as any call does, with the value returned on the stack.
+
+**Other readings.**
+
+- No: the path ends at the call, and the ret is checked only for the paths that reach it by a branch. *Effect: it accepts something the working choice rejects.*
+
+**Ruling.** None yet.
+
+**Clauses.** [`call.calls.result`](rules/call.md#call.calls.result), [`callvirt.calls.result`](rules/callvirt.md#callvirt.calls.result)
+
+**Shared definitions.** [`Calls.Pushed`](definitions.md#Codicil.Calls.Pushed)
+
+## F-278
+
+**Kind.** ambiguous
+
+**About.** §III.2.4, Correctness, last sentence ("The return type of the method being called shall be assignable-to (§I.8.7.3)the return type of the current method."); §I.8.7, paragraph 1
+
+assignable-to relates types of locations, and void is none. May a method that returns void call one that returns void after tail.? Author 2 raised this. Author 1's draft answers alike, without a finding.
+
+**Working choice.** Yes. void is the same type on both sides, and the relation holds of a type and itself. A method that returns a value and one that returns void do not match, either way round.
+
+**Other readings.**
+
+- Two types of locations are asked for, and a method that returns void has no tail call. *Effect: it rejects something the working choice accepts.*
+
+**Ruling.** None yet.
+
+**Clauses.** [`call.calls.tailResult`](rules/call.md#call.calls.tailResult), [`callvirt.calls.tailResult`](rules/callvirt.md#callvirt.calls.tailResult)
+
+## F-279
+
+**Kind.** ambiguous
+
+**About.** §III.1.8.1.4, paragraph 2; §III.3.19, Verifiability, the paragraph beginning "The call instruction can also be used"; §II.10.5.1, paragraph 1
+
+What may a call do with an uninitialized this? §III.1.8.1.4 says that "No operations can be performed on an uninitialized this except for storing into and loading from the object’s fields". §III.3.19 says that call "can also be used to call an object’s base class constructor", a special case of verification that it does not describe. Author 2 raised this. Author 1's draft accepts every such call and names the special case as left out. Findings F-103, F-104, F-108, F-110 and F-117 ask the same of the loads and stores.
+
+**Working choice.** It may be the this pointer of a call that names a constructor of the same class or of the base class, and of no other call; callvirt is never such a call. As an argument it is unverifiable. This follows the working choice that the maintainer let stand for the loads and stores.
+
+**Other readings.**
+
+- Passing the reference on does nothing to the object, and calling a method of it is for the method to answer for. The rules of author 1's draft accept both. *Effect: it accepts something the working choice rejects.*
+- callvirt may call the constructor too, since its section says nothing against it. *Effect: it accepts something the working choice rejects.*
+- Only a constructor of the base class may be called, since §III.3.19 names no other. One of the same class is then unverifiable. *Effect: it rejects something the working choice accepts.*
+- The prohibition is a condition of correct CIL: the call is invalid. *Effect: it changes only the verdict of a rejection (invalid or unverifiable).*
+
+**Ruling.** None yet.
+
+**Clauses.** [`call.calls.initialized`](rules/call.md#call.calls.initialized), [`call.chain`](rules/call.md#call.chain), [`callvirt.calls.initialized`](rules/callvirt.md#callvirt.calls.initialized), [`callvirt.notUninit`](rules/callvirt.md#callvirt.notUninit)
+
+## F-280
+
+**Kind.** silent
+
+**About.** §III.4.2, Description, paragraph 1, sentence 3; §III.4.2, Description, the paragraph beginning "The arguments are placed on the stack" ("The this pointer (always required for callvirt) shall be pushed first."); Augments, Static Interface Methods, “II.15.2 Static, Instance and Virtual Methods (page 177)”, amending §II.15.2
+
+May callvirt name a static method? The section says that it calls virtual and instance methods and that it always has a this pointer, and does not say what it does with a static one. Author 1 raised this. Author 2's draft answers alike, without this finding.
+
+**Working choice.** No. The use is not defined, and is invalid. This applies convention [C-2](../conventions.md).
+
+**Other readings.**
+
+- It may, and then takes no this pointer, as call does. *Effect: it accepts something the working choice rejects.*
+
+**Ruling.** None yet.
+
+**Clauses.** [`callvirt.takesThis`](rules/callvirt.md#callvirt.takesThis)
+
+## F-281
+
+**Kind.** silent
+
+**About.** §II.10.5.1, paragraph 1 ("An instance constructor initializes an instance of a type, and is called when an instance of a type is created by the newobj instruction (see Partition III)."); §III.3.19, Verifiability, the paragraph beginning "The call instruction can also be used"; §III.4.2, the whole section, which says nothing of constructors
+
+May callvirt name an instance constructor? The standard names newobj and call as the ways to call one, and says nothing of callvirt. Author 1 raised this. Author 2's draft answers alike for an object that is initialized.
+
+**Working choice.** Its section puts no condition on it, and the constructor is treated as any instance method.
+
+**Other readings.**
+
+- Only newobj and call may call a constructor, and a callvirt that names one is invalid. *Effect: it rejects something the working choice accepts.*
+
+**Ruling.** None yet.
+
+**Clauses.** [`callvirt.constructors`](rules/callvirt.md#callvirt.constructors)
+
+## F-282
+
+**Kind.** ambiguous
+
+**About.** Augments, Static Interface Methods, “III.2.1, constrained. - (prefix) invoke a member on a value of a variable type (page 316)”, amending §III.2.1; Augments, Static Interface Methods, “III.3.19, call - call a method (page 342)”, amending §III.3.19; Augments, Static Interface Methods, “II.15.2 Static, Instance and Virtual Methods (page 177)”, amending §II.15.2; §III.3.19, Verifiability, item (e); §II.15.2, the sentence beginning "Abstract virtual methods"
+
+The augments document lets constrained. stand on call, to call the method of implementorType that implements a virtual static method of an interface. It leaves open: the verdict where the method named is of another sort, since the Description and the Verifiability paragraph both say so; whether the method named may be abstract, as such a method commonly is; what is asked of the method that is found on implementorType; and whether a virtual static method that has a body can be called without the prefix. Both authors raised the first two and answered alike.
+
+**Working choice.** Another sort of method is invalid, since the Description gives the prefix a meaning only for this one. The method named may be abstract. That implementorType implements the interface is a condition of verification, and an input. Nothing is asked of the method found there. A virtual static method with a body can be called without the prefix.
+
+**Other readings.**
+
+- Another sort of method makes the call unverifiable only, as the Verifiability paragraph states it. *Effect: it changes only the verdict of a rejection (invalid or unverifiable).*
+- The condition that the method is not abstract holds of the method that the token names, with the prefix too. *Effect: it rejects something the working choice accepts.*
+- Author 2's: the condition holds of the method that is found on implementorType, which is an input. A call for which that method is abstract is invalid. *Effect: it rejects something the working choice accepts.*
+- The prefix is needed for every call of a virtual static method of an interface. *Effect: it rejects something the working choice accepts.*
+
+**Ruling.** None yet.
+
+**Clauses.** [`call.notAbstract`](rules/call.md#call.notAbstract), [`call.staticTarget`](rules/call.md#call.staticTarget), [`call.implementor`](rules/call.md#call.implementor)
+
+## F-283
+
+**Kind.** ambiguous
+
+**About.** §III.2.1, Description, the three cases of thisType; §III.2.1, Verifiability, sentence 3; Augments, ByRefLike types in generics, “III.2.1”, amending §III.2.1; Augments, Ref Fields, “I.8.2.1.1 Managed pointers and related types”, amending §I.8.2.1.1; §I.8.2.4, the list of boxable types; §II.23.2.14, the grammar of TypeSpecBlob
+
+The section says what constrained. callvirt does where thisType is a reference type and where it is a value type. Two sorts of type raise two different questions. First, a token can name an unmanaged pointer type or a method pointer type (§II.23.2.14). They are neither, and the sources are silent on what the prefix then does. Second, a typed reference is a value type that has no boxed form (ruling R-002 on finding F-033). Here the sources are not silent. For a value type that implements the method the section says that "ptr is passed unmodified as the ‘this’ pointer to a call of method implemented by thisType". The augments document, by which typed references "are byref-like types", adds a case: an exception is thrown where thisType is byref-like and does not implement the method. It limits that case: it "can only occur when method was defined on System.Object or is a Default Interface Method". The question is about the condition of verification, that "a boxed thisType must be a subclass of the class which method belongs to", which cannot be stated of a type with no boxed form. Author 2 raised this, and makes every such use invalid. Author 1's draft has no condition.
+
+**Working choice.** On the first question: thisType is a reference type, a value type or a generic parameter. The use of any other type is not defined, and is invalid: convention C-2 is applied to these types only. Which types count as reference types is finding F-036. On the second: a typed reference is unverifiable. This rests on the condition of verification, which is not met, and on ruling R-002, and on no convention. Another byref-like type is not rejected: what the augments document describes is an exception when the program runs. This applies convention [C-2](../conventions.md).
+
+**Other readings.**
+
+- A typed reference is accepted for a method that it implements itself, since nothing is boxed then. The type itself is compared with the class that the method belongs to, and the two are the same. *Effect: it accepts something the working choice rejects.*
+- The use of a typed reference is not defined either, and is invalid. This is author 2's verdict, and was the working choice when these rules were first reconciled. *Effect: it changes only the verdict of a rejection (invalid or unverifiable).*
+- A byref-like type is rejected where the exception is possible. *Effect: it rejects something the working choice accepts.*
+
+**Ruling.** None yet.
+
+**Clauses.** [`callvirt.domain`](rules/callvirt.md#callvirt.domain), [`callvirt.boxed`](rules/callvirt.md#callvirt.boxed)
+
+**Shared definitions.** [`Callvirt.Compared`](definitions.md#Codicil.Callvirt.Compared)
+
+## F-284
+
+**Kind.** ambiguous
+
+**About.** §II.14.6.3.1, paragraph 1, sentence 1 ("An asynchronous call to a delegate shall begin by making a virtual call to the BeginInvoke method."); §II.15.2, the paragraph beginning "Virtual methods are associated"; §III.3.19, Description, special case 3
+
+May call name the BeginInvoke method of a delegate? The sentence asks for "a virtual call", and §II.15.2 calls so a call "invoked via the callvirt instruction". §III.3.19 allows either instruction for Invoke, and does not name BeginInvoke. Author 2 raised this. Author 1's draft leaves delegates out.
+
+**Working choice.** No. It is called with callvirt, and a call is invalid.
+
+**Other readings.**
+
+- The method is virtual, and any call of it is a virtual call. The ordinary conditions of call hold. *Effect: it accepts something the working choice rejects.*
+
+**Ruling.** None yet.
+
+**Clauses.** [`call.beginInvoke`](rules/call.md#call.beginInvoke)
+
+## F-285
+
+**Kind.** ambiguous
+
+**About.** §II.14.6.3.2, whole section; §III.1.8.1.1, the paragraph on data values
+
+EndInvoke takes what BeginInvoke returned, and the same addresses. Is a call with others, of the right types, correct? Author 2 raised this. Author 1's draft leaves delegates out.
+
+**Working choice.** It is for the method to answer for when it runs. Only the types are compared.
+
+**Other readings.**
+
+- It is a condition on the call, and one with values from elsewhere is invalid. *Effect: it rejects something the working choice accepts.*
+
+**Ruling.** None yet.
+
+**Clauses.** [`call.calls.delegates`](rules/call.md#call.calls.delegates), [`callvirt.calls.delegates`](rules/callvirt.md#callvirt.calls.delegates)
+
+## F-286
+
+**Kind.** ambiguous
+
+**About.** §II.9.9, the last note ("When a method is invoked, it’s the constraints associated with the metadata token in the call or callvirt instruction that are enforced."); §III.1.8.1.1, the sentence "The VES ensures that both special constraints and type constraints are satisfied."; Augments, Static Interface Methods, “II.9.11, Constraints on Generic Parameters”, amending §II.9.11
+
+A method token may instantiate a generic method, or a method of a generic type, with arguments that do not meet the constraints declared. Is that a condition on the call? Author 2 raised this and has a clause. Author 1's draft does not mention it.
+
+**Working choice.** It is a condition on what the token names, as the well-formedness of its signature is. The rule takes the method that the token names as input, and does not test it.
+
+**Other readings.**
+
+- Author 2's: a call whose instantiation does not meet its constraints is invalid, and whether it does is an input of the rule. *Effect: it rejects something the working choice accepts.*
+- It is a condition of verification, and such a call is unverifiable. *Effect: it rejects something the working choice accepts.*
+
+**Ruling.** None yet.
+
+**Clauses.** [`call.calls.method`](rules/call.md#call.calls.method), [`callvirt.calls.method`](rules/callvirt.md#callvirt.calls.method)
+
+## F-287
+
+**Kind.** ambiguous
+
+**About.** §I.8.5.3, whole section; §I.8.5.3.2, the item on family access; Augments, Default Interface Methods, “Proposed specification change”, amending §I.8.5.3.2; §I.8.5.3.4, sentence 5; §III.3.19, Verifiability, item (d), and Exceptions; §III.4.2, Verifiability, item (d)
+
+Is "the method is accessible from the call site" a condition on visibility and accessibility alone, or also on the permissions of the caller? And is a call that breaks it invalid? For family access §I.8.5.3.2 has "an additional requirement" for verifiable code, "that can require a runtime check: the reference shall be made through an item whose exact type supports the exact type of the referent". Author 2 raised this. Author 1's draft answers alike, without a finding.
+
+**Working choice.** On visibility and accessibility alone, which can be read from the metadata. §I.8.5.3.2 gives family access to "referents that support the same type (i.e., an exact type and all of the types that inherit from it)". So the type that declares the member has it, and so has a type that inherits from that type. The augments document adds the types that "implement it as an interface (either explicitly or implicitly)". A nested type has more: its methods "have access to all members of its enclosing type, as well as family access to members of the type from which it inherits" (§I.8.5.3.4). The augments document gives an example in which a type nested in a class that implements an interface "can access protected members" of the interface, and the nested type does not itself implement it. A call that breaks the condition is unverifiable, as its place in the two lists says. The additional requirement on the item is not part of the input, and no clause states it. It needs the type that the calling method belongs to, and is left to the judgment on a whole method.
+
+**Other readings.**
+
+- The security demands of §I.8.5.3 are part of it, and a call is verifiable only if the caller is known to have the permissions. *Effect: it rejects something the working choice accepts.*
+- A call of a method that is not accessible is invalid. *Effect: it changes only the verdict of a rejection (invalid or unverifiable).*
+
+**Ruling.** None yet.
+
+**Clauses.** [`call.calls.accessible`](rules/call.md#call.calls.accessible), [`callvirt.calls.accessible`](rules/callvirt.md#callvirt.calls.accessible)
+
+## F-288
+
+**Kind.** conflict
+
+**About.** §I.8.6.1.5, the item on the type of the this pointer, sub-item 1; §II.15.2, the paragraph beginning "Instance methods are associated", item 3; §II.22.26, the informative list, items 31 and 32; §III.3.19, Description, special case 1
+
+May the method that a token names have an explicit this? The sections on signatures and on call provide for it. The informative list of §II.22.26 says of the bit that it "can be set only in signatures for function pointers", and that "if EXPLICITTHIS is set, then the code is not verifiable". Author 2 raised this. Author 1's draft answers alike, without a finding.
+
+**Working choice.** Yes, and the first parameter of the signature is then the type of this. The list is informative.
+
+**Other readings.**
+
+- The list governs, and a call of a method so declared is invalid. *Effect: it rejects something the working choice accepts.*
+- The method may be declared so, and the call is not verifiable. *Effect: it rejects something the working choice accepts.*
+
+**Ruling.** None yet.
+
+**Clauses.** [`call.calls.method`](rules/call.md#call.calls.method), [`callvirt.calls.method`](rules/callvirt.md#callvirt.calls.method)
+
+**Shared definitions.** [`Calls.ThisSig`](definitions.md#Codicil.Calls.ThisSig), [`Callvirt.Compared`](definitions.md#Codicil.Callvirt.Compared)
+
+## F-289
+
+**Kind.** ambiguous
+
+**About.** §III.3.19, Verifiability, the sentence "If the target method is global (defined outside of any type), then the method shall be static."; §II.15.2, the paragraph beginning "Instance methods are associated", sentence 2
+
+Is a call of an instance method that belongs to no type invalid, or only unverifiable? The sentence stands in the Verifiability paragraph of call. Both authors raised this and answered alike.
+
+**Working choice.** Invalid: the sentence says "shall", and §II.15.2 says that instance methods shall not be defined outside of a type. For callvirt, whose section does not have the sentence, §II.15.2 is enough.
+
+**Other readings.**
+
+- It is a condition of verification, as its place says, and the call is unverifiable. *Effect: it changes only the verdict of a rejection (invalid or unverifiable).*
+
+**Ruling.** None yet.
+
+**Clauses.** [`call.calls.global`](rules/call.md#call.calls.global), [`callvirt.calls.global`](rules/callvirt.md#callvirt.calls.global)
+
+## F-290
+
+**Kind.** silent
+
+**About.** §III.3.19, Verifiability, the paragraph beginning "The call instruction can also be used"; §II.10.5.1, paragraph 1
+
+May call name a constructor where the this pointer is an object that is already initialized? Author 2 raised this. Author 1's draft answers alike, without a finding.
+
+**Working choice.** Yes. The standard states no condition against it, and the ordinary conditions hold.
+
+**Other readings.**
+
+- A constructor of a class is called only by newobj and in a chain of constructors. Any other call of one is unverifiable. *Effect: it rejects something the working choice accepts.*
+
+**Ruling.** None yet.
+
+**Clauses.** [`call.chain`](rules/call.md#call.chain)
 
 ## F-006
 
@@ -299,7 +1027,7 @@ May starg 0 replace this before the base class constructor has been called? §II
 
 **About.** §III.3.61, Correctness, sentence 2; §III.3.61, Description, paragraph 1, sentence 2; §III.3.61, Verifiability; §I.8.3.1, sentence 1; §III.1.5, paragraph 1; §III.1.6, paragraph 2, and Table III.9 (informative), printed pages 305 and 306; Augments, Implict argument coercion rules, “Implict argument coercion rules”, amending §III.1.6
 
-The Correctness paragraph of starg says: "In addition to the stores allowed by Verified CIL, Correct CIL also allows a native int to be stored as a byref (&)". Does that close the set of correct stores, so that any other store of a value not verifier-assignable-to the argument's type is invalid? Or does it only say of one case that it is correct, and leave every other mismatch unverifiable? Table III.9, for the implicit starg of a call, marks most mismatched pairs as invalid and shades, as not verifiable, only the native int passed to a byref. The table is informative, and the augments document says that §III.1.6 does not match existing practice. Finding F-001 asks the same of the parallel sentences on call and callvirt, and its working choice is the other reading: a wrong argument makes a call unverifiable. The sentence for call opens "Unlike Verified CIL"; the one for callvirt opens as this one does, "In addition to the arguments types allowed by Verified CIL". So the opening words do not set starg apart from the calls, and the two findings should be ruled on together.
+The Correctness paragraph of starg says: "In addition to the stores allowed by Verified CIL, Correct CIL also allows a native int to be stored as a byref (&)". Does that close the set of correct stores, so that any other store of a value not verifier-assignable-to the argument's type is invalid? Or does it only say of one case that it is correct, and leave every other mismatch unverifiable? Table III.9, for the implicit starg of a call, marks most mismatched pairs as invalid and shades, as not verifiable, only the native int passed to a byref. The table is informative, and the augments document says that §III.1.6 does not match existing practice. Finding F-001 asks the same of the parallel sentences on call and callvirt, and its working choice is the one taken here: a wrong argument makes a call invalid. The sentence for call opens "Unlike Verified CIL"; the one for callvirt opens as this one does, "In addition to the arguments types allowed by Verified CIL". So the opening words do not set starg apart from the calls, and the two findings should be ruled on together.
 
 **Working choice.** The sentence closes the set of correct stores. A store is correct when the value's type is verifier-assignable-to the argument's type, or the value is a native int and the argument's type is a managed pointer type. Any other store is invalid. The store of a native int to a byref is correct and unverifiable. This applies convention [C-1](../conventions.md).
 
@@ -553,7 +1281,7 @@ ldftn pushes a method pointer, and "Verification tracks the method signature" of
 
 **Ruling.** None yet.
 
-**Clauses.** [`add.operands`](rules/add.md#add.operands), [`sub.operands`](rules/sub.md#sub.operands), [`mul.operands`](rules/mul.md#mul.operands), [`bitAnd.operands`](rules/and.md#bitAnd.operands), [`bitOr.operands`](rules/or.md#bitOr.operands), [`bitXor.operands`](rules/xor.md#bitXor.operands), [`shl.operands`](rules/shl.md#shl.operands), [`ceq.operands`](rules/ceq.md#ceq.operands), [`conv.operand`](rules/conv.md#conv.operand), [`initobj.address`](rules/initobj.md#initobj.address), [`ldflda.objKind`](rules/ldflda.md#ldflda.objKind), [`stfld.objKind`](rules/stfld.md#stfld.objKind), [`ldobj.address`](rules/ldobj.md#ldobj.address), [`stind.address`](rules/stind.md#stind.address), [`newarr.count`](rules/newarr.md#newarr.count), [`stelem.index`](rules/stelem.md#stelem.index), [`brfalse.operand`](rules/brfalse.md#brfalse.operand), [`brtrue.operand`](rules/brtrue.md#brtrue.operand), [`beq.operands`](rules/beq.md#beq.operands), [`bge.operands`](rules/bge.md#bge.operands), [`bgeUn.operands`](rules/bge.un.md#bgeUn.operands), [`bgt.operands`](rules/bgt.md#bgt.operands), [`bgtUn.operands`](rules/bgt.un.md#bgtUn.operands), [`ble.operands`](rules/ble.md#ble.operands), [`bleUn.operands`](rules/ble.un.md#bleUn.operands), [`blt.operands`](rules/blt.md#blt.operands), [`bltUn.operands`](rules/blt.un.md#bltUn.operands), [`bneUn.operands`](rules/bne.un.md#bneUn.operands), [`switch.operand`](rules/switch.md#switch.operand), [`ldind.address`](rules/ldind.md#ldind.address)
+**Clauses.** [`add.operands`](rules/add.md#add.operands), [`sub.operands`](rules/sub.md#sub.operands), [`mul.operands`](rules/mul.md#mul.operands), [`bitAnd.operands`](rules/and.md#bitAnd.operands), [`bitOr.operands`](rules/or.md#bitOr.operands), [`bitXor.operands`](rules/xor.md#bitXor.operands), [`shl.operands`](rules/shl.md#shl.operands), [`ceq.operands`](rules/ceq.md#ceq.operands), [`conv.operand`](rules/conv.md#conv.operand), [`initobj.address`](rules/initobj.md#initobj.address), [`ldflda.objKind`](rules/ldflda.md#ldflda.objKind), [`stfld.objKind`](rules/stfld.md#stfld.objKind), [`ldobj.address`](rules/ldobj.md#ldobj.address), [`stind.address`](rules/stind.md#stind.address), [`newarr.count`](rules/newarr.md#newarr.count), [`stelem.index`](rules/stelem.md#stelem.index), [`brfalse.operand`](rules/brfalse.md#brfalse.operand), [`brtrue.operand`](rules/brtrue.md#brtrue.operand), [`beq.operands`](rules/beq.md#beq.operands), [`bge.operands`](rules/bge.md#bge.operands), [`bgeUn.operands`](rules/bge.un.md#bgeUn.operands), [`bgt.operands`](rules/bgt.md#bgt.operands), [`bgtUn.operands`](rules/bgt.un.md#bgtUn.operands), [`ble.operands`](rules/ble.md#ble.operands), [`bleUn.operands`](rules/ble.un.md#bleUn.operands), [`blt.operands`](rules/blt.md#blt.operands), [`bltUn.operands`](rules/blt.un.md#bltUn.operands), [`bneUn.operands`](rules/bne.un.md#bneUn.operands), [`switch.operand`](rules/switch.md#switch.operand), [`call.calls.thisCorrect`](rules/call.md#call.calls.thisCorrect), [`call.calls.correct`](rules/call.md#call.calls.correct), [`callvirt.calls.thisCorrect`](rules/callvirt.md#callvirt.calls.thisCorrect), [`callvirt.calls.correct`](rules/callvirt.md#callvirt.calls.correct), [`ldind.address`](rules/ldind.md#ldind.address)
 
 **Shared definitions.** [`Numeric.KindOf`](definitions.md#Codicil.Numeric.KindOf), [`Branches.KindIn`](definitions.md#Codicil.Branches.KindIn)
 
@@ -574,7 +1302,7 @@ Which row and column of the tables is that of an unmanaged pointer that is still
 
 **Ruling.** None yet.
 
-**Clauses.** [`add.operands`](rules/add.md#add.operands), [`sub.operands`](rules/sub.md#sub.operands), [`mul.operands`](rules/mul.md#mul.operands), [`bitAnd.operands`](rules/and.md#bitAnd.operands), [`bitOr.operands`](rules/or.md#bitOr.operands), [`bitXor.operands`](rules/xor.md#bitXor.operands), [`shl.operands`](rules/shl.md#shl.operands), [`ceq.operands`](rules/ceq.md#ceq.operands), [`conv.operand`](rules/conv.md#conv.operand), [`initobj.address`](rules/initobj.md#initobj.address), [`ldflda.objKind`](rules/ldflda.md#ldflda.objKind), [`stfld.objKind`](rules/stfld.md#stfld.objKind), [`ldobj.address`](rules/ldobj.md#ldobj.address), [`stind.address`](rules/stind.md#stind.address), [`newarr.count`](rules/newarr.md#newarr.count), [`stelem.index`](rules/stelem.md#stelem.index), [`brtrue.operand`](rules/brtrue.md#brtrue.operand), [`beq.operands`](rules/beq.md#beq.operands), [`bge.operands`](rules/bge.md#bge.operands), [`bgeUn.operands`](rules/bge.un.md#bgeUn.operands), [`bgt.operands`](rules/bgt.md#bgt.operands), [`bgtUn.operands`](rules/bgt.un.md#bgtUn.operands), [`ble.operands`](rules/ble.md#ble.operands), [`bleUn.operands`](rules/ble.un.md#bleUn.operands), [`blt.operands`](rules/blt.md#blt.operands), [`bltUn.operands`](rules/blt.un.md#bltUn.operands), [`bneUn.operands`](rules/bne.un.md#bneUn.operands), [`switch.operand`](rules/switch.md#switch.operand), [`ldind.address`](rules/ldind.md#ldind.address)
+**Clauses.** [`add.operands`](rules/add.md#add.operands), [`sub.operands`](rules/sub.md#sub.operands), [`mul.operands`](rules/mul.md#mul.operands), [`bitAnd.operands`](rules/and.md#bitAnd.operands), [`bitOr.operands`](rules/or.md#bitOr.operands), [`bitXor.operands`](rules/xor.md#bitXor.operands), [`shl.operands`](rules/shl.md#shl.operands), [`ceq.operands`](rules/ceq.md#ceq.operands), [`conv.operand`](rules/conv.md#conv.operand), [`initobj.address`](rules/initobj.md#initobj.address), [`ldflda.objKind`](rules/ldflda.md#ldflda.objKind), [`stfld.objKind`](rules/stfld.md#stfld.objKind), [`ldobj.address`](rules/ldobj.md#ldobj.address), [`stind.address`](rules/stind.md#stind.address), [`newarr.count`](rules/newarr.md#newarr.count), [`stelem.index`](rules/stelem.md#stelem.index), [`brtrue.operand`](rules/brtrue.md#brtrue.operand), [`beq.operands`](rules/beq.md#beq.operands), [`bge.operands`](rules/bge.md#bge.operands), [`bgeUn.operands`](rules/bge.un.md#bgeUn.operands), [`bgt.operands`](rules/bgt.md#bgt.operands), [`bgtUn.operands`](rules/bgt.un.md#bgtUn.operands), [`ble.operands`](rules/ble.md#ble.operands), [`bleUn.operands`](rules/ble.un.md#bleUn.operands), [`blt.operands`](rules/blt.md#blt.operands), [`bltUn.operands`](rules/blt.un.md#bltUn.operands), [`bneUn.operands`](rules/bne.un.md#bneUn.operands), [`switch.operand`](rules/switch.md#switch.operand), [`call.calls.thisCorrect`](rules/call.md#call.calls.thisCorrect), [`call.calls.correct`](rules/call.md#call.calls.correct), [`callvirt.calls.thisCorrect`](rules/callvirt.md#callvirt.calls.thisCorrect), [`callvirt.calls.correct`](rules/callvirt.md#callvirt.calls.correct), [`ldind.address`](rules/ldind.md#ldind.address)
 
 **Shared definitions.** [`Numeric.KindOf`](definitions.md#Codicil.Numeric.KindOf), [`Branches.KindIn`](definitions.md#Codicil.Branches.KindIn)
 
@@ -713,9 +1441,9 @@ A value whose type is a generic parameter is on the stack with that type. When t
 
 **Ruling.** None yet.
 
-**Clauses.** [`add.operands`](rules/add.md#add.operands), [`sub.operands`](rules/sub.md#sub.operands), [`mul.operands`](rules/mul.md#mul.operands), [`bitAnd.operands`](rules/and.md#bitAnd.operands), [`bitOr.operands`](rules/or.md#bitOr.operands), [`bitXor.operands`](rules/xor.md#bitXor.operands), [`shl.operands`](rules/shl.md#shl.operands), [`ceq.operands`](rules/ceq.md#ceq.operands), [`conv.operand`](rules/conv.md#conv.operand), [`isinst.object`](rules/isinst.md#isinst.object), [`ldflda.objKind`](rules/ldflda.md#ldflda.objKind), [`stfld.objKind`](rules/stfld.md#stfld.objKind), [`newarr.count`](rules/newarr.md#newarr.count), [`stelem.index`](rules/stelem.md#stelem.index), [`stelem.object`](rules/stelem.md#stelem.object), [`brfalse.operand`](rules/brfalse.md#brfalse.operand), [`brtrue.operand`](rules/brtrue.md#brtrue.operand), [`beq.operands`](rules/beq.md#beq.operands), [`bge.operands`](rules/bge.md#bge.operands), [`bgeUn.operands`](rules/bge.un.md#bgeUn.operands), [`bgt.operands`](rules/bgt.md#bgt.operands), [`bgtUn.operands`](rules/bgt.un.md#bgtUn.operands), [`ble.operands`](rules/ble.md#ble.operands), [`bleUn.operands`](rules/ble.un.md#bleUn.operands), [`blt.operands`](rules/blt.md#blt.operands), [`bltUn.operands`](rules/blt.un.md#bltUn.operands), [`bneUn.operands`](rules/bne.un.md#bneUn.operands), [`switch.operand`](rules/switch.md#switch.operand), [`throw.operand`](rules/throw.md#throw.operand), [`endfilter.operand`](rules/endfilter.md#endfilter.operand)
+**Clauses.** [`add.operands`](rules/add.md#add.operands), [`sub.operands`](rules/sub.md#sub.operands), [`mul.operands`](rules/mul.md#mul.operands), [`bitAnd.operands`](rules/and.md#bitAnd.operands), [`bitOr.operands`](rules/or.md#bitOr.operands), [`bitXor.operands`](rules/xor.md#bitXor.operands), [`shl.operands`](rules/shl.md#shl.operands), [`ceq.operands`](rules/ceq.md#ceq.operands), [`conv.operand`](rules/conv.md#conv.operand), [`isinst.object`](rules/isinst.md#isinst.object), [`ldflda.objKind`](rules/ldflda.md#ldflda.objKind), [`stfld.objKind`](rules/stfld.md#stfld.objKind), [`newarr.count`](rules/newarr.md#newarr.count), [`stelem.index`](rules/stelem.md#stelem.index), [`stelem.object`](rules/stelem.md#stelem.object), [`brfalse.operand`](rules/brfalse.md#brfalse.operand), [`brtrue.operand`](rules/brtrue.md#brtrue.operand), [`beq.operands`](rules/beq.md#beq.operands), [`bge.operands`](rules/bge.md#bge.operands), [`bgeUn.operands`](rules/bge.un.md#bgeUn.operands), [`bgt.operands`](rules/bgt.md#bgt.operands), [`bgtUn.operands`](rules/bgt.un.md#bgtUn.operands), [`ble.operands`](rules/ble.md#ble.operands), [`bleUn.operands`](rules/ble.un.md#bleUn.operands), [`blt.operands`](rules/blt.md#blt.operands), [`bltUn.operands`](rules/blt.un.md#bltUn.operands), [`bneUn.operands`](rules/bne.un.md#bneUn.operands), [`switch.operand`](rules/switch.md#switch.operand), [`throw.operand`](rules/throw.md#throw.operand), [`endfilter.operand`](rules/endfilter.md#endfilter.operand), [`call.argument0`](rules/call.md#call.argument0)
 
-**Shared definitions.** [`Numeric.KindOf`](definitions.md#Codicil.Numeric.KindOf), [`Branches.KindIn`](definitions.md#Codicil.Branches.KindIn)
+**Shared definitions.** [`Numeric.KindOf`](definitions.md#Codicil.Numeric.KindOf), [`Branches.KindIn`](definitions.md#Codicil.Branches.KindIn), [`Call.Bound`](definitions.md#Codicil.Call.Bound)
 
 ## F-130
 
@@ -2070,60 +2798,6 @@ The informative §I.12.1.5 names the instructions bne and bne.s. §III.3.14 has 
 
 **Clauses.** None yet. No clause cites this finding. It is about the text form of the instruction, and the rules take the decoded one.
 
-## F-009
-
-**Kind.** ambiguous
-
-**About.** §III.1.8, paragraph 5, sentence 1; §III.3.19, Verifiability, item (a); §III.3.19, Description, paragraph 1; §III.4.2, Correctness, sentence 1
-
-Under Verifiability, call lists "method refers to a valid methodref, methoddef, or methodspec token" among the things verification checks. §III.1.8 says that "The verifiability section of each operation description specifies requirements both for correct CIL generation and for verification", and item (a) does not say which of the two it is. The Description defines call only for a token that names a method, so it gives no meaning to a call whose token names none. For callvirt the standard differs. Its Correctness paragraph says that correct CIL "ensures that the destination method exists", so for callvirt a bad token is plainly invalid.
-
-**Working choice.** A token that does not refer to a method makes the call invalid.
-
-**Other readings.**
-
-- Item (a) is a condition of verification, as its place in the list says: a token that does not refer to a method makes the call unverifiable, and not invalid. *Effect: it changes only the verdict of a rejection (invalid or unverifiable).*
-
-**Ruling.** None yet.
-
-**Clauses.** [`call.token`](rules/call.md#call.token)
-
-## F-017
-
-**Kind.** ambiguous
-
-**About.** §III.1.8, paragraph 5, sentence 1; §II.15.2, the sentence beginning "Abstract virtual methods"; §II.3, the sentence beginning "Note that even if a program follows the syntax"; §III.3.19, Verifiability, item (e)
-
-Partition II says that "Abstract virtual methods (which shall only be defined in abstract classes or interfaces) shall be called only with a callvirt instruction", and that "valid code shall adhere to restrictions presented in this Partition and in Partition III". Read together, the two say that a call instruction whose method is abstract is not valid CIL. §III.3.19 lists "the method is not abstract" among the things verification checks. That does not settle the verdict by itself: §III.1.8 says that "The verifiability section of each operation description specifies requirements both for correct CIL generation and for verification", and item (e) does not say which of the two it is. The augments document amends the first paragraph of §II.15.2 for static methods of interfaces; the rule written so far covers no such method.
-
-**Working choice.** A call instruction whose method is abstract is invalid.
-
-**Other readings.**
-
-- Item (e) is a condition of verification, as its place in the list says: a call to an abstract method is unverifiable, and not invalid. Against this reading, the two sentences of Partition II quoted above make such a call invalid whichever list item (e) stands in. *Effect: it changes only the verdict of a rejection (invalid or unverifiable).*
-
-**Ruling.** None yet.
-
-**Clauses.** [`call.notAbstract`](rules/call.md#call.notAbstract)
-
-## F-018
-
-**Kind.** conflict
-
-**About.** §II.13.3, paragraph 1, last sentence; §II.13.3, Table II.2, the row for callvirt; §III.2.1, Description, the sentence "Normally the callvirt instruction is not valid on value types."; §III.4.2, Description, the note on calls to methods on value types; §I.8.6.1.5, the item on the type of the this pointer; §II.13.3, paragraph 2; §I.4.2, the sentence "Unless text is identified as being informative, it is normative."
-
-§II.13.3 says that "The callvirt instruction shall not be used with unboxed value types (see Partition I), but it can be used on boxed value types." §III.2.1 says that "Normally the callvirt instruction is not valid on value types." Yet the description of callvirt itself has the note "For calls to methods on value types, the this pointer may be a managed pointer, not an instance reference". That passage is a note, and so informative. But Table II.2, in §II.13.3 itself, gives "managed pointer to value type" as the type of this for callvirt on an instance method of a value type, boxed or unboxed. So Partition II does not say plainly what it is for callvirt to be used with an unboxed value type: that the method belongs to a value type, or that obj is a managed pointer to one.
-
-**Working choice.** The rule for callvirt has no condition about value types. It accepts a call whose obj is verifier-assignable-to the this type of the method's signature, which the rule is given. §I.8.6.1.5 says what that type is for a method of a value type T whose signature does not state it: a managed pointer to T if the method is not virtual, and boxed T if it is. What the body of such a method is coded to expect is a separate matter. §II.13.3 says that it is a managed pointer to the unboxed value type, and that the CLI converts a boxed value type to such a pointer when it is passed as this to a virtual method that the value type implements.
-
-**Other readings.**
-
-- §II.13.3 governs: a callvirt whose obj is a managed pointer to a value type, or whose method belongs to a value type, is invalid. *Effect: it rejects something the working choice accepts.*
-
-**Ruling.** None yet.
-
-**Clauses.** [`callvirt.this`](rules/callvirt.md#callvirt.this)
-
 ## F-004
 
 **Kind.** silent
@@ -2222,9 +2896,9 @@ The description of ldind gives addr as "an unmanaged pointer, native int, or man
 
 **Ruling.** None yet.
 
-**Clauses.** [`ldloca.result`](rules/ldloca.md#ldloca.result), [`stloc.verifiable`](rules/stloc.md#stloc.verifiable), [`ldarg.result`](rules/ldarg.md#ldarg.result), [`ldarga.result`](rules/ldarga.md#ldarga.result), [`starg.correct`](rules/starg.md#starg.correct), [`starg.verifiable`](rules/starg.md#starg.verifiable), [`add.addresses`](rules/add.md#add.addresses), [`sub.addresses`](rules/sub.md#sub.addresses), [`box.assignable`](rules/box.md#box.assignable), [`initobj.assignable`](rules/initobj.md#initobj.assignable), [`ldflda.result`](rules/ldflda.md#ldflda.result), [`ldsfld.result`](rules/ldsfld.md#ldsfld.result), [`stfld.correct`](rules/stfld.md#stfld.correct), [`stfld.verifiable`](rules/stfld.md#stfld.verifiable), [`ldobj.assignable`](rules/ldobj.md#ldobj.assignable), [`ldobj.result`](rules/ldobj.md#ldobj.result), [`stind.correct`](rules/stind.md#stind.correct), [`stind.suffix`](rules/stind.md#stind.suffix), [`newobj.signature`](rules/newobj.md#newobj.signature), [`newobj.correct`](rules/newobj.md#newobj.correct), [`newobj.verifiable`](rules/newobj.md#newobj.verifiable), [`ret.verifiable`](rules/ret.md#ret.verifiable), [`ldind.assignable`](rules/ldind.md#ldind.assignable)
+**Clauses.** [`ldloca.result`](rules/ldloca.md#ldloca.result), [`stloc.verifiable`](rules/stloc.md#stloc.verifiable), [`ldarg.result`](rules/ldarg.md#ldarg.result), [`ldarga.result`](rules/ldarga.md#ldarga.result), [`starg.correct`](rules/starg.md#starg.correct), [`starg.verifiable`](rules/starg.md#starg.verifiable), [`add.addresses`](rules/add.md#add.addresses), [`sub.addresses`](rules/sub.md#sub.addresses), [`box.assignable`](rules/box.md#box.assignable), [`initobj.assignable`](rules/initobj.md#initobj.assignable), [`ldflda.result`](rules/ldflda.md#ldflda.result), [`ldsfld.result`](rules/ldsfld.md#ldsfld.result), [`stfld.correct`](rules/stfld.md#stfld.correct), [`stfld.verifiable`](rules/stfld.md#stfld.verifiable), [`ldobj.assignable`](rules/ldobj.md#ldobj.assignable), [`ldobj.result`](rules/ldobj.md#ldobj.result), [`stind.correct`](rules/stind.md#stind.correct), [`stind.suffix`](rules/stind.md#stind.suffix), [`newobj.signature`](rules/newobj.md#newobj.signature), [`newobj.correct`](rules/newobj.md#newobj.correct), [`newobj.verifiable`](rules/newobj.md#newobj.verifiable), [`ret.verifiable`](rules/ret.md#ret.verifiable), [`call.calls.tailResult`](rules/call.md#call.calls.tailResult), [`call.calls.thisCorrect`](rules/call.md#call.calls.thisCorrect), [`call.calls.thisVerifiable`](rules/call.md#call.calls.thisVerifiable), [`call.calls.correct`](rules/call.md#call.calls.correct), [`call.calls.verifiable`](rules/call.md#call.calls.verifiable), [`call.calls.result`](rules/call.md#call.calls.result), [`callvirt.calls.tailResult`](rules/callvirt.md#callvirt.calls.tailResult), [`callvirt.calls.thisCorrect`](rules/callvirt.md#callvirt.calls.thisCorrect), [`callvirt.calls.thisVerifiable`](rules/callvirt.md#callvirt.calls.thisVerifiable), [`callvirt.calls.correct`](rules/callvirt.md#callvirt.calls.correct), [`callvirt.calls.verifiable`](rules/callvirt.md#callvirt.calls.verifiable), [`callvirt.pointsTo`](rules/callvirt.md#callvirt.pointsTo), [`callvirt.calls.result`](rules/callvirt.md#callvirt.calls.result), [`ldind.assignable`](rules/ldind.md#ldind.assignable)
 
-**Shared definitions.** [`Numeric.ExplicitAddress`](definitions.md#Codicil.Numeric.ExplicitAddress), [`Types.Reading`](definitions.md#Codicil.Types.Reading), [`Types.Pointee`](definitions.md#Codicil.Types.Pointee), [`Types.Verification`](definitions.md#Codicil.Types.Verification), [`Types.Intermediate`](definitions.md#Codicil.Types.Intermediate), [`Types.unmanaged_native_both`](definitions.md#Codicil.Types.unmanaged_native_both), [`Types.unmanaged_loaded_as`](definitions.md#Codicil.Types.unmanaged_loaded_as), [`Types.unmanaged_byref_verification`](definitions.md#Codicil.Types.unmanaged_byref_verification), [`Types.unmanaged_byref_pointer`](definitions.md#Codicil.Types.unmanaged_byref_pointer), [`Types.verifier_working_of_other`](definitions.md#Codicil.Types.verifier_working_of_other), [`Types.boxed_param_unmanaged_constraint`](definitions.md#Codicil.Types.boxed_param_unmanaged_constraint)
+**Shared definitions.** [`Numeric.ExplicitAddress`](definitions.md#Codicil.Numeric.ExplicitAddress), [`Types.Reading`](definitions.md#Codicil.Types.Reading), [`Types.Pointee`](definitions.md#Codicil.Types.Pointee), [`Types.Verification`](definitions.md#Codicil.Types.Verification), [`Types.Intermediate`](definitions.md#Codicil.Types.Intermediate), [`Types.unmanaged_native_both`](definitions.md#Codicil.Types.unmanaged_native_both), [`Types.unmanaged_loaded_as`](definitions.md#Codicil.Types.unmanaged_loaded_as), [`Types.unmanaged_byref_verification`](definitions.md#Codicil.Types.unmanaged_byref_verification), [`Types.unmanaged_byref_pointer`](definitions.md#Codicil.Types.unmanaged_byref_pointer), [`Types.verifier_working_of_other`](definitions.md#Codicil.Types.verifier_working_of_other), [`Types.boxed_param_unmanaged_constraint`](definitions.md#Codicil.Types.boxed_param_unmanaged_constraint), [`Calls.Pushed`](definitions.md#Codicil.Calls.Pushed)
 
 ## F-022
 
@@ -2262,60 +2936,6 @@ The Correctness paragraph of ldind asks that the instruction be used "in a manne
 **Ruling.** None yet.
 
 **Clauses.** [`ldind.reference`](rules/ldind.md#ldind.reference), [`ldind.assignable`](rules/ldind.md#ldind.assignable)
-
-## F-013
-
-**Kind.** ambiguous
-
-**About.** §III.2.1, Verifiability, sentences 2 and 3; §III.1.8.1.2.3, rules 6 and 7
-
-For constrained. callvirt the standard says that the rules of callvirt apply "after the ptr transformation as described above", and that "This is equivalent to requiring that a boxed thisType must be a subclass of the class which method belongs to." "Subclass" is not one of the standard's type relations. Read literally, it leaves out a method that belongs to an interface thisType implements.
-
-**Working choice.** "Subclass of" is read as verifier-assignable-to. Under that relation a boxed type is verifier-assignable-to its base class and to the interfaces it implements.
-
-**Other readings.**
-
-- "Subclass" is read literally: boxed thisType must derive from the class the method belongs to. A call to a method of an interface that thisType implements is then unverifiable. *Effect: it rejects something the working choice accepts.*
-
-**Ruling.** None yet.
-
-**Clauses.** [`constrained.this`](rules/constrained.md#constrained.this)
-
-## F-024
-
-**Kind.** ambiguous
-
-**About.** §III.2.1, Verifiability, sentence 1; §III.2.1, Description, sentence 2; §I.8.7.2, the definition of pointer-element-compatible-with; §I.8.7, the definition of verification type
-
-The standard asks that ptr be "a managed pointer (&) to thisType". It does not say whether the type ptr points to must be the same type as thisType, or whether the type of ptr need only be related to the type managed pointer to thisType by the standard's relation between managed pointer types, pointer-element-compatible-with (§I.8.7.2).
-
-**Working choice.** The type ptr points to must be the same type as thisType.
-
-**Other readings.**
-
-- The type of ptr need only be pointer-element-compatible-with the type managed pointer to thisType. §I.8.7.2 defines that relation between the two pointer types: they have the same verification type. By the definition of verification type in §I.8.7, that is so when the type ptr points to and thisType have the same verification type, as int32 and unsigned int32 have. *Effect: it accepts something the working choice rejects.*
-
-**Ruling.** None yet.
-
-**Clauses.** [`constrained.ptrType`](rules/constrained.md#constrained.ptrType)
-
-## F-025
-
-**Kind.** ambiguous
-
-**About.** §III.2.1, Description, sentence 2; §III.2.1, Verifiability, sentence 1
-
-The Description says that "The type of ptr must be a managed pointer (&) to thisType." The Verifiability paragraph says nearly the same. The standard does not say whether a ptr that is not a managed pointer at all makes the instruction invalid or only unverifiable.
-
-**Working choice.** A ptr that is not a managed pointer makes the instruction invalid: the Description names the type, among those tracked by the CLI, that the operand must have. A managed pointer to another type makes it unverifiable. This applies convention [C-1](../conventions.md).
-
-**Other readings.**
-
-- Both conditions are conditions of verification only. A ptr that is not a managed pointer makes the instruction unverifiable, and not invalid. *Effect: it changes only the verdict of a rejection (invalid or unverifiable).*
-
-**Ruling.** None yet.
-
-**Clauses.** [`constrained.ptrByref`](rules/constrained.md#constrained.ptrByref)
 
 ## F-014
 
@@ -2874,7 +3494,7 @@ Rule 6 of compatible-with reads "T is an array with rank r and element type V, a
 
 **Ruling.** [R-001](../../RULINGS.md#r-001).
 
-**Clauses.** [`stloc.verifiable`](rules/stloc.md#stloc.verifiable), [`starg.correct`](rules/starg.md#starg.correct), [`starg.verifiable`](rules/starg.md#starg.verifiable), [`box.assignable`](rules/box.md#box.assignable), [`initobj.assignable`](rules/initobj.md#initobj.assignable), [`stfld.correct`](rules/stfld.md#stfld.correct), [`stfld.verifiable`](rules/stfld.md#stfld.verifiable), [`ldobj.assignable`](rules/ldobj.md#ldobj.assignable), [`stind.correct`](rules/stind.md#stind.correct), [`newobj.signature`](rules/newobj.md#newobj.signature), [`newobj.correct`](rules/newobj.md#newobj.correct), [`newobj.verifiable`](rules/newobj.md#newobj.verifiable), [`newobj.virtualTarget`](rules/newobj.md#newobj.virtualTarget), [`newobj.directTarget`](rules/newobj.md#newobj.directTarget), [`stelem.compatible`](rules/stelem.md#stelem.compatible), [`ret.verifiable`](rules/ret.md#ret.verifiable)
+**Clauses.** [`stloc.verifiable`](rules/stloc.md#stloc.verifiable), [`starg.correct`](rules/starg.md#starg.correct), [`starg.verifiable`](rules/starg.md#starg.verifiable), [`box.assignable`](rules/box.md#box.assignable), [`initobj.assignable`](rules/initobj.md#initobj.assignable), [`stfld.correct`](rules/stfld.md#stfld.correct), [`stfld.verifiable`](rules/stfld.md#stfld.verifiable), [`ldobj.assignable`](rules/ldobj.md#ldobj.assignable), [`stind.correct`](rules/stind.md#stind.correct), [`newobj.signature`](rules/newobj.md#newobj.signature), [`newobj.correct`](rules/newobj.md#newobj.correct), [`newobj.verifiable`](rules/newobj.md#newobj.verifiable), [`newobj.virtualTarget`](rules/newobj.md#newobj.virtualTarget), [`newobj.directTarget`](rules/newobj.md#newobj.directTarget), [`stelem.compatible`](rules/stelem.md#stelem.compatible), [`ret.verifiable`](rules/ret.md#ret.verifiable), [`call.calls.tailResult`](rules/call.md#call.calls.tailResult), [`call.calls.thisCorrect`](rules/call.md#call.calls.thisCorrect), [`call.calls.thisVerifiable`](rules/call.md#call.calls.thisVerifiable), [`call.calls.correct`](rules/call.md#call.calls.correct), [`call.calls.verifiable`](rules/call.md#call.calls.verifiable), [`callvirt.calls.tailResult`](rules/callvirt.md#callvirt.calls.tailResult), [`callvirt.subclass`](rules/callvirt.md#callvirt.subclass), [`callvirt.calls.thisCorrect`](rules/callvirt.md#callvirt.calls.thisCorrect), [`callvirt.calls.thisVerifiable`](rules/callvirt.md#callvirt.calls.thisVerifiable), [`callvirt.calls.correct`](rules/callvirt.md#callvirt.calls.correct), [`callvirt.calls.verifiable`](rules/callvirt.md#callvirt.calls.verifiable)
 
 **Shared definitions.** [`Types.Reading`](definitions.md#Codicil.Types.Reading), [`Types.Compatible`](definitions.md#Codicil.Types.Compatible), [`Types.vector_not_compatible_general`](definitions.md#Codicil.Types.vector_not_compatible_general)
 
@@ -2894,7 +3514,7 @@ Rule 6 of compatible-with reads "T is an array with rank r and element type V, a
 
 **Ruling.** None yet.
 
-**Clauses.** [`stloc.verifiable`](rules/stloc.md#stloc.verifiable), [`starg.correct`](rules/starg.md#starg.correct), [`starg.verifiable`](rules/starg.md#starg.verifiable), [`box.assignable`](rules/box.md#box.assignable), [`stfld.correct`](rules/stfld.md#stfld.correct), [`stfld.verifiable`](rules/stfld.md#stfld.verifiable), [`stind.correct`](rules/stind.md#stind.correct), [`newobj.correct`](rules/newobj.md#newobj.correct), [`newobj.verifiable`](rules/newobj.md#newobj.verifiable), [`ret.verifiable`](rules/ret.md#ret.verifiable)
+**Clauses.** [`stloc.verifiable`](rules/stloc.md#stloc.verifiable), [`starg.correct`](rules/starg.md#starg.correct), [`starg.verifiable`](rules/starg.md#starg.verifiable), [`box.assignable`](rules/box.md#box.assignable), [`stfld.correct`](rules/stfld.md#stfld.correct), [`stfld.verifiable`](rules/stfld.md#stfld.verifiable), [`stind.correct`](rules/stind.md#stind.correct), [`newobj.correct`](rules/newobj.md#newobj.correct), [`newobj.verifiable`](rules/newobj.md#newobj.verifiable), [`ret.verifiable`](rules/ret.md#ret.verifiable), [`call.calls.thisCorrect`](rules/call.md#call.calls.thisCorrect), [`call.calls.thisVerifiable`](rules/call.md#call.calls.thisVerifiable), [`call.calls.correct`](rules/call.md#call.calls.correct), [`call.calls.verifiable`](rules/call.md#call.calls.verifiable), [`callvirt.calls.thisCorrect`](rules/callvirt.md#callvirt.calls.thisCorrect), [`callvirt.calls.thisVerifiable`](rules/callvirt.md#callvirt.calls.thisVerifiable), [`callvirt.calls.correct`](rules/callvirt.md#callvirt.calls.correct), [`callvirt.calls.verifiable`](rules/callvirt.md#callvirt.calls.verifiable)
 
 **Shared definitions.** [`Types.Assignable`](definitions.md#Codicil.Types.Assignable), [`Types.BoxedConstraintRule`](definitions.md#Codicil.Types.BoxedConstraintRule), [`Types.boxed_param_unmanaged_constraint`](definitions.md#Codicil.Types.boxed_param_unmanaged_constraint), [`Types.boxed_param_not_assignable`](definitions.md#Codicil.Types.boxed_param_not_assignable)
 
@@ -2917,7 +3537,7 @@ Do the rules of §I.8.7 for managed pointer types, rule 2 of the verification ty
 
 **Clauses.** None yet. No clause cites this finding. Its readings differ only in how a controlled-mutability pointer is related to another, alone or inside a method signature. Such a pointer can occur only on the stack (the note after the rules of §III.1.8.1.2.3), so no argument or local variable has a type with one in it, and what a load pushes and which stores are accepted do not depend on the reading. Where the value stored is such a pointer, it is verifier-assignable-to no type that an argument or a local variable can have, under the working choice and under the first other reading alike. No verdict of the rules written so far for arithmetic, comparison and conversion instructions depends on the reading either; that is argued.
 
-**Shared definitions.** [`Types.Reading`](definitions.md#Codicil.Types.Reading), [`Types.Verification`](definitions.md#Codicil.Types.Verification), [`Types.Location`](definitions.md#Codicil.Types.Location), [`Types.location_refl`](definitions.md#Codicil.Types.location_refl), [`Types.location_not_refl_controlledAsOrdinary`](definitions.md#Codicil.Types.location_not_refl_controlledAsOrdinary), [`Types.boxed_param_not_assignable`](definitions.md#Codicil.Types.boxed_param_not_assignable), [`Types.controlled_assignable_differs`](definitions.md#Codicil.Types.controlled_assignable_differs), [`Types.controlled_not_verifier_byref`](definitions.md#Codicil.Types.controlled_not_verifier_byref)
+**Shared definitions.** [`Types.Reading`](definitions.md#Codicil.Types.Reading), [`Types.Verification`](definitions.md#Codicil.Types.Verification), [`Types.Location`](definitions.md#Codicil.Types.Location), [`Types.location_refl`](definitions.md#Codicil.Types.location_refl), [`Types.location_not_refl_controlledAsOrdinary`](definitions.md#Codicil.Types.location_not_refl_controlledAsOrdinary), [`Types.boxed_param_not_assignable`](definitions.md#Codicil.Types.boxed_param_not_assignable), [`Types.controlled_assignable_differs`](definitions.md#Codicil.Types.controlled_assignable_differs), [`Types.controlled_not_verifier_byref`](definitions.md#Codicil.Types.controlled_not_verifier_byref), [`Calls.Pushed`](definitions.md#Codicil.Calls.Pushed)
 
 ## F-033
 
@@ -2937,9 +3557,9 @@ Rules 6 and 7 of verifier-assignable-to speak of "boxed V". What is the boxed fo
 
 **Ruling.** [R-002](../../RULINGS.md#r-002).
 
-**Clauses.** [`box.boxable`](rules/box.md#box.boxable), [`isinst.target`](rules/isinst.md#isinst.target)
+**Clauses.** [`box.boxable`](rules/box.md#box.boxable), [`isinst.target`](rules/isinst.md#isinst.target), [`callvirt.boxed`](rules/callvirt.md#callvirt.boxed), [`callvirt.subclass`](rules/callvirt.md#callvirt.subclass)
 
-**Shared definitions.** [`Objects.Parameter`](definitions.md#Codicil.Objects.Parameter), [`Types.BoxableValue`](definitions.md#Codicil.Types.BoxableValue), [`Types.ValueType`](definitions.md#Codicil.Types.ValueType), [`Types.DirectBase`](definitions.md#Codicil.Types.DirectBase), [`Types.Verifier`](definitions.md#Codicil.Types.Verifier), [`Types.ObjectType`](definitions.md#Codicil.Types.ObjectType), [`Types.typedref_no_boxed_form`](definitions.md#Codicil.Types.typedref_no_boxed_form)
+**Shared definitions.** [`Objects.Parameter`](definitions.md#Codicil.Objects.Parameter), [`Types.BoxableValue`](definitions.md#Codicil.Types.BoxableValue), [`Types.ValueType`](definitions.md#Codicil.Types.ValueType), [`Types.DirectBase`](definitions.md#Codicil.Types.DirectBase), [`Types.Verifier`](definitions.md#Codicil.Types.Verifier), [`Types.ObjectType`](definitions.md#Codicil.Types.ObjectType), [`Types.typedref_no_boxed_form`](definitions.md#Codicil.Types.typedref_no_boxed_form), [`Callvirt.Compared`](definitions.md#Codicil.Callvirt.Compared)
 
 ## F-034
 
@@ -2997,7 +3617,7 @@ Do two types that have a least upper bound under verifier-assignable-to always m
 
 **Ruling.** None yet.
 
-**Clauses.** [`stloc.verifiable`](rules/stloc.md#stloc.verifiable), [`starg.correct`](rules/starg.md#starg.correct), [`starg.verifiable`](rules/starg.md#starg.verifiable), [`box.boxable`](rules/box.md#box.boxable), [`box.assignable`](rules/box.md#box.assignable), [`isinst.target`](rules/isinst.md#isinst.target), [`stfld.correct`](rules/stfld.md#stfld.correct), [`stfld.verifiable`](rules/stfld.md#stfld.verifiable), [`stind.correct`](rules/stind.md#stind.correct), [`newobj.correct`](rules/newobj.md#newobj.correct), [`newobj.verifiable`](rules/newobj.md#newobj.verifiable), [`stelem.element`](rules/stelem.md#stelem.element), [`stelem.reference`](rules/stelem.md#stelem.reference), [`stelem.compatible`](rules/stelem.md#stelem.compatible), [`ret.verifiable`](rules/ret.md#ret.verifiable)
+**Clauses.** [`stloc.verifiable`](rules/stloc.md#stloc.verifiable), [`starg.correct`](rules/starg.md#starg.correct), [`starg.verifiable`](rules/starg.md#starg.verifiable), [`box.boxable`](rules/box.md#box.boxable), [`box.assignable`](rules/box.md#box.assignable), [`isinst.target`](rules/isinst.md#isinst.target), [`stfld.correct`](rules/stfld.md#stfld.correct), [`stfld.verifiable`](rules/stfld.md#stfld.verifiable), [`stind.correct`](rules/stind.md#stind.correct), [`newobj.correct`](rules/newobj.md#newobj.correct), [`newobj.verifiable`](rules/newobj.md#newobj.verifiable), [`stelem.element`](rules/stelem.md#stelem.element), [`stelem.reference`](rules/stelem.md#stelem.reference), [`stelem.compatible`](rules/stelem.md#stelem.compatible), [`ret.verifiable`](rules/ret.md#ret.verifiable), [`call.calls.thisCorrect`](rules/call.md#call.calls.thisCorrect), [`call.calls.thisVerifiable`](rules/call.md#call.calls.thisVerifiable), [`call.calls.correct`](rules/call.md#call.calls.correct), [`call.calls.verifiable`](rules/call.md#call.calls.verifiable), [`callvirt.domain`](rules/callvirt.md#callvirt.domain), [`callvirt.subclass`](rules/callvirt.md#callvirt.subclass), [`callvirt.calls.thisCorrect`](rules/callvirt.md#callvirt.calls.thisCorrect), [`callvirt.calls.thisVerifiable`](rules/callvirt.md#callvirt.calls.thisVerifiable), [`callvirt.calls.correct`](rules/callvirt.md#callvirt.calls.correct), [`callvirt.calls.verifiable`](rules/callvirt.md#callvirt.calls.verifiable)
 
 **Shared definitions.** [`Types.Reference`](definitions.md#Codicil.Types.Reference), [`Types.Compatible`](definitions.md#Codicil.Types.Compatible), [`Types.Verifier`](definitions.md#Codicil.Types.Verifier)
 
@@ -3017,9 +3637,9 @@ Rule 2 of the reduced type reads "Otherwise, the reduced type is itself." For an
 
 **Ruling.** None yet.
 
-**Clauses.** [`ldloca.result`](rules/ldloca.md#ldloca.result), [`stloc.verifiable`](rules/stloc.md#stloc.verifiable), [`ldarg.result`](rules/ldarg.md#ldarg.result), [`ldarga.result`](rules/ldarga.md#ldarga.result), [`starg.correct`](rules/starg.md#starg.correct), [`starg.verifiable`](rules/starg.md#starg.verifiable), [`box.assignable`](rules/box.md#box.assignable), [`initobj.assignable`](rules/initobj.md#initobj.assignable), [`ldflda.result`](rules/ldflda.md#ldflda.result), [`ldsfld.result`](rules/ldsfld.md#ldsfld.result), [`stfld.correct`](rules/stfld.md#stfld.correct), [`stfld.verifiable`](rules/stfld.md#stfld.verifiable), [`ldobj.assignable`](rules/ldobj.md#ldobj.assignable), [`ldobj.result`](rules/ldobj.md#ldobj.result), [`stind.correct`](rules/stind.md#stind.correct), [`stind.suffix`](rules/stind.md#stind.suffix), [`newobj.signature`](rules/newobj.md#newobj.signature), [`newobj.correct`](rules/newobj.md#newobj.correct), [`newobj.verifiable`](rules/newobj.md#newobj.verifiable), [`stelem.compatible`](rules/stelem.md#stelem.compatible), [`ret.verifiable`](rules/ret.md#ret.verifiable), [`ldind.assignable`](rules/ldind.md#ldind.assignable)
+**Clauses.** [`ldloca.result`](rules/ldloca.md#ldloca.result), [`stloc.verifiable`](rules/stloc.md#stloc.verifiable), [`ldarg.result`](rules/ldarg.md#ldarg.result), [`ldarga.result`](rules/ldarga.md#ldarga.result), [`starg.correct`](rules/starg.md#starg.correct), [`starg.verifiable`](rules/starg.md#starg.verifiable), [`box.assignable`](rules/box.md#box.assignable), [`initobj.assignable`](rules/initobj.md#initobj.assignable), [`ldflda.result`](rules/ldflda.md#ldflda.result), [`ldsfld.result`](rules/ldsfld.md#ldsfld.result), [`stfld.correct`](rules/stfld.md#stfld.correct), [`stfld.verifiable`](rules/stfld.md#stfld.verifiable), [`ldobj.assignable`](rules/ldobj.md#ldobj.assignable), [`ldobj.result`](rules/ldobj.md#ldobj.result), [`stind.correct`](rules/stind.md#stind.correct), [`stind.suffix`](rules/stind.md#stind.suffix), [`newobj.signature`](rules/newobj.md#newobj.signature), [`newobj.correct`](rules/newobj.md#newobj.correct), [`newobj.verifiable`](rules/newobj.md#newobj.verifiable), [`stelem.compatible`](rules/stelem.md#stelem.compatible), [`ret.verifiable`](rules/ret.md#ret.verifiable), [`call.calls.tailResult`](rules/call.md#call.calls.tailResult), [`call.calls.thisCorrect`](rules/call.md#call.calls.thisCorrect), [`call.calls.thisVerifiable`](rules/call.md#call.calls.thisVerifiable), [`call.calls.correct`](rules/call.md#call.calls.correct), [`call.calls.verifiable`](rules/call.md#call.calls.verifiable), [`call.calls.result`](rules/call.md#call.calls.result), [`callvirt.calls.tailResult`](rules/callvirt.md#callvirt.calls.tailResult), [`callvirt.calls.thisCorrect`](rules/callvirt.md#callvirt.calls.thisCorrect), [`callvirt.calls.thisVerifiable`](rules/callvirt.md#callvirt.calls.thisVerifiable), [`callvirt.calls.correct`](rules/callvirt.md#callvirt.calls.correct), [`callvirt.calls.verifiable`](rules/callvirt.md#callvirt.calls.verifiable), [`callvirt.pointsTo`](rules/callvirt.md#callvirt.pointsTo), [`callvirt.calls.result`](rules/callvirt.md#callvirt.calls.result), [`ldind.assignable`](rules/ldind.md#ldind.assignable)
 
-**Shared definitions.** [`Types.Reduced`](definitions.md#Codicil.Types.Reduced), [`Types.Pointee`](definitions.md#Codicil.Types.Pointee), [`Types.Verification`](definitions.md#Codicil.Types.Verification)
+**Shared definitions.** [`Types.Reduced`](definitions.md#Codicil.Types.Reduced), [`Types.Pointee`](definitions.md#Codicil.Types.Pointee), [`Types.Verification`](definitions.md#Codicil.Types.Verification), [`Calls.Pushed`](definitions.md#Codicil.Calls.Pushed)
 
 ## F-038
 
@@ -3037,7 +3657,7 @@ Only compatible-with is said to be the smallest relation closed under its rules.
 
 **Ruling.** None yet.
 
-**Clauses.** [`stloc.verifiable`](rules/stloc.md#stloc.verifiable), [`starg.correct`](rules/starg.md#starg.correct), [`starg.verifiable`](rules/starg.md#starg.verifiable), [`box.assignable`](rules/box.md#box.assignable), [`initobj.assignable`](rules/initobj.md#initobj.assignable), [`ldflda.suits`](rules/ldflda.md#ldflda.suits), [`ldflda.has`](rules/ldflda.md#ldflda.has), [`stfld.suits`](rules/stfld.md#stfld.suits), [`stfld.correct`](rules/stfld.md#stfld.correct), [`stfld.has`](rules/stfld.md#stfld.has), [`stfld.verifiable`](rules/stfld.md#stfld.verifiable), [`ldobj.assignable`](rules/ldobj.md#ldobj.assignable), [`stind.correct`](rules/stind.md#stind.correct), [`stind.suffix`](rules/stind.md#stind.suffix), [`newobj.signature`](rules/newobj.md#newobj.signature), [`newobj.correct`](rules/newobj.md#newobj.correct), [`newobj.verifiable`](rules/newobj.md#newobj.verifiable), [`newobj.virtualTarget`](rules/newobj.md#newobj.virtualTarget), [`newobj.directTarget`](rules/newobj.md#newobj.directTarget), [`stelem.compatible`](rules/stelem.md#stelem.compatible), [`ret.verifiable`](rules/ret.md#ret.verifiable), [`ldind.assignable`](rules/ldind.md#ldind.assignable)
+**Clauses.** [`stloc.verifiable`](rules/stloc.md#stloc.verifiable), [`starg.correct`](rules/starg.md#starg.correct), [`starg.verifiable`](rules/starg.md#starg.verifiable), [`box.assignable`](rules/box.md#box.assignable), [`initobj.assignable`](rules/initobj.md#initobj.assignable), [`ldflda.suits`](rules/ldflda.md#ldflda.suits), [`ldflda.has`](rules/ldflda.md#ldflda.has), [`stfld.suits`](rules/stfld.md#stfld.suits), [`stfld.correct`](rules/stfld.md#stfld.correct), [`stfld.has`](rules/stfld.md#stfld.has), [`stfld.verifiable`](rules/stfld.md#stfld.verifiable), [`ldobj.assignable`](rules/ldobj.md#ldobj.assignable), [`stind.correct`](rules/stind.md#stind.correct), [`stind.suffix`](rules/stind.md#stind.suffix), [`newobj.signature`](rules/newobj.md#newobj.signature), [`newobj.correct`](rules/newobj.md#newobj.correct), [`newobj.verifiable`](rules/newobj.md#newobj.verifiable), [`newobj.virtualTarget`](rules/newobj.md#newobj.virtualTarget), [`newobj.directTarget`](rules/newobj.md#newobj.directTarget), [`stelem.compatible`](rules/stelem.md#stelem.compatible), [`ret.verifiable`](rules/ret.md#ret.verifiable), [`call.calls.tailResult`](rules/call.md#call.calls.tailResult), [`call.calls.thisCorrect`](rules/call.md#call.calls.thisCorrect), [`call.calls.thisVerifiable`](rules/call.md#call.calls.thisVerifiable), [`call.calls.correct`](rules/call.md#call.calls.correct), [`call.calls.verifiable`](rules/call.md#call.calls.verifiable), [`callvirt.calls.tailResult`](rules/callvirt.md#callvirt.calls.tailResult), [`callvirt.subclass`](rules/callvirt.md#callvirt.subclass), [`callvirt.calls.thisCorrect`](rules/callvirt.md#callvirt.calls.thisCorrect), [`callvirt.calls.thisVerifiable`](rules/callvirt.md#callvirt.calls.thisVerifiable), [`callvirt.calls.correct`](rules/callvirt.md#callvirt.calls.correct), [`callvirt.calls.verifiable`](rules/callvirt.md#callvirt.calls.verifiable), [`ldind.assignable`](rules/ldind.md#ldind.assignable)
 
 **Shared definitions.** [`Types.Compatible`](definitions.md#Codicil.Types.Compatible), [`Types.Assignable`](definitions.md#Codicil.Types.Assignable), [`Types.Verifier`](definitions.md#Codicil.Types.Verifier), [`Types.Decide.decide`](definitions.md#Codicil.Types.Decide.decide), [`Types.Decide.Universe.judge`](definitions.md#Codicil.Types.Decide.Universe.judge), [`Types.Decide.Local.answer`](definitions.md#Codicil.Types.Decide.Local.answer), [`Types.Decide.Local.test`](definitions.md#Codicil.Types.Decide.Local.test), [`Types.Decide.Universe.UniverseCloses`](definitions.md#Codicil.Types.Decide.Universe.UniverseCloses), [`Types.Decide.Universe.Suffices`](definitions.md#Codicil.Types.Decide.Universe.Suffices), [`Types.Decide.Universe.GoalsClose`](definitions.md#Codicil.Types.Decide.Universe.GoalsClose), [`Types.Decide.Universe.UpsFlat`](definitions.md#Codicil.Types.Decide.Universe.UpsFlat), [`Types.Decide.Local.Adequate`](definitions.md#Codicil.Types.Decide.Local.Adequate), [`Types.Decide.Local.conclusive`](definitions.md#Codicil.Types.Decide.Local.conclusive)
 
@@ -3079,7 +3699,7 @@ Rule 8 of verifier-assignable-to reads "T is boxed X for a generic parameter X a
 
 **Ruling.** None yet.
 
-**Clauses.** [`stloc.verifiable`](rules/stloc.md#stloc.verifiable), [`starg.correct`](rules/starg.md#starg.correct), [`starg.verifiable`](rules/starg.md#starg.verifiable), [`box.assignable`](rules/box.md#box.assignable), [`ldflda.has`](rules/ldflda.md#ldflda.has), [`stfld.correct`](rules/stfld.md#stfld.correct), [`stfld.has`](rules/stfld.md#stfld.has), [`stfld.verifiable`](rules/stfld.md#stfld.verifiable), [`stind.correct`](rules/stind.md#stind.correct), [`newobj.correct`](rules/newobj.md#newobj.correct), [`newobj.verifiable`](rules/newobj.md#newobj.verifiable), [`newobj.virtualTarget`](rules/newobj.md#newobj.virtualTarget), [`newobj.directTarget`](rules/newobj.md#newobj.directTarget), [`ret.verifiable`](rules/ret.md#ret.verifiable)
+**Clauses.** [`stloc.verifiable`](rules/stloc.md#stloc.verifiable), [`starg.correct`](rules/starg.md#starg.correct), [`starg.verifiable`](rules/starg.md#starg.verifiable), [`box.assignable`](rules/box.md#box.assignable), [`ldflda.has`](rules/ldflda.md#ldflda.has), [`stfld.correct`](rules/stfld.md#stfld.correct), [`stfld.has`](rules/stfld.md#stfld.has), [`stfld.verifiable`](rules/stfld.md#stfld.verifiable), [`stind.correct`](rules/stind.md#stind.correct), [`newobj.correct`](rules/newobj.md#newobj.correct), [`newobj.verifiable`](rules/newobj.md#newobj.verifiable), [`newobj.virtualTarget`](rules/newobj.md#newobj.virtualTarget), [`newobj.directTarget`](rules/newobj.md#newobj.directTarget), [`ret.verifiable`](rules/ret.md#ret.verifiable), [`call.calls.thisCorrect`](rules/call.md#call.calls.thisCorrect), [`call.calls.thisVerifiable`](rules/call.md#call.calls.thisVerifiable), [`call.calls.correct`](rules/call.md#call.calls.correct), [`call.calls.verifiable`](rules/call.md#call.calls.verifiable), [`callvirt.subclass`](rules/callvirt.md#callvirt.subclass), [`callvirt.calls.thisCorrect`](rules/callvirt.md#callvirt.calls.thisCorrect), [`callvirt.calls.thisVerifiable`](rules/callvirt.md#callvirt.calls.thisVerifiable), [`callvirt.calls.correct`](rules/callvirt.md#callvirt.calls.correct), [`callvirt.calls.verifiable`](rules/callvirt.md#callvirt.calls.verifiable)
 
 **Shared definitions.** [`Types.Verifier`](definitions.md#Codicil.Types.Verifier)
 
@@ -3099,7 +3719,7 @@ A generic parameter has no direct base class and no directly implemented interfa
 
 **Ruling.** None yet.
 
-**Clauses.** [`stloc.verifiable`](rules/stloc.md#stloc.verifiable), [`starg.correct`](rules/starg.md#starg.correct), [`starg.verifiable`](rules/starg.md#starg.verifiable), [`box.assignable`](rules/box.md#box.assignable), [`stfld.correct`](rules/stfld.md#stfld.correct), [`stfld.verifiable`](rules/stfld.md#stfld.verifiable), [`stind.correct`](rules/stind.md#stind.correct), [`newobj.correct`](rules/newobj.md#newobj.correct), [`newobj.verifiable`](rules/newobj.md#newobj.verifiable), [`newobj.virtualTarget`](rules/newobj.md#newobj.virtualTarget), [`newobj.directTarget`](rules/newobj.md#newobj.directTarget), [`ret.verifiable`](rules/ret.md#ret.verifiable)
+**Clauses.** [`stloc.verifiable`](rules/stloc.md#stloc.verifiable), [`starg.correct`](rules/starg.md#starg.correct), [`starg.verifiable`](rules/starg.md#starg.verifiable), [`box.assignable`](rules/box.md#box.assignable), [`stfld.correct`](rules/stfld.md#stfld.correct), [`stfld.verifiable`](rules/stfld.md#stfld.verifiable), [`stind.correct`](rules/stind.md#stind.correct), [`newobj.correct`](rules/newobj.md#newobj.correct), [`newobj.verifiable`](rules/newobj.md#newobj.verifiable), [`newobj.virtualTarget`](rules/newobj.md#newobj.virtualTarget), [`newobj.directTarget`](rules/newobj.md#newobj.directTarget), [`ret.verifiable`](rules/ret.md#ret.verifiable), [`call.calls.thisCorrect`](rules/call.md#call.calls.thisCorrect), [`call.calls.thisVerifiable`](rules/call.md#call.calls.thisVerifiable), [`call.calls.correct`](rules/call.md#call.calls.correct), [`call.calls.verifiable`](rules/call.md#call.calls.verifiable), [`callvirt.subclass`](rules/callvirt.md#callvirt.subclass), [`callvirt.calls.thisCorrect`](rules/callvirt.md#callvirt.calls.thisCorrect), [`callvirt.calls.thisVerifiable`](rules/callvirt.md#callvirt.calls.thisVerifiable), [`callvirt.calls.correct`](rules/callvirt.md#callvirt.calls.correct), [`callvirt.calls.verifiable`](rules/callvirt.md#callvirt.calls.verifiable)
 
 **Shared definitions.** [`Types.Verifier`](definitions.md#Codicil.Types.Verifier)
 
@@ -3139,7 +3759,7 @@ Rule 3 of method-signature compatible-with relates "each parameter type of P of 
 
 **Ruling.** None yet.
 
-**Clauses.** [`stloc.verifiable`](rules/stloc.md#stloc.verifiable), [`starg.correct`](rules/starg.md#starg.correct), [`starg.verifiable`](rules/starg.md#starg.verifiable), [`box.assignable`](rules/box.md#box.assignable), [`initobj.assignable`](rules/initobj.md#initobj.assignable), [`stfld.correct`](rules/stfld.md#stfld.correct), [`stfld.verifiable`](rules/stfld.md#stfld.verifiable), [`ldobj.assignable`](rules/ldobj.md#ldobj.assignable), [`stind.correct`](rules/stind.md#stind.correct), [`newobj.signature`](rules/newobj.md#newobj.signature), [`newobj.correct`](rules/newobj.md#newobj.correct), [`newobj.verifiable`](rules/newobj.md#newobj.verifiable), [`stelem.compatible`](rules/stelem.md#stelem.compatible), [`ret.verifiable`](rules/ret.md#ret.verifiable)
+**Clauses.** [`stloc.verifiable`](rules/stloc.md#stloc.verifiable), [`starg.correct`](rules/starg.md#starg.correct), [`starg.verifiable`](rules/starg.md#starg.verifiable), [`box.assignable`](rules/box.md#box.assignable), [`initobj.assignable`](rules/initobj.md#initobj.assignable), [`stfld.correct`](rules/stfld.md#stfld.correct), [`stfld.verifiable`](rules/stfld.md#stfld.verifiable), [`ldobj.assignable`](rules/ldobj.md#ldobj.assignable), [`stind.correct`](rules/stind.md#stind.correct), [`newobj.signature`](rules/newobj.md#newobj.signature), [`newobj.correct`](rules/newobj.md#newobj.correct), [`newobj.verifiable`](rules/newobj.md#newobj.verifiable), [`stelem.compatible`](rules/stelem.md#stelem.compatible), [`ret.verifiable`](rules/ret.md#ret.verifiable), [`call.calls.tailResult`](rules/call.md#call.calls.tailResult), [`call.calls.thisCorrect`](rules/call.md#call.calls.thisCorrect), [`call.calls.thisVerifiable`](rules/call.md#call.calls.thisVerifiable), [`call.calls.correct`](rules/call.md#call.calls.correct), [`call.calls.verifiable`](rules/call.md#call.calls.verifiable), [`callvirt.calls.tailResult`](rules/callvirt.md#callvirt.calls.tailResult), [`callvirt.calls.thisCorrect`](rules/callvirt.md#callvirt.calls.thisCorrect), [`callvirt.calls.thisVerifiable`](rules/callvirt.md#callvirt.calls.thisVerifiable), [`callvirt.calls.correct`](rules/callvirt.md#callvirt.calls.correct), [`callvirt.calls.verifiable`](rules/callvirt.md#callvirt.calls.verifiable)
 
 **Shared definitions.** [`Newobj.Each`](definitions.md#Codicil.Newobj.Each), [`Types.Compatible`](definitions.md#Codicil.Types.Compatible)
 
@@ -3160,7 +3780,7 @@ The augments document changes item iv of §I.8.7 so that only whether a calling 
 
 **Ruling.** None yet.
 
-**Clauses.** [`stloc.verifiable`](rules/stloc.md#stloc.verifiable), [`starg.correct`](rules/starg.md#starg.correct), [`starg.verifiable`](rules/starg.md#starg.verifiable), [`box.assignable`](rules/box.md#box.assignable), [`initobj.assignable`](rules/initobj.md#initobj.assignable), [`stfld.correct`](rules/stfld.md#stfld.correct), [`stfld.verifiable`](rules/stfld.md#stfld.verifiable), [`ldobj.assignable`](rules/ldobj.md#ldobj.assignable), [`stind.correct`](rules/stind.md#stind.correct), [`newobj.signature`](rules/newobj.md#newobj.signature), [`newobj.correct`](rules/newobj.md#newobj.correct), [`newobj.verifiable`](rules/newobj.md#newobj.verifiable), [`stelem.compatible`](rules/stelem.md#stelem.compatible), [`ret.verifiable`](rules/ret.md#ret.verifiable)
+**Clauses.** [`stloc.verifiable`](rules/stloc.md#stloc.verifiable), [`starg.correct`](rules/starg.md#starg.correct), [`starg.verifiable`](rules/starg.md#starg.verifiable), [`box.assignable`](rules/box.md#box.assignable), [`initobj.assignable`](rules/initobj.md#initobj.assignable), [`stfld.correct`](rules/stfld.md#stfld.correct), [`stfld.verifiable`](rules/stfld.md#stfld.verifiable), [`ldobj.assignable`](rules/ldobj.md#ldobj.assignable), [`stind.correct`](rules/stind.md#stind.correct), [`newobj.signature`](rules/newobj.md#newobj.signature), [`newobj.correct`](rules/newobj.md#newobj.correct), [`newobj.verifiable`](rules/newobj.md#newobj.verifiable), [`stelem.compatible`](rules/stelem.md#stelem.compatible), [`ret.verifiable`](rules/ret.md#ret.verifiable), [`call.calls.tailResult`](rules/call.md#call.calls.tailResult), [`call.calls.thisCorrect`](rules/call.md#call.calls.thisCorrect), [`call.calls.thisVerifiable`](rules/call.md#call.calls.thisVerifiable), [`call.calls.correct`](rules/call.md#call.calls.correct), [`call.calls.verifiable`](rules/call.md#call.calls.verifiable), [`callvirt.calls.tailResult`](rules/callvirt.md#callvirt.calls.tailResult), [`callvirt.calls.thisCorrect`](rules/callvirt.md#callvirt.calls.thisCorrect), [`callvirt.calls.thisVerifiable`](rules/callvirt.md#callvirt.calls.thisVerifiable), [`callvirt.calls.correct`](rules/callvirt.md#callvirt.calls.correct), [`callvirt.calls.verifiable`](rules/callvirt.md#callvirt.calls.verifiable)
 
 **Shared definitions.** [`Newobj.Each`](definitions.md#Codicil.Newobj.Each), [`Types.Ty`](definitions.md#Codicil.Types.Ty), [`Types.Compatible`](definitions.md#Codicil.Types.Compatible)
 
@@ -3181,7 +3801,7 @@ Rule 6 of verifier-assignable-to reads "T is boxed V and U is the immediate base
 
 **Ruling.** None yet.
 
-**Clauses.** [`stloc.verifiable`](rules/stloc.md#stloc.verifiable), [`starg.correct`](rules/starg.md#starg.correct), [`starg.verifiable`](rules/starg.md#starg.verifiable), [`box.assignable`](rules/box.md#box.assignable), [`stfld.correct`](rules/stfld.md#stfld.correct), [`stfld.verifiable`](rules/stfld.md#stfld.verifiable), [`stind.correct`](rules/stind.md#stind.correct), [`newobj.correct`](rules/newobj.md#newobj.correct), [`newobj.verifiable`](rules/newobj.md#newobj.verifiable), [`newobj.virtualTarget`](rules/newobj.md#newobj.virtualTarget), [`newobj.directTarget`](rules/newobj.md#newobj.directTarget), [`ret.verifiable`](rules/ret.md#ret.verifiable)
+**Clauses.** [`stloc.verifiable`](rules/stloc.md#stloc.verifiable), [`starg.correct`](rules/starg.md#starg.correct), [`starg.verifiable`](rules/starg.md#starg.verifiable), [`box.assignable`](rules/box.md#box.assignable), [`stfld.correct`](rules/stfld.md#stfld.correct), [`stfld.verifiable`](rules/stfld.md#stfld.verifiable), [`stind.correct`](rules/stind.md#stind.correct), [`newobj.correct`](rules/newobj.md#newobj.correct), [`newobj.verifiable`](rules/newobj.md#newobj.verifiable), [`newobj.virtualTarget`](rules/newobj.md#newobj.virtualTarget), [`newobj.directTarget`](rules/newobj.md#newobj.directTarget), [`ret.verifiable`](rules/ret.md#ret.verifiable), [`call.calls.thisCorrect`](rules/call.md#call.calls.thisCorrect), [`call.calls.thisVerifiable`](rules/call.md#call.calls.thisVerifiable), [`call.calls.correct`](rules/call.md#call.calls.correct), [`call.calls.verifiable`](rules/call.md#call.calls.verifiable), [`callvirt.subclass`](rules/callvirt.md#callvirt.subclass), [`callvirt.calls.thisCorrect`](rules/callvirt.md#callvirt.calls.thisCorrect), [`callvirt.calls.thisVerifiable`](rules/callvirt.md#callvirt.calls.thisVerifiable), [`callvirt.calls.correct`](rules/callvirt.md#callvirt.calls.correct), [`callvirt.calls.verifiable`](rules/callvirt.md#callvirt.calls.verifiable)
 
 **Shared definitions.** [`Types.DirectBase`](definitions.md#Codicil.Types.DirectBase), [`Types.Verifier`](definitions.md#Codicil.Types.Verifier)
 
@@ -3201,7 +3821,7 @@ The note to rule 1 of method-signature compatible-with says that variables whose
 
 **Ruling.** None yet.
 
-**Clauses.** [`stloc.verifiable`](rules/stloc.md#stloc.verifiable), [`starg.correct`](rules/starg.md#starg.correct), [`starg.verifiable`](rules/starg.md#starg.verifiable), [`box.assignable`](rules/box.md#box.assignable), [`initobj.assignable`](rules/initobj.md#initobj.assignable), [`stfld.correct`](rules/stfld.md#stfld.correct), [`stfld.verifiable`](rules/stfld.md#stfld.verifiable), [`ldobj.assignable`](rules/ldobj.md#ldobj.assignable), [`stind.correct`](rules/stind.md#stind.correct), [`newobj.signature`](rules/newobj.md#newobj.signature), [`newobj.correct`](rules/newobj.md#newobj.correct), [`newobj.verifiable`](rules/newobj.md#newobj.verifiable), [`stelem.compatible`](rules/stelem.md#stelem.compatible), [`ret.verifiable`](rules/ret.md#ret.verifiable)
+**Clauses.** [`stloc.verifiable`](rules/stloc.md#stloc.verifiable), [`starg.correct`](rules/starg.md#starg.correct), [`starg.verifiable`](rules/starg.md#starg.verifiable), [`box.assignable`](rules/box.md#box.assignable), [`initobj.assignable`](rules/initobj.md#initobj.assignable), [`stfld.correct`](rules/stfld.md#stfld.correct), [`stfld.verifiable`](rules/stfld.md#stfld.verifiable), [`ldobj.assignable`](rules/ldobj.md#ldobj.assignable), [`stind.correct`](rules/stind.md#stind.correct), [`newobj.signature`](rules/newobj.md#newobj.signature), [`newobj.correct`](rules/newobj.md#newobj.correct), [`newobj.verifiable`](rules/newobj.md#newobj.verifiable), [`stelem.compatible`](rules/stelem.md#stelem.compatible), [`ret.verifiable`](rules/ret.md#ret.verifiable), [`call.calls.tailResult`](rules/call.md#call.calls.tailResult), [`call.calls.thisCorrect`](rules/call.md#call.calls.thisCorrect), [`call.calls.thisVerifiable`](rules/call.md#call.calls.thisVerifiable), [`call.calls.correct`](rules/call.md#call.calls.correct), [`call.calls.verifiable`](rules/call.md#call.calls.verifiable), [`callvirt.calls.tailResult`](rules/callvirt.md#callvirt.calls.tailResult), [`callvirt.calls.thisCorrect`](rules/callvirt.md#callvirt.calls.thisCorrect), [`callvirt.calls.thisVerifiable`](rules/callvirt.md#callvirt.calls.thisVerifiable), [`callvirt.calls.correct`](rules/callvirt.md#callvirt.calls.correct), [`callvirt.calls.verifiable`](rules/callvirt.md#callvirt.calls.verifiable)
 
 **Shared definitions.** [`Types.Ty`](definitions.md#Codicil.Types.Ty), [`Types.Compatible`](definitions.md#Codicil.Types.Compatible)
 
@@ -3221,7 +3841,7 @@ Rule 4 of method-signature compatible-with compares the return types by assignab
 
 **Ruling.** None yet.
 
-**Clauses.** [`stloc.verifiable`](rules/stloc.md#stloc.verifiable), [`starg.correct`](rules/starg.md#starg.correct), [`starg.verifiable`](rules/starg.md#starg.verifiable), [`box.assignable`](rules/box.md#box.assignable), [`initobj.assignable`](rules/initobj.md#initobj.assignable), [`stfld.correct`](rules/stfld.md#stfld.correct), [`stfld.verifiable`](rules/stfld.md#stfld.verifiable), [`ldobj.assignable`](rules/ldobj.md#ldobj.assignable), [`stind.correct`](rules/stind.md#stind.correct), [`newobj.signature`](rules/newobj.md#newobj.signature), [`newobj.correct`](rules/newobj.md#newobj.correct), [`newobj.verifiable`](rules/newobj.md#newobj.verifiable), [`stelem.compatible`](rules/stelem.md#stelem.compatible), [`ret.verifiable`](rules/ret.md#ret.verifiable)
+**Clauses.** [`stloc.verifiable`](rules/stloc.md#stloc.verifiable), [`starg.correct`](rules/starg.md#starg.correct), [`starg.verifiable`](rules/starg.md#starg.verifiable), [`box.assignable`](rules/box.md#box.assignable), [`initobj.assignable`](rules/initobj.md#initobj.assignable), [`stfld.correct`](rules/stfld.md#stfld.correct), [`stfld.verifiable`](rules/stfld.md#stfld.verifiable), [`ldobj.assignable`](rules/ldobj.md#ldobj.assignable), [`stind.correct`](rules/stind.md#stind.correct), [`newobj.signature`](rules/newobj.md#newobj.signature), [`newobj.correct`](rules/newobj.md#newobj.correct), [`newobj.verifiable`](rules/newobj.md#newobj.verifiable), [`stelem.compatible`](rules/stelem.md#stelem.compatible), [`ret.verifiable`](rules/ret.md#ret.verifiable), [`call.calls.tailResult`](rules/call.md#call.calls.tailResult), [`call.calls.thisCorrect`](rules/call.md#call.calls.thisCorrect), [`call.calls.thisVerifiable`](rules/call.md#call.calls.thisVerifiable), [`call.calls.correct`](rules/call.md#call.calls.correct), [`call.calls.verifiable`](rules/call.md#call.calls.verifiable), [`callvirt.calls.tailResult`](rules/callvirt.md#callvirt.calls.tailResult), [`callvirt.calls.thisCorrect`](rules/callvirt.md#callvirt.calls.thisCorrect), [`callvirt.calls.thisVerifiable`](rules/callvirt.md#callvirt.calls.thisVerifiable), [`callvirt.calls.correct`](rules/callvirt.md#callvirt.calls.correct), [`callvirt.calls.verifiable`](rules/callvirt.md#callvirt.calls.verifiable)
 
 **Shared definitions.** [`Types.Ty`](definitions.md#Codicil.Types.Ty), [`Types.Compatible`](definitions.md#Codicil.Types.Compatible)
 
@@ -3261,7 +3881,7 @@ The informative text says that method signatures are not storage types. How does
 
 **Ruling.** None yet.
 
-**Clauses.** [`stloc.verifiable`](rules/stloc.md#stloc.verifiable), [`starg.correct`](rules/starg.md#starg.correct), [`starg.verifiable`](rules/starg.md#starg.verifiable), [`box.assignable`](rules/box.md#box.assignable), [`initobj.assignable`](rules/initobj.md#initobj.assignable), [`stfld.correct`](rules/stfld.md#stfld.correct), [`stfld.verifiable`](rules/stfld.md#stfld.verifiable), [`ldobj.assignable`](rules/ldobj.md#ldobj.assignable), [`stind.correct`](rules/stind.md#stind.correct), [`newobj.signature`](rules/newobj.md#newobj.signature), [`newobj.correct`](rules/newobj.md#newobj.correct), [`newobj.verifiable`](rules/newobj.md#newobj.verifiable), [`stelem.compatible`](rules/stelem.md#stelem.compatible), [`ret.verifiable`](rules/ret.md#ret.verifiable)
+**Clauses.** [`stloc.verifiable`](rules/stloc.md#stloc.verifiable), [`starg.correct`](rules/starg.md#starg.correct), [`starg.verifiable`](rules/starg.md#starg.verifiable), [`box.assignable`](rules/box.md#box.assignable), [`initobj.assignable`](rules/initobj.md#initobj.assignable), [`stfld.correct`](rules/stfld.md#stfld.correct), [`stfld.verifiable`](rules/stfld.md#stfld.verifiable), [`ldobj.assignable`](rules/ldobj.md#ldobj.assignable), [`stind.correct`](rules/stind.md#stind.correct), [`newobj.signature`](rules/newobj.md#newobj.signature), [`newobj.correct`](rules/newobj.md#newobj.correct), [`newobj.verifiable`](rules/newobj.md#newobj.verifiable), [`stelem.compatible`](rules/stelem.md#stelem.compatible), [`ret.verifiable`](rules/ret.md#ret.verifiable), [`call.calls.tailResult`](rules/call.md#call.calls.tailResult), [`call.calls.thisCorrect`](rules/call.md#call.calls.thisCorrect), [`call.calls.thisVerifiable`](rules/call.md#call.calls.thisVerifiable), [`call.calls.correct`](rules/call.md#call.calls.correct), [`call.calls.verifiable`](rules/call.md#call.calls.verifiable), [`callvirt.calls.tailResult`](rules/callvirt.md#callvirt.calls.tailResult), [`callvirt.calls.thisCorrect`](rules/callvirt.md#callvirt.calls.thisCorrect), [`callvirt.calls.thisVerifiable`](rules/callvirt.md#callvirt.calls.thisVerifiable), [`callvirt.calls.correct`](rules/callvirt.md#callvirt.calls.correct), [`callvirt.calls.verifiable`](rules/callvirt.md#callvirt.calls.verifiable)
 
 **Shared definitions.** [`Types.Location`](definitions.md#Codicil.Types.Location)
 
@@ -3303,7 +3923,7 @@ The built-in value types of Table I.1 are types of the class library. The texts 
 
 **Ruling.** None yet.
 
-**Clauses.** [`stloc.verifiable`](rules/stloc.md#stloc.verifiable), [`starg.correct`](rules/starg.md#starg.correct), [`starg.verifiable`](rules/starg.md#starg.verifiable), [`box.assignable`](rules/box.md#box.assignable), [`initobj.assignable`](rules/initobj.md#initobj.assignable), [`stfld.correct`](rules/stfld.md#stfld.correct), [`stfld.verifiable`](rules/stfld.md#stfld.verifiable), [`ldobj.assignable`](rules/ldobj.md#ldobj.assignable), [`stind.correct`](rules/stind.md#stind.correct), [`newobj.signature`](rules/newobj.md#newobj.signature), [`newobj.correct`](rules/newobj.md#newobj.correct), [`newobj.verifiable`](rules/newobj.md#newobj.verifiable), [`stelem.compatible`](rules/stelem.md#stelem.compatible), [`ret.verifiable`](rules/ret.md#ret.verifiable)
+**Clauses.** [`stloc.verifiable`](rules/stloc.md#stloc.verifiable), [`starg.correct`](rules/starg.md#starg.correct), [`starg.verifiable`](rules/starg.md#starg.verifiable), [`box.assignable`](rules/box.md#box.assignable), [`initobj.assignable`](rules/initobj.md#initobj.assignable), [`stfld.correct`](rules/stfld.md#stfld.correct), [`stfld.verifiable`](rules/stfld.md#stfld.verifiable), [`ldobj.assignable`](rules/ldobj.md#ldobj.assignable), [`stind.correct`](rules/stind.md#stind.correct), [`newobj.signature`](rules/newobj.md#newobj.signature), [`newobj.correct`](rules/newobj.md#newobj.correct), [`newobj.verifiable`](rules/newobj.md#newobj.verifiable), [`stelem.compatible`](rules/stelem.md#stelem.compatible), [`ret.verifiable`](rules/ret.md#ret.verifiable), [`call.calls.tailResult`](rules/call.md#call.calls.tailResult), [`call.calls.thisCorrect`](rules/call.md#call.calls.thisCorrect), [`call.calls.thisVerifiable`](rules/call.md#call.calls.thisVerifiable), [`call.calls.correct`](rules/call.md#call.calls.correct), [`call.calls.verifiable`](rules/call.md#call.calls.verifiable), [`callvirt.calls.tailResult`](rules/callvirt.md#callvirt.calls.tailResult), [`callvirt.calls.thisCorrect`](rules/callvirt.md#callvirt.calls.thisCorrect), [`callvirt.calls.thisVerifiable`](rules/callvirt.md#callvirt.calls.thisVerifiable), [`callvirt.calls.correct`](rules/callvirt.md#callvirt.calls.correct), [`callvirt.calls.verifiable`](rules/callvirt.md#callvirt.calls.verifiable)
 
 **Shared definitions.** [`Types.Compatible`](definitions.md#Codicil.Types.Compatible)
 

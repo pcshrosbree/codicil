@@ -60,6 +60,7 @@ Points raised against this rule that are not settled. Each is to be taken up whe
 - The Correctness paragraph of §III.3.42 asks that ldind be used in a manner consistent with the type of the pointer. The rule states no such condition of validity. Both authors' drafts do. Finding F-027.
 - How wide a type an instruction may name for an address is not settled (finding F-027). The working choice takes assignable-to as it is printed, which relates int32 and int8, so that an instruction that names a four-byte type through an int8& is accepted. Another reading asks for equal verification types.
 - The Description asks that the address be aligned for the type. The state the rule reads records no alignment, and no clause states the requirement.
+- What the prefixes on the instruction shall be is stated once, by the rule on the list of prefixes. Examples in `Codicil/Instr.lean` put its lines in front of this rule or of others like it. No definition does so for every family of the slice.
 
 ## Findings
 

@@ -95,6 +95,7 @@ Points raised against this rule that are not settled. Each is to be taken up whe
 - The rule rejects, as invalid, a boxed generic parameter as the obj for a field of the class that is its constraint. Both authors' drafts do so by the letter of the Correctness paragraph of ldflda. The note of §II.9.11 supposes that such an access is possible once the value is boxed. Finding F-152.
 - Whether a store to an init-only field outside the initializer is invalid, unverifiable or accepted is not settled (finding F-161). The rule makes it invalid for a static and for an instance field. A write to such a field through its address is not tested.
 - The working choice of finding F-160, that a value which does not suit the field is invalid, is to be settled with those of findings F-109, F-021 and F-001.
+- What the prefixes on the instruction shall be is stated once, by the rule on the list of prefixes. Examples in `Codicil/Instr.lean` put its lines in front of this rule or of others like it. No definition does so for every family of the slice.
 
 ## Findings
 

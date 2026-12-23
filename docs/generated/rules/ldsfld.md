@@ -45,6 +45,12 @@ def rule (rd : Reading) (kind : TokenKind) (field : Option Field) (s : State Ty)
 
 Found by following the rule's own references: [`Objects.TokenKind`](../definitions.md#Codicil.Objects.TokenKind), [`Objects.TokenKind.isField`](../definitions.md#Codicil.Objects.TokenKind.isField), [`Objects.Field`](../definitions.md#Codicil.Objects.Field), [`State`](../definitions.md#Codicil.State), [`State.push`](../definitions.md#Codicil.State.push), [`Succ`](../definitions.md#Codicil.Succ), [`Succ.fallThrough`](../definitions.md#Codicil.Succ.fallThrough), [`Types.Underlying`](../definitions.md#Codicil.Types.Underlying), [`Types.underlying`](../definitions.md#Codicil.Types.underlying), [`Types.Reduced`](../definitions.md#Codicil.Types.Reduced), [`Types.reduced`](../definitions.md#Codicil.Types.reduced), [`Types.Scalar`](../definitions.md#Codicil.Types.Scalar), [`Types.scalar`](../definitions.md#Codicil.Types.scalar), [`Types.Pointee`](../definitions.md#Codicil.Types.Pointee), [`Types.pointee`](../definitions.md#Codicil.Types.pointee), [`Types.Verification`](../definitions.md#Codicil.Types.Verification), [`Types.verificationIn`](../definitions.md#Codicil.Types.verificationIn), [`Types.Intermediate`](../definitions.md#Codicil.Types.Intermediate), [`Types.intermediateIn`](../definitions.md#Codicil.Types.intermediateIn), [`Types.Width`](../definitions.md#Codicil.Types.Width), [`Types.TypeKind`](../definitions.md#Codicil.Types.TypeKind), [`Types.ArrayShape`](../definitions.md#Codicil.Types.ArrayShape), [`Types.ConventionKey`](../definitions.md#Codicil.Types.ConventionKey), [`Types.Receiver`](../definitions.md#Codicil.Types.Receiver), [`Types.Ty`](../definitions.md#Codicil.Types.Ty), [`Types.Args`](../definitions.md#Codicil.Types.Args), [`Types.UnmanagedReading`](../definitions.md#Codicil.Types.UnmanagedReading), [`Types.Reading`](../definitions.md#Codicil.Types.Reading).
 
+## Open points
+
+Points raised against this rule that are not settled. Each is to be taken up when the rule is drafted again.
+
+- What the prefixes on the instruction shall be is stated once, by the rule on the list of prefixes. Examples in `Codicil/Instr.lean` put its lines in front of this rule or of others like it. No definition does so for every family of the slice.
+
 ## Findings
 
 A finding is an open question about how to read the sources. The clauses of this rule cite these findings. A rejection rests on the findings of the clauses that failed. An acceptance rests on those marked, which have a reading that would reject more.

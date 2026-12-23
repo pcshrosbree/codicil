@@ -15,7 +15,7 @@ Cited by: Codicil.Exceptions.RethrowNotInEmbeddedHandler.
 
 ## §I.8.2.1.1
 
-Cited by: newarr, ret, Codicil.Types.Ty, Codicil.Ret.HoldsAddress.
+Cited by: newarr, ret, calls, Codicil.Types.Ty, Codicil.Ret.HoldsAddress, Codicil.Calls.ThisCorrect.
 
 - Augments, line 1000, Ref Fields, “I.8.2.1.1 Managed pointers and related types”.
 
@@ -37,7 +37,7 @@ Cited by: Codicil.Types.ObjectType.
 
 ## §I.8.2.4
 
-Cited by: ceq, conv, box, isinst, ldflda, stfld, stelem, brfalse, brtrue, beq, bge, bge.un, bgt, bgt.un, ble, ble.un, blt, blt.un, bne.un, throw, Codicil.Numeric.KindOf, Codicil.Objects.Parameter, Codicil.Types.BoxableValue, Codicil.Types.ValueType, Codicil.Types.DirectBase, Codicil.Types.Verifier, Codicil.Types.ObjectType, Codicil.Types.typedref_no_boxed_form.
+Cited by: ceq, conv, box, isinst, ldflda, stfld, stelem, brfalse, brtrue, beq, bge, bge.un, bgt, bgt.un, ble, ble.un, blt, blt.un, bne.un, throw, callvirt, Codicil.Numeric.KindOf, Codicil.Objects.Parameter, Codicil.Types.BoxableValue, Codicil.Types.ValueType, Codicil.Types.DirectBase, Codicil.Types.Verifier, Codicil.Types.ObjectType, Codicil.Types.typedref_no_boxed_form.
 
 
 <a id="I.8.3.1"></a>
@@ -51,10 +51,18 @@ Cited by: stloc, starg.
 
 ## §I.8.5.3
 
-Cited by: ldflda, ldsfld, stfld, newobj.
+Cited by: ldflda, ldsfld, stfld, newobj, calls.
 
 - Augments, line 434, Default Interface Methods, “Proposed specification change”.
   - ldflda, ldsfld, stfld, newobj: For §I.8.5.3.2 the text widens which types count as supporting the type of a member with family access, to types that implement it as an interface. What makes a member accessible is input here.
+
+<a id="I.8.5.3.2"></a>
+
+## §I.8.5.3.2
+
+Cited by: calls.
+
+- Augments, line 434, Default Interface Methods, “Proposed specification change”.
 
 <a id="I.8.6.1.1"></a>
 
@@ -85,7 +93,7 @@ Cited by: Codicil.Types.BoxableValue, Codicil.Types.ValueType, Codicil.Types.typ
 
 ## §I.8.6.1.5
 
-Cited by: ldarg, ldarga, starg.
+Cited by: ldarg, ldarga, starg, calls, Codicil.Calls.ThisSig.
 
 
 <a id="I.8.7"></a>
@@ -130,24 +138,28 @@ Cited by: ldflda, stelem, Codicil.Types.Ty, Codicil.Types.Reading, Codicil.Types
 
 ## §I.8.7.2
 
-Cited by: Codicil.Types.Reading, Codicil.Types.Location, Codicil.Types.certificate_iff, Codicil.Types.location_refl, Codicil.Types.location_not_refl_controlledAsOrdinary, Codicil.Types.unmanaged_byref_pointer, Codicil.Types.Decide.decide, Codicil.Types.Decide.Universe.judge, Codicil.Types.Decide.Local.answer, Codicil.Types.Decide.Local.test, Codicil.Types.Decide.Universe.UpsFlat, Codicil.Types.Decide.Local.conclusive.
+Cited by: callvirt, Codicil.Types.Reading, Codicil.Types.Location, Codicil.Types.certificate_iff, Codicil.Types.location_refl, Codicil.Types.location_not_refl_controlledAsOrdinary, Codicil.Types.unmanaged_byref_pointer, Codicil.Types.Decide.decide, Codicil.Types.Decide.Universe.judge, Codicil.Types.Decide.Local.answer, Codicil.Types.Decide.Local.test, Codicil.Types.Decide.Universe.UpsFlat, Codicil.Types.Decide.Local.conclusive.
 
 - Augments, line 955, Function Pointer Type Identity, “I.8.7 Assignment compatibility”.
+  - callvirt: The text under this heading changes which part of a calling convention belongs to a function pointer type, which the library's relations take into account (finding F-044). It does not change the relations of §I.8.7.2 and §I.8.7.3, which are what is cited here.
   - Codicil.Types.Reading, Codicil.Types.Location, Codicil.Types.certificate_iff, Codicil.Types.location_refl, Codicil.Types.location_not_refl_controlledAsOrdinary, Codicil.Types.unmanaged_byref_pointer, Codicil.Types.Decide.decide, Codicil.Types.Decide.Universe.judge, Codicil.Types.Decide.Local.answer, Codicil.Types.Decide.Local.test, Codicil.Types.Decide.Universe.UpsFlat, Codicil.Types.Decide.Local.conclusive: The text under this heading changes item iv of the list on determining a type from a signature: only whether a calling convention is managed or unmanaged is part of a function pointer type. The model of method signature types (`Codicil.Types.Ty`) and the rules of compatible-with (`Codicil.Types.Compatible`, finding F-044) cite it. This definition takes method signature types as that model gives them, and the text changes nothing else that §I.8.7 defines.
 - Augments, line 1019, Ref Fields, “I.8.7”.
+  - callvirt: The text under this heading changes only the section from which the byref constraint is referenced. It does not change the relations of §I.8.7.2 and §I.8.7.3, which are what is cited here.
   - Codicil.Types.Reading, Codicil.Types.Location, Codicil.Types.certificate_iff, Codicil.Types.location_refl, Codicil.Types.location_not_refl_controlledAsOrdinary, Codicil.Types.unmanaged_byref_pointer, Codicil.Types.Decide.decide, Codicil.Types.Decide.Universe.judge, Codicil.Types.Decide.Local.answer, Codicil.Types.Decide.Local.test, Codicil.Types.Decide.Universe.UpsFlat, Codicil.Types.Decide.Local.conclusive: The text under this heading changes only the section from which the byref constraint is referenced, in the list on determining a type from a signature. It changes no definition of §I.8.7.
 
 <a id="I.8.7.3"></a>
 
 ## §I.8.7.3
 
-Cited by: initobj, ldobj, stind, ldind, Codicil.Types.Assignable, Codicil.Types.certificate_iff, Codicil.Types.assignable_refl, Codicil.Types.int32_native_both, Codicil.Types.unmanaged_native_both, Codicil.Types.controlled_assignable_differs, Codicil.Types.region_list, Codicil.Types.Decide.decide, Codicil.Types.Decide.Universe.judge, Codicil.Types.Decide.Local.answer, Codicil.Types.Decide.Local.test, Codicil.Types.Decide.Universe.UniverseCloses, Codicil.Types.Decide.Universe.Suffices, Codicil.Types.Decide.Universe.GoalsClose, Codicil.Types.Decide.Universe.UpsFlat, Codicil.Types.Decide.Local.Adequate, Codicil.Types.Decide.Local.conclusive.
+Cited by: initobj, ldobj, stind, ldind, calls, Codicil.Types.Assignable, Codicil.Types.certificate_iff, Codicil.Types.assignable_refl, Codicil.Types.int32_native_both, Codicil.Types.unmanaged_native_both, Codicil.Types.controlled_assignable_differs, Codicil.Types.region_list, Codicil.Types.Decide.decide, Codicil.Types.Decide.Universe.judge, Codicil.Types.Decide.Local.answer, Codicil.Types.Decide.Local.test, Codicil.Types.Decide.Universe.UniverseCloses, Codicil.Types.Decide.Universe.Suffices, Codicil.Types.Decide.Universe.GoalsClose, Codicil.Types.Decide.Universe.UpsFlat, Codicil.Types.Decide.Local.Adequate, Codicil.Types.Decide.Local.conclusive.
 
 - Augments, line 955, Function Pointer Type Identity, “I.8.7 Assignment compatibility”.
   - initobj, ldobj, stind, ldind: The text under this heading changes which part of a calling convention belongs to a function pointer type, which the library's relations take into account (finding F-044). It does not change the definitions of §I.8.7 that are cited here, nor what is said there of void and of literal fields.
+  - calls: The text under this heading changes which part of a calling convention belongs to a function pointer type, which the library's relations take into account (finding F-044). It does not change the relations of §I.8.7.2 and §I.8.7.3, which are what is cited here.
   - Codicil.Types.Assignable, Codicil.Types.certificate_iff, Codicil.Types.assignable_refl, Codicil.Types.int32_native_both, Codicil.Types.unmanaged_native_both, Codicil.Types.controlled_assignable_differs, Codicil.Types.region_list, Codicil.Types.Decide.decide, Codicil.Types.Decide.Universe.judge, Codicil.Types.Decide.Local.answer, Codicil.Types.Decide.Local.test, Codicil.Types.Decide.Universe.UniverseCloses, Codicil.Types.Decide.Universe.Suffices, Codicil.Types.Decide.Universe.GoalsClose, Codicil.Types.Decide.Universe.UpsFlat, Codicil.Types.Decide.Local.Adequate, Codicil.Types.Decide.Local.conclusive: The text under this heading changes item iv of the list on determining a type from a signature: only whether a calling convention is managed or unmanaged is part of a function pointer type. The model of method signature types (`Codicil.Types.Ty`) and the rules of compatible-with (`Codicil.Types.Compatible`, finding F-044) cite it. This definition takes method signature types as that model gives them, and the text changes nothing else that §I.8.7 defines.
 - Augments, line 1019, Ref Fields, “I.8.7”.
   - initobj, ldobj, stind, ldind: The text under this heading changes only the section from which the byref constraint is referenced. It does not change the definitions of §I.8.7 that are cited here, nor what is said there of void and of literal fields.
+  - calls: The text under this heading changes only the section from which the byref constraint is referenced. It does not change the relations of §I.8.7.2 and §I.8.7.3, which are what is cited here.
   - Codicil.Types.Assignable, Codicil.Types.certificate_iff, Codicil.Types.assignable_refl, Codicil.Types.int32_native_both, Codicil.Types.unmanaged_native_both, Codicil.Types.controlled_assignable_differs, Codicil.Types.region_list, Codicil.Types.Decide.decide, Codicil.Types.Decide.Universe.judge, Codicil.Types.Decide.Local.answer, Codicil.Types.Decide.Local.test, Codicil.Types.Decide.Universe.UniverseCloses, Codicil.Types.Decide.Universe.Suffices, Codicil.Types.Decide.Universe.GoalsClose, Codicil.Types.Decide.Universe.UpsFlat, Codicil.Types.Decide.Local.Adequate, Codicil.Types.Decide.Local.conclusive: The text under this heading changes only the section from which the byref constraint is referenced, in the list on determining a type from a signature. It changes no definition of §I.8.7.
 
 <a id="I.8.8"></a>
@@ -189,7 +201,7 @@ Cited by: Codicil.Types.Ty.
 
 ## §I.8.9.7
 
-Cited by: Codicil.Types.DirectBase.
+Cited by: Codicil.Types.DirectBase, Codicil.Calls.ThisSig.
 
 
 <a id="I.8.9.9"></a>
@@ -231,7 +243,7 @@ Cited by: add, sub, mul, and, or, xor, shl, ceq, conv, brfalse, brtrue, beq, bge
 
 ## §I.12.1.1.1
 
-Cited by: add, sub, mul, and, or, xor, shl, ceq, conv, initobj, ldflda, stfld, ldobj, stind, newarr, stelem, brfalse, brtrue, beq, bge, bge.un, bgt, bgt.un, ble, ble.un, blt, blt.un, bne.un, switch, throw, endfilter, ldind, Codicil.Numeric.KindOf, Codicil.Types.Reading, Codicil.Types.Pointee, Codicil.Types.Verification, Codicil.Types.Intermediate, Codicil.Types.unmanaged_native_both, Codicil.Types.unmanaged_loaded_as, Codicil.Types.unmanaged_byref_verification.
+Cited by: add, sub, mul, and, or, xor, shl, ceq, conv, initobj, ldflda, stfld, ldobj, stind, newarr, stelem, brfalse, brtrue, beq, bge, bge.un, bgt, bgt.un, ble, ble.un, blt, blt.un, bne.un, switch, throw, endfilter, ldind, calls, Codicil.Numeric.KindOf, Codicil.Types.Reading, Codicil.Types.Pointee, Codicil.Types.Verification, Codicil.Types.Intermediate, Codicil.Types.unmanaged_native_both, Codicil.Types.unmanaged_loaded_as, Codicil.Types.unmanaged_byref_verification.
 
 
 <a id="I.12.1.1.2"></a>
@@ -253,6 +265,13 @@ Cited by: Codicil.Numeric.ComparisonTable.
 ## §I.12.1.6.1
 
 Cited by: ldloca, ldarga.
+
+
+<a id="I.12.1.6.2.4"></a>
+
+## §I.12.1.6.2.4
+
+Cited by: calls, Codicil.Calls.ThisSig.
 
 
 <a id="I.12.3.2"></a>
@@ -293,6 +312,20 @@ Cited by: ldarg, ldarga, starg.
 Cited by: ret, Codicil.Exceptions.NoFallThroughIntoFilterOrHandler, Codicil.Exceptions.BranchTarget2, Codicil.Exceptions.LeaveTarget1.
 
 
+<a id="I.12.4.1.2"></a>
+
+## §I.12.4.1.2
+
+Cited by: callvirt.
+
+
+<a id="I.12.4.1.4"></a>
+
+## §I.12.4.1.4
+
+Cited by: calls, Codicil.Calls.ThisSig, Codicil.Calls.Pops.
+
+
 <a id="I.12.4.1.5.2"></a>
 
 ## §I.12.4.1.5.2
@@ -304,7 +337,7 @@ Cited by: stloc, starg, initobj, ldflda, stfld, ldobj.
 
 ## §I.12.4.1.5.3
 
-Cited by: stloc, starg.
+Cited by: stloc, starg, calls.
 
 
 <a id="I.12.4.2"></a>
@@ -360,7 +393,7 @@ Cited by: rethrow, Codicil.Exceptions.RethrowSource, Codicil.Exceptions.RethrowA
 
 ## §I.12.4.2.8.2.3
 
-Cited by: ret, Codicil.Exceptions.Encloses, Codicil.Exceptions.RetSource, Codicil.Exceptions.TailCallSource.
+Cited by: ret, calls, Codicil.Exceptions.Encloses, Codicil.Exceptions.RetSource, Codicil.Exceptions.TailCallSource.
 
 
 <a id="I.12.4.2.8.2.4"></a>
@@ -443,7 +476,7 @@ Cited by: box, newarr, ret.
 
 ## §II.10.5.1
 
-Cited by: newobj.
+Cited by: newobj, call.
 
 
 <a id="II.11"></a>
@@ -451,6 +484,20 @@ Cited by: newobj.
 ## §II.11
 
 Cited by: newobj.
+
+
+<a id="II.13.3"></a>
+
+## §II.13.3
+
+Cited by: call, calls, Codicil.Calls.ThisSig, Codicil.Call.Bound.
+
+
+<a id="II.14.2"></a>
+
+## §II.14.2
+
+Cited by: calls.
 
 
 <a id="II.14.3"></a>
@@ -483,14 +530,42 @@ Cited by: newobj, Codicil.Newobj.DelegateType.
 Cited by: newobj, Codicil.Newobj.Each, Codicil.Newobj.DelegateType.
 
 
+<a id="II.14.6.3.1"></a>
+
+## §II.14.6.3.1
+
+Cited by: call.
+
+
+<a id="II.14.6.3.2"></a>
+
+## §II.14.6.3.2
+
+Cited by: calls.
+
+
+<a id="II.15.1.3"></a>
+
+## §II.15.1.3
+
+Cited by: calls.
+
+
 <a id="II.15.2"></a>
 
 ## §II.15.2
 
-Cited by: call.
+Cited by: call, calls, Codicil.Calls.ThisSig.
 
 - Augments, line 771, Static Interface Methods, “II.15.2 Static, Instance and Virtual Methods (page 177)”.
-  - call: The text under this heading replaces the first paragraph of §II.15.2, on static methods, to cover static virtual methods. The call rule cites a later sentence of §II.15.2, on abstract virtual methods, which the text leaves as it is. The call rule written so far treats no static virtual method; finding F-017 says so.
+  - calls, Codicil.Calls.ThisSig: The text under this heading replaces the first paragraph of §II.15.2, on static methods. What is cited here is the paragraph on instance methods and the type of this, which the text leaves as it is.
+
+<a id="II.15.4.5"></a>
+
+## §II.15.4.5
+
+Cited by: calls.
+
 
 <a id="II.16.1.2"></a>
 
@@ -571,12 +646,13 @@ Cited by: ldstr.
 
 ## §III.1.1
 
-Cited by: add, sub, mul, and, or, xor, shl, ceq, conv, initobj, isinst, ldflda, stfld, ldobj, stind, newarr, stelem, brfalse, brtrue, beq, bge, bge.un, bgt, bgt.un, ble, ble.un, blt, blt.un, bne.un, switch, throw, endfilter, ldind, Codicil.Numeric.KindOf, Codicil.Types.Verification.
+Cited by: add, sub, mul, and, or, xor, shl, ceq, conv, initobj, isinst, ldflda, stfld, ldobj, stind, newarr, stelem, brfalse, brtrue, beq, bge, bge.un, bgt, bgt.un, ble, ble.un, blt, blt.un, bne.un, switch, throw, endfilter, ldind, calls, Codicil.Numeric.KindOf, Codicil.Types.Verification.
 
 - Augments, line 1039, Ref Fields, “III.1.1.5.2”.
   - add, sub, mul, and, or, xor, shl, ceq, Codicil.Numeric.KindOf: The text under this heading changes what a managed pointer may point to, and permits a null managed pointer. A null managed pointer is still a managed pointer. The text leaves the list of basic CLI types (§III.1.1) and what §III.1.1.5 says of arithmetic on pointers as they are.
   - isinst, ldflda, newarr, stelem: The text under this heading changes what a managed pointer may point to, and permits a null managed pointer. It leaves the list of basic CLI types (§III.1.1) as it is, and the item of §III.1.1.5.2 that a managed pointer cannot point to another managed pointer.
   - brfalse, brtrue, beq, bge, bge.un, bgt, bgt.un, ble, ble.un, blt, blt.un, bne.un, switch, throw, endfilter: The text under this heading changes what a managed pointer may point to, and permits a null managed pointer. A null managed pointer is still a managed pointer. The text leaves the list of basic CLI types (§III.1.1) as it is.
+  - calls: The text under this heading changes what a managed pointer may point to, and permits a null managed pointer. It leaves the list of basic CLI types (§III.1.1) as it is.
   - Codicil.Types.Verification: The text under this heading changes what a managed pointer may point to, and permits a null managed pointer. It does not bear on the verification type or the intermediate type of any type, or on the arithmetic on pointers that §III.1.1.5 lists.
 
 <a id="III.1.1.1"></a>
@@ -607,7 +683,7 @@ Cited by: add, sub, Codicil.Types.unmanaged_loaded_as.
 
 ## §III.1.1.5.1
 
-Cited by: add, sub, mul, and, or, xor, shl, ceq, conv, initobj, ldobj, stind, brfalse, brtrue, beq, bge, bge.un, bgt, bgt.un, ble, ble.un, blt, blt.un, bne.un, switch, throw, endfilter, ldind, Codicil.Numeric.KindOf, Codicil.Numeric.ExplicitAddress, Codicil.Types.Verification.
+Cited by: add, sub, mul, and, or, xor, shl, ceq, conv, initobj, ldobj, stind, brfalse, brtrue, beq, bge, bge.un, bgt, bgt.un, ble, ble.un, blt, blt.un, bne.un, switch, throw, endfilter, ldind, calls, Codicil.Numeric.KindOf, Codicil.Numeric.ExplicitAddress, Codicil.Types.Verification.
 
 
 <a id="III.1.1.5.2"></a>
@@ -624,7 +700,7 @@ Cited by: ldloca, stloc, ldarga, starg, conv, ldflda.
 
 ## §III.1.3
 
-Cited by: stloc, starg, dup, pop, add, sub, mul, and, or, xor, shl, ceq, conv, box, initobj, isinst, ldflda, stfld, ldobj, stind, newarr, newobj, stelem, brfalse, brtrue, beq, bge, bge.un, bgt, bgt.un, ble, ble.un, blt, blt.un, bne.un, switch, throw, endfilter, ldind.
+Cited by: stloc, starg, dup, pop, add, sub, mul, and, or, xor, shl, ceq, conv, box, initobj, isinst, ldflda, stfld, ldobj, stind, newarr, newobj, stelem, brfalse, brtrue, beq, bge, bge.un, bgt, bgt.un, ble, ble.un, blt, blt.un, bne.un, switch, throw, endfilter, ldind, calls.
 
 
 <a id="III.1.5"></a>
@@ -638,13 +714,12 @@ Cited by: add, sub, mul, and, or, xor, shl, ceq, conv, brfalse, brtrue, beq, bge
 
 ## §III.1.6
 
-Cited by: starg, stfld, newobj, call, calls, Codicil.Objects.SignatureRow, Codicil.Newobj.DelegateType.
+Cited by: starg, stfld, newobj, calls, Codicil.Objects.SignatureRow, Codicil.Newobj.DelegateType.
 
 - Augments, line 1224, Implict argument coercion rules, “Implict argument coercion rules”.
   - starg: The text under this heading says that implicit argument coercion as defined in §III.1.6 does not match existing practice. It gives one example and no replacement wording, so there is nothing to apply. Findings F-109 and F-112 cite it.
   - stfld, newobj, Codicil.Newobj.DelegateType: The text under this heading says that implicit argument coercion as defined in §III.1.6 does not match existing practice. It gives one example, on how an int32 is widened to a native unsigned int, and no replacement wording, so there is nothing to apply. The table of §III.1.6 is transcribed as printed, with the example beside it.
-  - call: The text under this heading says that implicit argument coercion as defined in §III.1.6 does not match existing practice. It gives one example and no replacement wording, so there is nothing to apply. The doubt it casts on §III.1.6 is recorded in finding F-001.
-  - calls: As for call: the text gives one example and no replacement wording, so there is nothing to apply. The doubt it casts on §III.1.6 is recorded in finding F-001.
+  - calls: The text under this heading says that implicit argument coercion as defined in §III.1.6 does not match existing practice. It gives one example and no replacement wording, so there is nothing to apply. The doubt it casts on §III.1.6 is recorded in finding F-001.
 
 <a id="III.1.7.1"></a>
 
@@ -678,14 +753,14 @@ Cited by: br, brfalse, brtrue, beq, bge, bge.un, bgt, bgt.un, ble, ble.un, blt, 
 
 ## §III.1.8
 
-Cited by: stloc, starg, dup, pop, add, sub, mul, and, or, xor, shl, ceq, conv, box, initobj, isinst, ldflda, stfld, ldobj, stind, newarr, newobj, stelem, brfalse, brtrue, beq, bge, bge.un, bgt, bgt.un, ble, ble.un, blt, blt.un, bne.un, switch, ret, throw, endfilter, ldind.
+Cited by: stloc, starg, dup, pop, add, sub, mul, and, or, xor, shl, ceq, conv, box, initobj, isinst, ldflda, stfld, ldobj, stind, newarr, newobj, stelem, brfalse, brtrue, beq, bge, bge.un, bgt, bgt.un, ble, ble.un, blt, blt.un, bne.un, switch, ret, throw, endfilter, ldind, calls.
 
 
 <a id="III.1.8.1.1"></a>
 
 ## §III.1.8.1.1
 
-Cited by: ldloc, ldloca, stloc, ldarg, ldarga, starg, ldc.i4, ldc.i8, ldnull, ldstr, dup, pop, nop, add, sub, mul, and, or, xor, shl, ceq, conv, box, initobj, isinst, ldflda, ldsfld, stfld, ldobj, stind, newarr, newobj, stelem, ldtoken, br, brfalse, brtrue, beq, bge, bge.un, bgt, bgt.un, ble, ble.un, blt, blt.un, bne.un, switch, ret, throw, rethrow, endfilter, ldind, Codicil.Numeric.KindOf, Codicil.Types.Ty, Codicil.Types.ValueType, Codicil.Types.BoxedConstraintRule, Codicil.Types.ObjectType, Codicil.Types.StackMerge, Codicil.Types.boxed_param_not_assignable, Codicil.Exceptions.FallThroughClass, Codicil.Branches.exits.
+Cited by: ldloc, ldloca, stloc, ldarg, ldarga, starg, ldc.i4, ldc.i8, ldnull, ldstr, dup, pop, nop, add, sub, mul, and, or, xor, shl, ceq, conv, box, initobj, isinst, ldflda, ldsfld, stfld, ldobj, stind, newarr, newobj, stelem, ldtoken, br, brfalse, brtrue, beq, bge, bge.un, bgt, bgt.un, ble, ble.un, blt, blt.un, bne.un, switch, ret, throw, rethrow, endfilter, callvirt, ldind, calls, Codicil.Numeric.KindOf, Codicil.Types.Ty, Codicil.Types.ValueType, Codicil.Types.BoxedConstraintRule, Codicil.Types.ObjectType, Codicil.Types.StackMerge, Codicil.Types.boxed_param_not_assignable, Codicil.Exceptions.FallThroughClass, Codicil.Branches.exits, Codicil.Callvirt.Compared.
 
 
 <a id="III.1.8.1.2"></a>
@@ -706,14 +781,14 @@ Cited by: ldnull, add, sub, mul, and, or, xor, shl, ceq, conv, isinst, ldflda, s
 
 ## §III.1.8.1.2.2
 
-Cited by: stloc, starg, dup, pop, add, sub, mul, and, or, xor, shl, ceq, conv, box, initobj, ldflda, stfld, ldobj, stind, newobj, brfalse, brtrue, beq, bge, bge.un, bgt, bgt.un, ble, ble.un, blt, blt.un, bne.un, ret, ldind, Codicil.Numeric.KindOf, Codicil.Objects.Points, Codicil.Types.Ty, Codicil.Types.Reading, Codicil.Types.Verification, Codicil.Types.Location, Codicil.Types.Verifier, Codicil.Types.location_refl, Codicil.Types.controlled_not_verifier_byref, Codicil.LoadsStores.Controlled.
+Cited by: stloc, starg, dup, pop, add, sub, mul, and, or, xor, shl, ceq, conv, box, initobj, ldflda, stfld, ldobj, stind, newobj, brfalse, brtrue, beq, bge, bge.un, bgt, bgt.un, ble, ble.un, blt, blt.un, bne.un, ret, callvirt, ldind, calls, Codicil.Numeric.KindOf, Codicil.Objects.Points, Codicil.Types.Ty, Codicil.Types.Reading, Codicil.Types.Verification, Codicil.Types.Location, Codicil.Types.Verifier, Codicil.Types.location_refl, Codicil.Types.controlled_not_verifier_byref, Codicil.LoadsStores.Controlled, Codicil.Calls.ThisCorrect.
 
 
 <a id="III.1.8.1.2.3"></a>
 
 ## §III.1.8.1.2.3
 
-Cited by: stloc, starg, box, stfld, stind, newobj, ret, Codicil.Types.DirectBase, Codicil.Types.Verifier, Codicil.Types.certificate_iff, Codicil.Types.Merge, Codicil.Types.verifier_refl, Codicil.Types.verifier_working_of_other, Codicil.Types.boxed_param_unmanaged_constraint, Codicil.Types.typedref_no_boxed_form, Codicil.Types.boxed_param_not_assignable, Codicil.Types.controlled_merge, Codicil.Types.region_list, Codicil.Types.Decide.decide, Codicil.Types.Decide.Universe.judge, Codicil.Types.Decide.Local.answer, Codicil.Types.Decide.Local.test, Codicil.Types.Decide.Universe.UniverseCloses, Codicil.Types.Decide.Universe.Suffices, Codicil.Types.Decide.Universe.GoalsClose, Codicil.Types.Decide.Local.Adequate, Codicil.Types.Decide.Local.conclusive.
+Cited by: stloc, starg, box, stfld, stind, newobj, ret, calls, Codicil.Types.DirectBase, Codicil.Types.Verifier, Codicil.Types.certificate_iff, Codicil.Types.Merge, Codicil.Types.verifier_refl, Codicil.Types.verifier_working_of_other, Codicil.Types.boxed_param_unmanaged_constraint, Codicil.Types.typedref_no_boxed_form, Codicil.Types.boxed_param_not_assignable, Codicil.Types.controlled_merge, Codicil.Types.region_list, Codicil.Types.Decide.decide, Codicil.Types.Decide.Universe.judge, Codicil.Types.Decide.Local.answer, Codicil.Types.Decide.Local.test, Codicil.Types.Decide.Universe.UniverseCloses, Codicil.Types.Decide.Universe.Suffices, Codicil.Types.Decide.Universe.GoalsClose, Codicil.Types.Decide.Local.Adequate, Codicil.Types.Decide.Local.conclusive.
 
 
 <a id="III.1.8.1.3"></a>
@@ -727,7 +802,7 @@ Cited by: Codicil.Types.ObjectType, Codicil.Types.Closest, Codicil.Types.Merge, 
 
 ## §III.1.8.1.4
 
-Cited by: stloc, ldarg, ldarga, starg, dup, pop, add, sub, mul, and, or, xor, shl, ceq, conv, box, isinst, ldflda, stfld, stind, newobj, stelem, brfalse, brtrue, beq, bne.un, ret, throw.
+Cited by: stloc, ldarg, ldarga, starg, dup, pop, add, sub, mul, and, or, xor, shl, ceq, conv, box, isinst, ldflda, stfld, stind, newobj, stelem, brfalse, brtrue, beq, bne.un, ret, throw, call, callvirt, calls.
 
 
 <a id="III.1.8.1.5"></a>
@@ -741,51 +816,73 @@ Cited by: newobj, br, brfalse, brtrue, beq, bge, bge.un, bgt, bgt.un, ble, ble.u
 
 ## §III.1.9
 
-Cited by: ldstr, box, initobj, isinst, ldobj, newarr, newobj, ldtoken.
+Cited by: ldstr, box, initobj, isinst, ldobj, newarr, newobj, ldtoken, calls.
 
 
 <a id="III.2"></a>
 
 ## §III.2
 
-Cited by: br, brfalse, brtrue, beq, bge, bge.un, bgt, bgt.un, ble, ble.un, blt, blt.un, bne.un, switch, leave, prefixes.
+Cited by: br, brfalse, brtrue, beq, bge, bge.un, bgt, bgt.un, ble, ble.un, blt, blt.un, bne.un, switch, leave, prefixes, Codicil.Prefixes.Together.
 
 - Augments, line 434, Default Interface Methods, “Proposed specification change”.
   - br, brfalse, brtrue, beq, bge, bge.un, bgt, bgt.un, ble, ble.un, blt, blt.un, bne.un, switch, leave: In §III.2.1 the text under this heading extends the paragraph on the boxing that the constrained. prefix does. The rule cites the opening paragraph of §III.2, on branches to what follows a prefix, which the text leaves as it is.
-  - prefixes: In §III.2.1 the text extends the paragraph on the case where ptr, the managed pointer operand, is boxed. It changes nothing about which instruction a prefix may precede, or about how prefixes combine.
+  - prefixes, Codicil.Prefixes.Together: In §III.2.1 the text under this heading extends the paragraph on the case where ptr, the managed pointer operand of constrained., is boxed. It changes nothing about which instruction a prefix may precede, about how prefixes combine, or about the operands of a prefix.
 - Augments, line 802, Static Interface Methods, “III.2.1, constrained. - (prefix) invoke a member on a value of a variable type (page 316)”.
   - br, brfalse, brtrue, beq, bge, bge.un, bgt, bgt.un, ble, ble.un, blt, blt.un, bne.un, switch, leave: The text under this heading permits the constrained. prefix on call and ldftn. The rule cites the opening paragraph of §III.2, on branches to what follows a prefix, which holds for every prefix and which the text leaves as it is.
+  - Codicil.Prefixes.Together: The text under this heading permits constrained. on call and ldftn. What is cited here is the opening paragraph of §III.2, on what follows a prefix, and that the operand of constrained. is a valid token, both of which the text leaves as they are.
 - Augments, line 1078, ByRefLike types in generics, “III.2.1”.
   - br, brfalse, brtrue, beq, bge, bge.un, bgt, bgt.un, ble, ble.un, blt, blt.un, bne.un, switch, leave: The text under this heading adds a case to what a call with the constrained. prefix does when it runs. The rule cites the opening paragraph of §III.2, on branches to what follows a prefix, which the text leaves as it is.
-  - prefixes: The text adds a case to what a call with the constrained. prefix does when it runs. It changes nothing about which instruction a prefix may precede, or about how prefixes combine.
+  - prefixes, Codicil.Prefixes.Together: The text under this heading adds a case to what a call with the constrained. prefix does when it runs. It changes nothing about which instruction a prefix may precede, about how prefixes combine, about the operands of a prefix, or about what the stack holds.
 
 <a id="III.2.1"></a>
 
 ## §III.2.1
 
-Cited by: constrained, prefixes.
+Cited by: callvirt, prefixes, calls, Codicil.Prefixes.MayPrecede, Codicil.Prefixes.record, Codicil.Callvirt.Compared.
 
 - Augments, line 434, Default Interface Methods, “Proposed specification change”.
-  - constrained: In §III.2.1 the text extends the paragraph on the case where ptr, the managed pointer operand, is boxed. In §III.4.2 it adds two exceptions that the call may throw when it runs. It changes no condition under Correctness or Verifiability.
-  - prefixes: In §III.2.1 the text extends the paragraph on the case where ptr, the managed pointer operand, is boxed. It changes nothing about which instruction a prefix may precede, or about how prefixes combine.
+  - prefixes, Codicil.Prefixes.MayPrecede, Codicil.Prefixes.record: In §III.2.1 the text under this heading extends the paragraph on the case where ptr, the managed pointer operand of constrained., is boxed. It changes nothing about which instruction a prefix may precede, about how prefixes combine, or about the operands of a prefix.
+  - Codicil.Callvirt.Compared: In §III.2.1 the text under this heading extends the case in which a value type is boxed to a method whose implementation an interface provides. What is compared after constrained. is the boxed form of the value type in that case as in the others.
 - Augments, line 802, Static Interface Methods, “III.2.1, constrained. - (prefix) invoke a member on a value of a variable type (page 316)”.
-  - constrained: The text under this heading permits the prefix on call and ldftn as well as on callvirt. The clause that says which instruction the prefix may precede is one of the prefix clauses, `prefixes.permitted.constrained`. That clause cites this heading and says what it leaves out. The rest of this rule is for the callvirt form only.
+  - Codicil.Prefixes.record: The text under this heading permits constrained. on call and ldftn. What is cited here is the opening paragraph of §III.2, on what follows a prefix, and that the operand of constrained. is a valid token, both of which the text leaves as they are.
 - Augments, line 1078, ByRefLike types in generics, “III.2.1”.
-  - constrained: The text adds a case to what the prefixed call does when it runs: it throws an exception at the call site when thisType, the type the prefix names, is ByRefLike and does not implement the method. It states no condition of verification. The rule requires boxed thisType to be verifier-assignable-to the type the method belongs to. Whether the text bears on that condition when thisType cannot be boxed is left to be considered when the rule is written over the type definitions.
-  - prefixes: The text adds a case to what a call with the constrained. prefix does when it runs. It changes nothing about which instruction a prefix may precede, or about how prefixes combine.
+  - prefixes, calls, Codicil.Prefixes.MayPrecede, Codicil.Prefixes.record: The text under this heading adds a case to what a call with the constrained. prefix does when it runs. It changes nothing about which instruction a prefix may precede, about how prefixes combine, about the operands of a prefix, or about what the stack holds.
+  - Codicil.Callvirt.Compared: The text under this heading adds an exception that is thrown when the program runs, where thisType is byref-like and does not implement the method. It states no condition of verification, and what is compared with the class of the method stays the same.
+
+<a id="III.2.2"></a>
+
+## §III.2.2
+
+Cited by: prefixes, Codicil.Prefixes.MayPrecede, Codicil.Prefixes.record.
+
+
+<a id="III.2.3"></a>
+
+## §III.2.3
+
+Cited by: prefixes, calls, Codicil.Prefixes.MayPrecede, Codicil.Prefixes.record, Codicil.Calls.Pushed.
+
 
 <a id="III.2.4"></a>
 
 ## §III.2.4
 
-Cited by: Codicil.Exceptions.TailCallSource.
+Cited by: prefixes, calls, Codicil.Exceptions.TailCallSource, Codicil.Prefixes.MayPrecede, Codicil.Prefixes.record.
+
+
+<a id="III.2.5"></a>
+
+## §III.2.5
+
+Cited by: prefixes, Codicil.Prefixes.MayPrecede, Codicil.Prefixes.Together, Codicil.Prefixes.record.
 
 
 <a id="III.2.6"></a>
 
 ## §III.2.6
 
-Cited by: prefixes.
+Cited by: prefixes, Codicil.Prefixes.MayPrecede, Codicil.Prefixes.Together.
 
 
 <a id="III.3.1"></a>
@@ -897,12 +994,12 @@ Cited by: brtrue, Codicil.Branches.KindIn.
 
 ## §III.3.19
 
-Cited by: ldarg, ldarga, starg, newobj, call.
+Cited by: ldarg, ldarga, starg, newobj, call, calls, Codicil.Calls.ThisSig, Codicil.Calls.Pops, Codicil.Calls.ThisCorrect, Codicil.Calls.Pushed, Codicil.Call.Bound.
 
 - Augments, line 846, Static Interface Methods, “III.3.19, call - call a method (page 342)”.
   - ldarg, ldarga, starg: The text under this heading changes the second paragraph of the Description of call, and an item of its list, to cover virtual static methods. The rule cites the sentence that numbers the arguments on the callee side, which the text leaves as it is.
   - newobj: The text under this heading changes the second paragraph of the Description of call, and an item of its list, to cover virtual static methods. What is cited here is the paragraph on a call to a non-final virtual method on an instance, which the text leaves as it is.
-  - call: This heading changes the Description of call to include calls to virtual static methods. The call rule written so far covers only the typical use of call and treats no virtual static method. The rule for the amended call is to be written with the rules for the first slice, the first group of instructions the project covers.
+  - calls, Codicil.Calls.ThisSig, Codicil.Calls.Pops, Codicil.Calls.ThisCorrect, Codicil.Calls.Pushed, Codicil.Call.Bound: The text under this heading changes the second paragraph of the Description of call, and an item of its list, to cover virtual static methods. What is cited here is what the section says of the operands, of this, of the verification of a call and of its result, which the text leaves as it is.
 
 <a id="III.3.21"></a>
 
@@ -1099,19 +1196,17 @@ Cited by: xor.
 
 ## §III.4.1
 
-Cited by: ceq, conv, box, brfalse, brtrue, beq, bge, bge.un, bgt, bgt.un, ble, ble.un, blt, blt.un, bne.un, throw, Codicil.Numeric.KindOf, Codicil.Objects.Parameter, Codicil.Types.ValueType.
+Cited by: ceq, conv, box, brfalse, brtrue, beq, bge, bge.un, bgt, bgt.un, ble, ble.un, blt, blt.un, bne.un, throw, callvirt, Codicil.Numeric.KindOf, Codicil.Objects.Parameter, Codicil.Types.ValueType, Codicil.Callvirt.Compared.
 
 
 <a id="III.4.2"></a>
 
 ## §III.4.2
 
-Cited by: callvirt, constrained, calls.
+Cited by: callvirt, calls, Codicil.Calls.Pops, Codicil.Calls.ThisCorrect, Codicil.Calls.Pushed.
 
 - Augments, line 434, Default Interface Methods, “Proposed specification change”.
-  - callvirt: For §III.4.2 the text adds two exceptions that callvirt may throw when it runs. It changes no condition under Correctness or Verifiability.
-  - constrained: In §III.2.1 the text extends the paragraph on the case where ptr, the managed pointer operand, is boxed. In §III.4.2 it adds two exceptions that the call may throw when it runs. It changes no condition under Correctness or Verifiability.
-  - calls: As for callvirt: for §III.4.2 the text adds two exceptions that callvirt may throw when it runs. It changes no condition under Correctness or Verifiability.
+  - Codicil.Calls.Pops, Codicil.Calls.ThisCorrect, Codicil.Calls.Pushed: For §III.4.2 the text under this heading adds two exceptions that callvirt may throw when it runs, and in §III.2.1 it extends the paragraph on the case where ptr is boxed. It changes no condition under Correctness or Verifiability, and nothing about what is taken from the stack or pushed.
 
 <a id="III.4.5"></a>
 

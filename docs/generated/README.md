@@ -68,11 +68,10 @@ The rules here are of two kinds, and the column *Written by* tells them apart. A
 | [rethrow](rules/rethrow.md) | `rethrow` | two blind authors |
 | [endfilter](rules/endfilter.md) | `endfilter` | two blind authors |
 | [endfinally](rules/endfinally.md) | `endfinally`, `endfault` | two blind authors |
-| [call](rules/call.md) | `call method` | one author so far; to be compared with two independent drafts |
-| [callvirt](rules/callvirt.md) | `callvirt method` | one author so far; to be compared with two independent drafts |
+| [call](rules/call.md) | `call method` | two blind authors |
+| [callvirt](rules/callvirt.md) | `callvirt method`, `constrained. thisType callvirt method` | two blind authors |
 | [leave](rules/leave.md) | `leave target`, `leave.s target` | two blind authors |
 | [ldind](rules/ldind.md) | `ldind.i1`, `ldind.i2`, `ldind.i4`, `ldind.i8`, `ldind.u1`, `ldind.u2`, `ldind.u4`, `ldind.r4`, `ldind.u8`, `ldind.r8`, `ldind.i`, `ldind.ref` | two blind authors |
-| [constrained](rules/constrained.md) | `constrained. thisType callvirt method` | one author so far; to be compared with two independent drafts |
 
 A clause is one named condition or step of a rule. Clauses that several rules share, each group written once:
 
@@ -88,7 +87,7 @@ Other indexes and reference pages:
 - [the definitions the rules use](definitions.md)
 - [the axiom audit](axiom-audit.txt): the axioms the proofs depend on
 
-58 families of instructions, 2 groups of shared clauses, 468 clauses and 172 findings.
+57 families of instructions, 2 groups of shared clauses, 508 clauses and 203 findings.
 
 Section 10 of [the rule format](../rule-format.md) lists what is proved about the form of the rules whenever the library is built. Those proofs check the form of the rules and of what is recorded about them, such as their sources and findings, not whether a rule reads the standard correctly.
 

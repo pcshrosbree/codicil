@@ -64,7 +64,7 @@ Points raised against this rule that are not settled. Each is to be taken up whe
 
 - Whether an uninitialized this may be used here is not settled (findings F-108 and F-110). The working choice follows the words "No operations can be performed" of §III.1.8.1.4. The state carries no mark for such a value: the rule takes the mark as an input, which the judgment on a whole method, not written yet, is to supply.
 - The type of argument 0 in a virtual method of a value type is not settled: §I.8.6.1.5 and §I.8.9.7 contradict §II.13.3 and §I.12.1.6.2.4. The rule reads the type from its input, so no outcome is reported as resting on it. Finding F-102.
-- The working choice of finding F-109, that a store starg's Correctness paragraph does not name is invalid, is the opposite of that of finding F-001 on the parallel sentence for call.
+- The working choice of finding F-109, that a store starg's Correctness paragraph does not name is invalid, is also that of finding F-001 on the parallel sentences for call and callvirt. The two are to be ruled on together.
 - Whether a generic parameter may be constrained to a type that is not its own verification type, such as unsigned int32, is not settled (§II.9.11). Where it may, the other reading of finding F-031 accepts a store that the rule rejects.
 
 ## Findings

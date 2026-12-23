@@ -5345,6 +5345,328 @@ theorem holdsAddress_iff (retType : Ty) (otherByrefLike : Bool) :
   -- proved in the file
 ```
 
+### Shared definitions in `Codicil/Groups/Prefixes.lean`
+
+#### [`Prefixes.MayPrecede`](definitions.md#Codicil.Prefixes.MayPrecede)
+
+**With.** `Prefixes.mayPrecede`, `Prefixes.mayPrecede_iff`, `Prefixes.Check`, `Prefixes.names`, `Prefixes.CheckOn`, `Prefixes.checkOn`, `Prefixes.checkOn_iff`.
+
+**Defines.** which instruction of the slice each prefix may precede.
+
+**Written from.**
+
+- §III.2.1, Correctness, sentence 1, and Description, sentence 1 ([§III.2.1](by-section.md#III.2.1))
+- Augments, Static Interface Methods, “III.2.1, constrained. - (prefix) invoke a member on a value of a variable type (page 316)”, amending §III.2.1 ([§III.2.1](by-section.md#III.2.1))
+- §III.2.2, Description, the three checks and their lists; Correctness ([§III.2.2](by-section.md#III.2.2))
+- §III.2.3, Description, sentence 1 ([§III.2.3](by-section.md#III.2.3))
+- §III.2.4, Description, sentence 1 ([§III.2.4](by-section.md#III.2.4))
+- §III.2.5, Description, last paragraph before the note ([§III.2.5](by-section.md#III.2.5))
+- §III.2.6, Description, paragraph 2 ([§III.2.6](by-section.md#III.2.6))
+
+**Depends on.** [F-002](by-finding.md#f-002), [F-262](by-finding.md#f-262), [F-263](by-finding.md#f-263), [F-264](by-finding.md#f-264).
+
+**Left out.** The instructions that a list names and the slice does not have.
+
+**Written by.** Two blind authors: each drafted the definition from the sources without seeing the other's draft, and the two drafts were reconciled.
+
+#### [`Prefixes.Together`](definitions.md#Codicil.Prefixes.Together)
+
+**With.** `Prefixes.combined`, `Prefixes.count`, `Prefixes.arranged_iff`.
+
+**Defines.** which prefixes may stand together on one instruction.
+
+**Written from.**
+
+- §III.2.5, Description, last paragraph before the note, sentence 1 ([§III.2.5](by-section.md#III.2.5))
+- §III.2.6, Description, paragraph 2, sentence 1 ([§III.2.6](by-section.md#III.2.6))
+- §III.2, paragraph 1 ([§III.2](by-section.md#III.2))
+
+**Depends on.** [F-003](by-finding.md#f-003), [F-026](by-finding.md#f-026).
+
+**Written by.** Two blind authors: each drafted the definition from the sources without seeing the other's draft, and the two drafts were reconciled.
+
+#### [`Prefixes.record`](definitions.md#Codicil.Prefixes.record)
+
+**With.** `Prefixes.Prefixed`, `Prefixes.Prefixed.thisType`, `Prefixes.resolves`, `Prefixes.flagsDefined`, `Prefixes.aligned`.
+
+**Defines.** what a list of prefixes tells the rule for the instruction, and which operands of a prefix are defined.
+
+**Written from.**
+
+- §III.2.1, Correctness, sentence 2 ([§III.2.1](by-section.md#III.2.1))
+- §III.2.2, Description ([§III.2.2](by-section.md#III.2.2))
+- §III.2.3, Description, item 2 ([§III.2.3](by-section.md#III.2.3))
+- §III.2.4, Correctness and Verifiability ([§III.2.4](by-section.md#III.2.4))
+- §III.2.5, Description, paragraph 2 ([§III.2.5](by-section.md#III.2.5))
+
+**Depends on.** [F-260](by-finding.md#f-260), [F-261](by-finding.md#f-261), [F-267](by-finding.md#f-267).
+
+**Written by.** Two blind authors: each drafted the definition from the sources without seeing the other's draft, and the two drafts were reconciled.
+
+### Shared definitions in `Codicil/Groups/Calls.lean`
+
+<a id="Codicil.Calls.ThisSig"></a>
+
+#### `Calls.ThisSig`
+
+**With.** `Calls.thisSig`, `Calls.thisSig_iff`.
+
+**Defines.** the type of this in the signature of the method that a call names.
+
+**Written from.**
+
+- §I.8.6.1.5, the item on the type of the this pointer, and the first note after the list of the uses of a signature ([§I.8.6.1.5](by-section.md#I.8.6.1.5))
+- §I.8.9.7, item 1 ([§I.8.9.7](by-section.md#I.8.9.7))
+- §I.12.1.6.2.4, paragraph 1, and the two items after it ([§I.12.1.6.2.4](by-section.md#I.12.1.6.2.4))
+- §I.12.4.1.4, item 1 ([§I.12.4.1.4](by-section.md#I.12.4.1.4))
+- §II.13.3, paragraphs 1 and 2, Table II.2 and the example ([§II.13.3](by-section.md#II.13.3))
+- §II.15.2, the paragraph beginning "Instance methods are associated", items 1 to 3 ([§II.15.2](by-section.md#II.15.2))
+- §III.3.19, Description, special case 1, and Verifiability, item (b) ([§III.3.19](by-section.md#III.3.19))
+
+**Depends on.** [F-268](by-finding.md#f-268), [F-288](by-finding.md#f-288).
+
+**Written by.** Two blind authors: each drafted the definition from the sources without seeing the other's draft, and the two drafts were reconciled.
+
+```lean
+/-- `ThisSig m t`: `t` is the type of `this` in the signature of the method named (finding F-268). It is
+the type that an explicit signature gives; for a method reference that names a value type as its class,
+a managed pointer to that; and otherwise the class. -/
+inductive ThisSig (m : Callee) : Ty → Prop where
+  | explicit {t : Ty} : m.takesThis = true → m.explicitThis = some t → ThisSig m t
+  | value {t : Ty} : m.takesThis = true → m.explicitThis = none → m.owner = some t → ValueType t →
+      ThisSig m (.byref t)
+  | other {t : Ty} : m.takesThis = true → m.explicitThis = none → m.owner = some t → ¬ ValueType t →
+      ThisSig m t
+
+/-- The executable form of `ThisSig`. -/
+def thisSig (m : Callee) : Option Ty :=
+  if m.takesThis then
+    match m.explicitThis with
+    | some t => some t
+    | none => m.owner.map fun t => if valueType t then .byref t else t
+  else none
+
+theorem thisSig_iff (m : Callee) (t : Ty) : ThisSig m t ↔ thisSig m = some t
+  -- proved in the file
+```
+
+<a id="Codicil.Calls.Pops"></a>
+
+#### `Calls.Pops`
+
+**With.** `Calls.pop`, `Calls.pop_iff`, `Calls.Popped`, `Calls.Popped.taken`, `Calls.taken`, `Calls.receiver`, `Calls.popped_split`, `Calls.pop_args`, `Calls.pop_this`.
+
+**Defines.** the values that a call takes from the stack.
+
+**Written from.**
+
+- §III.3.19, Stack Transition, and Description, the paragraph beginning "The arguments are placed on the stack in left-to-right order." ([§III.3.19](by-section.md#III.3.19))
+- §III.4.2, Stack Transition, and Description, the paragraph beginning "The arguments are placed on the stack in left-to-right order." ([§III.4.2](by-section.md#III.4.2))
+- §I.12.4.1.4, items 1 and 2 ([§I.12.4.1.4](by-section.md#I.12.4.1.4))
+
+**Written by.** Two blind authors: each drafted the definition from the sources without seeing the other's draft, and the two drafts were reconciled.
+
+```lean
+/-- `Pops m stack q`: a call of `m` takes `q` from the stack: "The this pointer (always required for
+callvirt) shall be pushed first" (§III.4.2), and the arguments after it "in left-to-right order". -/
+def Pops (m : Callee) (stack : List Ty) (q : Popped) : Prop :=
+  stack = q.taken.reverse ++ q.rest ∧ q.this.isSome = m.takesThis ∧ q.args.length = m.params.length
+
+/-- The executable form of `Pops`. -/
+def pop (m : Callee) (stack : List Ty) : Option Popped :=
+  if m.takesThis then
+    (popCall m.params.length stack).map fun (this, args, rest) => ⟨some this, args, rest⟩
+  else (popN m.params.length stack).map fun (args, rest) => ⟨none, args, rest⟩
+
+theorem pop_iff (m : Callee) (stack : List Ty) (q : Popped) :
+    Pops m stack q ↔ pop m stack = some q
+  -- proved in the file
+
+/-- What a call takes from the stack: `this`, if the method takes one, and the arguments in the order
+they were pushed; and what it leaves beneath them. -/
+structure Popped where
+  this : Option Ty
+  args : List Ty
+  rest : List Ty
+  deriving DecidableEq
+
+/-- The values taken, in the order they were pushed. -/
+def Popped.taken (q : Popped) : List Ty := q.this.toList ++ q.args
+
+/-- The arguments that a call of `m` takes from a stack, if it holds enough. -/
+def taken (m : Callee) (stack : List Ty) : List Ty := (stack.take m.params.length).reverse
+
+/-- The `this` that a call of `m` takes from a stack, if it holds enough. -/
+def receiver (m : Callee) (stack : List Ty) : Option Ty :=
+  if m.takesThis then stack[m.params.length]? else none
+
+theorem popped_split (q : Popped) :
+    q.taken.reverse ++ q.rest = q.args.reverse ++ (q.this.toList.reverse ++ q.rest)
+  -- proved in the file
+
+theorem pop_args {m : Callee} {stack : List Ty} {q : Popped} (h : q ∈ pop m stack) :
+    taken m stack = q.args
+  -- proved in the file
+
+theorem pop_this {m : Callee} {stack : List Ty} {q : Popped} (h : q ∈ pop m stack) :
+    receiver m stack = q.this
+  -- proved in the file
+```
+
+#### [`Calls.ThisCorrect`](definitions.md#Codicil.Calls.ThisCorrect)
+
+**With.** `Calls.seen`, `Calls.Pointer`, `Calls.pointer`, `Calls.pointer_iff`.
+
+**Defines.** which this pointer is correct for a signature, and which value holds a managed pointer.
+
+**Written from.**
+
+- §III.3.19, Correctness ([§III.3.19](by-section.md#III.3.19))
+- §III.4.2, Correctness ([§III.4.2](by-section.md#III.4.2))
+- §III.1.8.1.2.2, paragraph 2, item 1 ([§III.1.8.1.2.2](by-section.md#III.1.8.1.2.2))
+- §I.8.2.1.1, the paragraph on the typed reference ([§I.8.2.1.1](by-section.md#I.8.2.1.1))
+- Augments, Ref Fields, “I.8.2.1.1 Managed pointers and related types”, amending §I.8.2.1.1 ([§I.8.2.1.1](by-section.md#I.8.2.1.1))
+
+**Depends on.** [F-001](by-finding.md#f-001), [F-270](by-finding.md#f-270), [F-272](by-finding.md#f-272).
+
+**Written by.** Two blind authors: each drafted the definition from the sources without seeing the other's draft, and the two drafts were reconciled.
+
+<a id="Codicil.Calls.Pushed"></a>
+
+#### `Calls.Pushed`
+
+**With.** `Calls.pushed`, `Calls.pushed_iff`, `Calls.after`.
+
+**Defines.** what a call leaves on the stack.
+
+**Written from.**
+
+- §III.3.19, Stack Transition, and Verifiability, the sentence after the list ([§III.3.19](by-section.md#III.3.19))
+- §III.4.2, Stack Transition, and Verifiability, the sentence after the list ([§III.4.2](by-section.md#III.4.2))
+- §III.2.3, Description, item 2 ([§III.2.3](by-section.md#III.2.3))
+
+**Depends on.** [F-011](by-finding.md#f-011), [F-032](by-finding.md#f-032), [F-037](by-finding.md#f-037), [F-277](by-finding.md#f-277).
+
+**Written by.** Two blind authors: each drafted the definition from the sources without seeing the other's draft, and the two drafts were reconciled.
+
+```lean
+/-- `Pushed rd readonly r u`: a call of a method that returns `r` pushes `u`, or nothing. "If the call
+returns a value then verification also tracks that the type of the value returned as the intermediate
+type of the called method’s return type" (§III.3.19). After `readonly.`, "The verifier treats the result
+of the address-of operation as a controlled-mutability managed pointer" (§III.2.3). -/
+inductive Pushed (rd : Reading) : Bool → Ty → Option Ty → Prop where
+  | nothing {b : Bool} : Pushed rd b .void none
+  | controlled {v : Ty} : Pushed rd true (.byref v) (some (intermediateIn rd (.controlled v)))
+  | value {b : Bool} {r : Ty} : r ≠ .void → (b = true → ∀ v, r ≠ .byref v) →
+      Pushed rd b r (some (intermediateIn rd r))
+
+/-- The executable form of `Pushed`. -/
+def pushed (rd : Reading) (readonly : Bool) (r : Ty) : Option Ty :=
+  match r, readonly with
+  | .void, _ => none
+  | .byref v, true => some (intermediateIn rd (.controlled v))
+  | r, _ => some (intermediateIn rd r)
+
+theorem pushed_iff (rd : Reading) (readonly : Bool) (r : Ty) (u : Option Ty) :
+    Pushed rd readonly r u ↔ u = pushed rd readonly r
+  -- proved in the file
+
+/-- The successor of a call that takes `q` from the stack and pushes `u`. -/
+def after (s : State Ty) (q : Popped) (u : Option Ty) : Succ Ty :=
+  .fallThrough (s.withStack (u.toList ++ q.rest))
+```
+
+### Shared definitions in `Codicil/Families/Call.lean`
+
+<a id="Codicil.Call.Bound"></a>
+
+#### `Call.Bound`
+
+**With.** `Call.bound`, `Call.bound_iff`, `Call.ofInterface`.
+
+**Defines.** which calls of a virtual method shall be on argument 0 of the calling method, and which methods belong to an interface.
+
+**Written from.**
+
+- §III.3.19, Verifiability, the paragraph beginning "When using the call opcode to call a non-final virtual method" ([§III.3.19](by-section.md#III.3.19))
+- §III.3.19, Description, special case 1, the note ([§III.3.19](by-section.md#III.3.19))
+- §II.13.3, Table II.2, the row for call ([§II.13.3](by-section.md#II.13.3))
+
+**Depends on.** [F-129](by-finding.md#f-129), [F-269](by-finding.md#f-269), [F-271](by-finding.md#f-271).
+
+**Written by.** Two blind authors: each drafted the definition from the sources without seeing the other's draft, and the two drafts were reconciled.
+
+```lean
+/-- The condition on argument 0 binds a call of `m` on `a`: the method is virtual and not final, and `a`
+is an object reference other than a boxed value type (finding F-269). -/
+def Bound (m : Callee) (a : Ty) : Prop :=
+  m.isVirtual = true ∧ m.isFinal = false ∧ Numeric.KindOf a .object ∧
+    ¬ ∃ v, a = .boxed v ∧ BoxableValue v
+
+/-- The executable form of `Bound`. -/
+def bound (m : Callee) (a : Ty) : Bool :=
+  m.isVirtual && !m.isFinal && decide (Numeric.kindOf a = some .object) && !Newobj.boxedValue a
+
+theorem bound_iff (m : Callee) (a : Ty) : Bound m a ↔ bound m a = true
+  -- proved in the file
+
+/-- The method belongs to an interface. -/
+def ofInterface (m : Callee) : Bool :=
+  match m.owner with
+  | some (.named .iface _ _) => true
+  | _ => false
+```
+
+### Shared definitions in `Codicil/Families/Callvirt.lean`
+
+<a id="Codicil.Callvirt.Compared"></a>
+
+#### `Callvirt.Compared`
+
+**With.** `Callvirt.compared`, `Callvirt.compared_iff`, `Callvirt.comparedWith`.
+
+**Defines.** what is compared after constrained., and with what.
+
+**Written from.**
+
+- §III.2.1, Description, the three cases of thisType, and Verifiability, sentences 2-3 ([§III.2.1](by-section.md#III.2.1))
+- Augments, Static Interface Methods, “III.2.1, constrained. - (prefix) invoke a member on a value of a variable type (page 316)”, amending §III.2.1 ([§III.2.1](by-section.md#III.2.1))
+- §III.1.8.1.1, the paragraph "In the verification semantics" ([§III.1.8.1.1](by-section.md#III.1.8.1.1))
+- §III.4.1, Verifiability, sentences 2-3 ([§III.4.1](by-section.md#III.4.1))
+
+**Depends on.** [F-033](by-finding.md#f-033), [F-013](by-finding.md#f-013), [F-283](by-finding.md#f-283), [F-288](by-finding.md#f-288).
+
+**Written by.** Two blind authors: each drafted the definition from the sources without seeing the other's draft, and the two drafts were reconciled.
+
+```lean
+/-- `Compared nullable owner t u`: after `constrained.` with the type `t`, for a method that belongs to
+`owner`, `u` stands in the place of the type of ptr (finding F-013). For a value type to which the method
+itself belongs it is the boxed form of that type. Otherwise it is what `box` gives for `t`: the boxed form
+of a value type or a generic parameter, boxed `T` for `Nullable<T>`, and a reference type itself. A type
+that cannot be boxed stands as it is here, and the rule does not compare it. -/
+inductive Compared (nullable : Ty → Option Ty) (owner : Option Ty) : Ty → Ty → Prop where
+  | itself {t : Ty} : some t = owner → HasBoxedForm t → Compared nullable owner t (.boxed t)
+  | boxes {t u : Ty} : (some t = owner → ¬ HasBoxedForm t) → Boxable t → BoxedForm nullable t u →
+      Compared nullable owner t u
+  | none {t : Ty} : ¬ Boxable t → Compared nullable owner t t
+
+/-- The executable form of `Compared`. -/
+def compared (nullable : Ty → Option Ty) (owner : Option Ty) (t : Ty) : Ty :=
+  if decide (some t = owner) && hasBoxedForm t then .boxed t
+  else if boxable t then boxedForm nullable t else t
+
+theorem compared_iff (nullable : Ty → Option Ty) (owner : Option Ty) (t u : Ty) :
+    Compared nullable owner t u ↔ u = compared nullable owner t
+  -- proved in the file
+
+/-- What it is compared with: the class that the method belongs to, a value type that can be boxed in its
+boxed form; or the type of `this` that the signature gives, where that is explicit. -/
+def comparedWith (m : Callee) : Option Ty :=
+  match m.explicitThis with
+  | some t => some t
+  | none => m.owner.map fun o => if boxableValue o then .boxed o else o
+```
+
 ## Every definition the rules use
 
 A clause is one named condition or step of a rule, and a rule's shape gives the clauses it uses, in order, and the kind of line each stands on (`bind`, `test`, `note` or `done`). Below is every predicate, function, table and structure that a rule or a group of shared clauses mentions, as it is written in the library, found by following the rules' own references. How a rule is read (when it accepts, which clauses fail, the verdict) is defined once, for every rule, in `Codicil/Tree.lean`.
@@ -5464,6 +5786,13 @@ def leaveTarget2 (t : Table Tok) (src tgt : Nat) : Bool :=
     !decide (b.IsProtected ∧ Encloses b tgt ∧ ¬ IsFirstInstruction tgt b) ||
       decide (Encloses b src) ||
       t.blocks.any fun h => decide (AssociatedCatchOrFiltered b h ∧ Encloses h src)
+```
+
+<a id="Codicil.Exceptions.tailCallSource"></a>
+
+```lean
+/-- `TailCallSource`, computed. -/
+def tailCallSource (t : Table Tok) (src : Nat) : Bool := !withinAnyBlock t src
 ```
 
 <a id="Codicil.Exceptions.rethrowNotInEmbeddedHandler"></a>
@@ -5939,37 +6268,56 @@ def switchKinds : List Kind := [.int32, .int64, .nativeInt]
 
 ### `Codicil/Families/Call.lean`
 
-<a id="Codicil.Call.thisCount"></a>
+<a id="Codicil.Call.ofInterface"></a>
 
 ```lean
-/-- The number of `this` pointers the method takes: one or none. -/
-def thisCount {Ty : Type} (m : Callee Ty) : Nat := m.this.toList.length
+/-- The method belongs to an interface. -/
+def ofInterface (m : Callee) : Bool :=
+  match m.owner with
+  | some (.named .iface _ _) => true
+  | _ => false
 ```
 
-<a id="Codicil.Call.arity"></a>
+<a id="Codicil.Call.bound"></a>
 
 ```lean
-/-- The number of items a call pops. -/
-def arity {Ty : Type} (m : Callee Ty) : Nat := thisCount m + m.params.length
+/-- The executable form of `Bound`. -/
+def bound (m : Callee) (a : Ty) : Bool :=
+  m.isVirtual && !m.isFinal && decide (Numeric.kindOf a = some .object) && !Newobj.boxedValue a
 ```
 
-<a id="Codicil.Call.ThisAssignable"></a>
+### `Codicil/Families/Callvirt.lean`
+
+<a id="Codicil.Callvirt.compared"></a>
 
 ```lean
-/-- If the method takes a `this` pointer, the first of the actual arguments is
-verifier-assignable-to the method's `this` type. -/
-def ThisAssignable {Ty : Type} (VA : Ty → Ty → Prop) (m : Callee Ty) (actuals : List Ty) : Prop :=
-  ∀ tt a, m.this = some tt → actuals.head? = some a → VA a tt
+/-- The executable form of `Compared`. -/
+def compared (nullable : Ty → Option Ty) (owner : Option Ty) (t : Ty) : Ty :=
+  if decide (some t = owner) && hasBoxedForm t then .boxed t
+  else if boxable t then boxedForm nullable t else t
 ```
 
-<a id="Codicil.Call.thisAssignable"></a>
+<a id="Codicil.Callvirt.comparedWith"></a>
 
 ```lean
-def thisAssignable {Ty : Type} (VA : Ty → Ty → Prop) [DecidableRel VA] (m : Callee Ty)
-    (actuals : List Ty) : Bool :=
-  match m.this, actuals.head? with
-  | some tt, some a => decide (VA a tt)
-  | _, _ => true
+/-- What it is compared with: the class that the method belongs to, a value type that can be boxed in its
+boxed form; or the type of `this` that the signature gives, where that is explicit. -/
+def comparedWith (m : Callee) : Option Ty :=
+  match m.explicitThis with
+  | some t => some t
+  | none => m.owner.map fun o => if boxableValue o then .boxed o else o
+```
+
+<a id="Codicil.Callvirt.Decided"></a>
+
+```lean
+/-- The decisions that the rule needs for the method found: those of the shared lines, and
+verifier-assignable-to for what is compared after `constrained.`, if anything is. -/
+structure Decided (p : Program) (rd : Reading) (nullable : Ty → Option Ty) (pre : Prefixed)
+    (m : Callee) (returns : Ty) (stack : List Ty) where
+  shared : Decisions p rd pre m returns stack
+  subclass : ∀ (t : {t // t ∈ pre.thisType}) (u : {u // u ∈ comparedWith m}), boxable t.val = true →
+    Decidable (VerifierIn p rd (compared nullable m.owner t.val) u.val)
 ```
 
 ### `Codicil/Families/Conv.lean`
@@ -6891,98 +7239,262 @@ def Form.type : Form → Ty
 <a id="Codicil.Calls.Callee"></a>
 
 ```lean
-/-- The facts about a called method that the rules for calls read. All of it is
-input, supplied as data. -/
-structure Callee (Ty : Type) where
-  /-- The type the method belongs to. -/
-  owner : Ty
-  /-- The type of the `this` parameter, if the method requires one. -/
-  this : Option Ty
-  /-- The parameter types, in order, not counting `this`. -/
+/-- What the rules read of the method that the token names. All of it is input. -/
+structure Callee where
+  /-- The type that the method reference names as its class; none for a method outside any type. -/
+  owner : Option Ty
+  /-- The method takes a `this` pointer: it is an instance method, virtual or not. -/
+  takesThis : Bool
+  /-- The type of `this` that the signature gives, if its calling convention is `instance explicit`. -/
+  explicitThis : Option Ty := none
+  /-- The types of the parameters, in order, without `this`. For a call with a variable argument list
+  they include those that the call site gives. -/
   params : List Ty
-  /-- The return type; `none` for `void`. -/
-  ret : Option Ty
-  /-- Is the method accessible from the calling method? -/
-  accessible : Bool
-  /-- Is the method abstract? -/
-  abstract : Bool
+  /-- The return type; `void` for none. -/
+  ret : Ty
+  isVirtual : Bool := false
+  isFinal : Bool := false
+  isAbstract : Bool := false
+  /-- Its visibility and accessibility allow a use from the site of the instruction (§I.8.5.3). For family
+  access the additional requirement of §I.8.5.3.2 on the item it is called through is not included. -/
+  accessible : Bool := true
+  /-- The return type is a byref-like type other than the typed reference, or a generic parameter that
+  allows byref-like types. -/
+  returnsByrefLike : Bool := false
+  /-- The type of some parameter is such a type. -/
+  takesByrefLike : Bool := false
+  /-- It is the `Address` method of an array type (§II.14.2). -/
+  isArrayAddress : Bool := false
+  /-- It is the `BeginInvoke` method of a delegate type (§II.14.6.3.1). -/
+  isBeginInvoke : Bool := false
+  /-- It is an instance constructor of the class of the calling method, or of its base class. -/
+  isChainConstructor : Bool := false
+  deriving DecidableEq
 ```
 
-<a id="Codicil.Calls.Forall₂"></a>
+<a id="Codicil.Calls.Caller"></a>
 
 ```lean
-/-- `Forall₂ R as bs`: the two lists have the same length, and `R` holds of each
-pair of corresponding items. -/
-inductive Forall₂ {α β : Type} (R : α → β → Prop) : List α → List β → Prop
-  | nil : Forall₂ R [] []
-  | cons {a : α} {b : β} {as : List α} {bs : List β} :
-      R a b → Forall₂ R as bs → Forall₂ R (a :: as) (b :: bs)
+/-- What the rules read of the method that holds the instruction, and of the instructions around it.
+All of it is input. -/
+structure Caller (Tok : Type) where
+  /-- The exception table of the method. -/
+  table : Exceptions.Table Tok
+  /-- The address of the instruction, which is that of its first prefix (§III.1.7.1). -/
+  address : Nat
+  /-- The declared return type of the method; `void` for none. -/
+  returns : Ty
+  /-- The instruction that follows is `ret`. -/
+  nextIsRet : Bool
+  /-- The `this` pointer on the stack is the result of `ldarg.s 0`, `ldarg 0` or `ldarg.0`. -/
+  thisIsArgument0 : Bool
+  /-- The body contains `starg.s 0`, `starg 0`, `ldarga.s 0` or `ldarga 0`. -/
+  writesArgument0 : Bool
 ```
 
-<a id="Codicil.Calls.all2"></a>
+<a id="Codicil.Calls.thisSig"></a>
 
 ```lean
-/-- Do two lists have the same length, with `p` true of each pair? -/
-def all2 {α β : Type} (p : α → β → Bool) : List α → List β → Bool
-  | [], [] => true
-  | a :: as, b :: bs => p a b && all2 p as bs
-  | _, _ => false
+/-- The executable form of `ThisSig`. -/
+def thisSig (m : Callee) : Option Ty :=
+  if m.takesThis then
+    match m.explicitThis with
+    | some t => some t
+    | none => m.owner.map fun t => if valueType t then .byref t else t
+  else none
 ```
 
-<a id="Codicil.Calls.NoByrefReturn"></a>
+<a id="Codicil.Calls.Popped"></a>
 
 ```lean
-/-- The method does not return a managed pointer. `pointee` gives, for a managed
-pointer type `T&`, `T`. -/
-def NoByrefReturn {Ty : Type} (pointee : Ty → Option Ty) (m : Callee Ty) : Prop :=
-  ∀ r, m.ret = some r → pointee r = none
+/-- What a call takes from the stack: `this`, if the method takes one, and the arguments in the order
+they were pushed; and what it leaves beneath them. -/
+structure Popped where
+  this : Option Ty
+  args : List Ty
+  rest : List Ty
+  deriving DecidableEq
 ```
 
-<a id="Codicil.Calls.noByrefReturn"></a>
+<a id="Codicil.Calls.Popped.taken"></a>
 
 ```lean
-def noByrefReturn {Ty : Type} (pointee : Ty → Option Ty) (m : Callee Ty) : Bool :=
-  match m.ret with
-  | none => true
-  | some r => (pointee r).isNone
+/-- The values taken, in the order they were pushed. -/
+def Popped.taken (q : Popped) : List Ty := q.this.toList ++ q.args
+```
+
+<a id="Codicil.Calls.pop"></a>
+
+```lean
+/-- The executable form of `Pops`. -/
+def pop (m : Callee) (stack : List Ty) : Option Popped :=
+  if m.takesThis then
+    (popCall m.params.length stack).map fun (this, args, rest) => ⟨some this, args, rest⟩
+  else (popN m.params.length stack).map fun (args, rest) => ⟨none, args, rest⟩
+```
+
+<a id="Codicil.Calls.taken"></a>
+
+```lean
+/-- The arguments that a call of `m` takes from a stack, if it holds enough. -/
+def taken (m : Callee) (stack : List Ty) : List Ty := (stack.take m.params.length).reverse
+```
+
+<a id="Codicil.Calls.receiver"></a>
+
+```lean
+/-- The `this` that a call of `m` takes from a stack, if it holds enough. -/
+def receiver (m : Callee) (stack : List Ty) : Option Ty :=
+  if m.takesThis then stack[m.params.length]? else none
+```
+
+<a id="Codicil.Calls.seen"></a>
+
+```lean
+/-- A controlled-mutability managed pointer as `this` is judged as the ordinary managed pointer to the
+same type (finding F-270). -/
+def seen : Ty → Ty
+  | .controlled v => .byref v
+  | t => t
+```
+
+<a id="Codicil.Calls.ThisCorrect"></a>
+
+```lean
+/-- `this` is correct for the type that the signature gives (findings F-001 and F-270). For an argument
+the condition is `Newobj.ArgumentCorrect`: verifier-assignable-to, or a native int for a managed
+pointer. -/
+def ThisCorrect (p : Program) (rd : Reading) (a t : Ty) : Prop :=
+  Newobj.ArgumentCorrect p rd (seen a) t
+```
+
+<a id="Codicil.Calls.pointer"></a>
+
+```lean
+/-- The executable form of `Pointer`. -/
+def pointer : Ty → Bool
+  | .byref _ | .controlled _ | .typedref => true
+  | _ => false
+```
+
+<a id="Codicil.Calls.pushed"></a>
+
+```lean
+/-- The executable form of `Pushed`. -/
+def pushed (rd : Reading) (readonly : Bool) (r : Ty) : Option Ty :=
+  match r, readonly with
+  | .void, _ => none
+  | .byref v, true => some (intermediateIn rd (.controlled v))
+  | r, _ => some (intermediateIn rd r)
+```
+
+<a id="Codicil.Calls.after"></a>
+
+```lean
+/-- The successor of a call that takes `q` from the stack and pushes `u`. -/
+def after (s : State Ty) (q : Popped) (u : Option Ty) : Succ Ty :=
+  .fallThrough (s.withStack (u.toList ++ q.rest))
+```
+
+<a id="Codicil.Calls.Decisions"></a>
+
+```lean
+/-- The decisions that the shared lines need, for the method found: assignable-to for the return types,
+if `tail.` is there; verifier-assignable-to for `this`, unless `constrained.` is there, whatever its
+operand names, and for each argument. -/
+structure Decisions (p : Program) (rd : Reading) (pre : Prefixed) (m : Callee) (returns : Ty)
+    (stack : List Ty) where
+  result : pre.tail = true → Decidable (Holds p rd (.assign m.ret returns))
+  this : pre.constrained = none →
+    Decides p rd (verifies rd) ((receiver m stack).map seen) (thisSig m)
+  arguments : Newobj.EachDecision (VerifierIn p rd) (taken m stack) m.params
+```
+
+<a id="Codicil.Calls.decideThis"></a>
+
+```lean
+/-- A condition on `this`, decided from verifier-assignable-to. -/
+@[instance_reducible] def decideThis {p : Program} {rd : Reading} {a sig : Option Ty}
+    {R : Ty → Ty → Prop} (d : Decides p rd (verifies rd) (a.map seen) sig)
+    (r : ∀ x t, Decidable (VerifierIn p rd (seen x) t) → Decidable (R x t)) :
+    Decidable (∀ x ∈ a, ∀ t ∈ sig, R x t) :=
+  onFound a fun ⟨x, hx⟩ => onFound sig fun ⟨t, ht⟩ => r x t (d ⟨seen x, mapped hx⟩ ⟨t, ht⟩)
+```
+
+<a id="Codicil.Calls.beforeLines"></a>
+
+```lean
+/-- The lines that read neither the method named nor the stack. -/
+def beforeLines (emb : Clause → D) (pre : Prefixed) (c : Caller Tok) {rest : Shape D}
+    (next : Rule D σ rest) : Rule D σ (beforeShape emb rest) :=
+  .test (emb .tailRet) (pre.tail = true → c.nextIsRet = true) <|
+  .test (emb .tailOutside)
+    (pre.tail = true → Exceptions.tailCallSource c.table c.address = true) <|
+  .note (emb .tailElse) <|
+  .note (emb .delegates) <|
+  next
 ```
 
 <a id="Codicil.Calls.methodLines"></a>
 
 ```lean
-/-- The lines about the method called through `callvirt`: the token refers to a
-method, the method takes a `this` pointer, it is accessible, and it does not
-return a managed pointer. The lines below may use the method and its `this`
-type. -/
-def methodLines (emb : Clause → D) (pointee : Ty → Option Ty) (callee : Option (Callee Ty))
-    {rest : Shape D} (next : Callee Ty → Ty → Rule D σ rest) :
-    Rule D σ (methodShape emb rest) :=
-  .bind (emb .method) callee fun m =>
-  .bind (emb .hasThis) m.this fun thisType =>
-  .test (emb .accessible) (m.accessible = true) <|
-  .test (emb .noByrefReturn) (NoByrefReturn pointee m) <|
-  next m thisType
+/-- The lines on the method named. The lines below may use it. -/
+def methodLines (emb : Clause → D) (p : Program) (rd : Reading) (pre : Prefixed)
+    (callee : Option Callee) (returns : Ty)
+    (d : ∀ m : {m // m ∈ callee}, pre.tail = true → Decidable (Holds p rd (.assign m.val.ret returns)))
+    {rest : Shape D} (next : {m // m ∈ callee} → Rule D σ rest) : Rule D σ (methodShape emb rest) :=
+  .bind (emb .method) callee.attach fun m =>
+  letI : ∀ _ : pre.tail = true, Decidable (Holds p rd (.assign m.val.ret returns)) := d m
+  .test (emb .global) (m.val.owner = none → m.val.takesThis = false) <|
+  .test (emb .accessible) (m.val.accessible = true) <|
+  .test (emb .address) (pre.readonly = true → m.val.isArrayAddress = true) <|
+  .test (emb .byrefReturn) (Ret.holdsAddress m.val.ret m.val.returnsByrefLike = false) <|
+  .test (emb .tailResult) (pre.tail = true → Holds p rd (.assign m.val.ret returns)) <|
+  next m
 ```
 
-<a id="Codicil.Calls.argsLine"></a>
+<a id="Codicil.Calls.stackLines"></a>
 
 ```lean
-/-- The line about the arguments: each is verifier-assignable-to the type of its
-parameter. -/
-def argsLine (emb : Clause → D) (VerifierAssignableTo : Ty → Ty → Prop)
-    [DecidableRel VerifierAssignableTo] (args params : List Ty) {rest : Shape D}
-    (next : Rule D σ rest) : Rule D σ (.test (emb .args) rest) :=
-  .test (emb .args) (Forall₂ VerifierAssignableTo args params) next
+/-- The lines on the values that a call of `m` takes from the stack. The lines below may use them.
+`argumentIsUninitThis`: some argument is an uninitialized `this`. -/
+def stackLines (emb : Clause → D) (p : Program) (rd : Reading) (pre : Prefixed) (m : Callee)
+    (stack : List Ty) (argumentIsUninitThis : Bool) {returns : Ty}
+    (d : Decisions p rd pre m returns stack) {rest : Shape D} (next : Popped → Rule D σ rest) :
+    Rule D σ (stackShape emb rest) :=
+  .bind (emb .stack) (pop m stack).attach fun ⟨q, hq⟩ =>
+  letI : ∀ _ : pre.constrained = none,
+      Decidable (∀ a ∈ q.this, ∀ t ∈ thisSig m, ThisCorrect p rd a t) := fun h =>
+    decideThis (R := ThisCorrect p rd) (a := q.this) (pop_this hq ▸ d.this h) fun _ _ e =>
+      @instDecidableOr _ _ e inferInstance
+  letI : ∀ _ : pre.constrained = none,
+      Decidable (∀ a ∈ q.this, ∀ t ∈ thisSig m, VerifierIn p rd (seen a) t) := fun h =>
+    decideThis (R := fun a t => VerifierIn p rd (seen a) t) (a := q.this) (pop_this hq ▸ d.this h)
+      fun _ _ e => e
+  letI : Decidable (Newobj.Each (Newobj.ArgumentCorrect p rd) q.args m.params) :=
+    Newobj.decideEach _ _ (Newobj.eachCorrect _ _ (pop_args hq ▸ d.arguments))
+  letI : Decidable (Newobj.Each (VerifierIn p rd) q.args m.params) :=
+    Newobj.decideEach _ _ (pop_args hq ▸ d.arguments)
+  .test (emb .initialized) (argumentIsUninitThis = false) <|
+  .test (emb .thisCorrect)
+    (pre.constrained = none → ∀ a ∈ q.this, ∀ t ∈ thisSig m, ThisCorrect p rd a t) <|
+  .test (emb .thisVerifiable)
+    (pre.constrained = none → ∀ a ∈ q.this, ∀ t ∈ thisSig m, VerifierIn p rd (seen a) t) <|
+  .test (emb .correct) (Newobj.Each (Newobj.ArgumentCorrect p rd) q.args m.params) <|
+  .test (emb .verifiable) (Newobj.Each (VerifierIn p rd) q.args m.params) <|
+  .test (emb .tailStack) (pre.tail = true → q.rest = []) <|
+  .test (emb .tailPointers)
+    (pre.tail = true → m.takesByrefLike = false ∧ q.taken.all (fun v => !pointer v) = true) <|
+  next q
 ```
 
-<a id="Codicil.Calls.noByrefReturnLine"></a>
+<a id="Codicil.Calls.resultLine"></a>
 
 ```lean
-/-- The line about the return type alone, for a rule that states the other
-conditions itself. -/
-def noByrefReturnLine (emb : Clause → D) (pointee : Ty → Option Ty) (m : Callee Ty)
-    {rest : Shape D} (next : Rule D σ rest) : Rule D σ (.test (emb .noByrefReturn) rest) :=
-  .test (emb .noByrefReturn) (NoByrefReturn pointee m) next
+/-- The last line. -/
+def resultLine (emb : Clause → D) (rd : Reading) (pre : Prefixed) (m : Callee) (s : State Ty)
+    (q : Popped) : Rule D (Succ Ty) (.done (emb .result)) :=
+  .done (emb .result) (after s q (pushed rd pre.readonly m.ret))
 ```
 
 ### `Codicil/Groups/Prefixes.lean`
@@ -6990,183 +7502,272 @@ def noByrefReturnLine (emb : Clause → D) (pointee : Ty → Option Ty) (m : Cal
 <a id="Codicil.Prefixes.Kind"></a>
 
 ```lean
-/-- The prefixes written so far. -/
+/-- The kind of a prefix, without its operand. -/
 inductive Kind where
-  | volatile | constrained
+  | constrained | no | readonly | tail | unaligned | volatile
   deriving DecidableEq, Repr
+```
+
+<a id="Codicil.Prefixes.kind"></a>
+
+```lean
+def kind : Prefix → Kind
+  | .constrained _ => .constrained
+  | .no _ => .no
+  | .readonly => .readonly
+  | .tail => .tail
+  | .unaligned _ => .unaligned
+  | .volatile => .volatile
+```
+
+<a id="Codicil.Prefixes.Check"></a>
+
+```lean
+/-- The checks that `no.` can name (§III.2.2). -/
+inductive Check where
+  | typecheck | rangecheck | nullcheck
+  deriving DecidableEq, Repr
+```
+
+<a id="Codicil.Prefixes.names"></a>
+
+```lean
+/-- The flags name the check: "0x01: typecheck", "0x02: rangecheck", "0x04: nullcheck". -/
+def names (flags : Nat) : Check → Bool
+  | .typecheck => flags.testBit 0
+  | .rangecheck => flags.testBit 1
+  | .nullcheck => flags.testBit 2
+```
+
+<a id="Codicil.Prefixes.CheckOn"></a>
+
+```lean
+/-- The instructions listed with a check. Of the list for typecheck none is in the slice
+(finding F-263). -/
+def CheckOn (f : Follower) : Check → Prop
+  | .typecheck => False
+  | .rangecheck => f = .stelem
+  | .nullcheck => f = .stfld ∨ f = .callvirt ∨ f = .stelem
+```
+
+<a id="Codicil.Prefixes.checkOn"></a>
+
+```lean
+/-- The executable form of `CheckOn`. -/
+def checkOn : Follower → Check → Bool
+  | .stelem, .rangecheck | .stelem, .nullcheck | .stfld, .nullcheck | .callvirt, .nullcheck => true
+  | _, _ => false
+```
+
+<a id="Codicil.Prefixes.MayPrecede"></a>
+
+```lean
+/-- The prefix may precede the instruction. For `no.`, each check that the flags name may be named on
+it (finding F-262). -/
+def MayPrecede (f : Follower) : Prefix → Prop
+  | .constrained _ | .readonly | .tail => f = .call ∨ f = .callvirt
+  | .no flags => ∀ c, names flags c = true → CheckOn f c
+  | .unaligned _ => f = .ldind ∨ f = .stind ∨ f = .stfld ∨ f = .ldobj
+  | .volatile => f = .ldind ∨ f = .stind ∨ f = .stfld ∨ f = .ldobj ∨ f = .ldsfld
+```
+
+<a id="Codicil.Prefixes.mayPrecede"></a>
+
+```lean
+/-- The executable form of `MayPrecede`. -/
+def mayPrecede (f : Follower) : Prefix → Bool
+  | .constrained _ | .readonly | .tail =>
+    match f with
+    | .call | .callvirt => true
+    | _ => false
+  | .no flags =>
+    [Check.typecheck, .rangecheck, .nullcheck].all fun c => !names flags c || checkOn f c
+  | .unaligned _ =>
+    match f with
+    | .ldind | .stind | .stfld | .ldobj => true
+    | _ => false
+  | .volatile =>
+    match f with
+    | .ldind | .stind | .stfld | .ldobj | .ldsfld => true
+    | _ => false
+```
+
+<a id="Codicil.Prefixes.count"></a>
+
+```lean
+/-- How many prefixes of a kind the list has. -/
+def count (k : Kind) (ps : List Prefix) : Nat := (ps.map kind).count k
+```
+
+<a id="Codicil.Prefixes.combined"></a>
+
+```lean
+/-- "The unaligned. and volatile. prefixes can be combined in either order." (§III.2.5, §III.2.6) -/
+def combined : Kind → Kind → Bool
+  | .unaligned, .volatile | .volatile, .unaligned => true
+  | _, _ => false
+```
+
+<a id="Codicil.Prefixes.Together"></a>
+
+```lean
+/-- Every two different prefixes of the list are two that can be combined. -/
+def Together (ps : List Prefix) : Prop :=
+  ∀ x ∈ ps, ∀ y ∈ ps, kind x ≠ kind y → combined (kind x) (kind y) = true
+```
+
+<a id="Codicil.Prefixes.resolves"></a>
+
+```lean
+/-- The operand of a `constrained.` prefix resolves to a type. -/
+def resolves (resolve : Nat → Option Ty) : Prefix → Bool
+  | .constrained t => (resolve t).isSome
+  | _ => true
+```
+
+<a id="Codicil.Prefixes.flagsDefined"></a>
+
+```lean
+/-- The flags of a `no.` prefix name one check or more, and nothing else: "The byte values can be
+OR-ed" (§III.2.2). -/
+def flagsDefined : Prefix → Bool
+  | .no flags => decide (1 ≤ flags ∧ flags ≤ 7)
+  | _ => true
+```
+
+<a id="Codicil.Prefixes.aligned"></a>
+
+```lean
+/-- "The value of alignment shall be 1, 2, or 4" (§III.2.5). -/
+def aligned : Prefix → Bool
+  | .unaligned a => decide (a = 1 ∨ a = 2 ∨ a = 4)
+  | _ => true
+```
+
+<a id="Codicil.Prefixes.Prefixed"></a>
+
+```lean
+/-- What the prefixes of an instruction tell the rule for it. -/
+structure Prefixed where
+  /-- `tail.` stands on it. -/
+  tail : Bool := false
+  /-- `none`: `constrained.` does not stand on it. `some none`: it does, and its operand names no type,
+  which is invalid. `some (some t)`: it does, and its operand names `t`. -/
+  constrained : Option (Option Ty) := none
+  /-- `readonly.` stands on it. -/
+  readonly : Bool := false
+  deriving DecidableEq
+```
+
+<a id="Codicil.Prefixes.Prefixed.thisType"></a>
+
+```lean
+/-- The type that the operand of `constrained.` names, if the prefix is there and names one. A
+condition that reads the type looks here; one that asks only whether the prefix is there reads
+`constrained`. -/
+abbrev Prefixed.thisType (pre : Prefixed) : Option Ty := pre.constrained.join
+```
+
+<a id="Codicil.Prefixes.record"></a>
+
+```lean
+/-- The record of a list, whether or not the conditions on the list hold. If a prefix is repeated,
+which is invalid, the first counts. `resolve`: what a type token names, if it names a type. -/
+def record (resolve : Nat → Option Ty) (ps : List Prefix) : Prefixed :=
+  { tail := ps.contains .tail
+    constrained := ps.findSome? fun
+      | .constrained t => some (resolve t)
+      | _ => none
+    readonly := ps.contains .readonly }
 ```
 
 <a id="Codicil.Prefixes.kindLines"></a>
 
 ```lean
-/-- The two lines for one prefix that is on the instruction: it stands on an
-instruction it may precede, and it appears only once. `permitted` says whether
-the instruction is one the prefix may precede, and `count` how many times the
-prefix appears. -/
-def kindLines (emb : Clause → D) (k : Kind) (permitted : Bool) (count : Nat) {rest : Shape D}
+/-- The two lines for one kind of prefix: every prefix of the kind may precede the instruction, and
+there is no more than one. -/
+def kindLines (emb : Clause → D) (k : Kind) (ps : List Prefix) (f : Follower) {rest : Shape D}
     (next : Rule D σ rest) : Rule D σ (kindShape emb k rest) :=
-  .test (emb (.permitted k)) (permitted = true) <|
-  .test (emb (.once k)) (count ≤ 1) <|
+  .test (emb (.permitted k)) (∀ q ∈ ps, kind q = k → mayPrecede f q = true) <|
+  .test (emb (.once k)) (count k ps ≤ 1) <|
   next
 ```
 
-<a id="Codicil.Prefixes.togetherLine"></a>
+<a id="Codicil.Prefixes.lines"></a>
 
 ```lean
-/-- The line for an instruction with two different prefixes. `combinable` says
-whether the standard says the two can be combined in the order they stand in. -/
-def togetherLine (emb : Clause → D) (combinable : Bool) {rest : Shape D}
-    (next : Rule D σ rest) : Rule D σ (.test (emb .together) rest) :=
-  .test (emb .together) (combinable = true) next
+/-- The lines on the list of prefixes `ps` that stands on an instruction of the family `f`, in front of
+any rule. `emb`: the caller's name for each clause; `resolve`: what a type token names. -/
+def lines (emb : Clause → D) (resolve : Nat → Option Ty) (ps : List Prefix) (f : Follower)
+    {rest : Shape D} (next : Rule D σ rest) : Rule D σ (linesShape emb rest) :=
+  kindLines emb .constrained ps f <|
+  kindLines emb .no ps f <|
+  kindLines emb .readonly ps f <|
+  kindLines emb .tail ps f <|
+  kindLines emb .unaligned ps f <|
+  kindLines emb .volatile ps f <|
+  .test (emb .together) (Together ps) <|
+  .test (emb .thisType) (∀ q ∈ ps, resolves resolve q = true) <|
+  .test (emb .flags) (∀ q ∈ ps, flagsDefined q = true) <|
+  .test (emb .alignment) (∀ q ∈ ps, aligned q = true) <|
+  .test (emb .noVerifiable) (∀ q ∈ ps, kind q ≠ .no) <|
+  .note (emb .transparent) <|
+  next
 ```
 
-<a id="Codicil.Prefixes.transparentLine"></a>
+<a id="Codicil.Prefixes.rule"></a>
 
 ```lean
-/-- The line for a prefix that leaves the stack transition as it is. -/
-def transparentLine (emb : Clause → D) {rest : Shape D} (next : Rule D σ rest) :
-    Rule D σ (.note (emb .transparent) rest) :=
-  .note (emb .transparent) next
+/-- The rule for the list alone: the lines, and then the record. -/
+def rule (resolve : Nat → Option Ty) (ps : List Prefix) (f : Follower) :
+    Rule Clause Prefixed shape :=
+  lines id resolve ps f <|
+  .done Clause.record (record resolve ps)
 ```
 
-### `Codicil/Instr.lean`
+### `Codicil/Slice.lean`
 
-<a id="Codicil.Prefix"></a>
+<a id="Codicil.Slice.Prefix"></a>
 
 ```lean
-/-- A prefix. `constrained.` carries its type token. -/
+/-- An instruction prefix (§III.2.1 to §III.2.6), with its operand as decoded. -/
 inductive Prefix where
-  | volatile
+  /-- `constrained. thisType` (§III.2.1). The operand is a metadata token. -/
   | constrained (thisType : Nat)
+  /-- `no.` (§III.2.2). The operand is an unsigned int8, the flags. -/
+  | no (flags : Nat)
+  /-- `readonly.` (§III.2.3). No operand. -/
+  | readonly
+  /-- `tail.` (§III.2.4). No operand. -/
+  | tail
+  /-- `unaligned. alignment` (§III.2.5). The operand is an unsigned int8. -/
+  | unaligned (alignment : Nat)
+  /-- `volatile.` (§III.2.6). No operand. -/
+  | volatile
   deriving DecidableEq, Repr
 ```
 
-<a id="Codicil.Op"></a>
+<a id="Codicil.Slice.Follower"></a>
 
 ```lean
-/-- The decoded instructions written so far. Short and long encodings decode to
-the same value: `ldloc.0`, `ldloc.s 0` and `ldloc 0` are all `ldloc 0`. The exception is
-`leave`, which keeps its form, since the form limits the offset. -/
-inductive Op where
-  | ldloc (index : Nat)
-  | call (token : Nat)
-  | callvirt (token : Nat)
-  | leave (form : Branches.OffsetForm) (offset : Int)
+/-- The family of the instruction that a list of prefixes stands on. Each name covers every
+form of its family: `ldarg` is `ldarg`, `ldarg.s` and `ldarg.0` to `ldarg.3`; `ldind` is
+every `ldind.*` of the slice; `stelem` is `stelem.ref`. -/
+inductive Follower where
+  -- loads and stores
+  | ldarg | ldarga | starg | ldloc | ldloca | stloc | ldcI4 | ldcI8 | ldnull | ldstr
+  | dup | pop | nop
+  -- numeric
+  | add | sub | mul | bitAnd | bitOr | bitXor | shl | ceq | conv
+  -- branches
+  | br | brfalse | brtrue | beq | bge | bgeUn | bgt | bgtUn | ble | bleUn | blt | bltUn
+  | bneUn | switch | ret | leave | throw | rethrow | endfilter | endfinally
+  -- objects
+  | box | initobj | isinst | ldflda | ldsfld | stfld | ldobj | ldind | stind | newarr
+  | newobj | stelem | ldtoken
+  -- calls
+  | call | callvirt
   deriving DecidableEq, Repr
-```
-
-<a id="Codicil.Instr"></a>
-
-```lean
-/-- An instruction with its prefixes. "An instruction having one or more prefixes
-introduces only one instruction that begins at the first byte of the first
-instruction prefix" (§III.1.7.1). -/
-structure Instr where
-  prefixes : List Prefix
-  op : Op
-  deriving DecidableEq, Repr
-```
-
-<a id="Codicil.Base"></a>
-
-```lean
-/-- What the prefix lines stand in front of: the operation's own rule, or, for a
-`callvirt` with a `constrained.` prefix, the rule for `constrained. callvirt`
-with the prefix's type token and the method token. -/
-inductive Base where
-  | plain (op : Op)
-  | constrainedCallvirt (thisType method : Nat)
-  deriving DecidableEq, Repr
-```
-
-<a id="Codicil.constrainedToken"></a>
-
-```lean
-/-- The type token of the last `constrained.` prefix, if there is one. -/
-def constrainedToken : List Prefix → Option Nat
-  | [] => none
-  | .constrained t :: rest => (constrainedToken rest).or (some t)
-  | .volatile :: rest => constrainedToken rest
-```
-
-<a id="Codicil.Instr.base"></a>
-
-```lean
-def Instr.base (i : Instr) : Base :=
-  match i.op, constrainedToken i.prefixes with
-  | .callvirt method, some thisType => .constrainedCallvirt thisType method
-  | op, _ => .plain op
-```
-
-<a id="Codicil.Op.volatileMayPrecede"></a>
-
-```lean
-/-- May `volatile.` precede the operation (§III.2.6)? None of the operations here is on the list
-of that section. Of the instructions with a rule, `ldind`, `stind`, `ldobj`, `stfld` and `ldsfld`
-are, and their rules are stated over the types of `Codicil/Types/`. -/
-def Op.volatileMayPrecede : Op → Bool
-  | .ldloc _ | .call _ | .callvirt _ | .leave _ _ => false
-```
-
-<a id="Codicil.Op.constrainedMayPrecede"></a>
-
-```lean
-/-- May `constrained.` precede the operation? Only `callvirt`, of the forms
-written so far. -/
-def Op.constrainedMayPrecede : Op → Bool
-  | .callvirt _ => true
-  | _ => false
-```
-
-<a id="Codicil.Prefix.isConstrained"></a>
-
-```lean
-def Prefix.isConstrained : Prefix → Bool
-  | .constrained _ => true
-  | .volatile => false
-```
-
-<a id="Codicil.Instr.volatiles"></a>
-
-```lean
-def Instr.volatiles (i : Instr) : Nat := i.prefixes.count .volatile
-```
-
-<a id="Codicil.Instr.constraineds"></a>
-
-```lean
-def Instr.constraineds (i : Instr) : Nat := i.prefixes.countP Prefix.isConstrained
-```
-
-<a id="Codicil.Instr.hasVolatile"></a>
-
-```lean
-def Instr.hasVolatile (i : Instr) : Bool := decide (0 < i.volatiles)
-```
-
-<a id="Codicil.Instr.hasConstrained"></a>
-
-```lean
-def Instr.hasConstrained (i : Instr) : Bool := decide (0 < i.constraineds)
-```
-
-<a id="Codicil.prefixRule"></a>
-
-```lean
-def prefixRule {σ : Type} (i : Instr) :
-    (v c : Bool) → {sh : Shape Clause} → Rule Clause σ sh → Rule Clause σ (prefixShape v c sh)
-  | false, false, _, r => r
-  | true, false, _, r =>
-    Prefixes.kindLines Clause.prefixes .volatile i.op.volatileMayPrecede i.volatiles <|
-    Prefixes.transparentLine Clause.prefixes r
-  | false, true, _, r =>
-    Prefixes.kindLines Clause.prefixes .constrained i.op.constrainedMayPrecede i.constraineds r
-  | true, true, _, r =>
-    Prefixes.kindLines Clause.prefixes .volatile i.op.volatileMayPrecede i.volatiles <|
-    Prefixes.kindLines Clause.prefixes .constrained i.op.constrainedMayPrecede i.constraineds <|
-    -- The standard says of no pair of the prefixes written so far that they can be combined.
-    Prefixes.togetherLine Clause.prefixes false <|
-    Prefixes.transparentLine Clause.prefixes r
 ```
 
 ### `Codicil/Stack.lean`

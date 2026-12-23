@@ -63,6 +63,7 @@ Found by following the rule's own references: [`Numeric.kindOf`](../definitions.
 Points raised against this rule that are not settled. Each is to be taken up when the rule is drafted again.
 
 - Whether an uninitialized this may be used here is not settled (finding F-140). The working choice follows the words "No operations can be performed" of §III.1.8.1.4, and what they except. The state carries no mark for such a value: the rule takes the mark as an input, which the judgment on a whole method, not written yet, is to supply.
+- What the prefixes on the instruction shall be is stated once, by the rule on the list of prefixes. Examples in `Codicil/Instr.lean` put its lines in front of this rule or of others like it. No definition does so for every family of the slice.
 
 ## Findings
 
