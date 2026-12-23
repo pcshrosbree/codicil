@@ -25,18 +25,20 @@ adopt. The questions for the maintainer are in Part 1. What was checked mechanic
   the format. They are called **the third drafts** here, and *worked rules* elsewhere. They have no more
   weight than either author's draft, and the reconciled rules replace them.
 - **How the drafts were written.** Both authors stayed within their sandboxes. The project's advisor
-  audited the records of both, and found no departure from that. Author 1 reports that, for the program of the
-  examples, it used a module that its instructions do not name. It also reports that decisions in the
-  examples rest on classical logic as a fallback, and that no example reaches the fallback. It reports two
+  audited the records of both, and found no departure from that. Author 1 reports a module that its
+  instructions do not name, for the program of the
+  examples. It also reports decisions in the examples that rest on classical logic as a fallback, and says that no
+  example reaches the fallback. It reports two
   things as not done: the special cases of a call of a constructor, and what the state would have to carry.
   Author 2 reports
   that nothing asked for was left unfinished.
 - **Kinds of difference.** A difference of *reading* is one where the two rules give different answers on
-  some input: one accepts and the other rejects, or both accept and push different types. A
+  some input: one accepts and the other rejects, or they give different types for the value pushed. A
   difference of *verdict* is one where both reject the same input, one as invalid and the other as
   unverifiable. A difference of *scope* is one where one draft states something that the other leaves
-  out. A difference of *form* changes no answer. The 35 differences are 12 of reading, 5 of verdict, 8 of
-  scope and 10 of form. A table at the end of Part 6 says where each is.
+  out. A difference of *form* changes no answer. How a difference that fits two kinds is counted is said with the
+  table at the end of Part 6. The 35 differences are 12 of reading, 5 of verdict, 8 of
+  scope and 10 of form. The same table says where each is.
 - **Findings.** Each question the text leaves open is a finding, with a number, the reading the library
   follows meanwhile (its *working choice*) and the other readings recorded for it. A *clause* is one
   condition of a rule, or one statement about it, such as `callvirt.pointer`. It cites the findings that
@@ -71,9 +73,8 @@ another rule. The last gives the record.
 Every condition is a test of its own, so the rule reports each one that fails.
 
 **In front of any rule.** The function `lines` puts these lines in front of the rule of any instruction.
-The lines are the same whichever prefixes are present: a line whose prefix is absent holds
-trivially. The third drafts had different lines for each set of prefixes, which would have been unwieldy for
-six prefixes.
+The shape and order of the lines are the same whichever prefixes are present: a line whose prefix is absent
+holds trivially. The third drafts had one shape for each set of prefixes, which would not have grown to six.
 
 **The record.** For `call` and `callvirt` the rule gives a record: whether `tail.`, `readonly.` and
 `constrained.` are there, and which type the operand of `constrained.` names. The two rules take the record
@@ -134,9 +135,11 @@ Part 4.
 
 ### Question N. The type of `this` for a method of a value type (finding F-268, with F-269)
 
-**The question.** A method reference names a value type `S` as its class. What type shall the `this`
-pointer have? For a method that is not virtual, the passages on the type of `this` agree on `S&`. For a
-virtual one they contradict each other. Whether `callvirt` may be used there at all is a separate question,
+**The question.** A method reference names a value type `S` as its class, and its signature does not state the type
+of `this`. What type does the signature then give to `this`? For a method that is not virtual, the passages on that
+type agree on `S&`. For a virtual one they contradict each other. A signature that states the type (an explicit
+`this`) takes precedence, by §I.8.6.1.5 and §II.15.2, item 3. That is finding F-288, and no part of this
+question. Whether `callvirt` may be used there at all is a separate question,
 finding F-018.
 
 **The text for boxed `S`,** where the method is virtual.
@@ -162,7 +165,10 @@ finding F-018.
   token used with the call instruction shall specify the value type itself as the class of the method."
   For a boxed instance and a method introduced on the value type: "unbox the instance and call the method
   directly using the value type as the class of the method."
-- §I.12.4.1.4, item 1: "For methods on value types, the this pointer is provided as a byref parameter".
+- §I.12.4.1.4, item 1: "For methods on value types, the this pointer is provided as a byref parameter; that is,
+  the value is a pointer (managed, &, or unmanaged, * or native int ) to the instance." This supports a signature
+  that gives a byref. It does not ask that every correct value on the stack be `S&` (question R has the `native int`
+  and the unmanaged pointer).
 - §II.13.3: "instance and virtual methods of value types shall be coded to expect a managed pointer (see
   Partition I) to an unboxed instance of the value type." Its Table II.2 gives "managed pointer to value
   type" for `call` and for `callvirt`. Its example calls a virtual method on the address of a local: `ldloca
@@ -196,9 +202,10 @@ F-018 described §I.8.6.1.5 as author 1 reads it.
 stack: invalid for author 1, accepted for author 2. With boxed `S`: the other way round. For the
 standard's own example, author 1's rule says invalid.
 
-**The options, and what each changes.**
+**The options, and what each changes.** Each says what type the signature gives to `this` where it does not state
+one.
 
-1. **By the class that the reference names.** If it is a value type `S`, `this` is `S&`, virtual or not.
+1. **By the class that the reference names.** If it is a value type `S`, the type is `S&`, virtual or not.
    A boxed value is passed where the reference names a base class or an interface. `S&` is accepted, and so
    is the standard's example. Boxed `S` is invalid.
 2. **The item of §I.8.6.1.5 as printed.** For a virtual method boxed `S` is accepted, and `S&` is
@@ -218,7 +225,8 @@ condition as one on "the instance reference". The note in the same section says 
 `this` is "not an instance reference". And §II.10.1.4 says "All value types shall be sealed", so there is
 no override that the condition could protect. **On this point the library goes against both drafts.**
 
-**Recommendation.** Option 1 (`S&`, virtual or not), with F-269 as the library has it. Options 1 and 2 each
+**Recommendation.** Option 1 (where the signature does not state the type of `this`, it gives `S&`, virtual or not),
+with F-269 as the library has it. Options 1 and 2 each
 accept what the
 other rejects, so no convention chooses between them. Most of the passages that speak of a call are for
 option 1, and §I.8.6.1.5 contradicts itself. Option 1 also agrees with the working choice of F-102, which
@@ -229,8 +237,9 @@ Request [OR-038](../../observations/requests/OR-038.md) has cases that separate 
 For `callvirt` the recommendation follows Table II.2, which gives "managed pointer to value type" in the row for
 `callvirt`, for a value type "Boxed or Unboxed". The sentence that `callvirt` shall not be used with unboxed value
 types stands in the same section. So the section does not say plainly what the sentence forbids: a method that
-belongs to a value type, or a `this` that points to one. Question N asks only for the type of `this`. Whether
-`callvirt` is permitted there is F-018. Under its working choice the rule has no condition on that, and an answer
+belongs to a value type, or a `this` that points to one. Question N asks only for the type that the signature gives to
+`this` where it does not state one. Whether `callvirt` is permitted there is F-018. Under its working choice
+the rule has no condition on that, and an answer
 to N does not settle it.
 
 **In the library meanwhile.** Option 1, for `call` and for `callvirt`. It stands until the maintainer
@@ -290,8 +299,10 @@ agrees with the working choice. Request [OR-039](../../observations/requests/OR-
 
 **In the library meanwhile.** Option 1. It stands until the maintainer decides and the cases have been
 observed. The clause `byrefReturn` of both rules cites F-023. The rules still say what the call pushes: after
-`readonly.`, a controlled-mutability pointer. Under the working choice of F-032 it points to the
-element type itself, and not to the reduced form of that type, as in author 2's draft. Examples in
+`readonly.`, a controlled-mutability pointer. Under the working choice of F-032 its element stays as the
+signature gives it, and author 2's draft does the same. The other readings of F-032 apply to the element the
+calculation that gives the verification type of an ordinary managed pointer, and author 1's draft does that: for
+`bool` the element is then `int8`. Examples in
 `Codicil/Families/Call.lean` check both cases and the type
 pushed.
 
@@ -333,7 +344,10 @@ maintainer in full.**
 **What each draft says.** Author 1: an argument is correct if it is verifier-assignable-to the
 parameter's type, or if it is a `native int` or an unmanaged pointer and the parameter is a managed pointer.
 The second is unverifiable. Any other is invalid. Author 2: a mismatch is invalid where the kinds of the
-two types do not fit, as the categories of Table III.9 have them, and unverifiable otherwise. The third
+two types do not fit, and unverifiable where they do. The kinds are drawn from the columns of Table III.9: `int32`;
+`native int`, with the unmanaged pointers and the method pointers; managed pointer; and object reference. Any other
+type is a kind of its own. Two types of one kind fit. So do an `int32` and a `native int`, either way, and a
+`native int` for a managed pointer, but not the reverse. The third
 drafts: every mismatch is unverifiable. Each says the same of `this` as of an argument.
 
 **Inputs on which they differ.**
@@ -348,11 +362,13 @@ drafts: every mismatch is unverifiable. Each says the same of `this` as of an ar
 **The options, and what each changes.** Options 1 and 2 reject the same calls, and differ only in the
 verdict. Option 3 also rejects a few calls that the others accept.
 
-1. Invalid, but for the one case that the Correctness paragraphs name. This is the reading that both
+1. Invalid, but for a `native int` or an unmanaged pointer where the parameter is a managed pointer. That is correct,
+   and unverifiable. The Correctness paragraphs name the `native int`. This is the reading that both
    authors of the batch `loads-stores` gave the sentence of `starg`, and the working choice of F-109.
 2. Unverifiable always. This was the working choice of F-001 until this batch.
-3. Invalid where the categories of Table III.9 do not fit, and unverifiable otherwise. Author 2's rule
-   compares the categories of every argument, also of one that is verifier-assignable-to its parameter. Suppose
+3. Invalid where the kinds of the two types do not fit, as author 2's draft has them, and a mismatch that fits is
+   unverifiable. Author 2's rule
+   compares the kinds for every argument, also for one that is verifier-assignable-to its parameter. Suppose
    that the constraint of a generic parameter `T` is another generic parameter `U`. This option rejects a boxed
    `T` for a parameter of type `U` (F-040). The same holds of a constraint such as `int8`, if there may be one
    (F-031). Part 4 has the first case.
@@ -373,12 +389,15 @@ fact that neither paragraph says by what relation "the correct number and type" 
 the six types that the CLI tracks (§III.1.5) and on a table that is informative.
 
 The passages on an unmanaged pointer name a second pair that is correct and not verifiable: an unmanaged pointer
-for a managed pointer. Option 1 takes the pair so. By option 2 it is unverifiable like every mismatch. The words
+for a managed pointer. Options 1 and 3 take the pair as they take a `native int` for a managed pointer. By
+option 2 it is unverifiable like
+every mismatch. The words
 "The reverse, however, is not permitted" say nothing of verification. They speak against option 2, by which no
 mismatch is invalid, and for options 1 and 3, by which some are. But they are about one pair, and do not say which
 other mismatches are invalid.
 
-**Recommendation.** Option 1 (invalid, but for the case named), and that F-001 and F-109 be ruled on
+**Recommendation.** Option 1 (invalid, but for a `native int` or an unmanaged pointer where the parameter is a managed
+pointer), and that F-001 and F-109 be ruled on
 together. Three parallel sentences are
 then read one way. The advisor read the passages independently and agrees. A null is allowed where a
 reference type is asked for. §III.1.8.1.2.1 says of such a place that "a value of null type is also
@@ -401,7 +420,7 @@ agreed that the choices may change with the rules, if this page says so.
 | Finding | The working choice before | The working choice now | What changes |
 |---|---|---|---|
 | **F-001**, a wrong argument or `this` | The call is unverifiable, always. | It is invalid, but for a `native int` or an unmanaged pointer where a managed pointer is asked for (question R). | Unverifiable becomes invalid. No call is accepted or rejected otherwise. |
-| **F-018**, `callvirt` and value types | No condition about value types. `this` has the type that §I.8.6.1.5 gives: `S&` for a method that is not virtual, boxed `S` for one that is. | There is still no condition about value types. The type of `this` is now the question of F-268: `S&`, whether or not the method is virtual. | For a virtual method of `S`, `callvirt` with `S&` is accepted, and with boxed `S` rejected. Before, it was the other way round. |
+| **F-018**, `callvirt` and value types | No condition about value types. `this` has the type that §I.8.6.1.5 gives: `S&` for a method that is not virtual, boxed `S` for one that is. | There is still no condition about value types. The type that the signature gives to `this`, where it does not state one, is now the question of F-268: `S&`, whether or not the method is virtual. | For a virtual method of `S`, `callvirt` with `S&` is accepted, and with boxed `S` rejected. Before, it was the other way round. |
 | **F-024**, the pointer after `constrained.` | It points to the very type that the prefix names. | The two pointer types are pointer-element-compatible-with each other (§I.8.7.2): the types have the same verification type. | An `int32&` with `constrained. unsigned int32` is accepted. Before, it was unverifiable. |
 
 For F-024 both authors answered alike, against the third draft. Two requests were written while the
@@ -551,8 +570,22 @@ that the text allows. F-026 records the doubt.
 | the same | rows 2 to 7 and 9 to 11 | | | | 9 |
 | **All** | **35** | **12** | **5** | **8** | **10** |
 
-Row 8 of Part 6 is about where the conditions are written, and is not counted. Nor are the points of Parts 3 and 5
-on which the two drafts do not differ.
+How they are counted:
+
+- **Scope before reading and verdict.** Where one draft has a condition on a fact that the other draft's rule does not
+  take as an input, the difference is of scope. It is counted so although the first may then reject what the other
+  accepts, or give another verdict. The marks for an uninitialized `this` are an example. Where the other rule does
+  take the facts in, and answers without the condition, the difference is of reading. An example is `call` of an
+  instance method of an interface: author 1's rule reads the class of the method, and has no condition on it.
+- **The type pushed.** The types that the two rules give for the value pushed are compared also where a rule rejects
+  the call. So the element of the pointer pushed after `readonly.` is a difference of its own under question Q,
+  although author 1's rule rejects every such call.
+- **Form.** Rows 2 and 3 of Part 6 are counted, because the two drafts put a condition in different rules: the rule on
+  the list of prefixes, or the rules for the calls. So the rules take different inputs, and a failure is reported by
+  another rule. Row 8 is not counted: in both drafts the rules for the calls have these conditions, and only
+  the text is
+  written once or twice.
+- The points of Parts 3 and 5 on which the two drafts do not differ are not counted.
 
 ## Part 7. The findings
 

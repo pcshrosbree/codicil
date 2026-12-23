@@ -102,8 +102,9 @@ transition diagrams name the operands without typing them.
   informative text is not used to make code invalid. The question awaits the maintainer's decision
   ([`differences/calls-prefixes.md`](differences/calls-prefixes.md), question R).
 - After `constrained.`, a value in the place of `this` that is no managed pointer makes the call
-  invalid: the Description names the type. A managed pointer to another type makes it
-  unverifiable. This is finding F-025. The clauses are `callvirt.pointer` and `callvirt.pointsTo`.
+  invalid: the Description names the type. This is finding F-025, and the clause is `callvirt.pointer`. A managed
+  pointer to a type with another verification type makes it unverifiable. That the types are compared by their
+  verification types is finding F-024, and the clause is `callvirt.pointsTo`.
 - `ldind` is a place where the rules state less than the first sentence of C-1 would allow
   (finding F-027): its rule has no clause of validity for "in a manner consistent with the type of the
   pointer". The two authors who drafted that rule each made the sentence a condition of

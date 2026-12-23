@@ -117,10 +117,14 @@ def FindingId.info : FindingId → Finding
               and never invalid. This was the working choice of this finding before the batch that \
               wrote these rules."
             effect := .verdictOnly }
-        , { reading := "Author 2's: the call is invalid where the two types are of different kinds, \
-              as the categories of Table III.9 have them, such as an int64 for an int32. Where the \
-              kinds are the same and the types are not related, such as an object of another class, \
-              it is unverifiable. The kinds are compared for every argument, also for one that is \
+        , { reading := "Author 2's: the call is invalid where the kinds of the two types do not fit, \
+              such as an int64 for an int32. Where they fit and the types are not related, it is \
+              unverifiable, such as an object of another class, or a native int for a managed pointer. \
+              The kinds are drawn from the columns of Table III.9: int32; native int, with the \
+              unmanaged pointers and the method pointers; managed pointer; and object reference. Any \
+              other type is a kind of its own. Two types of one kind fit. So do an int32 and a native \
+              int, either way, and a native int for a managed pointer, but not the reverse. The kinds \
+              are compared for every argument, also for one that is \
               verifier-assignable-to its parameter. So this reading rejects a boxed generic \
               parameter for a parameter whose type is its constraint, where the constraint is no \
               type of objects: itself a generic parameter (finding F-040), or a type such as int8, if \
@@ -722,8 +726,10 @@ def FindingId.info : FindingId → Finding
       convention := some .C2
       alternatives :=
         [ { reading := "A typed reference is accepted for a method that is declared on the typed \
-              reference type itself, since nothing is boxed then. The type itself is compared with the class that the method \
-              belongs to, and the two are the same."
+              reference type itself. Nothing is boxed then, and the type itself is compared with the \
+              class that the method belongs to: the two are the same. The reading goes no further. A \
+              method of an interface or of System.Object that the type implements would need the \
+              boxed form to be compared, and there is none."
             effect := .acceptsMore }
         , { reading := "The use of a typed reference is not defined either, and is invalid. This is \
               author 2's verdict, and was the working choice when these rules were first reconciled."

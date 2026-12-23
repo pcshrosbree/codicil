@@ -144,9 +144,10 @@ The rules for the numeric instructions and for the instructions on objects and a
 marks of the same kind, for the operands that may be an uninitialized `this`. The rule for
 `newobj` also takes the second fact of the table as input, for a delegate made by `ldftn`: whether the target is
 argument 0 and the method neither stores to argument 0 nor takes its address. The rules for `call` and
-`callvirt` take two marks, for an argument and for the `this` pointer, that say whether it is an uninitialized
-`this`. The rule for `call` also takes the second fact of the table as input: whether the `this` pointer is the result
-of `ldarg.0`, and whether the method stores to argument 0 or takes its address.
+`callvirt` take two marks: whether any argument is an uninitialized `this`, and whether the `this` pointer is one. The
+rule for `call` also takes the second fact of the table as input: whether the `this` pointer is the result of
+`ldarg.s 0`, `ldarg 0` or `ldarg.0`. Apart from that it takes a fact about the whole calling method, which section 3.3
+lists: whether its body stores to argument 0 or takes its address.
 
 The judgment on a whole method, which is not written yet, is to supply them. What these
 instructions may do with an uninitialized `this` stays open under a working choice, by the
