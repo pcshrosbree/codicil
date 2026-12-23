@@ -123,8 +123,50 @@ these authors are given name one, F-013: the definitions on types say that it is
 question about what the prefix `constrained.` does with a reference type. They do not
 give its working choice. The rules reconciled from these authors' drafts have replaced those worked
 rules ([the differences](differences/calls-prefixes.md), Part 8).
+
+The authors of the batch `ldloc` write the rule for `ldloc` itself, which until then is
+the worked example and one reader's. This batch is prepared and has not been run. Its
+folder differs from the others in three ways, so that what the library has written about
+`ldloc`, and since the batch `loads-stores` about the other loads and stores, does not
+reach these authors:
+
+- It does not hold the worked rule for `ldloc`. The example is the rule for `ldstr`,
+  copied into one file with the two findings recorded for it, one of which a clause
+  cites, and a place that its last clause cites
+  ([`authoring/ldloc/Ldstr.lean`](../authoring/ldloc/Ldstr.lean)).
+- Its format page is the page as the authors of `loads-stores` had it, with that example
+  in place of `ldloc`, and with a made-up rule, which is not a rule of the standard, to
+  show a lookup ([`authoring/ldloc/FORMAT.md`](../authoring/ldloc/FORMAT.md)).
+- Its Lean files are the files as the authors of `loads-stores` were given them, at the
+  commit the manifest names, and not as they are now. Since then the library has
+  recorded, with the findings of the definitions on types, what the rules for the other
+  loads and stores cite and push. The draft is carried over to the present definitions
+  when it is reconciled.
+
+The folder holds neither the definitions on exception handling nor the module of names.
+
+What these authors do see of the matter comes with the files of that commit. The authors
+of `loads-stores` saw the same, and the worked rule for `ldloc` besides, which these
+authors do not.
+
+- The files that give the form use §III.3.43 as an example of how a place is written,
+  and F-006 as an example of how a finding is numbered, without saying what the finding
+  is about. One of them names "the type of a local" as an example of a value that a rule
+  looks up.
+- The definitions on types are given whole, as to every batch of rules. They, their laws
+  and their findings read what the standard says of types, and some of that is said of
+  loads and stores. They say that a load from an argument or a local puts the
+  intermediate type of the declared type on the stack, with the Verifiability paragraphs
+  of §III.3.38 and §III.3.43 as their source. They say what that type is for an unmanaged
+  pointer type under each reading of F-011, a finding they name together with the module
+  that states it, and that for `float32` and `float64` it is F and not `float64`
+  (F-042). Two more of their findings touch neighbouring instructions: F-031 reads the
+  sentence of §III.3.45, the section of `ldnull`, on what the null type is assignable
+  to, and F-051 quotes what §III.3.20 and §III.1.6 say of an implicit `starg`.
+
 [`scripts/author_copy.py`](../scripts/author_copy.py) builds the folder from the
-manifest and writes a record of every file in it with its SHA-256.
+manifest and writes a record of every file in it with its SHA-256. A line of the manifest
+may name a file as it was at a commit.
 
 ### One prompt
 

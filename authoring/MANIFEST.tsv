@@ -3,37 +3,37 @@
 # for a source document its SHA-256 as given in SOURCES.md.
 # The copy holds these files, the batch's brief as BRIEF.md, and an empty Draft
 # folder. It holds nothing else.
-# This is the list for the batch calls-prefixes. To the list of the batch branches it
-# adds Codicil/Slice.lean, the names of the six prefixes and of the families of the
-# first slice. The list of branches is this file at commit 1634ecf: to the list of the
-# batches loads-stores, numeric and objects it added the shared definitions on
-# exception handling (Codicil/Exceptions/), whole; docs/process.md, section 2, says
-# what the authors see in them. The list of those three batches is this file at commit
-# a827d44. The batch before them, relations-decide, had that list and
-# Codicil/Augments.lean as well, which the definitions on types then imported; its list
-# is this file at commit 1bb2b15.
+# This is the list for the batch ldloc, which writes the rule for one family. An entry
+# COMMIT:PATH is the file as it was at that commit. The Lean files of the library are
+# given as the authors of the batch loads-stores were given them, at commit 1eba820:
+# what the library has written since then about the loads and stores does not reach the
+# authors of ldloc. The worked example is not the rule for ldloc, which these authors
+# write, but the rule for ldstr, copied into one file (authoring/ldloc/Ldstr.lean), and
+# the format page is the page of commit 1eba820 with that example in place of ldloc
+# (authoring/ldloc/FORMAT.md). docs/process.md, section 2, says more.
+# The list before this one, for the batch calls-prefixes, is this file at commit 2cca2e0.
+# To the list of the batch branches it added Codicil/Slice.lean. The list of branches is
+# this file at commit 1634ecf: to the list of the batches loads-stores, numeric and
+# objects it added the shared definitions on exception handling (Codicil/Exceptions/),
+# whole. The list of those three batches is this file at commit a827d44. The batch
+# before them, relations-decide, had that list and Codicil/Augments.lean as well, which
+# the definitions on types then imported; its list is this file at commit 1bb2b15.
 # from	to	sha256
 lean-toolchain	lean-toolchain
 authoring/lakefile.toml	lakefile.toml
-authoring/FORMAT.md	FORMAT.md
-authoring/Codicil.lean	Codicil.lean
-Codicil/Source.lean	Codicil/Source.lean
-Codicil/Tree.lean	Codicil/Tree.lean
-Codicil/State.lean	Codicil/State.lean
-Codicil/Family.lean	Codicil/Family.lean
-Codicil/Families/Ldloc.lean	Codicil/Families/Ldloc.lean
-Codicil/Types/Findings.lean	Codicil/Types/Findings.lean
-Codicil/Types/Types.lean	Codicil/Types/Types.lean
-Codicil/Types/Functions.lean	Codicil/Types/Functions.lean
-Codicil/Types/Relations.lean	Codicil/Types/Relations.lean
-Codicil/Types/Merge.lean	Codicil/Types/Merge.lean
-Codicil/Types/Laws.lean	Codicil/Types/Laws.lean
-Codicil/Exceptions/Findings.lean	Codicil/Exceptions/Findings.lean
-Codicil/Exceptions/Table.lean	Codicil/Exceptions/Table.lean
-Codicil/Exceptions/Regions.lean	Codicil/Exceptions/Regions.lean
-Codicil/Exceptions/WellFormed.lean	Codicil/Exceptions/WellFormed.lean
-Codicil/Exceptions/Flow.lean	Codicil/Exceptions/Flow.lean
-Codicil/Slice.lean	Codicil/Slice.lean
+authoring/ldloc/FORMAT.md	FORMAT.md
+authoring/ldloc/Codicil.lean	Codicil.lean
+1eba82060820c4ab87e212795a12aae45189cced:Codicil/Source.lean	Codicil/Source.lean
+1eba82060820c4ab87e212795a12aae45189cced:Codicil/Tree.lean	Codicil/Tree.lean
+1eba82060820c4ab87e212795a12aae45189cced:Codicil/State.lean	Codicil/State.lean
+1eba82060820c4ab87e212795a12aae45189cced:Codicil/Family.lean	Codicil/Family.lean
+authoring/ldloc/Ldstr.lean	Codicil/Families/Ldstr.lean
+1eba82060820c4ab87e212795a12aae45189cced:Codicil/Types/Findings.lean	Codicil/Types/Findings.lean
+1eba82060820c4ab87e212795a12aae45189cced:Codicil/Types/Types.lean	Codicil/Types/Types.lean
+1eba82060820c4ab87e212795a12aae45189cced:Codicil/Types/Functions.lean	Codicil/Types/Functions.lean
+1eba82060820c4ab87e212795a12aae45189cced:Codicil/Types/Relations.lean	Codicil/Types/Relations.lean
+1eba82060820c4ab87e212795a12aae45189cced:Codicil/Types/Merge.lean	Codicil/Types/Merge.lean
+1eba82060820c4ab87e212795a12aae45189cced:Codicil/Types/Laws.lean	Codicil/Types/Laws.lean
 sources/ECMA-335_6th_edition_june_2012.pdf	sources/ECMA-335_6th_edition_june_2012.pdf	8c1decf6d482f020776a12dd601537e024d5d5f30df130a3ea3bbf3c51adb1d6
 sources/ECMA-335_6th_edition_june_2012.layout.txt	sources/ECMA-335_6th_edition_june_2012.layout.txt	a1b789e9851d38300fd52b68c0261f57d8cec17a9cc597a8b6ffcfeb2da032da
 sources/Ecma-335-Augments@1da9846aeb98.md	sources/Ecma-335-Augments@1da9846aeb98.md	a3442394aa411b1c3fd8bf384cabd13c25b0144e81ac2cf6349f734324d5fe96
