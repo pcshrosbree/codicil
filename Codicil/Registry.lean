@@ -92,6 +92,49 @@ def distinct {α : Type} [DecidableEq α] : List α → Bool
   | [] => true
   | x :: xs => !xs.contains x && distinct xs
 
+/-- No element of the first list is in the second. -/
+def apart {α : Type} [DecidableEq α] (a b : List α) : Bool := a.all fun x => !b.contains x
+
+/-- Each list has no repeated element, and no two of the lists share one. -/
+def distinctParts {α : Type} [DecidableEq α] : List (List α) → Bool
+  | [] => true
+  | p :: ps => distinct p && ps.all (apart p) && distinctParts ps
+
+theorem distinct_append {α : Type} [DecidableEq α] (a b : List α) :
+    distinct (a ++ b) = (distinct a && apart a b && distinct b) := by
+  induction a with
+  | nil => simp [distinct, apart]
+  | cons x a ih =>
+    simp only [List.cons_append, distinct, ih, apart, List.all_cons, List.contains_append,
+      Bool.not_or]
+    cases a.contains x <;> cases b.contains x <;> cases distinct a <;> simp
+
+theorem all_both {α : Type} (p : List α) (f g : α → Bool) :
+    (p.all fun x => f x && g x) = (p.all f && p.all g) := by
+  induction p with
+  | nil => rfl
+  | cons x p ih =>
+    simp only [List.all_cons, ih]
+    cases f x <;> cases g x <;> cases p.all f <;> simp
+
+theorem apart_flatten {α : Type} [DecidableEq α] (p : List α) (ps : List (List α)) :
+    apart p ps.flatten = ps.all (apart p) := by
+  induction ps with
+  | nil => simp [apart]
+  | cons q ps ih =>
+    simp only [List.flatten_cons, List.all_cons, ← ih, apart, List.contains_append, Bool.not_or,
+      all_both]
+
+/-- Lists put end to end have no repeated element exactly when each has none and no two of
+them share one. So a list made of parts is checked part by part and pair by pair, and not
+as one list. -/
+theorem distinct_flatten {α : Type} [DecidableEq α] (parts : List (List α)) :
+    distinct parts.flatten = distinctParts parts := by
+  induction parts with
+  | nil => rfl
+  | cons p ps ih =>
+    simp only [List.flatten_cons, distinct_append, apart_flatten, ih, distinctParts]
+
 /-! ## The whole from its parts
 
 The clauses of the library are those of the rule on the list of prefixes and of each family
@@ -1114,6 +1157,24 @@ theorem citing_any_of_part {p : Citing → Bool} {part : List Definition} (hp : 
   obtain ⟨d, hd, e⟩ := List.any_eq_true.1 h
   exact .inr (List.any_eq_true.2 ⟨d, List.mem_flatten.2 ⟨part, hp, hd⟩, e⟩)
 
+/-- Looking for something that cites the sources, among the families and groups and then
+part by part among the definitions, is looking through all of them. A check that uses this
+form looks through no list longer than one part. -/
+theorem citing_any_eq (p : Citing → Bool) :
+    citing.any p
+      = (citingRules.any p || definitionParts.any fun part => part.any fun d => p d.citing) := by
+  simp only [citing, definitions, List.any_append, List.any_map, List.any_flatten]
+  rfl
+
+/-- The names of the things that cite the sources: those of the families and groups, and
+those of the definitions of each part. -/
+def citingNameParts : List (List String) :=
+  citingRules.map (·.name) :: definitionParts.map fun part => part.map fun d => d.citing.name
+
+theorem citing_names_eq : citing.map (·.name) = citingNameParts.flatten := by
+  simp only [citing, definitions, citingNameParts, List.map_append, List.map_map,
+    List.map_flatten, List.flatten_cons, Function.comp_def]
+
 /-- The sections of the standard it cites. -/
 def Citing.sections (u : Citing) : List (Partition × List Nat) :=
   u.places.filterMap fun
@@ -1631,9 +1692,11 @@ theorem branch_notes_listed : ∀ n ∈ branchAugmentNotes.flatten, n ∈ augmen
   simp only [augmentNotes, augmentNoteParts, List.flatten_append, List.mem_append]
   exact .inl (.inr h)
 
-set_option maxRecDepth 1024 in
-/-- No two of the things that cite the sources share a name, so a note names one. -/
-theorem citing_names_distinct : distinct (citing.map (·.name)) = true := by decide
+/-- No two of the things that cite the sources share a name, so a note names one. Checked
+part by part and pair by pair (`distinct_flatten`). -/
+theorem citing_names_distinct : distinct (citing.map (·.name)) = true := by
+  rw [citing_names_eq, distinct_flatten]
+  decide
 
 /-- No family or group overlooks an amendment. -/
 theorem rules_overlook_nothing :
@@ -1659,7 +1722,6 @@ that the note gives a reason; whether the reason is a good one is for a reader. 
 theorem no_augment_overlooked : (citing.all fun u => u.overlooked.isEmpty) = true :=
   citing_all_of _ rules_overlook_nothing definitions_overlook_nothing
 
-set_option maxRecDepth 1024 in
 /-- Every note is for something that exists and a heading that exists, and is
 needed: the heading touches a section it cites, and it does not cite the
 heading. -/
@@ -1674,19 +1736,19 @@ theorem augment_notes_needed :
   refine ⟨⟨⟨⟨⟨?_, ?_⟩, ?_⟩, ?_⟩, ?_⟩, ?_⟩
   · refine all_flatten_of typeAugmentNotes _ fun part h => ?_
     simp only [typeAugmentNotes, List.mem_cons, List.not_mem_nil, or_false] at h
-    rcases h with rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> decide
+    rcases h with rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> (simp only [citing_any_eq]; decide)
   · refine all_flatten_of loadStoreAugmentNotes _ fun part h => ?_
     simp only [loadStoreAugmentNotes, List.mem_cons, List.not_mem_nil, or_false] at h
-    rcases h with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> decide
+    rcases h with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> (simp only [citing_any_eq]; decide)
   · refine all_flatten_of numericAugmentNotes _ fun part h => ?_
     simp only [numericAugmentNotes, List.mem_cons, List.not_mem_nil, or_false] at h
-    rcases h with rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> decide
+    rcases h with rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> (simp only [citing_any_eq]; decide)
   · refine all_flatten_of objectsAugmentNotes _ fun part h => ?_
     simp only [objectsAugmentNotes, List.mem_cons, List.not_mem_nil, or_false] at h
-    rcases h with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> decide
+    rcases h with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> (simp only [citing_any_eq]; decide)
   · refine all_flatten_of branchAugmentNotes _ fun part h => ?_
     simp only [branchAugmentNotes, List.mem_cons, List.not_mem_nil, or_false] at h
-    rcases h with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> decide
+    rcases h with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> (simp only [citing_any_eq]; decide)
   · refine all_flatten_of callAugmentNotes _ fun part h => ?_
     simp only [callAugmentNotes, List.mem_cons, List.not_mem_nil, or_false] at h
     rcases h with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>

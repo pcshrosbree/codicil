@@ -5713,7 +5713,7 @@ theorem store_keeps_iff (p : Program) (ss ts : StackState) :
 
 **With.** `Method.stackMerge_upper`, `Method.store_upper`, `Method.merge_upper_of_result`, `Method.NoManagedBase`, `Method.directBase_not_managed`, `Method.closest_not_managed`.
 
-**Defines.** what was stored and what arrives are each verifier-assignable-to the merge of the two, for types, for stack states and for what is stored, in a program in which no class or delegate is declared to extend a managed pointer.
+**Defines.** what was stored and what arrives are each verifier-assignable-to the merge of the two, for types, for stack states and for what is stored, in a program in which no class or delegate is declared to extend a managed pointer; for one merge, in any program, it is enough that the result is one of the two types or is not a managed pointer.
 
 **Written from.**
 
@@ -5734,14 +5734,15 @@ theorem merge_upper (hp : NoManagedBase p) {s t u : Ty} (m : Merge p s t u) :
   -- proved in the file
 
 /-- The stored stack state and the arriving one are each below the merged one, slot by slot,
-under the same condition on the program. -/
+in a program in which no class or delegate is declared to extend a managed pointer. -/
 theorem stackMerge_upper (hp : NoManagedBase p) {ss ts us : StackState}
     (m : StackMerge p ss ts us) : StackLE p ss us ∧ StackLE p ts us
   -- proved in the file
 
 /-- An arrival keeps the stored state or widens it: the state stored before and the arriving
 one are each below the state "stored to replace the existing stack state for the CIL
-instruction" (§III.1.8.1.3), under the same condition on the program. -/
+instruction" (§III.1.8.1.3), in a program in which no class or delegate is declared to
+extend a managed pointer. -/
 theorem store_upper (hp : NoManagedBase p) {ss ts us : StackState}
     (m : Store p (some ss) ts us) : StackLE p ss us ∧ StackLE p ts us
   -- proved in the file
@@ -5766,8 +5767,8 @@ theorem directBase_not_managed (hp : NoManagedBase p) {t u : Ty} (e : directBase
     managed Reading.working u = false
   -- proved in the file
 
-/-- In such a program, the closest common supertype of two object types is not a managed
-pointer. -/
+/-- In a program in which no class or delegate is declared to extend a managed pointer, the
+closest common supertype of two object types is not a managed pointer. -/
 theorem closest_not_managed (hp : NoManagedBase p) {s t u : Ty} (o : ObjectType s)
     (c : Closest p s t u) : managed Reading.working u = false
   -- proved in the file
@@ -5998,7 +5999,7 @@ theorem storeAll_iff (old : Option StackState) (arrivals : List StackState)
 
 **With.** `Method.storeAll_keeps`, `Method.storeAll_keeps_iff`.
 
-**Defines.** in a program in which no class or delegate is declared to extend a managed pointer, every arrival is below the state stored at the end, slot by slot, and a list of arrivals ends with the state stored before it exactly when each arrival is below that state.
+**Defines.** in a program in which no class or delegate is declared to extend a managed pointer, every arrival is below the state stored at the end, slot by slot, and a list of arrivals ends with the state stored before it exactly when each arrival is below that state; that arrivals each below the stored state leave it as it is holds in every program.
 
 **Written from.**
 
@@ -6158,7 +6159,7 @@ theorem least_orders_agree {α : Type} {le : α → α → Prop}
 
 **With.** `Method.onTree_merge`, `Method.onTree_above`, `Method.OnTree`, `Method.OnTree.isClass`, `Method.OnTree.line`, `Method.line_unique`, `Method.line_head`, `Method.line_directBase`, `Method.firstCommon_exists`, `Method.firstCommon_least`, `Method.Orders.classes_onTree`.
 
-**Defines.** for class types whose chains of base classes end at System.Object, in a program whose declared interfaces are interface types: two always merge, and if three arrivals merge in one order they merge with the last two exchanged, to states that are each below the other.
+**Defines.** for class types whose chains of base classes end at System.Object, in a program whose declared interfaces are interface types: two always merge, and if three arrivals merge in one order they merge with the last two exchanged, to states that are each below the other; one lemma speaks of a type that is not a managed pointer (finding F-032).
 
 **Written from.**
 
@@ -6166,7 +6167,7 @@ theorem least_orders_agree {α : Type} {le : α → α → Prop}
 - §I.8.9.9, paragraph 1 ("The graph of the inherits-relation shall form a singly rooted tree with System.Object at the base") ([§I.8.9.9](by-section.md#I.8.9.9))
 - §I.8.9.11, paragraph 1 ("Object types form a single inheritance tree; interface types do not") ([§I.8.9.11](by-section.md#I.8.9.11))
 
-**Depends on.** [F-028](by-finding.md#f-028).
+**Depends on.** [F-028](by-finding.md#f-028), [F-032](by-finding.md#f-032).
 
 **Written by.** One author, joining the two drafts. The reader who reconciled the two blind authors' drafts wrote this definition to put together what the drafts state. It adds no reading of the sources: what it states is proved from the drafts. It is not the product of two independent readings.
 

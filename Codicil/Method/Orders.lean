@@ -494,12 +494,12 @@ def ordersStated : List (Stated FindingId) :=
       findings := [ .closestSupertype ]
       authorship := .joined }
   , { declarations := [ "Codicil.Method.classes_orders_agree", "Codicil.Method.onTree_merge", "Codicil.Method.onTree_above", "Codicil.Method.OnTree", "Codicil.Method.OnTree.isClass", "Codicil.Method.OnTree.line", "Codicil.Method.line_unique", "Codicil.Method.line_head", "Codicil.Method.line_directBase", "Codicil.Method.firstCommon_exists", "Codicil.Method.firstCommon_least", "Codicil.Method.Orders.classes_onTree" ]
-      defines := "for class types whose chains of base classes end at System.Object, in a program whose declared interfaces are interface types: two always merge, and if three arrivals merge in one order they merge with the last two exchanged, to states that are each below the other"
+      defines := "for class types whose chains of base classes end at System.Object, in a program whose declared interfaces are interface types: two always merge, and if three arrivals merge in one order they merge with the last two exchanged, to states that are each below the other; one lemma speaks of a type that is not a managed pointer (finding F-032)"
       cites :=
         [ .standard .III [1, 8, 1, 3] "paragraphs 1-2, rules 1-4"
         , .standard .I [8, 9, 9] "paragraph 1 (\"The graph of the inherits-relation shall form a singly rooted tree with System.Object at the base\")"
         , .standard .I [8, 9, 11] "paragraph 1 (\"Object types form a single inheritance tree; interface types do not\")" ]
-      findings := [ .closestSupertype ]
+      findings := [ .closestSupertype, .controlledPointers ]
       authorship := .joined }
   , { declarations := [ "Codicil.Method.DeclaredClass.needed", "Codicil.Method.DeclaredClass.program", "Codicil.Method.DeclaredClass.third" ]
       defines := "the condition on what is declared to be implemented is needed: where two classes are declared to implement a third class, the three are on the tree of classes, and the order of the last two arrivals decides which state is stored; no valid file declares that"

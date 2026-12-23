@@ -20,7 +20,8 @@ says otherwise, and the order on types is verifier-assignable-to, which is a pre
 3. Merging a state with itself changes nothing (`stackMerge_self`).
 4. Which of two states is stored first can decide which type is stored
    (`merge_int32_native`).
-5. In a program with that condition, the state stored after a list of arrivals is above
+5. In a program in which no class or delegate is declared to extend a managed pointer,
+   the state stored after a list of arrivals is above
    each of them (`storeAll_upper`), and a list of arrivals ends with the state that was
    stored before it exactly when every arrival is below that state
    (`storeAll_keeps_iff`). That arrivals below the stored state leave it as it is needs no
@@ -156,8 +157,8 @@ theorem directBase_not_managed (hp : NoManagedBase p) {t u : Ty} (e : directBase
     cases v <;> simp [directBase] at e <;> first | (subst e; rfl) | (obtain ⟨_, rfl⟩ := e; rfl)
   | _ => cases e
 
-/-- In such a program, the closest common supertype of two object types is not a managed
-pointer. -/
+/-- In a program in which no class or delegate is declared to extend a managed pointer, the
+closest common supertype of two object types is not a managed pointer. -/
 theorem closest_not_managed (hp : NoManagedBase p) {s t u : Ty} (o : ObjectType s)
     (c : Closest p s t u) : managed Reading.working u = false := by
   obtain ⟨xs, ys, lx, _, f⟩ := c
@@ -197,7 +198,7 @@ theorem merge_upper (hp : NoManagedBase p) {s t u : Ty} (m : Merge p s t u) :
   · exact .inr (.inr (closest_not_managed hp o c))
 
 /-- The stored stack state and the arriving one are each below the merged one, slot by slot,
-under the same condition on the program. -/
+in a program in which no class or delegate is declared to extend a managed pointer. -/
 theorem stackMerge_upper (hp : NoManagedBase p) {ss ts us : StackState}
     (m : StackMerge p ss ts us) : StackLE p ss us ∧ StackLE p ts us := by
   induction m with
@@ -208,7 +209,8 @@ theorem stackMerge_upper (hp : NoManagedBase p) {ss ts us : StackState}
 
 /-- An arrival keeps the stored state or widens it: the state stored before and the arriving
 one are each below the state "stored to replace the existing stack state for the CIL
-instruction" (§III.1.8.1.3), under the same condition on the program. -/
+instruction" (§III.1.8.1.3), in a program in which no class or delegate is declared to
+extend a managed pointer. -/
 theorem store_upper (hp : NoManagedBase p) {ss ts us : StackState}
     (m : Store p (some ss) ts us) : StackLE p ss us ∧ StackLE p ts us := stackMerge_upper hp m
 
@@ -473,7 +475,7 @@ def storedStated : List (Stated FindingId) :=
       findings := [ .closestSupertype ]
       authorship := .joined }
   , { declarations := [ "Codicil.Method.merge_upper", "Codicil.Method.stackMerge_upper", "Codicil.Method.store_upper", "Codicil.Method.merge_upper_of_result", "Codicil.Method.NoManagedBase", "Codicil.Method.directBase_not_managed", "Codicil.Method.closest_not_managed" ]
-      defines := "what was stored and what arrives are each verifier-assignable-to the merge of the two, for types, for stack states and for what is stored, in a program in which no class or delegate is declared to extend a managed pointer"
+      defines := "what was stored and what arrives are each verifier-assignable-to the merge of the two, for types, for stack states and for what is stored, in a program in which no class or delegate is declared to extend a managed pointer; for one merge, in any program, it is enough that the result is one of the two types or is not a managed pointer"
       cites :=
         [ .standard .III [1, 8, 1, 3] "paragraphs 1-2"
         , .standard .I [8, 9, 9] "paragraph 1 (\"The graph of the inherits-relation shall form a singly rooted tree with System.Object at the base\")" ]
@@ -512,7 +514,7 @@ def storedStated : List (Stated FindingId) :=
       findings := [ .closestSupertype ]
       authorship := .joined }
   , { declarations := [ "Codicil.Method.storeAll_upper", "Codicil.Method.storeAll_keeps", "Codicil.Method.storeAll_keeps_iff" ]
-      defines := "in a program in which no class or delegate is declared to extend a managed pointer, every arrival is below the state stored at the end, slot by slot, and a list of arrivals ends with the state stored before it exactly when each arrival is below that state"
+      defines := "in a program in which no class or delegate is declared to extend a managed pointer, every arrival is below the state stored at the end, slot by slot, and a list of arrivals ends with the state stored before it exactly when each arrival is below that state; that arrivals each below the stored state leave it as it is holds in every program"
       cites :=
         [ .standard .III [1, 8, 1, 3] "paragraphs 1-2" ]
       findings := [ .closestSupertype, .controlledPointers ]
