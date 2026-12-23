@@ -5667,6 +5667,644 @@ def comparedWith (m : Callee) : Option Ty :=
   | none => m.owner.map fun o => if boxableValue o then .boxed o else o
 ```
 
+### Shared definitions in `Codicil/Method/Stored.lean`
+
+<a id="Codicil.Method.merge_keeps_iff"></a>
+
+#### `Method.merge_keeps_iff`
+
+**With.** `Method.stackMerge_keeps_iff`, `Method.store_keeps_iff`.
+
+**Defines.** the merge gives back the stored type, or the stored stack state, exactly when the arriving one is verifier-assignable-to it, slot by slot for stack states, in every program.
+
+**Written from.**
+
+- §III.1.8.1.3, paragraph 2, rules 1-4 ([§III.1.8.1.3](by-section.md#III.1.8.1.3))
+
+**Depends on.** [F-028](by-finding.md#f-028).
+
+**Written by.** One author, joining the two drafts. The reader who reconciled the two blind authors' drafts wrote this definition to put together what the drafts state. It adds no reading of the sources: what it states is proved from the drafts. It is not the product of two independent readings.
+
+```lean
+/-- The merge gives back the stored type exactly when the arriving type is
+verifier-assignable-to it. "1. if S := T then U=S" (§III.1.8.1.3, paragraph 2) is one
+direction; the other says that rules 2 and 3 never give the stored type back where rule 1
+does not apply. It holds in every program. -/
+theorem merge_keeps_iff (p : Program) (s t : Ty) : Merge p s t s ↔ Verifier p t s
+  -- proved in the file
+
+/-- The merge of two stack states gives back the stored one exactly when the arriving one
+is below it, slot by slot. "If they match, then the overall merge shall be computed by
+merging the states slot-by-slot" (§III.1.8.1.3, paragraph 2). -/
+theorem stackMerge_keeps_iff (p : Program) (ss ts : StackState) :
+    StackMerge p ss ts ss ↔ StackLE p ts ss
+  -- proved in the file
+
+/-- An arrival leaves the stored state unchanged exactly when the arriving state is below
+it, slot by slot. -/
+theorem store_keeps_iff (p : Program) (ss ts : StackState) :
+    Store p (some ss) ts ss ↔ StackLE p ts ss
+  -- proved in the file
+```
+
+<a id="Codicil.Method.merge_upper"></a>
+
+#### `Method.merge_upper`
+
+**With.** `Method.stackMerge_upper`, `Method.store_upper`, `Method.merge_upper_of_result`, `Method.NoManagedBase`, `Method.directBase_not_managed`, `Method.closest_not_managed`.
+
+**Defines.** what was stored and what arrives are each verifier-assignable-to the merge of the two, for types, for stack states and for what is stored, in a program in which no class or delegate is declared to extend a managed pointer; for one merge, in any program, it is enough that the result is one of the two types or is not a managed pointer.
+
+**Written from.**
+
+- §III.1.8.1.3, paragraphs 1-2 ([§III.1.8.1.3](by-section.md#III.1.8.1.3))
+- §I.8.9.9, paragraph 1 ("The graph of the inherits-relation shall form a singly rooted tree with System.Object at the base") ([§I.8.9.9](by-section.md#I.8.9.9))
+
+**Depends on.** [F-028](by-finding.md#f-028), [F-032](by-finding.md#f-032).
+
+**Written by.** One author, joining the two drafts. The reader who reconciled the two blind authors' drafts wrote this definition to put together what the drafts state. It adds no reading of the sources: what it states is proved from the drafts. It is not the product of two independent readings.
+
+```lean
+/-- The stored type and the arriving one are each verifier-assignable-to the merged type, in
+a program in which no class or delegate is declared to extend a managed pointer. For rule 3
+("let V be the closest common supertype of S and T then U=V", §III.1.8.1.3, paragraph 2)
+this says that the closest common supertype is above both. -/
+theorem merge_upper (hp : NoManagedBase p) {s t u : Ty} (m : Merge p s t u) :
+    Verifier p s u ∧ Verifier p t u
+  -- proved in the file
+
+/-- The stored stack state and the arriving one are each below the merged one, slot by slot,
+in a program in which no class or delegate is declared to extend a managed pointer. -/
+theorem stackMerge_upper (hp : NoManagedBase p) {ss ts us : StackState}
+    (m : StackMerge p ss ts us) : StackLE p ss us ∧ StackLE p ts us
+  -- proved in the file
+
+/-- An arrival keeps the stored state or widens it: the state stored before and the arriving
+one are each below the state "stored to replace the existing stack state for the CIL
+instruction" (§III.1.8.1.3), in a program in which no class or delegate is declared to
+extend a managed pointer. -/
+theorem store_upper (hp : NoManagedBase p) {ss ts us : StackState}
+    (m : Store p (some ss) ts us) : StackLE p ss us ∧ StackLE p ts us
+  -- proved in the file
+
+/-- A merge whose result is one of the two types, or is not a managed pointer, is an upper
+bound of the two, in every program. -/
+theorem merge_upper_of_result {s t u : Ty} (m : Merge p s t u)
+    (h : u = s ∨ u = t ∨ managed Reading.working u = false) : Verifier p s u ∧ Verifier p t u
+  -- proved in the file
+
+/-- No class or delegate is declared to extend a managed pointer. `Program` holds functions
+and not checked declarations, so it does not say this. In a valid program "The graph of the
+inherits-relation shall form a singly rooted tree with System.Object at the base"
+(§I.8.9.9), and a managed pointer has no base class. What counts as a managed pointer is
+what `managed` says under the working choices: under that of finding F-032, a
+controlled-mutability managed pointer does not. -/
+def NoManagedBase (p : Program) : Prop :=
+  ∀ n a u, p.extendsAt n a = some u → managed Reading.working u = false
+
+/-- No direct base class is a managed pointer, in a program that declares none. -/
+theorem directBase_not_managed (hp : NoManagedBase p) {t u : Ty} (e : directBase p t = some u) :
+    managed Reading.working u = false
+  -- proved in the file
+
+/-- In a program in which no class or delegate is declared to extend a managed pointer, the
+closest common supertype of two object types is not a managed pointer. -/
+theorem closest_not_managed (hp : NoManagedBase p) {s t u : Ty} (o : ObjectType s)
+    (c : Closest p s t u) : managed Reading.working u = false
+  -- proved in the file
+```
+
+<a id="Codicil.Method.managed_base_breaks_upper"></a>
+
+#### `Method.managed_base_breaks_upper`
+
+**With.** `Method.managed_base_only_itself`, `Method.ManagedBase.counterexample`, `Method.ManagedBase.program`.
+
+**Defines.** refuted without the condition on the program: two different classes that are declared to extend one managed pointer and to implement no interface merge to it, and neither is verifier-assignable-to it; no valid program declares them.
+
+**Written from.**
+
+- §III.1.8.1.3, paragraph 2, rule 3 ([§III.1.8.1.3](by-section.md#III.1.8.1.3))
+- §I.8.9.9, paragraph 1 ("The graph of the inherits-relation shall form a singly rooted tree with System.Object at the base") ([§I.8.9.9](by-section.md#I.8.9.9))
+
+**Depends on.** [F-028](by-finding.md#f-028), [F-032](by-finding.md#f-032).
+
+**Written by.** One author, joining the two drafts. The reader who reconciled the two blind authors' drafts wrote this definition to put together what the drafts state. It adds no reading of the sources: what it states is proved from the drafts. It is not the product of two independent readings.
+
+```lean
+/-- In any program, two different classes that are declared to extend one managed pointer
+and to implement no interface merge to it by rule 3, and neither is verifier-assignable-to
+it: the merge is not an upper bound of either. No valid program declares such classes. -/
+theorem managed_base_breaks_upper {m n : Nat} {a b : Args} {z : Ty}
+    (hne : Ty.named .classType m a ≠ .named .classType n b)
+    (hs : p.extendsAt m a = some (.byref z)) (ht : p.extendsAt n b = some (.byref z))
+    (is : p.implementsAt (.named .classType m a) = [])
+    (it : p.implementsAt (.named .classType n b) = []) :
+    Merge p (.named .classType m a) (.named .classType n b) (.byref z) ∧
+    ¬ Verifier p (.named .classType m a) (.byref z) ∧
+    ¬ Verifier p (.named .classType n b) (.byref z)
+  -- proved in the file
+
+/-- A class that is declared to extend a managed pointer and to implement no interface is
+verifier-assignable-to itself only. Compatible-with on signature types relates it to the
+managed pointer, by rule 3; compatible-with on location types does not (§I.8.7.2, rule 1). -/
+theorem managed_base_only_itself {n : Nat} {a : Args} {z q : Ty}
+    (he : p.extendsAt n a = some (.byref z)) (hi : p.implementsAt (.named .classType n a) = [])
+    (h : Verifier p (.named .classType n a) q) : q = .named .classType n a
+  -- proved in the file
+
+/-- The merge need not be an upper bound in a `Program` that no declarations give: `Left`
+and `Right` merge to int32&, and neither is verifier-assignable-to it. It fails for types,
+for what is stored, and for a list of arrivals. -/
+theorem counterexample :
+    (Merge program left right pointer ∧
+      ¬ Verifier program left pointer ∧ ¬ Verifier program right pointer) ∧
+    (Store program (some [left]) [right] [pointer] ∧
+      ¬ StackLE program [left] [pointer] ∧ ¬ StackLE program [right] [pointer]) ∧
+    StoreAll program none [[left], [right]] (some [pointer])
+  -- proved in the file
+
+def program : Program where
+  objectName := 0
+  arrayName := 1
+  valueName := 2
+  enumName := 3
+  listName := 4
+  extendsAt n _ := match n with
+    | 0 => none
+    | 3 => some (.named .classType 2 .nil)
+    | 5 | 6 => some pointer
+    | _ => some (.named .classType 0 .nil)
+  implementsAt _ := []
+  variance n := if n = 4 then [.invariant] else []
+  constraints _ := []
+```
+
+<a id="Codicil.Method.verifier_line"></a>
+
+#### `Method.verifier_line`
+
+**With.** `Method.verifier_directBase`, `Method.closest_upper`, `Method.firstCommon_mem`, `Method.objectType_not_managed`.
+
+**Defines.** a type is verifier-assignable-to every type on its chain of base classes, and so to the closest common supertype of itself and another, unless that is a managed pointer.
+
+**Written from.**
+
+- §III.1.8.1.3, paragraph 2, rule 3 ([§III.1.8.1.3](by-section.md#III.1.8.1.3))
+- §III.1.8.1.2.3, rules 2, 3 and 6 ([§III.1.8.1.2.3](by-section.md#III.1.8.1.2.3))
+
+**Depends on.** [F-028](by-finding.md#f-028), [F-032](by-finding.md#f-032).
+
+**Written by.** One author, joining the two drafts. The reader who reconciled the two blind authors' drafts wrote this definition to put together what the drafts state. It adds no reading of the sources: what it states is proved from the drafts. It is not the product of two independent readings.
+
+```lean
+/-- A type is verifier-assignable-to every type on its chain of base classes that is not a
+managed pointer. -/
+theorem verifier_line {t u : Ty} {ts : List Ty} (l : Line p t ts) (hu : u ∈ ts)
+    (hm : managed Reading.working u = false) : Verifier p t u
+  -- proved in the file
+
+/-- A type is verifier-assignable-to its direct base class, unless that is a managed
+pointer. -/
+theorem verifier_directBase {t b : Ty} (e : directBase p t = some b)
+    (hb : managed Reading.working b = false) : Verifier p t b
+  -- proved in the file
+
+/-- Both types are verifier-assignable-to their closest common supertype, unless that is a
+managed pointer. -/
+theorem closest_upper {s t u : Ty} (c : Closest p s t u) (hm : managed Reading.working u = false) :
+    Verifier p s u ∧ Verifier p t u
+  -- proved in the file
+
+theorem firstCommon_mem {xs ys : List Ty} {u : Ty} (f : FirstCommon ys xs u) :
+    u ∈ xs ∧ u ∈ ys
+  -- proved in the file
+
+/-- An object type is not a managed pointer. -/
+theorem objectType_not_managed {t : Ty} (h : ObjectType t) : managed Reading.working t = false
+  -- proved in the file
+```
+
+<a id="Codicil.Method.merge_self"></a>
+
+#### `Method.merge_self`
+
+**With.** `Method.stackMerge_self`, `Method.stackLE_refl`, `Method.stackLE_trans`.
+
+**Defines.** the merge of a type, or of a stack state, with itself changes nothing; the order on stack states is reflexive and transitive.
+
+**Written from.**
+
+- §III.1.8.1.3, paragraph 2, rule 1 ([§III.1.8.1.3](by-section.md#III.1.8.1.3))
+- §III.1.8.1.2.3, rules 1 and 2 ([§III.1.8.1.2.3](by-section.md#III.1.8.1.2.3))
+
+**Written by.** One author, joining the two drafts. The reader who reconciled the two blind authors' drafts wrote this definition to put together what the drafts state. It adds no reading of the sources: what it states is proved from the drafts. It is not the product of two independent readings.
+
+```lean
+/-- The merge of a type with itself is that type, by rule 1. -/
+theorem merge_self (p : Program) (s : Ty) : Merge p s s s
+  -- proved in the file
+
+/-- The merge of a stack state with itself is that state. -/
+theorem stackMerge_self (p : Program) (ss : StackState) : StackMerge p ss ss ss
+  -- proved in the file
+
+theorem stackLE_refl (p : Program) (ss : StackState) : StackLE p ss ss
+  -- proved in the file
+
+theorem stackLE_trans {xs ys zs : StackState} (a : StackLE p xs ys) (b : StackLE p ys zs) :
+    StackLE p xs zs
+  -- proved in the file
+```
+
+<a id="Codicil.Method.merge_int32_native"></a>
+
+#### `Method.merge_int32_native`
+
+**With.** `Method.store_int32_native`.
+
+**Defines.** the merge depends on which of two states is stored: int32 and native int merge to whichever was stored first.
+
+**Written from.**
+
+- §III.1.8.1.3, paragraph 2, rule 1 ([§III.1.8.1.3](by-section.md#III.1.8.1.3))
+- §I.8.7.3, rule 4 ([§I.8.7.3](by-section.md#I.8.7.3))
+
+**Written by.** One author, joining the two drafts. The reader who reconciled the two blind authors' drafts wrote this definition to put together what the drafts state. It adds no reading of the sources: what it states is proved from the drafts. It is not the product of two independent readings.
+
+```lean
+/-- The merge depends on which of two types is stored. int32 and native int are each
+verifier-assignable-to the other, so rule 1 ("if S := T then U=S") keeps whichever was
+stored, in every program. -/
+theorem merge_int32_native (p : Program) :
+    Merge p (.integer .w32 false) (.integer .native false) (.integer .w32 false) ∧
+    Merge p (.integer .native false) (.integer .w32 false) (.integer .native false) ∧
+    Ty.integer .w32 false ≠ .integer .native false
+  -- proved in the file
+
+/-- So two paths that arrive at one instruction, one with an int32 on the stack and the
+other with a native int, leave different stored states in the two orders. -/
+theorem store_int32_native (p : Program) :
+    Store p (some [.integer .w32 false]) [.integer .native false] [.integer .w32 false] ∧
+    Store p (some [.integer .native false]) [.integer .w32 false] [.integer .native false] ∧
+    [Ty.integer .w32 false] ≠ [.integer .native false]
+  -- proved in the file
+```
+
+<a id="Codicil.Method.StoreAll"></a>
+
+#### `Method.StoreAll`
+
+**With.** `Method.storeAll`, `Method.storeAll_iff`.
+
+**Defines.** what is stored at an instruction after a list of stack states has arrived there, one after another.
+
+**Written from.**
+
+- §III.1.8.1.3, paragraph 1 ([§III.1.8.1.3](by-section.md#III.1.8.1.3))
+
+**Depends on.** [F-028](by-finding.md#f-028).
+
+**Written by.** One author, joining the two drafts. The reader who reconciled the two blind authors' drafts wrote this definition to put together what the drafts state. It adds no reading of the sources: what it states is proved from the drafts. It is not the product of two independent readings.
+
+```lean
+/-- `StoreAll p old arrivals result`: with `old` stored at an instruction (or nothing), the
+stack states `arrivals` arrive one after another, each is stored or merged, and `result` is
+what is stored at the end. "As the verification algorithm simulates all control flow paths
+it shall merge the simulated stack state with any existing stack state at the next CIL
+instruction in the flow" (§III.1.8.1.3). Where one of the merges fails there is no
+result. -/
+inductive StoreAll (p : Program) : Option StackState → List StackState → Option StackState → Prop
+  | done {old} : StoreAll p old [] old
+  | arrive {old new stored rest result} : Store p old new stored →
+      StoreAll p (some stored) rest result → StoreAll p old (new :: rest) result
+
+/-- The executable form of `StoreAll`: `none` where a merge fails. -/
+def storeAll : Option StackState → List StackState → Option (Option StackState)
+  | old, [] => some old
+  | old, new :: rest =>
+    match store h test old new with
+    | some stored => storeAll (some stored) rest
+    | none => none
+
+theorem storeAll_iff (old : Option StackState) (arrivals : List StackState)
+    (result : Option StackState) :
+    StoreAll p old arrivals result ↔ storeAll h test old arrivals = some result
+  -- proved in the file
+```
+
+<a id="Codicil.Method.storeAll_upper"></a>
+
+#### `Method.storeAll_upper`
+
+**With.** `Method.storeAll_keeps`, `Method.storeAll_keeps_iff`.
+
+**Defines.** in a program in which no class or delegate is declared to extend a managed pointer, every arrival is below the state stored at the end, slot by slot, and a list of arrivals ends with the state stored before it exactly when each arrival is below that state; that arrivals each below the stored state leave it as it is holds in every program.
+
+**Written from.**
+
+- §III.1.8.1.3, paragraphs 1-2 ([§III.1.8.1.3](by-section.md#III.1.8.1.3))
+
+**Depends on.** [F-028](by-finding.md#f-028), [F-032](by-finding.md#f-032).
+
+**Written by.** One author, joining the two drafts. The reader who reconciled the two blind authors' drafts wrote this definition to put together what the drafts state. It adds no reading of the sources: what it states is proved from the drafts. It is not the product of two independent readings.
+
+```lean
+/-- After a list of arrivals, what was stored before and each arriving state is below the
+stored state, slot by slot, in a program in which no class or delegate is declared to
+extend a managed pointer. -/
+theorem storeAll_upper (hp : NoManagedBase p) {old : Option StackState}
+    {arrivals : List StackState} {us : StackState} (s : StoreAll p old arrivals (some us)) :
+    (∀ ss, old = some ss → StackLE p ss us) ∧ ∀ ts, ts ∈ arrivals → StackLE p ts us
+  -- proved in the file
+
+/-- Arrivals that are each below the stored state leave it unchanged, in every program. -/
+theorem storeAll_keeps {arrivals : List StackState} {us : StackState}
+    (h : ∀ ts, ts ∈ arrivals → StackLE p ts us) : StoreAll p (some us) arrivals (some us)
+  -- proved in the file
+
+/-- A list of arrivals ends with the state that was stored before it exactly when each
+arriving state is below that state, in a program in which no class or delegate is declared
+to extend a managed pointer. The condition is used from left to right only. -/
+theorem storeAll_keeps_iff (hp : NoManagedBase p) (arrivals : List StackState) (us : StackState) :
+    StoreAll p (some us) arrivals (some us) ↔ ∀ ts, ts ∈ arrivals → StackLE p ts us
+  -- proved in the file
+```
+
+### Shared definitions in `Codicil/Method/Orders.lean`
+
+<a id="Codicil.Method.Orders.order_decides_success"></a>
+
+#### `Method.Orders.order_decides_success`
+
+**With.** `Method.Orders.order_decides_success_types`, `Method.Orders.other`, `Method.Orders.apart`, `Method.Orders.below_root`, `Method.Orders.closest_other`, `Method.Orders.leastClosest_other`.
+
+**Defines.** the order of three arrivals can decide whether the merge succeeds, under either reading of finding F-028: a class that implements an interface, a class that does not, and the interface merge to System.Object in that order, and do not merge when the interface arrives second.
+
+**Written from.**
+
+- §III.1.8.1.3, paragraphs 1-2, rules 1-4 ([§III.1.8.1.3](by-section.md#III.1.8.1.3))
+
+**Depends on.** [F-028](by-finding.md#f-028), [F-035](by-finding.md#f-035).
+
+**Written by.** One author, joining the two drafts. The reader who reconciled the two blind authors' drafts wrote this definition to put together what the drafts state. It adds no reading of the sources: what it states is proved from the drafts. It is not the product of two independent readings.
+
+```lean
+/-- The order of three arrivals can decide whether the merge succeeds. `Left`, `Other` and
+`Shared` arrive in that order and `System.Object` is stored; they arrive in the order
+`Left`, `Shared`, `Other` and the last merge has no result: "If the merge fails, the
+verification algorithm shall fail" (§III.1.8.1.3). The program is an ordinary one: classes
+that extend `System.Object`, and an interface that one of the three types implements. -/
+theorem order_decides_success :
+    StoreAll program none [[left], [other], [shared]] (some [root]) ∧
+    ¬ ∃ result, StoreAll program none [[left], [shared], [other]] result
+  -- proved in the file
+
+/-- For types: with `Left` stored, `Other` and then `Shared` merge to `System.Object`, under
+either reading of finding F-028; `Shared` and then `Other` do not merge, whatever the
+closest common supertype is taken to be. The merge of `Left` with `Shared` is `Shared`, by
+rule 2, and an interface is not an object type, so rule 4 applies: "Otherwise, the merge
+shall fail" (§III.1.8.1.3, paragraph 2). -/
+theorem order_decides_success_types :
+    (Merge program left other root ∧ Merge program root shared root) ∧
+    (MergeLeast program left other root ∧ MergeLeast program root shared root) ∧
+    ∀ c x y, MergeBy program ObjectType c left shared x →
+      ¬ MergeBy program ObjectType c x other y
+  -- proved in the file
+
+/-- A class (8) of the program of `Siblings` that extends `System.Object` and implements no
+interface. `Left` (5) and `Right` (6) implement the interface `Shared` (7). -/
+def other : Ty := .named .classType 8 .nil
+
+theorem apart : ¬ Verifier program left other ∧ ¬ Verifier program other left ∧
+    ¬ Verifier program shared left ∧ ¬ Verifier program shared other ∧
+    ¬ Verifier program other shared
+  -- proved in the file
+
+theorem below_root : Verifier program left root ∧ Verifier program other root ∧
+    Verifier program shared root
+  -- proved in the file
+
+theorem closest_other : Closest program left other root
+  -- proved in the file
+
+theorem leastClosest_other : LeastClosest program left other root
+  -- proved in the file
+```
+
+<a id="Codicil.Method.Orders.order_decides_result"></a>
+
+#### `Method.Orders.order_decides_result`
+
+**Defines.** where both orders of three arrivals succeed, the order can decide which state is stored, and the two need not each be below the other.
+
+**Written from.**
+
+- §III.1.8.1.3, paragraphs 1-2, rules 1-4 ([§III.1.8.1.3](by-section.md#III.1.8.1.3))
+
+**Depends on.** [F-028](by-finding.md#f-028), [F-034](by-finding.md#f-034).
+
+**Written by.** One author, joining the two drafts. The reader who reconciled the two blind authors' drafts wrote this definition to put together what the drafts state. It adds no reading of the sources: what it states is proved from the drafts. It is not the product of two independent readings.
+
+```lean
+/-- Where both orders succeed, the order can decide which state is stored, and the two
+stored states need not each be below the other. `Left`, `Right`, `Shared` leave
+`System.Object`; `Left`, `Shared`, `Right` leave `Shared`; and `System.Object` is not
+verifier-assignable-to `Shared`. These are the types of finding F-034. -/
+theorem order_decides_result :
+    StoreAll program none [[left], [right], [shared]] (some [root]) ∧
+    StoreAll program none [[left], [shared], [right]] (some [shared]) ∧
+    ¬ StackLE program [root] [shared]
+  -- proved in the file
+```
+
+<a id="Codicil.Method.mergeLeast_orders_agree"></a>
+
+#### `Method.mergeLeast_orders_agree`
+
+**With.** `Method.least_orders_agree`.
+
+**Defines.** under author 1's reading of finding F-028, where both orders of three arrivals succeed the two stored states are each below the other, in every program.
+
+**Written from.**
+
+- §III.1.8.1.3, paragraphs 1-2, rules 1-4 ([§III.1.8.1.3](by-section.md#III.1.8.1.3))
+
+**Depends on.** [F-028](by-finding.md#f-028).
+
+**Written by.** One author, joining the two drafts. The reader who reconciled the two blind authors' drafts wrote this definition to put together what the drafts state. It adds no reading of the sources: what it states is proved from the drafts. It is not the product of two independent readings.
+
+```lean
+/-- Under author 1's reading of finding F-028, if the two orders of three arrivals both
+succeed, the two stored states are each below the other, in every program. Whether both
+succeed can still depend on the order (`Orders.order_decides_success_types`). -/
+theorem mergeLeast_orders_agree {as bs cs xs ys xs' ys' : StackState}
+    (h1 : StackMergeLeast p as bs xs) (h2 : StackMergeLeast p xs cs ys)
+    (k1 : StackMergeLeast p as cs xs') (k2 : StackMergeLeast p xs' bs ys') :
+    StackLE p ys ys' ∧ StackLE p ys' ys
+  -- proved in the file
+
+/-- Take any preorder. If each of the four merges gives a least upper bound, the two orders
+of three arrivals give results each below the other. -/
+theorem least_orders_agree {α : Type} {le : α → α → Prop}
+    (trans : ∀ {x y z}, le x y → le y z → le x z) {a b c x y x' y' : α}
+    (h1 : LeastUpper le a b x) (h2 : LeastUpper le x c y)
+    (k1 : LeastUpper le a c x') (k2 : LeastUpper le x' b y') : le y y' ∧ le y' y
+  -- proved in the file
+```
+
+<a id="Codicil.Method.classes_orders_agree"></a>
+
+#### `Method.classes_orders_agree`
+
+**With.** `Method.onTree_merge`, `Method.onTree_above`, `Method.OnTree`, `Method.OnTree.isClass`, `Method.OnTree.line`, `Method.line_unique`, `Method.line_head`, `Method.line_directBase`, `Method.firstCommon_exists`, `Method.firstCommon_least`, `Method.Orders.classes_onTree`.
+
+**Defines.** for class types whose chains of base classes end at System.Object, in a program whose declared interfaces are interface types: two always merge, and if three arrivals merge in one order they merge with the last two exchanged, to states that are each below the other; one lemma speaks of a type that is not a managed pointer (finding F-032).
+
+**Written from.**
+
+- §III.1.8.1.3, paragraphs 1-2, rules 1-4 ([§III.1.8.1.3](by-section.md#III.1.8.1.3))
+- §I.8.9.9, paragraph 1 ("The graph of the inherits-relation shall form a singly rooted tree with System.Object at the base") ([§I.8.9.9](by-section.md#I.8.9.9))
+- §I.8.9.11, paragraph 1 ("Object types form a single inheritance tree; interface types do not") ([§I.8.9.11](by-section.md#I.8.9.11))
+
+**Depends on.** [F-028](by-finding.md#f-028), [F-032](by-finding.md#f-032).
+
+**Written by.** One author, joining the two drafts. The reader who reconciled the two blind authors' drafts wrote this definition to put together what the drafts state. It adds no reading of the sources: what it states is proved from the drafts. It is not the product of two independent readings.
+
+```lean
+/-- Three arrivals whose slots hold class types on the tree, in a program whose declared
+interfaces are interface types: if they merge in one order they merge with the last two
+exchanged, and the two stored states are each below the other. `Orders.order_decides_success` and
+`Orders.order_decides_result` show that this fails when one of the types is an interface. -/
+theorem classes_orders_agree (hi : ∀ t u, u ∈ p.implementsAt t → ∃ n a, u = .named .iface n a)
+    {as bs cs ys : StackState} (ha : ∀ t, t ∈ as → OnTree p t) (hb : ∀ t, t ∈ bs → OnTree p t)
+    (hc : ∀ t, t ∈ cs → OnTree p t) (s : StoreAll p none [as, bs, cs] (some ys)) :
+    ∃ ys', StoreAll p none [as, cs, bs] (some ys') ∧ StackLE p ys ys' ∧ StackLE p ys' ys
+  -- proved in the file
+
+/-- In a program whose declared interfaces are interface types, two class types on the tree
+merge. The merged type is on the tree, both are
+verifier-assignable-to it, and it is verifier-assignable-to every type on the tree that both
+are verifier-assignable-to. It need not be a least upper bound among all types: finding
+F-034. -/
+theorem onTree_merge (hi : ∀ t u, u ∈ p.implementsAt t → ∃ n a, u = .named .iface n a)
+    {s t : Ty} (hs : OnTree p s) (ht : OnTree p t) :
+    (∃ u, Merge p s t u) ∧
+    ∀ u, Merge p s t u → OnTree p u ∧ Verifier p s u ∧ Verifier p t u ∧
+      ∀ v, OnTree p v → Verifier p s v → Verifier p t v → Verifier p u v
+  -- proved in the file
+
+/-- What a class type is verifier-assignable-to, in a program whose declared interfaces are
+interface types: an interface type, or a type on its chain of base classes. -/
+theorem onTree_above (hi : ∀ t u, u ∈ p.implementsAt t → ∃ n a, u = .named .iface n a)
+    {t w : Ty} {ts : List Ty} (ht : OnTree p t) (l : Line p t ts) (h : Verifier p t w) :
+    (∃ n a, w = .named .iface n a) ∨ w ∈ ts
+  -- proved in the file
+
+/-- `OnTree p t`: `t` is a class type whose chain of base classes consists of class types
+and ends at `System.Object`. "The graph of the inherits-relation shall form a singly rooted
+tree with System.Object at the base" (§I.8.9.9). -/
+inductive OnTree (p : Program) : Ty → Prop
+  | root : directBase p (.named .classType p.objectName .nil) = none →
+      OnTree p (.named .classType p.objectName .nil)
+  | step {n a b} : directBase p (.named .classType n a) = some b → OnTree p b →
+      OnTree p (.named .classType n a)
+
+theorem OnTree.isClass {t : Ty} (h : OnTree p t) : ∃ n a, t = .named .classType n a
+  -- proved in the file
+
+/-- Such a type has a chain of base classes, every type on it is such a type, and
+`System.Object` is on it. -/
+theorem OnTree.line {t : Ty} (h : OnTree p t) :
+    ∃ ts, Line p t ts ∧ (∀ x, x ∈ ts → OnTree p x) ∧ .named .classType p.objectName .nil ∈ ts
+  -- proved in the file
+
+/-- A type has one chain of base classes at most. -/
+theorem line_unique {t : Ty} {xs ys : List Ty} (a : Line p t xs) (b : Line p t ys) : xs = ys
+  -- proved in the file
+
+theorem line_head {t : Ty} {ts : List Ty} (l : Line p t ts) : t ∈ ts
+  -- proved in the file
+
+/-- The direct base class of a type on a chain is on the chain. -/
+theorem line_directBase {t x u : Ty} {ts : List Ty} (l : Line p t ts) (hx : x ∈ ts)
+    (e : directBase p x = some u) : u ∈ ts
+  -- proved in the file
+
+theorem firstCommon_exists {xs ys : List Ty} {x : Ty} (hx : x ∈ xs) (hy : x ∈ ys) :
+    ∃ u, FirstCommon ys xs u
+  -- proved in the file
+
+/-- The first common type of two chains is verifier-assignable-to every later one that is
+not a managed pointer. -/
+theorem firstCommon_least {s u v : Ty} {xs ys : List Ty} (l : Line p s xs)
+    (f : FirstCommon ys xs u) (hx : v ∈ xs) (hy : v ∈ ys)
+    (hm : managed Reading.working v = false) : Verifier p u v
+  -- proved in the file
+
+/-- The conditions of `classes_orders_agree` hold of the classes of the program in which the
+order decides, so it is the interface, and not the program, that makes the difference. -/
+theorem Orders.classes_onTree :
+    (∀ t u, u ∈ Siblings.program.implementsAt t → ∃ n a, u = .named .iface n a) ∧
+    OnTree Siblings.program Siblings.left ∧ OnTree Siblings.program Siblings.right ∧
+    OnTree Siblings.program Orders.other
+  -- proved in the file
+```
+
+<a id="Codicil.Method.DeclaredClass.needed"></a>
+
+#### `Method.DeclaredClass.needed`
+
+**With.** `Method.DeclaredClass.program`, `Method.DeclaredClass.third`.
+
+**Defines.** the condition on what is declared to be implemented is needed: where two classes are declared to implement a third class, the three are on the tree of classes, and the order of the last two arrivals decides which state is stored; no valid file declares that.
+
+**Written from.**
+
+- §III.1.8.1.3, paragraphs 1-2, rules 1-4 ([§III.1.8.1.3](by-section.md#III.1.8.1.3))
+- §II.22.23, paragraph 2 ("The InterfaceImpl table records the interfaces a type implements explicitly") and rule 3c, which is informative ([§II.22.23](by-section.md#II.22.23))
+
+**Depends on.** [F-028](by-finding.md#f-028).
+
+**Written by.** One author, joining the two drafts. The reader who reconciled the two blind authors' drafts wrote this definition to put together what the drafts state. It adds no reading of the sources: what it states is proved from the drafts. It is not the product of two independent readings.
+
+```lean
+/-- The three classes are on the tree, so `classes_orders_agree` fails here only for its
+condition on what is declared to be implemented. `Left`, `Right`, `Third` leave
+`System.Object`; `Left`, `Third`, `Right` leave `Third`; and `System.Object` is not
+verifier-assignable-to `Third`. -/
+theorem needed :
+    (OnTree program left ∧ OnTree program right ∧ OnTree program third) ∧
+    StoreAll program none [[left], [right], [third]] (some [root]) ∧
+    StoreAll program none [[left], [third], [right]] (some [third]) ∧
+    ¬ StackLE program [root] [third]
+  -- proved in the file
+
+/-- The program of `Siblings`, except that what `Left` (5) and `Right` (6) are declared to
+implement is the class `Third` (7), and not an interface. No valid file declares that: "The
+InterfaceImpl table records the interfaces a type implements explicitly" (§II.22.23), and
+rule 3c of that table, which is informative text, says that what a row names "shall be an
+interface (Flags.Interface = 1), not a Class or ValueType". -/
+def program : Program where
+  objectName := 0
+  arrayName := 1
+  valueName := 2
+  enumName := 3
+  listName := 4
+  extendsAt n _ := match n with
+    | 0 => none
+    | 3 => some (.named .classType 2 .nil)
+    | _ => some root
+  implementsAt
+    | .named .classType 5 _ | .named .classType 6 _ => [third]
+    | _ => []
+  variance n := if n = 4 then [.invariant] else []
+  constraints _ := []
+
+/-- A class (7) that extends `System.Object`. -/
+def third : Ty := .named .classType 7 .nil
+```
+
 ## Every definition the rules use
 
 A clause is one named condition or step of a rule, and a rule's shape gives the clauses it uses, in order, and the kind of line each stands on (`bind`, `test`, `note` or `done`). Below is every predicate, function, table and structure that a rule or a group of shared clauses mentions, as it is written in the library, found by following the rules' own references. How a rule is read (when it accepts, which clauses fail, the verdict) is defined once, for every rule, in `Codicil/Tree.lean`.

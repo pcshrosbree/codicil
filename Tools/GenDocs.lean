@@ -126,15 +126,26 @@ def declOf (n : Name) : CommandElabM (Option Decl) := do
 def sourceOf (n : Name) : CommandElabM (Option String) := do
   return (← declOf n).map (·.text)
 
+/-- A source text that begins with a doc comment, split after the comment's end; any other
+text, with nothing before it. -/
+def splitDoc (text : String) : String × String :=
+  if text.startsWith "/--" then
+    match text.splitOn "-/" with
+    | doc :: rest@(_ :: _) => (doc ++ "-/", "-/".intercalate rest)
+    | _ => ("", text)
+  else ("", text)
+
 /-- A declaration as the definitions page prints it: a definition whole, a theorem
-without its proof. -/
+without its proof. The proof begins at the first `:=` after the doc comment: a doc comment
+can quote the standard's "S := T". -/
 def statementOf (d : Decl) : CommandElabM String := do
   match (← getEnv).find? d.name with
   | some (.thmInfo _) =>
-    match d.text.splitOn ":=" with
+    let (doc, rest) := splitDoc d.text
+    match rest.splitOn ":=" with
     | statement :: _ :: _ =>
       let kept := (statement.toList.reverse.dropWhile Char.isWhitespace).reverse
-      return String.ofList kept ++ "\n  -- proved in the file"
+      return doc ++ String.ofList kept ++ "\n  -- proved in the file"
     | _ => return d.text
   | _ => return d.text
 
