@@ -361,7 +361,8 @@ these classes too, with four exceptions: F-065 applies C-2, F-061 applies C-3, a
 F-034 and F-035 record laws that fail. The maintainer has ruled on two findings of the
 shared definitions, F-030 and F-033 ([`RULINGS.md`](../RULINGS.md)). The findings of the
 loads and stores, F-101 to F-114 and F-116 to F-119, are of these classes as well, with
-the two exceptions given above: F-109 applies C-1 and F-105 applies C-2. The findings of
+the two exceptions given above: F-109 applies C-1 and F-105 applies C-2. The findings that the
+rule for `ldloc` raised, F-301 to F-304, are of these classes too, without exception. The findings of
 the numeric instructions, F-120 to F-139, are of these classes too, except F-121 and
 F-129, which apply C-2. On one of the twenty, F-134, the maintainer has since ruled (R-003). The findings of the
 instructions on objects and addresses, F-140 to F-176, are of these classes too, with seven exceptions: F-141, F-149 and F-160 apply C-1,

@@ -103,6 +103,10 @@
    [{"reason":
      "The text under this heading adds a relation, covariant-return-compatible-with, that governs the overriding of methods. The rule cites the definitions of the verification type and the intermediate type, which the text leaves as they are.",
      "line": 892,
+     "by": "ldloc"},
+    {"reason":
+     "The text under this heading adds a relation, covariant-return-compatible-with, that governs the overriding of methods. The rule cites the definitions of the verification type and the intermediate type, which the text leaves as they are.",
+     "line": 892,
      "by": "ldloca"},
     {"reason":
      "The text under this heading adds a relation, covariant-return-compatible-with, that governs the overriding of methods. The rule cites the definitions of the verification type and the intermediate type, which the text leaves as they are.",
@@ -327,6 +331,10 @@
     {"reason":
      "The text under this heading changes which part of a calling convention belongs to a function pointer type. It does not change the definitions of the verification type and the intermediate type, which the rule cites.",
      "line": 955,
+     "by": "ldloc"},
+    {"reason":
+     "The text under this heading changes which part of a calling convention belongs to a function pointer type. It does not change the definitions of the verification type and the intermediate type, which the rule cites.",
+     "line": 955,
      "by": "ldloca"},
     {"reason":
      "The text under this heading changes which part of a calling convention belongs to a function pointer type. It does not change the definitions of the verification type and the intermediate type, which the rule cites.",
@@ -544,6 +552,10 @@
      "The text under this heading changes item iv of the list on determining a type from a signature: only whether a calling convention is managed or unmanaged is part of a function pointer type. The model of method signature types (`Codicil.Types.Ty`) and the rules of compatible-with (`Codicil.Types.Compatible`, finding F-044) cite it. This definition takes method signature types as that model gives them, and the text changes nothing else that §I.8.7 defines.",
      "line": 955,
      "by": "Codicil.Types.Vectors.array_not_least"},
+    {"reason":
+     "The text under this heading changes only the section from which the byref constraint is referenced. It does not change the definitions of the verification type and the intermediate type, which the rule cites.",
+     "line": 1019,
+     "by": "ldloc"},
     {"reason":
      "The text under this heading changes only the section from which the byref constraint is referenced. It does not change the definitions of the verification type and the intermediate type, which the rule cites.",
      "line": 1019,
@@ -770,7 +782,8 @@
      "by": "Codicil.Types.Vectors.array_not_least"}],
    "id": "I.8.7",
    "citedBy":
-   ["ldloca",
+   ["ldloc",
+    "ldloca",
     "ldarg",
     "ldarga",
     "add",
@@ -1544,9 +1557,13 @@
    [{"reason":
      "The text deletes what §I.12.3.2.1 says of transient pointers. The rule cites §I.12.3.2 for its item on the local variable array, which the text leaves as it is.",
      "line": 1163,
+     "by": "ldloc"},
+    {"reason":
+     "The text deletes what §I.12.3.2.1 says of transient pointers. The rule cites §I.12.3.2 for its item on the local variable array, which the text leaves as it is.",
+     "line": 1163,
      "by": "stloc"}],
    "id": "I.12.3.2",
-   "citedBy": ["stloc"],
+   "citedBy": ["ldloc", "stloc"],
    "augments": [1163]},
   {"notes": [],
    "id": "I.12.3.2.1",
@@ -1580,7 +1597,7 @@
    "augments": [1163]},
   {"notes": [],
    "id": "I.12.3.2.2",
-   "citedBy": ["ldloca", "stloc", "ldarg", "ldarga", "starg"],
+   "citedBy": ["ldloc", "ldloca", "stloc", "ldarg", "ldarga", "starg"],
    "augments": []},
   {"notes": [], "id": "I.12.3.2.3", "citedBy": ["ldarg", "ldarga", "starg"], "augments": []},
   {"notes": [],
@@ -1856,6 +1873,7 @@
    "id": "II.15.2",
    "citedBy": ["call", "calls", "Codicil.Calls.ThisSig"],
    "augments": [771]},
+  {"notes": [], "id": "II.15.4.1.3", "citedBy": ["ldloc"], "augments": []},
   {"notes": [], "id": "II.15.4.5", "citedBy": ["calls"], "augments": []},
   {"notes": [],
    "id": "II.16.1.2",
@@ -1888,6 +1906,14 @@
    "id": "II.19.6",
    "citedBy": ["Codicil.Exceptions.HandlerEndsNormally"],
    "augments": []},
+  {"notes":
+   [{"reason":
+     "The text under this heading replaces the diagram of a locals signature, so that a custom modifier may stand in more places. The rule cites the sentence that the signature captures the type of all the local variables, which the text leaves as it is, and takes those types without custom modifiers.",
+     "line": 192,
+     "by": "ldloc"}],
+   "id": "II.23.2.6",
+   "citedBy": ["ldloc"],
+   "augments": [192]},
   {"notes":
    [{"reason":
      "The text under this heading changes how the definition of a generic type is encoded in the grammars of Type and TypeSpec, and says that at least one type argument follows. What is cited here is which types the grammar of §II.23.2.14 has a production for, which the text leaves as it is.",
@@ -1933,6 +1959,8 @@
    "citedBy": ["box", "initobj", "isinst", "ldobj", "newarr"],
    "augments": [78, 192, 291]},
   {"notes": [], "id": "II.24.2.4", "citedBy": ["ldstr"], "augments": []},
+  {"notes": [], "id": "II.25.4.3", "citedBy": ["ldloc"], "augments": []},
+  {"notes": [], "id": "II.25.4.4", "citedBy": ["ldloc"], "augments": []},
   {"notes":
    [{"reason":
      "The text under this heading changes what a managed pointer may point to, and permits a null managed pointer. A null managed pointer is still a managed pointer. The text leaves the list of basic CLI types (§III.1.1) and what §III.1.1.5 says of arithmetic on pointers as they are.",
@@ -2444,6 +2472,7 @@
     "ldind",
     "calls"],
    "augments": []},
+  {"notes": [], "id": "III.1.8.1", "citedBy": ["ldloc"], "augments": []},
   {"notes": [],
    "id": "III.1.8.1.1",
    "citedBy":
@@ -3383,15 +3412,6 @@
  "rulings":
  [{"observation": null,
    "note":
-   "The maintainer's words: \"Okay, I agree with those recommendations. Go with those.\" The recommendation, which the advisor made: \"Rule option 1 on the text now (normative Table III.4 footnote 2 explicitly admits cgt.un on O × O; no first-slice request is pending for cgt.un, and the separate part of F-134 on signed comparisons of managed pointers stays open).\" Option 1 is the reading chosen here. The separate part is now finding F-224, and is not ruled on. A ruling on the text does not end observation; a result that differs from it is recorded as a divergence and does not by itself change the ruling.",
-   "id": "R-003",
-   "finding": "F-134",
-   "date": "2026-12-22",
-   "chosen":
-   "The footnote is part of the box it is attached to: cgt.un is admitted and verifiable for two object references (`CompareBox.Admits`).",
-   "basis": "a ruling that follows the text"},
-  {"observation": null,
-   "note":
    "The maintainer's words: \"Rule 6 does not cover vectors.\" A ruling on the text does not end observation; a result that differs from it is recorded as a divergence and does not by itself change the ruling.",
    "id": "R-001",
    "finding": "F-030",
@@ -3407,6 +3427,15 @@
    "date": "2026-12-20",
    "chosen":
    "The boxed form is defined for value types other than a typed reference, and for generic parameters, only (`HasBoxedForm`, `BoxableValue`), and the relations say nothing of any other: rules 6 and 7 apply only when the boxed content is a value type that can be boxed, and boxed C has no base class and no interfaces. A typed reference has no boxed form (`typedref_no_boxed_form`). The text: §I.8.2.4 defines the boxed type \"For every value type\"; §III.1.8.1.1 extends the notion to generic parameters and to nothing else; and of box, §III.4.1 says \"When typeTok represents a non-nullable value type or a generic parameter, the resulting type is “boxed” typeTok; when typeTok is Nullable<T>, the resulting type is “boxed” T.\" and, of a reference type, \"the resulting type is typeTok.\"",
+   "basis": "a ruling that follows the text"},
+  {"observation": null,
+   "note":
+   "The maintainer's words: \"Okay, I agree with those recommendations. Go with those.\" The recommendation, which the advisor made: \"Rule option 1 on the text now (normative Table III.4 footnote 2 explicitly admits cgt.un on O × O; no first-slice request is pending for cgt.un, and the separate part of F-134 on signed comparisons of managed pointers stays open).\" Option 1 is the reading chosen here. The separate part is now finding F-224, and is not ruled on. A ruling on the text does not end observation; a result that differs from it is recorded as a divergence and does not by itself change the ruling.",
+   "id": "R-003",
+   "finding": "F-134",
+   "date": "2026-12-22",
+   "chosen":
+   "The footnote is part of the box it is attached to: cgt.un is admitted and verifiable for two object references (`CompareBox.Admits`).",
    "basis": "a ruling that follows the text"}],
  "groups":
  [{"what": "The lines that the list of prefixes on an instruction adds to its rule.",
@@ -4992,17 +5021,17 @@
      "kind": "standard",
      "cite": "§II.10.5.1, paragraph 1"}]},
   {"workingChoice":
-   "No definite-assignment analysis is made. Without localsinit, ldloc is unverifiable.",
+   "The flag must be set. Without localsinit, ldloc and ldloca are unverifiable, and no definite-assignment analysis is made. §III.1.8.1 says that the algorithm it specifies \"creates a minimum level for all compliant implementations of the CLI\", and that an implementation \"might also run other programs provided it is able to show they do not violate memory safety\". The words \"(where the CLI performs definite-assignment analysis)\" are read as naming an extension of that kind, which a CLI may make and which is not part of the portable rule.",
    "summary":
-   "A verifiable method \"shall have the localsinit bit set\". Yet the rationale says a CLI may accept a method without it, by definite-assignment analysis, and the standard does not define that analysis. So whether a load from a local variable in a method without localsinit is verifiable depends on an analysis the standard leaves to the implementation.",
+   "Is a load from a local variable verifiable when the method's localsinit flag is not set, but the variable has been assigned on every path to the load? The Verifiability paragraph of ldloc says: \"For verifiable code, this instruction shall guarantee that it is not loading an uninitialized value – whether that initialization is done explicitly by having set thelocalsinit bit for the method, or by previous instructions (where the CLI performs definite-assignment analysis).\" That of ldloca says the same of loading the address of an uninitialized value. §III.1.8.1.1 says without condition that \"verifiable methods shall have the localsinit bit set\", and a note of §II.15.4.1.3 that \"Verifiable methods shall include the init keyword.\" The rationale in §III.1.8.1.1 adds that \"a CLI might optionally choose to perform definite-assignment analysis – in such a case, it might confirm that a method, even without the localsinit bit set, might in fact be verifiable\". The standard does not define the analysis. The two authors of the rule for ldloc both raised the question, and they answer it differently: author 1 asks for the flag at every load, and author 2 accepts a proof of assignment in its place at the load. Author 2 still asks for the flag on the method as a whole. Whether a proof may replace it there too is about the judgment on a whole method, which is not written yet. The question is question S of docs/differences/ldloc.md.",
    "ruling": null,
    "readings":
    [{"reading":
-     "Definite-assignment analysis is made. Without localsinit, ldloc is verifiable where the analysis shows that the local variable was assigned on every path to the load.",
+     "Definite-assignment analysis is made. At a load, the flag or a proof that the local variable was assigned on every path to the load is enough, as the Verifiability paragraph of ldloc says when read alone. The reading accepts a load in a method without localsinit where there is such a proof. The state would then have to carry which local variables have been assigned, and stloc would change it.",
      "effect": "acceptsMore"}],
    "pending": null,
    "number": 6,
-   "kind": "ambiguous",
+   "kind": "conflict",
    "id": "F-006",
    "couldReject": false,
    "convention": null,
@@ -5012,10 +5041,32 @@
      "locator": "Verifiability, sentence 1",
      "kind": "standard",
      "cite": "§III.3.43, Verifiability, sentence 1"},
-    {"section": "III.1.8.1.1",
-     "locator": "paragraph 2 and the rationale after it",
+    {"section": "III.3.43",
+     "locator": "Exceptions",
      "kind": "standard",
-     "cite": "§III.1.8.1.1, paragraph 2 and the rationale after it"}]},
+     "cite": "§III.3.43, Exceptions"},
+    {"section": "III.3.44",
+     "locator": "Verifiability, sentence 2",
+     "kind": "standard",
+     "cite": "§III.3.44, Verifiability, sentence 2"},
+    {"section": "III.1.8.1.1",
+     "locator":
+     "paragraph 2, sentence 3 (\"Furthermore, verifiable methods shall have the localsinit bit set\"), and the rationale after it",
+     "kind": "standard",
+     "cite":
+     "§III.1.8.1.1, paragraph 2, sentence 3 (\"Furthermore, verifiable methods shall have the localsinit bit set\"), and the rationale after it"},
+    {"section": "III.1.8.1",
+     "locator":
+     "paragraph 2 (\"creates a minimum level for all compliant implementations of the CLI\"), paragraph 3, and the note after it",
+     "kind": "standard",
+     "cite":
+     "§III.1.8.1, paragraph 2 (\"creates a minimum level for all compliant implementations of the CLI\"), paragraph 3, and the note after it"},
+    {"section": "II.15.4.1.3",
+     "locator":
+     "the note after the paragraph beginning \"If init is specified\" (\"Verifiable methods shall include the init keyword.\")",
+     "kind": "standard",
+     "cite":
+     "§II.15.4.1.3, the note after the paragraph beginning \"If init is specified\" (\"Verifiable methods shall include the init keyword.\")"}]},
   {"workingChoice":
    "A valid argument index is an index into the arguments that the method's signature declares, this first for an instance method: in a method with a variable-length argument list, the fixed arguments only. Any other index makes the instruction invalid.",
    "summary":
@@ -5517,7 +5568,7 @@
      "kind": "standard",
      "cite": "§III.3.63, Description, paragraph 2"}]},
   {"workingChoice":
-   "The localsinit flag suffices for a local variable of value type too. With localsinit set, ldloca of a local variable of any type loads the address of an initialized value.",
+   "The localsinit flag suffices for a local variable of value type too. With localsinit set, ldloca of a local variable of any type loads the address of an initialized value. The same holds for a load: with localsinit set, ldloc of a local variable of value type loads an initialized value, where the other reading makes the load unverifiable until the method has initialized the variable.",
    "summary":
    "Does the localsinit flag alone make a local variable of value type initialized, so that its address can be loaded? §I.12.4.1 says that with the flag set the local variables array is initialized to 0 for integer and floating-point types, and goes on: \"Value types are not initialized by the CLI, but verified code will supply a call to an initializer as part of the method’s entry point code.\" §II.13.2, on value types, says: \"Local variables shall be initialized to zero if the localsinit bit in the method header (§II.25.4.4) is set.\" §I.12.3.2 says of every local variable: \"Local variables are initialized to 0 before entry if the localsinit flag for the method is set\".",
    "ruling": null,
@@ -5531,7 +5582,7 @@
    "id": "F-114",
    "couldReject": true,
    "convention": null,
-   "clauses": ["ldloca.init"],
+   "clauses": ["ldloc.init", "ldloca.init"],
    "about":
    [{"section": "I.12.4.1", "locator": "item 2", "kind": "standard", "cite": "§I.12.4.1, item 2"},
     {"section": "II.13.2",
@@ -5558,7 +5609,11 @@
     {"section": "III.3.44",
      "locator": "Verifiability, sentence 2",
      "kind": "standard",
-     "cite": "§III.3.44, Verifiability, sentence 2"}]},
+     "cite": "§III.3.44, Verifiability, sentence 2"},
+    {"section": "III.3.43",
+     "locator": "Verifiability, sentence 1",
+     "kind": "standard",
+     "cite": "§III.3.43, Verifiability, sentence 1"}]},
   {"workingChoice":
    "\"Shall match\" creates no condition of validity. The only condition on the type of the value is the one in the Verifiability paragraph, and a value that fails it makes the instruction unverifiable.",
    "summary":
@@ -5747,6 +5802,157 @@
      "locator": "Correctness",
      "kind": "standard",
      "cite": "§III.4.16, Correctness"}]},
+  {"workingChoice":
+   "The flag is needed for a local variable of an object type as for any other. The Verifiability paragraphs name the ways in which the initialization is done, and that a variable is null at entry is not one of them. Both authors of the rule for ldloc raised the question, and neither takes the null at entry for an initialization: each asks of such a variable what it asks of any other, on which the two differ (finding F-006).",
+   "summary":
+   "Does a load of a local variable of an object type need the localsinit flag at all? §I.12.4.1 says that \"The local variables array always has null for object types and for fields within value types that hold objects\", and only then what the flag adds. §II.11 says of a variable that has a class as its type, \"for example, by calling a method that has a local variable of a class type\", that \"the value shall initially be null\". So such a variable is never without a value. But the Verifiability paragraph of ldloc makes no exception for it. It asks that the instruction \"guarantee that it is not loading an uninitialized value\", and names two ways in which the initialization is done: by the localsinit flag, or \"by previous instructions (where the CLI performs definite-assignment analysis)\". That of ldloca asks the same of \"loading the address of an uninitialized value\", and names the same two.",
+   "ruling": null,
+   "readings":
+   [{"reading":
+     "A local variable of an object type always holds null at entry, so neither ldloc nor ldloca of one ever meets an uninitialized value, and the flag is not needed for it. The reading accepts both instructions on such a variable in a method without localsinit. The condition would then read the variable's type.",
+     "effect": "acceptsMore"}],
+   "pending": null,
+   "number": 301,
+   "kind": "ambiguous",
+   "id": "F-301",
+   "couldReject": false,
+   "convention": null,
+   "clauses": ["ldloc.init", "ldloca.init"],
+   "about":
+   [{"section": "I.12.4.1",
+     "locator": "item 2, sentence 1",
+     "kind": "standard",
+     "cite": "§I.12.4.1, item 2, sentence 1"},
+    {"section": "II.11",
+     "locator": "paragraph 2, sentence 2",
+     "kind": "standard",
+     "cite": "§II.11, paragraph 2, sentence 2"},
+    {"section": "III.3.43",
+     "locator": "Verifiability, sentence 1",
+     "kind": "standard",
+     "cite": "§III.3.43, Verifiability, sentence 1"},
+    {"section": "III.3.43",
+     "locator": "Description, paragraph 1, sentence 2",
+     "kind": "standard",
+     "cite": "§III.3.43, Description, paragraph 1, sentence 2"},
+    {"section": "III.3.44",
+     "locator": "Verifiability, sentence 2",
+     "kind": "standard",
+     "cite": "§III.3.44, Verifiability, sentence 2"},
+    {"section": "III.1.8.1.1",
+     "locator": "paragraph 2, sentence 3",
+     "kind": "standard",
+     "cite": "§III.1.8.1.1, paragraph 2, sentence 3"}]},
+  {"workingChoice":
+   "The short form may name slots 0 to 3. The sentence says what it is efficient for, beside the forms of one byte for the first four slots, and sets no condition on the operand. The short form with an operand from 0 to 3 is judged like every other form that names the slot.",
+   "summary":
+   "May the short form name a slot from 0 to 3? §III.3.43 says that \"The ldloc.s instruction provides an efficient encoding for accessing local variables 4–255.\" Its operand is an unsigned int8, which can hold 0 to 3 as well, and the Correctness paragraph asks only that \"indx is a valid local index\". The sections of ldarg and stloc have the like sentence: \"The ldarg.s instruction is an efficient encoding for loading argument numbers 4–255\" (§III.3.38), and \"the stloc.s instruction provides an efficient encoding for local variables 4–255\" (§III.3.63). Both authors of the rule for ldloc raised the question. Neither author of the rules for ldarg and stloc did.",
+   "ruling": null,
+   "readings":
+   [{"reading":
+     "\"4–255\" is the range of the operand: the short form with an operand from 0 to 3 is not correct CIL. The reading rejects ldloc.s 0, ldarg.s 0 and stloc.s 0, which the working choice does not reject on that ground. A rule would then have to take the form of the instruction, which the library's instructions do not keep.",
+     "effect": "rejectsMore"}],
+   "pending": null,
+   "number": 302,
+   "kind": "ambiguous",
+   "id": "F-302",
+   "couldReject": true,
+   "convention": null,
+   "clauses": ["ldloc.index", "stloc.index", "ldarg.index"],
+   "about":
+   [{"section": "III.3.43",
+     "locator": "Description, paragraph 1, sentence 4",
+     "kind": "standard",
+     "cite": "§III.3.43, Description, paragraph 1, sentence 4"},
+    {"section": "III.3.43",
+     "locator": "the table of forms, row 11 <unsigned int8>",
+     "kind": "standard",
+     "cite": "§III.3.43, the table of forms, row 11 <unsigned int8>"},
+    {"section": "III.3.43",
+     "locator": "Correctness, sentence 1",
+     "kind": "standard",
+     "cite": "§III.3.43, Correctness, sentence 1"},
+    {"section": "III.3.38",
+     "locator": "Description, paragraph 2, sentence 2",
+     "kind": "standard",
+     "cite": "§III.3.38, Description, paragraph 2, sentence 2"},
+    {"section": "III.3.38",
+     "locator": "Correctness",
+     "kind": "standard",
+     "cite": "§III.3.38, Correctness"},
+    {"section": "III.3.63",
+     "locator": "Description, paragraph 1, sentence 3",
+     "kind": "standard",
+     "cite": "§III.3.63, Description, paragraph 1, sentence 3"},
+    {"section": "III.3.63",
+     "locator": "Correctness, sentence 1",
+     "kind": "standard",
+     "cite": "§III.3.63, Correctness, sentence 1"}]},
+  {"workingChoice":
+   "§II.23.2.6 says what a locals signature may hold: at most 0xFFFE local variables. The range in the three sections is a condition of its own, and index 65534 fails because no local variable has it. Both authors of the rule for ldloc raised the question, and both answered so.",
+   "summary":
+   "How many local variables can a method have? §III.3.43 says that \"indx shall lie in the range 0–65534 inclusive (specifically, 65535 is not valid)\". Its rationale is that \"likely implementations will use a 2-byte integer to track both a local’s index, as well as the total number of locals for a given method\", which leaves room for 65535 local variables, the last with index 65534. The sections of ldloca and stloc give the same range and the same rationale. §II.23.2.6 says of Count, the number of local variables in a locals signature: \"It can be any number between 1 and 0xFFFE.\" That is at most 65534 local variables, the last with index 65533. So the last index that the three sections admit is one that no local variable can have.",
+   "ruling": null,
+   "readings":
+   [{"reading":
+     "A method may have 65535 local variables, as the range and its rationale suppose. An instruction that names index 65534 is then correct in such a method.",
+     "effect": "acceptsMore"}],
+   "pending":
+   "The rules for ldloc, ldloca and stloc take the types of the local variables as input. This finding is about how many that input may hold, and no clause states it.",
+   "number": 303,
+   "kind": "conflict",
+   "id": "F-303",
+   "couldReject": false,
+   "convention": null,
+   "clauses": [],
+   "about":
+   [{"section": "III.3.43",
+     "locator": "Correctness, sentence 2, and the rationale after it",
+     "kind": "standard",
+     "cite": "§III.3.43, Correctness, sentence 2, and the rationale after it"},
+    {"section": "III.3.44",
+     "locator": "Correctness, sentence 2, and the rationale after it",
+     "kind": "standard",
+     "cite": "§III.3.44, Correctness, sentence 2, and the rationale after it"},
+    {"section": "III.3.63",
+     "locator": "Correctness, sentence 2, and the rationale after it",
+     "kind": "standard",
+     "cite": "§III.3.63, Correctness, sentence 2, and the rationale after it"},
+    {"section": "II.23.2.6",
+     "locator": "the paragraph on Count, sentence 2",
+     "kind": "standard",
+     "cite": "§II.23.2.6, the paragraph on Count, sentence 2"}]},
+  {"workingChoice":
+   "No constructor runs. The flag gives each local variable the default value of its type: null, or zero.",
+   "summary":
+   "Does the localsinit flag run constructors when a method is entered? The table of §II.25.4.4 describes the flag as \"Call default constructor on all local variables.\" §II.15.4.1.3 says of the init keyword that \"the variables are initialized to their default values according to their type: reference types are initialized to null and value types are zeroed out\", §II.13.2 that \"Local variables shall be initialized to zero if the localsinit bit in the method header (§II.25.4.4) is set\", and §I.12.4.1 that \"Value types are not initialized by the CLI\". Author 2 of the rule for ldloc raised the question. Author 1 quotes the row of the table among the passages by which the flag initializes every local variable, and does not ask it.",
+   "ruling": null,
+   "readings":
+   [{"reading":
+     "The flag calls the default constructor of each local variable's type, as the table says. The type of a value loaded, and whether the flag is set, stay the same.",
+     "effect": "notEstablished"}],
+   "pending":
+   "The question is about what happens when a method is entered, and not about types. No verdict of the rules written so far depends on it: they read whether the flag is set, and not what it does.",
+   "number": 304,
+   "kind": "conflict",
+   "id": "F-304",
+   "couldReject": true,
+   "convention": null,
+   "clauses": [],
+   "about":
+   [{"section": "II.25.4.4",
+     "locator": "the table of flags, row CorILMethod_InitLocals, printed page 286",
+     "kind": "standard",
+     "cite": "§II.25.4.4, the table of flags, row CorILMethod_InitLocals, printed page 286"},
+    {"section": "II.15.4.1.3",
+     "locator": "the paragraph beginning \"If init is specified\"",
+     "kind": "standard",
+     "cite": "§II.15.4.1.3, the paragraph beginning \"If init is specified\""},
+    {"section": "II.13.2",
+     "locator": "the item on local variables",
+     "kind": "standard",
+     "cite": "§II.13.2, the item on local variables"},
+    {"section": "I.12.4.1", "locator": "item 2", "kind": "standard", "cite": "§I.12.4.1, item 2"}]},
   {"workingChoice":
    "An operand whose type has no row or column in the table makes the instruction invalid, like a box marked ✗.",
    "summary":
@@ -9203,7 +9409,8 @@
    "couldReject": true,
    "convention": null,
    "clauses":
-   ["ldloca.result",
+   ["ldloc.result",
+    "ldloca.result",
     "stloc.verifiable",
     "ldarg.result",
     "ldarga.result",
@@ -10709,7 +10916,8 @@
    "couldReject": true,
    "convention": null,
    "clauses":
-   ["ldloca.result",
+   ["ldloc.result",
+    "ldloca.result",
     "stloc.verifiable",
     "ldarg.result",
     "ldarga.result",
@@ -11573,16 +11781,17 @@
      "cite": "Augments, Covariant Return Types, “II.22.27”",
      "area": "Covariant Return Types"}]}],
  "families":
- [{"writtenBy": "example",
+ [{"writtenBy": "blind",
    "rule":
    {"lean":
-    "def rule {Ty : Type} (intermediate : Ty → Ty) (locals : List Ty) (localsInit : Bool)\n    (indx : Nat) (s : State Ty) : Rule Clause (Succ Ty) shape :=\n  .test Clause.range (indx ≤ 65534) <|\n  .test Clause.init (localsInit = true) <|\n  .bind Clause.index locals[indx]? fun t =>\n  .done Clause.result (.fallThrough (s.push (intermediate t)))",
+    "/-- `rd`: the reading of the shared definitions in force; `locals`: the types of the method's\nlocal variables; `localsInit`: its `localsinit` flag; `indx`: the index of the local variable;\n`s`: the state before the instruction. -/\ndef rule (rd : Reading) (locals : List Ty) (localsInit : Bool) (indx : Nat) (s : State Ty) :\n    Rule Clause (Succ Ty) shape :=\n  .test Clause.range (indx ≤ 65534) <|\n  .test Clause.init (localsInit = true) <|\n  .bind Clause.index locals[indx]? fun t =>\n  .done Clause.result (.fallThrough (s.push (intermediateIn rd t)))",
     "id": "Codicil.Ldloc.rule"},
    "parameters": "the index of the local variable",
-   "openPoints": [],
+   "openPoints":
+   ["Whether a proof that the local variable has been assigned may take the place of the localsinit flag at a load is a question for the maintainer (finding F-006). The two authors of the rule differ on it. The rule asks for the flag."],
    "id": "ldloc",
    "forms": ["ldloc indx", "ldloc.s indx", "ldloc.0", "ldloc.1", "ldloc.2", "ldloc.3"],
-   "findings": ["F-006"],
+   "findings": ["F-006", "F-114", "F-301", "F-302", "F-011", "F-037"],
    "describedIn":
    {"section": "III.3.43",
     "locator": "whole section",
@@ -11600,7 +11809,7 @@
    "openPoints": [],
    "id": "ldloca",
    "forms": ["ldloca indx", "ldloca.s indx"],
-   "findings": ["F-006", "F-114", "F-106", "F-107", "F-105", "F-011", "F-037"],
+   "findings": ["F-006", "F-114", "F-301", "F-106", "F-107", "F-105", "F-011", "F-037"],
    "describedIn":
    {"section": "III.3.44",
     "locator": "whole section",
@@ -11631,6 +11840,7 @@
    ["F-110",
     "F-111",
     "F-116",
+    "F-302",
     "F-021",
     "F-011",
     "F-030",
@@ -11674,7 +11884,7 @@
     "The type of argument 0 in a virtual method of a value type is not settled: §I.8.6.1.5 and §I.8.9.7 contradict §II.13.3 and the informative §I.12.1.6.2.4. The rule reads the type from its input, so no outcome is reported as resting on it. Finding F-102."],
    "id": "ldarg",
    "forms": ["ldarg num", "ldarg.s num", "ldarg.0", "ldarg.1", "ldarg.2", "ldarg.3"],
-   "findings": ["F-103", "F-101", "F-011", "F-037"],
+   "findings": ["F-103", "F-101", "F-302", "F-011", "F-037"],
    "describedIn":
    {"section": "III.3.38",
     "locator": "whole section",
@@ -12299,8 +12509,7 @@
     "/-- `rd`: the reading of the shared definitions in force; `kind`: the kind of the token; `field`:\nthe field it names; `s`: the state before the instruction. -/\ndef rule (rd : Reading) (kind : TokenKind) (field : Option Field) (s : State Ty) :\n    Rule Clause (Succ Ty) shape :=\n  .test Clause.token (kind.isField = true) <|\n  .bind Clause.field field fun f =>\n  .test Clause.static (f.isStatic = true) <|\n  .test Clause.notLiteral (f.literal = false) <|\n  .test Clause.accessible (f.accessible = true) <|\n  .done Clause.result (.fallThrough (s.push (intermediateIn rd f.type)))",
     "id": "Codicil.Ldsfld.rule"},
    "parameters": "the field token field",
-   "openPoints":
-   ["What the prefixes on the instruction shall be is stated once, by the rule on the list of prefixes. Examples in `Codicil/Instr.lean` put its lines in front of this rule or of others like it. No definition does so for every family of the slice."],
+   "openPoints": [],
    "id": "ldsfld",
    "forms": ["ldsfld field"],
    "findings": ["F-155", "F-011", "F-037"],
@@ -12328,8 +12537,7 @@
    ["Whether an uninitialized this may be used here is not settled (finding F-159). The working choice follows the words \"No operations can be performed\" of §III.1.8.1.4, and what they except. The state carries no mark for such a value: the rule takes the mark as an input, which the judgment on a whole method, not written yet, is to supply.",
     "The rule rejects, as invalid, a boxed generic parameter as the obj for a field of the class that is its constraint. Both authors' drafts do so by the letter of the Correctness paragraph of ldflda. The note of §II.9.11 supposes that such an access is possible once the value is boxed. Finding F-152.",
     "Whether a store to an init-only field outside the initializer is invalid, unverifiable or accepted is not settled (finding F-161). The rule makes it invalid for a static and for an instance field. A write to such a field through its address is not tested.",
-    "The working choice of finding F-160, that a value which does not suit the field is invalid, is to be settled with those of findings F-109, F-021 and F-001.",
-    "What the prefixes on the instruction shall be is stated once, by the rule on the list of prefixes. Examples in `Codicil/Instr.lean` put its lines in front of this rule or of others like it. No definition does so for every family of the slice."],
+    "The working choice of finding F-160, that a value which does not suit the field is invalid, is to be settled with those of findings F-109, F-021 and F-001."],
    "id": "stfld",
    "forms": ["stfld field"],
    "findings":
@@ -12396,8 +12604,7 @@
     "id": "Codicil.Ldobj.rule"},
    "parameters": "the type token typeTok",
    "openPoints":
-   ["How wide a type an instruction may name for an address is not settled (finding F-144). The working choice takes assignable-to as it is printed, which relates int32 and int8, so that an instruction that names a four-byte type through an int8& is accepted. Another reading asks for equal verification types.",
-    "What the prefixes on the instruction shall be is stated once, by the rule on the list of prefixes. Examples in `Codicil/Instr.lean` put its lines in front of this rule or of others like it. No definition does so for every family of the slice."],
+   ["How wide a type an instruction may name for an address is not settled (finding F-144). The working choice takes assignable-to as it is printed, which relates int32 and int8, so that an instruction that names a four-byte type through an int8& is accepted. Another reading asks for equal verification types."],
    "id": "ldobj",
    "forms": ["ldobj typeTok"],
    "findings":
@@ -12443,8 +12650,7 @@
    "parameters": "the type named by the instruction",
    "openPoints":
    ["Whether an uninitialized this may be used here is not settled (finding F-140). The working choice follows the words \"No operations can be performed\" of §III.1.8.1.4, and what they except. The state carries no mark for such a value: the rule takes the mark as an input, which the judgment on a whole method, not written yet, is to supply.",
-    "How wide a type an instruction may name for an address is not settled (finding F-144). The working choice takes assignable-to as it is printed, which relates int32 and int8, so that an instruction that names a four-byte type through an int8& is accepted. Another reading asks for equal verification types.",
-    "What the prefixes on the instruction shall be is stated once, by the rule on the list of prefixes. Examples in `Codicil/Instr.lean` put its lines in front of this rule or of others like it. No definition does so for every family of the slice."],
+    "How wide a type an instruction may name for an address is not settled (finding F-144). The working choice takes assignable-to as it is printed, which relates int32 and int8, so that an instruction that names a four-byte type through an int8& is accepted. Another reading asks for equal verification types."],
    "id": "stind",
    "forms": ["stind.i4", "stind.i8"],
    "findings":
@@ -12592,8 +12798,7 @@
     "id": "Codicil.Stelem.rule"},
    "parameters": "the type named by the instruction",
    "openPoints":
-   ["Whether an uninitialized this may be used here is not settled (finding F-140). The working choice follows the words \"No operations can be performed\" of §III.1.8.1.4, and what they except. The state carries no mark for such a value: the rule takes the mark as an input, which the judgment on a whole method, not written yet, is to supply.",
-    "What the prefixes on the instruction shall be is stated once, by the rule on the list of prefixes. Examples in `Codicil/Instr.lean` put its lines in front of this rule or of others like it. No definition does so for every family of the slice."],
+   ["Whether an uninitialized this may be used here is not settled (finding F-140). The working choice follows the words \"No operations can be performed\" of §III.1.8.1.4, and what they except. The state carries no mark for such a value: the rule takes the mark as an input, which the judgment on a whole method, not written yet, is to supply."],
    "id": "stelem",
    "forms": ["stelem.ref"],
    "findings":
@@ -13263,7 +13468,6 @@
     "Whether an uninitialized this may be used here is not settled (finding F-279). The state carries no mark for such a value: the rule takes the marks as inputs, which the judgment on a whole method, not written yet, is to supply. What a call of a constructor does to the mark is not in the result, and is for that judgment too.",
     "After tail., passing a managed pointer into the frame that is removed is not correct. The state does not say where a pointer points, so the rule reports such a call as unverifiable and not as invalid. Finding F-274.",
     "Whether visibility and accessibility allow the call is read as one fact about the method. For family access, §I.8.5.3.2 adds a requirement for verifiable code on the item the member is accessed through. The input does not include it, and the rule does not state it. It is for the judgment on a whole method. Finding F-287.",
-    "What the prefixes on the instruction shall be is stated once, by the rule on the list of prefixes. Examples in `Codicil/Instr.lean` put its lines in front of this rule or of others like it. No definition does so for every family of the slice.",
     "Table II.2 marks a call of an instance method of an interface as invalid, and the augments document allows such methods to have bodies without amending the table. The rule follows the table. Finding F-271.",
     "Where the this pointer comes from, and whether the body stores to argument 0 or takes its address, are inputs, which the judgment on a whole method is to supply. That the condition does not bind a managed pointer to a value type is finding F-269."],
    "id": "call",
@@ -13359,7 +13563,6 @@
     "Whether an uninitialized this may be used here is not settled (finding F-279). The state carries no mark for such a value: the rule takes the marks as inputs, which the judgment on a whole method, not written yet, is to supply. What a call of a constructor does to the mark is not in the result, and is for that judgment too.",
     "After tail., passing a managed pointer into the frame that is removed is not correct. The state does not say where a pointer points, so the rule reports such a call as unverifiable and not as invalid. Finding F-274.",
     "Whether visibility and accessibility allow the call is read as one fact about the method. For family access, §I.8.5.3.2 adds a requirement for verifiable code on the item the member is accessed through. The input does not include it, and the rule does not state it. It is for the judgment on a whole method. Finding F-287.",
-    "What the prefixes on the instruction shall be is stated once, by the rule on the list of prefixes. Examples in `Codicil/Instr.lean` put its lines in front of this rule or of others like it. No definition does so for every family of the slice.",
     "Partition II says that callvirt shall not be used with unboxed value types. The rule has no condition about value types. Finding F-018.",
     "§I.12.4.1.3 says that the method token shall refer to a virtual method on a class that is a direct ancestor of the class of the first argument. The rule does not require the method to be virtual. Finding F-019."],
    "id": "callvirt",
@@ -13496,8 +13699,7 @@
    "openPoints":
    ["The Correctness paragraph of §III.3.42 asks that ldind be used in a manner consistent with the type of the pointer. The rule states no such condition of validity. Both authors' drafts do. Finding F-027.",
     "How wide a type an instruction may name for an address is not settled (finding F-027). The working choice takes assignable-to as it is printed, which relates int32 and int8, so that an instruction that names a four-byte type through an int8& is accepted. Another reading asks for equal verification types.",
-    "The Description asks that the address be aligned for the type. The state the rule reads records no alignment, and no clause states the requirement.",
-    "What the prefixes on the instruction shall be is stated once, by the rule on the list of prefixes. Examples in `Codicil/Instr.lean` put its lines in front of this rule or of others like it. No definition does so for every family of the slice."],
+    "The Description asks that the address be aligned for the type. The state the rule reads records no alignment, and no clause states the requirement."],
    "id": "ldind",
    "forms":
    ["ldind.i1",
@@ -18598,16 +18800,16 @@
     "ret"],
    "lean":
    "/-- The executable form of `Controlled`. -/\ndef controlled : Ty → Bool\n  | .controlled _ => true\n  | _ => false",
-   "last": 682,
+   "last": 809,
    "id": "Codicil.LoadsStores.controlled",
-   "first": 679,
+   "first": 806,
    "file": "Codicil/Families/LoadsStores.lean"},
   {"usedBy": ["stloc", "starg", "ret"],
    "lean":
    "/-- A decision of verifier-assignable-to for the value `src` and the slot type `dst` that a\nstore finds, if it finds both. No other pair needs one. -/\nabbrev Decision (p : Program) (rd : Reading) (src dst : Option Ty) :=\n  ∀ (x : {t // t ∈ src}) (y : {t // t ∈ dst}), Decidable (VerifierIn p rd x.val y.val)",
-   "last": 700,
+   "last": 827,
    "id": "Codicil.LoadsStores.Decision",
-   "first": 697,
+   "first": 824,
    "file": "Codicil/Families/LoadsStores.lean"},
   {"usedBy": ["newobj", "call", "callvirt", "calls"],
    "lean":
@@ -20066,7 +20268,8 @@
    "first": 448,
    "file": "Codicil/Tables/Numeric.lean"},
   {"usedBy":
-   ["ldloca",
+   ["ldloc",
+    "ldloca",
     "stloc",
     "ldarg",
     "ldarga",
@@ -20100,7 +20303,8 @@
    "first": 43,
    "file": "Codicil/Types/Functions.lean"},
   {"usedBy":
-   ["ldloca",
+   ["ldloc",
+    "ldloca",
     "stloc",
     "ldarg",
     "ldarga",
@@ -20127,7 +20331,8 @@
    "first": 54,
    "file": "Codicil/Types/Functions.lean"},
   {"usedBy":
-   ["ldloca",
+   ["ldloc",
+    "ldloca",
     "stloc",
     "ldarg",
     "ldarga",
@@ -20154,7 +20359,8 @@
    "first": 66,
    "file": "Codicil/Types/Functions.lean"},
   {"usedBy":
-   ["ldloca",
+   ["ldloc",
+    "ldloca",
     "stloc",
     "ldarg",
     "ldarga",
@@ -20181,7 +20387,8 @@
    "first": 78,
    "file": "Codicil/Types/Functions.lean"},
   {"usedBy":
-   ["ldloca",
+   ["ldloc",
+    "ldloca",
     "stloc",
     "ldarg",
     "ldarga",
@@ -20208,7 +20415,8 @@
    "first": 89,
    "file": "Codicil/Types/Functions.lean"},
   {"usedBy":
-   ["ldloca",
+   ["ldloc",
+    "ldloca",
     "stloc",
     "ldarg",
     "ldarga",
@@ -20235,7 +20443,8 @@
    "first": 99,
    "file": "Codicil/Types/Functions.lean"},
   {"usedBy":
-   ["ldloca",
+   ["ldloc",
+    "ldloca",
     "stloc",
     "ldarg",
     "ldarga",
@@ -20262,7 +20471,8 @@
    "first": 109,
    "file": "Codicil/Types/Functions.lean"},
   {"usedBy":
-   ["ldloca",
+   ["ldloc",
+    "ldloca",
     "stloc",
     "ldarg",
     "ldarga",
@@ -20289,7 +20499,8 @@
    "first": 120,
    "file": "Codicil/Types/Functions.lean"},
   {"usedBy":
-   ["ldloca",
+   ["ldloc",
+    "ldloca",
     "stloc",
     "ldarg",
     "ldarga",
@@ -20316,7 +20527,8 @@
    "first": 130,
    "file": "Codicil/Types/Functions.lean"},
   {"usedBy":
-   ["ldloca",
+   ["ldloc",
+    "ldloca",
     "stloc",
     "ldarg",
     "ldarga",
@@ -20343,7 +20555,8 @@
    "first": 186,
    "file": "Codicil/Types/Functions.lean"},
   {"usedBy":
-   ["stloc",
+   ["ldloc",
+    "stloc",
     "ldarg",
     "starg",
     "conv",
@@ -20368,7 +20581,8 @@
    "first": 222,
    "file": "Codicil/Types/Functions.lean"},
   {"usedBy":
-   ["stloc",
+   ["ldloc",
+    "stloc",
     "ldarg",
     "starg",
     "conv",
@@ -20707,7 +20921,8 @@
    "first": 277,
    "file": "Codicil/Types/Relations.lean"},
   {"usedBy":
-   ["ldloca",
+   ["ldloc",
+    "ldloca",
     "stloc",
     "ldarg",
     "ldarga",
@@ -20771,7 +20986,8 @@
    "first": 47,
    "file": "Codicil/Types/Types.lean"},
   {"usedBy":
-   ["ldloca",
+   ["ldloc",
+    "ldloca",
     "stloc",
     "ldarg",
     "ldarga",
@@ -20835,7 +21051,8 @@
    "first": 52,
    "file": "Codicil/Types/Types.lean"},
   {"usedBy":
-   ["ldloca",
+   ["ldloc",
+    "ldloca",
     "stloc",
     "ldarg",
     "ldarga",
@@ -20899,7 +21116,8 @@
    "first": 58,
    "file": "Codicil/Types/Types.lean"},
   {"usedBy":
-   ["ldloca",
+   ["ldloc",
+    "ldloca",
     "stloc",
     "ldarg",
     "ldarga",
@@ -20963,7 +21181,8 @@
    "first": 67,
    "file": "Codicil/Types/Types.lean"},
   {"usedBy":
-   ["ldloca",
+   ["ldloc",
+    "ldloca",
     "stloc",
     "ldarg",
     "ldarga",
@@ -21027,7 +21246,8 @@
    "first": 78,
    "file": "Codicil/Types/Types.lean"},
   {"usedBy":
-   ["ldloca",
+   ["ldloc",
+    "ldloca",
     "stloc",
     "ldarg",
     "ldarga",
@@ -21091,7 +21311,8 @@
    "first": 89,
    "file": "Codicil/Types/Types.lean"},
   {"usedBy":
-   ["ldloca",
+   ["ldloc",
+    "ldloca",
     "stloc",
     "ldarg",
     "ldarga",
@@ -21443,7 +21664,8 @@
    "first": 232,
    "file": "Codicil/Types/Types.lean"},
   {"usedBy":
-   ["ldloca",
+   ["ldloc",
+    "ldloca",
     "stloc",
     "ldarg",
     "ldarga",
@@ -21470,7 +21692,8 @@
    "first": 248,
    "file": "Codicil/Types/Types.lean"},
   {"usedBy":
-   ["ldloca",
+   ["ldloc",
+    "ldloca",
     "stloc",
     "ldarg",
     "ldarga",
@@ -21548,7 +21771,8 @@
       "cite": "§III.3.43, Correctness, sentence 2"}}],
    "needs": [],
    "line": "test",
-   "leftOut": null,
+   "leftOut":
+   "The sentence states the range for the form ldloc indx. The rule takes the index alone, and states the range for every form. Each other form names an index of at most 255, so this changes no verdict.",
    "lean": ".test Clause.range (indx ≤ 65534) <|",
    "kind": "requires",
    "id": "ldloc.range",
@@ -21562,15 +21786,56 @@
       "kind": "standard",
       "cite": "§III.3.43, Verifiability, sentence 1"}},
     {"place":
+     {"section": "III.3.43",
+      "locator":
+      "Description, paragraph 1, sentence 2 (\"Local variables are initialized to 0 before entering the method only if the localsinit on the method is true\")",
+      "kind": "standard",
+      "cite":
+      "§III.3.43, Description, paragraph 1, sentence 2 (\"Local variables are initialized to 0 before entering the method only if the localsinit on the method is true\")"}},
+    {"place":
+     {"section": "III.3.43",
+      "locator": "Exceptions",
+      "kind": "standard",
+      "cite": "§III.3.43, Exceptions"}},
+    {"place":
      {"section": "III.1.8.1.1",
       "locator": "paragraph 2 (\"verifiable methods shall have the localsinit bit set\")",
       "kind": "standard",
       "cite":
       "§III.1.8.1.1, paragraph 2 (\"verifiable methods shall have the localsinit bit set\")"}},
-    {"finding": "F-006"}],
+    {"place":
+     {"section": "III.1.8.1",
+      "locator":
+      "paragraph 2 (\"creates a minimum level for all compliant implementations of the CLI\")",
+      "kind": "standard",
+      "cite":
+      "§III.1.8.1, paragraph 2 (\"creates a minimum level for all compliant implementations of the CLI\")"}},
+    {"place":
+     {"section": "II.15.4.1.3",
+      "locator":
+      "the note after the paragraph beginning \"If init is specified\" (\"Verifiable methods shall include the init keyword.\")",
+      "kind": "standard",
+      "cite":
+      "§II.15.4.1.3, the note after the paragraph beginning \"If init is specified\" (\"Verifiable methods shall include the init keyword.\")"}},
+    {"place":
+     {"section": "II.25.4.4",
+      "locator": "the table of flags, row CorILMethod_InitLocals, printed page 286",
+      "kind": "standard",
+      "cite": "§II.25.4.4, the table of flags, row CorILMethod_InitLocals, printed page 286"}},
+    {"place":
+     {"section": "I.12.3.2",
+      "locator":
+      "the item \"A local variable array\", sentence 4 (\"Local variables are initialized to 0 before entry if the localsinit flag for the method is set\")",
+      "kind": "standard",
+      "cite":
+      "§I.12.3.2, the item \"A local variable array\", sentence 4 (\"Local variables are initialized to 0 before entry if the localsinit flag for the method is set\")"}},
+    {"finding": "F-006"},
+    {"finding": "F-114"},
+    {"finding": "F-301"}],
    "needs": [],
    "line": "test",
-   "leftOut": null,
+   "leftOut":
+   "The Verifiability paragraph also accepts an initialization \"by previous instructions (where the CLI performs definite-assignment analysis)\". The rule makes no such analysis, and the state does not record which local variables have been assigned. The exception that the Exceptions paragraph names is a matter of execution, not of verification.",
    "lean": ".test Clause.init (localsInit = true) <|",
    "kind": "requires",
    "id": "ldloc.init",
@@ -21582,15 +21847,44 @@
      {"section": "III.3.43",
       "locator": "Correctness, sentence 1",
       "kind": "standard",
-      "cite": "§III.3.43, Correctness, sentence 1"}}],
+      "cite": "§III.3.43, Correctness, sentence 1"}},
+    {"place":
+     {"section": "III.3.43",
+      "locator": "Description, paragraph 1, sentence 1",
+      "kind": "standard",
+      "cite": "§III.3.43, Description, paragraph 1, sentence 1"}},
+    {"place":
+     {"section": "I.12.3.2.2",
+      "locator":
+      "paragraph 1 (\"Both arrays start at 0\"), and the item \"the type of each local variable and the length of the local variable array\"",
+      "kind": "standard",
+      "cite":
+      "§I.12.3.2.2, paragraph 1 (\"Both arrays start at 0\"), and the item \"the type of each local variable and the length of the local variable array\""}},
+    {"place":
+     {"section": "II.23.2.6",
+      "locator":
+      "paragraph 1, sentence 2 (\"It captures the type of all the local variables in a method.\")",
+      "kind": "standard",
+      "cite":
+      "§II.23.2.6, paragraph 1, sentence 2 (\"It captures the type of all the local variables in a method.\")"}},
+    {"place":
+     {"section": "II.25.4.3",
+      "locator":
+      "the table of the fat header, row LocalVarSigTok (\"0 means there are no local variables present\")",
+      "kind": "standard",
+      "cite":
+      "§II.25.4.3, the table of the fat header, row LocalVarSigTok (\"0 means there are no local variables present\")"}},
+    {"finding": "F-302"}],
    "needs": [],
    "line": "bind",
-   "leftOut": null,
+   "leftOut":
+   "The types of the local variables are an input, as the locals signature gives them, without custom modifiers or the pinned constraint. The rule does not check how many there are (finding F-303).",
    "lean": ".bind Clause.index locals[indx]? fun t =>",
    "kind": "requires",
    "id": "ldloc.index",
-   "basis": "the text"},
-  {"text": "the intermediate type of the local variable's type is pushed",
+   "basis": "a working choice under an open finding"},
+  {"text":
+   "the intermediate type of the local variable's type is pushed, and control falls through",
    "sources":
    [{"place":
      {"section": "III.3.43",
@@ -21599,16 +21893,36 @@
       "cite": "§III.3.43, Stack Transition"}},
     {"place":
      {"section": "III.3.43",
+      "locator": "Description, paragraph 2",
+      "kind": "standard",
+      "cite": "§III.3.43, Description, paragraph 2"}},
+    {"place":
+     {"section": "III.3.43",
       "locator": "Verifiability, sentence 2",
       "kind": "standard",
-      "cite": "§III.3.43, Verifiability, sentence 2"}}],
+      "cite": "§III.3.43, Verifiability, sentence 2"}},
+    {"place":
+     {"section": "I.8.7",
+      "locator": "Definitions, \"The intermediate type of a type T\"",
+      "kind": "standard",
+      "cite": "§I.8.7, Definitions, \"The intermediate type of a type T\""}},
+    {"place":
+     {"section": "III.1.8.1.1",
+      "locator":
+      "the paragraph beginning \"With the exception of the unconditional branch instructions\", sentence 1",
+      "kind": "standard",
+      "cite":
+      "§III.1.8.1.1, the paragraph beginning \"With the exception of the unconditional branch instructions\", sentence 1"}},
+    {"finding": "F-011"},
+    {"finding": "F-037"}],
    "needs": ["ldloc.index"],
    "line": "done",
-   "leftOut": null,
-   "lean": ".done Clause.result (.fallThrough (s.push (intermediate t)))",
+   "leftOut":
+   "The state does not record where the value came from. The conversion of the value to its intermediate type (Description, paragraph 3, and the note after it) is a matter of execution, not of types.",
+   "lean": ".done Clause.result (.fallThrough (s.push (intermediateIn rd t)))",
    "kind": "defines",
    "id": "ldloc.result",
-   "basis": "the text"},
+   "basis": "a working choice under an open finding"},
   {"verdict": "invalid",
    "text": "indx is at most 65534",
    "sources":
@@ -21644,7 +21958,8 @@
       "cite":
       "§III.1.8.1.1, paragraph 2 (\"verifiable methods shall have the localsinit bit set\")"}},
     {"finding": "F-006"},
-    {"finding": "F-114"}],
+    {"finding": "F-114"},
+    {"finding": "F-301"}],
    "needs": [],
    "line": "test",
    "leftOut":
@@ -21939,14 +22254,15 @@
      {"section": "I.12.3.2.2",
       "locator": "paragraph 1 (\"Both arrays start at 0\")",
       "kind": "standard",
-      "cite": "§I.12.3.2.2, paragraph 1 (\"Both arrays start at 0\")"}}],
+      "cite": "§I.12.3.2.2, paragraph 1 (\"Both arrays start at 0\")"}},
+    {"finding": "F-302"}],
    "needs": ["stloc.stack"],
    "line": "bind",
    "leftOut": null,
    "lean": ".bind Clause.index locals[indx]?.attach fun ⟨t, ht⟩ =>",
    "kind": "requires",
    "id": "stloc.index",
-   "basis": "the text"},
+   "basis": "a working choice under an open finding"},
   {"verdict": "unverifiable",
    "text": "the value's type is verifier-assignable-to the local variable's type",
    "sources":
@@ -22083,7 +22399,8 @@
       "locator": "the note on argument numbering",
       "kind": "standard",
       "cite": "§I.8.6.1.5, the note on argument numbering"}},
-    {"finding": "F-101"}],
+    {"finding": "F-101"},
+    {"finding": "F-302"}],
    "needs": [],
    "line": "bind",
    "leftOut": null,

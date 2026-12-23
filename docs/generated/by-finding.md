@@ -860,17 +860,17 @@ May call name a constructor where the this pointer is an object that is already 
 
 ## F-006
 
-**Kind.** ambiguous
+**Kind.** conflict
 
-**About.** §III.3.43, Verifiability, sentence 1; §III.1.8.1.1, paragraph 2 and the rationale after it
+**About.** §III.3.43, Verifiability, sentence 1; §III.3.43, Exceptions; §III.3.44, Verifiability, sentence 2; §III.1.8.1.1, paragraph 2, sentence 3 ("Furthermore, verifiable methods shall have the localsinit bit set"), and the rationale after it; §III.1.8.1, paragraph 2 ("creates a minimum level for all compliant implementations of the CLI"), paragraph 3, and the note after it; §II.15.4.1.3, the note after the paragraph beginning "If init is specified" ("Verifiable methods shall include the init keyword.")
 
-A verifiable method "shall have the localsinit bit set". Yet the rationale says a CLI may accept a method without it, by definite-assignment analysis, and the standard does not define that analysis. So whether a load from a local variable in a method without localsinit is verifiable depends on an analysis the standard leaves to the implementation.
+Is a load from a local variable verifiable when the method's localsinit flag is not set, but the variable has been assigned on every path to the load? The Verifiability paragraph of ldloc says: "For verifiable code, this instruction shall guarantee that it is not loading an uninitialized value – whether that initialization is done explicitly by having set thelocalsinit bit for the method, or by previous instructions (where the CLI performs definite-assignment analysis)." That of ldloca says the same of loading the address of an uninitialized value. §III.1.8.1.1 says without condition that "verifiable methods shall have the localsinit bit set", and a note of §II.15.4.1.3 that "Verifiable methods shall include the init keyword." The rationale in §III.1.8.1.1 adds that "a CLI might optionally choose to perform definite-assignment analysis – in such a case, it might confirm that a method, even without the localsinit bit set, might in fact be verifiable". The standard does not define the analysis. The two authors of the rule for ldloc both raised the question, and they answer it differently: author 1 asks for the flag at every load, and author 2 accepts a proof of assignment in its place at the load. Author 2 still asks for the flag on the method as a whole. Whether a proof may replace it there too is about the judgment on a whole method, which is not written yet. The question is question S of docs/differences/ldloc.md.
 
-**Working choice.** No definite-assignment analysis is made. Without localsinit, ldloc is unverifiable.
+**Working choice.** The flag must be set. Without localsinit, ldloc and ldloca are unverifiable, and no definite-assignment analysis is made. §III.1.8.1 says that the algorithm it specifies "creates a minimum level for all compliant implementations of the CLI", and that an implementation "might also run other programs provided it is able to show they do not violate memory safety". The words "(where the CLI performs definite-assignment analysis)" are read as naming an extension of that kind, which a CLI may make and which is not part of the portable rule.
 
 **Other readings.**
 
-- Definite-assignment analysis is made. Without localsinit, ldloc is verifiable where the analysis shows that the local variable was assigned on every path to the load. *Effect: it accepts something the working choice rejects.*
+- Definite-assignment analysis is made. At a load, the flag or a proof that the local variable was assigned on every path to the load is enough, as the Verifiability paragraph of ldloc says when read alone. The reading accepts a load in a method without localsinit where there is such a proof. The state would then have to carry which local variables have been assigned, and stloc would change it. *Effect: it accepts something the working choice rejects.*
 
 **Ruling.** None yet.
 
@@ -1116,11 +1116,11 @@ The Descriptions of starg and stloc say that "Floating-point values are rounded 
 
 **Kind.** conflict
 
-**About.** §I.12.4.1, item 2; §II.13.2, the item on local variables; §I.12.3.2, the item "A local variable array"; §I.12.1.6.2.1, sentence 2, informative; §II.15.4.1.3, the paragraph beginning "If init is specified", and the note after it; §II.25.4.4, the table of flags, row CorILMethod_InitLocals, printed page 286; §III.3.44, Verifiability, sentence 2
+**About.** §I.12.4.1, item 2; §II.13.2, the item on local variables; §I.12.3.2, the item "A local variable array"; §I.12.1.6.2.1, sentence 2, informative; §II.15.4.1.3, the paragraph beginning "If init is specified", and the note after it; §II.25.4.4, the table of flags, row CorILMethod_InitLocals, printed page 286; §III.3.44, Verifiability, sentence 2; §III.3.43, Verifiability, sentence 1
 
 Does the localsinit flag alone make a local variable of value type initialized, so that its address can be loaded? §I.12.4.1 says that with the flag set the local variables array is initialized to 0 for integer and floating-point types, and goes on: "Value types are not initialized by the CLI, but verified code will supply a call to an initializer as part of the method’s entry point code." §II.13.2, on value types, says: "Local variables shall be initialized to zero if the localsinit bit in the method header (§II.25.4.4) is set." §I.12.3.2 says of every local variable: "Local variables are initialized to 0 before entry if the localsinit flag for the method is set".
 
-**Working choice.** The localsinit flag suffices for a local variable of value type too. With localsinit set, ldloca of a local variable of any type loads the address of an initialized value.
+**Working choice.** The localsinit flag suffices for a local variable of value type too. With localsinit set, ldloca of a local variable of any type loads the address of an initialized value. The same holds for a load: with localsinit set, ldloc of a local variable of value type loads an initialized value, where the other reading makes the load unverifiable until the method has initialized the variable.
 
 **Other readings.**
 
@@ -1128,7 +1128,7 @@ Does the localsinit flag alone make a local variable of value type initialized, 
 
 **Ruling.** None yet.
 
-**Clauses.** [`ldloca.init`](rules/ldloca.md#ldloca.init)
+**Clauses.** [`ldloc.init`](rules/ldloc.md#ldloc.init), [`ldloca.init`](rules/ldloca.md#ldloca.init)
 
 ## F-021
 
@@ -1224,6 +1224,78 @@ Can a token with offset 0 in the user string heap name a string literal? §III.1
 **Ruling.** None yet.
 
 **Clauses.** None yet. The rule for ldstr takes as input which tokens are valid string literal tokens. This finding is about what that input must hold, and no clause states it.
+
+## F-301
+
+**Kind.** ambiguous
+
+**About.** §I.12.4.1, item 2, sentence 1; §II.11, paragraph 2, sentence 2; §III.3.43, Verifiability, sentence 1; §III.3.43, Description, paragraph 1, sentence 2; §III.3.44, Verifiability, sentence 2; §III.1.8.1.1, paragraph 2, sentence 3
+
+Does a load of a local variable of an object type need the localsinit flag at all? §I.12.4.1 says that "The local variables array always has null for object types and for fields within value types that hold objects", and only then what the flag adds. §II.11 says of a variable that has a class as its type, "for example, by calling a method that has a local variable of a class type", that "the value shall initially be null". So such a variable is never without a value. But the Verifiability paragraph of ldloc makes no exception for it. It asks that the instruction "guarantee that it is not loading an uninitialized value", and names two ways in which the initialization is done: by the localsinit flag, or "by previous instructions (where the CLI performs definite-assignment analysis)". That of ldloca asks the same of "loading the address of an uninitialized value", and names the same two.
+
+**Working choice.** The flag is needed for a local variable of an object type as for any other. The Verifiability paragraphs name the ways in which the initialization is done, and that a variable is null at entry is not one of them. Both authors of the rule for ldloc raised the question, and neither takes the null at entry for an initialization: each asks of such a variable what it asks of any other, on which the two differ (finding F-006).
+
+**Other readings.**
+
+- A local variable of an object type always holds null at entry, so neither ldloc nor ldloca of one ever meets an uninitialized value, and the flag is not needed for it. The reading accepts both instructions on such a variable in a method without localsinit. The condition would then read the variable's type. *Effect: it accepts something the working choice rejects.*
+
+**Ruling.** None yet.
+
+**Clauses.** [`ldloc.init`](rules/ldloc.md#ldloc.init), [`ldloca.init`](rules/ldloca.md#ldloca.init)
+
+## F-302
+
+**Kind.** ambiguous
+
+**About.** §III.3.43, Description, paragraph 1, sentence 4; §III.3.43, the table of forms, row 11 <unsigned int8>; §III.3.43, Correctness, sentence 1; §III.3.38, Description, paragraph 2, sentence 2; §III.3.38, Correctness; §III.3.63, Description, paragraph 1, sentence 3; §III.3.63, Correctness, sentence 1
+
+May the short form name a slot from 0 to 3? §III.3.43 says that "The ldloc.s instruction provides an efficient encoding for accessing local variables 4–255." Its operand is an unsigned int8, which can hold 0 to 3 as well, and the Correctness paragraph asks only that "indx is a valid local index". The sections of ldarg and stloc have the like sentence: "The ldarg.s instruction is an efficient encoding for loading argument numbers 4–255" (§III.3.38), and "the stloc.s instruction provides an efficient encoding for local variables 4–255" (§III.3.63). Both authors of the rule for ldloc raised the question. Neither author of the rules for ldarg and stloc did.
+
+**Working choice.** The short form may name slots 0 to 3. The sentence says what it is efficient for, beside the forms of one byte for the first four slots, and sets no condition on the operand. The short form with an operand from 0 to 3 is judged like every other form that names the slot.
+
+**Other readings.**
+
+- "4–255" is the range of the operand: the short form with an operand from 0 to 3 is not correct CIL. The reading rejects ldloc.s 0, ldarg.s 0 and stloc.s 0, which the working choice does not reject on that ground. A rule would then have to take the form of the instruction, which the library's instructions do not keep. *Effect: it rejects something the working choice accepts.*
+
+**Ruling.** None yet.
+
+**Clauses.** [`ldloc.index`](rules/ldloc.md#ldloc.index), [`stloc.index`](rules/stloc.md#stloc.index), [`ldarg.index`](rules/ldarg.md#ldarg.index)
+
+## F-303
+
+**Kind.** conflict
+
+**About.** §III.3.43, Correctness, sentence 2, and the rationale after it; §III.3.44, Correctness, sentence 2, and the rationale after it; §III.3.63, Correctness, sentence 2, and the rationale after it; §II.23.2.6, the paragraph on Count, sentence 2
+
+How many local variables can a method have? §III.3.43 says that "indx shall lie in the range 0–65534 inclusive (specifically, 65535 is not valid)". Its rationale is that "likely implementations will use a 2-byte integer to track both a local’s index, as well as the total number of locals for a given method", which leaves room for 65535 local variables, the last with index 65534. The sections of ldloca and stloc give the same range and the same rationale. §II.23.2.6 says of Count, the number of local variables in a locals signature: "It can be any number between 1 and 0xFFFE." That is at most 65534 local variables, the last with index 65533. So the last index that the three sections admit is one that no local variable can have.
+
+**Working choice.** §II.23.2.6 says what a locals signature may hold: at most 0xFFFE local variables. The range in the three sections is a condition of its own, and index 65534 fails because no local variable has it. Both authors of the rule for ldloc raised the question, and both answered so.
+
+**Other readings.**
+
+- A method may have 65535 local variables, as the range and its rationale suppose. An instruction that names index 65534 is then correct in such a method. *Effect: it accepts something the working choice rejects.*
+
+**Ruling.** None yet.
+
+**Clauses.** None yet. The rules for ldloc, ldloca and stloc take the types of the local variables as input. This finding is about how many that input may hold, and no clause states it.
+
+## F-304
+
+**Kind.** conflict
+
+**About.** §II.25.4.4, the table of flags, row CorILMethod_InitLocals, printed page 286; §II.15.4.1.3, the paragraph beginning "If init is specified"; §II.13.2, the item on local variables; §I.12.4.1, item 2
+
+Does the localsinit flag run constructors when a method is entered? The table of §II.25.4.4 describes the flag as "Call default constructor on all local variables." §II.15.4.1.3 says of the init keyword that "the variables are initialized to their default values according to their type: reference types are initialized to null and value types are zeroed out", §II.13.2 that "Local variables shall be initialized to zero if the localsinit bit in the method header (§II.25.4.4) is set", and §I.12.4.1 that "Value types are not initialized by the CLI". Author 2 of the rule for ldloc raised the question. Author 1 quotes the row of the table among the passages by which the flag initializes every local variable, and does not ask it.
+
+**Working choice.** No constructor runs. The flag gives each local variable the default value of its type: null, or zero.
+
+**Other readings.**
+
+- The flag calls the default constructor of each local variable's type, as the table says. The type of a value loaded, and whether the flag is set, stay the same. *Effect: it has no established effect on a verdict.*
+
+**Ruling.** None yet.
+
+**Clauses.** None yet. The question is about what happens when a method is entered, and not about types. No verdict of the rules written so far depends on it: they read whether the flag is set, and not what it does.
 
 ## F-007
 
@@ -2936,7 +3008,7 @@ The description of ldind gives addr as "an unmanaged pointer, native int, or man
 
 **Ruling.** None yet.
 
-**Clauses.** [`ldloca.result`](rules/ldloca.md#ldloca.result), [`stloc.verifiable`](rules/stloc.md#stloc.verifiable), [`ldarg.result`](rules/ldarg.md#ldarg.result), [`ldarga.result`](rules/ldarga.md#ldarga.result), [`starg.correct`](rules/starg.md#starg.correct), [`starg.verifiable`](rules/starg.md#starg.verifiable), [`add.addresses`](rules/add.md#add.addresses), [`sub.addresses`](rules/sub.md#sub.addresses), [`box.assignable`](rules/box.md#box.assignable), [`initobj.assignable`](rules/initobj.md#initobj.assignable), [`ldflda.result`](rules/ldflda.md#ldflda.result), [`ldsfld.result`](rules/ldsfld.md#ldsfld.result), [`stfld.correct`](rules/stfld.md#stfld.correct), [`stfld.verifiable`](rules/stfld.md#stfld.verifiable), [`ldobj.assignable`](rules/ldobj.md#ldobj.assignable), [`ldobj.result`](rules/ldobj.md#ldobj.result), [`stind.correct`](rules/stind.md#stind.correct), [`stind.suffix`](rules/stind.md#stind.suffix), [`newobj.signature`](rules/newobj.md#newobj.signature), [`newobj.correct`](rules/newobj.md#newobj.correct), [`newobj.verifiable`](rules/newobj.md#newobj.verifiable), [`ret.verifiable`](rules/ret.md#ret.verifiable), [`call.calls.tailResult`](rules/call.md#call.calls.tailResult), [`call.calls.thisCorrect`](rules/call.md#call.calls.thisCorrect), [`call.calls.thisVerifiable`](rules/call.md#call.calls.thisVerifiable), [`call.calls.correct`](rules/call.md#call.calls.correct), [`call.calls.verifiable`](rules/call.md#call.calls.verifiable), [`call.calls.result`](rules/call.md#call.calls.result), [`callvirt.calls.tailResult`](rules/callvirt.md#callvirt.calls.tailResult), [`callvirt.calls.thisCorrect`](rules/callvirt.md#callvirt.calls.thisCorrect), [`callvirt.calls.thisVerifiable`](rules/callvirt.md#callvirt.calls.thisVerifiable), [`callvirt.calls.correct`](rules/callvirt.md#callvirt.calls.correct), [`callvirt.calls.verifiable`](rules/callvirt.md#callvirt.calls.verifiable), [`callvirt.pointsTo`](rules/callvirt.md#callvirt.pointsTo), [`callvirt.calls.result`](rules/callvirt.md#callvirt.calls.result), [`ldind.assignable`](rules/ldind.md#ldind.assignable)
+**Clauses.** [`ldloc.result`](rules/ldloc.md#ldloc.result), [`ldloca.result`](rules/ldloca.md#ldloca.result), [`stloc.verifiable`](rules/stloc.md#stloc.verifiable), [`ldarg.result`](rules/ldarg.md#ldarg.result), [`ldarga.result`](rules/ldarga.md#ldarga.result), [`starg.correct`](rules/starg.md#starg.correct), [`starg.verifiable`](rules/starg.md#starg.verifiable), [`add.addresses`](rules/add.md#add.addresses), [`sub.addresses`](rules/sub.md#sub.addresses), [`box.assignable`](rules/box.md#box.assignable), [`initobj.assignable`](rules/initobj.md#initobj.assignable), [`ldflda.result`](rules/ldflda.md#ldflda.result), [`ldsfld.result`](rules/ldsfld.md#ldsfld.result), [`stfld.correct`](rules/stfld.md#stfld.correct), [`stfld.verifiable`](rules/stfld.md#stfld.verifiable), [`ldobj.assignable`](rules/ldobj.md#ldobj.assignable), [`ldobj.result`](rules/ldobj.md#ldobj.result), [`stind.correct`](rules/stind.md#stind.correct), [`stind.suffix`](rules/stind.md#stind.suffix), [`newobj.signature`](rules/newobj.md#newobj.signature), [`newobj.correct`](rules/newobj.md#newobj.correct), [`newobj.verifiable`](rules/newobj.md#newobj.verifiable), [`ret.verifiable`](rules/ret.md#ret.verifiable), [`call.calls.tailResult`](rules/call.md#call.calls.tailResult), [`call.calls.thisCorrect`](rules/call.md#call.calls.thisCorrect), [`call.calls.thisVerifiable`](rules/call.md#call.calls.thisVerifiable), [`call.calls.correct`](rules/call.md#call.calls.correct), [`call.calls.verifiable`](rules/call.md#call.calls.verifiable), [`call.calls.result`](rules/call.md#call.calls.result), [`callvirt.calls.tailResult`](rules/callvirt.md#callvirt.calls.tailResult), [`callvirt.calls.thisCorrect`](rules/callvirt.md#callvirt.calls.thisCorrect), [`callvirt.calls.thisVerifiable`](rules/callvirt.md#callvirt.calls.thisVerifiable), [`callvirt.calls.correct`](rules/callvirt.md#callvirt.calls.correct), [`callvirt.calls.verifiable`](rules/callvirt.md#callvirt.calls.verifiable), [`callvirt.pointsTo`](rules/callvirt.md#callvirt.pointsTo), [`callvirt.calls.result`](rules/callvirt.md#callvirt.calls.result), [`ldind.assignable`](rules/ldind.md#ldind.assignable)
 
 **Shared definitions.** [`Numeric.ExplicitAddress`](definitions.md#Codicil.Numeric.ExplicitAddress), [`Types.Reading`](definitions.md#Codicil.Types.Reading), [`Types.Pointee`](definitions.md#Codicil.Types.Pointee), [`Types.Verification`](definitions.md#Codicil.Types.Verification), [`Types.Intermediate`](definitions.md#Codicil.Types.Intermediate), [`Types.unmanaged_native_both`](definitions.md#Codicil.Types.unmanaged_native_both), [`Types.unmanaged_loaded_as`](definitions.md#Codicil.Types.unmanaged_loaded_as), [`Types.unmanaged_byref_verification`](definitions.md#Codicil.Types.unmanaged_byref_verification), [`Types.unmanaged_byref_pointer`](definitions.md#Codicil.Types.unmanaged_byref_pointer), [`Types.verifier_working_of_other`](definitions.md#Codicil.Types.verifier_working_of_other), [`Types.boxed_param_unmanaged_constraint`](definitions.md#Codicil.Types.boxed_param_unmanaged_constraint), [`Calls.Pushed`](definitions.md#Codicil.Calls.Pushed)
 
@@ -3677,7 +3749,7 @@ Rule 2 of the reduced type reads "Otherwise, the reduced type is itself." For an
 
 **Ruling.** None yet.
 
-**Clauses.** [`ldloca.result`](rules/ldloca.md#ldloca.result), [`stloc.verifiable`](rules/stloc.md#stloc.verifiable), [`ldarg.result`](rules/ldarg.md#ldarg.result), [`ldarga.result`](rules/ldarga.md#ldarga.result), [`starg.correct`](rules/starg.md#starg.correct), [`starg.verifiable`](rules/starg.md#starg.verifiable), [`box.assignable`](rules/box.md#box.assignable), [`initobj.assignable`](rules/initobj.md#initobj.assignable), [`ldflda.result`](rules/ldflda.md#ldflda.result), [`ldsfld.result`](rules/ldsfld.md#ldsfld.result), [`stfld.correct`](rules/stfld.md#stfld.correct), [`stfld.verifiable`](rules/stfld.md#stfld.verifiable), [`ldobj.assignable`](rules/ldobj.md#ldobj.assignable), [`ldobj.result`](rules/ldobj.md#ldobj.result), [`stind.correct`](rules/stind.md#stind.correct), [`stind.suffix`](rules/stind.md#stind.suffix), [`newobj.signature`](rules/newobj.md#newobj.signature), [`newobj.correct`](rules/newobj.md#newobj.correct), [`newobj.verifiable`](rules/newobj.md#newobj.verifiable), [`stelem.compatible`](rules/stelem.md#stelem.compatible), [`ret.verifiable`](rules/ret.md#ret.verifiable), [`call.calls.tailResult`](rules/call.md#call.calls.tailResult), [`call.calls.thisCorrect`](rules/call.md#call.calls.thisCorrect), [`call.calls.thisVerifiable`](rules/call.md#call.calls.thisVerifiable), [`call.calls.correct`](rules/call.md#call.calls.correct), [`call.calls.verifiable`](rules/call.md#call.calls.verifiable), [`call.calls.result`](rules/call.md#call.calls.result), [`callvirt.calls.tailResult`](rules/callvirt.md#callvirt.calls.tailResult), [`callvirt.calls.thisCorrect`](rules/callvirt.md#callvirt.calls.thisCorrect), [`callvirt.calls.thisVerifiable`](rules/callvirt.md#callvirt.calls.thisVerifiable), [`callvirt.calls.correct`](rules/callvirt.md#callvirt.calls.correct), [`callvirt.calls.verifiable`](rules/callvirt.md#callvirt.calls.verifiable), [`callvirt.pointsTo`](rules/callvirt.md#callvirt.pointsTo), [`callvirt.calls.result`](rules/callvirt.md#callvirt.calls.result), [`ldind.assignable`](rules/ldind.md#ldind.assignable)
+**Clauses.** [`ldloc.result`](rules/ldloc.md#ldloc.result), [`ldloca.result`](rules/ldloca.md#ldloca.result), [`stloc.verifiable`](rules/stloc.md#stloc.verifiable), [`ldarg.result`](rules/ldarg.md#ldarg.result), [`ldarga.result`](rules/ldarga.md#ldarga.result), [`starg.correct`](rules/starg.md#starg.correct), [`starg.verifiable`](rules/starg.md#starg.verifiable), [`box.assignable`](rules/box.md#box.assignable), [`initobj.assignable`](rules/initobj.md#initobj.assignable), [`ldflda.result`](rules/ldflda.md#ldflda.result), [`ldsfld.result`](rules/ldsfld.md#ldsfld.result), [`stfld.correct`](rules/stfld.md#stfld.correct), [`stfld.verifiable`](rules/stfld.md#stfld.verifiable), [`ldobj.assignable`](rules/ldobj.md#ldobj.assignable), [`ldobj.result`](rules/ldobj.md#ldobj.result), [`stind.correct`](rules/stind.md#stind.correct), [`stind.suffix`](rules/stind.md#stind.suffix), [`newobj.signature`](rules/newobj.md#newobj.signature), [`newobj.correct`](rules/newobj.md#newobj.correct), [`newobj.verifiable`](rules/newobj.md#newobj.verifiable), [`stelem.compatible`](rules/stelem.md#stelem.compatible), [`ret.verifiable`](rules/ret.md#ret.verifiable), [`call.calls.tailResult`](rules/call.md#call.calls.tailResult), [`call.calls.thisCorrect`](rules/call.md#call.calls.thisCorrect), [`call.calls.thisVerifiable`](rules/call.md#call.calls.thisVerifiable), [`call.calls.correct`](rules/call.md#call.calls.correct), [`call.calls.verifiable`](rules/call.md#call.calls.verifiable), [`call.calls.result`](rules/call.md#call.calls.result), [`callvirt.calls.tailResult`](rules/callvirt.md#callvirt.calls.tailResult), [`callvirt.calls.thisCorrect`](rules/callvirt.md#callvirt.calls.thisCorrect), [`callvirt.calls.thisVerifiable`](rules/callvirt.md#callvirt.calls.thisVerifiable), [`callvirt.calls.correct`](rules/callvirt.md#callvirt.calls.correct), [`callvirt.calls.verifiable`](rules/callvirt.md#callvirt.calls.verifiable), [`callvirt.pointsTo`](rules/callvirt.md#callvirt.pointsTo), [`callvirt.calls.result`](rules/callvirt.md#callvirt.calls.result), [`ldind.assignable`](rules/ldind.md#ldind.assignable)
 
 **Shared definitions.** [`Types.Reduced`](definitions.md#Codicil.Types.Reduced), [`Types.Pointee`](definitions.md#Codicil.Types.Pointee), [`Types.Verification`](definitions.md#Codicil.Types.Verification), [`Calls.Pushed`](definitions.md#Codicil.Calls.Pushed)
 

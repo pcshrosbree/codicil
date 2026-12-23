@@ -11,11 +11,11 @@
 
 > Generated from the Lean source by `scripts/docs.sh`. Do not edit.
 
-The rules here are of two kinds, and the column *Written by* tells them apart. A rule by two blind authors was drafted twice, by authors who did not see each other's draft, and then reconciled. It is the project's reading of its instructions so far, and rests on working choices where the standard leaves a question open. A rule by one author is a worked rule, written to show [the rule format](../rule-format.md). It is not yet the project's reading of its instructions. No rule here is yet a reference for any instruction. Each rule page says who wrote the rule and lists any open points against it: points raised that are not yet settled.
+Every rule here was drafted twice, by two blind authors, who did not see each other's draft, and then reconciled; the column *Written by* says so for each. A rule is the project's reading of its instructions so far, and rests on working choices where the standard leaves a question open. No rule here is yet a reference for any instruction. Each rule page says who wrote the rule and lists any open points against it: points raised that are not yet settled.
 
 | Family | Forms covered | Written by |
 |---|---|---|
-| [ldloc](rules/ldloc.md) | `ldloc indx`, `ldloc.s indx`, `ldloc.0`, `ldloc.1`, `ldloc.2`, `ldloc.3` | one author, as an example |
+| [ldloc](rules/ldloc.md) | `ldloc indx`, `ldloc.s indx`, `ldloc.0`, `ldloc.1`, `ldloc.2`, `ldloc.3` | two blind authors |
 | [ldloca](rules/ldloca.md) | `ldloca indx`, `ldloca.s indx` | two blind authors |
 | [stloc](rules/stloc.md) | `stloc indx`, `stloc.s indx`, `stloc.0`, `stloc.1`, `stloc.2`, `stloc.3` | two blind authors |
 | [ldarg](rules/ldarg.md) | `ldarg num`, `ldarg.s num`, `ldarg.0`, `ldarg.1`, `ldarg.2`, `ldarg.3` | two blind authors |
@@ -87,7 +87,7 @@ Other indexes and reference pages:
 - [the definitions the rules use](definitions.md)
 - [the axiom audit](axiom-audit.txt): the axioms the proofs depend on
 
-57 families of instructions, 2 groups of shared clauses, 508 clauses and 205 findings.
+57 families of instructions, 2 groups of shared clauses, 508 clauses and 209 findings.
 
 Section 10 of [the rule format](../rule-format.md) lists what is proved about the form of the rules whenever the library is built. Those proofs check the form of the rules and of what is recorded about them, such as their sources and findings, not whether a rule reads the standard correctly.
 

@@ -16,8 +16,8 @@
 > [`DIFFERENCES.md`](../DIFFERENCES.md), with the maintainer's decision on each. The reading
 > is committed before anyone observes what an implementation does, and those who write
 > the rules never make the observations. The six batches of rules for the first slice of
-> instructions have been written in the same way (section 7). One worked rule is left in the
-> repository, `ldloc`, which shows the format and had one author.
+> instructions have been written in the same way (section 7), and so has the rule for `ldloc`,
+> in a batch of its own. No worked rule by one author is left in the repository.
 
 The [charter](../CHARTER.md), section 5, states the principles. This page gives the
 procedure. Where a step has not been carried out yet, it says so.
@@ -73,7 +73,8 @@ folder for the draft:
   working rule for a whole class of findings ([`conventions.md`](conventions.md)).
   They hold the placeholder state (what a rule reads, which today holds only the stack),
   the form of a *family* (the instructions that one rule covers), and one worked rule,
-  `ldloc`, with the one finding it cites (F-006), as an example of the format;
+  `ldloc`, as it stood before its own batch, with the one finding it cited (F-006), as an
+  example of the format;
 - the shared definitions that the batch builds on, once they are reconciled. From the
   first batch after the reconciliation, `relations-decide`, on, these are the
   definitions on types (`Codicil/Types/`). The batches `branches` and `calls-prefixes`
@@ -124,9 +125,9 @@ question about what the prefix `constrained.` does with a reference type. They d
 give its working choice. The rules reconciled from these authors' drafts have replaced those worked
 rules ([the differences](differences/calls-prefixes.md), Part 8).
 
-The authors of the batch `ldloc` write the rule for `ldloc` itself, which until then is
-the worked example and one reader's. This batch has been run, and its two drafts are not
-reconciled yet. Its
+The authors of the batch `ldloc` write the rule for `ldloc` itself, which until then was
+the worked example and one reader's. This batch has been run, and its two drafts have been
+reconciled ([the differences](differences/ldloc.md)). Its
 folder differs from the others in three ways, so that what the library has written about
 `ldloc`, and since the batch `loads-stores` about the other loads and stores, does not
 reach these authors:
@@ -172,9 +173,10 @@ This batch is prepared and has not been run. Its folder holds the files as they 
 and differs from the others in three ways:
 
 - It holds the rule of no instruction but the example, and the example is the rule for
-  `ldstr`, in the file made for the batch `ldloc`. The worked rule for `ldloc` records a
-  question about the method header (F-006), and what the header must hold is part of
-  what these authors read for themselves.
+  `ldstr`, in the file made for the batch `ldloc`. The rule for `ldloc`, the example of
+  the other batches, tests a flag of the method header and cites a question about it
+  (F-006), and what the header must hold is part of what these authors read for
+  themselves.
 - Its format page is [`authoring/FORMAT.md`](../authoring/FORMAT.md) with that example in
   place of `ldloc`, the made-up rule that shows a lookup, and one more section, on the
   form of a judgment on a method
@@ -445,7 +447,8 @@ changed on that reading.
 Each family's generated page says how its rule was written: by two blind authors (two
 authors, neither of whom saw the other's draft), by one author as an example, or by one
 author as a third draft (a rule the lead has written before the authors draft it, as in
-the last item above). Every worked rule in the repository today had one author. The
+the last item above). Every rule in the repository today was reconciled from the drafts of two
+blind authors. The
 shared definitions under `Codicil/Types/` and `Codicil/Exceptions/` were drafted by two
 blind authors and reconciled. A few declarations were added to them afterwards by one
 author, to carry out a decision of the maintainer. Such a decision has also changed a
@@ -564,39 +567,39 @@ true:
 2. `loads-stores`: `ldarg`, `ldarga`, `starg`, `ldloc`, `ldloca`, `stloc`, `ldc.i4`,
    `ldc.i8`, `ldnull`, `ldstr`, `dup`, `pop` and `nop`. The floating-point constants,
    `ldc.r4` and `ldc.r8`, are not in the first slice. **Drafted and reconciled,**
-   except `ldloc`, which is the example the authors are given:
+   except `ldloc`, which was the example the authors were given:
    [the differences](differences/loads-stores.md). Two questions of reading stay
    open: the maintainer decided on 2026-12-21 that their working choices stand until the
-   cases of requests OR-019 and OR-020 have been observed. The rule for an instruction with its prefixes (`Codicil/Instr.lean`) does
-   not yet include the twelve new families. They are stated over the shared definitions
-   on types, and that rule is still stated over any type of types.
+   cases of requests OR-019 and OR-020 have been observed. The rule for `ldloc` was drafted
+   afterwards in a batch of its own, `ldloc` (section 2), and is **reconciled** too:
+   [the differences](differences/ldloc.md). Its one question of reading is before the
+   maintainer. The rule for an instruction with its prefixes (`Codicil/Instr.lean`)
+   includes all thirteen families.
 3. `numeric`: `add`, `sub`, `mul`, `and`, `or`, `xor`, `shl`, `ceq` and the `conv`
    instructions of the first slice (`conv.i`, `conv.i8`, `conv.u`, `conv.u2` and `conv.u8`).
    **Drafted and reconciled:** [the differences](differences/numeric.md). Of two questions of
    reading, the maintainer ruled on one on 2026-12-22 (R-003). The other stays open: its working
-   choice stands until the cases of requests OR-023 and OR-036 have been observed. As with
-   `loads-stores`, the rule for an instruction with its prefixes does not yet include
-   these families.
+   choice stands until the cases of requests OR-023 and OR-036 have been observed. The rule
+   for an instruction with its prefixes includes these nine families.
 4. `branches`: `br`, the conditional branches, `switch`, `ret`, `leave`, `throw`,
    `rethrow`, `endfilter` and `endfinally`: twenty families. **Drafted and reconciled:**
    [the differences](differences/branches.md). One question of reading stays open: the
    maintainer decided on 2026-12-22 that its working choice stands until the cases of request OR-034
-   have been observed. The rule for an instruction with its prefixes includes `leave`, whose rule reads no type.
-   As with `loads-stores`, it does not yet include the other nineteen.
+   have been observed. The rule for an instruction with its prefixes includes all twenty families.
 5. `objects`: `box`, `initobj`, `isinst`, `ldflda`, `ldsfld`, `stfld`, `ldobj`, the
    `ldind` and `stind` instructions, `newarr`, `newobj`, `stelem.ref` and `ldtoken`. Of the
    `stind` instructions the first slice has `stind.i4` and `stind.i8`. **Drafted and
    reconciled:** [the differences](differences/objects.md). Four questions of reading stay
    open: the maintainer decided on 2026-12-22 that their working choices stand until the cases of
-   requests OR-024 to OR-027 have been observed. As with `loads-stores`, the rule for an instruction with its prefixes
-   does not yet include these families.
+   requests OR-024 to OR-027 have been observed. The rule for an instruction with its prefixes
+   includes these thirteen families.
 6. `calls-prefixes`: `call`, `callvirt` and the prefixes `constrained.`, `no.`,
    `readonly.`, `tail.`, `unaligned.` and `volatile.`. **Drafted and reconciled:**
    [the differences](differences/calls-prefixes.md). Three questions of reading stay
    open: the maintainer decided on 2026-12-22 that their working choices stand until the cases of
    requests OR-038, OR-039 (with OR-010) and OR-040 have been observed. The prefixes have one rule, on the list of them. The rule for an
-   instruction with its prefixes puts its lines in front of `ldloc` and `leave`, and does not yet
-   include the other families.
+   instruction with its prefixes puts its lines in front of the rule of every family of the first
+   slice, `call` and `callvirt` included.
 
 Each batch was reconciled as section 3 says, and its questions of
 reading go to the maintainer. A later batch does not wait for the answers unless it

@@ -373,7 +373,9 @@ def collect : CommandElabM Json := do
       , ("ruling", opt (fi.ruling.map (·.id)))
       , ("pending", opt fi.pending)
       , ("clauses", strs (citing.map clauseId)) ]
-  let rulingsJ := rulings.map fun (x, r) =>
+  -- In the order of their numbers, whatever the order of the findings they are on.
+  let byNumber := (rulings.toArray.qsort fun a b => a.2.number < b.2.number).toList
+  let rulingsJ := byNumber.map fun (x, r) =>
     let fi := Findings.info x
     let chosen := if r.chosen == 0 then fi.workingChoice
       else ((fi.alternatives[r.chosen - 1]?).map (·.reading)).getD ""
@@ -827,12 +829,20 @@ def indexPage (data : Json) : String := Id.run do
     <img src=\"../../assets/logo/codicil-lockup-horizontal.svg\" alt=\"Codicil\" \
     width=\"248\">\n    </picture>\n  </a>\n</p>\n\n"
   md := md ++ "# Rules\n\n" ++ header
-  md := md ++ "The rules here are of two kinds, and the column *Written by* tells them apart. \
-    A rule by two blind authors was drafted twice, by authors who did not see each other's \
-    draft, and then reconciled. It is the project's reading of its instructions so far, and \
-    rests on working choices where the standard leaves a question open. A rule by one author \
-    is a worked rule, written to show [the rule format](../rule-format.md). It is not yet the \
-    project's reading of its instructions. No rule here is yet a reference for any \
+  let allBlind := (A data "families").all fun f => S f "writtenBy" == "blind"
+  if allBlind then
+    md := md ++ "Every rule here was drafted twice, by two blind authors, who did not see each \
+      other's draft, and then reconciled; the column *Written by* says so for each. A rule is \
+      the project's reading of its instructions so far, and rests on working choices where the \
+      standard leaves a question open. "
+  else
+    md := md ++ "The rules here are of two kinds, and the column *Written by* tells them apart. \
+      A rule by two blind authors was drafted twice, by authors who did not see each other's \
+      draft, and then reconciled. It is the project's reading of its instructions so far, and \
+      rests on working choices where the standard leaves a question open. A rule by one author \
+      is a worked rule, written to show [the rule format](../rule-format.md). It is not yet the \
+      project's reading of its instructions. "
+  md := md ++ "No rule here is yet a reference for any \
     instruction. Each rule page says who wrote the rule and lists any open points against it: \
     points raised that are not yet settled.\n\n"
   md := md ++ "| Family | Forms covered | Written by |\n|---|---|---|\n"

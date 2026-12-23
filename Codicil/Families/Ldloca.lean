@@ -7,8 +7,8 @@ The rule asks that the operand be at most 65534 and the index of a local variabl
 method have its `localsinit` flag set, and that the variable's type not be a managed pointer
 type. It pushes a managed pointer to the verification type of the variable's type.
 
-The clause on `localsinit` raises the question of finding F-006, which `ldloc` states, in
-the same way, and cites that finding.
+The clause on `localsinit` raises the questions of findings F-006 and F-301 in the same way
+as that of `ldloc`, and cites both.
 
 The augments document, under "Transient pointers", deletes what §I.12.3.2.1 says of
 transient pointers, among them that `ldloca` produces one, and adds a note to this section.
@@ -49,7 +49,8 @@ def Clause.info : Clause → ClauseInfo LoadsStores.Cited
         , .text (std .III [1, 8, 1, 1]
             "paragraph 2 (\"verifiable methods shall have the localsinit bit set\")")
         , .finding (.ldloc .definiteAssignment)
-        , .finding (.own .valueTypeInit) ]
+        , .finding (.own .valueTypeInit)
+        , .finding (.own .objectInit) ]
       leftOut := some "The Verifiability paragraph also accepts an initialization \"by previous \
         instructions (where the CLI performs definite-assignment analysis)\". The rule makes no \
         such analysis, and the state does not record which local variables have been assigned." }
@@ -144,7 +145,7 @@ theorem sourced : family.sourced = true := by decide
 theorem wellKinded : shape.wellKinded = true := by decide
 theorem findingsCited :
     family.findingsCited
-      ([ .ldloc .definiteAssignment, .own .valueTypeInit, .own .pointerToPointer
+      ([ .ldloc .definiteAssignment, .own .valueTypeInit, .own .objectInit, .own .pointerToPointer
        , .own .methodPointerSlot, .own .typedrefSlot ] ++ LoadsStores.pushedFindings)
       = true := by decide
 
@@ -179,12 +180,12 @@ example : (run true 2).failed = [.notPointer] := by decide
 example : (run true 2).verdict? = some .invalid := by decide
 example : (run true 2).restsOn shape = [.own .pointerToPointer] := by decide
 
--- Without localsinit: unverifiable. The rejection rests on finding F-006, which ldloc
--- states, and on the finding on value types.
+-- Without localsinit: unverifiable. The rejection rests on finding F-006, and on the findings
+-- on value types (F-114) and on object types (F-301).
 example : (run false 1).failed = [.init] := by decide
 example : (run false 1).verdict? = some .unverifiable := by decide
 example : (run false 1).restsOn shape
-    = [.ldloc .definiteAssignment, .own .valueTypeInit] := by decide
+    = [.ldloc .definiteAssignment, .own .valueTypeInit, .own .objectInit] := by decide
 
 -- An accepted load rests on the findings that have a reading which rejects more: two on the
 -- type of the slot (F-106 and F-107), the one on value types (F-114), and the two that the

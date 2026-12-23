@@ -35,8 +35,9 @@ import Codicil.Types.Decide.Local.Examples
 import Codicil.Types.Decide
 import Codicil.Groups.Prefixes
 import Codicil.Families.LdindFindings
-import Codicil.Families.Ldloc
+import Codicil.Families.LdlocFindings
 import Codicil.Families.LoadsStores
+import Codicil.Families.Ldloc
 import Codicil.Families.Ldloca
 import Codicil.Families.Stloc
 import Codicil.Families.Ldarg
@@ -98,4 +99,14 @@ import Codicil.Families.Callvirt
 import Codicil.Families.Leave
 import Codicil.Families.Ldind
 import Codicil.Instr
+import Codicil.Instr.Decide
+import Codicil.Instr.Examples.Method
+import Codicil.Instr.Examples.LoadsStores
+import Codicil.Instr.Examples.Numeric
+import Codicil.Instr.Examples.Branches
+import Codicil.Instr.Examples.Objects
+import Codicil.Instr.Examples.Calls
+import Codicil.Instr.Examples.Prefixes
+import Codicil.Instr.Examples.Found
+import Codicil.Instr.Examples
 import Codicil.Registry

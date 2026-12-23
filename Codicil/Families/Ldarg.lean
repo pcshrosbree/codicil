@@ -56,7 +56,8 @@ def Clause.info : Clause → ClauseInfo LoadsStores.Cited
         , .text (std .I [12, 3, 2, 2] "paragraph 1 (\"Both arrays start at 0\")")
         , .text (std .I [12, 3, 2, 3] "last paragraph (\"only these can be accessed directly using the ldarg, starg, and ldarga instructions\")")
         , .text (std .I [8, 6, 1, 5] "the note on argument numbering")
-        , .finding (.own .varargIndex) ] }
+        , .finding (.own .varargIndex)
+        , .finding (.own .shortFormLow) ] }
   | .result =>
     { kind := defines
       text := "the intermediate type of the argument's type is pushed, and control falls through"
@@ -109,7 +110,8 @@ theorem sourced : family.sourced = true := by decide
 theorem wellKinded : shape.wellKinded = true := by decide
 theorem findingsCited :
     family.findingsCited
-      ([.own .varargIndex, .own .loadUninitThis] ++ LoadsStores.pushedFindings) = true := by decide
+      ([.own .varargIndex, .own .loadUninitThis, .own .shortFormLow]
+        ++ LoadsStores.pushedFindings) = true := by decide
 
 /-- No validity clause of this rule needs a verifiability clause. -/
 theorem crossVerdict : shape.crossVerdict = [] := by decide
@@ -132,18 +134,21 @@ example : run 1 = .ok (.fallThrough ⟨[.integer .w32 false, .null]⟩) := by de
 example : run 2 = .ok (.fallThrough ⟨[.floating, .null]⟩) := by decide
 
 -- An index past the last argument is invalid. In a method with a variable-length argument
--- list it may fall in the variable part, so the verdict rests on finding F-101.
+-- list it may fall in the variable part, so the verdict rests on finding F-101. It rests on
+-- finding F-302, on the short form, as well, which the same clause cites.
 example : (run 3).failed = [.index] := by decide
 example : (run 3).verdict? = some .invalid := by decide
-example : (run 3).restsOn shape = [.own .varargIndex] := by decide
+example : (run 3).restsOn shape = [.own .varargIndex, .own .shortFormLow] := by decide
 example : (run 65535).failed = [.index] := by decide
 
 -- An accepted load rests on finding F-103: under its other reading the load of an
 -- uninitialized this is rejected, and the rule cannot tell such a load from another. It
+-- rests on finding F-302, under whose other reading ldarg.s 0 is rejected. It
 -- rests as well on the two findings that the type pushed depends on, F-011 and F-037: each
 -- has a reading under which some later store of the value is rejected.
 example : (run 0).restsOn shape
-    = [.own .loadUninitThis, .ldind .unmanagedPointer, .types .reducedItself] := by decide
+    = [ .own .loadUninitThis, .own .shortFormLow, .ldind .unmanagedPointer
+      , .types .reducedItself ] := by decide
 
 -- Finding F-037: an argument whose type is an enumeration over bool is pushed as int32.
 example : (rule .working [.boolEnum 9] 0 ⟨[]⟩).run

@@ -76,7 +76,7 @@ judgments on a whole method, and will be written with it.
 
 | Condition | Where the standard states it | The text's word |
 |---|---|---|
-| A verifiable method has the localsinit bit set in its header. | §III.1.8.1.1: "verifiable methods shall have the localsinit bit set" | shall, of verifiable methods. The condition is on the method, whether or not the method uses a local. `ldloc` states it today, at each load, under finding F-006; section 3.1 gives the optional analysis that bears on it. |
+| A verifiable method has the localsinit bit set in its header. | §III.1.8.1.1: "verifiable methods shall have the localsinit bit set" | shall, of verifiable methods. The condition is on the method, whether or not the method uses a local. `ldloc` and `ldloca` state it today, at each load, under finding F-006; section 3.1 gives the optional analysis that bears on it. Whether a proof of assignment may take the place of the bit is question S of [the batch `ldloc`](differences/ldloc.md). |
 | Every reachable instruction has a valid stack state. | §III.1.8.1.1: "ensure that a valid stack state exists for every reachable CIL instruction" | the verification algorithm ends "Unsuccessfully" otherwise |
 | Where paths meet, the stack states merge. | §III.1.8.1.3: "The merge shall be computed by comparing the number of slots in each stack state."; §I.12.3.2.1: "shall be identical for all possible control flow paths." | shall. The two passages differ: one merges types, the other asks that they be identical. |
 | At the instruction that follows an unconditional transfer of control, the stack is empty unless an earlier branch has that instruction as its target. | §III.1.7.5: "the CLI demands that the evaluation stack at X be empty"; §I.12.4: "The stack shall be non-empty at such an instruction only if at some" | invalid in §III.1.7.5. The augments document deletes a section that it names "II.1.7.5 Backward branch constraints", which the project reads as §III.1.7.5 (finding F-014), and it does not mention §I.12.4. The sentence of §I.12.4 lists the unconditional transfers as "(br, br.s, ret, jmp, throw, endfilter, endfault, or endfinally)"; it names neither `rethrow` nor `leave`, which the note in §I.12.4.2.8.1 lists among the instructions that do not fall through. A finding will record that when the judgment is written. |
@@ -205,8 +205,11 @@ current frame." (§III.2.4).
   that reads the field may have to be edited.
 - **The verification types will carry what section 3.2 lists.**
 - **Each family is given the fixed inputs its rule reads**, from section 3.3, singly or in
-  records, as each family has them. When the judgments on a whole method
-  are written, one record for the method will supply them.
+  records, as each family has them. One record for the method (`Method`, in `Codicil/Instr.lean`)
+  holds what is fixed for the method, and the rule for an instruction with its prefixes reads
+  them there. The facts about one instruction, such as that a value is an uninitialized
+  `this`, are still inputs: they stand in a second record (`Facts`), which the judgments on a whole
+  method, not written yet, are to supply.
 - **Two groups of shared clauses exist,** for the calls and for the prefixes. Two more were
   planned, for access to a local and for the use of `this` in a constructor, and are not written:
   each rule has clauses of its own for these. Two others were planned, for the target of a branch

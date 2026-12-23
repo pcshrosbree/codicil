@@ -1,11 +1,11 @@
 Codicil audit
 Lean 4.37.1
 
-Declarations checked: 14878 (6153 theorems, compiler-generated ones included).
-Source files scanned: 102.
+Declarations checked: 15399 (6407 theorems, compiler-generated ones included).
+Source files scanned: 113.
 Allowed axioms: [propext, Classical.choice, Quot.sound].
 
-#print axioms, for each of the 946 theorems written in the source:
+#print axioms, for each of the 968 theorems written in the source:
 
 'Codicil.Add.crossVerdict' depends on axioms: [propext]
 'Codicil.Add.eachClauseOnce' depends on axioms: [propext]
@@ -911,14 +911,18 @@ Allowed axioms: [propext, Classical.choice, Quot.sound].
 'Codicil.augments_count' does not depend on any axioms
 'Codicil.augments_in_order' does not depend on any axioms
 'Codicil.branch_notes_listed' depends on axioms: [propext]
+'Codicil.callDecisions_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Codicil.callvirtDecisions_one' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Codicil.cited_findings_have_established_effects' depends on axioms: [propext]
 'Codicil.citers_complete' depends on axioms: [propext]
 'Codicil.citing_all_of' depends on axioms: [propext, Classical.choice]
 'Codicil.citing_any_of_part' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Codicil.citing_any_of_rule' depends on axioms: [propext, Classical.choice]
 'Codicil.citing_names_distinct' depends on axioms: [propext, Classical.choice]
+'Codicil.ctorDecisions_one' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Codicil.definition_findings_listed' depends on axioms: [propext]
 'Codicil.definitions_overlook_nothing' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Codicil.eachDecision_one' depends on axioms: [propext, Classical.choice]
 'Codicil.every_clause_has_a_line' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Codicil.every_clause_listed' depends on axioms: [propext, Quot.sound]
 'Codicil.every_clause_sourced' depends on axioms: [propext, Quot.sound]
@@ -930,6 +934,18 @@ Allowed axioms: [propext, Classical.choice, Quot.sound].
 'Codicil.finding_places_known' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Codicil.findings_cited_or_pending' depends on axioms: [propext]
 'Codicil.findings_have_readings' does not depend on any axioms
+'Codicil.honest_attempt' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Codicil.honest_bind' depends on axioms: [propext, Classical.choice]
+'Codicil.honest_call' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Codicil.honest_callvirt' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Codicil.honest_ctor' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Codicil.honest_decides' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Codicil.honest_each' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Codicil.honest_found' depends on axioms: [propext, Classical.choice]
+'Codicil.honest_if' depends on axioms: [propext, Classical.choice]
+'Codicil.honest_map' depends on axioms: [propext, Classical.choice]
+'Codicil.honest_on' depends on axioms: [propext, Classical.choice]
+'Codicil.honest_op' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Codicil.line_in_families' depends on axioms: [propext, Quot.sound]
 'Codicil.listed_of_part' depends on axioms: [propext, Quot.sound]
 'Codicil.misprint_findings_cite_the_table' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -939,6 +955,7 @@ Allowed axioms: [propext, Classical.choice, Quot.sound].
 'Codicil.observation_identifiers_given' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Codicil.observed_rulings_name_the_observation' does not depend on any axioms
 'Codicil.on_lines_part' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Codicil.opDecisions_one' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Codicil.open_points_name_families' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Codicil.overlooked_of_part' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Codicil.pending_reasons_given' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -950,14 +967,21 @@ Allowed axioms: [propext, Classical.choice, Quot.sound].
 'Codicil.ruling_numbers_distinct' does not depend on any axioms
 'Codicil.rulings_choose_a_reading' does not depend on any axioms
 'Codicil.sourced_part' depends on axioms: [propext, Quot.sound]
+'Codicil.stepWith_found' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Codicil.stepWith_fuel' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Codicil.stepWith_undecided' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Codicil.step_fail_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Codicil.step_independent' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Codicil.step_no_prefix' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Codicil.step_ok_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Codicil.step_total' depends on axioms: [propext, Classical.choice, Quot.sound]
 
-Generated by the Lean compiler and listed in ALLOWED.md (316):
+Generated by the Lean compiler and listed in ALLOWED.md (315):
 
   Codicil.Add.Clause.ctorIdx: constructor index, with a compiled replacement
   Codicil.Add.Clause.ctorIdx._impl: the compiled replacement of a constructor index, unsafe
+  Codicil.Attempt.ctorIdx: constructor index, with a compiled replacement
+  Codicil.Attempt.ctorIdx._impl: the compiled replacement of a constructor index, unsafe
   Codicil.Augments.FindingId.ctorIdx: constructor index, with a compiled replacement
   Codicil.Augments.FindingId.ctorIdx._impl: the compiled replacement of a constructor index, unsafe
   Codicil.Authorship.ctorIdx: constructor index, with a compiled replacement
@@ -1066,8 +1090,6 @@ Generated by the Lean compiler and listed in ALLOWED.md (316):
   Codicil.FindingKind.ctorIdx._impl: the compiled replacement of a constructor index, unsafe
   Codicil.Initobj.Clause.ctorIdx: constructor index, with a compiled replacement
   Codicil.Initobj.Clause.ctorIdx._impl: the compiled replacement of a constructor index, unsafe
-  Codicil.Instr.Examples.Toy.ctorIdx: constructor index, with a compiled replacement
-  Codicil.Instr.Examples.Toy.ctorIdx._impl: the compiled replacement of a constructor index, unsafe
   Codicil.Isinst.Clause.ctorIdx: constructor index, with a compiled replacement
   Codicil.Isinst.Clause.ctorIdx._impl: the compiled replacement of a constructor index, unsafe
   Codicil.Ldarg.Clause.ctorIdx: constructor index, with a compiled replacement
@@ -1088,8 +1110,6 @@ Generated by the Lean compiler and listed in ALLOWED.md (316):
   Codicil.Ldind.Form.ctorIdx._impl: the compiled replacement of a constructor index, unsafe
   Codicil.Ldloc.Clause.ctorIdx: constructor index, with a compiled replacement
   Codicil.Ldloc.Clause.ctorIdx._impl: the compiled replacement of a constructor index, unsafe
-  Codicil.Ldloc.Examples.Toy.ctorIdx: constructor index, with a compiled replacement
-  Codicil.Ldloc.Examples.Toy.ctorIdx._impl: the compiled replacement of a constructor index, unsafe
   Codicil.Ldloca.Clause.ctorIdx: constructor index, with a compiled replacement
   Codicil.Ldloca.Clause.ctorIdx._impl: the compiled replacement of a constructor index, unsafe
   Codicil.Ldnull.Clause.ctorIdx: constructor index, with a compiled replacement
@@ -1269,6 +1289,7 @@ Generated by the Lean compiler and listed in ALLOWED.md (316):
   Codicil.Verdict.ctorIdx._impl: the compiled replacement of a constructor index, unsafe
   Codicil.WithGroup.ctorIdx: constructor index, with a compiled replacement
   Codicil.WithGroup.ctorIdx._impl: the compiled replacement of a constructor index, unsafe
+  Codicil.attemptEach._unsafe_rec: the compiled copy of a recursive definition, partial
   Codicil.distinct._unsafe_rec: the compiled copy of a recursive definition, partial
   Codicil.instDecidableEqShape.decEq._unsafe_rec: the compiled copy of a recursive definition, partial
   Codicil.instReprShape.repr._unsafe_rec: the compiled copy of a recursive definition, partial

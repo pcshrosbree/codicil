@@ -17,7 +17,7 @@
 > of about seven lines and its *shape* (the rule's lines with the conditions and the
 > result left out), and no proof that the checker agrees with the rule. The format was
 > first shown on worked rules, each by one author. Rules reconciled from the drafts of two
-> authors have since replaced them all but one, `ldloc`. **Status: the design was approved by the maintainer on
+> authors have since replaced them all. **Status: the design was approved by the maintainer on
 > 2026-12-20, with changes required before the rules for the first slice of
 > instructions are written.** Those changes have now been made, one of them only in
 > part, and the maintainer approved them on 2026-12-20. The three conditions that the
@@ -25,9 +25,9 @@
 > written ([`process.md`](process.md), section 7). Section 14 gives the decisions and says
 > where each change is.
 
-This document says how per-instruction rules are written. The worked rules test
-the form on real clauses of the standard; they are not yet the project's reading of
-those instructions. Each family of instructions is one module under
+This document says how per-instruction rules are written. The form was first tested on
+worked rules, which one author wrote from real clauses of the standard and which have since
+been replaced. Each family of instructions is one module under
 `Codicil/Families/`, and the clauses shared by several rules are under
 `Codicil/Groups/`. The generated documentation, starting at
 [`generated/README.md`](generated/README.md), has one page for each family and for
@@ -102,12 +102,12 @@ reading classifies each condition as a matter of validity or of verifiability.
 From `Codicil/Families/Ldloc.lean`:
 
 ```lean
-def rule {Ty : Type} (intermediate : Ty → Ty) (locals : List Ty) (localsInit : Bool)
-    (indx : Nat) (s : State Ty) : Rule Clause (Succ Ty) shape :=
+def rule (rd : Reading) (locals : List Ty) (localsInit : Bool) (indx : Nat) (s : State Ty) :
+    Rule Clause (Succ Ty) shape :=
   .test Clause.range (indx ≤ 65534) <|
   .test Clause.init (localsInit = true) <|
   .bind Clause.index locals[indx]? fun t =>
-  .done Clause.result (.fallThrough (s.push (intermediate t)))
+  .done Clause.result (.fallThrough (s.push (intermediateIn rd t)))
 ```
 
 Read it from the top. There are four kinds of line:
@@ -279,8 +279,11 @@ their own. Three rules say which of them a clause cites.
 that its failed clauses cite. An acceptance rests only on those findings, among the
 ones its rule's clauses cite, that have a reading which would reject. `Result.basis`
 gives the weakest ground among them: the text, a ruling, or a working choice. An
-accepted `ldloc` rests on no finding. An accepted `stloc` rests on nine. Two are findings
-of the loads and stores, F-021 and F-111. Under one reading of F-021, "match" is narrower
+accepted `ldloc` rests on four findings. Under one reading of F-114 the localsinit flag does
+not initialize a local variable of value type. Under one reading of F-302 the short form may
+not name the first four slots. F-011 and F-037 are findings of the shared definitions on which
+the type pushed depends. An accepted `stloc` rests on ten. Three are findings
+of the loads and stores: F-302, F-021 and F-111. Under one reading of F-021, "match" is narrower
 than verifier-assignable-to, and some stores the rule accepts are invalid. Under one reading
 of F-111, a managed pointer may not be copied into a local variable. The other seven are
 findings of the shared definitions that the clause on verifier-assignable-to cites: F-011,
@@ -295,7 +298,7 @@ choice accepts. What an acceptance rests on is computed clause by clause, so the
 reported for every accepted `ldind`, also where no other reading of them would reject the one at
 hand. The other findings its clauses cite, such as F-002, F-003 and F-022, have no reading that
 would reject anything the rule accepts. A rejection of `ldloc` for
-want of `localsinit` rests on F-006.
+want of `localsinit` rests on F-006, F-114 and F-301.
 The examples of each family, and those for instructions with prefixes, check such
 cases.
 
@@ -423,18 +426,33 @@ first, and its failure is reported whatever the stack holds.
 `stackLines` places the shared clauses that find the values and test them. They are written once in
 `Codicil/Groups/Calls.lean` and used by `call` as well.
 
-The examples in `Codicil/Instr.lean` use one method, with the same two items on top of the stack: a
-managed pointer to a value type, under an `int32`. There `callvirt` alone is invalid, by
-`callvirt.calls.thisCorrect`, and `constrained. callvirt` is accepted. They also check that
+The examples of `callvirt` in `Codicil/Instr/Examples/Prefixes.lean` call one method, with the same two items on
+the stack: a managed pointer to a value type, under an `int32`. There `callvirt` alone is invalid, by
+`callvirt.calls.thisCorrect`, and `constrained. callvirt` is accepted. The examples of that module also check that
 `prefixes.permitted.constrained` fails for `constrained. ldloc.0`, that
 `prefixes.once.constrained` fails for a doubled prefix, that `prefixes.together` fails, with
-`prefixes.permitted.volatile`, for `constrained. volatile. callvirt`, and that the other order gives the
+`prefixes.permitted.volatile`, for `constrained. volatile. callvirt`, and that the other order of these two gives the
 same result.
 
-`Codicil/Instr.lean` states the rule for a prefixed instruction for two operations, `ldloc` and
-`leave`. The lines stand in front of the rules of `ldind`, `stfld`, `call` and `callvirt` there in
-examples. One definition for every instruction of the slice is still to be written, and the pages of
-the families that may have a prefix list that as an open point.
+`Codicil/Instr.lean` states the rule for a prefixed instruction once, for the 57 families of the first
+slice. It takes what is fixed for the method from one record, and the facts about the instruction,
+such as that a value is an uninitialized `this`, from another. It computes none of those facts. The
+decisions of the relations on types that a rule tests are an input too. `Codicil/Instr/Decide.lean`
+tries to find them, with the procedure of `Codicil/Types/Decide.lean`. Where that procedure does not
+settle a judgment, the judgment is given back, which is not a refusal of the instruction. The examples in
+`Codicil/Instr/Examples/` run every family through this rule. They are a test, and not a proof, that each
+family's rule is given its own arguments: Lean checks only the types of those arguments. To see what the
+examples notice, 928 changes were made one at a time and undone, in one run over all of them, when the rule was
+first stated over the whole slice and with the examples of that time: two arguments of one type exchanged, a field of one of the two records put in place of another
+of its type, an argument replaced by a fixed or a shifted value. An example noticed 866, and Lean refused 49 for
+their types. The other 13 cannot be noticed by any example. Twelve exchange two marks for an uninitialized `this`
+that a rule reads alike, in one condition: the marks on the two operands of `add`, `sub`, `mul`, `and`, `or`,
+`xor`, `shl`, `ceq`, `beq` and `bne.un`, those on the value and the address of `stind`, and those on the value and
+the array of `stelem`. One gives `conv` another reading, on which the types that its forms name do not depend. The
+changes were made in three definitions of `Codicil/Instr.lean`: `opRule`, which gives each family's rule its
+arguments, and `Method.site` and `Method.caller`, which put together what a branch and a call read. They were not
+made in `OpDecisions`, the type of the decisions that each rule takes, nor in `Op.follower`, the name of each
+operation's family for the lines on the prefixes.
 
 ## 9. Instruction variants and encodings
 
@@ -524,9 +542,9 @@ results are reported with each delivery.
 ## 11. What the examples show
 
 Each family's module ends with examples that run the checker, each checked by Lean's
-kernel. Those of `ldloc` use a toy type system. Those of the reconciled rules use the library's own
-types, or small exception tables. The examples in `Codicil/Instr.lean` do the same for instructions with
-prefixes. The examples show that the checker computes and what its answers look like.
+kernel. They use the library's own
+types, or small exception tables. The examples in `Codicil/Instr/Examples/` do the same for
+instructions with their prefixes. The examples show that the checker computes and what its answers look like.
 They are **tested, not proved** to be right: a passing example shows only that the
 checker agrees with what the example's author expected.
 
@@ -549,11 +567,9 @@ proof that the checker agrees with a rule.
 
 ## 13. Limits of the rules
 
-This section lists what the rules leave out or leave open. One worked rule is left, `ldloc`. The
+This section lists what the rules leave out or leave open. The
 points below are about the rules for the calls and the prefixes, unless they say otherwise.
 
-- **Placeholder types.** The rule for `ldloc` takes the types as a parameter. The definitions of the
-  types and their relations are under `Codicil/Types/`, and the reconciled rules use them.
 - **A wrong argument.** The rules for `call` and `callvirt` make an argument of the wrong type
   invalid, with one exception. Finding F-001 records the question and the other readings. The
   maintainer decided on 2026-12-22 that this working choice stands until the cases of request OR-040
@@ -586,16 +602,16 @@ points below are about the rules for the calls and the prefixes, unless they say
   `calli`, and `readonly.` on `ldelema`. These instructions are not in the slice. The clause
   `prefixes.permitted.constrained`, for example, records as data what it leaves out, and the
   generated page prints it beside the clause.
-- **The blind authors see one worked family, `ldloc`.** Every worked instruction is in
-  the first slice of instructions to be drafted. The two authors are given the format
-  as `authoring/FORMAT.md` states it, the conventions in force and the `ldloc` family,
-  which is marked as not blind-authored. They are not given the other worked
-  families, the groups of shared clauses, the predicates and tables those use, their
-  examples or the findings they state. For each of those families the worked rule is a
-  third draft when the two authors' drafts are reconciled, with the caveat that its
-  author is also the reconciler; a difference from it is recorded like any other. One
-  batch is prepared as an exception: the authors who are to write the rule for `ldloc`
-  itself are given the rule for `ldstr` as their example, and not `ldloc`
+- **The blind authors saw one worked family.** Every worked instruction is in
+  the first slice of instructions. The two authors of each batch were given the format
+  as `authoring/FORMAT.md` stated it, the conventions in force and the worked rule for `ldloc`,
+  which was marked as not blind-authored. They were not given the other worked
+  families, the groups of shared clauses, the predicates and tables those used, their
+  examples or the findings they stated. For each of those families the worked rule was a
+  third draft when the two authors' drafts were reconciled, with the caveat that its
+  author was also the reconciler; a difference from it was recorded like any other. One
+  batch was an exception: the authors who wrote the rule for `ldloc`
+  itself were given the rule for `ldstr` as their example, and not `ldloc`
   ([`process.md`](process.md), section 2).
 
 Each family page also lists the open points against its rule.

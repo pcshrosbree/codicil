@@ -53,8 +53,8 @@ adopt. The questions for the maintainer are in Part 1. What was checked mechanic
 ## The rule on the list of prefixes
 
 An instruction and its prefixes are one instruction (§III.1.7.1). What the standard asks of the list
-is stated once, in `Codicil/Groups/Prefixes.lean`, and holds for every instruction of the first slice. **What is
-not stated yet,** below, says which rules it does not stand in front of so far.
+is stated once, in `Codicil/Groups/Prefixes.lean`, and holds for every instruction of the first slice. **Where
+the lines stand,** below, says which definition puts its lines in front of their rules.
 
 **The lines.** The rule has nineteen clauses. Eighteen of them are the lines that can stand in front of
 another rule. The last gives the record.
@@ -90,12 +90,9 @@ own. Its conditions are clauses of `callvirt`.
   has one prefix, or is `unaligned.` and `volatile.` in either order. That is the form in which
   both authors state the condition.
 
-**What is not stated yet.** `Codicil/Instr.lean` has the rule for an instruction with its prefixes. It
-now covers two operations, `ldloc` and `leave`, which are stated over any representation of types.
-The lines also stand in front of the rules for `ldind`, `stfld`, `call` and `callvirt` there, but in
-examples only. No definition puts them in front of every family of the slice. The families whose
-instructions may have a prefix each list that as an open point: `call`, `callvirt`, `ldind`, `stind`,
-`ldobj`, `stfld`, `ldsfld` and `stelem`.
+**Where the lines stand.** `Codicil/Instr.lean` has the rule for an instruction with its prefixes. It
+puts the lines in front of the rule of every family of the first slice, and gives the record to `call`
+and `callvirt`. When this batch was reconciled it did so for two operations only, `ldloc` and `leave`.
 
 ## What the two drafts agree on
 
@@ -714,8 +711,8 @@ clauses of `callvirt` take its place:
 - `pointsTo`: that pointer points to the type.
 
 The examples of the worked rules in `Codicil/Instr.lean` were kept in substance or replaced, over the library's
-own types. They show again that `constrained. callvirt` accepts a stack that `callvirt` alone rejects, and that a
-repeated prefix and a wrong pair are invalid. **That the old and the new rules agree elsewhere is not proved.**
+own types. They are now in `Codicil/Instr/Examples/Prefixes.lean`. They show again that `constrained. callvirt`
+accepts a stack that `callvirt` alone rejects, and that a repeated prefix and a wrong pair are invalid. **That the old and the new rules agree elsewhere is not proved.**
 They do not agree everywhere: Part 2 says where the working choices differ, and Part 4 has cases that the
 worked rule did not treat.
 
@@ -765,13 +762,14 @@ changed one at a time. The library was built after each change.
 | what the calls share, `Codicil/Groups/Calls.lean` | none; those of the two families | 47 | 47 |
 | `call` | 123 | 24 | 24 |
 | `callvirt` | 92 | 17 | 17 |
-| `Codicil/Instr.lean` | 39 | 4 | 4 |
-| **All** | **325** | **148** | **148** |
+| `Codicil/Instr.lean`, with its examples in `Codicil/Instr/Examples/` | 293 | 4 | 4 |
+| **All** | **579** | **148** | **148** |
 
 For 48 of the changes a theorem ties the helper to its second form, and would have failed first. Its proof
 was set aside for the test, so that only the examples decided. Every change was undone.
 
-The changes counted in the table are those of the first run. The examples are counted as they are now. After the
+The changes counted in the table are those of the first run. The examples are counted as they are now. When the
+four changes to `Codicil/Instr.lean` were run it covered two operations, and it has been rewritten since. After the
 two reads described below, some conditions and helpers changed. For those and the ones beside them, 41 changes were
 run, some of them repeated from the first run. An example noticed each.
 

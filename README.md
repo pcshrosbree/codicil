@@ -93,7 +93,7 @@ until their cases have been observed.
 | Charter and list of sources | Written: [`CHARTER.md`](CHARTER.md), [`SOURCES.md`](SOURCES.md) |
 | Rule format | Design **approved**, with changes required before the rules of the first slice (the first group of instructions to be covered) are written. The changes have been made, one of them only in part, and the maintainer **approved** them on 2026-12-20. The decisions are in [`docs/rule-format.md`](docs/rule-format.md), section 14. The three conditions that the maintainer set for writing those rules are met, and all six batches are written: [`docs/process.md`](docs/process.md), section 7 |
 | What any rule means (when it accepts, which of its conditions fail, its verdict) and the checker that computes it, each defined once for all rules | **Proved** once, for all rules: the checker agrees exactly with the rules |
-| Worked rule (`ldloc`) | A demonstration of the format. It rests on placeholder type definitions and is not yet the project's reading of the instruction. It had one author, and its page says so. The other worked rules have been replaced by rules that were reconciled from the drafts of two authors. |
+| Rule for `ldloc`, in a batch of its own | **Written and reconciled** from the drafts of two authors who did not see each other's. It replaces the last of the worked rules that first showed the format, each of which had one author. One question of reading is before the maintainer, who has not decided on it yet ([`docs/differences/ldloc.md`](docs/differences/ldloc.md)). |
 | Conventions: a working rule for a whole class of findings | Three **adopted as working conventions**, in force; they are not rulings: [`docs/conventions.md`](docs/conventions.md) |
 | Rulings: the maintainer's recorded decisions on open questions | **Three**, each following the text of the standard: [`RULINGS.md`](RULINGS.md) |
 | Comparison with implementations | **Not yet made.** Once the rules concerned are committed, they will be compared with implementations in a separate step, by observing what the implementations do; see the [charter](CHARTER.md), section 3. The requests for observations are in [`observations/`](observations/README.md); forty-one have been written, and none has been observed. |
@@ -130,7 +130,9 @@ it cites.
   - `Families/`: one module for each family, with its clauses, its rule and its
     examples;
   - `Groups/`: the clauses that several rules share, for calls and for prefixes;
-  - `Instr.lean`: the rule for an instruction with its prefixes;
+  - `Instr.lean`: the rule for an instruction with its prefixes, for every family;
+  - `Instr/`: a function that tries to find the decisions on types that this rule
+    takes, and examples;
   - `Registry.lean`: the list of families, and the checks made across all of them.
 
 ## Building and checking
