@@ -324,7 +324,8 @@ def FindingId.info : FindingId → Finding
         the working choice of F-222. No other instruction ends a path. A path need not end: a \
         loop without an exit is allowed."
       alternatives :=
-        [ { reading := "The list is complete: every method with a filter is invalid."
+        [ { reading := "The list is complete: a method in which a path reaches an endfilter or an \
+              endfinally is invalid."
             effect := .rejectsMore }
         , { reading := "“All paths shall terminate” is a condition: a method with a loop that no \
               path leaves is invalid."
@@ -402,7 +403,9 @@ def FindingId.info : FindingId → Finding
             effect := .rejectsMore }
         , { reading := "System.Object, whatever the token names, the type of the object not being \
               known before it is caught. A handler that uses the object as the class it names is then \
-              rejected."
+              rejected. The reading also accepts a handler that the working choice rejects: one in \
+              which the object meets, on another path, a value of an interface type that the class \
+              does not implement. With System.Object the two merge, and with the class they do not."
             effect := .rejectsMore } ] }
   | .filterStack =>
     { number := 315
@@ -427,8 +430,11 @@ def FindingId.info : FindingId → Finding
               rejects."
             effect := .rejectsMore }
         , { reading := "The object has a more exact type, such as System.Exception, at a filter, at a \
-              filtered handler, or at both."
-            effect := .acceptsMore } ] }
+              filtered handler, or at both. The reading accepts a handler that uses the object as \
+              that class, which the working choice rejects. It rejects a handler in which the object \
+              meets, on another path, a value of an interface type that the class does not implement: \
+              with System.Object the two merge, and with the class they do not."
+            effect := .rejectsMore } ] }
   | .cleanupStack =>
     { number := 316
       kind := .silent
@@ -446,8 +452,8 @@ def FindingId.info : FindingId → Finding
       alternatives :=
         [ { reading := "A fault handler, which runs only for an exception, is entered with the \
               exception object. The reading accepts a fault handler that begins with a pop, which the \
-              working choice rejects. It rejects every method with a fault handler whose maximum stack \
-              is 0, which the working choice may accept."
+              working choice rejects. It rejects a method in which control reaches a fault handler \
+              and whose maximum stack is 0, which the working choice may accept."
             effect := .rejectsMore } ] }
   | .filteredEntry =>
     { number := 317
@@ -490,15 +496,17 @@ def FindingId.info : FindingId → Finding
       workingChoice := "A leave causes an arrival at the handler of every finally entry whose \
         protected block encloses the leave and not its target, with an empty stack, from the frame \
         that the leave gives its target. That is author 1's answer. It also arrives at its target \
-        directly. An endfinally causes no arrival: the places where it passes control are reached by \
-        the arrivals that the leave and the instructions of the protected blocks cause."
+        directly. An endfinally causes no arrival of its own: the places where it passes control are \
+        reached by the arrivals that the leave and the instructions of the protected blocks cause. \
+        Where it lies in a protected block itself, it causes the arrivals of finding F-313, as every \
+        instruction there does."
       alternatives :=
         [ { reading := "Author 2's: a leave causes no arrival at a finally handler, which is reached \
               only as it is for an exception, from the instructions of its protected block. With the \
               stack alone no method separates this reading from the working choice. That is argued, \
               and not proved: the leave lies in the protected block, so the handler has an arrival \
               with an empty stack in any case. The reading can change a verdict only through the open \
-              component of the frame, where a leave changes it: there is one arrival less."
+              component of the frame: there is one arrival less to combine."
             effect := .acceptsMore }
         , { reading := "An endfinally also causes arrivals, from its own frame, at each place where \
               the mechanism may pass control. As for the first reading, this can change a verdict only \
@@ -538,8 +546,9 @@ def FindingId.info : FindingId → Finding
       workingChoice := "No: a catch handler is chosen by the type that its token names, and a filtered \
         handler by its filter. Each is entered on its own condition."
       alternatives :=
-        [ { reading := "Both bullets hold of one entry: a catch handler without a filter is never \
-              chosen, and is not checked."
+        [ { reading := "Both bullets hold of one entry. An entry of the table has a catch handler or a \
+              filtered handler and never both, so the search then chooses no entry, and neither kind \
+              of handler is checked."
             effect := .acceptsMore } ] }
   | .maxStackScope =>
     { number := 321
@@ -635,7 +644,9 @@ def FindingId.info : FindingId → Finding
         difference of depth makes the method invalid (finding F-306)."
       workingChoice := "Author 2's. The passages of Partition I speak of the kinds of value that the \
         CLI tracks: int32, int64, native int, F, a managed pointer, an object reference, or a value \
-        of one value type. Slot by slot the two stacks have the same kinds, or the method is \
+        of one value type; a typed reference and an unboxed value of one generic parameter are kinds \
+        of their own too (finding F-129). Slot by slot the two stacks have the same kinds, or the \
+        method is \
         invalid. The slots also merge as §III.1.8.1.3 says, or the method is unverifiable, since it \
         is the verification algorithm that fails. So an int32 that meets a native int is invalid, \
         although the merge would join the two; an int32 that meets an int64 is invalid; and two \
@@ -746,7 +757,11 @@ def FindingId.info : FindingId → Finding
             effect := .acceptsMore }
         , { reading := "A method is accepted if a state can be given to each instruction that control \
               reaches such that every arrival leaves the states as they are, whatever the algorithm \
-              does: “ensure that a valid stack state exists for every reachable CIL instruction”."
+              does: “ensure that a valid stack state exists for every reachable CIL instruction”. \
+              This accepts more where an arrival that brings what is already kept changes nothing. \
+              That holds of the stack. Of the open component of a frame it is a condition on what a \
+              later judgment defines: if a component did not combine with itself, a method could be \
+              followed in every order and have no such states."
             effect := .acceptsMore }
         , { reading := "The order is a fixed one, such as the lowest address first. The text gives \
               none."

@@ -699,7 +699,7 @@ def flowStated : List (Stated FindingId) :=
         , std .II [19] "paragraph 1, sentences 3 and 4"
         , handlerSearch
         , std .III [3, 34] "Description, the last sentence" ]
-      findings := [ .exceptionPaths, .searchKinds ] }
+      findings := [ .exceptionPaths, .searchKinds, .filteredEntry ] }
   , { declarations :=
         [ "Codicil.Method.Flow.FilteredArrival", "Codicil.Method.Flow.filteredArrivals"
         , "Codicil.Method.Flow.mem_filteredArrivals" ]

@@ -379,7 +379,8 @@ def unreached (rest : List Decoded) (table : Table Nat := []) : List Clause × L
 
 -- A branch to an address where no instruction begins.
 example : unreached [ins .br 2 [5]] = ([], [.targetsBegin]) := by decide
--- A tail. call that a throw follows. No rule rejects it here, since none is run.
+-- A tail. call that a throw follows. The rule of the call is not run here, since no path reaches
+-- it: the condition is this tree's alone.
 example : unreached [ins .call 2 [] [.tail], ins .throw 3] = ([], [.tailThenRet]) := by decide
 example : unreached [ins .call 2 [] [.tail], ins .ret 3] = ([], []) := by decide
 -- A tail. call at the end of the block: nothing follows it, and it falls off the end.
@@ -403,7 +404,8 @@ example : unreached [ins .nop 2, ins .ret 3, ins .endfinally 4] [⟨1, 1, 3, 1, 
     ([], [.noFallOutOfBlock]) := by decide
 example : unreached [ins .br 2 [2], ins .ret 3, ins .endfinally 4] [⟨1, 1, 3, 1, .finally⟩] =
     ([], []) := by decide
--- Each of the six makes the method invalid.
+-- A failure makes the method invalid: shown here for one of the six. The theorem `verdicts` of
+-- `Codicil/Method/Flow.lean` has the kind of each.
 example : (lexical (meth (nops 1)) 0 (ins .nop 1)).run.verdict? = some .invalid := by decide
 
 -- A nop after a leave, never reached, at the end of a protected block and before its handler: it
@@ -676,7 +678,9 @@ example : (instruction filterInTry counting program 2 (ins .ldcI4 3) (fn [] 3)
 -- The endfilter enters its handler from the frame before it.
 example : (instruction filterInTry counting program 3 (ins .endfilter 4) (fn [i32] 4)
     ⟨none, []⟩).run = .ok [(4, fn [root] 104)] := by decide
--- The filtered handler is in the outer protected block, and that entry's handler gets 104 and not 5.
+-- The filtered handler is in the outer protected block. That entry's handler is entered from the
+-- frame before the instruction, whose component is 104 and becomes 204 on entry, and not from the
+-- frame after it, whose component is 5.
 example : (instruction filterInTry counting program 4 (ins .pop 5) (fn [root] 104)
     ⟨some (fn [] 5), []⟩).run = .ok [(5, fn [] 5), (6, fn [left] 204)] := by decide
 

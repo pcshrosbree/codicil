@@ -26,6 +26,15 @@ the body (§II.25.4) is not part of the judgment: no clause reads an address in 
 or the width of a field. That the list of instruction starts has each address once is a condition on
 the input too.
 
+**What the trees are asked.** `lexical` and `instruction` take an address and an instruction. They
+are for an address `pc` that is among the instruction starts, with `i` the instruction that
+`Given.decoded` gives there; nothing checks that the two belong together. What `Given.decoded` gives
+at an address where no instruction starts is the input's. Two clauses look an instruction up at
+another address, the one after the instruction and the targets of its operand, and where the clauses
+`codeComplete` and `targetsBegin` hold, those are starts. Whether a prefix may stand before an
+instruction is a condition of the rule of that instruction, so it is not asked of an instruction
+that no path reaches (F-310).
+
 **The order of the lines.** Only `arrival` has `bind` lines, the merge and the combination, and they
 are its last two conditions. So no condition of validity is hidden by a failure of verification
 (`crossVerdict`), and every condition that fails is reported, but for a failure to combine that a
@@ -254,19 +263,24 @@ def Clause.info : Clause → ClauseInfo Cited
         , .text (std .II [25, 4, 4] "sentence 1 (“valid only for the Fat format”) and the table, row \
             CorILMethod_InitLocals")
         , own .localsInitScope
-        , .finding (.branches (.shared (.ldloc .definiteAssignment)))
-        , .finding (.branches (.shared (.own .valueTypeInit))) ]
+        , .finding (.branches (.shared (.ldloc .definiteAssignment))) ]
       leftOut := some "The flag of a method with a tiny header is given as not set: such a header has \
-        no flags. So no method with a tiny header is verifiable." }
+        no flags. So no method with a tiny header is verifiable. Finding F-006 is cited because one \
+        of its readings lets a load be verifiable in a method without the flag, which this clause \
+        does not allow. What the flag does for a local variable of value type, finding F-114, is a \
+        question of the rules that read a local variable, and no reading of it changes this clause." }
   | .entry =>
     { kind := defines
-      text := "control enters the method at address 0, with an empty stack"
+      text := "control enters the method at address 0, with an empty stack, and nowhere else"
       sources :=
         [ .text (std .III [1, 8, 1, 1] "paragraph 1, sentence 3 (“The initial stack state is empty \
             (there are no items on the stack).”)")
         , .text (std .I [12, 4, 1] "the list, item 3 (“The evaluation stack is empty.”)")
         , .text (std .III [1, 7, 1] "paragraph 1, sentence 3")
-        , own .exceptionPaths ] }
+        , own .exceptionPaths ]
+      leftOut := some "Finding F-313 is cited because one of its readings enters every filter and \
+        handler of the exception table here as well, whether or not a path reaches its protected \
+        block." }
   -- every instruction
   | .targetsBegin =>
     { kind := requires invalid
@@ -406,9 +420,11 @@ def Clause.info : Clause → ClauseInfo Cited
         , .text (std .III [3, 34] "Description (“If an exception is thrown inside the filter block, \
             it is intercepted and a value of exception_continue_search is returned.”)")
         , own .exceptionPaths, own .catchStack, own .filterStack, own .cleanupStack, own .searchKinds
+        , own .filteredEntry
         , onTypes .boxedForm ]
       leftOut := some "A catch handler whose class token names no type receives no arrival; the \
-        clause `catchTokenNamed` rejects the method." }
+        clause `catchTokenNamed` rejects the method. For a filtered entry the arrival is at the \
+        filter and not at the handler, which is the working choice of finding F-317." }
   | .fromEndfilter =>
     { kind := defines
       text := "an endfilter causes an arrival at the handler of its filter, from the frame before it, \
@@ -448,7 +464,7 @@ def Clause.info : Clause → ClauseInfo Cited
         , own .finallyPaths ]
       leftOut := some "The flow is the result of the rule of the instruction. The ret after a call \
         that carries the tail. prefix is reached because the rule of the call gives a flow that falls \
-        through. An endfinally causes no arrival (F-318)." }
+        through. An endfinally causes no arrival of its own (F-318)." }
   -- an arrival
   | .maxStack =>
     { kind := requires invalid
@@ -492,8 +508,8 @@ def Clause.info : Clause → ClauseInfo Cited
   | .sameKinds =>
     { kind := requires invalid
       text := "where a frame of the same depth is kept, each slot that arrives has the kind of the \
-        one kept: int32, int64, native int, F, a managed pointer, an object reference, or one value \
-        type"
+        one kept: int32, int64, native int, F, a managed pointer, an object reference, or a kind of \
+        its own, which each value type, the typed reference and each generic parameter is"
       sources :=
         stackKinds ++
         [ .text restriction4
@@ -738,7 +754,6 @@ theorem findingsCited :
            , .branches (.own .targetVerdict), .branches (.own .noPathAfter)
            , .branches (.own .emptyAfterTransfer), .branches (.own .endsWithRethrow)
            , .branches (.shared (.ldloc .definiteAssignment))
-           , .branches (.shared (.own .valueTypeInit))
            , .branches (.shared (.types .boxedForm)), .branches (.shared (.types .closestSupertype))
            , .branches (.shared (.types .mergeNotLeast))
            , .branches (.shared (.types .mergeNotComplete))
