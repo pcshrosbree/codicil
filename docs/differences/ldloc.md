@@ -123,8 +123,8 @@ This is worked out from the text and not proved: the judgment on a whole method 
 Four things follow.
 
 - Options 1 and 2 make the same methods verifiable. A method without the flag fails the
-  condition on the whole method under both. They differ on which instructions of such a method
-  are reported. Option 3 makes more methods verifiable.
+  condition on the whole method under both. They differ on whether the load itself is
+  verifiable. Option 3 makes more methods verifiable.
 - Under options 2 and 3, a variable counts as assigned where paths meet only if it has been
   assigned on each of them.
 - Under options 2 and 3 the library would have to define the analysis, since the standard does
@@ -148,7 +148,8 @@ case of observation request [OR-003](../../observations/requests/OR-003.md) has 
 The one sentence that speaks of the method, in §III.1.8.1.1, has no exception. The second way
 of §III.3.43 holds only where a CLI performs an analysis that the standard makes optional and
 does not define. Options 1 and 2 make the same methods verifiable, so under option 2 the
-library would have to define that analysis only to move a report from the load to the method.
+library would have to define that analysis to change the judgment on the load without
+changing which methods are verifiable.
 Option 3 alone accepts more, and it rests on a rationale. OR-003 was written for F-006 before
 this batch, and its case is the method of the input above. The verdict on that method tells
 option 3 from the other two. It does not tell option 1 from option 2, under both of which the
@@ -169,7 +170,7 @@ takes no input that says whether a variable has been assigned.
 | 2 | Author 2's rule takes the form of the instruction with its operand. Author 1's takes the index. Author 1 has a type of forms too, which its examples use. | The index. The library's instructions do not keep the form ([`docs/rule-format.md`](../rule-format.md), section 9). |
 | 3 | Author 1 takes the list of the types of the local variables. Author 2 takes a function from an index to a type and to whether the variable is proved assigned. | The list, as the rules for `ldloca` and `stloc` have it. The second part of author 2's function belongs to question S. |
 | 4 | Author 1 tests the flag above the line that looks the variable up, and author 2 below it. Author 2's test has to stand there, since it reads what the lookup finds. | Above, since the library's test reads only the flag. So a bad index in a method without the flag is reported with both failures. Author 2's rule reports the index only. The verdict is invalid either way. |
-| 5 | The two authors give two findings different kinds. On whether a variable of an object type needs the flag (F-301), author 1 has a conflict, in one finding with F-114, and author 2 an ambiguity. On how many local variables a method can have (F-303), author 1 has a conflict and author 2 an ambiguity. | F-301 is ambiguous: the passages do not contradict each other, and the question is what counts as an uninitialized value. F-303 is a conflict: the rationale of the range counts on a method with 65535 local variables, and §II.23.2.6 allows 65534. The two sentences that set a limit can both be obeyed, since index 65534 is in the range and names no local variable. |
+| 5 | The two authors give two findings different kinds. On whether a variable of an object type needs the flag (F-301), author 1 has a conflict, in one finding with F-114, and author 2 an ambiguity. On how many local variables a method can have (F-303), author 1 has a conflict and author 2 an ambiguity. | F-301 is ambiguous: the passages do not contradict each other, and the question is what counts as an uninitialized value. F-303 is recorded as a conflict. The range and its rationale suggest that a method might have 65535 local variables, and §II.23.2.6 allows at most 65534. The two stated limits can both be obeyed: index 65534 is in the range, and cannot name a declared local variable. |
 | 6 | The clause that cites F-302, on the short form: the lookup for author 1, and the test of the operand's width for author 2. | The lookup, `index`, since the library has no clause on the width. |
 
 ## Part 3. Questions the authors answered alike
@@ -178,7 +179,8 @@ The two authors give the same answer to each of these, and it is the working cho
 
 - **Does the flag suffice for a local variable of value type?** (F-114.) Yes. The finding was
   recorded with the rule for `ldloca`. It now covers a load as well.
-- **Does a local variable of an object type need the flag at all?** (F-301.) §I.12.4.1 says that
+- **Does null at entry count as an initialization of a local variable of an object type?**
+  (F-301.) §I.12.4.1 says that
   the local variables array "always has null for object types". Neither author takes that for
   an initialization: the Verifiability paragraph names the ways of initialization and does not
   name this one. So each asks of such a variable what it asks of any other, which is the flag
