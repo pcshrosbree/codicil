@@ -9,11 +9,11 @@
 
 # Checking a case from outside: the command-line driver
 
-> **TL;DR:** `scripts/check.sh CASE.json` gives the library's checker one CIL instruction, with
+> *`scripts/check.sh CASE.json` gives the library's checker one CIL instruction, with
 > the state before it and everything the rules take as given, and prints what the checker
 > answers: accepted, invalid, unverifiable, undecided, or outside the slice. A rejection names
 > the clauses that failed. The case is a JSON file, and this page gives its format. The driver
-> infers nothing: what the case says is what the rules are given. It is tested, not proved.
+> infers nothing: what the case says is what the rules are given. It is tested, not proved.*
 
 ## 1. What it does, and what its answer is worth
 
