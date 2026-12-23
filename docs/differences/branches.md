@@ -574,8 +574,9 @@ standard forbids. Part 7 gives the reason.
   define that reading. It is read from its words.
 - **`leave`.** That the third draft's five conditions and the library's agree, as Part 8 says.
 - **The boxed parameter at `ret`.** Author 2's second condition rejects it, and verifier-assignable-to accepts
-  it. A boxed generic parameter comes from `box`, and no load leaves one on the stack (§III.1.8.1.1). No such
-  case was found among values of types that a load does leave there. That there is none is not proved.
+  it. `box` can put a boxed generic parameter on the stack, and so can `isinst` as the library reads it
+  (F-148). No load pushes one (§III.1.8.1.1). No such case was found among values of types that a load does
+  leave there. That there is none is not proved.
 - **The findings of the shared definitions that no clause of `ret` cites.** The texts of F-032, F-033, F-039, F-042,
   F-048 and F-050 say what has been worked out for the instructions of earlier batches. They do not mention `ret`.
   Its clause tests the same relation as the stores do, so the arguments carry over by reading. That has not been
