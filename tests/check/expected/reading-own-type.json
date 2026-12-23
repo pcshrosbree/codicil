@@ -1,0 +1,8 @@
+{
+  "answer": "undecided",
+  "judgment": ["ver", ["unmanaged", ["integer", "w32", false]], ["integer", "native", false]],
+  "kind": "instruction",
+  "reading": "unmanagedAsOwnType",
+  "fuel": 40,
+  "commit": "COMMIT"
+}

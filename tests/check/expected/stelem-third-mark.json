@@ -1,0 +1,10 @@
+{
+  "answer": "unverifiable",
+  "failed": ["stelem.initialized"],
+  "restsOn": ["F-140"],
+  "basis": "a working choice under an open finding",
+  "kind": "instruction",
+  "reading": "working",
+  "fuel": 40,
+  "commit": "COMMIT"
+}

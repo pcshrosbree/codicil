@@ -1,0 +1,10 @@
+{
+  "answer": "unverifiable",
+  "failed": ["ldflda.notOverlapped"],
+  "restsOn": [],
+  "basis": "the text",
+  "kind": "instruction",
+  "reading": "working",
+  "fuel": 40,
+  "commit": "COMMIT"
+}

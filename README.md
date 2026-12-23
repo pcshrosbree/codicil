@@ -98,6 +98,7 @@ until their cases have been observed.
 | Rulings: the maintainer's recorded decisions on open questions | **Three**, each following the text of the standard: [`RULINGS.md`](RULINGS.md) |
 | Comparison with implementations | **Not yet made.** Once the rules concerned are committed, they will be compared with implementations in a separate step, by observing what the implementations do; see the [charter](CHARTER.md), section 3. The requests for observations are in [`observations/`](observations/README.md); forty-one have been written, and none has been observed. |
 | Examples that run the checker on the rules | **Tested** only. Passing examples show that the checker is consistent with what their author expected. They are not evidence that a rule reads the standard correctly. |
+| Command-line driver, which gives the checker one instruction from outside, as a JSON file | **Tested**, not proved: its answers are computed by interpreted code, which Lean's kernel does not check. It takes a single instruction; a whole method comes with the judgments on methods. See [Checking a case of your own](#checking-a-case-of-your-own). |
 | Shared definitions: verification types, the three type relations, the merge of stack states, the exception-handling rules | **Written; two of eleven questions ruled on.** Two authors drafted them without seeing each other's draft, and the drafts were reconciled: `Codicil/Types/` and `Codicil/Exceptions/`, listed with their sources in [`docs/generated/definitions.md`](docs/generated/definitions.md). Reconciling them raised eleven questions of reading, set out in [`DIFFERENCES.md`](DIFFERENCES.md) with the maintainer's decision on each. Two are ruled. For the other nine the library uses a working choice and states the other readings beside it. Four of those are to be ruled on, once their cases have been observed, before the first milestone. A fifth, on unmanaged pointers (F-011), also stays open for observation. The rules for the loads and stores, for the numeric instructions, for the instructions on objects and addresses and for the calls use the definitions on types. The rules for the branches and the other transfers of control use those on exception handling, and most of them use those on types as well. The rules for the calls also use those on exception handling, for a call after `tail.`. |
 | Laws of the type relations (reflexivity, transitivity) and of the merge (that it is a least upper bound) | Reflexivity and transitivity: **proved** for each of the three relations. That a merge gives a least upper bound: **refuted** under the working choice for "the closest common supertype", by a proved counterexample, and **proved** under the other reading; see [`DIFFERENCES.md`](DIFFERENCES.md), question 1. |
 | Rules for the first slice of instructions | **All six batches written and reconciled**, as the next row says. |
@@ -150,6 +151,21 @@ The audit confirms that no theorem depends on any axiom other than `propext`,
 `Classical.choice` and `Quot.sound`, and that the library uses the constructs listed
 in [`ALLOWED.md`](ALLOWED.md) only where that file allows them. Its last
 report is [`docs/generated/axiom-audit.txt`](docs/generated/axiom-audit.txt).
+
+## Checking a case of your own
+
+`scripts/check.sh CASE.json` runs the checker on one instruction that you describe in a JSON
+file, and prints its verdict, the clauses that failed, and the findings that the outcome rests
+on. [`docs/driver.md`](docs/driver.md) gives the format, with a worked case. The cases it is
+tested on are in [`tests/check/`](tests/check/cases.txt).
+
+```sh
+scripts/check.sh tests/check/worked.json    # check one case
+scripts/check_tests.sh                      # test the driver on every case
+```
+
+The driver is *tested*, not *proved*: it runs as interpreted code, and Lean's kernel does not
+check its answers.
 
 ## Sources
 

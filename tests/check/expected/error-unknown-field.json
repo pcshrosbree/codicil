@@ -1,0 +1,6 @@
+{
+  "error": "input",
+  "path": "facts.topIsUninit",
+  "message": "there is no such field here. The fields are argument0IsUninitThis, topIsUninitThis, belowIsUninitThis, thirdIsUninitThis, argumentIsUninitThis, receiverIsUninitThis, receiverIsArgument0, implementsInterface, nextIsRet, constructorPending, inTypeInitializer, inInstanceConstructor, sequence",
+  "commit": "COMMIT"
+}

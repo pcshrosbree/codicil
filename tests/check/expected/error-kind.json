@@ -1,0 +1,6 @@
+{
+  "error": "input",
+  "path": "kind",
+  "message": "\"method\" is not a kind of case. The only kind so far is \"instruction\"",
+  "commit": "COMMIT"
+}

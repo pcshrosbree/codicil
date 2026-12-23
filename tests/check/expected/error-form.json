@@ -1,0 +1,6 @@
+{
+  "error": "input",
+  "path": "instr.op[1]",
+  "message": "\"r4\" is not a form of conv. The constructors are i, i8, u, u2, u8",
+  "commit": "COMMIT"
+}

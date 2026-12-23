@@ -1,0 +1,8 @@
+{
+  "answer": "undecided",
+  "judgment": ["assign", "void", ["integer", "w64", false]],
+  "kind": "instruction",
+  "reading": "working",
+  "fuel": 0,
+  "commit": "COMMIT"
+}

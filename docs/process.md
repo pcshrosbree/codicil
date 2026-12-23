@@ -403,12 +403,16 @@ instructions to be covered) has been reconciled and the maintainer says so. It w
 rendered from the same data file as the pages in section 6. Until then the repository
 has no site tooling, no deployment workflow and no dependency for one.
 
-**A command-line driver.** A command-line driver and an input format are planned, so
-that anyone can give the checker a case from outside and get its verdict and the
-clauses that failed. Neither is built yet. The driver will use the same stable
+**A command-line driver.** The driver and its input format are written for one
+instruction: anyone can give the checker an instruction from outside, with the state
+before it and what the rules take as given, and get its verdict and the clauses that
+failed. [`driver.md`](driver.md) gives the format. The driver uses the same stable
 identifiers as the generated data file (section 6). It is tooling, outside the
-specification library. Work on it starts when the first batch of rules for the first
-slice has been reconciled and the maintainer says so. It ships with milestone 2.
+specification library, and it adds no judgment of its own. It is tested, not proved:
+`scripts/check_tests.sh` compares its answers on the cases of
+[`tests/check/`](../tests/check/cases.txt) with those expected. The CI workflow does not run
+that script yet. A case that is a whole method is not written yet: it comes with the
+judgments on a method, in the same format. The driver ships with milestone 2.
 
 **The batches of the first slice.** The rules for the first slice are to be drafted
 in six batches, each by two authors as in section 2. All six have been drafted and

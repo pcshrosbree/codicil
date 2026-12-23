@@ -1,0 +1,21 @@
+{
+  "answer": "unverifiable",
+  "failed": ["newobj.signature"],
+  "restsOn": ["F-168",
+   "F-052",
+   "F-011",
+   "F-030",
+   "F-037",
+   "F-038",
+   "F-043",
+   "F-044",
+   "F-046",
+   "F-047",
+   "F-049",
+   "F-051"],
+  "basis": "a working choice under an open finding",
+  "kind": "instruction",
+  "reading": "working",
+  "fuel": 40,
+  "commit": "COMMIT"
+}

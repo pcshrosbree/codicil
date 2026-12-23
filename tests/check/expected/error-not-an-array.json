@@ -1,0 +1,6 @@
+{
+  "error": "input",
+  "path": "state.stack",
+  "message": "an array is expected, and this is a string",
+  "commit": "COMMIT"
+}

@@ -1,0 +1,188 @@
+# The runs of scripts/check_tests.sh: a name, the exit code, and the arguments of
+# scripts/check.sh, with the case relative to this folder. The output expected is in
+# expected/NAME.json, where COMMIT stands for the commit that the driver prints.
+worked 11 worked.json
+ldloc-accepted 0 ldloc-accepted.json
+ldloc-invalid 10 ldloc-invalid.json
+ldloc-no-localsinit 11 ldloc-no-localsinit.json
+ldloc-pointer 0 ldloc-pointer.json
+ldloc-pointer-own-type 0 ldloc-pointer.json --reading unmanagedAsOwnType
+ldloc-pointer-intermediate 0 ldloc-pointer.json --reading unmanagedNativeAtIntermediate
+ldarg-accepted 0 ldarg-accepted.json
+ldarga-argument0-mark 11 ldarga-argument0-mark.json
+ldloca-pointer 0 ldloca-pointer.json
+ldloca-pointer-intermediate 0 ldloca-pointer.json --reading unmanagedNativeAtIntermediate
+starg-accepted 0 starg-accepted.json
+stloc-accepted 0 stloc-accepted.json
+stloc-undecided 12 stloc-undecided.json
+ldcI4-accepted 0 ldcI4-accepted.json
+ldcI8-accepted 0 ldcI8-accepted.json
+ldnull-accepted 0 ldnull-accepted.json
+ldstr-accepted 0 ldstr-accepted.json
+ldstr-invalid 10 ldstr-invalid.json
+dup-top-mark 11 dup-top-mark.json
+dup-below-mark 0 dup-below-mark.json
+pop-accepted 0 pop-accepted.json
+nop-accepted 0 nop-accepted.json
+add-accepted 0 add-accepted.json
+add-invalid 10 add-invalid.json
+add-below-mark 11 add-below-mark.json
+conv-accepted 0 conv-accepted.json
+ceq-third-mark 0 ceq-third-mark.json
+br-accepted 0 br-accepted.json
+br-out-of-protected-block 10 br-out-of-protected-block.json
+br-after-handler 0 br-after-handler.json
+br-long-instruction 0 br-long-instruction.json
+br-two-clauses 10 br-two-clauses.json
+br-into-delegate-sequence 11 br-into-delegate-sequence.json
+bge-accepted 0 bge-accepted.json
+switch-accepted 0 switch-accepted.json
+ret-accepted 0 ret-accepted.json
+ret-in-protected-block 10 ret-in-protected-block.json
+ret-object 0 ret-object.json
+ret-byreflike 11 ret-byreflike.json
+ret-constructor-pending 11 ret-constructor-pending.json
+leave-accepted 0 leave-accepted.json
+leave-finally 10 leave-finally.json
+throw-accepted 0 throw-accepted.json
+rethrow-accepted 0 rethrow-accepted.json
+endfilter-accepted 0 endfilter-accepted.json
+endfilter-not-last 10 endfilter-not-last.json
+endfilter-two-addresses-long 0 endfilter-two-addresses-long.json
+endfinally-accepted 0 endfinally-accepted.json
+endfinally-fault 0 endfinally-fault.json
+box-accepted 0 box-accepted.json
+box-nullable 0 box-nullable.json
+box-byreflike 11 box-byreflike.json
+box-field-token 10 box-field-token.json
+initobj-accepted 0 initobj-accepted.json
+isinst-accepted 0 isinst-accepted.json
+ldflda-accepted 0 ldflda-accepted.json
+ldflda-literal 10 ldflda-literal.json
+ldflda-overlappedObjectRef 11 ldflda-overlappedObjectRef.json
+ldflda-accessible 11 ldflda-accessible.json
+ldflda-overlapsAccessible 11 ldflda-overlapsAccessible.json
+ldsfld-accepted 0 ldsfld-accepted.json
+stfld-accepted 0 stfld-accepted.json
+stfld-init-only 10 stfld-init-only.json
+stfld-init-only-in-constructor 0 stfld-init-only-in-constructor.json
+stfld-init-only-static 0 stfld-init-only-static.json
+ldobj-accepted 0 ldobj-accepted.json
+stind-accepted 0 stind-accepted.json
+newarr-accepted 0 newarr-accepted.json
+newobj-accepted 0 newobj-accepted.json
+newobj-argument-mark 11 newobj-argument-mark.json
+newobj-abstract 10 newobj-abstract.json
+newobj-not-accessible 11 newobj-not-accessible.json
+newobj-after-ldftn 0 newobj-after-ldftn.json
+newobj-without-fuel 12 newobj-without-fuel.json --fuel 0
+newobj-delegate 0 newobj-delegate.json
+newobj-delegate-signature 11 newobj-delegate-signature.json
+newobj-delegate-other-sequence 11 newobj-delegate-other-sequence.json
+newobj-dup-ldvirtftn 0 newobj-dup-ldvirtftn.json
+newobj-dup-ldvirtftn-branch 11 newobj-dup-ldvirtftn-branch.json
+newobj-ldftn-argument0 11 newobj-ldftn-argument0.json
+newobj-ldftn-virtual 11 newobj-ldftn-virtual.json
+newobj-ldftn-final 11 newobj-ldftn-final.json
+newobj-ldftn-field-token 11 newobj-ldftn-field-token.json
+newobj-delegate-unmanaged 11 newobj-delegate-unmanaged.json
+newobj-delegate-generic 11 newobj-delegate-generic.json
+newobj-delegate-vararg 11 newobj-delegate-vararg.json
+stelem-accepted 0 stelem-accepted.json
+stelem-third-mark 11 stelem-third-mark.json
+ldtoken-type 0 ldtoken-type.json
+ldtoken-field 0 ldtoken-field.json
+ldtoken-method 0 ldtoken-method.json
+ldtoken-nothing 10 ldtoken-nothing.json
+ldtoken-string 10 ldtoken-string.json
+call-accepted 0 call-accepted.json
+call-invalid 10 call-invalid.json
+call-argument-mark 11 call-argument-mark.json
+call-receiver-mark 11 call-receiver-mark.json
+call-base-constructor 0 call-base-constructor.json
+call-virtual-on-argument0 0 call-virtual-on-argument0.json
+call-virtual 11 call-virtual.json
+call-argument0-written 11 call-argument0-written.json
+call-final 0 call-final.json
+call-abstract 10 call-abstract.json
+call-begin-invoke 10 call-begin-invoke.json
+call-not-accessible 11 call-not-accessible.json
+call-no-owner 10 call-no-owner.json
+call-explicit-this 0 call-explicit-this.json
+call-returns-byreflike 11 call-returns-byreflike.json
+call-readonly 11 call-readonly.json
+call-readonly-other-method 10 call-readonly-other-method.json
+callvirt-accepted 0 callvirt-accepted.json
+callvirt-receiver-mark 11 callvirt-receiver-mark.json
+constrained-callvirt 0 constrained-callvirt.json
+constrained-call 0 constrained-call.json
+constrained-call-not-implemented 11 constrained-call-not-implemented.json
+constrained-names-no-type 10 constrained-names-no-type.json
+no-nullcheck 11 no-nullcheck.json
+no-rangecheck 10 no-rangecheck.json
+tail-call 0 tail-call.json
+tail-call-without-ret 10 tail-call-without-ret.json
+tail-call-byreflike-parameter 11 tail-call-byreflike-parameter.json
+unaligned-volatile 0 unaligned-volatile.json
+volatile-ldloc 10 volatile-ldloc.json
+volatile-twice 10 volatile-twice.json
+program-interface 0 program-interface.json
+program-array 0 program-array.json
+program-list 0 program-list.json
+program-value 0 program-value.json
+program-enum 0 program-enum.json
+program-object 0 program-object.json
+program-constraint 0 program-constraint.json
+program-covariant 0 program-covariant.json
+program-contravariant 0 program-contravariant.json
+program-generic-base 0 program-generic-base.json
+reading-working 12 reading-working.json
+reading-vectors-in-rule6 0 reading-working.json --reading vectorsInRule6
+reading-own-type 12 reading-pointer.json --reading unmanagedAsOwnType
+reading-pointer 0 reading-pointer.json
+reading-controlled 0 reading-controlled.json --reading controlledAsOrdinary
+reading-controlled-working 0 reading-controlled.json
+stloc-unverifiable 11 stloc-unverifiable.json
+types-every-constructor 0 types-every-constructor.json
+judgment-elem 12 judgment-elem.json
+outside 13 outside.json
+outside-bare 13 outside-bare.json
+error-not-json 20 error-not-json.json
+error-not-an-object 20 error-not-an-object.json
+error-missing-field 20 error-missing-field.json
+error-unknown-field 20 error-unknown-field.json
+error-kind 20 error-kind.json
+error-not-a-truth-value 20 error-not-a-truth-value.json
+error-not-a-number 20 error-not-a-number.json
+error-negative-number 20 error-negative-number.json
+error-not-an-integer 20 error-not-an-integer.json
+error-not-a-string 20 error-not-a-string.json
+error-not-an-array 20 error-not-an-array.json
+error-not-a-structure 20 error-not-a-structure.json
+error-not-a-constructor 20 error-not-a-constructor.json
+error-unknown-constructor 20 error-unknown-constructor.json
+error-argument-count 20 error-argument-count.json
+error-array-without-arguments 20 error-array-without-arguments.json
+error-empty-array 20 error-empty-array.json
+error-row-length 20 error-row-length.json
+error-row-value 20 error-row-value.json
+error-row-repeated 20 error-row-repeated.json
+error-generic-row-repeated 20 error-generic-row-repeated.json
+error-no-row-for-pc 20 error-no-row-for-pc.json
+error-nextOf-missing 20 error-nextOf-missing.json
+error-no-row-for-invoke 20 error-no-row-for-invoke.json
+error-assembly-name 20 error-assembly-name.json
+error-assembly-form 20 error-assembly-form.json
+error-unknown-prefix 20 error-unknown-prefix.json
+error-form 20 error-form.json
+error-before-outside 20 error-before-outside.json
+error-field-twice 20 error-field-twice.json
+use-no-case 21 
+use-no-such-file 21 no-such-case.json
+use-unknown-option 21 ldloc-accepted.json --verbose
+use-unknown-reading 21 ldloc-accepted.json --reading Working
+use-reading-twice 21 ldloc-accepted.json --reading working --reading working
+use-fuel-not-a-number 21 ldloc-accepted.json --fuel many
+use-fuel-twice 21 ldloc-accepted.json --fuel 1 --fuel 2
+use-no-value 21 ldloc-accepted.json --fuel
+use-two-cases 21 ldloc-accepted.json add-accepted.json

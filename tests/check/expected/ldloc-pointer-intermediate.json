@@ -1,0 +1,11 @@
+{
+  "answer": "accepted",
+  "succ": {"next": {"stack": [["integer", "native", false]]}, "jumps": []},
+  "restsOn": ["F-012", "F-265", "F-266", "F-114", "F-302", "F-011", "F-037"],
+  "basis": "a working choice under an open finding",
+  "note": "restsOn and basis are computed against the library's working choices. The records of the findings describe the working choice, not the reading that this run used.",
+  "kind": "instruction",
+  "reading": "unmanagedNativeAtIntermediate",
+  "fuel": 40,
+  "commit": "COMMIT"
+}

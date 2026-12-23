@@ -1,0 +1,6 @@
+{
+  "error": "input",
+  "path": "method.program.extendsAt[2]",
+  "message": "an earlier row of the table has the same argument",
+  "commit": "COMMIT"
+}
