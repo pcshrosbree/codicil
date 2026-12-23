@@ -17,16 +17,20 @@ instruction are or what frame is kept.
 makes them is a question of reading, answered where the scheme is used and not here.
 
 * Following begins with nothing kept, and the arrivals of the entry land like any others.
+  Letting them land is not a visit.
 * The first arrival at an address is given to `Steps.arrive` with no frame kept; a later one
   with the frame kept there.
-* When the frame kept at an address changes, that address is visited again.
+* When the frame kept at an address changes, that address is put among those to visit. An
+  arrival that leaves the frame as it is puts nothing there.
 * The arrivals of one origin land in the order in which the origin gives them.
-* The first answer that is refused stops everything. Nothing is said of what lies beyond it.
+* In following a method, the first answer that is refused stops everything, and nothing is
+  said of what lies beyond it. The checker of a map does not stop: it reports every fault.
 * A map is stable only if every address with a frame in it is as it should be, whether or
   not control can reach that address from the entry.
-* An address that is waiting to be visited is not put among those to visit a second time,
-  and a visit takes it off wholly. The solver takes the address that has waited longest;
-  `Runs` takes any.
+* An address that is waiting to be visited is not put among those to visit a second time.
+  A visit takes its address off wholly, and does so before its arrivals land, so that an
+  instruction whose arrival changes its own frame waits again. The solver takes the address
+  that has waited longest; `Runs` takes any.
 
 **What a use of the scheme has to keep apart.** `E` is whatever is said when there is no
 answer. A use may have an answer that is neither yes nor no: the rule of an instruction

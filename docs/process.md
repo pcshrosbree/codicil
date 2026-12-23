@@ -169,8 +169,9 @@ authors do not.
 The authors of the batch `method-flow` write no rule for an instruction. They write the
 first part of the judgments on a whole method: what the standard asks of a method about
 the flow of control and the evaluation stack, beyond what it asks of each instruction.
-This batch is prepared and has not been run. Its folder holds the files as they are now,
-and differs from the others in three ways:
+This batch was run on 2026-12-23. Its two drafts are being reconciled, and the library
+does not hold the reconciled judgment yet. Its folder holds the files made for it, as its
+authors were given them, and differs from the others in three ways:
 
 - It holds the rule of no instruction but the example, and the example is the rule for
   `ldstr`, in the file made for the batch `ldloc`. The rule for `ldloc`, the example of
