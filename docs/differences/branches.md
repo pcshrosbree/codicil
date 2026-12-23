@@ -140,7 +140,7 @@ type that option 1 admits has a sentence for it, and the two that option 3 adds 
 [OR-034](../../observations/requests/OR-034.md) asks for a record of what implementations do with cases that
 separate the three options.
 
-**In the library meanwhile.** Option 1. It stands until the maintainer decides and the cases have been
+**In the library meanwhile.** Option 1. By the maintainer's decision of 2026-12-22 it stands until the cases have been
 observed. The clause `brtrue.operand` cites F-204. An example in `Codicil/Families/Brtrue.lean` checks
 each of the six kinds.
 

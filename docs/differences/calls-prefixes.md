@@ -243,8 +243,8 @@ belongs to a value type, or a `this` that points to one. Question N asks only fo
 the rule has no condition on that, and an answer
 to N does not settle it.
 
-**In the library meanwhile.** Option 1, for `call` and for `callvirt`. It stands until the maintainer
-decides and the cases have been observed. **For a virtual method under `callvirt` this goes against both
+**In the library meanwhile.** Option 1, for `call` and for `callvirt`. By the maintainer's decision of
+2026-12-22 it stands until the cases have been observed. **For a virtual method under `callvirt` this goes against both
 drafts,** which ask for boxed `S` there. Table II.2 has "managed pointer to value type" in its row for
 `callvirt` as well. F-018 asks whether `callvirt` may be used on an unboxed value type at all, and records
 author 2's answer as another reading. The clauses `thisCorrect` and `thisVerifiable` of both rules cite
@@ -301,7 +301,7 @@ does not say
 that the call is verifiable. The advisor read the passages independently, finds a genuine conflict, and
 agrees with the working choice. Request [OR-039](../../observations/requests/OR-039.md) has both cases.
 
-**In the library meanwhile.** Option 1. It stands until the maintainer decides and the cases have been
+**In the library meanwhile.** Option 1. By the maintainer's decision of 2026-12-22 it stands until the cases have been
 observed. The clause `byrefReturn` of both rules cites F-023. The rules still say what the call pushes: after
 `readonly.`, a controlled-mutability pointer. Under the working choice of F-032 its element stays as the
 signature gives it, and author 2's draft does the same. The other readings of F-032 apply to the element the
@@ -417,7 +417,7 @@ differ only in the kind of rejection, so only an implementation that tells inval
 separate them. Option 3 differs from both also in what it accepts, in the case of the generic parameters above. The
 request has no case for that.
 
-**In the library meanwhile.** Option 1. It stands until the maintainer decides and the cases have been
+**In the library meanwhile.** Option 1. By the maintainer's decision of 2026-12-22 it stands until the cases have been
 observed. The clauses `correct` and `thisCorrect` of both rules cite F-001. Examples in
 `Codicil/Families/Call.lean` and `Callvirt.lean` check an unrelated class and a `native int`. Those in
 `Call.lean` also check an `int64` and an object for an `int32`.
@@ -690,7 +690,10 @@ cite twenty findings of the shared definitions, of `ldind` and of the numeric in
   pushed is to E under the working choice, and to `int32` under both other readings. `ldflda` and `stfld` reach
   the instance field of E through the first and not through the second. They reach a field that
   `System.Int32` declares through the second and not through the first. So each reading rejects some code
-  that the working choice accepts and accepts some that it rejects, and is recorded as rejecting more. No other
+  that the working choice accepts and accepts some that it rejects, and is recorded as rejecting more. The
+  second case supposes a field of `System.Int32` that the code may reach. The sources name none, and
+  §III.1.8.1.2.2 says that the classes representing primitive types "do not expose mutators". So the examples
+  show what the rules do with such a field, and not that a valid program has one. No other
   clause cites F-032. The call is unverifiable in any case by the working choice of F-023 (question Q). Under
   that choice the readings differ only in what the field instruction after the call reports, accepted or
   invalid, in code that the call already makes unverifiable. Code that one reading accepts and another

@@ -9048,7 +9048,7 @@
   {"workingChoice":
    "The check mark for two managed pointers holds for every instruction of the table.",
    "summary":
-   "Are the signed ordered comparisons allowed on two managed pointers? The box of Table III.4 for two managed pointers has a check mark, for all the instructions, where the informative §I.12.1.5 names only the unsigned ordered comparisons besides equality. Until 2026-12-22 this question was a part of finding F-134. The ruling on that finding does not cover it.",
+   "Are the signed ordered comparisons allowed on two managed pointers? The box of Table III.4 for two managed pointers has a check mark, for all the instructions, where the informative §I.12.1.5 names only the unsigned ordered comparisons besides equality. That list does not say that it is complete, and the two texts conflict only if it is read so. Until 2026-12-22 this question was a part of finding F-134. The ruling on that finding does not cover it.",
    "ruling": null,
    "readings":
    [{"reading":
@@ -10467,10 +10467,10 @@
    "ruling": null,
    "readings":
    [{"reading":
-     "Author 2's (`Reading.controlledAsOrdinary`): the element of a controlled-mutability pointer is reduced as rule 2 says, and the pointer counts as a managed pointer type for §I.8.7.2. A controlled pointer to unsigned int32 is then assignable-to one to int32, and no rule relates a controlled pointer to itself as a location type (`location_not_refl_controlledAsOrdinary`): author 2's rule for two managed pointers is written for ordinary ones only. On these examples verifier-assignable-to gives the same answers, by its rules 4 and 5; that it does everywhere is not proved, since the rule for method signatures compares parameters by assignable-to. For the loads and stores it changes nothing. A judgment that it changes either relates two controlled-mutability pointers or compares method signatures that have one in them, and no argument or local variable has a type of either kind. That is argued, and not proved in the library. It changes no verdict of the rules written so far for arithmetic, comparison and conversion instructions; that too is argued. It does change the type that an instruction pushes, where that is a controlled-mutability managed pointer to an element type that is not its own verification type. Take an enumeration over int32: the pointer pushed is to the enumeration under the working choice, and to int32 here. An instruction that reaches a field through the pointer tells the two apart. One that reaches the instance field of the enumeration is accepted under the working choice and rejected here. One that reaches a field that the type int32 itself declares is rejected under the working choice and accepted here. So the reading rejects some code that the working choice accepts, and accepts some that it rejects. The types pushed, and both cases for each kind of pointer, are checked on examples. That no other rule written so far tells the two pointers apart is argued: what a pointer points to is otherwise compared only in ways that treat a type and its verification type alike.",
+     "Author 2's (`Reading.controlledAsOrdinary`): the element of a controlled-mutability pointer is reduced as rule 2 says, and the pointer counts as a managed pointer type for §I.8.7.2. A controlled pointer to unsigned int32 is then assignable-to one to int32, and no rule relates a controlled pointer to itself as a location type (`location_not_refl_controlledAsOrdinary`): author 2's rule for two managed pointers is written for ordinary ones only. On these examples verifier-assignable-to gives the same answers, by its rules 4 and 5; that it does everywhere is not proved, since the rule for method signatures compares parameters by assignable-to. For the loads and stores it changes nothing. A judgment that it changes either relates two controlled-mutability pointers or compares method signatures that have one in them, and no argument or local variable has a type of either kind. That is argued, and not proved in the library. It changes no verdict of the rules written so far for arithmetic, comparison and conversion instructions; that too is argued. It does change the type that an instruction pushes, where that is a controlled-mutability managed pointer to an element type that is not its own verification type. Take an enumeration over int32: the pointer pushed is to the enumeration under the working choice, and to int32 here. An instruction that reaches a field through the pointer tells the two apart. One that reaches the instance field of the enumeration is accepted under the working choice and rejected here. One that reaches a field that the type int32 itself declares is rejected under the working choice and accepted here. So the reading rejects some code that the working choice accepts, and accepts some that it rejects. The second case supposes a field of int32 that the code may reach. The sources name none, and §III.1.8.1.2.2 says that the classes representing primitive types \"do not expose mutators\". Whether a valid program can supply that case is therefore not settled, and the effect recorded rests on the first case. The types pushed, and both cases for each kind of pointer, are checked on examples. That no other rule written so far tells the two pointers apart is argued: what a pointer points to is otherwise compared only in ways that treat a type and its verification type alike.",
      "effect": "rejectsMore"},
     {"reading":
-     "The rules of §I.8.7 apply to both kinds of managed pointer, each kind kept apart: the element is reduced as rule 2 says, and two controlled-mutability pointers are compatible-with each other as location types when their verification types are identical. A controlled pointer is then compatible-with itself, and never with an ordinary pointer. Neither author took this reading, and the library does not define it. For the loads and stores it changes nothing, for the reason given under the first reading; that too is argued. The same holds of the rules written so far for arithmetic, comparison and conversion instructions. It reduces the element as the first reading does, and so changes the type that an instruction pushes in the same way. For an element type that is not its own verification type, such as an enumeration over int32, an instruction that reaches the instance field of the enumeration through the pointer is accepted under the working choice and rejected here, and one that reaches a field that the type int32 itself declares is rejected under the working choice and accepted here. So this reading too rejects some code that the working choice accepts, and accepts some that it rejects. That it pushes the same pointer as the first reading is argued, since the library does not define it. What each pointer reaches is checked on examples.",
+     "The rules of §I.8.7 apply to both kinds of managed pointer, each kind kept apart: the element is reduced as rule 2 says, and two controlled-mutability pointers are compatible-with each other as location types when their verification types are identical. A controlled pointer is then compatible-with itself, and never with an ordinary pointer. Neither author took this reading, and the library does not define it. For the loads and stores it changes nothing, for the reason given under the first reading; that too is argued. The same holds of the rules written so far for arithmetic, comparison and conversion instructions. It reduces the element as the first reading does, and so changes the type that an instruction pushes in the same way. For an element type that is not its own verification type, such as an enumeration over int32, an instruction that reaches the instance field of the enumeration through the pointer is accepted under the working choice and rejected here, and one that reaches a field that the type int32 itself declares is rejected under the working choice and accepted here. So this reading too rejects some code that the working choice accepts, and accepts some that it rejects, with the same reserve on the second case as under the first reading. That it pushes the same pointer as the first reading is argued, since the library does not define it. What each pointer reaches is checked on examples.",
      "effect": "rejectsMore"}],
    "pending": null,
    "number": 32,
@@ -18354,9 +18354,9 @@
     "leave"],
    "lean":
    "/-- The two forms of a branch: the long form, with an offset of 4 bytes, and the short form,\n`.s`, with one of 1 byte. -/\ninductive OffsetForm where\n  | long | short\n  deriving DecidableEq, Repr",
-   "last": 705,
+   "last": 707,
    "id": "Codicil.Branches.OffsetForm",
-   "first": 701,
+   "first": 703,
    "file": "Codicil/Families/Branches.lean"},
   {"usedBy":
    ["br",
@@ -18376,9 +18376,9 @@
     "leave"],
    "lean":
    "/-- The offset is one that the form can hold: a signed integer of 4 bytes or of 1 byte\n(§III.1.7.2, paragraphs 2 and 3). -/\ndef Fits (form : OffsetForm) (offset : Int) : Prop :=\n  match form with\n  | .long => -2147483648 ≤ offset ∧ offset ≤ 2147483647\n  | .short => -128 ≤ offset ∧ offset ≤ 127",
-   "last": 712,
+   "last": 714,
    "id": "Codicil.Branches.Fits",
-   "first": 707,
+   "first": 709,
    "file": "Codicil/Families/Branches.lean"},
   {"usedBy":
    ["br",
@@ -18398,16 +18398,16 @@
     "leave"],
    "lean":
    "/-- The executable form of `ValidTarget`: the target, if it is valid. -/\ndef validTarget (code : Code) (next : Nat) (offset : Int) : Option Nat :=\n  if 0 ≤ (next : Int) + offset ∧ ((next : Int) + offset).toNat ∈ code.starts then\n    some ((next : Int) + offset).toNat\n  else none",
-   "last": 730,
+   "last": 732,
    "id": "Codicil.Branches.validTarget",
-   "first": 726,
+   "first": 728,
    "file": "Codicil/Families/Branches.lean"},
   {"usedBy": ["switch"],
    "lean":
    "/-- The executable form of `ValidTargets`: the targets, if every one is valid. -/\ndef validTargets (code : Code) (next : Nat) : List Int → Option (List Nat)\n  | [] => some []\n  | offset :: offsets =>\n    match validTarget code next offset, validTargets code next offsets with\n    | some target, some targets => some (target :: targets)\n    | _, _ => none",
-   "last": 759,
+   "last": 761,
    "id": "Codicil.Branches.validTargets",
-   "first": 753,
+   "first": 755,
    "file": "Codicil/Families/Branches.lean"},
   {"usedBy":
    ["br",
@@ -18427,51 +18427,51 @@
     "leave"],
    "lean":
    "/-- What a branch reads about the method and about its own place in it. All of it is given. -/\nstructure Site (Tok : Type) where\n  /-- The addresses at which the instructions of the method begin. -/\n  code : Code\n  /-- The method's exception table. -/\n  table : Table Tok\n  /-- The addresses within the sequences that create a delegate, other than the first of each:\n  those of the `ldvirtftn` and the `newobj` in `dup; ldvirtftn; newobj`, and that of the `newobj`\n  in `ldftn; newobj` (§III.4.21). -/\n  interior : List Nat\n  /-- The address of the instruction, its source. -/\n  address : Nat\n  /-- The address of the instruction after it. -/\n  next : Nat",
-   "last": 787,
+   "last": 789,
    "id": "Codicil.Branches.Site",
-   "first": 774,
+   "first": 776,
    "file": "Codicil/Families/Branches.lean"},
   {"usedBy": ["ret", "throw", "rethrow", "endfilter", "endfinally"],
    "lean":
    "/-- Control goes to no instruction of the method that the rule can name: it leaves the method, or\ngoes to the exception mechanism. -/\ndef exits {α : Type} : Succ α := ⟨none, []⟩",
-   "last": 793,
+   "last": 795,
    "id": "Codicil.Branches.exits",
-   "first": 791,
+   "first": 793,
    "file": "Codicil/Families/Branches.lean"},
   {"usedBy": ["switch"],
    "lean":
    "/-- Control falls through in state `s`, or goes to any of `targets` in the same state. -/\ndef fallThroughOrEach {α : Type} (targets : List Nat) (s : State α) : Succ α :=\n  ⟨some s, targets.map fun target => (target, s)⟩",
-   "last": 797,
+   "last": 799,
    "id": "Codicil.Branches.fallThroughOrEach",
-   "first": 795,
+   "first": 797,
    "file": "Codicil/Families/Branches.lean"},
   {"usedBy": ["brfalse", "brtrue", "switch", "throw", "endfilter"],
    "lean":
    "/-- The executable form of `KindIn`. -/\ndef kindIn (ks : List Kind) (t : Ty) : Bool :=\n  match kindOf t with\n  | some k => ks.contains k\n  | none => false",
-   "last": 808,
+   "last": 810,
    "id": "Codicil.Branches.kindIn",
-   "first": 804,
+   "first": 806,
    "file": "Codicil/Families/Branches.lean"},
   {"usedBy": ["brfalse"],
    "lean":
    "/-- The kinds that brfalse takes: \"int32, int64, object reference, managed pointer, unmanaged\npointer or native int\" (§III.3.17). An unmanaged pointer has the kind native int. -/\ndef brfalseKinds : List Kind := [.int32, .int64, .nativeInt, .object, .managed]",
-   "last": 817,
+   "last": 819,
    "id": "Codicil.Branches.brfalseKinds",
-   "first": 815,
+   "first": 817,
    "file": "Codicil/Families/Branches.lean"},
   {"usedBy": ["brtrue"],
    "lean":
    "/-- The kinds that brtrue takes, by the working choice of finding F-204. -/\ndef brtrueKinds : List Kind := [.int32, .nativeInt, .object]",
-   "last": 820,
+   "last": 822,
    "id": "Codicil.Branches.brtrueKinds",
-   "first": 819,
+   "first": 821,
    "file": "Codicil/Families/Branches.lean"},
   {"usedBy": ["switch"],
    "lean":
    "/-- The kinds that switch takes, by the working choice of finding F-207. -/\ndef switchKinds : List Kind := [.int32, .int64, .nativeInt]",
-   "last": 823,
+   "last": 825,
    "id": "Codicil.Branches.switchKinds",
-   "first": 822,
+   "first": 824,
    "file": "Codicil/Families/Branches.lean"},
   {"usedBy": ["call"],
    "lean":

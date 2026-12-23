@@ -964,7 +964,9 @@ signatures, stays as printed until the maintainer rules.
   of the call they happen (§I.12.1.2).
 - **F-052.** Rules 3 and 4 of delegate-assignable-to (§II.14.6.1) have the same
   directions, with the target method as T and the delegate as D, and the same
-  consequence. The library does not define that relation yet.
+  consequence. When this was written the library did not define that relation. It
+  does now, as printed, for the rule of `newobj` (`DelegateAssignable` in
+  `Codicil/Families/Newobj.lean`), whose clause `signature` cites the finding.
 - **F-053.** The augments document's rule 3 for covariant returns, as printed, rejects
   the document's own example (an override that returns `string` where the overridden
   method returns `object`) and accepts the reverse. The library does not define that

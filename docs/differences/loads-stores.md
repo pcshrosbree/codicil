@@ -417,7 +417,8 @@ says what is argued and not proved.
 | F-042 | Its other reading changes the name of the type that `ldarg` pushes for a floating-point argument, F or `float64`. The two are verifier-assignable-to the same types, so no verdict changes. |
 | F-048 | Its other reading removes the identity of a transient type from the relations of §I.8.7, and rule 1 of verifier-assignable-to restores it. The other judgments it removes are on method signatures with a transient type in them, which no argument or local variable has. |
 | F-050 | Its other reading has an effect only if a declaration of the class library makes a built-in type an enumeration. No admitted text has such a declaration. |
-| F-052, F-053 | The library does not define the relations they are about. |
+| F-052 | No load or store tests delegate-assignable-to, the relation it is about. When these rules were written the library did not define it. The rule of `newobj`, written since, defines it, and its clause `signature` cites the finding. |
+| F-053 | The library does not define the relation it is about. |
 
 **F-031 and F-032.** The maintainer's decisions on these two asked for their effect to be
 worked out when a rule first needs them ([`DIFFERENCES.md`](../../DIFFERENCES.md), the

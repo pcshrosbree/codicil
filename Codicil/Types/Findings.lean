@@ -283,6 +283,10 @@ def FindingId.info : FindingId → Finding
               working choice and rejected here. One that reaches a field that the type int32 itself \
               declares is rejected under the working choice and accepted here. So the reading \
               rejects some code that the working choice accepts, and accepts some that it rejects. \
+              The second case supposes a field of int32 that the code may reach. The sources name \
+              none, and §III.1.8.1.2.2 says that the classes representing primitive types \"do not \
+              expose mutators\". Whether a valid program can supply that case is therefore not \
+              settled, and the effect recorded rests on the first case. \
               The types pushed, and both cases for each kind of pointer, are checked on examples. \
               That no other rule written so far tells the two pointers apart is argued: what a \
               pointer points to is otherwise compared only in ways that treat a type and its \
@@ -302,7 +306,8 @@ def FindingId.info : FindingId → Finding
               the enumeration through the pointer is accepted under the working choice and \
               rejected here, and one that reaches a field that the type int32 itself declares is \
               rejected under the working choice and accepted here. So this reading too rejects some \
-              code that the working choice accepts, and accepts some that it rejects. That it pushes \
+              code that the working choice accepts, and accepts some that it rejects, with the same \
+              reserve on the second case as under the first reading. That it pushes \
               the same pointer as the first reading is argued, since the library does not define it. \
               What each pointer reaches is checked on examples."
             effect := .rejectsMore } ] }

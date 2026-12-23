@@ -168,7 +168,7 @@ meant. That is why the question is asked and the cases are to be observed. Obser
 request [OR-024](../../observations/requests/OR-024.md) asks for that, and has cases that separate the
 three options.
 
-**In the library meanwhile.** Option 1. It stands until the maintainer decides and the cases have been
+**In the library meanwhile.** Option 1. By the maintainer's decision of 2026-12-22 it stands until the cases have been
 observed. The clauses `initobj.assignable`, `ldobj.assignable`, `stind.correct` and `stind.suffix`
 cite F-144. `ldind.assignable` cites F-027. Examples in `Codicil/Families/Ldind.lean`, `Stind.lean`,
 `Initobj.lean` and `Ldobj.lean` check the accesses that option 1 names.
@@ -245,7 +245,7 @@ says that the origin of the address is not tested, and cites F-161. So when a ru
 of §I.8.6.1.2, §II.10.5.1 and §II.10.5.3 were added to this page after that. Request
 [OR-025](../../observations/requests/OR-025.md) has cases that separate the four options.
 
-**In the library meanwhile.** Option 1. It stands until the maintainer decides and the cases have been
+**In the library meanwhile.** Option 1. By the maintainer's decision of 2026-12-22 it stands until the cases have been
 observed. The clause `stfld.initializer` cites F-161. Where the instruction stands is given to the
 rule as two inputs. Examples in `Codicil/Families/Stfld.lean` check both kinds of field in both
 places, and in neither.
@@ -302,7 +302,7 @@ condition is one of verification.
 
 Request [OR-026](../../observations/requests/OR-026.md) has the case.
 
-**In the library meanwhile.** Option 1. It stands until the maintainer decides and the case has been
+**In the library meanwhile.** Option 1. By the maintainer's decision of 2026-12-22 it stands until the case has been
 observed. The clause `newobj.concrete` cites F-165. Examples in `Codicil/Families/Newobj.lean` check
 it.
 
@@ -369,7 +369,7 @@ The augments document says that a call of a static virtual method "doesn't invol
 that the text gives no ground to choose between the two items. Request
 [OR-027](../../observations/requests/OR-027.md) has cases that separate the three options.
 
-**In the library meanwhile.** Option 1. It stands until the maintainer decides and the cases have been
+**In the library meanwhile.** Option 1. By the maintainer's decision of 2026-12-22 it stands until the cases have been
 observed. The clauses `newobj.direct` (item 1) and `newobj.argument0` (item 6) cite F-167. Examples in
 `Codicil/Families/Newobj.lean` check a non-final method with argument 0 and with another target, and a
 final method.

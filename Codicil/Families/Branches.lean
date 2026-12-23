@@ -645,7 +645,9 @@ def FindingId.info : FindingId → Finding
         , std .I [12, 1, 5] "the list on managed pointers, item 3, informative" ]
       summary := "Are the signed ordered comparisons allowed on two managed pointers? The box of \
         Table III.4 for two managed pointers has a check mark, for all the instructions, where the \
-        informative §I.12.1.5 names only the unsigned ordered comparisons besides equality. Until \
+        informative §I.12.1.5 names only the unsigned ordered comparisons besides equality. That \
+        list does not say that it is complete, and the two texts conflict only if it is read so. \
+        Until \
         2026-12-22 this question was a part of finding F-134. The ruling on that finding does not \
         cover it."
       workingChoice := "The check mark for two managed pointers holds for every instruction of the \
