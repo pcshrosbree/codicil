@@ -1,0 +1,10 @@
+{
+  "answer": "undecided",
+  "judgment": ["ver",
+   ["array", "vector", ["named", "classType", 5, []]],
+   ["array", ["general", 0], ["named", "classType", 5, []]]],
+  "kind": "instruction",
+  "reading": "working",
+  "fuel": 40,
+  "commit": "COMMIT"
+}

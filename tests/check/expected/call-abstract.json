@@ -1,0 +1,10 @@
+{
+  "answer": "invalid",
+  "failed": ["call.notAbstract"],
+  "restsOn": ["F-017", "F-282"],
+  "basis": "a working choice under an open finding",
+  "kind": "instruction",
+  "reading": "working",
+  "fuel": 40,
+  "commit": "COMMIT"
+}

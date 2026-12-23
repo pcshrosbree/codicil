@@ -1,0 +1,6 @@
+{
+  "error": "input",
+  "path": "state.stack[0]",
+  "message": "\"int32\" is not a type. The constructors are integer, enumeration, boolEnum, charEnum, boolean, character, f32, f64, floating, typedref, named, param, array, unmanaged, byref, controlled, boxed, null, void, method",
+  "commit": "COMMIT"
+}

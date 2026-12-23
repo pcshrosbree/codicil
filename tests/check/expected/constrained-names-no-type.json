@@ -1,0 +1,10 @@
+{
+  "answer": "invalid",
+  "failed": ["prefixes.thisType", "call.staticTarget"],
+  "restsOn": ["F-267", "F-282"],
+  "basis": "a working choice under an open finding",
+  "kind": "instruction",
+  "reading": "working",
+  "fuel": 40,
+  "commit": "COMMIT"
+}

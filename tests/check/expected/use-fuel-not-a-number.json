@@ -1,0 +1,5 @@
+{
+  "error": "use",
+  "message": "\"many\" is not a natural number, which --fuel takes. Use: scripts/check.sh CASE.json [--reading NAME] [--fuel N]",
+  "commit": "COMMIT"
+}

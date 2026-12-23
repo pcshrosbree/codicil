@@ -1,0 +1,6 @@
+{
+  "error": "input",
+  "path": "state.stack[0]",
+  "message": "integer takes 2 argument(s), and 1 are given. It is written [\"integer\", width, unsigned]",
+  "commit": "COMMIT"
+}

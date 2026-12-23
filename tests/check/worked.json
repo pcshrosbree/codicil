@@ -1,0 +1,47 @@
+{
+  "kind": "instruction",
+  "about": "ldloc.0, in a method whose header does not have the localsinit flag",
+  "method": {
+    "program": {
+      "objectName": 0,
+      "arrayName": 1,
+      "valueName": 2,
+      "enumName": 3,
+      "listName": 4
+    },
+    "stringName": 30,
+    "handles": {
+      "method": ["named", "value", 20, []],
+      "type": ["named", "value", 21, []],
+      "field": ["named", "value", 22, []]
+    },
+    "args": [],
+    "locals": [["integer", "w32", false]],
+    "localsInit": false,
+    "returns": "void",
+    "returnsByrefLike": false,
+    "writesArgument0": false,
+    "code": {"starts": [0, 1], "size": 2},
+    "table": [],
+    "interior": [],
+    "nextOf": [[0, 1]]
+  },
+  "facts": {
+    "argument0IsUninitThis": false,
+    "topIsUninitThis": false,
+    "belowIsUninitThis": false,
+    "thirdIsUninitThis": false,
+    "argumentIsUninitThis": false,
+    "receiverIsUninitThis": false,
+    "receiverIsArgument0": false,
+    "implementsInterface": false,
+    "nextIsRet": false,
+    "constructorPending": false,
+    "inTypeInitializer": false,
+    "inInstanceConstructor": false,
+    "sequence": "other"
+  },
+  "pc": 0,
+  "instr": {"prefixes": [], "op": ["ldloc", 0]},
+  "state": {"stack": []}
+}

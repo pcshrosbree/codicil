@@ -1,0 +1,10 @@
+{
+  "answer": "invalid",
+  "failed": ["br.source"],
+  "restsOn": [],
+  "basis": "the text",
+  "kind": "instruction",
+  "reading": "working",
+  "fuel": 40,
+  "commit": "COMMIT"
+}

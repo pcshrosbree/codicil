@@ -1,0 +1,5 @@
+{
+  "error": "use",
+  "message": "no case is given. Use: scripts/check.sh CASE.json [--reading NAME] [--fuel N]",
+  "commit": "COMMIT"
+}

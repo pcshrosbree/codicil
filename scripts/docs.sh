@@ -7,7 +7,7 @@
 # Run from the repository root:  scripts/docs.sh
 set -eu
 cd "$(dirname "$0")/.."
-lake build Codicil
+scripts/tools.sh Ids
 # Pages are regenerated from scratch, so that a removed family leaves no page.
 rm -rf docs/generated/rules docs/generated/groups
 rm -f docs/generated/codicil.json docs/generated/README.md \

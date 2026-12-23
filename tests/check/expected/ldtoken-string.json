@@ -1,0 +1,10 @@
+{
+  "answer": "invalid",
+  "failed": ["ldtoken.token"],
+  "restsOn": [],
+  "basis": "the text",
+  "kind": "instruction",
+  "reading": "working",
+  "fuel": 40,
+  "commit": "COMMIT"
+}

@@ -1,0 +1,89 @@
+{
+  "kind": "instruction",
+  "about": "Codicil/Instr/Examples/Branches.lean: example : run [] .ret [] (d := noTop _) = leavesMethod := by decide",
+  "method": {
+    "program": {
+      "objectName": 0,
+      "arrayName": 1,
+      "valueName": 2,
+      "enumName": 3,
+      "listName": 4,
+      "extendsAt": [
+        [1, [], ["named", "classType", 0, []]],
+        [2, [], ["named", "classType", 0, []]],
+        [3, [], ["named", "classType", 2, []]],
+        [5, [], ["named", "classType", 0, []]],
+        [6, [], ["named", "classType", 0, []]]
+      ],
+      "implementsAt": [
+        [
+          ["named", "classType", 5, []],
+          [["named", "iface", 7, []]]
+        ],
+        [
+          ["named", "classType", 6, []],
+          [["named", "iface", 7, []]]
+        ]
+      ],
+      "variance": [[4, ["invariant"]]],
+      "constraints": []
+    },
+    "nullable": [],
+    "byrefLike": [],
+    "stringName": 30,
+    "handles": {
+      "method": ["named", "value", 20, []],
+      "type": ["named", "value", 21, []],
+      "field": ["named", "value", 22, []]
+    },
+    "args": [["named", "classType", 5, []], ["unmanaged", ["integer", "w32", false]]],
+    "locals": [
+      ["integer", "w32", false],
+      ["named", "classType", 5, []],
+      ["integer", "w64", false],
+      ["unmanaged", ["integer", "w32", false]]
+    ],
+    "localsInit": true,
+    "returns": "void",
+    "returnsByrefLike": false,
+    "writesArgument0": false,
+    "code": {"starts": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], "size": 12},
+    "table": [
+      {
+        "tryStart": 3,
+        "tryLength": 2,
+        "handlerStart": 5,
+        "handlerLength": 2,
+        "handler": ["catch", 2]
+      }
+    ],
+    "interior": [8],
+    "nextOf": [[0, 1]],
+    "kindOf": [[2, "typeDef"]],
+    "typeOf": [[2, ["named", "classType", 5, []]]],
+    "fieldOf": [],
+    "ctorOf": [],
+    "invokeOf": [],
+    "calleeOf": [],
+    "stringLiteral": [],
+    "names": [[2, true]]
+  },
+  "facts": {
+    "argument0IsUninitThis": false,
+    "topIsUninitThis": false,
+    "belowIsUninitThis": false,
+    "thirdIsUninitThis": false,
+    "argumentIsUninitThis": false,
+    "receiverIsUninitThis": false,
+    "receiverIsArgument0": false,
+    "implementsInterface": false,
+    "nextIsRet": false,
+    "constructorPending": false,
+    "inTypeInitializer": false,
+    "inInstanceConstructor": false,
+    "sequence": "other"
+  },
+  "pc": 0,
+  "instr": {"prefixes": [], "op": "ret"},
+  "state": {"stack": []}
+}

@@ -1,0 +1,10 @@
+{
+  "answer": "invalid",
+  "failed": ["call.calls.tailRet"],
+  "restsOn": [],
+  "basis": "the text",
+  "kind": "instruction",
+  "reading": "working",
+  "fuel": 40,
+  "commit": "COMMIT"
+}

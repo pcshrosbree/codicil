@@ -1,0 +1,5 @@
+{
+  "error": "use",
+  "message": "--fuel is given twice. Use: scripts/check.sh CASE.json [--reading NAME] [--fuel N]",
+  "commit": "COMMIT"
+}

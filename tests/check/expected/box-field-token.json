@@ -1,0 +1,10 @@
+{
+  "answer": "invalid",
+  "failed": ["box.token", "box.type"],
+  "restsOn": [],
+  "basis": "the text",
+  "kind": "instruction",
+  "reading": "working",
+  "fuel": 40,
+  "commit": "COMMIT"
+}

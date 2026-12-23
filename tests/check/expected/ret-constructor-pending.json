@@ -1,0 +1,10 @@
+{
+  "answer": "unverifiable",
+  "failed": ["ret.constructed"],
+  "restsOn": ["F-211", "F-212"],
+  "basis": "a working choice under an open finding",
+  "kind": "instruction",
+  "reading": "working",
+  "fuel": 40,
+  "commit": "COMMIT"
+}

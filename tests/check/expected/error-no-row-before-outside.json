@@ -1,0 +1,6 @@
+{
+  "error": "input",
+  "path": "method.nextOf",
+  "message": "there is no row for 0, the address of the instruction (pc)",
+  "commit": "COMMIT"
+}

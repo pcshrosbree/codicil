@@ -1,0 +1,11 @@
+{
+  "answer": "accepted",
+  "succ": {"next": {"stack": [["array", "vector", ["named", "classType", 5, []]], "null"]},
+   "jumps": []},
+  "restsOn": ["F-012", "F-265", "F-266", "F-129", "F-122"],
+  "basis": "a working choice under an open finding",
+  "kind": "instruction",
+  "reading": "working",
+  "fuel": 40,
+  "commit": "COMMIT"
+}

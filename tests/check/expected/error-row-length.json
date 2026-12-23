@@ -1,0 +1,6 @@
+{
+  "error": "input",
+  "path": "method.typeOf[0]",
+  "message": "a row has 2 items: token, type. This one has 3",
+  "commit": "COMMIT"
+}
