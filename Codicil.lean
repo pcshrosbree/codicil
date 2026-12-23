@@ -98,5 +98,13 @@ import Codicil.Families.Leave
 import Codicil.Families.Ldind
 import Codicil.Instr
 import Codicil.Instr.Decide
+import Codicil.Instr.Examples.Method
+import Codicil.Instr.Examples.LoadsStores
+import Codicil.Instr.Examples.Numeric
+import Codicil.Instr.Examples.Branches
+import Codicil.Instr.Examples.Objects
+import Codicil.Instr.Examples.Calls
+import Codicil.Instr.Examples.Prefixes
+import Codicil.Instr.Examples.Found
 import Codicil.Instr.Examples
 import Codicil.Registry

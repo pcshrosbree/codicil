@@ -711,7 +711,7 @@ clauses of `callvirt` take its place:
 - `pointsTo`: that pointer points to the type.
 
 The examples of the worked rules in `Codicil/Instr.lean` were kept in substance or replaced, over the library's
-own types. They are now in `Codicil/Instr/Examples.lean`. They show again that `constrained. callvirt`
+own types. They are now in `Codicil/Instr/Examples/Prefixes.lean`. They show again that `constrained. callvirt`
 accepts a stack that `callvirt` alone rejects, and that a repeated prefix and a wrong pair are invalid. **That the old and the new rules agree elsewhere is not proved.**
 They do not agree everywhere: Part 2 says where the working choices differ, and Part 4 has cases that the
 worked rule did not treat.
@@ -762,8 +762,8 @@ changed one at a time. The library was built after each change.
 | what the calls share, `Codicil/Groups/Calls.lean` | none; those of the two families | 47 | 47 |
 | `call` | 123 | 24 | 24 |
 | `callvirt` | 92 | 17 | 17 |
-| `Codicil/Instr.lean`, with its examples in `Codicil/Instr/Examples.lean` | 61 | 4 | 4 |
-| **All** | **347** | **148** | **148** |
+| `Codicil/Instr.lean`, with its examples in `Codicil/Instr/Examples/` | 277 | 4 | 4 |
+| **All** | **563** | **148** | **148** |
 
 For 48 of the changes a theorem ties the helper to its second form, and would have failed first. Its proof
 was set aside for the test, so that only the examples decided. Every change was undone.

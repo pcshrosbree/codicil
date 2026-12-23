@@ -1,0 +1,44 @@
+import Codicil.Instr.Decide
+import Codicil.Instr.Examples.Method
+
+/-!
+# Examples of the rule for an instruction, with the decisions found by the procedure
+
+These run `stepWith` of `Codicil/Instr/Decide.lean`, in the method of `Codicil/Instr/Examples/Method.lean`.
+A passing example shows only that the checker agrees with what its author expected.
+-/
+
+namespace Codicil.Instr.Examples
+
+open Types.Siblings (left right)
+open Codicil.Numeric (int32 int64)
+open Codicil.Numeric.Examples (value)
+open Codicil.LoadsStores.Examples (no)
+
+/-- The checker with the decisions found at the fuel given. -/
+def find (fuel : Nat) (ps : List Slice.Prefix) (op : Op) (stack : List Types.Ty) (facts : Facts := F) :
+    Attempt (Result Clause (Succ Types.Ty)) :=
+  stepWith fuel M facts 0 ⟨ps, op⟩ ⟨stack⟩
+
+-- An operation that needs nothing decided needs no fuel.
+example : find 0 [] .add [int32, int32] = .found (leaves [int32]) := by decide
+-- The same answers as where the decisions are given, for stloc, stfld, constrained. callvirt, tail. call and newobj.
+example : find 40 [] (.stloc 1) [left] = .found (leaves []) := by decide
+example : find 40 [.no 4] (.stfld 4) [int32, left] = .found (.fail [.prefixes .noVerifiable]) := by
+  decide
+example : find 40 [.constrained 1] (.callvirt 6) [int32, .byref value] beforeRet
+    = .found (leaves []) := by decide
+example : find 40 [.tail] (.call 7) [] = .found (.fail [.call (.calls .tailRet)]) := by decide
+example : find 40 [] (.newobj 5) [] = .found (leaves [right]) := by decide
+
+-- What `stepWith` finds is what `step` gives at any value of the decisions.
+example (d : Decisions M F ⟨[], .stloc 1⟩ ⟨[left]⟩) : step M F 0 ⟨[], .stloc 1⟩ ⟨[left]⟩ d = leaves [] :=
+  stepWith_found (fuel := 40) (by decide) d
+
+-- `undecided` is not a refusal, and not an acceptance. The procedure does not settle whether an int32 is
+-- verifier-assignable-to int64. It is not, and `step` rejects the store where it is given the proof.
+example : find 40 [] (.stloc 2) [int32] = .undecided (.ver int32 int64) := by decide
+example : (run [] (.stloc 2) [int32] (d := no Objects.Examples.int32_not_int64)).failed
+    = [.stloc .verifiable] := by decide
+
+end Codicil.Instr.Examples

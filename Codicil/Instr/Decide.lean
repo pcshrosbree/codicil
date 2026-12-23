@@ -23,9 +23,11 @@ given (`stepWith_found`), so nothing about the search is part of what an accepte
 instruction rests on. A judgment that it gives back is one that the procedure answers `undecided` at
 that fuel (`stepWith_undecided`).
 
-`decisions` asks for every judgment that the type of the decisions names, whether or not the outcome
-of the instruction depends on it. So `stepWith` can be undecided on an instruction that `step`
-rejects for another reason.
+`decisions` asks in order for the judgments that the type of the decisions names. It stops at the first
+one that the procedure does not settle, and gives that one back. So there is a result only where every
+judgment that the type names is settled, whether or not the outcome of the instruction depends on it, and
+`stepWith` can be undecided on an instruction that `step` rejects for another reason. A judgment that the
+type names under a condition, such as one for `tail.`, is asked for only where the condition holds.
 -/
 
 namespace Codicil
@@ -70,9 +72,10 @@ def attemptOn {α : Type} {P : α → Type} (try' : ∀ x, Attempt (P x)) :
   | none => .found fun x => nomatch x.property
   | some x => (try' x).map fun d ⟨_, h⟩ => Option.some.inj h ▸ d
 
-/-- A value under a condition, asked for only where the condition holds. -/
-def attemptIf {c : Prop} [Decidable c] {α : Type} (a : Attempt α) : Attempt (c → α) :=
-  if h : c then a.map fun d _ => d else .found fun k => absurd k h
+/-- A value under a condition. The attempt takes a proof of the condition, so it is made only where the
+condition holds. -/
+def attemptIf {c : Prop} [Decidable c] {α : Type} (a : c → Attempt α) : Attempt (c → α) :=
+  if h : c then (a h).map fun d _ => d else .found fun k => absurd k h
 
 /-- Decide one relation for the types that two lookups find. -/
 def attemptDecides (judge : Ty → Ty → Fact) (src dst : Option Ty) :
@@ -105,9 +108,9 @@ def attemptCtor (c : Objects.Ctor) (seq : Newobj.Sequence) (invoke : Newobj.Sign
 /-- The decisions that the lines shared by `call` and `callvirt` need, for the method found. -/
 def attemptCall (pre : Prefixes.Prefixed) (m : Calls.Callee) (returns : Ty) (stack : List Ty) :
     Attempt (Calls.Decisions p rd pre m returns stack) :=
-  (attemptIf (attempt p rd fuel (.assign m.ret returns))).bind fun result =>
-  (attemptIf (attemptDecides p rd fuel (Objects.verifies rd)
-    ((Calls.receiver m stack).map Calls.seen) (Calls.thisSig m))).bind fun this =>
+  (attemptIf fun _ => attempt p rd fuel (.assign m.ret returns)).bind fun result =>
+  (attemptIf fun _ => attemptDecides p rd fuel (Objects.verifies rd)
+    ((Calls.receiver m stack).map Calls.seen) (Calls.thisSig m)).bind fun this =>
   (attemptEach p rd fuel (Objects.verifies rd) (Calls.taken m stack) m.params).map fun arguments =>
   ⟨result, this, arguments⟩
 
@@ -120,8 +123,8 @@ def attemptCallvirt (nullable : Ty → Option Ty) (pre : Prefixes.Prefixed) (m :
       Decidable (VerifierIn p rd (Callvirt.compared nullable m.owner t) u.val))
     (fun t => attemptOn (P := fun u => Objects.boxable t = true →
         Decidable (VerifierIn p rd (Callvirt.compared nullable m.owner t) u))
-      (fun u => attemptIf
-        (attempt p rd fuel (Objects.verifies rd (Callvirt.compared nullable m.owner t) u)))
+      (fun u => attemptIf fun _ =>
+        attempt p rd fuel (Objects.verifies rd (Callvirt.compared nullable m.owner t) u))
       (Callvirt.comparedWith m)) pre.thisType).map fun subclass =>
   ⟨shared, subclass⟩
 
@@ -191,7 +194,8 @@ def opDecisions (pre : Prefixes.Prefixed) (s : State Ty) :
   | .leave _ _ | .throw | .rethrow | .endfilter | .endfinally
   | .isinst _ | .ldsfld _ | .newarr _ | .ldtoken _ => .found ()
 
-/-- The decisions that the rule for an instruction with its prefixes needs. -/
+/-- The decisions that the rule for an instruction with its prefixes needs, or the first judgment that is
+not settled. -/
 def decisions (i : Instr) (s : State Ty) : Attempt (Decisions M F i s) :=
   opDecisions fuel M F (Prefixes.record M.typeOf i.prefixes) s i.op
 
@@ -281,11 +285,11 @@ theorem honest_on {α : Type} {P : α → Type} {try' : ∀ x, Attempt (P x)}
   | none => exact honest_found _
   | some x => exact honest_map (h x)
 
-theorem honest_if {c : Prop} [Decidable c] {α : Type} {a : Attempt α} (h : a.Honest p rd fuel) :
-    (attemptIf (c := c) a).Honest p rd fuel := by
+theorem honest_if {c : Prop} [Decidable c] {α : Type} {a : c → Attempt α}
+    (h : ∀ k, (a k).Honest p rd fuel) : (attemptIf a).Honest p rd fuel := by
   unfold attemptIf
   split
-  · exact honest_map h
+  · exact honest_map (h _)
   · exact honest_found _
 
 theorem honest_decides (judge : Ty → Ty → Fact) (src dst : Option Ty) :
@@ -309,14 +313,15 @@ theorem honest_ctor (c : Objects.Ctor) (seq : Newobj.Sequence) (invoke : Newobj.
 
 theorem honest_call (pre : Prefixes.Prefixed) (m : Calls.Callee) (returns : Ty) (stack : List Ty) :
     (attemptCall p rd fuel pre m returns stack).Honest p rd fuel :=
-  honest_bind (honest_if (honest_attempt _)) fun _ =>
-    honest_bind (honest_if (honest_decides _ _ _)) fun _ => honest_map (honest_each _ _ _)
+  honest_bind (honest_if fun _ => honest_attempt _) fun _ =>
+    honest_bind (honest_if fun _ => honest_decides _ _ _) fun _ => honest_map (honest_each _ _ _)
 
 theorem honest_callvirt (nullable : Ty → Option Ty) (pre : Prefixes.Prefixed) (m : Calls.Callee)
     (returns : Ty) (stack : List Ty) :
     (attemptCallvirt p rd fuel nullable pre m returns stack).Honest p rd fuel :=
   honest_bind (honest_call _ _ _ _) fun _ =>
-    honest_map (honest_on (fun _ => honest_on (fun _ => honest_if (honest_attempt _)) _) _)
+    honest_map (honest_on (fun t => honest_on (fun u => honest_if fun _ =>
+      honest_attempt (Objects.verifies rd (Callvirt.compared nullable m.owner t) u)) _) _)
 
 end
 

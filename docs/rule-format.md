@@ -423,12 +423,12 @@ first, and its failure is reported whatever the stack holds.
 `stackLines` places the shared clauses that find the values and test them. They are written once in
 `Codicil/Groups/Calls.lean` and used by `call` as well.
 
-The examples in `Codicil/Instr/Examples.lean` call one method, with the same two items on top of the
+The examples in `Codicil/Instr/Examples/Prefixes.lean` call one method, with the same two items on top of the
 stack: a managed pointer to a value type, under an `int32`. There `callvirt` alone is invalid, by
 `callvirt.calls.thisCorrect`, and `constrained. callvirt` is accepted. They also check that
 `prefixes.permitted.constrained` fails for `constrained. ldloc.0`, that
 `prefixes.once.constrained` fails for a doubled prefix, that `prefixes.together` fails, with
-`prefixes.permitted.volatile`, for `constrained. volatile. callvirt`, and that the other order gives the
+`prefixes.permitted.volatile`, for `constrained. volatile. callvirt`, and that the other order of these two gives the
 same result.
 
 `Codicil/Instr.lean` states the rule for a prefixed instruction once, for the 57 families of the first
@@ -436,7 +436,15 @@ slice. It takes what is fixed for the method from one record, and the facts abou
 such as that a value is an uninitialized `this`, from another. It computes none of those facts. The
 decisions of the relations on types that a rule tests are an input too. `Codicil/Instr/Decide.lean`
 tries to find them, with the procedure of `Codicil/Types/Decide.lean`. Where that procedure does not
-settle a judgment, the judgment is given back, which is not a refusal of the instruction.
+settle a judgment, the judgment is given back, which is not a refusal of the instruction. The examples in
+`Codicil/Instr/Examples/` run every family through this rule. They are a test, and not a proof, that each
+family's rule is given its own arguments: Lean checks only the types of those arguments. To see what the
+examples notice, 928 changes were made to the rule one at a time and undone: two arguments of one type
+exchanged, a field of one of the two records put in place of another of its type, an argument replaced by a
+fixed value. An example noticed 866 and Lean refused 49. The other 13 cannot be noticed by any example:
+twelve exchange two marks that a rule reads in one condition, and one gives `conv` another reading, on which
+its forms do not depend. After the first run three examples were added for three changes that had not been
+noticed, and only the changes that had not been noticed were run again.
 
 ## 9. Instruction variants and encodings
 
@@ -527,8 +535,8 @@ results are reported with each delivery.
 
 Each family's module ends with examples that run the checker, each checked by Lean's
 kernel. Those of `ldloc` use a toy type system. Those of the reconciled rules use the library's own
-types, or small exception tables. The examples in `Codicil/Instr/Examples.lean` do the same for
-instructions with prefixes. The examples show that the checker computes and what its answers look like.
+types, or small exception tables. The examples in `Codicil/Instr/Examples/` do the same for
+instructions with their prefixes. The examples show that the checker computes and what its answers look like.
 They are **tested, not proved** to be right: a passing example shows only that the
 checker agrees with what the example's author expected.
 
