@@ -151,16 +151,16 @@ Cited by: callvirt, Codicil.Types.Reading, Codicil.Types.Location, Codicil.Types
 
 ## §I.8.7.3
 
-Cited by: initobj, ldobj, stind, ldind, calls, Codicil.Types.Assignable, Codicil.Types.certificate_iff, Codicil.Types.assignable_refl, Codicil.Types.int32_native_both, Codicil.Types.unmanaged_native_both, Codicil.Types.controlled_assignable_differs, Codicil.Types.region_list, Codicil.Types.Decide.decide, Codicil.Types.Decide.Universe.judge, Codicil.Types.Decide.Local.answer, Codicil.Types.Decide.Local.test, Codicil.Types.Decide.Universe.UniverseCloses, Codicil.Types.Decide.Universe.Suffices, Codicil.Types.Decide.Universe.GoalsClose, Codicil.Types.Decide.Universe.UpsFlat, Codicil.Types.Decide.Local.Adequate, Codicil.Types.Decide.Local.conclusive.
+Cited by: initobj, ldobj, stind, ldind, calls, Codicil.Types.Assignable, Codicil.Types.certificate_iff, Codicil.Types.assignable_refl, Codicil.Types.int32_native_both, Codicil.Types.unmanaged_native_both, Codicil.Types.controlled_assignable_differs, Codicil.Types.region_list, Codicil.Types.Decide.decide, Codicil.Types.Decide.Universe.judge, Codicil.Types.Decide.Local.answer, Codicil.Types.Decide.Local.test, Codicil.Types.Decide.Universe.UniverseCloses, Codicil.Types.Decide.Universe.Suffices, Codicil.Types.Decide.Universe.GoalsClose, Codicil.Types.Decide.Universe.UpsFlat, Codicil.Types.Decide.Local.Adequate, Codicil.Types.Decide.Local.conclusive, Codicil.Method.merge_int32_native.
 
 - Augments, line 955, Function Pointer Type Identity, “I.8.7 Assignment compatibility”.
   - initobj, ldobj, stind, ldind: The text under this heading changes which part of a calling convention belongs to a function pointer type, which the library's relations take into account (finding F-044). It does not change the definitions of §I.8.7 that are cited here, nor what is said there of void and of literal fields.
   - calls: The text under this heading changes which part of a calling convention belongs to a function pointer type, which the library's relations take into account (finding F-044). It does not change the relations of §I.8.7.2 and §I.8.7.3, which are what is cited here.
-  - Codicil.Types.Assignable, Codicil.Types.certificate_iff, Codicil.Types.assignable_refl, Codicil.Types.int32_native_both, Codicil.Types.unmanaged_native_both, Codicil.Types.controlled_assignable_differs, Codicil.Types.region_list, Codicil.Types.Decide.decide, Codicil.Types.Decide.Universe.judge, Codicil.Types.Decide.Local.answer, Codicil.Types.Decide.Local.test, Codicil.Types.Decide.Universe.UniverseCloses, Codicil.Types.Decide.Universe.Suffices, Codicil.Types.Decide.Universe.GoalsClose, Codicil.Types.Decide.Universe.UpsFlat, Codicil.Types.Decide.Local.Adequate, Codicil.Types.Decide.Local.conclusive: The text under this heading changes item iv of the list on determining a type from a signature: only whether a calling convention is managed or unmanaged is part of a function pointer type. The model of method signature types (`Codicil.Types.Ty`) and the rules of compatible-with (`Codicil.Types.Compatible`, finding F-044) cite it. This definition takes method signature types as that model gives them, and the text changes nothing else that §I.8.7 defines.
+  - Codicil.Types.Assignable, Codicil.Types.certificate_iff, Codicil.Types.assignable_refl, Codicil.Types.int32_native_both, Codicil.Types.unmanaged_native_both, Codicil.Types.controlled_assignable_differs, Codicil.Types.region_list, Codicil.Types.Decide.decide, Codicil.Types.Decide.Universe.judge, Codicil.Types.Decide.Local.answer, Codicil.Types.Decide.Local.test, Codicil.Types.Decide.Universe.UniverseCloses, Codicil.Types.Decide.Universe.Suffices, Codicil.Types.Decide.Universe.GoalsClose, Codicil.Types.Decide.Universe.UpsFlat, Codicil.Types.Decide.Local.Adequate, Codicil.Types.Decide.Local.conclusive, Codicil.Method.merge_int32_native: The text under this heading changes item iv of the list on determining a type from a signature: only whether a calling convention is managed or unmanaged is part of a function pointer type. The model of method signature types (`Codicil.Types.Ty`) and the rules of compatible-with (`Codicil.Types.Compatible`, finding F-044) cite it. This definition takes method signature types as that model gives them, and the text changes nothing else that §I.8.7 defines.
 - Augments, line 1019, Ref Fields, “I.8.7”.
   - initobj, ldobj, stind, ldind: The text under this heading changes only the section from which the byref constraint is referenced. It does not change the definitions of §I.8.7 that are cited here, nor what is said there of void and of literal fields.
   - calls: The text under this heading changes only the section from which the byref constraint is referenced. It does not change the relations of §I.8.7.2 and §I.8.7.3, which are what is cited here.
-  - Codicil.Types.Assignable, Codicil.Types.certificate_iff, Codicil.Types.assignable_refl, Codicil.Types.int32_native_both, Codicil.Types.unmanaged_native_both, Codicil.Types.controlled_assignable_differs, Codicil.Types.region_list, Codicil.Types.Decide.decide, Codicil.Types.Decide.Universe.judge, Codicil.Types.Decide.Local.answer, Codicil.Types.Decide.Local.test, Codicil.Types.Decide.Universe.UniverseCloses, Codicil.Types.Decide.Universe.Suffices, Codicil.Types.Decide.Universe.GoalsClose, Codicil.Types.Decide.Universe.UpsFlat, Codicil.Types.Decide.Local.Adequate, Codicil.Types.Decide.Local.conclusive: The text under this heading changes only the section from which the byref constraint is referenced, in the list on determining a type from a signature. It changes no definition of §I.8.7.
+  - Codicil.Types.Assignable, Codicil.Types.certificate_iff, Codicil.Types.assignable_refl, Codicil.Types.int32_native_both, Codicil.Types.unmanaged_native_both, Codicil.Types.controlled_assignable_differs, Codicil.Types.region_list, Codicil.Types.Decide.decide, Codicil.Types.Decide.Universe.judge, Codicil.Types.Decide.Local.answer, Codicil.Types.Decide.Local.test, Codicil.Types.Decide.Universe.UniverseCloses, Codicil.Types.Decide.Universe.Suffices, Codicil.Types.Decide.Universe.GoalsClose, Codicil.Types.Decide.Universe.UpsFlat, Codicil.Types.Decide.Local.Adequate, Codicil.Types.Decide.Local.conclusive, Codicil.Method.merge_int32_native: The text under this heading changes only the section from which the byref constraint is referenced, in the list on determining a type from a signature. It changes no definition of §I.8.7.
 
 <a id="I.8.8"></a>
 
@@ -208,7 +208,7 @@ Cited by: Codicil.Types.DirectBase, Codicil.Calls.ThisSig.
 
 ## §I.8.9.9
 
-Cited by: Codicil.Types.ObjectType, Codicil.Types.Closest.
+Cited by: Codicil.Types.ObjectType, Codicil.Types.Closest, Codicil.Method.merge_upper, Codicil.Method.managed_base_breaks_upper, Codicil.Method.classes_orders_agree.
 
 
 <a id="I.8.9.10"></a>
@@ -222,7 +222,7 @@ Cited by: Codicil.Types.DirectBase, Codicil.Types.Verifier.
 
 ## §I.8.9.11
 
-Cited by: Codicil.Types.Closest, Codicil.Types.Siblings.typeCounterexample.
+Cited by: Codicil.Types.Closest, Codicil.Types.Siblings.typeCounterexample, Codicil.Method.classes_orders_agree.
 
 
 <a id="I.8.10.1"></a>
@@ -825,14 +825,14 @@ Cited by: stloc, starg, dup, pop, add, sub, mul, and, or, xor, shl, ceq, conv, b
 
 ## §III.1.8.1.2.3
 
-Cited by: stloc, starg, box, stfld, stind, newobj, ret, calls, Codicil.Types.DirectBase, Codicil.Types.Verifier, Codicil.Types.certificate_iff, Codicil.Types.Merge, Codicil.Types.verifier_refl, Codicil.Types.verifier_working_of_other, Codicil.Types.boxed_param_unmanaged_constraint, Codicil.Types.typedref_no_boxed_form, Codicil.Types.boxed_param_not_assignable, Codicil.Types.controlled_merge, Codicil.Types.region_list, Codicil.Types.Decide.decide, Codicil.Types.Decide.Universe.judge, Codicil.Types.Decide.Local.answer, Codicil.Types.Decide.Local.test, Codicil.Types.Decide.Universe.UniverseCloses, Codicil.Types.Decide.Universe.Suffices, Codicil.Types.Decide.Universe.GoalsClose, Codicil.Types.Decide.Local.Adequate, Codicil.Types.Decide.Local.conclusive.
+Cited by: stloc, starg, box, stfld, stind, newobj, ret, calls, Codicil.Types.DirectBase, Codicil.Types.Verifier, Codicil.Types.certificate_iff, Codicil.Types.Merge, Codicil.Types.verifier_refl, Codicil.Types.verifier_working_of_other, Codicil.Types.boxed_param_unmanaged_constraint, Codicil.Types.typedref_no_boxed_form, Codicil.Types.boxed_param_not_assignable, Codicil.Types.controlled_merge, Codicil.Types.region_list, Codicil.Types.Decide.decide, Codicil.Types.Decide.Universe.judge, Codicil.Types.Decide.Local.answer, Codicil.Types.Decide.Local.test, Codicil.Types.Decide.Universe.UniverseCloses, Codicil.Types.Decide.Universe.Suffices, Codicil.Types.Decide.Universe.GoalsClose, Codicil.Types.Decide.Local.Adequate, Codicil.Types.Decide.Local.conclusive, Codicil.Method.verifier_line, Codicil.Method.merge_self.
 
 
 <a id="III.1.8.1.3"></a>
 
 ## §III.1.8.1.3
 
-Cited by: Codicil.Types.ObjectType, Codicil.Types.Closest, Codicil.Types.Merge, Codicil.Types.StackMerge, Codicil.Types.controlled_merge, Codicil.Types.comparable_least, Codicil.Types.mergeLeast_isLUB, Codicil.Types.Siblings.typeCounterexample, Codicil.Types.Siblings.mergedLeast, Codicil.Types.merge_not_complete, Codicil.Types.Vectors.array_not_least.
+Cited by: Codicil.Types.ObjectType, Codicil.Types.Closest, Codicil.Types.Merge, Codicil.Types.StackMerge, Codicil.Types.controlled_merge, Codicil.Types.comparable_least, Codicil.Types.mergeLeast_isLUB, Codicil.Types.Siblings.typeCounterexample, Codicil.Types.Siblings.mergedLeast, Codicil.Types.merge_not_complete, Codicil.Types.Vectors.array_not_least, Codicil.Method.merge_keeps_iff, Codicil.Method.merge_upper, Codicil.Method.managed_base_breaks_upper, Codicil.Method.verifier_line, Codicil.Method.merge_self, Codicil.Method.merge_int32_native, Codicil.Method.StoreAll, Codicil.Method.storeAll_upper, Codicil.Method.Orders.order_decides_success, Codicil.Method.Orders.order_decides_result, Codicil.Method.mergeLeast_orders_agree, Codicil.Method.classes_orders_agree.
 
 
 <a id="III.1.8.1.4"></a>

@@ -3568,7 +3568,7 @@ Rule 3 of the merge reads "Otherwise, if S and T are both object types, then let
 
 **Clauses.** None yet. No clause cites this finding yet. It is about the merge of stack states, which no rule uses yet.
 
-**Shared definitions.** [`Types.Closest`](definitions.md#Codicil.Types.Closest), [`Types.Merge`](definitions.md#Codicil.Types.Merge), [`Types.StackMerge`](definitions.md#Codicil.Types.StackMerge), [`Types.mergeLeast_isLUB`](definitions.md#Codicil.Types.mergeLeast_isLUB), [`Types.Siblings.typeCounterexample`](definitions.md#Codicil.Types.Siblings.typeCounterexample), [`Types.Siblings.mergedLeast`](definitions.md#Codicil.Types.Siblings.mergedLeast), [`Types.Vectors.array_not_least`](definitions.md#Codicil.Types.Vectors.array_not_least)
+**Shared definitions.** [`Types.Closest`](definitions.md#Codicil.Types.Closest), [`Types.Merge`](definitions.md#Codicil.Types.Merge), [`Types.StackMerge`](definitions.md#Codicil.Types.StackMerge), [`Types.mergeLeast_isLUB`](definitions.md#Codicil.Types.mergeLeast_isLUB), [`Types.Siblings.typeCounterexample`](definitions.md#Codicil.Types.Siblings.typeCounterexample), [`Types.Siblings.mergedLeast`](definitions.md#Codicil.Types.Siblings.mergedLeast), [`Types.Vectors.array_not_least`](definitions.md#Codicil.Types.Vectors.array_not_least), [`Method.merge_keeps_iff`](definitions.md#Codicil.Method.merge_keeps_iff), [`Method.merge_upper`](definitions.md#Codicil.Method.merge_upper), [`Method.managed_base_breaks_upper`](definitions.md#Codicil.Method.managed_base_breaks_upper), [`Method.verifier_line`](definitions.md#Codicil.Method.verifier_line), [`Method.StoreAll`](definitions.md#Codicil.Method.StoreAll), [`Method.storeAll_upper`](definitions.md#Codicil.Method.storeAll_upper), [`Method.Orders.order_decides_success`](definitions.md#Codicil.Method.Orders.order_decides_success), [`Method.Orders.order_decides_result`](definitions.md#Codicil.Method.Orders.order_decides_result), [`Method.mergeLeast_orders_agree`](definitions.md#Codicil.Method.mergeLeast_orders_agree), [`Method.classes_orders_agree`](definitions.md#Codicil.Method.classes_orders_agree)
 
 ## F-029
 
@@ -3691,7 +3691,7 @@ Is a successful merge a least upper bound, under verifier-assignable-to, of the 
 
 **Clauses.** None yet. No clause cites this finding yet. It is about the merge of stack states, which no rule uses yet.
 
-**Shared definitions.** [`Types.Siblings.typeCounterexample`](definitions.md#Codicil.Types.Siblings.typeCounterexample)
+**Shared definitions.** [`Types.Siblings.typeCounterexample`](definitions.md#Codicil.Types.Siblings.typeCounterexample), [`Method.Orders.order_decides_result`](definitions.md#Codicil.Method.Orders.order_decides_result)
 
 ## F-035
 
@@ -3711,7 +3711,7 @@ Do two types that have a least upper bound under verifier-assignable-to always m
 
 **Clauses.** None yet. No clause cites this finding yet. It is about the merge of stack states, which no rule uses yet.
 
-**Shared definitions.** [`Types.merge_not_complete`](definitions.md#Codicil.Types.merge_not_complete)
+**Shared definitions.** [`Types.merge_not_complete`](definitions.md#Codicil.Types.merge_not_complete), [`Method.Orders.order_decides_success`](definitions.md#Codicil.Method.Orders.order_decides_success)
 
 ## F-036
 

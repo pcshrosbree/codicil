@@ -2,6 +2,7 @@ import Codicil.Instr
 import Codicil.Exceptions.Flow
 import Codicil.Types.Laws
 import Codicil.Types.Decide
+import Codicil.Method.Orders
 
 /-!
 # Every family, finding and ruling, and the checks across them
@@ -1011,7 +1012,8 @@ each of them in turn. -/
 definitions the numeric instructions share; the definitions of each module of `Codicil/Types/`
 and of `Codicil/Exceptions/`; the one the loads and stores share; the forms of `conv`; those of the
 instructions on objects and addresses, with delegate-assignable-to; what the branches share and `ret`
-adds; which prefixes may stand where; and what the calls share and each of the two adds. The checks below are proved part by part. -/
+adds; which prefixes may stand where; what the calls share and each of the two adds;
+and the laws of the merge as a method is followed. The checks below are proved part by part. -/
 def definitionParts : List (List Definition) :=
   [ Numeric.numericStated.map Stated.toDefinition
   , Objects.objectsStated.map Stated.toDefinition
@@ -1033,7 +1035,9 @@ def definitionParts : List (List Definition) :=
   , Prefixes.prefixesStated.map Stated.toDefinition
   , Calls.callsStated.map Stated.toDefinition
   , Call.callStated.map Stated.toDefinition
-  , Callvirt.callvirtStated.map Stated.toDefinition ]
+  , Callvirt.callvirtStated.map Stated.toDefinition
+  , Method.storedStated.map Stated.toDefinition
+  , Method.ordersStated.map Stated.toDefinition ]
 
 /-- The shared definitions written so far. -/
 def definitions : List Definition := definitionParts.flatten
@@ -1045,7 +1049,7 @@ theorem definition_findings_listed :
   refine all_flatten_of definitionParts _ fun part h => ?_
   simp only [definitionParts, List.mem_cons, List.not_mem_nil, or_false] at h
   rcases h with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-    | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> decide
+    | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> decide
 
 /-- What kind of thing cites the sources. -/
 inductive CitingKind where
@@ -1141,7 +1145,8 @@ structure AugmentNote where
 def notesFor (line : Nat) (reason : String) (names : List String) : List AugmentNote :=
   names.map fun name => { name, line, reason }
 
-/-- The notes for the definitions under `Codicil/Types/`, one list for each heading.
+/-- The notes for the definitions under `Codicil/Types/`, and for the one under
+`Codicil/Method/` that cites a section within §I.8.7, one list for each heading.
 Most of these definitions cite §I.8.7 or a section within it, which three headings of
 the augments document amend. Each definition a heading touches is named, so that a
 new definition is not covered without being looked at. -/
@@ -1214,6 +1219,7 @@ def typeAugmentNotes : List (List AugmentNote) :=
       , "Codicil.Types.assignable_refl"
       , "Codicil.Types.verifier_refl"
       , "Codicil.Types.int32_native_both"
+      , "Codicil.Method.merge_int32_native"
       , "Codicil.Types.unmanaged_native_both"
       , "Codicil.Types.unmanaged_loaded_as"
       , "Codicil.Types.unmanaged_byref_verification"
@@ -1259,6 +1265,7 @@ def typeAugmentNotes : List (List AugmentNote) :=
       , "Codicil.Types.assignable_refl"
       , "Codicil.Types.verifier_refl"
       , "Codicil.Types.int32_native_both"
+      , "Codicil.Method.merge_int32_native"
       , "Codicil.Types.unmanaged_native_both"
       , "Codicil.Types.unmanaged_loaded_as"
       , "Codicil.Types.unmanaged_byref_verification"
@@ -1618,6 +1625,7 @@ theorem branch_notes_listed : ∀ n ∈ branchAugmentNotes.flatten, n ∈ augmen
   simp only [augmentNotes, augmentNoteParts, List.flatten_append, List.mem_append]
   exact .inl (.inr h)
 
+set_option maxRecDepth 1024 in
 /-- No two of the things that cite the sources share a name, so a note names one. -/
 theorem citing_names_distinct : distinct (citing.map (·.name)) = true := by decide
 
@@ -1634,7 +1642,7 @@ theorem definitions_overlook_nothing (part : List Definition) (h : part ∈ defi
     (part.all fun d => d.citing.overlooked.isEmpty) = true := by
   simp only [definitionParts, List.mem_cons, List.not_mem_nil, or_false] at h
   rcases h with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-    | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> decide
+    | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> decide
 
 /-- **No amendment is overlooked.** Where the augments document touches a section
 that a family, a group of shared clauses or a shared definition cites, it cites
@@ -1645,6 +1653,7 @@ that the note gives a reason; whether the reason is a good one is for a reader. 
 theorem no_augment_overlooked : (citing.all fun u => u.overlooked.isEmpty) = true :=
   citing_all_of _ rules_overlook_nothing definitions_overlook_nothing
 
+set_option maxRecDepth 1024 in
 /-- Every note is for something that exists and a heading that exists, and is
 needed: the heading touches a section it cites, and it does not cite the
 heading. -/
@@ -1714,6 +1723,6 @@ theorem augment_places_known :
     all_goals decide
   · simp only [definitionParts, List.mem_cons, List.not_mem_nil, or_false] at h
     rcases h with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-      | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> decide
+      | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> decide
 
 end Codicil
