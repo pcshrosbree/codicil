@@ -122,8 +122,7 @@ instructions the project now has a rule.
     F-122 differ only where a reading of F-011 keeps an unmanaged pointer type on the stack.
   - F-124, F-125, F-130 and F-131: requests are still to be written. The readings of each
     differ only in the kind of rejection.
-  - F-134: a request is still to be written, for `bge`, `bgt`, `ble` and `blt` on two managed
-    pointers. Its other question is about `cgt.un`, which has no rule yet.
+  - F-134 is ruled (R-003). It is about `cgt.un`, which has no rule yet.
   - F-135 and F-136 are about instructions that have no rule yet.
   - F-132, F-133, F-137, F-138 and F-139: no clause cites them, and the effect of their other
     readings on a verdict is not established.
@@ -135,13 +134,15 @@ instructions the project now has a rule.
   - F-171: no clause cites it, and no verdict is known to change under its other reading.
   - F-140 to F-143, F-145, F-147, F-148, F-151, F-153, F-156 to F-158, F-162, F-163, F-166,
     F-168, F-169, F-172, F-175 and F-176: requests are still to be written.
-- **The other findings of the branches and the other transfers of control,** F-200 to F-223 without a
+- **The other findings of the branches and the other transfers of control,** F-200 to F-224 without a
   row in the index:
   - F-200, F-201, F-203, F-208, F-211 and F-214: requests are still to be written. The readings of
     each differ only in the kind of rejection.
   - F-213: the rule for `ret` states no condition on it. It is for the judgment on a whole method.
   - F-219 to F-223: no clause cites them.
   - F-205 to F-207, F-209, F-212 and F-215 to F-218: requests are still to be written.
+  - F-224, a part of F-134 until 2026-12-22: a request is still to be written, for `bge`, `bgt`, `ble`
+    and `blt` on two managed pointers.
 - **The other findings of the calls and of the list of prefixes,** F-260 to F-290 without a row in the
   index:
   - F-260 to F-264, F-267, F-274 and F-289: requests are still to be written. The readings of each

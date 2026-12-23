@@ -4,8 +4,9 @@
 > bitwise, shift, comparison and conversion instructions, from the text of ECMA-335. Their
 > rules give the same answer for every pair of ordinary stack types. They differ on a method
 > pointer as an operand (question D). They also read one box of a table differently, for
-> `cgt.un`, an instruction that has no rule yet (question E). Those two questions are put to
-> the maintainer, who has not decided them. Two more differences fall under decisions already
+> `cgt.un`, an instruction that has no rule yet (question E). The maintainer decided on both on
+> 2026-12-22. Question D stays open under its working choice until its cases have been observed.
+> Question E is ruled: the box admits `cgt.un`. Two more differences fall under decisions already
 > made. The rest are differences in the kind of a type, in scope and in form, settled as set
 > out below. The batch records twenty-one findings, twenty of them new. Its clauses cite
 > thirteen of these, and one earlier finding on unmanaged pointers, F-011.
@@ -170,13 +171,17 @@ separate the three options.
 `Conv.lean` check that `add` of an `int32` to a method pointer, `ceq` of two method pointers and
 `conv.u` of one are invalid.
 
+**Decision (2026-12-22).** No ruling. The working choice, option 3, stands until the cases of
+requests OR-023 and OR-036 have been observed. Both requests are approved as written.
+
 ### Question E. Does the box for two object references admit `cgt.un`? (finding F-134)
 
 **The question.** Table III.4 has a box for two object references. Its list does not name
 `cgt.un`, and its footnote does. Is `cgt.un` allowed there? No rule of this batch
 depends on the answer. Nor does any rule of the first slice, the first group of instructions the
 project covers. (The branches `bge`, `bgt`, `ble` and `blt` of the later batch
-[`branches`](branches.md) cite F-134, for the other question it asks, on two managed pointers.)
+[`branches`](branches.md) depend on another question about the table, on two managed pointers. It
+is finding F-224.)
 
 **The text.** The box lists `beq[.s]`, `bne.un[.s]` and `ceq`, with the mark 2.
 
@@ -218,11 +223,15 @@ admitted. It does not settle what the instruction computes. If neither object re
 
 **In the library meanwhile.** Option 1. The definition `CompareBox.Admits` in
 `Codicil/Tables/Numeric.lean` states it, and an example there checks it. The box keeps the
-printed list and the footnote mark as data. No clause cites F-134 for `cgt.un`, because no rule
-reads the box for that instruction. The finding also asks whether the signed ordered comparisons are
+printed list and the footnote mark as data. No clause cites F-134, because no rule
+reads the box for `cgt.un`. Finding F-224 asks whether the signed ordered comparisons are
 allowed on two managed pointers, and records a narrower reading of the box for them. The branches
-`bge`, `bgt`, `ble` and `blt`, written since, depend on that, and their clause `table` cites the
-finding.
+`bge`, `bgt`, `ble` and `blt`, written since, depend on that, and their clause `table` cites
+F-224.
+
+**Decision (2026-12-22).** Ruled, on the text: option 1 (ruling R-003). `cgt.un` on two object
+references is correct and verifiable. F-134 was divided when this question was ruled. The other
+question that it held, on two managed pointers, is now finding F-224, and is still open.
 
 ## Part 2. Two differences that existing decisions cover
 
@@ -250,7 +259,7 @@ records two other readings: that the instruction is accepted, and that it is inv
 With the mark on the reference it is unverifiable. Without the mark it is accepted.
 
 **The request.** OR-019, the request for question A, has no case with `ceq`. Request
-[OR-022](../../observations/requests/OR-022.md) adds one. It waits for the maintainer's approval.
+[OR-022](../../observations/requests/OR-022.md) adds one. The maintainer approved it as written on 2026-12-22.
 
 ### `add` and `sub` on an unmanaged pointer kept as its own type (findings F-123 and F-011)
 
@@ -364,7 +373,7 @@ no clause cites the finding; its text says why.
 | F-131 | May a managed pointer be converted other than by `conv.u`? | author 2 | `conv` |
 | F-132 | Does `conv.u2` extend by zeros or by the sign? | both | pending |
 | F-133 | Is a shift by exactly the width unspecified? | author 2 | pending |
-| F-134 | Is `cgt.un` allowed on two object references, and are the signed ordered comparisons allowed on two managed pointers? | both | none in this batch; `bge`, `bgt`, `ble` and `blt` of the batch `branches` |
+| F-134 | Is `cgt.un` allowed on two object references? (question E; ruled, R-003) | both | pending |
 | F-135 | May `conv.r.un` take a floating-point value? | author 2 | pending |
 | F-136 | Does "Sign extend" in Table III.8 hold for `conv.ovf.i8.un`? | author 2 | pending |
 | F-137 | Can `conv.u` of a managed pointer throw? | author 2 | pending |

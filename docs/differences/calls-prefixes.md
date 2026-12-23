@@ -2,7 +2,8 @@
 
 > **TL;DR:** Two authors independently wrote the rules for `call`, for `callvirt` and for the list of
 > prefixes that may stand before an instruction, from the text of ECMA-335. The drafts differ in 35
-> places. Three are questions that await the maintainer's decision: the type of `this` for a method of
+> places. Three are questions on which the maintainer decided on 2026-12-22 to make no ruling until
+> their cases have been observed: the type of `this` for a method of
 > a value type (N), a call of an array's `Address` method (Q), and the verdict of an argument or a
 > `this` of the wrong type (R). The others are settled below, by the text, by decisions already made or
 > by the project's conventions. Three earlier findings (recorded
@@ -250,6 +251,9 @@ author 2's answer as another reading. The clauses `thisCorrect` and `thisVerifia
 F-268, and `call.argument0` cites F-269. Examples in `Codicil/Families/Call.lean` and `Callvirt.lean` check
 the standard's example, its boxed form, and a method that is not virtual.
 
+**Decision (2026-12-22).** No ruling. The working choice, option 1, stands until the cases of request
+OR-038 have been observed. The request is approved as written.
+
 ### Question Q. A call of an array's `Address` method (finding F-023)
 
 **The question.** Is a call of the `Address` method of an array verifiable, although it returns a managed
@@ -305,6 +309,9 @@ calculation that gives the verification type of an ordinary managed pointer, and
 `bool` the element is then `int8`. Examples in
 `Codicil/Families/Call.lean` check both cases and the type
 pushed.
+
+**Decision (2026-12-22).** No ruling. The working choice, option 1, stands until the cases of request
+OR-039, with those of request OR-010, have been observed. Request OR-039 is approved as written.
 
 ### Question R. The verdict of an argument or a `this` of the wrong type (finding F-001, with F-109)
 
@@ -414,6 +421,9 @@ request has no case for that.
 observed. The clauses `correct` and `thisCorrect` of both rules cite F-001. Examples in
 `Codicil/Families/Call.lean` and `Callvirt.lean` check an unrelated class and a `native int`. Those in
 `Call.lean` also check an `int64` and an object for an `int32`.
+
+**Decision (2026-12-22).** No ruling, on F-001 and on F-109 jointly. The working choice, option 1, stands
+until the cases of request OR-040 have been observed. The request is approved as written.
 
 ## Part 2. Working choices that changed in this batch
 
@@ -681,8 +691,10 @@ cite twenty findings of the shared definitions, of `ldind` and of the numeric in
   the instance field of E through the first and not through the second. They reach a field that
   `System.Int32` declares through the second and not through the first. So each reading rejects some code
   that the working choice accepts and accepts some that it rejects, and is recorded as rejecting more. No other
-  clause cites F-032. The call is unverifiable in any case by the working choice of F-023 (question Q), so
-  the difference shows only if question Q is decided for option 2 or 3. An accepted call now reports
+  clause cites F-032. The call is unverifiable in any case by the working choice of F-023 (question Q). Under
+  that choice the readings differ only in what the field instruction after the call reports, accepted or
+  invalid, in code that the call already makes unverifiable. Code that one reading accepts and another
+  rejects exists only if question Q is decided for option 2 or 3. An accepted call now reports
   F-032 among the findings it rests on, whatever it pushes, since that list is made clause by clause.
 
 ## Part 8. The worked rules that are gone

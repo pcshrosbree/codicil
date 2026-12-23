@@ -21,8 +21,8 @@ The transcriptions are reconciled from the drafts of two authors, neither of who
 other's. The two agree with each other and with the printed tables in every box but one, that
 of Table III.4 for two object references. Author 1 has the list as printed, with the mark of
 footnote 2. Author 2 added `cgt.un` to the list, by that footnote. The table here keeps the
-printed list and the footnote mark. Whether `cgt.un` is admitted is finding F-134
-(`CompareBox.Admits`).
+printed list and the footnote mark. Whether `cgt.un` is admitted is finding F-134, on which the
+maintainer has ruled: it is (R-003, `CompareBox.Admits`).
 
 **Two forms.** Each table is written as a relation, row by row as it is printed, and as a
 function, box by box, with a proof that the two agree. So is each reading of a table for one
@@ -247,8 +247,8 @@ theorem comparisonTable_symmetric (a b : Kind) : comparisonTable a b = compariso
 
 /-- The box applies to the instruction: it is a check mark; or it lists the instruction; or
 the instruction is `cgt.un` and the box has the mark of footnote 2, which says that `cgt.un`
-"is allowed". The last case is the working choice of finding F-134: the printed list of that
-box does not name `cgt.un`. -/
+"is allowed". The last case is the maintainer's ruling on finding F-134 (R-003): the printed list
+of that box does not name `cgt.un`. -/
 def CompareBox.Admits (box : CompareBox) (op : CompareOp) : Prop :=
   box.only = none ∨ (∃ ops, box.only = some ops ∧ op ∈ ops) ∨ (box.footnote = some 2 ∧ op = .cgt_un)
 
@@ -264,7 +264,7 @@ theorem CompareBox.admits_iff (box : CompareBox) (op : CompareOp) :
   cases box.only <;> simp
 
 /-- Table III.4 read for one instruction: the box for the two types is not marked ✗, applies
-to the instruction, and is `box`. By the working choice of finding F-134, `cgt.un` is admitted
+to the instruction, and is `box`. By the ruling on finding F-134 (R-003), `cgt.un` is admitted
 for two object references. -/
 def CompareFor (op : CompareOp) (a b : Kind) (box : CompareBox) : Prop :=
   ComparisonTable a b (some box) ∧ box.Admits op

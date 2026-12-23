@@ -99,7 +99,8 @@ transition diagrams name the operands without typing them.
   batch that wrote these rules, the working choice was that the paragraphs do not say by what
   relation the type is judged, so that no validity condition can be stated from them, and such a
   call was unverifiable. Table III.9, which marks some such calls invalid, is informative, and
-  informative text is not used to make code invalid. The question awaits the maintainer's decision
+  informative text is not used to make code invalid. The maintainer decided on 2026-12-22 that the
+  working choice stands until the cases of request OR-040 have been observed
   ([`differences/calls-prefixes.md`](differences/calls-prefixes.md), question R).
 - After `constrained.`, a value in the place of `this` that is no managed pointer makes the call
   invalid: the Description names the type. This is finding F-025, and the clause is `callvirt.pointer`. A managed
@@ -335,7 +336,8 @@ conditions.
   accept more. The advisor read the passages independently and agrees that they give no ground
   to choose. The clauses are `newobj.direct` and `newobj.argument0`.
 
-F-165 and F-167 await the maintainer's decision
+On F-165 and F-167 the maintainer decided on 2026-12-22 to make no ruling until the cases of requests
+OR-026 and OR-027 have been observed
 ([`differences/objects.md`](differences/objects.md), questions J and K).
 
 **What it costs.** Until the maintainer rules, the reading rejects code that the other
@@ -361,10 +363,10 @@ shared definitions, F-030 and F-033 ([`RULINGS.md`](../RULINGS.md)). The finding
 loads and stores, F-101 to F-114 and F-116 to F-119, are of these classes as well, with
 the two exceptions given above: F-109 applies C-1 and F-105 applies C-2. The findings of
 the numeric instructions, F-120 to F-139, are of these classes too, except F-121 and
-F-129, which apply C-2. The findings of the instructions on objects and addresses, F-140 to
-F-175, are of these classes too, with seven exceptions: F-141, F-149 and F-160 apply C-1,
+F-129, which apply C-2. On one of the twenty, F-134, the maintainer has since ruled (R-003). The findings of the
+instructions on objects and addresses, F-140 to F-176, are of these classes too, with seven exceptions: F-141, F-149 and F-160 apply C-1,
 F-147 and F-157 apply C-2, and F-165 and F-167 apply C-3. The findings of the branches and the other
-transfers of control, F-200 to F-223, are of these classes too, with six exceptions: F-203, F-209 and
+transfers of control, F-200 to F-224, are of these classes too, with six exceptions: F-203, F-209 and
 F-214 apply C-1, and F-201, F-204 and F-207 apply C-2. The findings of the calls and of the list of
 prefixes, F-260 to F-290, are of these classes too, with three exceptions: F-261, F-280 and F-283
 apply C-2. [The index by

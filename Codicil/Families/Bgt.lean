@@ -28,7 +28,7 @@ private def page : Page := { sect := [3, 8], name := "bgt" }
 
 /-- The findings on Table III.4 that the branch depends on. -/
 private def tableFindings : List Cited :=
-  [ .numeric .sameType, .own .sameArray, .numeric .orderedReferences ]
+  [ .numeric .sameType, .own .sameArray, .own .signedManaged ]
 
 /-! ## Clauses -/
 
@@ -135,7 +135,7 @@ theorem findingsCited :
     family.findingsCited
       [ .own .targetVerdict, .numeric .untrackedOperand, .numeric .methodPointer
       , .numeric .unmanagedKind, .numeric .genericOperand, .numeric .sameType
-      , .own .sameArray, .numeric .orderedReferences
+      , .own .sameArray, .own .signedManaged
       , .exceptions .branchToTryStartStack, .exceptions .branchIntoTry ] = true := by decide
 
 /-- No validity clause of this rule needs a verifiability clause. -/
@@ -191,6 +191,11 @@ example : (run [ptr, nativeInt]).verdict? = some .invalid := by decide
 
 -- Two managed pointers, whatever they point into (finding F-206).
 example : run [.byref int64, ptr] = .ok (.fallThroughOr 9 ⟨[]⟩) := by decide
+-- That bgt, a signed comparison, takes them rests on finding F-224, which is open, as is every other
+-- finding that the acceptance rests on.
+example : ((run [.byref int64, ptr]).restsOn shape).contains (.own .signedManaged) = true := by decide
+example : (((run [.byref int64, ptr]).restsOn shape).all fun f =>
+    decide ((Findings.info f).basis = .workingChoice)) = true := by decide
 
 -- A controlled-mutability managed pointer, in either place: invalid.
 example : (run [readonlyPtr, ptr]).failed = [.notControlled] := by decide

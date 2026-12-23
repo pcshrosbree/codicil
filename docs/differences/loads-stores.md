@@ -263,8 +263,10 @@ F-109, because both authors read it so. F-001 stayed as it was until the batch t
 
 **Since then (2026-12-22),** that batch has been reconciled, and the working choice of F-001 has
 changed. It is now the same reading as that of F-109: a wrong argument makes a call invalid, with
-the same exception for a `native int`. Whether the two are to stay so awaits the maintainer's decision
-([the batch `calls-prefixes`](calls-prefixes.md), question R).
+the same exception for a `native int`. Whether the two are to stay so is question R of
+[the batch `calls-prefixes`](calls-prefixes.md). The maintainer decided on 2026-12-22 to hold F-109 and
+F-001 open jointly until the cases of request [OR-040](../../observations/requests/OR-040.md) have been
+observed.
 
 ## Part 2. Differences of scope, with the resolution
 

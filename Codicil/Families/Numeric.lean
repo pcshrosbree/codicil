@@ -526,28 +526,36 @@ def FindingId.info : FindingId → Finding
       kind := .conflict
       about :=
         [ std .III [1, 5] "Table III.4, the box O by O and footnote 2 (\"cgt.un is allowed and verifiable on ObjectRefs (O).\")"
-        , std .III [1, 5] "Table III.4, the box & by & and footnote 1"
         , std .III [1, 5] "the paragraph before Table III.4 (\"Boxes with a list of instructions are valid only for those instructions.\")"
         , std .III [1, 1, 4] "sentence 2 (\"the only comparison operations permitted are equality and inequality between two object references\")"
-        , std .III [3, 23] "Description"
-        , std .I [12, 1, 5] "the list on managed pointers, item 3, informative" ]
+        , std .III [3, 23] "Description" ]
       summary := "The box of Table III.4 for two object references lists beq, bne.un and ceq, and \
         a box with a list is valid only for the instructions listed. Its footnote says that \
         cgt.un is allowed there too. §III.1.1.4 permits equality and inequality only. §III.3.23 \
         says what cgt.un computes \"for floating-point numbers\" and \"for integer values\", and \
-        names no case for object references. And the \
-        box for two managed pointers has a check mark, for all the instructions, where the \
-        informative §I.12.1.5 names only the unsigned ordered comparisons besides equality."
+        names no case for object references. Until 2026-12-22 this finding also held a question \
+        on two managed pointers, which is now finding F-224."
       workingChoice := "The footnote is part of the box it is attached to: cgt.un is admitted and \
-        verifiable for two object references (`CompareBox.Admits`). The check mark for two \
-        managed pointers holds for every instruction of the table."
+        verifiable for two object references (`CompareBox.Admits`)."
       alternatives :=
         [ { reading := "The printed list alone: cgt.un on two object references is invalid. \
               Author 1's reading of the table for one instruction gave this."
-            effect := .rejectsMore }
-        , { reading := "The signed ordered comparisons are not allowed on two managed pointers. \
-              The branches bge, bgt, ble and blt on two managed pointers are then invalid."
-            effect := .rejectsMore } ] }
+            effect := .rejectsMore } ]
+      ruling := some
+        { number := 3
+          date := "2026-12-22"
+          chosen := 0
+          basis := .text
+          note := "The maintainer's words: \"Okay, I agree with those recommendations. Go with \
+            those.\" The recommendation, which the advisor made: \"Rule option 1 on the text now \
+            (normative Table III.4 footnote 2 explicitly admits cgt.un on O × O; no first-slice \
+            request is pending for cgt.un, and the separate part of F-134 on signed comparisons \
+            of managed pointers stays open).\" Option 1 is the reading chosen here. The separate \
+            part is now finding F-224, and is not ruled on. A ruling on the text does not end \
+            observation; a result that differs from it is recorded as a divergence and does not \
+            by itself change the ruling." }
+      pending := some "No clause cites this finding. The library has no rule for cgt.un, and no \
+        rule reads the box for that instruction." }
   | .floatUnsigned =>
     { number := 135
       kind := .ambiguous
@@ -644,6 +652,9 @@ instance : Findings FindingId where
 
 theorem findingsHaveReadings : Codicil.findingsHaveReadings FindingId = true := by decide
 theorem rulingsChooseAReading : Codicil.rulingsChooseAReading FindingId = true := by decide
+
+-- F-134 is ruled on, by the text (R-003).
+example : (Findings.info FindingId.orderedReferences).basis = .ruling .text := by decide
 
 /-- The findings that a clause of `add` or `sub` may cite. -/
 inductive Cited where
@@ -907,7 +918,8 @@ def numericStated : List (Stated FindingId) :=
       cites :=
         [ std .III [1, 5] "the paragraph before Table III.4, Table III.4 and footnotes 1-2, printed pages 302-303"
         , std .I [12, 1, 4] "the paragraph \"Load constant\", last sentence (\"[.s]\")" ]
-      findings := [ .orderedReferences ] }
+      findings := [ .orderedReferences ]
+      elsewhere := [224] }
   , { declarations :=
         [ "Codicil.Numeric.IntegerTable", "Codicil.Numeric.integerTable"
         , "Codicil.Numeric.integerTable_iff", "Codicil.Numeric.integerTable_symmetric"

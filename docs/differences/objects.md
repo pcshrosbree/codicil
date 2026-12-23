@@ -2,7 +2,8 @@
 
 > **TL;DR:** Two authors independently wrote the rules for thirteen families of instructions
 > on objects, fields, arrays and addresses, from the text of ECMA-335. The drafts differ in 55
-> places. Four are questions that await the maintainer's decision: how wide
+> places. Four are questions on which the maintainer decided on 2026-12-22 to make no ruling until
+> their cases have been observed: how wide
 > an access through an address may be (G), a store to an init-only field (H), `newobj` of a
 > constructor of an abstract class (J), and a delegate made by `ldftn` for a virtual method (K).
 > The others are settled below, by the text, by decisions already made or by the project's
@@ -172,6 +173,9 @@ observed. The clauses `initobj.assignable`, `ldobj.assignable`, `stind.correct` 
 cite F-144. `ldind.assignable` cites F-027. Examples in `Codicil/Families/Ldind.lean`, `Stind.lean`,
 `Initobj.lean` and `Ldobj.lean` check the accesses that option 1 names.
 
+**Decision (2026-12-22).** No ruling. The working choice, option 1, stands until the cases of request
+OR-024 have been observed. The request is approved as written.
+
 ### Question H. A store to an init-only field (finding F-161)
 
 **The question.** Is `stfld` to a field marked `initonly` valid, or verifiable, outside the
@@ -246,6 +250,9 @@ observed. The clause `stfld.initializer` cites F-161. Where the instruction stan
 rule as two inputs. Examples in `Codicil/Families/Stfld.lean` check both kinds of field in both
 places, and in neither.
 
+**Decision (2026-12-22).** No ruling. The working choice, option 1, stands until the cases of request
+OR-025 have been observed. The request is approved as written.
+
 ### Question J. `newobj` of a constructor of an abstract class (finding F-165)
 
 **The question.** Is `newobj` invalid, unverifiable or accepted where the constructor belongs to an
@@ -298,6 +305,9 @@ Request [OR-026](../../observations/requests/OR-026.md) has the case.
 **In the library meanwhile.** Option 1. It stands until the maintainer decides and the case has been
 observed. The clause `newobj.concrete` cites F-165. Examples in `Codicil/Families/Newobj.lean` check
 it.
+
+**Decision (2026-12-22).** No ruling. The working choice, option 1, stands until the case of request
+OR-026 has been observed. The request is approved as written.
 
 ### Question K. A delegate made by `ldftn` for a virtual method (finding F-167)
 
@@ -363,6 +373,9 @@ that the text gives no ground to choose between the two items. Request
 observed. The clauses `newobj.direct` (item 1) and `newobj.argument0` (item 6) cite F-167. Examples in
 `Codicil/Families/Newobj.lean` check a non-final method with argument 0 and with another target, and a
 final method.
+
+**Decision (2026-12-22).** No ruling. The working choice, option 1, stands until the cases of request
+OR-027 have been observed. The request is approved as written.
 
 ## Part 2. Differences that existing decisions cover
 

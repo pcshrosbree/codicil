@@ -921,10 +921,7 @@ def openPoints : List (String × List String) :=
   , ("or", numericOpenPoints)
   , ("xor", numericOpenPoints)
   , ("shl", numericOpenPoints)
-  , ("ceq", numericOpenPoints ++
-      [ "Table III.4, which this rule reads for ceq, has a box for two object references whose \
-         list leaves out cgt.un and whose footnote admits it. The table is read with the \
-         footnote. ceq does not depend on it. Finding F-134." ])
+  , ("ceq", numericOpenPoints)
   , ("conv", numericOpenPoints)
   , ("box", [objectMarkPoint "F-140"])
   , ("initobj", [widthPoint "F-144"])

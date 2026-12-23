@@ -139,7 +139,7 @@ theorem mul_not_shaded (a b : Kind) (box : NumericBox) (h : binaryFor .mul a b =
 - §III.1.5, the paragraph before Table III.4, Table III.4 and footnotes 1-2, printed pages 302-303 ([§III.1.5](by-section.md#III.1.5))
 - §I.12.1.4, the paragraph "Load constant", last sentence ("[.s]") ([§I.12.1.4](by-section.md#I.12.1.4))
 
-**Depends on.** [F-134](by-finding.md#f-134).
+**Depends on.** [F-224](by-finding.md#f-224), [F-134](by-finding.md#f-134).
 
 **Written by.** Two blind authors: each drafted the definition from the sources without seeing the other's draft, and the two drafts were reconciled.
 
@@ -217,8 +217,8 @@ def equalityOps : List CompareOp := [.beq, .beq_s, .bne_un, .bne_un_s, .ceq]
 
 /-- The box applies to the instruction: it is a check mark; or it lists the instruction; or
 the instruction is `cgt.un` and the box has the mark of footnote 2, which says that `cgt.un`
-"is allowed". The last case is the working choice of finding F-134: the printed list of that
-box does not name `cgt.un`. -/
+"is allowed". The last case is the maintainer's ruling on finding F-134 (R-003): the printed list
+of that box does not name `cgt.un`. -/
 def CompareBox.Admits (box : CompareBox) (op : CompareOp) : Prop :=
   box.only = none ∨ (∃ ops, box.only = some ops ∧ op ∈ ops) ∨ (box.footnote = some 2 ∧ op = .cgt_un)
 
@@ -233,7 +233,7 @@ theorem CompareBox.admits_iff (box : CompareBox) (op : CompareOp) :
   -- proved in the file
 
 /-- Table III.4 read for one instruction: the box for the two types is not marked ✗, applies
-to the instruction, and is `box`. By the working choice of finding F-134, `cgt.un` is admitted
+to the instruction, and is `box`. By the ruling on finding F-134 (R-003), `cgt.un` is admitted
 for two object references. -/
 def CompareFor (op : CompareOp) (a b : Kind) (box : CompareBox) : Prop :=
   ComparisonTable a b (some box) ∧ box.Admits op

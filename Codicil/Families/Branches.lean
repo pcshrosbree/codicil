@@ -10,7 +10,8 @@ The families are `br`, `brfalse`, `brtrue`, `beq`, `bge`, `bge.un`, `bgt`, `bgt.
 other's. The rule for `leave` was also compared with a third draft, written before theirs and not
 shown to them. This module holds
 
-* the findings of these families, F-200 to F-223, as one type;
+* the findings of these families, F-200 to F-224, as one type. F-224, on the signed ordered
+  comparisons of two managed pointers, was a part of finding F-134 until 2026-12-22;
 * `Cited`, the findings that a clause of one of them may cite: those above, those of the numeric
   instructions, those that a test of verifier-assignable-to depends on, and those of the shared
   definitions on exception handling;
@@ -95,6 +96,7 @@ inductive FindingId where
   | bgeMeaning
   | endsWithRethrow
   | shortSpelling
+  | signedManaged
   deriving DecidableEq, Repr
 
 def FindingId.info : FindingId → Finding
@@ -254,7 +256,7 @@ def FindingId.info : FindingId → Finding
         that \"there is no security issue for a CLI that does not check this constraint\". Is it a \
         condition on an ordering branch that the two pointers point into one array? Both authors \
         raised the question. That the informative §I.12.1.5 lists only the unsigned comparisons \
-        of managed pointers is in finding F-134."
+        of managed pointers is in finding F-224."
       workingChoice := "No. The footnote says when the comparison makes sense, and that it need \
         not be checked. Whether two pointers point into one array is a fact about values, and \
         verification \"does not take advantage of any data values\" (§III.1.8.1.1)."
@@ -635,6 +637,23 @@ def FindingId.info : FindingId → Finding
             effect := .acceptsMore } ]
       pending := some "No clause cites this finding. It is about the text form of the \
         instruction, and the rules take the decoded one." }
+  | .signedManaged =>
+    { number := 224
+      kind := .conflict
+      about :=
+        [ std .III [1, 5] "Table III.4, the box & by & and footnote 1"
+        , std .I [12, 1, 5] "the list on managed pointers, item 3, informative" ]
+      summary := "Are the signed ordered comparisons allowed on two managed pointers? The box of \
+        Table III.4 for two managed pointers has a check mark, for all the instructions, where the \
+        informative §I.12.1.5 names only the unsigned ordered comparisons besides equality. Until \
+        2026-12-22 this question was a part of finding F-134. The ruling on that finding does not \
+        cover it."
+      workingChoice := "The check mark for two managed pointers holds for every instruction of the \
+        table."
+      alternatives :=
+        [ { reading := "The signed ordered comparisons are not allowed on two managed pointers. \
+              The branches bge, bgt, ble and blt on two managed pointers are then invalid."
+            effect := .rejectsMore } ] }
 
 instance : Findings FindingId where
   info := FindingId.info
@@ -643,10 +662,13 @@ instance : Findings FindingId where
     , .sameArray, .switchOperand, .belowReturned, .returnType, .byrefReturn, .constructorReturns
     , .objectConstructor, .thisEscapes, .endfilterType, .endfilterOnlyItem, .filterValue
     , .noPathAfter, .delegateLeave, .emptyAfterTransfer, .returnWidth, .bgeMeaning
-    , .endsWithRethrow, .shortSpelling ]
+    , .endsWithRethrow, .shortSpelling, .signedManaged ]
 
 theorem findingsHaveReadings : Codicil.findingsHaveReadings FindingId = true := by decide
 theorem rulingsChooseAReading : Codicil.rulingsChooseAReading FindingId = true := by decide
+
+-- F-224 is open. The ruling on F-134, of which it was a part, does not cover it.
+example : (Findings.info FindingId.signedManaged).basis = .workingChoice := by decide
 
 /-- The findings that a clause of these families may cite. -/
 inductive Cited where

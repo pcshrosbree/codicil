@@ -555,8 +555,9 @@ points below are about the rules for the calls and the prefixes, unless they say
 - **Placeholder types.** The rule for `ldloc` takes the types as a parameter. The definitions of the
   types and their relations are under `Codicil/Types/`, and the reconciled rules use them.
 - **A wrong argument.** The rules for `call` and `callvirt` make an argument of the wrong type
-  invalid, with one exception. Finding F-001 records the question and the other readings, and it
-  awaits the maintainer's decision. The rule for `ldind` states no
+  invalid, with one exception. Finding F-001 records the question and the other readings. The
+  maintainer decided on 2026-12-22 that this working choice stands until the cases of request OR-040
+  have been observed. The rule for `ldind` states no
   condition of validity for "in a manner consistent with the type of the pointer". Finding
   F-027 records the question and the other readings, and the clauses `ldind.reference` and
   `ldind.assignable` cite it. `ldind` also has no clause for the alignment of the address, which

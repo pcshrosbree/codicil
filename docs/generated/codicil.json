@@ -3383,6 +3383,15 @@
  "rulings":
  [{"observation": null,
    "note":
+   "The maintainer's words: \"Okay, I agree with those recommendations. Go with those.\" The recommendation, which the advisor made: \"Rule option 1 on the text now (normative Table III.4 footnote 2 explicitly admits cgt.un on O × O; no first-slice request is pending for cgt.un, and the separate part of F-134 on signed comparisons of managed pointers stays open).\" Option 1 is the reading chosen here. The separate part is now finding F-224, and is not ruled on. A ruling on the text does not end observation; a result that differs from it is recorded as a divergence and does not by itself change the ruling.",
+   "id": "R-003",
+   "finding": "F-134",
+   "date": "2026-12-22",
+   "chosen":
+   "The footnote is part of the box it is attached to: cgt.un is admitted and verifiable for two object references (`CompareBox.Admits`).",
+   "basis": "a ruling that follows the text"},
+  {"observation": null,
+   "note":
    "The maintainer's words: \"Rule 6 does not cover vectors.\" A ruling on the text does not end observation; a result that differs from it is recorded as a divergence and does not by itself change the ruling.",
    "id": "R-001",
    "finding": "F-030",
@@ -6481,24 +6490,22 @@
      "cite":
      "§III.1.5, the paragraph before Table III.6 (\"If the “Shift-By” operand is larger than the width of the “To-Be-Shifted” operand, then the results are unspecified.\")"}]},
   {"workingChoice":
-   "The footnote is part of the box it is attached to: cgt.un is admitted and verifiable for two object references (`CompareBox.Admits`). The check mark for two managed pointers holds for every instruction of the table.",
+   "The footnote is part of the box it is attached to: cgt.un is admitted and verifiable for two object references (`CompareBox.Admits`).",
    "summary":
-   "The box of Table III.4 for two object references lists beq, bne.un and ceq, and a box with a list is valid only for the instructions listed. Its footnote says that cgt.un is allowed there too. §III.1.1.4 permits equality and inequality only. §III.3.23 says what cgt.un computes \"for floating-point numbers\" and \"for integer values\", and names no case for object references. And the box for two managed pointers has a check mark, for all the instructions, where the informative §I.12.1.5 names only the unsigned ordered comparisons besides equality.",
-   "ruling": null,
+   "The box of Table III.4 for two object references lists beq, bne.un and ceq, and a box with a list is valid only for the instructions listed. Its footnote says that cgt.un is allowed there too. §III.1.1.4 permits equality and inequality only. §III.3.23 says what cgt.un computes \"for floating-point numbers\" and \"for integer values\", and names no case for object references. Until 2026-12-22 this finding also held a question on two managed pointers, which is now finding F-224.",
+   "ruling": "R-003",
    "readings":
    [{"reading":
      "The printed list alone: cgt.un on two object references is invalid. Author 1's reading of the table for one instruction gave this.",
-     "effect": "rejectsMore"},
-    {"reading":
-     "The signed ordered comparisons are not allowed on two managed pointers. The branches bge, bgt, ble and blt on two managed pointers are then invalid.",
      "effect": "rejectsMore"}],
-   "pending": null,
+   "pending":
+   "No clause cites this finding. The library has no rule for cgt.un, and no rule reads the box for that instruction.",
    "number": 134,
    "kind": "conflict",
    "id": "F-134",
    "couldReject": true,
    "convention": null,
-   "clauses": ["bge.table", "bgt.table", "ble.table", "blt.table"],
+   "clauses": [],
    "about":
    [{"section": "III.1.5",
      "locator":
@@ -6506,10 +6513,6 @@
      "kind": "standard",
      "cite":
      "§III.1.5, Table III.4, the box O by O and footnote 2 (\"cgt.un is allowed and verifiable on ObjectRefs (O).\")"},
-    {"section": "III.1.5",
-     "locator": "Table III.4, the box & by & and footnote 1",
-     "kind": "standard",
-     "cite": "§III.1.5, Table III.4, the box & by & and footnote 1"},
     {"section": "III.1.5",
      "locator":
      "the paragraph before Table III.4 (\"Boxes with a list of instructions are valid only for those instructions.\")",
@@ -6525,11 +6528,7 @@
     {"section": "III.3.23",
      "locator": "Description",
      "kind": "standard",
-     "cite": "§III.3.23, Description"},
-    {"section": "I.12.1.5",
-     "locator": "the list on managed pointers, item 3, informative",
-     "kind": "standard",
-     "cite": "§I.12.1.5, the list on managed pointers, item 3, informative"}]},
+     "cite": "§III.3.23, Description"}]},
   {"workingChoice": "It takes an integer only. The sentence is about that instruction alone.",
    "summary":
    "May conv.r.un take a floating-point value? The row \"All Float Types\" admits F. The Description says that conv.r.un \"takes an integer off the stack\".",
@@ -8497,7 +8496,7 @@
   {"workingChoice":
    "No. The footnote says when the comparison makes sense, and that it need not be checked. Whether two pointers point into one array is a fact about values, and verification \"does not take advantage of any data values\" (§III.1.8.1.1).",
    "summary":
-   "The box of Table III.4 for two managed pointers has a check mark and is not shaded. Its footnote says that, except for the tests of equality, \"these combinations make sense if both operands are known to be pointers to elements of the same array\", and that \"there is no security issue for a CLI that does not check this constraint\". Is it a condition on an ordering branch that the two pointers point into one array? Both authors raised the question. That the informative §I.12.1.5 lists only the unsigned comparisons of managed pointers is in finding F-134.",
+   "The box of Table III.4 for two managed pointers has a check mark and is not shaded. Its footnote says that, except for the tests of equality, \"these combinations make sense if both operands are known to be pointers to elements of the same array\", and that \"there is no security issue for a CLI that does not check this constraint\". Is it a condition on an ordering branch that the two pointers point into one array? Both authors raised the question. That the informative §I.12.1.5 lists only the unsigned comparisons of managed pointers is in finding F-224.",
    "ruling": null,
    "readings":
    [{"reading":
@@ -9046,6 +9045,31 @@
      "locator": "the grammar of MethodBodyItem, the item Instr",
      "kind": "standard",
      "cite": "§II.15.4.1, the grammar of MethodBodyItem, the item Instr"}]},
+  {"workingChoice":
+   "The check mark for two managed pointers holds for every instruction of the table.",
+   "summary":
+   "Are the signed ordered comparisons allowed on two managed pointers? The box of Table III.4 for two managed pointers has a check mark, for all the instructions, where the informative §I.12.1.5 names only the unsigned ordered comparisons besides equality. Until 2026-12-22 this question was a part of finding F-134. The ruling on that finding does not cover it.",
+   "ruling": null,
+   "readings":
+   [{"reading":
+     "The signed ordered comparisons are not allowed on two managed pointers. The branches bge, bgt, ble and blt on two managed pointers are then invalid.",
+     "effect": "rejectsMore"}],
+   "pending": null,
+   "number": 224,
+   "kind": "conflict",
+   "id": "F-224",
+   "couldReject": true,
+   "convention": null,
+   "clauses": ["bge.table", "bgt.table", "ble.table", "blt.table"],
+   "about":
+   [{"section": "III.1.5",
+     "locator": "Table III.4, the box & by & and footnote 1",
+     "kind": "standard",
+     "cite": "§III.1.5, Table III.4, the box & by & and footnote 1"},
+    {"section": "I.12.1.5",
+     "locator": "the list on managed pointers, item 3, informative",
+     "kind": "standard",
+     "cite": "§I.12.1.5, the list on managed pointers, item 3, informative"}]},
   {"workingChoice":
    "Every condition of §I.12.4.2.8.2.8 is a validity condition. The finding is about these alone. leave has one condition of verifiability beside them, on the sequences of instructions that create a delegate (§III.1.8.1.5), which is under finding F-218.",
    "summary":
@@ -12046,8 +12070,7 @@
    "parameters": "none",
    "openPoints":
    ["Whether an uninitialized this may be used here is not settled (finding F-120). The working choice follows the words \"No operations can be performed\" of §III.1.8.1.4. The state carries no mark for such a value: the rule takes the mark as an input, which the judgment on a whole method, not written yet, is to supply.",
-    "Whether a method pointer may be an operand here is not settled (finding F-121). The rule makes the instruction invalid; another reading takes the pointer as a native int.",
-    "Table III.4, which this rule reads for ceq, has a box for two object references whose list leaves out cgt.un and whose footnote admits it. The table is read with the footnote. ceq does not depend on it. Finding F-134."],
+    "Whether a method pointer may be an operand here is not settled (finding F-121). The rule makes the instruction invalid; another reading takes the pointer as a native int."],
    "id": "ceq",
    "forms": ["ceq"],
    "findings": ["F-120", "F-007", "F-121", "F-122", "F-129", "F-126", "F-128"],
@@ -12777,7 +12800,7 @@
    "id": "bge",
    "forms": ["bge target", "bge.s target"],
    "findings":
-   ["F-007", "F-121", "F-122", "F-129", "F-126", "F-206", "F-134", "F-200", "F-072", "F-073"],
+   ["F-007", "F-121", "F-122", "F-129", "F-126", "F-206", "F-224", "F-200", "F-072", "F-073"],
    "describedIn":
    {"section": "III.3.6",
     "locator": "whole section",
@@ -12842,7 +12865,7 @@
    "id": "bgt",
    "forms": ["bgt target", "bgt.s target"],
    "findings":
-   ["F-007", "F-121", "F-122", "F-129", "F-126", "F-206", "F-134", "F-200", "F-072", "F-073"],
+   ["F-007", "F-121", "F-122", "F-129", "F-126", "F-206", "F-224", "F-200", "F-072", "F-073"],
    "describedIn":
    {"section": "III.3.8",
     "locator": "whole section",
@@ -12908,7 +12931,7 @@
    "id": "ble",
    "forms": ["ble target", "ble.s target"],
    "findings":
-   ["F-007", "F-121", "F-122", "F-129", "F-126", "F-206", "F-134", "F-200", "F-072", "F-073"],
+   ["F-007", "F-121", "F-122", "F-129", "F-126", "F-206", "F-224", "F-200", "F-072", "F-073"],
    "describedIn":
    {"section": "III.3.10",
     "locator": "whole section",
@@ -12973,7 +12996,7 @@
    "id": "blt",
    "forms": ["blt target", "blt.s target"],
    "findings":
-   ["F-007", "F-121", "F-122", "F-129", "F-126", "F-206", "F-134", "F-200", "F-072", "F-073"],
+   ["F-007", "F-121", "F-122", "F-129", "F-126", "F-206", "F-224", "F-200", "F-072", "F-073"],
    "describedIn":
    {"section": "III.3.12",
     "locator": "whole section",
@@ -13551,9 +13574,9 @@
    "onFail": null,
    "leftOut": null,
    "lean":
-   "/-- Table III.4, row by row. The rows and columns are not labelled as first and second\noperand; the table is symmetric (`comparisonTable_symmetric`), so nothing depends on it.\n\nFootnote 1, on the box & by &: \"Except for beq, bne.un, beq.s, bne.un.s, or ceq these\ncombinations make sense if both operands are known to be pointers to elements of the same\narray. However, there is no security issue for a CLI that does not check this constraint\",\nwith a note.\n\nFootnote 2, on the box O by O: \"cgt.un is allowed and verifiable on ObjectRefs (O). This is\ncommonly used when comparing an ObjectRef with null (there is no “compare-not-equal”\ninstruction, which would otherwise be a more obvious solution)\". -/\ndef ComparisonTable (a b : Kind) (x : Option CompareBox) : Prop :=\n  match a with\n  | .int32 => Row b x (some {}) none (some {}) none none none\n  | .int64 => Row b x none (some {}) none none none none\n  | .nativeInt =>\n    Row b x (some {}) none (some {}) none (some { only := some equalityOps, shaded := true }) none\n  | .float => Row b x none none none (some {}) none none\n  | .managed =>\n    Row b x none none (some { only := some equalityOps, shaded := true }) none\n      (some { footnote := some 1 }) none\n  | .object =>\n    Row b x none none none none none (some { only := some equalityOps, footnote := some 2 })\n\n/-- Table III.4 as a function, box by box. -/\ndef comparisonTable : Kind → Kind → Option CompareBox\n  | .int32, .int32 => some {}\n  | .int32, .nativeInt => some {}\n  | .int64, .int64 => some {}\n  | .nativeInt, .int32 => some {}\n  | .nativeInt, .nativeInt => some {}\n  | .nativeInt, .managed => some { only := some equalityOps, shaded := true }\n  | .float, .float => some {}\n  | .managed, .nativeInt => some { only := some equalityOps, shaded := true }\n  | .managed, .managed => some { footnote := some 1 }\n  | .object, .object => some { only := some equalityOps, footnote := some 2 }\n  | _, _ => none\n\ntheorem comparisonTable_iff (a b : Kind) (x : Option CompareBox) :\n    ComparisonTable a b x ↔ x = comparisonTable a b\n  -- proved in the file\n\n/-- Table III.4 is symmetric. -/\ntheorem comparisonTable_symmetric (a b : Kind) : comparisonTable a b = comparisonTable b a\n  -- proved in the file\n\n/-- A box of Table III.4 that is not marked ✗: the instructions it lists, or `none` for the\ncheck mark (\"Boxes marked ✓ indicate that all instructions are valid for that combination of\noperand types\"); its footnote mark; and whether it is shaded.\n\n\"beq[.s]\" stands for `beq` and `beq.s`, and \"bne.un[.s]\" for `bne.un` and `bne.un.s`: \"The\nnotation “[.s]” means both the long and short forms of these instructions.\" (§I.12.1.4) -/\nstructure CompareBox where\n  only : Option (List CompareOp) := none\n  footnote : Option Nat := none\n  shaded : Bool := false\n  deriving DecidableEq, Repr\n\n/-- The instructions Table III.4 is for: \"Used for beq, beq.s, bge, bge.s, bge.un, bge.un.s,\nbgt, bgt.s, bgt.un, bgt.un.s, ble, ble.s, ble.un, ble.un.s, blt, blt.s, blt.un, blt.un.s,\nbne.un, bne.un.s, ceq, cgt, cgt.un, clt, clt.un.\" (§III.1.5) -/\ninductive CompareOp where\n  | beq | beq_s | bge | bge_s | bge_un | bge_un_s | bgt | bgt_s | bgt_un | bgt_un_s\n  | ble | ble_s | ble_un | ble_un_s | blt | blt_s | blt_un | blt_un_s | bne_un | bne_un_s\n  | ceq | cgt | cgt_un | clt | clt_un\n  deriving DecidableEq, Repr\n\n/-- The instructions that every box of Table III.4 with a list lists: \"beq[.s], bne.un[.s],\nceq\". -/\ndef equalityOps : List CompareOp := [.beq, .beq_s, .bne_un, .bne_un_s, .ceq]\n\n/-- The box applies to the instruction: it is a check mark; or it lists the instruction; or\nthe instruction is `cgt.un` and the box has the mark of footnote 2, which says that `cgt.un`\n\"is allowed\". The last case is the working choice of finding F-134: the printed list of that\nbox does not name `cgt.un`. -/\ndef CompareBox.Admits (box : CompareBox) (op : CompareOp) : Prop :=\n  box.only = none ∨ (∃ ops, box.only = some ops ∧ op ∈ ops) ∨ (box.footnote = some 2 ∧ op = .cgt_un)\n\n/-- The executable form of `CompareBox.Admits`. -/\ndef CompareBox.admits (box : CompareBox) (op : CompareOp) : Bool :=\n  match box.only with\n  | none => true\n  | some ops => ops.contains op || (box.footnote == some 2 && op == .cgt_un)\n\ntheorem CompareBox.admits_iff (box : CompareBox) (op : CompareOp) :\n    box.Admits op ↔ box.admits op = true\n  -- proved in the file\n\n/-- Table III.4 read for one instruction: the box for the two types is not marked ✗, applies\nto the instruction, and is `box`. By the working choice of finding F-134, `cgt.un` is admitted\nfor two object references. -/\ndef CompareFor (op : CompareOp) (a b : Kind) (box : CompareBox) : Prop :=\n  ComparisonTable a b (some box) ∧ box.Admits op\n\n/-- The executable form of `CompareFor`. -/\ndef compareFor (op : CompareOp) (a b : Kind) : Option CompareBox :=\n  match comparisonTable a b with\n  | none => none\n  | some box => if box.admits op then some box else none\n\ntheorem compareFor_iff (op : CompareOp) (a b : Kind) (box : CompareBox) :\n    CompareFor op a b box ↔ compareFor op a b = some box\n  -- proved in the file",
+   "/-- Table III.4, row by row. The rows and columns are not labelled as first and second\noperand; the table is symmetric (`comparisonTable_symmetric`), so nothing depends on it.\n\nFootnote 1, on the box & by &: \"Except for beq, bne.un, beq.s, bne.un.s, or ceq these\ncombinations make sense if both operands are known to be pointers to elements of the same\narray. However, there is no security issue for a CLI that does not check this constraint\",\nwith a note.\n\nFootnote 2, on the box O by O: \"cgt.un is allowed and verifiable on ObjectRefs (O). This is\ncommonly used when comparing an ObjectRef with null (there is no “compare-not-equal”\ninstruction, which would otherwise be a more obvious solution)\". -/\ndef ComparisonTable (a b : Kind) (x : Option CompareBox) : Prop :=\n  match a with\n  | .int32 => Row b x (some {}) none (some {}) none none none\n  | .int64 => Row b x none (some {}) none none none none\n  | .nativeInt =>\n    Row b x (some {}) none (some {}) none (some { only := some equalityOps, shaded := true }) none\n  | .float => Row b x none none none (some {}) none none\n  | .managed =>\n    Row b x none none (some { only := some equalityOps, shaded := true }) none\n      (some { footnote := some 1 }) none\n  | .object =>\n    Row b x none none none none none (some { only := some equalityOps, footnote := some 2 })\n\n/-- Table III.4 as a function, box by box. -/\ndef comparisonTable : Kind → Kind → Option CompareBox\n  | .int32, .int32 => some {}\n  | .int32, .nativeInt => some {}\n  | .int64, .int64 => some {}\n  | .nativeInt, .int32 => some {}\n  | .nativeInt, .nativeInt => some {}\n  | .nativeInt, .managed => some { only := some equalityOps, shaded := true }\n  | .float, .float => some {}\n  | .managed, .nativeInt => some { only := some equalityOps, shaded := true }\n  | .managed, .managed => some { footnote := some 1 }\n  | .object, .object => some { only := some equalityOps, footnote := some 2 }\n  | _, _ => none\n\ntheorem comparisonTable_iff (a b : Kind) (x : Option CompareBox) :\n    ComparisonTable a b x ↔ x = comparisonTable a b\n  -- proved in the file\n\n/-- Table III.4 is symmetric. -/\ntheorem comparisonTable_symmetric (a b : Kind) : comparisonTable a b = comparisonTable b a\n  -- proved in the file\n\n/-- A box of Table III.4 that is not marked ✗: the instructions it lists, or `none` for the\ncheck mark (\"Boxes marked ✓ indicate that all instructions are valid for that combination of\noperand types\"); its footnote mark; and whether it is shaded.\n\n\"beq[.s]\" stands for `beq` and `beq.s`, and \"bne.un[.s]\" for `bne.un` and `bne.un.s`: \"The\nnotation “[.s]” means both the long and short forms of these instructions.\" (§I.12.1.4) -/\nstructure CompareBox where\n  only : Option (List CompareOp) := none\n  footnote : Option Nat := none\n  shaded : Bool := false\n  deriving DecidableEq, Repr\n\n/-- The instructions Table III.4 is for: \"Used for beq, beq.s, bge, bge.s, bge.un, bge.un.s,\nbgt, bgt.s, bgt.un, bgt.un.s, ble, ble.s, ble.un, ble.un.s, blt, blt.s, blt.un, blt.un.s,\nbne.un, bne.un.s, ceq, cgt, cgt.un, clt, clt.un.\" (§III.1.5) -/\ninductive CompareOp where\n  | beq | beq_s | bge | bge_s | bge_un | bge_un_s | bgt | bgt_s | bgt_un | bgt_un_s\n  | ble | ble_s | ble_un | ble_un_s | blt | blt_s | blt_un | blt_un_s | bne_un | bne_un_s\n  | ceq | cgt | cgt_un | clt | clt_un\n  deriving DecidableEq, Repr\n\n/-- The instructions that every box of Table III.4 with a list lists: \"beq[.s], bne.un[.s],\nceq\". -/\ndef equalityOps : List CompareOp := [.beq, .beq_s, .bne_un, .bne_un_s, .ceq]\n\n/-- The box applies to the instruction: it is a check mark; or it lists the instruction; or\nthe instruction is `cgt.un` and the box has the mark of footnote 2, which says that `cgt.un`\n\"is allowed\". The last case is the maintainer's ruling on finding F-134 (R-003): the printed list\nof that box does not name `cgt.un`. -/\ndef CompareBox.Admits (box : CompareBox) (op : CompareOp) : Prop :=\n  box.only = none ∨ (∃ ops, box.only = some ops ∧ op ∈ ops) ∨ (box.footnote = some 2 ∧ op = .cgt_un)\n\n/-- The executable form of `CompareBox.Admits`. -/\ndef CompareBox.admits (box : CompareBox) (op : CompareOp) : Bool :=\n  match box.only with\n  | none => true\n  | some ops => ops.contains op || (box.footnote == some 2 && op == .cgt_un)\n\ntheorem CompareBox.admits_iff (box : CompareBox) (op : CompareOp) :\n    box.Admits op ↔ box.admits op = true\n  -- proved in the file\n\n/-- Table III.4 read for one instruction: the box for the two types is not marked ✗, applies\nto the instruction, and is `box`. By the ruling on finding F-134 (R-003), `cgt.un` is admitted\nfor two object references. -/\ndef CompareFor (op : CompareOp) (a b : Kind) (box : CompareBox) : Prop :=\n  ComparisonTable a b (some box) ∧ box.Admits op\n\n/-- The executable form of `CompareFor`. -/\ndef compareFor (op : CompareOp) (a b : Kind) : Option CompareBox :=\n  match comparisonTable a b with\n  | none => none\n  | some box => if box.admits op then some box else none\n\ntheorem compareFor_iff (op : CompareOp) (a b : Kind) (box : CompareBox) :\n    CompareFor op a b box ↔ compareFor op a b = some box\n  -- proved in the file",
    "id": "Codicil.Numeric.ComparisonTable",
-   "findings": ["F-134"],
+   "findings": ["F-224", "F-134"],
    "file": "Codicil/Tables/Numeric.lean",
    "defines":
    "Table III.4, Binary Comparison or Branch Operations, with its footnotes, and the table read for one instruction",
@@ -18331,9 +18354,9 @@
     "leave"],
    "lean":
    "/-- The two forms of a branch: the long form, with an offset of 4 bytes, and the short form,\n`.s`, with one of 1 byte. -/\ninductive OffsetForm where\n  | long | short\n  deriving DecidableEq, Repr",
-   "last": 683,
+   "last": 705,
    "id": "Codicil.Branches.OffsetForm",
-   "first": 679,
+   "first": 701,
    "file": "Codicil/Families/Branches.lean"},
   {"usedBy":
    ["br",
@@ -18353,9 +18376,9 @@
     "leave"],
    "lean":
    "/-- The offset is one that the form can hold: a signed integer of 4 bytes or of 1 byte\n(§III.1.7.2, paragraphs 2 and 3). -/\ndef Fits (form : OffsetForm) (offset : Int) : Prop :=\n  match form with\n  | .long => -2147483648 ≤ offset ∧ offset ≤ 2147483647\n  | .short => -128 ≤ offset ∧ offset ≤ 127",
-   "last": 690,
+   "last": 712,
    "id": "Codicil.Branches.Fits",
-   "first": 685,
+   "first": 707,
    "file": "Codicil/Families/Branches.lean"},
   {"usedBy":
    ["br",
@@ -18375,16 +18398,16 @@
     "leave"],
    "lean":
    "/-- The executable form of `ValidTarget`: the target, if it is valid. -/\ndef validTarget (code : Code) (next : Nat) (offset : Int) : Option Nat :=\n  if 0 ≤ (next : Int) + offset ∧ ((next : Int) + offset).toNat ∈ code.starts then\n    some ((next : Int) + offset).toNat\n  else none",
-   "last": 708,
+   "last": 730,
    "id": "Codicil.Branches.validTarget",
-   "first": 704,
+   "first": 726,
    "file": "Codicil/Families/Branches.lean"},
   {"usedBy": ["switch"],
    "lean":
    "/-- The executable form of `ValidTargets`: the targets, if every one is valid. -/\ndef validTargets (code : Code) (next : Nat) : List Int → Option (List Nat)\n  | [] => some []\n  | offset :: offsets =>\n    match validTarget code next offset, validTargets code next offsets with\n    | some target, some targets => some (target :: targets)\n    | _, _ => none",
-   "last": 737,
+   "last": 759,
    "id": "Codicil.Branches.validTargets",
-   "first": 731,
+   "first": 753,
    "file": "Codicil/Families/Branches.lean"},
   {"usedBy":
    ["br",
@@ -18404,51 +18427,51 @@
     "leave"],
    "lean":
    "/-- What a branch reads about the method and about its own place in it. All of it is given. -/\nstructure Site (Tok : Type) where\n  /-- The addresses at which the instructions of the method begin. -/\n  code : Code\n  /-- The method's exception table. -/\n  table : Table Tok\n  /-- The addresses within the sequences that create a delegate, other than the first of each:\n  those of the `ldvirtftn` and the `newobj` in `dup; ldvirtftn; newobj`, and that of the `newobj`\n  in `ldftn; newobj` (§III.4.21). -/\n  interior : List Nat\n  /-- The address of the instruction, its source. -/\n  address : Nat\n  /-- The address of the instruction after it. -/\n  next : Nat",
-   "last": 765,
+   "last": 787,
    "id": "Codicil.Branches.Site",
-   "first": 752,
+   "first": 774,
    "file": "Codicil/Families/Branches.lean"},
   {"usedBy": ["ret", "throw", "rethrow", "endfilter", "endfinally"],
    "lean":
    "/-- Control goes to no instruction of the method that the rule can name: it leaves the method, or\ngoes to the exception mechanism. -/\ndef exits {α : Type} : Succ α := ⟨none, []⟩",
-   "last": 771,
+   "last": 793,
    "id": "Codicil.Branches.exits",
-   "first": 769,
+   "first": 791,
    "file": "Codicil/Families/Branches.lean"},
   {"usedBy": ["switch"],
    "lean":
    "/-- Control falls through in state `s`, or goes to any of `targets` in the same state. -/\ndef fallThroughOrEach {α : Type} (targets : List Nat) (s : State α) : Succ α :=\n  ⟨some s, targets.map fun target => (target, s)⟩",
-   "last": 775,
+   "last": 797,
    "id": "Codicil.Branches.fallThroughOrEach",
-   "first": 773,
+   "first": 795,
    "file": "Codicil/Families/Branches.lean"},
   {"usedBy": ["brfalse", "brtrue", "switch", "throw", "endfilter"],
    "lean":
    "/-- The executable form of `KindIn`. -/\ndef kindIn (ks : List Kind) (t : Ty) : Bool :=\n  match kindOf t with\n  | some k => ks.contains k\n  | none => false",
-   "last": 786,
+   "last": 808,
    "id": "Codicil.Branches.kindIn",
-   "first": 782,
+   "first": 804,
    "file": "Codicil/Families/Branches.lean"},
   {"usedBy": ["brfalse"],
    "lean":
    "/-- The kinds that brfalse takes: \"int32, int64, object reference, managed pointer, unmanaged\npointer or native int\" (§III.3.17). An unmanaged pointer has the kind native int. -/\ndef brfalseKinds : List Kind := [.int32, .int64, .nativeInt, .object, .managed]",
-   "last": 795,
+   "last": 817,
    "id": "Codicil.Branches.brfalseKinds",
-   "first": 793,
+   "first": 815,
    "file": "Codicil/Families/Branches.lean"},
   {"usedBy": ["brtrue"],
    "lean":
    "/-- The kinds that brtrue takes, by the working choice of finding F-204. -/\ndef brtrueKinds : List Kind := [.int32, .nativeInt, .object]",
-   "last": 798,
+   "last": 820,
    "id": "Codicil.Branches.brtrueKinds",
-   "first": 797,
+   "first": 819,
    "file": "Codicil/Families/Branches.lean"},
   {"usedBy": ["switch"],
    "lean":
    "/-- The kinds that switch takes, by the working choice of finding F-207. -/\ndef switchKinds : List Kind := [.int32, .int64, .nativeInt]",
-   "last": 801,
+   "last": 823,
    "id": "Codicil.Branches.switchKinds",
-   "first": 800,
+   "first": 822,
    "file": "Codicil/Families/Branches.lean"},
   {"usedBy": ["call"],
    "lean":
@@ -18805,29 +18828,29 @@
    "file": "Codicil/Families/Newobj.lean"},
   {"usedBy": ["add", "sub", "mul", "and", "or", "xor", "shl", "ceq"],
    "lean": "/-- int32, as a type on the stack. -/\nabbrev int32 : Ty := .integer .w32 false",
-   "last": 666,
+   "last": 677,
    "id": "Codicil.Numeric.int32",
-   "first": 665,
+   "first": 676,
    "file": "Codicil/Families/Numeric.lean"},
   {"usedBy": ["add", "sub", "mul", "and", "or", "xor", "shl"],
    "lean": "/-- int64, as a type on the stack. -/\nabbrev int64 : Ty := .integer .w64 false",
-   "last": 668,
+   "last": 679,
    "id": "Codicil.Numeric.int64",
-   "first": 667,
+   "first": 678,
    "file": "Codicil/Families/Numeric.lean"},
   {"usedBy": ["add", "sub", "mul", "and", "or", "xor", "shl", "newobj"],
    "lean":
    "/-- native int, as a type on the stack. -/\nabbrev nativeInt : Ty := .integer .native false",
-   "last": 670,
+   "last": 681,
    "id": "Codicil.Numeric.nativeInt",
-   "first": 669,
+   "first": 680,
    "file": "Codicil/Families/Numeric.lean"},
   {"usedBy": ["add", "sub", "mul", "and", "or", "xor", "shl", "ldflda", "stfld"],
    "lean":
    "/-- `KindOf t k`: for the operand type tables, a value of type `t` is one of the type `k` \"as\ntracked by the CLI\" (§III.1.5, paragraph 1).\n\n* An integer type has the kind of its size: int32 for one of 1, 2 or 4 bytes, int64 for one of 8,\n  native int for one of native size, signed or not. \"the CLI makes no distinction between signed\n  and unsigned integers on the stack\" (§III.1.5). `bool` and `char` are int32: \"For the purpose of\n  stack operations the bool (§III.1.1.2) and char types are treated as unsigned 1-byte and 2-byte\n  integers respectively\" (§III.1.1.1). An enumeration has the kind of its underlying type.\n* An unmanaged pointer type is a native int (finding F-122).\n* `float32`, `float64` and F are F.\n* A managed pointer is a &, and a controlled-mutability managed pointer is one too; a clause of\n  its own rejects it, where a table admits a &.\n* The null type, the boxed form of a type that has one, and the reference types are O.\n\nNo other type has a kind. Of those the stack can hold, they are the method pointers (finding\nF-121), the generic parameters (finding F-129), and the user-defined value types and the typed\nreference (finding F-007). -/\ndef KindOf (t : Ty) (k : Kind) : Prop :=\n  match k with\n  | .int32 =>\n    ∃ v, Underlying t v ∧ (v = .boolean ∨ v = .character ∨\n      ∃ u, v = .integer .w8 u ∨ v = .integer .w16 u ∨ v = .integer .w32 u)\n  | .int64 => ∃ u, Underlying t (.integer .w64 u)\n  | .nativeInt => (∃ u, Underlying t (.integer .native u)) ∨ ∃ v, t = .unmanaged v\n  | .float => t = .f32 ∨ t = .f64 ∨ t = .floating\n  | .managed => ∃ v, t = .byref v ∨ t = .controlled v\n  | .object => t = .null ∨ (∃ v, t = .boxed v ∧ HasBoxedForm v) ∨ Reference t",
-   "last": 698,
+   "last": 709,
    "id": "Codicil.Numeric.KindOf",
-   "first": 672,
+   "first": 683,
    "file": "Codicil/Families/Numeric.lean"},
   {"usedBy":
    ["add",
@@ -18869,9 +18892,9 @@
     "calls"],
    "lean":
    "/-- The executable form of `KindOf`. -/\ndef kindOf (t : Ty) : Option Kind :=\n  match t with\n  | .integer .w8 _ | .integer .w16 _ | .integer .w32 _ => some .int32\n  | .integer .w64 _ => some .int64\n  | .integer .native _ => some .nativeInt\n  | .boolean | .character | .boolEnum _ | .charEnum _ => some .int32\n  | .enumeration _ .w8 _ | .enumeration _ .w16 _ | .enumeration _ .w32 _ => some .int32\n  | .enumeration _ .w64 _ => some .int64\n  | .enumeration _ .native _ => some .nativeInt\n  | .unmanaged _ => some .nativeInt\n  | .f32 | .f64 | .floating => some .float\n  | .byref _ => some .managed\n  | .controlled _ => some .managed\n  | .null => some .object\n  | .boxed v => if hasBoxedForm v then some .object else none\n  | t => if reference t then some .object else none",
-   "last": 716,
+   "last": 727,
    "id": "Codicil.Numeric.kindOf",
-   "first": 700,
+   "first": 711,
    "file": "Codicil/Families/Numeric.lean"},
   {"usedBy":
    ["add",
@@ -18894,30 +18917,30 @@
     "bne.un"],
    "lean":
    "/-- The executable form of `KindsOf`. -/\ndef kindsOf (value1 value2 : Ty) : Option (Kind × Kind) :=\n  match kindOf value1, kindOf value2 with\n  | some a, some b => some (a, b)\n  | _, _ => none",
-   "last": 748,
+   "last": 759,
    "id": "Codicil.Numeric.kindsOf",
-   "first": 744,
+   "first": 755,
    "file": "Codicil/Families/Numeric.lean"},
   {"usedBy": ["add", "sub"],
    "lean":
    "/-- The executable form of `ExplicitAddress`. -/\ndef explicitAddress : Ty → Bool\n  | .unmanaged _ => true\n  | _ => false",
-   "last": 765,
+   "last": 776,
    "id": "Codicil.Numeric.explicitAddress",
-   "first": 762,
+   "first": 773,
    "file": "Codicil/Families/Numeric.lean"},
   {"usedBy": ["add", "sub", "mul", "and", "or", "xor", "shl"],
    "lean":
    "/-- The executable form of `StackType`. -/\ndef stackType : Kind → Option Ty\n  | .int32 => some int32\n  | .int64 => some int64\n  | .nativeInt => some nativeInt\n  | .float => some .floating\n  | .managed => none\n  | .object => none",
-   "last": 789,
+   "last": 800,
    "id": "Codicil.Numeric.stackType",
-   "first": 782,
+   "first": 793,
    "file": "Codicil/Families/Numeric.lean"},
   {"usedBy": ["add", "sub", "mul"],
    "lean":
    "/-- The executable form of `White`. -/\ndef white (box : NumericBox) : Option Ty :=\n  if box.shaded then none else stackType box.result",
-   "last": 799,
+   "last": 810,
    "id": "Codicil.Numeric.white",
-   "first": 797,
+   "first": 808,
    "file": "Codicil/Families/Numeric.lean"},
   {"usedBy":
    ["box",
@@ -31191,7 +31214,7 @@
       "§III.1.1.4, sentence 2 (\"the only comparison operations permitted are equality and inequality between two object references\")"}},
     {"finding": "F-126"},
     {"finding": "F-206"},
-    {"finding": "F-134"}],
+    {"finding": "F-224"}],
    "needs": ["bge.pop", "bge.operands"],
    "line": "bind",
    "leftOut": null,
@@ -32228,7 +32251,7 @@
       "§III.1.1.4, sentence 2 (\"the only comparison operations permitted are equality and inequality between two object references\")"}},
     {"finding": "F-126"},
     {"finding": "F-206"},
-    {"finding": "F-134"}],
+    {"finding": "F-224"}],
    "needs": ["bgt.pop", "bgt.operands"],
    "line": "bind",
    "leftOut": null,
@@ -33266,7 +33289,7 @@
       "§III.1.1.4, sentence 2 (\"the only comparison operations permitted are equality and inequality between two object references\")"}},
     {"finding": "F-126"},
     {"finding": "F-206"},
-    {"finding": "F-134"}],
+    {"finding": "F-224"}],
    "needs": ["ble.pop", "ble.operands"],
    "line": "bind",
    "leftOut": null,
@@ -34303,7 +34326,7 @@
       "§III.1.1.4, sentence 2 (\"the only comparison operations permitted are equality and inequality between two object references\")"}},
     {"finding": "F-126"},
     {"finding": "F-206"},
-    {"finding": "F-134"}],
+    {"finding": "F-224"}],
    "needs": ["blt.pop", "blt.operands"],
    "line": "bind",
    "leftOut": null,

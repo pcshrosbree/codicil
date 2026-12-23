@@ -402,25 +402,29 @@ true:
    on types, and that rule is still stated over any type of types.
 3. `numeric`: `add`, `sub`, `mul`, `and`, `or`, `xor`, `shl`, `ceq` and the `conv`
    instructions of the first slice (`conv.i`, `conv.i8`, `conv.u`, `conv.u2` and `conv.u8`).
-   **Drafted and reconciled:** [the differences](differences/numeric.md). Two questions of
-   reading await the maintainer's decision. As with
+   **Drafted and reconciled:** [the differences](differences/numeric.md). Of two questions of
+   reading, the maintainer ruled on one on 2026-12-22 (R-003). The other stays open: its working
+   choice stands until the cases of requests OR-023 and OR-036 have been observed. As with
    `loads-stores`, the rule for an instruction with its prefixes does not yet include
    these families.
 4. `branches`: `br`, the conditional branches, `switch`, `ret`, `leave`, `throw`,
    `rethrow`, `endfilter` and `endfinally`: twenty families. **Drafted and reconciled:**
-   [the differences](differences/branches.md). One question of reading awaits the maintainer's
-   decision. The rule for an instruction with its prefixes includes `leave`, whose rule reads no type.
+   [the differences](differences/branches.md). One question of reading stays open: the
+   maintainer decided on 2026-12-22 that its working choice stands until the cases of request OR-034
+   have been observed. The rule for an instruction with its prefixes includes `leave`, whose rule reads no type.
    As with `loads-stores`, it does not yet include the other nineteen.
 5. `objects`: `box`, `initobj`, `isinst`, `ldflda`, `ldsfld`, `stfld`, `ldobj`, the
    `ldind` and `stind` instructions, `newarr`, `newobj`, `stelem.ref` and `ldtoken`. Of the
    `stind` instructions the first slice has `stind.i4` and `stind.i8`. **Drafted and
-   reconciled:** [the differences](differences/objects.md). Four questions of reading await the
-   maintainer's decision. As with `loads-stores`, the rule for an instruction with its prefixes
+   reconciled:** [the differences](differences/objects.md). Four questions of reading stay
+   open: the maintainer decided on 2026-12-22 that their working choices stand until the cases of
+   requests OR-024 to OR-027 have been observed. As with `loads-stores`, the rule for an instruction with its prefixes
    does not yet include these families.
 6. `calls-prefixes`: `call`, `callvirt` and the prefixes `constrained.`, `no.`,
    `readonly.`, `tail.`, `unaligned.` and `volatile.`. **Drafted and reconciled:**
-   [the differences](differences/calls-prefixes.md). Three questions of reading await the
-   maintainer's decision. The prefixes have one rule, on the list of them. The rule for an
+   [the differences](differences/calls-prefixes.md). Three questions of reading stay
+   open: the maintainer decided on 2026-12-22 that their working choices stand until the cases of
+   requests OR-038, OR-039 (with OR-010) and OR-040 have been observed. The prefixes have one rule, on the list of them. The rule for an
    instruction with its prefixes puts its lines in front of `ldloc` and `leave`, and does not yet
    include the other families.
 

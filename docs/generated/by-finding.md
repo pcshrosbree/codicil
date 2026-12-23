@@ -1528,20 +1528,19 @@ What is the result of a shift by exactly the width of the value? §III.3.58 coun
 
 **Kind.** conflict
 
-**About.** §III.1.5, Table III.4, the box O by O and footnote 2 ("cgt.un is allowed and verifiable on ObjectRefs (O)."); §III.1.5, Table III.4, the box & by & and footnote 1; §III.1.5, the paragraph before Table III.4 ("Boxes with a list of instructions are valid only for those instructions."); §III.1.1.4, sentence 2 ("the only comparison operations permitted are equality and inequality between two object references"); §III.3.23, Description; §I.12.1.5, the list on managed pointers, item 3, informative
+**About.** §III.1.5, Table III.4, the box O by O and footnote 2 ("cgt.un is allowed and verifiable on ObjectRefs (O)."); §III.1.5, the paragraph before Table III.4 ("Boxes with a list of instructions are valid only for those instructions."); §III.1.1.4, sentence 2 ("the only comparison operations permitted are equality and inequality between two object references"); §III.3.23, Description
 
-The box of Table III.4 for two object references lists beq, bne.un and ceq, and a box with a list is valid only for the instructions listed. Its footnote says that cgt.un is allowed there too. §III.1.1.4 permits equality and inequality only. §III.3.23 says what cgt.un computes "for floating-point numbers" and "for integer values", and names no case for object references. And the box for two managed pointers has a check mark, for all the instructions, where the informative §I.12.1.5 names only the unsigned ordered comparisons besides equality.
+The box of Table III.4 for two object references lists beq, bne.un and ceq, and a box with a list is valid only for the instructions listed. Its footnote says that cgt.un is allowed there too. §III.1.1.4 permits equality and inequality only. §III.3.23 says what cgt.un computes "for floating-point numbers" and "for integer values", and names no case for object references. Until 2026-12-22 this finding also held a question on two managed pointers, which is now finding F-224.
 
-**Working choice.** The footnote is part of the box it is attached to: cgt.un is admitted and verifiable for two object references (`CompareBox.Admits`). The check mark for two managed pointers holds for every instruction of the table.
+**Working choice.** The footnote is part of the box it is attached to: cgt.un is admitted and verifiable for two object references (`CompareBox.Admits`).
 
 **Other readings.**
 
 - The printed list alone: cgt.un on two object references is invalid. Author 1's reading of the table for one instruction gave this. *Effect: it rejects something the working choice accepts.*
-- The signed ordered comparisons are not allowed on two managed pointers. The branches bge, bgt, ble and blt on two managed pointers are then invalid. *Effect: it rejects something the working choice accepts.*
 
-**Ruling.** None yet.
+**Ruling.** [R-003](../../RULINGS.md#r-003).
 
-**Clauses.** [`bge.table`](rules/bge.md#bge.table), [`bgt.table`](rules/bgt.md#bgt.table), [`ble.table`](rules/ble.md#ble.table), [`blt.table`](rules/blt.md#blt.table)
+**Clauses.** None yet. No clause cites this finding. The library has no rule for cgt.un, and no rule reads the box for that instruction.
 
 **Shared definitions.** [`Numeric.ComparisonTable`](definitions.md#Codicil.Numeric.ComparisonTable)
 
@@ -2487,7 +2486,7 @@ The box of Table III.4 for two object references lists beq, bne.un and ceq, and 
 
 **About.** §III.1.5, Table III.4, the box & by & and footnote 1; §I.12.1.5, the paragraph beginning "Arithmetic operations upon managed pointers", informative
 
-The box of Table III.4 for two managed pointers has a check mark and is not shaded. Its footnote says that, except for the tests of equality, "these combinations make sense if both operands are known to be pointers to elements of the same array", and that "there is no security issue for a CLI that does not check this constraint". Is it a condition on an ordering branch that the two pointers point into one array? Both authors raised the question. That the informative §I.12.1.5 lists only the unsigned comparisons of managed pointers is in finding F-134.
+The box of Table III.4 for two managed pointers has a check mark and is not shaded. Its footnote says that, except for the tests of equality, "these combinations make sense if both operands are known to be pointers to elements of the same array", and that "there is no security issue for a CLI that does not check this constraint". Is it a condition on an ordering branch that the two pointers point into one array? Both authors raised the question. That the informative §I.12.1.5 lists only the unsigned comparisons of managed pointers is in finding F-224.
 
 **Working choice.** No. The footnote says when the comparison makes sense, and that it need not be checked. Whether two pointers point into one array is a fact about values, and verification "does not take advantage of any data values" (§III.1.8.1.1).
 
@@ -2818,6 +2817,26 @@ The informative §I.12.1.5 names the instructions bne and bne.s. §III.3.14 has 
 **Ruling.** None yet.
 
 **Clauses.** None yet. No clause cites this finding. It is about the text form of the instruction, and the rules take the decoded one.
+
+## F-224
+
+**Kind.** conflict
+
+**About.** §III.1.5, Table III.4, the box & by & and footnote 1; §I.12.1.5, the list on managed pointers, item 3, informative
+
+Are the signed ordered comparisons allowed on two managed pointers? The box of Table III.4 for two managed pointers has a check mark, for all the instructions, where the informative §I.12.1.5 names only the unsigned ordered comparisons besides equality. Until 2026-12-22 this question was a part of finding F-134. The ruling on that finding does not cover it.
+
+**Working choice.** The check mark for two managed pointers holds for every instruction of the table.
+
+**Other readings.**
+
+- The signed ordered comparisons are not allowed on two managed pointers. The branches bge, bgt, ble and blt on two managed pointers are then invalid. *Effect: it rejects something the working choice accepts.*
+
+**Ruling.** None yet.
+
+**Clauses.** [`bge.table`](rules/bge.md#bge.table), [`bgt.table`](rules/bgt.md#bgt.table), [`ble.table`](rules/ble.md#ble.table), [`blt.table`](rules/blt.md#blt.table)
+
+**Shared definitions.** [`Numeric.ComparisonTable`](definitions.md#Codicil.Numeric.ComparisonTable)
 
 ## F-004
 

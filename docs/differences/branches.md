@@ -1,8 +1,9 @@
 # Differences between the drafts of the batch `branches`
 
 > **TL;DR:** Two authors independently wrote the rules for twenty families of instructions that transfer
-> control, from the text of ECMA-335. The drafts differ in 22 places. One is a question that awaits the
-> maintainer's decision: which types the operand of `brtrue` may have (L). Meanwhile the library accepts an
+> control, from the text of ECMA-335. The drafts differ in 22 places. One is a question on which the
+> maintainer decided on 2026-12-22 to make no ruling until its cases have been observed: which types the
+> operand of `brtrue` may have (L). Meanwhile the library accepts an
 > `int32`, a `native int` and an object reference. For the others the library's answer is given below, with
 > its ground: the text, a decision already made or a convention of the project. The answer on a wrong type at
 > `ret` (F-209) is to be ruled on with earlier findings. In two places the library goes against both drafts: a
@@ -143,11 +144,16 @@ separate the three options.
 observed. The clause `brtrue.operand` cites F-204. An example in `Codicil/Families/Brtrue.lean` checks
 each of the six kinds.
 
+**Decision (2026-12-22).** No ruling. The working choice, option 1, stands until the cases of request
+OR-034 have been observed. The request is approved as written.
+
 ## Part 2. Where the library goes against both drafts
 
 These are the two points on which the two authors gave the same answer and the library gives another. Each
-follows the working choice of an earlier batch for the same question. Neither is a ruling. The first awaits
-the maintainer's decision. The second stands until the cases of observation request
+follows the working choice of an earlier batch for the same question. Neither is a ruling. The first stands
+until the cases of observation requests [OR-023](../../observations/requests/OR-023.md) and
+[OR-036](../../observations/requests/OR-036.md) have been observed, by the maintainer's decision of
+2026-12-22. The second stands until the cases of request
 [OR-019](../../observations/requests/OR-019.md) have been observed.
 
 ### A method pointer at a branch is invalid (finding F-121)
@@ -157,7 +163,7 @@ accepts one. Each author recorded the question as a finding.
 
 **The library** gives a method pointer no kind. So every conditional branch and `switch` on one is invalid.
 This is the working choice of finding F-121. The finding is question D of [the batch `numeric`](numeric.md),
-which awaits the maintainer's decision. The passages for and against are on that page. They are about the
+on which the maintainer has made no ruling. The passages for and against are on that page. They are about the
 operand tables, and nothing in the sections of the branches adds to them. The question is the same one, so the
 answer has to be the same. If the maintainer decides question D for another option, these rules change with
 those of `numeric`.
@@ -346,8 +352,9 @@ raised that, and answered yes.
 F-203, F-209 and F-214 name convention C-1. F-201, F-204 and F-207 name C-2. None names C-3.
 
 The clauses of the batch also cite earlier findings: the four of the third draft of `leave` (F-004, F-005,
-F-010 and F-020), six of the batch `numeric` (F-007, F-121, F-122, F-126, F-129 and F-134), and twelve on
-exception handling (Part 7). The clause of `ret` on verifier-assignable-to cites fifteen on the shared
+F-010 and F-020), five of the batch `numeric` (F-007, F-121, F-122, F-126 and F-129), and twelve on
+exception handling (Part 7). They also cite F-224, which is not among the twenty-four in the table. It was a
+part of a finding of `numeric` until 2026-12-22 (Part 7). The clause of `ret` on verifier-assignable-to cites fifteen on the shared
 definitions of types.
 
 ## Part 7. Findings of other modules that changed
@@ -362,10 +369,12 @@ definitions of types.
   some of their rules were not written. It now says what they do. `endfilter` rejects the `native int` and
   accepts the `int32`. `brfalse`, `brtrue` and `switch` accept both. For `beq` and `bne.un`, as for `ceq`, it
   matters which of the two types an operand has only if the other operand is a managed pointer.
-- **F-134**, on two boxes of Table III.4. It was cited by no clause. It asks two questions. The first,
+- **F-134**, on two boxes of Table III.4. It was cited by no clause. It asked two questions. The first,
   about `cgt.un`, is question E of [the batch `numeric`](numeric.md), and still no rule depends on it. The
   second is whether the signed ordered comparisons are allowed on two managed pointers. `bge`, `bgt`,
-  `ble` and `blt` depend on that, and their clause `table` now cites the finding.
+  `ble` and `blt` depend on that. F-134 was divided on 2026-12-22, when question E was ruled. It keeps the
+  first question. The second is now finding F-224, which is open, and the clause `table` of the four
+  branches cites it.
 
 ### The findings on exception handling, F-060 to F-080
 
@@ -509,13 +518,13 @@ one at a time. The library was built after each change.
 | `brtrue` | 46 | 14 | 14 |
 | `beq` | 57 | 19 | 19 |
 | `bne.un` | 57 | 19 | 19 |
-| `bge` | 51 | 16 | 16 |
+| `bge` | 53 | 16 | 16 |
 | `bge.un` | 51 | 16 | 16 |
-| `bgt` | 51 | 16 | 16 |
+| `bgt` | 53 | 16 | 16 |
 | `bgt.un` | 53 | 16 | 16 |
-| `ble` | 51 | 16 | 16 |
+| `ble` | 53 | 16 | 16 |
 | `ble.un` | 51 | 16 | 16 |
-| `blt` | 51 | 16 | 16 |
+| `blt` | 53 | 16 | 16 |
 | `blt.un` | 51 | 16 | 16 |
 | `switch` | 35 | 10 | 10 |
 | `ret` | 40 | 14 | 14 |
@@ -524,16 +533,17 @@ one at a time. The library was built after each change.
 | `rethrow` | 14 | 4 | 4 |
 | `endfilter` | 21 | 6 | 6 |
 | `endfinally` | 10 | 2 | 2 |
-| the shared helpers | 15 | 28 | 28 |
+| the shared helpers | 16 | 28 | 28 |
 | the three shared rules | none | 3 | 0 |
-| **All** | **853** | **287** | **284** |
+| **All** | **862** | **287** | **284** |
 
 - The three changes that no example noticed are changes to a shared rule. Each breaks the proof that a
   family's rule is the shared rule. The examples run each family's own rule.
 - In the first run, one change to a helper broke only a proof. An example was added for it, and the change was run
   again. The table has the second result.
 - All of this, with the change that was run again, was done before the reads described below. No condition of
-  a rule has changed since. The examples are counted as they are now, with those added since.
+  a rule has changed since. The examples are counted as they are now, with those added since. Nine of them, on
+  finding F-224, were added when F-134 was divided.
 
 **What a reader can check, and what this page only reports.** The examples and the theorems are in the repository.
 Building the library checks them. The one-at-a-time changes, the reads and the audit of the authors' records are

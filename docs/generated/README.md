@@ -87,7 +87,7 @@ Other indexes and reference pages:
 - [the definitions the rules use](definitions.md)
 - [the axiom audit](axiom-audit.txt): the axioms the proofs depend on
 
-57 families of instructions, 2 groups of shared clauses, 508 clauses and 204 findings.
+57 families of instructions, 2 groups of shared clauses, 508 clauses and 205 findings.
 
 Section 10 of [the rule format](../rule-format.md) lists what is proved about the form of the rules whenever the library is built. Those proofs check the form of the rules and of what is recorded about them, such as their sources and findings, not whether a rule reads the standard correctly.
 
