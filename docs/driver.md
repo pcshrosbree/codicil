@@ -28,8 +28,8 @@ prints what it gave. It adds no judgment of its own.
 There are five answers. Three are verdicts of the checker: `accepted`, `invalid` and
 `unverifiable`. The other two say that there is no verdict, and are not rejections: `undecided`,
 where a comparison of types was not settled, and `outside the slice`, where the driver does not
-know the name of the instruction: the library has no rule for it, or the name is misspelt. Section
-10 explains each.
+know the name of the instruction as it is written: the library has no rule for it, or the name is
+misspelt or not in the form of section 8. Section 10 explains each.
 
 **The driver is tested, not proved.** Its answer is computed by interpreted code, and Lean's
 kernel, which checks every proof and every example of the library, does not check it. The code
@@ -40,7 +40,7 @@ example.
 
 **An answer is the project's reading, not a fact about an implementation.** Nothing in this
 library is yet a reference for any instruction (see the [status](../README.md#status-work-in-progress)).
-Each answer comes with the open questions it rests on.
+Each verdict lists the open or ruled questions that it rests on. The list can be empty.
 
 ## 2. Running it
 
@@ -271,8 +271,9 @@ the method that the token names, with the fields `kind` (a kind of token), `this
 `"readonly"`, `"tail"`, `["unaligned", alignment]` and `"volatile"`.
 
 `op` is the instruction, decoded: a constructor of `Op` in
-[`Codicil/Instr.lean`](../Codicil/Instr.lean). Short and long encodings are written alike, so
-`ldloc.0` is `["ldloc", 0]`. The names are:
+[`Codicil/Instr.lean`](../Codicil/Instr.lean). Short and long encodings have the same name, so
+`ldloc.0` is `["ldloc", 0]`. Only a branch says which of the two it is, in a form of its own,
+since the form limits the offset. The names are:
 
 | Instruction | How it is written |
 |---|---|
@@ -289,12 +290,15 @@ the method that the token names, with the fields `kind` (a kind of token), `this
 | `bge.un`, `bgt.un`, `ble.un`, `blt.un`, `bne.un` | `["bgeUn", form, offset]`, and so on |
 | `switch` | `["switch", [offset, …]]` |
 
-**Any other name is answered with `outside the slice`,** a misspelt one included: the driver
-cannot tell the two apart. The one exception is a name whose first word is the assembly name of an
+**Any other name is answered with `outside the slice`.** That includes a misspelt name, and an
+instruction of the slice that is not written as the table has it, such as one with a prefix inside
+the name (`"tail. call"`): the driver cannot tell these from an instruction that the library does
+not cover. The one exception is a name whose first word is the assembly name of an
 instruction that the slice has, in any of its forms: `"ldc.i4"`, `"ldloc.s"`, `"br.s"`,
 `"ldloc.s 0"`, or `"brzero"`, which is another name of `brfalse`. That is an error of the input,
 and the message gives the name to write. Words are divided by spaces, and only the first is
-compared; after `constrained.` and its operand, it is the third.
+compared. Where the first is `constrained.` and two more follow, the third is compared in its
+place.
 
 ## 9. Types
 
@@ -371,9 +375,9 @@ The first three are verdicts of the checker. The last two are not, and neither i
   each of the two; `["assign", t, u]` asks whether `t` is assignable-to `u`; `["sig", t, u]`
   whether `t` is compatible-with `u`; and `["elem", t, u]`, for `stelem.ref`, whether `t` is
   array-element-compatible-with `u`.
-- `outside the slice`: the driver does not know the name of the instruction. Either the library
-  has no rule for the instruction yet, or the name is misspelt, and the driver cannot tell which:
-  check the name against section 8. The driver has checked that the rest of the case is well
+- `outside the slice`: the driver does not know the name of the instruction as it is written. The
+  library may have no rule for the instruction yet, or the name may be misspelt, or not in the form
+  of section 8. The driver cannot tell which: check the name against that section. The driver has checked that the rest of the case is well
   written, with the row of `nextOf` for `pc`, and has judged nothing. It has not looked at the
   operands of the instruction.
 
