@@ -244,13 +244,16 @@ conditional branches check a `bool`.
 | a branch, a `switch` or a `leave` into a sequence that creates a delegate, not at its start | no condition | unverifiable | Unverifiable, as below. | every branch, `Switch.lean`, `Leave.lean` |
 | a conditional branch or a `switch` that breaks a rule on fall through | no condition | invalid | The rule has no such condition, as Part 5 says. | none |
 
-**The input on the escape of `this`.** The module opts in, at version 11 or above. An instance method of a
-value type is declared to return `int32*`, and returns an `int32*` derived from `this`, so `this` escapes. The
-exemption by annotation does not hold: the method has no `UnscopedRefAttribute`. The exemption by residence
-does: the instance resides in stack-allocated storage. Author 1's rule rejects the `ret` as invalid, and
-author 2's accepts it, so the difference is one of reading. The return type matters here. If it were a managed
-pointer, author 2's rule would reject the `ret` too, as unverifiable, by its condition on returning an
-address.
+**The input on the escape of `this`.** The module opts in, at version 11 or above
+(`System.Runtime.CompilerServices.RefSafetyRulesAttribute`). An instance method of a value type, which is no
+property accessor, is declared to return `int32*`, and returns an `int32*` derived from `this`, so `this`
+escapes. The `ret` stands in no protected block, filter or handler, with only the returned value on the stack.
+The exemption by annotation does not hold: neither the method nor any method it overrides has
+`System.Diagnostics.CodeAnalysis.UnscopedRefAttribute`. The exemption by residence does: the instance resides
+in stack-allocated storage. Author 1's rule rejects the `ret` as invalid, and author 2's accepts it, so the
+difference is one of reading. The return type matters here. If the method were declared to return `int32&`
+and returned an `int32&`, author 2's rule would reject the `ret` too, as unverifiable, by its condition on
+returning an address.
 
 **Returning an address (F-210).** §I.8.2.1.1 says: "Using a managed pointer type for the return type of
 methods (§I.8.6.1.5) is not verifiable (§I.8.8)." The augments document (the .NET runtime project's addendum
@@ -571,8 +574,8 @@ standard forbids. Part 7 gives the reason.
   define that reading. It is read from its words.
 - **`leave`.** That the third draft's five conditions and the library's agree, as Part 8 says.
 - **The boxed parameter at `ret`.** Author 2's second condition rejects it, and verifier-assignable-to accepts
-  it. It is the only such case found with a value of a type that a load leaves on the stack. That there is no
-  other is not proved.
+  it. A boxed generic parameter comes from `box`, and no load leaves one on the stack (§III.1.8.1.1). No such
+  case was found among values of types that a load does leave there. That there is none is not proved.
 - **The findings of the shared definitions that no clause of `ret` cites.** The texts of F-032, F-033, F-039, F-042,
   F-048 and F-050 say what has been worked out for the instructions of earlier batches. They do not mention `ret`.
   Its clause tests the same relation as the stores do, so the arguments carry over by reading. That has not been
