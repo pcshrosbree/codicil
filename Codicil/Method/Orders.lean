@@ -16,9 +16,12 @@ more arrive in one order or in the other. It adds no reading of the standard.
   not each be below the other (`Orders.order_decides_result`). The types are those of
   finding F-034. Under author 1's reading of finding F-028 the two are each below the
   other (`mergeLeast_orders_agree`).
-* For class types whose chains of base classes end at `System.Object`, if one order
+* For class types whose chains of base classes end at `System.Object`, in a program in
+  which every type that a type is declared to implement is an interface type, if one order
   succeeds so does the other, and the two stored states are each below the other
-  (`classes_orders_agree`).
+  (`classes_orders_agree`). The condition on the program is needed: where two classes are
+  declared to implement a third class, the order decides which state is stored
+  (`DeclaredClass.needed`). No valid file declares that (§II.22.23).
 -/
 
 namespace Codicil.Method
@@ -277,7 +280,8 @@ theorem firstCommon_least {s u v : Ty} {xs ys : List Ty} (l : Line p s xs)
       · exact absurd hy hn
       · exact ih f hx
 
-/-- Two class types on the tree merge. The merged type is on the tree, both are
+/-- In a program whose declared interfaces are interface types, two class types on the tree
+merge. The merged type is on the tree, both are
 verifier-assignable-to it, and it is verifier-assignable-to every type on the tree that both
 are verifier-assignable-to. It need not be a least upper bound among all types: finding
 F-034. -/
@@ -381,6 +385,92 @@ theorem Orders.classes_onTree :
   · exact ⟨_, _, List.mem_singleton.1 h⟩
   · cases h
 
+/-! ### The condition on declared interfaces is needed -/
+
+namespace DeclaredClass
+
+open Siblings (root left right)
+
+/-- A class (7) that extends `System.Object`. -/
+def third : Ty := .named .classType 7 .nil
+
+/-- The program of `Siblings`, except that what `Left` (5) and `Right` (6) are declared to
+implement is the class `Third` (7), and not an interface. No valid file declares that: "The
+InterfaceImpl table records the interfaces a type implements explicitly" (§II.22.23), and
+rule 3c of that table, which is informative text, says that what a row names "shall be an
+interface (Flags.Interface = 1), not a Class or ValueType". -/
+def program : Program where
+  objectName := 0
+  arrayName := 1
+  valueName := 2
+  enumName := 3
+  listName := 4
+  extendsAt n _ := match n with
+    | 0 => none
+    | 3 => some (.named .classType 2 .nil)
+    | _ => some root
+  implementsAt
+    | .named .classType 5 _ | .named .classType 6 _ => [third]
+    | _ => []
+  variance n := if n = 4 then [.invariant] else []
+  constraints _ := []
+
+/-- The types `Left` can be related to. -/
+def upLeft : List Ty := [left, root, third]
+/-- The types `Right` can be related to. -/
+def upRight : List Ty := [right, root, third]
+/-- The types `Third` can be related to. -/
+def upThird : List Ty := [third, root]
+/-- The types `System.Object` can be related to. -/
+def upRoot : List Ty := [root]
+
+theorem closedLeft {q r : Ty} (h : Verifier program q r) : q ∈ upLeft → r ∈ upLeft :=
+  region_list program upLeft (by decide) (by decide) (by decide) (by decide) h
+theorem closedRight {q r : Ty} (h : Verifier program q r) : q ∈ upRight → r ∈ upRight :=
+  region_list program upRight (by decide) (by decide) (by decide) (by decide) h
+theorem closedThird {q r : Ty} (h : Verifier program q r) : q ∈ upThird → r ∈ upThird :=
+  region_list program upThird (by decide) (by decide) (by decide) (by decide) h
+theorem closedRoot {q r : Ty} (h : Verifier program q r) : q ∈ upRoot → r ∈ upRoot :=
+  region_list program upRoot (by decide) (by decide) (by decide) (by decide) h
+
+/-- The three classes are on the tree, so `classes_orders_agree` fails here only for its
+condition on what is declared to be implemented. `Left`, `Right`, `Third` leave
+`System.Object`; `Left`, `Third`, `Right` leave `Third`; and `System.Object` is not
+verifier-assignable-to `Third`. -/
+theorem needed :
+    (OnTree program left ∧ OnTree program right ∧ OnTree program third) ∧
+    StoreAll program none [[left], [right], [third]] (some [root]) ∧
+    StoreAll program none [[left], [third], [right]] (some [third]) ∧
+    ¬ StackLE program [root] [third] := by
+  have r : OnTree program root := .root rfl
+  have leftThird : Verifier program left third :=
+    .assignment (.compatible (.ordinary rfl rfl (.implements rfl (by decide))))
+  have rightThird : Verifier program right third :=
+    .assignment (.compatible (.ordinary rfl rfl (.implements rfl (by decide))))
+  have thirdRoot : Verifier program third root :=
+    .assignment (.compatible (.ordinary rfl rfl (.parent rfl rfl)))
+  have nLR : ¬ Verifier program left right := fun h =>
+    absurd (closedLeft h (by decide)) (by decide)
+  have nRL : ¬ Verifier program right left := fun h =>
+    absurd (closedRight h (by decide)) (by decide)
+  have nTL : ¬ Verifier program third left := fun h =>
+    absurd (closedThird h (by decide)) (by decide)
+  have nRootT : ¬ Verifier program root third := fun h =>
+    absurd (closedRoot h (by decide)) (by decide)
+  have merged : Merge program left right root :=
+    .inr (.inr ⟨nRL, nLR, .inl rfl, .inl rfl,
+      [left, root], [right, root], .step rfl (.root rfl), .step rfl (.root rfl),
+      .skip (by decide) (.hit (by decide))⟩)
+  refine ⟨⟨.step rfl r, .step rfl r, .step rfl r⟩,
+    .arrive rfl (.arrive (.slot merged .empty)
+      (.arrive (.slot (.inl ⟨thirdRoot, rfl⟩) .empty) .done)),
+    .arrive rfl (.arrive (.slot (.inr (.inl ⟨nTL, leftThird, rfl⟩)) .empty)
+      (.arrive (.slot (.inl ⟨rightThird, rfl⟩) .empty) .done)), fun k => ?_⟩
+  cases k with
+  | cons a => exact nRootT a
+
+end DeclaredClass
+
 /-! ## Sources -/
 
 /-- What each law of this module rests on. -/
@@ -409,6 +499,13 @@ def ordersStated : List (Stated FindingId) :=
         [ .standard .III [1, 8, 1, 3] "paragraphs 1-2, rules 1-4"
         , .standard .I [8, 9, 9] "paragraph 1 (\"The graph of the inherits-relation shall form a singly rooted tree with System.Object at the base\")"
         , .standard .I [8, 9, 11] "paragraph 1 (\"Object types form a single inheritance tree; interface types do not\")" ]
+      findings := [ .closestSupertype ]
+      authorship := .joined }
+  , { declarations := [ "Codicil.Method.DeclaredClass.needed", "Codicil.Method.DeclaredClass.program", "Codicil.Method.DeclaredClass.third" ]
+      defines := "the condition on what is declared to be implemented is needed: where two classes are declared to implement a third class, the three are on the tree of classes, and the order of the last two arrivals decides which state is stored; no valid file declares that"
+      cites :=
+        [ .standard .III [1, 8, 1, 3] "paragraphs 1-2, rules 1-4"
+        , .standard .II [22, 23] "paragraph 2 (\"The InterfaceImpl table records the interfaces a type implements explicitly\") and rule 3c, which is informative" ]
       findings := [ .closestSupertype ]
       authorship := .joined } ]
 

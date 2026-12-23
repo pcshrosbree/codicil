@@ -1,11 +1,11 @@
 Codicil audit
 Lean 4.37.1
 
-Declarations checked: 15534 (6488 theorems, compiler-generated ones included).
+Declarations checked: 15549 (6493 theorems, compiler-generated ones included).
 Source files scanned: 115.
 Allowed axioms: [propext, Classical.choice, Quot.sound].
 
-#print axioms, for each of the 1019 theorems written in the source:
+#print axioms, for each of the 1024 theorems written in the source:
 
 'Codicil.Add.crossVerdict' depends on axioms: [propext]
 'Codicil.Add.eachClauseOnce' depends on axioms: [propext]
@@ -394,6 +394,11 @@ Allowed axioms: [propext, Classical.choice, Quot.sound].
 'Codicil.LoadsStores.controlled_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Codicil.LoadsStores.findingsHaveReadings' does not depend on any axioms
 'Codicil.LoadsStores.rulingsChooseAReading' does not depend on any axioms
+'Codicil.Method.DeclaredClass.closedLeft' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Codicil.Method.DeclaredClass.closedRight' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Codicil.Method.DeclaredClass.closedRoot' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Codicil.Method.DeclaredClass.closedThird' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Codicil.Method.DeclaredClass.needed' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Codicil.Method.ManagedBase.counterexample' depends on axioms: [propext, Classical.choice]
 'Codicil.Method.OnTree.isClass' depends on axioms: [propext, Classical.choice]
 'Codicil.Method.OnTree.line' depends on axioms: [propext, Classical.choice]

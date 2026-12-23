@@ -1145,8 +1145,9 @@ structure AugmentNote where
 def notesFor (line : Nat) (reason : String) (names : List String) : List AugmentNote :=
   names.map fun name => { name, line, reason }
 
-/-- The notes for the definitions under `Codicil/Types/`, and for the one under
-`Codicil/Method/` that cites a section within §I.8.7, one list for each heading.
+/-- The notes for the definitions under `Codicil/Types/`, and for the two under
+`Codicil/Method/` that cite a section the augments document touches (one within §I.8.7,
+one within §II.22), one list for each heading.
 Most of these definitions cite §I.8.7 or a section within it, which three headings of
 the augments document amend. Each definition a heading touches is named, so that a
 new definition is not covered without being looked at. -/
@@ -1301,7 +1302,12 @@ def typeAugmentNotes : List (List AugmentNote) :=
         intermediate type of any type, or on the arithmetic on pointers that §III.1.1.5 \
         lists."
       [ "Codicil.Types.Verification"
-      , "Codicil.Types.unmanaged_loaded_as" ] ]
+      , "Codicil.Types.unmanaged_loaded_as" ]
+  , notesFor 358
+      "The text under this heading deletes the requirement that the InterfaceImpl table be \
+        sorted by its Interface column. It does not bear on what a row of the table may \
+        name."
+      [ "Codicil.Method.DeclaredClass.needed" ] ]
 
 /-- The notes for the families of loads and stores, one list for each heading. -/
 def loadStoreAugmentNotes : List (List AugmentNote) :=
@@ -1668,7 +1674,7 @@ theorem augment_notes_needed :
   refine ⟨⟨⟨⟨⟨?_, ?_⟩, ?_⟩, ?_⟩, ?_⟩, ?_⟩
   · refine all_flatten_of typeAugmentNotes _ fun part h => ?_
     simp only [typeAugmentNotes, List.mem_cons, List.not_mem_nil, or_false] at h
-    rcases h with rfl | rfl | rfl | rfl | rfl | rfl <;> decide
+    rcases h with rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> decide
   · refine all_flatten_of loadStoreAugmentNotes _ fun part h => ?_
     simp only [loadStoreAugmentNotes, List.mem_cons, List.not_mem_nil, or_false] at h
     rcases h with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> decide

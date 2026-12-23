@@ -5687,7 +5687,10 @@ def comparedWith (m : Callee) : Option Ty :=
 
 ```lean
 /-- The merge gives back the stored type exactly when the arriving type is
-verifier-assignable-to it. "1. if S
+verifier-assignable-to it. "1. if S := T then U=S" (§III.1.8.1.3, paragraph 2) is one
+direction; the other says that rules 2 and 3 never give the stored type back where rule 1
+does not apply. It holds in every program. -/
+theorem merge_keeps_iff (p : Program) (s t : Ty) : Merge p s t s ↔ Verifier p t s
   -- proved in the file
 
 /-- The merge of two stack states gives back the stored one exactly when the arriving one
@@ -5717,7 +5720,7 @@ theorem store_keeps_iff (p : Program) (ss ts : StackState) :
 - §III.1.8.1.3, paragraphs 1-2 ([§III.1.8.1.3](by-section.md#III.1.8.1.3))
 - §I.8.9.9, paragraph 1 ("The graph of the inherits-relation shall form a singly rooted tree with System.Object at the base") ([§I.8.9.9](by-section.md#I.8.9.9))
 
-**Depends on.** [F-028](by-finding.md#f-028).
+**Depends on.** [F-028](by-finding.md#f-028), [F-032](by-finding.md#f-032).
 
 **Written by.** One author, joining the two drafts. The reader who reconciled the two blind authors' drafts wrote this definition to put together what the drafts state. It adds no reading of the sources: what it states is proved from the drafts. It is not the product of two independent readings.
 
@@ -5752,7 +5755,9 @@ theorem merge_upper_of_result {s t u : Ty} (m : Merge p s t u)
 /-- No class or delegate is declared to extend a managed pointer. `Program` holds functions
 and not checked declarations, so it does not say this. In a valid program "The graph of the
 inherits-relation shall form a singly rooted tree with System.Object at the base"
-(§I.8.9.9), and a managed pointer has no base class. -/
+(§I.8.9.9), and a managed pointer has no base class. What counts as a managed pointer is
+what `managed` says under the working choices: under that of finding F-032, a
+controlled-mutability managed pointer does not. -/
 def NoManagedBase (p : Program) : Prop :=
   ∀ n a u, p.extendsAt n a = some u → managed Reading.working u = false
 
@@ -5774,14 +5779,14 @@ theorem closest_not_managed (hp : NoManagedBase p) {s t u : Ty} (o : ObjectType 
 
 **With.** `Method.managed_base_only_itself`, `Method.ManagedBase.counterexample`, `Method.ManagedBase.program`.
 
-**Defines.** refuted without the condition on the program: two classes declared to extend one managed pointer merge to it, and neither is verifier-assignable-to it; no valid program declares them.
+**Defines.** refuted without the condition on the program: two different classes that are declared to extend one managed pointer and to implement no interface merge to it, and neither is verifier-assignable-to it; no valid program declares them.
 
 **Written from.**
 
 - §III.1.8.1.3, paragraph 2, rule 3 ([§III.1.8.1.3](by-section.md#III.1.8.1.3))
 - §I.8.9.9, paragraph 1 ("The graph of the inherits-relation shall form a singly rooted tree with System.Object at the base") ([§I.8.9.9](by-section.md#I.8.9.9))
 
-**Depends on.** [F-028](by-finding.md#f-028).
+**Depends on.** [F-028](by-finding.md#f-028), [F-032](by-finding.md#f-032).
 
 **Written by.** One author, joining the two drafts. The reader who reconciled the two blind authors' drafts wrote this definition to put together what the drafts state. It adds no reading of the sources: what it states is proved from the drafts. It is not the product of two independent readings.
 
@@ -5847,7 +5852,7 @@ def program : Program where
 - §III.1.8.1.3, paragraph 2, rule 3 ([§III.1.8.1.3](by-section.md#III.1.8.1.3))
 - §III.1.8.1.2.3, rules 2, 3 and 6 ([§III.1.8.1.2.3](by-section.md#III.1.8.1.2.3))
 
-**Depends on.** [F-028](by-finding.md#f-028).
+**Depends on.** [F-028](by-finding.md#f-028), [F-032](by-finding.md#f-032).
 
 **Written by.** One author, joining the two drafts. The reader who reconciled the two blind authors' drafts wrote this definition to put together what the drafts state. It adds no reading of the sources: what it states is proved from the drafts. It is not the product of two independent readings.
 
@@ -5928,7 +5933,12 @@ theorem stackLE_trans {xs ys zs : StackState} (a : StackLE p xs ys) (b : StackLE
 
 ```lean
 /-- The merge depends on which of two types is stored. int32 and native int are each
-verifier-assignable-to the other, so rule 1 ("if S
+verifier-assignable-to the other, so rule 1 ("if S := T then U=S") keeps whichever was
+stored, in every program. -/
+theorem merge_int32_native (p : Program) :
+    Merge p (.integer .w32 false) (.integer .native false) (.integer .w32 false) ∧
+    Merge p (.integer .native false) (.integer .w32 false) (.integer .native false) ∧
+    Ty.integer .w32 false ≠ .integer .native false
   -- proved in the file
 
 /-- So two paths that arrive at one instruction, one with an int32 on the stack and the
@@ -5994,7 +6004,7 @@ theorem storeAll_iff (old : Option StackState) (arrivals : List StackState)
 
 - §III.1.8.1.3, paragraphs 1-2 ([§III.1.8.1.3](by-section.md#III.1.8.1.3))
 
-**Depends on.** [F-028](by-finding.md#f-028).
+**Depends on.** [F-028](by-finding.md#f-028), [F-032](by-finding.md#f-032).
 
 **Written by.** One author, joining the two drafts. The reader who reconciled the two blind authors' drafts wrote this definition to put together what the drafts state. It adds no reading of the sources: what it states is proved from the drafts. It is not the product of two independent readings.
 
@@ -6013,7 +6023,8 @@ theorem storeAll_keeps {arrivals : List StackState} {us : StackState}
   -- proved in the file
 
 /-- A list of arrivals ends with the state that was stored before it exactly when each
-arriving state is below that state, under the same condition on the program. -/
+arriving state is below that state, in a program in which no class or delegate is declared
+to extend a managed pointer. The condition is used from left to right only. -/
 theorem storeAll_keeps_iff (hp : NoManagedBase p) (arrivals : List StackState) (us : StackState) :
     StoreAll p (some us) arrivals (some us) ↔ ∀ ts, ts ∈ arrivals → StackLE p ts us
   -- proved in the file
@@ -6170,7 +6181,8 @@ theorem classes_orders_agree (hi : ∀ t u, u ∈ p.implementsAt t → ∃ n a, 
     ∃ ys', StoreAll p none [as, cs, bs] (some ys') ∧ StackLE p ys ys' ∧ StackLE p ys' ys
   -- proved in the file
 
-/-- Two class types on the tree merge. The merged type is on the tree, both are
+/-- In a program whose declared interfaces are interface types, two class types on the tree
+merge. The merged type is on the tree, both are
 verifier-assignable-to it, and it is verifier-assignable-to every type on the tree that both
 are verifier-assignable-to. It need not be a least upper bound among all types: finding
 F-034. -/
@@ -6236,6 +6248,60 @@ theorem Orders.classes_onTree :
     OnTree Siblings.program Siblings.left ∧ OnTree Siblings.program Siblings.right ∧
     OnTree Siblings.program Orders.other
   -- proved in the file
+```
+
+<a id="Codicil.Method.DeclaredClass.needed"></a>
+
+#### `Method.DeclaredClass.needed`
+
+**With.** `Method.DeclaredClass.program`, `Method.DeclaredClass.third`.
+
+**Defines.** the condition on what is declared to be implemented is needed: where two classes are declared to implement a third class, the three are on the tree of classes, and the order of the last two arrivals decides which state is stored; no valid file declares that.
+
+**Written from.**
+
+- §III.1.8.1.3, paragraphs 1-2, rules 1-4 ([§III.1.8.1.3](by-section.md#III.1.8.1.3))
+- §II.22.23, paragraph 2 ("The InterfaceImpl table records the interfaces a type implements explicitly") and rule 3c, which is informative ([§II.22.23](by-section.md#II.22.23))
+
+**Depends on.** [F-028](by-finding.md#f-028).
+
+**Written by.** One author, joining the two drafts. The reader who reconciled the two blind authors' drafts wrote this definition to put together what the drafts state. It adds no reading of the sources: what it states is proved from the drafts. It is not the product of two independent readings.
+
+```lean
+/-- The three classes are on the tree, so `classes_orders_agree` fails here only for its
+condition on what is declared to be implemented. `Left`, `Right`, `Third` leave
+`System.Object`; `Left`, `Third`, `Right` leave `Third`; and `System.Object` is not
+verifier-assignable-to `Third`. -/
+theorem needed :
+    (OnTree program left ∧ OnTree program right ∧ OnTree program third) ∧
+    StoreAll program none [[left], [right], [third]] (some [root]) ∧
+    StoreAll program none [[left], [third], [right]] (some [third]) ∧
+    ¬ StackLE program [root] [third]
+  -- proved in the file
+
+/-- The program of `Siblings`, except that what `Left` (5) and `Right` (6) are declared to
+implement is the class `Third` (7), and not an interface. No valid file declares that: "The
+InterfaceImpl table records the interfaces a type implements explicitly" (§II.22.23), and
+rule 3c of that table, which is informative text, says that what a row names "shall be an
+interface (Flags.Interface = 1), not a Class or ValueType". -/
+def program : Program where
+  objectName := 0
+  arrayName := 1
+  valueName := 2
+  enumName := 3
+  listName := 4
+  extendsAt n _ := match n with
+    | 0 => none
+    | 3 => some (.named .classType 2 .nil)
+    | _ => some root
+  implementsAt
+    | .named .classType 5 _ | .named .classType 6 _ => [third]
+    | _ => []
+  variance n := if n = 4 then [.invariant] else []
+  constraints _ := []
+
+/-- A class (7) that extends `System.Object`. -/
+def third : Ty := .named .classType 7 .nil
 ```
 
 ## Every definition the rules use

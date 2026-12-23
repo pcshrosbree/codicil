@@ -20,9 +20,11 @@ says otherwise, and the order on types is verifier-assignable-to, which is a pre
 3. Merging a state with itself changes nothing (`stackMerge_self`).
 4. Which of two states is stored first can decide which type is stored
    (`merge_int32_native`).
-5. The state stored after a list of arrivals is above each of them
-   (`storeAll_upper`), and a stored state that every arrival leaves unchanged is one that
-   every arrival is below (`storeAll_keeps_iff`).
+5. In a program with that condition, the state stored after a list of arrivals is above
+   each of them (`storeAll_upper`), and a list of arrivals ends with the state that was
+   stored before it exactly when every arrival is below that state
+   (`storeAll_keeps_iff`). That arrivals below the stored state leave it as it is needs no
+   condition (`storeAll_keeps`).
 
 What the order of three arrivals can decide is in `Codicil/Method/Orders.lean`.
 -/
@@ -134,7 +136,9 @@ theorem store_keeps_iff (p : Program) (ss ts : StackState) :
 /-- No class or delegate is declared to extend a managed pointer. `Program` holds functions
 and not checked declarations, so it does not say this. In a valid program "The graph of the
 inherits-relation shall form a singly rooted tree with System.Object at the base"
-(§I.8.9.9), and a managed pointer has no base class. -/
+(§I.8.9.9), and a managed pointer has no base class. What counts as a managed pointer is
+what `managed` says under the working choices: under that of finding F-032, a
+controlled-mutability managed pointer does not. -/
 def NoManagedBase (p : Program) : Prop :=
   ∀ n a u, p.extendsAt n a = some u → managed Reading.working u = false
 
@@ -409,7 +413,8 @@ theorem storeAll_keeps {arrivals : List StackState} {us : StackState}
       (ih fun x hx => h x (List.mem_cons_of_mem _ hx))
 
 /-- A list of arrivals ends with the state that was stored before it exactly when each
-arriving state is below that state, under the same condition on the program. -/
+arriving state is below that state, in a program in which no class or delegate is declared
+to extend a managed pointer. The condition is used from left to right only. -/
 theorem storeAll_keeps_iff (hp : NoManagedBase p) (arrivals : List StackState) (us : StackState) :
     StoreAll p (some us) arrivals (some us) ↔ ∀ ts, ts ∈ arrivals → StackLE p ts us :=
   ⟨fun s => (storeAll_upper hp s).2, storeAll_keeps⟩
@@ -472,21 +477,21 @@ def storedStated : List (Stated FindingId) :=
       cites :=
         [ .standard .III [1, 8, 1, 3] "paragraphs 1-2"
         , .standard .I [8, 9, 9] "paragraph 1 (\"The graph of the inherits-relation shall form a singly rooted tree with System.Object at the base\")" ]
-      findings := [ .closestSupertype ]
+      findings := [ .closestSupertype, .controlledPointers ]
       authorship := .joined }
   , { declarations := [ "Codicil.Method.managed_base_breaks_upper", "Codicil.Method.managed_base_only_itself", "Codicil.Method.ManagedBase.counterexample", "Codicil.Method.ManagedBase.program" ]
-      defines := "refuted without the condition on the program: two classes declared to extend one managed pointer merge to it, and neither is verifier-assignable-to it; no valid program declares them"
+      defines := "refuted without the condition on the program: two different classes that are declared to extend one managed pointer and to implement no interface merge to it, and neither is verifier-assignable-to it; no valid program declares them"
       cites :=
         [ .standard .III [1, 8, 1, 3] "paragraph 2, rule 3"
         , .standard .I [8, 9, 9] "paragraph 1 (\"The graph of the inherits-relation shall form a singly rooted tree with System.Object at the base\")" ]
-      findings := [ .closestSupertype ]
+      findings := [ .closestSupertype, .controlledPointers ]
       authorship := .joined }
   , { declarations := [ "Codicil.Method.verifier_line", "Codicil.Method.verifier_directBase", "Codicil.Method.closest_upper", "Codicil.Method.firstCommon_mem", "Codicil.Method.objectType_not_managed" ]
       defines := "a type is verifier-assignable-to every type on its chain of base classes, and so to the closest common supertype of itself and another, unless that is a managed pointer"
       cites :=
         [ .standard .III [1, 8, 1, 3] "paragraph 2, rule 3"
         , .standard .III [1, 8, 1, 2, 3] "rules 2, 3 and 6" ]
-      findings := [ .closestSupertype ]
+      findings := [ .closestSupertype, .controlledPointers ]
       authorship := .joined }
   , { declarations := [ "Codicil.Method.merge_self", "Codicil.Method.stackMerge_self", "Codicil.Method.stackLE_refl", "Codicil.Method.stackLE_trans" ]
       defines := "the merge of a type, or of a stack state, with itself changes nothing; the order on stack states is reflexive and transitive"
@@ -510,7 +515,7 @@ def storedStated : List (Stated FindingId) :=
       defines := "in a program in which no class or delegate is declared to extend a managed pointer, every arrival is below the state stored at the end, slot by slot, and a list of arrivals ends with the state stored before it exactly when each arrival is below that state"
       cites :=
         [ .standard .III [1, 8, 1, 3] "paragraphs 1-2" ]
-      findings := [ .closestSupertype ]
+      findings := [ .closestSupertype, .controlledPointers ]
       authorship := .joined } ]
 
 /-- Every record names a declaration and cites at least one place. -/

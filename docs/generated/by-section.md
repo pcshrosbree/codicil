@@ -630,6 +630,15 @@ Cited by: Codicil.Exceptions.HandlerEndsNormally.
 Cited by: Codicil.Exceptions.HandlerEndsNormally.
 
 
+<a id="II.22.23"></a>
+
+## §II.22.23
+
+Cited by: Codicil.Method.DeclaredClass.needed.
+
+- Augments, line 358, Metadata logical format, “Metadata logical format”.
+  - Codicil.Method.DeclaredClass.needed: The text under this heading deletes the requirement that the InterfaceImpl table be sorted by its Interface column. It does not bear on what a row of the table may name.
+
 <a id="II.23.2.6"></a>
 
 ## §II.23.2.6
@@ -832,7 +841,7 @@ Cited by: stloc, starg, box, stfld, stind, newobj, ret, calls, Codicil.Types.Dir
 
 ## §III.1.8.1.3
 
-Cited by: Codicil.Types.ObjectType, Codicil.Types.Closest, Codicil.Types.Merge, Codicil.Types.StackMerge, Codicil.Types.controlled_merge, Codicil.Types.comparable_least, Codicil.Types.mergeLeast_isLUB, Codicil.Types.Siblings.typeCounterexample, Codicil.Types.Siblings.mergedLeast, Codicil.Types.merge_not_complete, Codicil.Types.Vectors.array_not_least, Codicil.Method.merge_keeps_iff, Codicil.Method.merge_upper, Codicil.Method.managed_base_breaks_upper, Codicil.Method.verifier_line, Codicil.Method.merge_self, Codicil.Method.merge_int32_native, Codicil.Method.StoreAll, Codicil.Method.storeAll_upper, Codicil.Method.Orders.order_decides_success, Codicil.Method.Orders.order_decides_result, Codicil.Method.mergeLeast_orders_agree, Codicil.Method.classes_orders_agree.
+Cited by: Codicil.Types.ObjectType, Codicil.Types.Closest, Codicil.Types.Merge, Codicil.Types.StackMerge, Codicil.Types.controlled_merge, Codicil.Types.comparable_least, Codicil.Types.mergeLeast_isLUB, Codicil.Types.Siblings.typeCounterexample, Codicil.Types.Siblings.mergedLeast, Codicil.Types.merge_not_complete, Codicil.Types.Vectors.array_not_least, Codicil.Method.merge_keeps_iff, Codicil.Method.merge_upper, Codicil.Method.managed_base_breaks_upper, Codicil.Method.verifier_line, Codicil.Method.merge_self, Codicil.Method.merge_int32_native, Codicil.Method.StoreAll, Codicil.Method.storeAll_upper, Codicil.Method.Orders.order_decides_success, Codicil.Method.Orders.order_decides_result, Codicil.Method.mergeLeast_orders_agree, Codicil.Method.classes_orders_agree, Codicil.Method.DeclaredClass.needed.
 
 
 <a id="III.1.8.1.4"></a>
