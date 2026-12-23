@@ -429,8 +429,8 @@ def FindingId.info : FindingId → Finding
         nothing can override it? And how exactly is it to be followed? Author 2 raised the last \
         question. Both authors of the judgment method-marks bind a managed pointer too. They \
         differ on a boxed generic parameter: author 1's draft binds it, and author 2's exempts it. \
-        What counts as the result of ldarg.0 is in findings F-330 (a static method), F-331 \
-        (copies) and F-339 (what the body contains)."
+        What counts as the result of ldarg.0 is in findings F-330 (a static method) and F-331 \
+        (copies); what the caller's body is taken to contain is in finding F-339."
       workingChoice := "It binds a this pointer that is an object reference, since it speaks of \"the \
         instance reference\". A note in the same section says that for a value type the this pointer \
         is \"a managed pointer, not an instance reference\", and a value type is sealed, so that no \
@@ -897,8 +897,8 @@ def FindingId.info : FindingId → Finding
               where two paths meet, this is uninitialized if it is on either. So the order in \
               which a method is followed can decide. In `ldarg.1; brfalse Q; ldarg.0; call \
               B::.ctor; br L; Q: nop; L: ldarg.0; call B::.ctor; ret`, the second call is refused \
-              if L is visited before the path through Q has arrived there, and allowed if it is \
-              visited after (finding F-328)."
+              if it is visited before what the path through Q brings has reached it, and allowed \
+              if it is visited after (finding F-328)."
             effect := .rejectsMore } ] }
 
 instance : Findings FindingId where

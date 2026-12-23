@@ -37,7 +37,8 @@ Each row of the table is a line of this rule. Where the rule uses a group of sha
 return type of the method, `void` if it returns nothing; `otherByrefLike`: that type is a byref-like
 type other than the typed reference, or a generic parameter that allows byref-like types;
 `constructorPending`: the method is an object constructor, and on some path to the instruction no
-constructor of the base class or of the class has been called on `this`; `topIsUninitThis`: the value
+constructor of the base class, and no other constructor of the class, has been called on `this`;
+`topIsUninitThis`: the value
 on top of the stack is an uninitialized `this`; `table`: the method's exception table; `address`:
 that of the instruction; `s`: the state before the instruction; `d`: a decision of
 verifier-assignable-to for the value returned and the return type. -/

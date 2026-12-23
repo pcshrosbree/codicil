@@ -8,8 +8,9 @@
 > maintainer below, Y, Z and AA, and a note sets out three points on which both authors
 > read the text otherwise than a rule of the library does. Six more differences fall
 > under findings that the rules already have. The reconciled judgment states no condition
-> of its own: the rules of the instructions already test every condition, and the
-> judgment supplies what they read. It is four clause trees, with 12 clauses and 12
+> of its own: the rules of the instructions already test the conditions that are kept
+> under the working choices, and the judgment supplies what they read. Part 2 says what
+> became of every condition that a draft stated. It is four clause trees, with 12 clauses and 12
 > findings, and it is proved to settle wherever paths meet.*
 
 This page records how the lead compared and reconciled the two drafts of the batch
@@ -35,7 +36,11 @@ decides which readings to adopt.
 - **An uninitialized `this`.** In a constructor of a class, `this` is *uninitialized*
   until a constructor of the base class, or another constructor of the same class, has
   been called on it (§III.1.8.1.4). The call that does this is called here the
-  *initializing call*, and until it is made the constructor *owes* it. In the examples,
+  *initializing call*, and until it is made the constructor *owes* it. The judgment
+  keeps whether the call is still owed. In the reconciled judgment a call settles the
+  debt only where its `this` pointer is the result of `ldarg.0` on every path to it. So
+  after two paths have met, the call can still be owed although each path, taken alone,
+  has made it (finding F-333). In the examples,
   the class `C` has the base class `B`, and the method is a constructor of `C` unless it
   is said to be static.
 - **Kinds of difference.** A difference of *reading* is one where the two drafts give
@@ -81,9 +86,11 @@ Part 3, under the library's numbers.
   certainly `this`. One and the same call ends the state both for the uses of `this` and
   for the return (F-332). A constructor that calls itself settles nothing.
 - **What may be done meanwhile.** The uninitialized `this` may be the object of a store
-  to an instance field, and nothing else: not the value stored, not an argument of any
-  call, not the object of `ldflda`, not stored to a local variable or an argument. Each
-  such use is unverifiable, not invalid. `ldarg.0` itself is allowed.
+  to an instance field, and the `this` pointer of the initializing call. It may not be
+  the value stored to a field, an explicit argument of any call, or the object of
+  `ldflda`, and it may not be stored to a local variable or an argument. Each of those
+  is unverifiable, not invalid. `ldarg.0` itself is allowed. On `dup`, `pop` and a store
+  to a static field the drafts differ (Part 3).
 - **"The result of ldarg.0".** For the condition of §III.3.19 on a call of a virtual
   method that is not final, `dup` keeps the property on both copies. A store and a load
   back does not, and neither does `isinst` (F-331). The scan of the body for a store
@@ -198,14 +205,15 @@ table below takes those as the library has them.
 | Method 2: the catch block makes the call again | accepted | unverifiable | accepted | unverifiable |
 | Method 3: the constructed `this` is stored after the meeting | unverifiable | accepted | accepted | unverifiable |
 | A constructor that returns on a path with no call | rejected | rejected | rejected | rejected |
-| What is kept | a flag, and a mark with three values | the debt, what argument 0 holds, two flags for each value | the debt, two flags for each value | as option 2 |
+| What is kept for this question | the debt, and for each value whether it may be `this` | the debt, whether argument 0 is certainly the uninitialized `this`, and for each value whether it may be the uninitialized `this` | the debt, and for each value whether it may be the uninitialized `this` | what option 2 keeps, and for each value whether it may be `this`, constructed or not |
 
 Two other findings bear on the question. Finding F-290 asks whether a constructor may be
 called on an object that is already initialized, and its working choice allows it. Under
 "yes" on point 1 that happens on the constructed path of methods 1 and 2. If F-290 were
 ruled the other way, a rule would have to refuse the second call on that path and allow
-it on the other, at one instruction, and Part 3 shows that the order in which the paths
-arrive would then decide. Finding F-313 asks which instructions of a protected block
+it on the other, at one instruction. Part 3 has a method, arranged for the purpose, in
+which the order of the visits would then decide. In methods 1 and 2 it would not: there
+the path that owes the call reaches the second call before the other can. Finding F-313 asks which instructions of a protected block
 cause an arrival at its handlers. Under its other reading, that only an instruction
 which can raise an exception does, the `leave` of method 2 causes none, and both authors
 accept method 2.
@@ -222,9 +230,9 @@ sentence, which restricts "an uninitialized this": on no single path is the valu
 method 3 one. "Yes" on point 2 rests on the second sentence read as one treatment for
 the method: while the call is owed anywhere, whatever may be `this` is uninitialized.
 
-**Recommendation.** Option 3 as the working choice. It is the only option under which
-the judgment says of a value what is true of it on some path, and of the method what is
-owed on some path, and it accepts the catch block of the note. It follows neither draft
+**Recommendation.** Option 3 as the working choice. It lets the later call count in
+methods 1 and 2, so that the catch block of the note can complete the construction, and
+in method 3 it treats as uninitialized no value that is so on no path. It follows neither draft
 as a whole: on each point it takes the reading of one author, and each author's own
 draft is an option above.
 
@@ -277,51 +285,65 @@ Does this judgment do so?
 - `static void M()`: `ldloca.s 0`, `tail. call void N(int32&)`, `ret`. Author 1 states
   no condition. For author 2 the call is invalid. The rule of `call` makes it
   unverifiable in either case.
-- In a value type `V`, in a module that opts in, an instance method `A`: `ldarg.0`,
+- In a value type `V`, in a module that opts in, an instance method `A` to which neither
+  exemption of the passage applies (it is not annotated, and the instance is not given
+  to reside in unmanaged, stack-allocated or pinned storage): `ldarg.0`,
   `call instance void V::B()`, `ret`. Author 1 states no condition. For author 2 the
-  call is invalid: `this` is passed to code outside the method. Author 2 records the
-  milder reading, that a called method may use the pointer if it does not keep it.
+  call is invalid: `this` is passed to code outside the method.
 
 **The options.**
 
 1. The judgment follows no pointer. The three passages stay where the rules have them.
 2. Author 2's design: the three facts, the summary of effects, and the three conditions.
 
+Finding F-340 records two more readings, which author 2 names and does not take. Both
+are forms of option 2, and each rejects something that option 1 accepts. In the first,
+passing `this` to a method that does not keep the pointer is no escape, so the method
+`A` above is valid. In the second, the pointers stored in one local variable or argument
+on two paths that meet have to have come from the same place, or the method is
+unverifiable. Only the choice between options 1 and 2 is put for decision; if it is
+option 2, these two are the next questions.
+
 **What each changes.**
 
 | | Option 1 | Option 2 |
 |---|---|---|
-| Two byref parameters compared with `ceq` | accepted | unverifiable |
+| Two loads of one byref parameter compared with `ceq` | accepted | unverifiable |
 | A pointer to a local variable passed after `tail.` | unverifiable, by the rule of `call` (finding F-274) | invalid |
-| A method of a value type that calls another on `this`, in a module that opts in | accepted | invalid |
-| What the judgment is given | the instructions | also, for each instruction, which results derive from which values, which cells it writes and what it exposes; the module's version and annotations; which parameters are byref |
+| A method of a value type that calls another on `this`, in a module that opts in, with neither exemption | accepted | invalid |
+| What the judgment is given | the declaration of the method, and its instructions, each with its operand and the number of items it takes and puts | also, for each instruction, which results derive from which values, which cells it writes and what it exposes; the module's version and annotations; which parameters are byref |
 | The findings of the rules on these passages | F-111, F-146 and F-274 stand; F-213 says that the condition is left out | the working choices of F-274 and F-213 change; F-111 and F-146 stand, and a condition is added on the uses that they do not name |
 
 **The text each rests on.** Option 2 rests on the three passages as conditions that some
-judgment has to state, since no single instruction can: the rule of `ret` records the
-escape rule and leaves it "to a later judgment on a whole method" (finding F-213), and
-this batch is that judgment. Option 1 rests on what the passages say of themselves.
-§III.2.4 says that verification "does not track pointers into the current frame".
-§I.12.4.1.5.2 says of the lifetimes of addresses, just before its sentence on byref
-parameters, that "The CIL does not (and cannot) enforce this restriction, so the CIL
-generator shall enforce this restriction". The escape rule binds only a module that opts
-in.
+judgment has to state, since no single instruction can. Until this batch the rule of
+`ret` recorded the escape rule and left it to a later judgment on a whole method
+(finding F-213), and this batch is that judgment. Option 1 has less text behind it. For
+the tail call, §III.2.4 says that verification "does not track pointers into the current
+frame". For the other two the text gives no such ground. The escape rule is a condition
+of valid IL, in a module that opts in. The sentence on byref parameters is a condition
+of verifiable code, and the remark before it, that "The CIL does not (and cannot) enforce
+this restriction, so the CIL generator shall enforce this restriction", is about the
+lifetimes of addresses and does not say which uses verification checks.
 
-**Recommendation.** Option 1 as the working choice. On the tail call and on the escape
-the rules have a finding whose working choice is this side (F-274, F-213). On byref
-parameters the rules allow every use that author 2 allows, and no rule restricts the
-others. Option 2's conditions are only as good as a summary that nothing checks. Author 2's component also
-holds a function over all cells, so that two components cannot be compared, which
-following a method needs; a table of the method's own arguments and local variables
-would mend that, so it is not the ground of the recommendation. Under option 1, finding
-F-213 no longer says "a later judgment": the condition is left out, with this reason.
-Author 2's design is recorded under F-340 as the other reading.
+**Recommendation.** Option 1 as the working choice, as a decision on what the library
+states now, and not as a reading under which the three passages ask nothing. The
+grounds are these. On the tail call and on the escape the rules have a finding whose
+working choice is this side (F-274, F-213). On byref parameters the rules allow every
+use that author 2 allows, and no rule restricts the others. And option 2's conditions
+are only as good as a summary that nothing checks. Author 2's component also holds a
+function over all cells, so that two components cannot be compared, which following a
+method needs; a table of the method's own arguments and local variables would mend
+that, so it is not a ground. Under option 1 the condition on escape stays unstated, and
+finding F-213 now says so, with this reason. Author 2's design is recorded under F-340
+as the other reading.
 
 ### Question AA. Is `ldarg.0` in a static method "the result of ldarg.0"? (finding F-330)
 
 **The question.** §III.3.19 allows a `call` of a virtual method that is not final only on
 an instance that is the result of `ldarg.0`. A static method has no `this`; its argument
-0 is its first parameter. Does a value loaded by `ldarg.0` there meet the condition?
+0 is its first parameter. Does a value loaded by `ldarg.0` there meet the condition? (To
+which instances the condition applies is another matter, under finding F-269: the
+library applies it to an object reference that is not a boxed value type.)
 
 **The text.** §III.3.19, Verifiability: "When using the call opcode to call a non-final
 virtual method on an instance other than a boxed value type, verification checks that
@@ -347,13 +369,13 @@ unverifiable. Author 2 accepts it.
 **What each changes.** Under option 1 a static method may call a virtual method without
 virtual dispatch on its first parameter, which the rationale's purpose, that an override
 "cannot be bypassed by code outside the class hierarchy", does not intend. Under option 2
-the judgment reads one more given fact, whether the method has `this`. The rule of
-`call` already takes its fact in the words of the sentence.
+the judgment reads a fact that it is given and does not use now, whether the method has
+`this`. The rule of `call` already takes its fact in the words of the sentence.
 
 **The text each rests on.** Option 1 rests on the sentence, which is normative. Option 2
 rests on the rationale, which is informative and which also speaks of a subclass and its
-superclass, a condition that no one reads into the sentence (finding F-269 records that
-reading as another one).
+superclass, a condition that neither draft reads into the sentence; finding F-269
+records that reading as another one.
 
 **Recommendation.** Option 1 as the working choice: the normative sentence is clear, and
 a rationale explains a condition without adding one. The case is a good one to observe.
@@ -453,8 +475,9 @@ Two consequences that neither author recorded are now in those findings.
       ldarg.1; brfalse Q; ldarg.0; call B::.ctor; br L;
       Q: nop; L: ldarg.0; call B::.ctor; ret
 
-  following is stopped at the second call if `L` is visited before the path through
-  `Q` arrives, and goes on to the end if it is visited after. It is the only condition
+  following is stopped at the second call if that call is visited before what the path
+  through `Q` brings has reached it, and goes on to the end if it is visited after. It
+  is the only condition
   in either draft that gets easier to meet as paths meet. Under the working choice of
   F-290 there is no such condition, and the reconciled judgment is proved to be
   monotone. The case bears on question W.
@@ -477,7 +500,7 @@ Two consequences that neither author recorded are now in those findings.
 | **Inputs of their own** (scope). Author 1 takes one, whether the class is `System.Object`. Author 2 takes that, the module's version and annotations, which parameters are byref, a reading of the shared definitions, and for each instruction a summary of its effects. | None is carried: the first by finding F-212, the others with question Z. |
 | **The component** (form). Author 1 keeps a flag for the path and a mark with three values for each item. Author 2 keeps the debt, what argument 0 holds, and for each item whether it is possibly and whether it is certainly the uninitialized `this`, and whether it is the result of `ldarg.0`. | The debt, and two flags for each item. What argument 0 holds is not kept: the rule of `starg` lets nothing replace an uninitialized `this` there (F-108). |
 | **Whether two components can be compared** (form). Author 2's component holds a function over all places of storage, so it has no test of equality; author 1's has one. | The reconciled component has one, as following a method needs. |
-| **What `throw` and `endfinally` clear from the stack** (not a difference of reading). Author 1 counts as operands only what the instruction uses; author 2 inspects every item that the instruction is given as taking. | The two counts that a judgment is given are defined by the stack that a rule passes on, and these instructions pass none on. [`Codicil/Method/Tracked.lean`](../../Codicil/Method/Tracked.lean) now says that the counts have no meaning there. With no condition in the tree, nothing reads them there. |
+| **What `throw` and `endfinally` clear from the stack** (not a difference of reading). Author 1 counts as operands only what the instruction uses; author 2 inspects every item that the instruction is given as taking. | The two counts that a judgment is given are defined by the stack that a rule passes on, and these instructions pass none on. [`Codicil/Method/Tracked.lean`](../../Codicil/Method/Tracked.lean) now says that the counts have no meaning there. The function of the tree still uses them, and for these instructions its result goes to no instruction, so they affect no frame. |
 | **The condition of §III.3.19 as one clause or two** (form). | No clause: the condition is the rule's. |
 | **How the effect of an instruction is presented** (form). Author 1 has a line for each part; author 2 one line with 54 sources. | A line for each part: the load of argument 0, the copy by `dup`, the initializing call. |
 | **Which exception leaves `this` uninitialized** (form). Author 2 has a finding of its own; author 1 answers within its finding on handlers. Their answers agree. | Two findings, F-337 and F-338. |
@@ -517,8 +540,8 @@ Two consequences that neither author recorded are now in those findings.
 
 - **By the kernel.** Each of the four trees has each of its clauses once and no other;
   every clause has a source; every finding of the module is cited by some clause or says
-  why none cites it; no clause is a condition (`noCondition`). Each named definition's
-  two forms are proved to agree. Whether each clause cites every finding that it depends
+  why none cites it; no clause is a condition (`noCondition`). Each named definition that
+  is more than a lookup is written in two forms, which are proved to agree. Whether each clause cites every finding that it depends
   on is not something the kernel checks. That was for the reader below, who found one
   such citation missing.
 - **Proved of what is kept**
@@ -527,8 +550,9 @@ Two consequences that neither author recorded are now in those findings.
   associative, and a component combined with itself is itself; so it meets the three
   conditions under which following a method settles (`carry_settles`). The clause of the
   judgment on control flow that combines two components never fails for it
-  (`arrival_combine`). Where no constructor is owed, no value is marked as an
-  uninitialized `this`, in every component that the trees can produce. And nothing gets
+  (`arrival_combine`). From the entry of a method on, the four operations keep it true
+  that where no constructor is owed, no value is marked as an uninitialized `this`. And
+  nothing gets
   easier as paths meet: for two components of one depth of which the second is what the
   first becomes by meeting others, an instruction and an entry to a handler keep that
   order, a fact that says "this is an uninitialized `this`" or "a constructor is owed"
@@ -537,16 +561,22 @@ Two consequences that neither author recorded are now in those findings.
 - **Quotations.** A script compared every quotation of five words or more in the two
   files that quote the standard with the text copies of the standard and of the augments
   document: 49 quotations, all found.
-- **Whole methods.** The methods of this page are among the examples
+- **Whole methods.** Five methods of this page are among the examples
   ([`Codicil/Method/Marks/Examples.lean`](../../Codicil/Method/Marks/Examples.lean)):
-  the three of question Y, the method of Part 3 whose verdict depends on the order under
-  author 1's condition, the finally handler that stores to argument 0, and others. Each
-  is followed with the judgment on control flow and a rule made up for the examples,
-  which refuses a `ret` while a constructor is owed, a `stloc` of an uninitialized
-  `this`, and a `starg` to argument 0 while it holds one, and nothing else. Where this
-  page says "accepted", the example shows it in every order of the visits. That rule is
-  not the rules of the instructions, so these examples show what the judgment keeps, and
-  not a verdict of the library on a method.
+  the three of question Y and the two of Part 3. Each is followed with the judgment on
+  control flow and a rule made up for the examples, which refuses a `ret` while a
+  constructor is owed, a `stloc` of an uninitialized `this`, and a `starg` to argument 0
+  while it holds one, and nothing else. For the three of question Y and the first of
+  Part 3 the examples prove *accepted in every order* in the sense of
+  [`Codicil/Method/Whole.lean`](../../Codicil/Method/Whole.lean): some order of the
+  visits ends with frames kept, and none is stopped. For the second of Part 3 they show
+  that following is stopped at the store. That rule is not the rules of the
+  instructions, and it has none of the conditions of either draft. So these examples
+  show what the reconciled judgment keeps. They are not a verdict of the library on a
+  method, and what this page says a draft does with a method was worked by hand. The
+  methods of questions Z and AA are not among the examples: the made-up rule has no
+  condition on pointers or on virtual calls. For AA an example gives the fact that the
+  rule of `call` would read.
 - **Changes that the examples and theorems must notice.** The writer of the module made
   144 changes, one at a time, to the named functions, the trees and the carry. 143 are
   noticed by an example. The other exchanges the two components that meet, which no
@@ -578,9 +608,9 @@ What it found, all folded:
   neither mark to what `ldloc` or `isinst` puts. That is the working choice of F-331,
   which only the clause on `dup` cited.
 - **One example of another reading was badly chosen.** F-333 named a method that the
-  other reading accepts on each path, and that is stopped in one order of the visits, so
-  that it is not accepted in every order. It now has the method of two paths that each
-  construct `this`.
+  other reading accepts once its two paths have met, and that is stopped when the path
+  which carries the other object is followed first, so that it is not accepted in every
+  order. It now has the method of two paths that each construct `this`.
 - **What "a constructor is owed" means was said too narrowly.** It can be owed although
   each path, taken alone, has called a constructor on `this`: the call counts on neither
   once the paths have met. The texts now say so.
@@ -589,8 +619,39 @@ What it found, all folded:
 - **One mnemonic did not exist**, `starg.0`, in a comment and in the lead's own texts.
 - Four comments on examples said other than the example shows.
 
-A read by another reader shows what that reader looked at, and not that the reading of
-the standard is right.
+After those corrections, two more reads were made by readers of the same kind: one of
+this page and the other pages that give an account of the judgment, and one of the
+registry, the generator of the pages, the sentences that the findings of the rules
+gained, and the corrections themselves. Four and five faults were planted, and all nine
+were found. Neither read found a fault in a function, a theorem or a check of the
+registry. What they found, all folded:
+
+- **This page and finding F-290 named the wrong visit.** In the method of Part 3 it is
+  the second call, and not the load before it, that has to be visited before what the
+  other path brings has reached it.
+- **The generated page said that an acceptance by a rule rests on this judgment's
+  findings.** The library does not carry them to the rules yet. The page now says only
+  that a reading of each would reject more.
+- **The summary said that the rules test every condition of the drafts.** Part 2 itself
+  lists four that no rule tests.
+- **The agreements said that the uninitialized `this` may be used for one thing "and
+  nothing else",** against Part 3 and against the initializing call itself.
+- **Question Z showed one of the three other readings** that its finding records, did
+  not say that its third method needs both exemptions to fail, and leaned on a sentence
+  about the lifetimes of addresses that does not bear on the uses of a byref parameter.
+  The question now names all three readings, and the recommendation says that it is a
+  choice of what the library states, and not a reading under which the passages ask
+  nothing.
+- **The account of what was checked claimed more examples than there are,** and "every
+  order" without saying what that means here. It now names the five methods.
+- **Smaller things:** what is kept under each option of question Y; what "owed" means,
+  said before the question and not after; to which instances the condition of question
+  AA applies; two sentences on what is proved; and the description of a field that the
+  rule of `ret` reads, which still had the old words.
+
+The corrections that came of the last two reads have been read by the lead only. A read
+by another reader shows what that reader looked at, and not that the reading of the
+standard is right.
 
 ## What is argued and not proved
 
@@ -598,9 +659,14 @@ the standard is right.
   It was worked out by hand when the drafts were compared; only the reconciled judgment's
   is proved.
 - That with what this judgment keeps, neither point of question X of the batch
-  `method-flow` is separated, and that the other readings of findings F-313 and F-318
-  change a verdict or do not, as those findings now say. The part about what an entry to
-  a handler keeps is proved; that the arrivals are otherwise the same is argued.
+  `method-flow` is separated. Two things in the argument are proved of the functions:
+  an entry to a handler keeps what is owed, and a `leave` does not change it. That no
+  instruction within a filter can start a debt follows from the function for an
+  instruction. The conclusion, that neither change of the arrivals changes a verdict, is
+  argued by hand.
+- That under the reading of finding F-318 by which an `endfinally` causes arrivals of
+  its own, the method that the finding gives is refused. The library has no such
+  arrival to run.
 - That the fourteen families whose rules read no fact about `this` cannot be given an
   uninitialized `this` (Part 2).
 - That the facts move the right way for the rules: the laws prove which way each fact

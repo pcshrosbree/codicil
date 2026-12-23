@@ -703,8 +703,9 @@ frame holds: in a constructor, whether another constructor has still to be calle
 `this`, and for each value on the stack whether it is that uninitialized `this` and
 whether it is the result of `ldarg.0`. Each draft also stated conditions on what it
 kept. The reconciled judgment states none: the rules of the instructions already test
-those conditions, each with its finding, and the judgment gives what they read, as named
-functions. An assistant, an AI model that the lead directed, wrote the reconciled module
+the conditions that are kept under the working choices, each with its finding, and the
+judgment gives what they read, as named functions. The differences page says what became
+of each condition of a draft. An assistant, an AI model that the lead directed, wrote the reconciled module
 to the lead's decisions on each difference, with its proofs and examples; the lead read
 it and wrote the pages. Three questions of reading are put to the maintainer (Y, Z and
 AA), with a note on three points where both authors read otherwise than a rule that is

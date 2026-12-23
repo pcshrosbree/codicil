@@ -851,11 +851,15 @@ def judgmentPage (data j : Json) : String := Id.run do
       acceptance rests on those marked, which have a reading that would reject more.\n\n"
   else
     md := md ++ "No clause of it fails, so that a verdict can rest on them only through a rule of an \
-      instruction that reads what is kept. An acceptance by such a rule rests on those marked, which \
-      have a reading that would reject more.\n\n"
+      instruction that reads what is kept. Those marked have a reading that would reject more. The \
+      library does not yet carry them to the acceptance of an instruction: the module that joins \
+      what is kept to the rules is not written.\n\n"
   for id in SS j "findings" do
     let fi := lookup (A data "findings") id
-    let mark := if B fi "couldReject" then " (an acceptance rests on it)" else ""
+    let mark :=
+      if B fi "couldReject" then
+        if conditions then " (an acceptance rests on it)" else " (a reading of it would reject more)"
+      else ""
     md := md ++ s!"- {findingLink 1 id}{mark}: {S fi "workingChoice"}\n"
   return md
 

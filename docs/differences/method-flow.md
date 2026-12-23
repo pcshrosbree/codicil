@@ -526,15 +526,16 @@ method separates the readings.
 **Since then.** The batch [`method-marks`](method-marks.md) is reconciled, and says what
 the component holds: whether a constructor has still to be called on `this`, and two
 flags for each value on the stack. With that component neither point is separated either,
-as far as is argued. For (ii), a filter or a handler is entered with what is owed in the
-frame from which control enters and with new flags, and a `leave` does not change what
+as far as is argued. A filter or a handler is entered with what is owed in the frame
+from which control enters, and with new flags. For (ii), a `leave` does not change what
 is owed (`owed_after` in
 [`Codicil/Method/Marks/Laws.lean`](../../Codicil/Method/Marks/Laws.lean)); so the arrival
 from the `leave` brings what the arrival through the exception mechanism has brought.
-For (i), an instruction can end what is owed and cannot start it, so a frame within a
-filter owes no more than the frame from which the filter was entered, which has already
-arrived at the outer handlers. The first is proved of the functions, and that the
-arrivals are otherwise the same is argued, as before. One of the six further readings
+For (i), an instruction within a filter can end what is owed and cannot start it. So a
+further arrival from within the filter brings no debt that the outer handlers have not
+received already from the instruction that entered the filter. Those two facts about the
+functions are proved or plain from their definitions. The conclusion, that neither
+change of the arrivals changes a verdict, is argued by hand. One of the six further readings
 does change a verdict with this component: an `endfinally` that causes arrivals of its
 own (finding F-318 has the method).
 
