@@ -4,9 +4,11 @@
 > control and the evaluation stack, beyond what it asks of each instruction. They agree on
 > most of it: the conditions on the exception table, how handlers are entered, that an
 > instruction is checked again when the state kept for it changes, and that a method is
-> accepted only if following it succeeds in every order. They differ on five questions of
-> reading, put to the maintainer below as questions T to X. The library follows a working
-> choice on each meanwhile. One consequence on which they agree is set out for the
+> accepted only if following it succeeds in every order. Five questions are put to the
+> maintainer below, T to X. On T, U and V the drafts give different answers. On W they give
+> the same answer to a question that the standard leaves open. On X their arrivals differ,
+> though with the stack alone no method is argued to separate them. The library follows a
+> working choice on each meanwhile. One consequence on which they agree is set out for the
 > maintainer too: no method with a tiny header is verifiable. The judgment is stated as
 > four clause trees, with 38 clauses and 24 findings. How the trees are put together to
 > follow a method is not part of this batch.*
@@ -86,16 +88,18 @@ which readings to adopt.
 - **Where a path may end.** Restriction 6 of §I.12.4 names `ret`, `throw`, `jmp` and a
   call after `tail.`. Both authors read its list as not complete: a path may also end at
   `rethrow` (F-222), `endfilter` or `endfinally` (F-312).
-- **Arrivals at handlers.** Every instruction in a protected block causes an arrival at
-  each entry that covers it, from the frame before the instruction, whether or not the
-  instruction can throw and whether or not an earlier entry would catch first (F-313). A
+- **Arrivals at handlers.** An instruction that control reaches in a protected block, and
+  that is not within a filter, causes an arrival at each entry that covers it, from the
+  frame before the instruction, whether or not the instruction can throw and whether or
+  not an earlier entry would catch first (F-313). For an instruction within a filter the
+  drafts differ (question X). A
   filter and a filtered handler are entered with one `System.Object`, a finally or fault
   handler with an empty stack. A filtered handler is reached from the `endfilter` of its
   filter. An `endfinally` causes no arrival of its own.
 - **Where control arrives.** The stack is no deeper than the maximum stack of the
   header, and the object at the entry of a handler counts. A difference of depth where
-  paths meet is invalid. Slots that do not merge by §III.1.8.1.3 make the method
-  unverifiable. The first frame to arrive is kept as it is.
+  paths meet is invalid. Slots that do not merge by §III.1.8.1.3 make an otherwise valid
+  method unverifiable. The first frame to arrive is kept as it is.
 - **Following a method.** An instruction is checked again when the frame kept for it
   changes (F-327). Since the standard names no order and the merge depends on it, a
   method is accepted only if following it succeeds in every order (F-328, question W
@@ -165,8 +169,8 @@ and the method is invalid.
 |---|---|---|---|
 | `ret`, then `nop` at the end of the block | invalid | accepted | invalid |
 | `ret`, then a branch to no instruction | invalid | accepted | accepted |
-| `ret`, then `tail.` `call` not followed by `ret` | invalid | accepted | accepted |
-| A method whose only fault besides is unverifiable | can be invalid | unverifiable | can be invalid |
+| `ret`, then `tail.` `call`, then `throw` | invalid | accepted | accepted |
+| `ldarg.0`, `stloc.0`, then a final `nop`, where the store is of an `int64` to an `int32` variable | invalid | unverifiable | invalid |
 | What the judgment needs | a tree checked at every instruction | nothing more | the same tree, with three conditions |
 
 **The text each rests on.** Option 1 rests on the sentences of §III.1.7.6 and §III.2.4,
@@ -184,8 +188,9 @@ in both drafts, and the standard states validity of instructions and of the file
 verification of paths.
 
 **In the library meanwhile.** Option 1. The six conditions are the clauses of the tree
-`lexical`, which is checked at every instruction. Each cites F-310, which records the
-other two readings.
+`lexical`, which is checked at every instruction. Each cites F-310, which records options
+2 and 3 and one reading more, which neither author takes: that unreached code is followed
+too, from an empty stack, and obeys every condition. That reading rejects more.
 
 ### Question U. Where paths meet, is it invalid for two slots of the stack to be of different kinds? (finding F-324)
 
@@ -228,6 +233,10 @@ was stored first. For author 2 it is invalid. With an `int64` in place of the
 1. The kinds must be the same, as a condition of validity, and the merge then decides
    verifiability. This is author 2's reading.
 2. Only the depth is a condition of validity. This is author 1's reading.
+
+F-324 records two readings more, which neither author takes: that the two slots must have
+the same type, so that no merge changes a type, which rejects more; and that a failure of
+the merge makes the method invalid too, which changes a verdict only.
 
 **What each changes.**
 
@@ -289,13 +298,24 @@ variable in place of the `throw`, author 1 accepts and author 2 does not.
 
 **The options,** for what the token may name:
 
-1. An object type, or a value type that can be boxed. This is author 2's reading.
-2. Those, and an interface.
-3. Those, and a generic parameter, which is then received in its boxed form.
+1. An object type, or a value type that can be boxed. This is author 2's reading. An
+   object type is a class, a delegate type, an array type or a boxed type, and an
+   interface is not one (§I.8.9, a note: "Array types, explicitly defined object types,
+   and boxed types are object types.").
+2. The types of option 1, and interfaces.
+3. The types of option 1, and generic parameters, each received in its boxed form.
+   Interfaces stay excluded.
 4. Any type that the token names. This is what author 1's draft does.
 
 And for what the handler receives where the token names a value type: (a) its boxed
 form, author 2's reading; (b) the value type itself, author 1's.
+
+The findings record three readings more, which neither author takes. For the token: only
+a named class, so neither a value type nor an array type; or only a type that a TypeDef or
+TypeRef token names, so no instantiated generic class. Both reject more. For what the
+handler receives: `System.Object` whatever the token names. That rejects a handler that
+uses the object as the class named, and accepts one in which the object meets, on another
+path, a value of an interface that the class does not implement.
 
 **What each changes.**
 
@@ -355,8 +375,13 @@ succeeds" as the other reading.
   reading of question 1 (finding F-028).
 - Where both orders succeed, the order can decide which state is stored
   (`Orders.order_decides_result`).
-- For class types alone the order decides neither, under the conditions of
-  `classes_orders_agree`.
+- A case in which the order of the last two of three arrivals decides nothing
+  (`classes_orders_agree`): every slot of the three states holds a class type whose base
+  classes are class types up to `System.Object`, in a program in which everything a type
+  is declared to implement is an interface type. If the merges succeed in one order, they
+  succeed with the last two arrivals exchanged, and each slot of either result is
+  verifier-assignable-to the same slot of the other. The other orders of three arrivals
+  are not treated.
 
 **The options.**
 
@@ -367,19 +392,31 @@ succeeds" as the other reading.
    leaves unchanged, whether or not the algorithm finds it.
 4. If it succeeds in one fixed order, which the library would have to choose.
 
-**What each changes.** Option 1 accepts the fewest methods and option 3 the most that
-the scheme of [`Codicil/Method/Follow.lean`](../../Codicil/Method/Follow.lean) can
-justify: where arrivals settle, every order that succeeds leaves such a map
-(`runs_stable`), so a method accepted under option 2 is accepted under option 3. The
-converse needs arrivals to be monotone (`runs_not_stopped`), which this merge is not.
-Under option 1 a verdict does not depend on an implementation's order; under option 2
-or 4 two conforming implementations can disagree on a method, or the library must fix
-what the standard does not. Under option 3 the judgment is no longer that of an
-algorithm, and a checker of a supplied map decides it.
+**What each changes.** Option 1 accepts the fewest methods: a method that it accepts is
+accepted under options 2 and 4. How option 3 stands to the others depends on a condition
+that the scheme of [`Codicil/Method/Follow.lean`](../../Codicil/Method/Follow.lean) calls
+*settling*: an arrival that has been taken in changes nothing if it comes again, and
+still changes nothing after another arrival has been taken in. Where arrivals settle, a
+successful run in any order leaves a map that every arrival leaves unchanged
+(`runs_stable`), so a method accepted under option 2 is accepted under option 3. That the
+arrivals of this judgment settle is not proved yet. The scheme also proves, under a second
+condition, which compares what instructions and arrivals do at smaller and larger frames,
+that a method with such a map is never stopped when it is followed (`runs_not_stopped`).
+It does not prove that following ends, and this merge is not known to meet that second
+condition.
 
-**The text each rests on.** Option 1 rests on "all possible control flow paths", on the
-algorithm being a minimum for all implementations, and on the standard giving no order,
-so that a method verifiable for one implementation should be so for all. Option 2 rests
+Under option 1 an implementation that follows the algorithm in any order accepts every
+verifiable method. Under option 2 an implementation that follows one order can reject a
+verifiable method, so it would have to try the others. Under option 4 the library must
+fix an order that the standard does not give. Under option 3 the judgment is no longer
+that of an algorithm: the scheme's checker decides whether a map that is supplied is
+stable, and whether one exists is a further question.
+
+**The text each rests on.** Option 1 rests on the algorithm being "a minimum level for
+all compliant implementations" and on the standard giving no order: a method that every
+implementation must accept has to succeed whichever order an implementation follows. The
+words "all possible control flow paths" speak of paths, and not of the order in which
+they are followed. Option 2 rests
 on the same silence, read as leaving the order to the implementation. Option 3 rests on
 "ensure that a valid stack state exists for every reachable CIL instruction". Against
 it, §III.1.8.1.3 says that the algorithm "shall fail" where a merge fails. Option 4 has
@@ -421,15 +458,26 @@ exception mechanism?
   filter or not; (ii) no arrival from the `leave` itself: the handler is reached through
   the exception mechanism, from the state before the `leave`.
 
-**What separates them.** Nothing, in a judgment that keeps only the stack: the stack
-with which a handler is entered does not depend on where control came from, and in both
-cases each draft already has an arrival at the same handler from another instruction.
-This is argued and not proved. The two differ in what the judgment carries besides the
-stack, which a later batch is to state: for example, whether `this` has been initialized
-in a constructor when the handler is entered.
+**What separates them.** No verdict, in a judgment that keeps only the stack. For (i),
+the instruction that brought control into the inner protected block, and so to its
+filter, lies in the outer protected block too, and has already caused an arrival at the
+outer entry. For (ii), the `leave` itself lies in the protected block, and has already
+caused an arrival at the finally handler through the exception mechanism. The further
+arrivals bring the same stacks as those already made. This is argued and not proved. The
+lists of arrivals do differ, and so does what the judgment carries besides the stack,
+which a later batch is to state: for example, whether `this` has been initialized in a
+constructor when the handler is entered. Through that component author 2's reading of (i)
+can reject more, and author 2's reading of (ii) can accept more.
 
 **The options.** For (i): no arrival (author 1), or an arrival (author 2). For (ii): an
 arrival from the `leave` (author 1), or none (author 2).
+
+The two findings record six readings more, which neither author takes: that only an
+instruction that can throw causes such arrivals; that a handler which an earlier entry
+always takes first is not reached; that the frame after the instruction arrives as well;
+that every filter and handler of the table is entered, reached or not; that an
+`endfinally` causes arrivals of its own; and that the target of a `leave` is reached only
+if each finally handler between can complete.
 
 **The text each rests on.** For (i), "it is intercepted" says that the exception does
 not leave the filter, and the search continues for the exception that the filter was
@@ -457,17 +505,17 @@ So under the working choice **no method with a tiny header is verifiable**, thou
 no local variable that could be read before it is assigned. Both authors say so. Neither
 puts it to the maintainer as a question, and their working choices agree, so it is not a
 question of this page. It is set out here because of what it would mean for a comparison
-with implementations: a compiler gives a small method without local variables a tiny
-header as a matter of course.
+with implementations: the format allows a tiny header to a method that has no local
+variables, and such a method reads none.
 
 F-309 records four other readings, each of which accepts more: only a method that has
 local variables or allocates local memory is bound; a method with a tiny header is
 exempt; only an instruction that accesses a local variable is unverifiable, and not the
 method; or a proof that every variable is assigned before it is read may stand in for
-the flag. The last is the reading that question S of
-[the batch `ldloc`](ldloc.md) puts to the maintainer for a single load (finding F-006).
-A ruling on question S that speaks of the flag would do well to say which methods it
-binds.
+the flag. The last is option 3 of question S of [the batch `ldloc`](ldloc.md). Option 2
+of that question lets a proof serve at a single load (finding F-006) and still asks the
+method for the flag. A ruling on question S that speaks of the flag would do well to say
+which methods it binds.
 
 ## Part 3. A difference of scope: the file format of a method body is left out
 
@@ -484,8 +532,9 @@ out.** The [charter](../../CHARTER.md) gives the checker decoded input ("It is n
 metadata validator or a file parser"), and the same was decided for the file format of
 an exception clause when the shared definitions were reconciled
 ([`DIFFERENCES.md`](../../DIFFERENCES.md)). What is given about a method (`Given` in
-[`Codicil/Method/Frame.lean`](../../Codicil/Method/Frame.lean)) has no address in the
-file, no flag bit and no width of a field, and no clause reads one. The drafts' clauses
+[`Codicil/Method/Frame.lean`](../../Codicil/Method/Frame.lean)) has the maximum stack and
+the localsinit flag as decoded values. It has no raw header, no address in the file and
+no width of a field, and no clause reads one. The drafts' clauses
 on the encoding are kept as conditions on the input, each with its passage, in
 [`docs/shared-conditions.md`](../shared-conditions.md), section 2.3. This is a decision
 that the charter covers, and not a question.
@@ -520,17 +569,19 @@ address, and an example shows it.
   reading with a method that separates the two: `br 3; pop; ret; ldnull; br 1`, where
   the last branch brings a null to an instruction that follows a `br` and that no
   earlier instruction names. Two questions inside the restriction are new: whether it
-  binds the first instruction of a filter or a handler, which is entered with an object
-  on the stack (F-322; the working choice is that it does not), and which instructions
+  binds the first instruction of a filter or a handler, of which a filter, a catch handler
+  and a filtered handler are entered with an object on the stack (F-322; the working
+  choice is that it does not), and which instructions
   its list means and what an "earlier" branch is (F-323).
 - **The verdict of a target that is no instruction** is F-200, with the same answer in
   both drafts: invalid.
 - **That `leave`, `endfilter` and `endfinally` do not fall through** is F-217, and that a
   call with the `tail.` prefix falls through to its `ret` is F-277.
 - **That `rethrow` may end a path** is F-222.
-- **Initializer calls and the localsinit flag** (author 2's F-403) are F-114, a question
-  of the rules that read a local variable. The clause `localsInit` does not cite it: no
-  reading of it changes whether the method must have the flag.
+- **Initializer calls and the localsinit flag** (author 2's F-403) are F-114, and whether
+  a proof of assignment serves at a load is F-006. Both are questions of the rules that
+  read a local variable. The clause `localsInit` cites neither: no reading of either
+  changes whether the method must have the flag, which is F-309.
 
 Sixteen findings of the shared definitions and of the branches said that no clause cited
 them because the judgment on a whole method was not written. Clauses of the judgment now
@@ -586,11 +637,15 @@ None of these is carried into the library.
 ## What was checked, and how
 
 - **By the kernel.** Each of the four trees has each of its clauses once and no other;
-  every clause has a source; every finding that a clause depends on is cited, and no
-  clause cites a finding one of whose readings has an effect that is not established; no
+  every clause has a source; every finding on a list that the module gives is cited by
+  some clause or says why none cites it, and no clause cites a finding one of whose
+  readings has an effect that is not established; no
   condition of validity stands below a condition of verification (`crossVerdict`); which
   conditions are of verification only is a theorem (`verdicts`: `localsInit`, `merge` and
-  `combine`). Each definition's two forms are proved to agree.
+  `combine`). Each definition's two forms are proved to agree; for a list of arrivals the
+  proof is about which arrivals are in the list, and not about their order or number.
+  Whether each clause cites every finding that it depends on is not something the kernel
+  checks. That was for the readers below, and they found one such citation missing.
 - **Quotations.** A script compared every quotation of five words or more in the four
   files with the text copy of the standard and the augments document: 169 quotations,
   one not found by the script, the sentence of §I.12.4.2 on exception objects, which
@@ -602,7 +657,7 @@ None of these is carried into the library.
   notices, and three change nothing that is computed. These changes are the writer's own
   and show that the examples can fail, not that the reading is right.
 
-## Two independent reads
+## Four independent reads
 
 Two readers, who took no part in writing the judgment, each read the four files against
 one another: the text of each clause, the line of the tree that tests it, the definition
@@ -621,21 +676,21 @@ What they found, all folded:
 - **A citation was missing.** The clause `throughExceptions` sends an instruction of a
   protected block to the filter of a filtered entry, and not to its handler. That is the
   working choice of F-317, which only the clause on `endfilter` cited.
-- **A citation said too much.** The clause `localsInit` cited F-114, on what the flag
-  does for a local variable of value type. No reading of that finding changes the clause.
+- **Two citations said too much.** The clause `localsInit` cited F-114, on what the flag
+  does for a local variable of value type, and F-006, on a proof of assignment at a load.
+  No reading of either changes the clause.
 - **One effect was wrong.** F-315's reading that the exception object has a more exact
   type was recorded as accepting more. It also rejects: with the more exact class, the
   object no longer merges with a value of an interface that the class does not implement.
-  The reading of F-314 that a catch handler receives `System.Object` has the same second
-  direction, which its text now gives.
+  The reading of F-314 that a catch handler receives `System.Object` goes both ways too,
+  and its text now says so.
 - **Four texts claimed more than is so.** That an `endfinally` "causes no arrival": it
   causes none of its own, and in a protected block it causes those of any instruction
   there. That under one reading of F-312 "every method with a filter is invalid": only
   one in which a path reaches the `endfilter`. That one reading of F-316 rejects "every
   method with a fault handler" under a maximum stack of 0: only one in which control
   reaches the handler. And that the reading of F-328 which asks only for stable states
-  accepts more, without saying that this needs a component of the frame to combine with
-  itself.
+  accepts more, without saying that this holds where arrivals settle.
 - **What the trees take as given was not said:** that they are asked of an address where
   an instruction starts, with the instruction decoded there. The header of the module now
   says it.
@@ -643,15 +698,38 @@ What they found, all folded:
   reference and generic parameters, which the definition treats alike.
 - Three comments on examples said more, or other, than the example shows.
 
-The fold has been read by the lead only. A read by another reader shows what that reader
-looked at, and not that the reading of the standard is right.
+After those corrections, two more reads were made: one of this page and the other pages
+that give an account of the judgment, and one of the registry, the generator of the pages
+and the corrections themselves. Four and five faults were planted, and all nine were
+found. What those reads found, all folded:
+
+- **This page said of question W what the scheme does not prove.** It called one theorem
+  the converse of another, and said that a checker decides whether a stable map exists.
+  The account under question W is rewritten.
+- **The opening said that the drafts differ on five questions.** On W they agree, and on
+  X no verdict separates them.
+- **The questions did not show every reading that the findings record.** Each now names
+  the others.
+- **Two claims had to go.** One was about what compilers do, which this project does not
+  use as evidence. The other, listed as argued and not proved, was that `int32` with
+  `native int` is the only pair of different kinds that merge: in the library's own type
+  of programs, a generic parameter constrained to `int32` gives another.
+- **The header of the module** said that the address after an instruction is the start of
+  another. The last instruction ends at the end of the block.
+
+The corrections that came of the last two reads have been read by the lead only. A read
+by another reader shows what that reader looked at, and not that the reading of the
+standard is right.
 
 ## What is argued and not proved
 
 - That with the stack alone no method separates the two readings of question X, on
   either half.
 - That the one clause on the instruction block accepts the same blocks as author 2's
-  three.
+  three. This is the lead's comparison of the two drafts, and the library does not state
+  it.
 - That in `codeComplete` the test that a start lies within the block follows from the
-  others.
-- That `int32` with `native int` is the only pair of different kinds that merge.
+  others. The argument: there are finitely many starts, and each instruction ends at a
+  higher address than it begins, at another start or at the end of the block. So the
+  instruction at the highest start ends at the end of the block, and every start lies
+  below that.

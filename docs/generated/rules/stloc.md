@@ -62,7 +62,7 @@ Points raised against this rule that are not settled. Each is to be taken up whe
 
 ## Findings
 
-A finding is an open question about how to read the sources. The clauses of this rule cite these findings. A rejection rests on the findings of the clauses that failed. An acceptance rests on those marked, which have a reading that would reject more.
+A finding records a question about how to read the sources, with the reading used meanwhile and, where the maintainer has ruled, the ruling. The clauses of this rule cite these findings. A rejection rests on the findings of the clauses that failed. An acceptance rests on those marked, which have a reading that would reject more.
 
 - [F-110](../by-finding.md#f-110): Storing an uninitialized this to an argument or a local variable is outside the operations §III.1.8.1.4 allows, and is unverifiable.
 - [F-111](../by-finding.md#f-111) (an acceptance rests on it): Storing a byref or a typed reference within the method's own frame is allowed. The restriction is on what is done with the pointer in the end: passing it on or using what it points to.

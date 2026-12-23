@@ -49,7 +49,7 @@ Points raised against this rule that are not settled. Each is to be taken up whe
 
 ## Findings
 
-A finding is an open question about how to read the sources. The clauses of this rule cite these findings. A rejection rests on the findings of the clauses that failed. An acceptance rests on those marked, which have a reading that would reject more.
+A finding records a question about how to read the sources, with the reading used meanwhile and, where the maintainer has ruled, the ruling. The clauses of this rule cite these findings. A rejection rests on the findings of the clauses that failed. An acceptance rests on those marked, which have a reading that would reject more.
 
 - [F-074](../by-finding.md#f-074): No: only a catch handler (a typed handler) satisfies the rule; a rethrow within a filtered handler and no catch handler is invalid.
 - [F-080](../by-finding.md#f-080): Invalid. Each sentence stands beside a Correctness paragraph that asks correct CIL to obey the restriction, and the operation of a sequence that does not meet the correctness requirements is unspecified (§III.1.8); “undefined” says no more than that.

@@ -107,7 +107,7 @@ Points raised against this rule that are not settled. Each is to be taken up whe
 
 ## Findings
 
-A finding is an open question about how to read the sources. The clauses of this rule cite these findings. A rejection rests on the findings of the clauses that failed. An acceptance rests on those marked, which have a reading that would reject more.
+A finding records a question about how to read the sources, with the reading used meanwhile and, where the maintainer has ruled, the ruling. The clauses of this rule cite these findings. A rejection rests on the findings of the clauses that failed. An acceptance rests on those marked, which have a reading that would reject more.
 
 - [F-165](../by-finding.md#f-165): Invalid. That is two decisions. The first is to reject the instruction and not to accept it: the text gives no ground to choose, and by convention C-3 the reading that accepts less is taken. The second is that the rejection is invalid and not unverifiable. C-3 does not decide that. It rests on the words "shall not be instantiated" of §II.10.1.4 and §II.11, which say nothing of verification. The maintainer has not ruled.
 - [F-169](../by-finding.md#f-169) (an acceptance rests on it): One that T has: function is a virtual instance method, and the target is verifier-assignable-to its this signature (item 6). Nothing more is tested. Author 2 takes two facts as input. The second, that the target is an instance of the class, can be false where item 6 holds: a null target is the case. Whether it can be false for another target, and whether the first, that the method is on the type of the target, can be false there at all, could not be settled.

@@ -50,7 +50,7 @@ Points raised against this rule that are not settled. Each is to be taken up whe
 
 ## Findings
 
-A finding is an open question about how to read the sources. The clauses of this rule cite these findings. A rejection rests on the findings of the clauses that failed. An acceptance rests on those marked, which have a reading that would reject more.
+A finding records a question about how to read the sources, with the reading used meanwhile and, where the maintainer has ruled, the ruling. The clauses of this rule cite these findings. A rejection rests on the findings of the clauses that failed. An acceptance rests on those marked, which have a reading that would reject more.
 
 - [F-006](../by-finding.md#f-006): The flag must be set. Without localsinit, ldloc and ldloca are unverifiable, and no definite-assignment analysis is made. §III.1.8.1 says that the algorithm it specifies "creates a minimum level for all compliant implementations of the CLI", and that an implementation "might also run other programs provided it is able to show they do not violate memory safety". The words "(where the CLI performs definite-assignment analysis)" are read as naming an extension of that kind, which a CLI may make and which is not part of the portable rule.
 - [F-114](../by-finding.md#f-114) (an acceptance rests on it): The localsinit flag suffices for a local variable of value type too. With localsinit set, ldloca of a local variable of any type loads the address of an initialized value. The same holds for a load: with localsinit set, ldloc of a local variable of value type loads an initialized value, where the other reading makes the load unverifiable until the method has initialized the variable.

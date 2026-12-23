@@ -30,8 +30,11 @@ the input too.
 are for an address `pc` that is among the instruction starts, with `i` the instruction that
 `Given.decoded` gives there; nothing checks that the two belong together. What `Given.decoded` gives
 at an address where no instruction starts is the input's. Two clauses look an instruction up at
-another address, the one after the instruction and the targets of its operand, and where the clauses
-`codeComplete` and `targetsBegin` hold, those are starts. Whether a prefix may stand before an
+another address: `noTailTarget` at the targets of the operand, which are starts where the clause
+`targetsBegin` holds, and `tailThenRet` at the address after the instruction. Where the clause
+`codeComplete` holds, that address is a start or the end of the block. That `Given.decoded` gives no
+instruction at the end of the block is a condition on the input; a call there is rejected in any
+case, by the clause `insideMethod`, since a call can fall through. Whether a prefix may stand before an
 instruction is a condition of the rule of that instruction, so it is not asked of an instruction
 that no path reaches (F-310).
 
@@ -262,13 +265,13 @@ def Clause.info : Clause → ClauseInfo Cited
             shall have the localsinit bit set, see Partition II (Flags for Method Headers).”)")
         , .text (std .II [25, 4, 4] "sentence 1 (“valid only for the Fat format”) and the table, row \
             CorILMethod_InitLocals")
-        , own .localsInitScope
-        , .finding (.branches (.shared (.ldloc .definiteAssignment))) ]
+        , own .localsInitScope ]
       leftOut := some "The flag of a method with a tiny header is given as not set: such a header has \
-        no flags. So no method with a tiny header is verifiable. Finding F-006 is cited because one \
-        of its readings lets a load be verifiable in a method without the flag, which this clause \
-        does not allow. What the flag does for a local variable of value type, finding F-114, is a \
-        question of the rules that read a local variable, and no reading of it changes this clause." }
+        no flags. So no method with a tiny header is verifiable. Whether a load is verifiable \
+        without the flag where the local variable has been assigned (finding F-006), and what the \
+        flag does for a local variable of value type (finding F-114), are questions of the rules \
+        that read a local variable. No reading of either changes this clause: that a proof of \
+        assignment may stand in for the flag of the method is a reading of finding F-309." }
   | .entry =>
     { kind := defines
       text := "control enters the method at address 0, with an empty stack, and nowhere else"
@@ -753,7 +756,6 @@ theorem findingsCited :
            , .branches (.exceptions .finallyLastInstruction)
            , .branches (.own .targetVerdict), .branches (.own .noPathAfter)
            , .branches (.own .emptyAfterTransfer), .branches (.own .endsWithRethrow)
-           , .branches (.shared (.ldloc .definiteAssignment))
            , .branches (.shared (.types .boxedForm)), .branches (.shared (.types .closestSupertype))
            , .branches (.shared (.types .mergeNotLeast))
            , .branches (.shared (.types .mergeNotComplete))

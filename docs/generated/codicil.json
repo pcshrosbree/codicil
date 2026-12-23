@@ -3690,7 +3690,6 @@
     "F-308",
     "F-033",
     "F-309",
-    "F-006",
     "F-313",
     "F-310",
     "F-200",
@@ -5352,7 +5351,7 @@
    "id": "F-006",
    "couldReject": false,
    "convention": null,
-   "clauses": ["ldloc.init", "ldloca.init", "method-flow.localsInit"],
+   "clauses": ["ldloc.init", "ldloca.init"],
    "about":
    [{"section": "III.3.43",
      "locator": "Verifiability, sentence 1",
@@ -12776,7 +12775,7 @@
    "ruling": null,
    "readings":
    [{"reading":
-     "Both bullets hold of one entry. An entry of the table has a catch handler or a filtered handler and never both, so the search then chooses no entry, and neither kind of handler is checked.",
+     "Both bullets hold of one entry. No entry of the table is both a catch entry and a filtered entry, so the search then chooses no entry, and neither kind of handler is checked.",
      "effect": "acceptsMore"}],
    "pending": null,
    "number": 320,
@@ -13066,7 +13065,7 @@
    [{"reading": "A method is accepted if following it succeeds in some order.",
      "effect": "acceptsMore"},
     {"reading":
-     "A method is accepted if a state can be given to each instruction that control reaches such that every arrival leaves the states as they are, whatever the algorithm does: “ensure that a valid stack state exists for every reachable CIL instruction”. This accepts more where an arrival that brings what is already kept changes nothing. That holds of the stack. Of the open component of a frame it is a condition on what a later judgment defines: if a component did not combine with itself, a method could be followed in every order and have no such states.",
+     "A method is accepted if a state can be given to each instruction that control reaches such that every arrival leaves the states as they are, whatever the algorithm does: “ensure that a valid stack state exists for every reachable CIL instruction”. This accepts more where arrivals settle, in the sense of `Codicil.Method.Follow.Settles`: an arrival that has been taken in changes nothing if it comes again, and still changes nothing after another arrival has been taken in. Following a method that succeeds then leaves such states (`Codicil.Method.Follow.runs_stable`). That the arrivals of this judgment settle is not proved here, and for the open component of a frame it is a condition on what a later judgment defines. Where arrivals do not settle, a method can be followed in every order and have no such states.",
      "effect": "acceptsMore"},
     {"reading": "The order is a fixed one, such as the lowest address first. The text gives none.",
      "effect": "acceptsMore"}],
@@ -43542,12 +43541,11 @@
       "kind": "standard",
       "cite":
       "§II.25.4.4, sentence 1 (“valid only for the Fat format”) and the table, row CorILMethod_InitLocals"}},
-    {"finding": "F-309"},
-    {"finding": "F-006"}],
+    {"finding": "F-309"}],
    "needs": [],
    "line": "test",
    "leftOut":
-   "The flag of a method with a tiny header is given as not set: such a header has no flags. So no method with a tiny header is verifiable. Finding F-006 is cited because one of its readings lets a load be verifiable in a method without the flag, which this clause does not allow. What the flag does for a local variable of value type, finding F-114, is a question of the rules that read a local variable, and no reading of it changes this clause.",
+   "The flag of a method with a tiny header is given as not set: such a header has no flags. So no method with a tiny header is verifiable. Whether a load is verifiable without the flag where the local variable has been assigned (finding F-006), and what the flag does for a local variable of value type (finding F-114), are questions of the rules that read a local variable. No reading of either changes this clause: that a proof of assignment may stand in for the flag of the method is a reading of finding F-309.",
    "lean": ".test Clause.localsInit (g.localsInit = true) <|",
    "kind": "requires",
    "id": "method-flow.localsInit",

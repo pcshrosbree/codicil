@@ -92,7 +92,7 @@ Points raised against this rule that are not settled. Each is to be taken up whe
 
 ## Findings
 
-A finding is an open question about how to read the sources. The clauses of this rule cite these findings. A rejection rests on the findings of the clauses that failed. An acceptance rests on those marked, which have a reading that would reject more.
+A finding records a question about how to read the sources, with the reading used meanwhile and, where the maintainer has ruled, the ruling. The clauses of this rule cite these findings. A rejection rests on the findings of the clauses that failed. An acceptance rests on those marked, which have a reading that would reject more.
 
 - [F-275](../by-finding.md#f-275): No. It stands in no protected block, filter or handler of any kind, as the library's definition for the source of a tail. call has it.
 - [F-276](../by-finding.md#f-276) (an acceptance rests on it): No. The considerations are those of §III.2.4.

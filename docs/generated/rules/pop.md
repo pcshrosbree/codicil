@@ -48,7 +48,7 @@ Points raised against this rule that are not settled. Each is to be taken up whe
 
 ## Findings
 
-A finding is an open question about how to read the sources. The clauses of this rule cite these findings. A rejection rests on the findings of the clauses that failed. An acceptance rests on those marked, which have a reading that would reject more.
+A finding records a question about how to read the sources, with the reading used meanwhile and, where the maintainer has ruled, the ruling. The clauses of this rule cite these findings. A rejection rests on the findings of the clauses that failed. An acceptance rests on those marked, which have a reading that would reject more.
 
 - [F-117](../by-finding.md#f-117): Neither dup nor pop of an uninitialized this is one of the operations §III.1.8.1.4 allows, and both are unverifiable.
 - [F-116](../by-finding.md#f-116): As the text reads, dup, pop, starg and stloc are among the other operations: each of the four instructions is invalid when the value on top of the stack is a controlled-mutability managed pointer.

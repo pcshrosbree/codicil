@@ -39,7 +39,7 @@ Found by following the rule's own references: [`Exceptions.endfinallySource`](..
 
 ## Findings
 
-A finding is an open question about how to read the sources. The clauses of this rule cite these findings. A rejection rests on the findings of the clauses that failed. An acceptance rests on those marked, which have a reading that would reject more.
+A finding records a question about how to read the sources, with the reading used meanwhile and, where the maintainer has ruled, the ruling. The clauses of this rule cite these findings. A rejection rests on the findings of the clauses that failed. An acceptance rests on those marked, which have a reading that would reject more.
 
 - [F-075](../by-finding.md#f-075): A block that encloses the address and whose region lies within the region of every block that encloses the address (a least block under inclusion of regions). Where no such block exists, there is no innermost block and the rule fails.
 - [F-066](../by-finding.md#f-066) (an acceptance rests on it): An address is within a region from the region's start, inclusive, up to its end, exclusive. A region is within another when every address within the first is within the second, so the two may share their start, as the two protected blocks of Example 1 do, or their end, as the inner handler and the outer protected block of that example do.

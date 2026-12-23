@@ -67,7 +67,7 @@ Points raised against this rule that are not settled. Each is to be taken up whe
 
 ## Findings
 
-A finding is an open question about how to read the sources. The clauses of this rule cite these findings. A rejection rests on the findings of the clauses that failed. An acceptance rests on those marked, which have a reading that would reject more.
+A finding records a question about how to read the sources, with the reading used meanwhile and, where the maintainer has ruled, the ruling. The clauses of this rule cite these findings. A rejection rests on the findings of the clauses that failed. An acceptance rests on those marked, which have a reading that would reject more.
 
 - [F-202](../by-finding.md#f-202): Every instruction that takes the value as an operand is an operation on it, and is unverifiable. beq so agrees with ceq (finding F-120), as §III.3.5 says it does.
 - [F-203](../by-finding.md#f-203): Invalid: the Description is normative text that names the types, among those the CLI tracks, that the operand has.

@@ -188,7 +188,7 @@ its authors were given them, and differs from the others in three ways:
   nothing that a method must satisfy. But its form is a choice, and the authors are told
   to say where the text does not fit it. What is kept for an instruction is one *frame*:
   the state that the instruction's rule reads, and one more component that this batch
-  carries and does not read, which a later batch is to define. A judgment is three clause
+  carries and does not read, which a later batch is to define. In the form asked for, a judgment is three clause
   trees, each checked at its own kind of place: once for the method, at an instruction
   that its own rule has accepted, and where control arrives at an instruction. The module
   also says what is given about the method: its code and exception table, the two fields

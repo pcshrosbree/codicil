@@ -66,7 +66,7 @@ Points raised against this rule that are not settled. Each is to be taken up whe
 
 ## Findings
 
-A finding is an open question about how to read the sources. The clauses of this rule cite these findings. A rejection rests on the findings of the clauses that failed. An acceptance rests on those marked, which have a reading that would reject more.
+A finding records a question about how to read the sources, with the reading used meanwhile and, where the maintainer has ruled, the ruling. The clauses of this rule cite these findings. A rejection rests on the findings of the clauses that failed. An acceptance rests on those marked, which have a reading that would reject more.
 
 - [F-140](../by-finding.md#f-140): Every instruction that takes the value as an operand is an operation on it, and is unverifiable, as for the loads and stores. The sentence is about what the verification algorithm does, so the code is unverifiable and not invalid.
 - [F-173](../by-finding.md#f-173) (an acceptance rests on it): Author 2's: accepted. §III.1.8.1.2.1 allows the null type where a value of a reference type is required, and the Exceptions paragraph says what happens. The index and the value are tested as for any array; what compares the value with T is not.

@@ -409,7 +409,7 @@ F-051.
 **What is not cited, and why.** The text of each finding gives the reason in full, and
 says what is argued and not proved.
 
-| Finding | Why no clause cites it |
+| Finding | Why no clause of the loads and stores cites it |
 |---|---|
 | F-028, F-029, F-034, F-035 | They are about the merge of stack states, which no rule of an instruction uses. The judgment on a whole method cites F-028, F-034 and F-035 since 2026-12-23. |
 | F-032, F-039 | For these rules their readings change only how controlled-mutability pointers are related, alone or inside a method signature. No argument or local variable has a type with such a pointer in it. The rules for the calls cite F-032 since 2026-12-22, and the judgment on a whole method cites F-039 since 2026-12-23: where paths meet, a managed pointer can meet a controlled-mutability one. |

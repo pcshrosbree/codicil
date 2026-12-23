@@ -62,7 +62,7 @@ Points raised against this rule that are not settled. Each is to be taken up whe
 
 ## Findings
 
-A finding is an open question about how to read the sources. The clauses of this rule cite these findings. A rejection rests on the findings of the clauses that failed. An acceptance rests on those marked, which have a reading that would reject more.
+A finding records a question about how to read the sources, with the reading used meanwhile and, where the maintainer has ruled, the ruling. The clauses of this rule cite these findings. A rejection rests on the findings of the clauses that failed. An acceptance rests on those marked, which have a reading that would reject more.
 
 - [F-207](../by-finding.md#f-207) (an acceptance rests on it): int32, int64 and native int, each of which can be compared as an unsigned integer. The section does not say what the comparison would mean for an F, an object reference or a managed pointer, and each is invalid. Both authors answered so. Author 2 named convention C-1. The section names no type, so it is C-2.
 - [F-201](../by-finding.md#f-201): No: the use is invalid. It is in none of the lists, and no source says what it would mean.

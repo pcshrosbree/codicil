@@ -72,7 +72,7 @@ Points raised against this rule that are not settled. Each is to be taken up whe
 
 ## Findings
 
-A finding is an open question about how to read the sources. The clauses of this rule cite these findings. A rejection rests on the findings of the clauses that failed. An acceptance rests on those marked, which have a reading that would reject more.
+A finding records a question about how to read the sources, with the reading used meanwhile and, where the maintainer has ruled, the ruling. The clauses of this rule cite these findings. A rejection rests on the findings of the clauses that failed. An acceptance rests on those marked, which have a reading that would reject more.
 
 - [F-140](../by-finding.md#f-140): Every instruction that takes the value as an operand is an operation on it, and is unverifiable, as for the loads and stores. The sentence is about what the verification algorithm does, so the code is unverifiable and not invalid.
 - [F-022](../by-finding.md#f-022): An address that is neither a managed pointer nor a native int makes the instruction invalid: the Description names the types, among those tracked by the CLI, that the operand must have.

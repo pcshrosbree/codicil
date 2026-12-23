@@ -103,7 +103,7 @@ Points raised against this rule that are not settled. Each is to be taken up whe
 
 ## Findings
 
-A finding is an open question about how to read the sources. The clauses of this rule cite these findings. A rejection rests on the findings of the clauses that failed. An acceptance rests on those marked, which have a reading that would reject more.
+A finding records a question about how to read the sources, with the reading used meanwhile and, where the maintainer has ruled, the ruling. The clauses of this rule cite these findings. A rejection rests on the findings of the clauses that failed. An acceptance rests on those marked, which have a reading that would reject more.
 
 - [F-283](../by-finding.md#f-283) (an acceptance rests on it): On the first question: thisType is a reference type, a value type or a generic parameter. The use of any other type is not defined, and is invalid: convention C-2 is applied to these types only. Which types count as reference types is finding F-036. On the second: a typed reference is unverifiable. This rests on the condition of verification, which is not met, and on ruling R-002, and on no convention. Another byref-like type is not rejected: what the augments document describes is an exception when the program runs.
 - [F-036](../by-finding.md#f-036): The definition of §I.8.7 (`Reference`): named classes, delegates and interfaces, and arrays. Pointer types, boxed types, generic parameters and the null type are not reference types.

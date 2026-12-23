@@ -55,7 +55,7 @@ Points raised against this rule that are not settled. Each is to be taken up whe
 
 ## Findings
 
-A finding is an open question about how to read the sources. The clauses of this rule cite these findings. A rejection rests on the findings of the clauses that failed. An acceptance rests on those marked, which have a reading that would reject more.
+A finding records a question about how to read the sources, with the reading used meanwhile and, where the maintainer has ruled, the ruling. The clauses of this rule cite these findings. A rejection rests on the findings of the clauses that failed. An acceptance rests on those marked, which have a reading that would reject more.
 
 - [F-200](../by-finding.md#f-200): Invalid, for every branch, switch and leave. Both authors answered so.
 - [F-072](../by-finding.md#f-072) (an acceptance rests on it): The rules for branches put no condition on the stack; the text states the condition for fall through only. (Convention C-2 does not apply: the use is defined, and the text is silent only about a further condition.)

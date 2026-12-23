@@ -874,7 +874,7 @@ Is a load from a local variable verifiable when the method's localsinit flag is 
 
 **Ruling.** None yet.
 
-**Clauses.** [`ldloc.init`](rules/ldloc.md#ldloc.init), [`ldloca.init`](rules/ldloca.md#ldloca.init), [`method-flow.localsInit`](judgments/method-flow.md#method-flow.localsInit)
+**Clauses.** [`ldloc.init`](rules/ldloc.md#ldloc.init), [`ldloca.init`](rules/ldloca.md#ldloca.init)
 
 ## F-101
 
@@ -4407,7 +4407,7 @@ The search looks for an entry that is a catch handler block and whose filter wis
 
 **Other readings.**
 
-- Both bullets hold of one entry. An entry of the table has a catch handler or a filtered handler and never both, so the search then chooses no entry, and neither kind of handler is checked. *Effect: it accepts something the working choice rejects.*
+- Both bullets hold of one entry. No entry of the table is both a catch entry and a filtered entry, so the search then chooses no entry, and neither kind of handler is checked. *Effect: it accepts something the working choice rejects.*
 
 **Ruling.** None yet.
 
@@ -4568,7 +4568,7 @@ In which order are the paths followed, and does the order matter? The text names
 **Other readings.**
 
 - A method is accepted if following it succeeds in some order. *Effect: it accepts something the working choice rejects.*
-- A method is accepted if a state can be given to each instruction that control reaches such that every arrival leaves the states as they are, whatever the algorithm does: “ensure that a valid stack state exists for every reachable CIL instruction”. This accepts more where an arrival that brings what is already kept changes nothing. That holds of the stack. Of the open component of a frame it is a condition on what a later judgment defines: if a component did not combine with itself, a method could be followed in every order and have no such states. *Effect: it accepts something the working choice rejects.*
+- A method is accepted if a state can be given to each instruction that control reaches such that every arrival leaves the states as they are, whatever the algorithm does: “ensure that a valid stack state exists for every reachable CIL instruction”. This accepts more where arrivals settle, in the sense of `Codicil.Method.Follow.Settles`: an arrival that has been taken in changes nothing if it comes again, and still changes nothing after another arrival has been taken in. Following a method that succeeds then leaves such states (`Codicil.Method.Follow.runs_stable`). That the arrivals of this judgment settle is not proved here, and for the open component of a frame it is a condition on what a later judgment defines. Where arrivals do not settle, a method can be followed in every order and have no such states. *Effect: it accepts something the working choice rejects.*
 - The order is a fixed one, such as the lowest address first. The text gives none. *Effect: it accepts something the working choice rejects.*
 
 **Ruling.** None yet.

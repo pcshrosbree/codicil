@@ -49,7 +49,7 @@ Found by following the rule's own references: [`Numeric.kindOf`](../definitions.
 
 ## Findings
 
-A finding is an open question about how to read the sources. The clauses of this rule cite these findings. A rejection rests on the findings of the clauses that failed. An acceptance rests on those marked, which have a reading that would reject more.
+A finding records a question about how to read the sources, with the reading used meanwhile and, where the maintainer has ruled, the ruling. The clauses of this rule cite these findings. A rejection rests on the findings of the clauses that failed. An acceptance rests on those marked, which have a reading that would reject more.
 
 - [F-163](../by-finding.md#f-163): Invalid, for both: the amended text puts byref-like types under the restrictions of managed pointers, and a parameter that allows one may be one.
 - [F-149](../by-finding.md#f-149): Invalid: normative text names the types, among those tracked by the CLI, that the operand must have. That a Verifiability paragraph repeats the condition does not make it a weaker one.

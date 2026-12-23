@@ -58,7 +58,7 @@ Points raised against this rule that are not settled. Each is to be taken up whe
 
 ## Findings
 
-A finding is an open question about how to read the sources. The clauses of this rule cite these findings. A rejection rests on the findings of the clauses that failed. An acceptance rests on those marked, which have a reading that would reject more.
+A finding records a question about how to read the sources, with the reading used meanwhile and, where the maintainer has ruled, the ruling. The clauses of this rule cite these findings. A rejection rests on the findings of the clauses that failed. An acceptance rests on those marked, which have a reading that would reject more.
 
 - [F-120](../by-finding.md#f-120): Every instruction that takes the value as an operand is an operation on it, and fails a verifiability clause, as in the working choice of finding F-117 for dup and pop. The sentence is about what the verification algorithm does, so the failure makes the code unverifiable and not invalid, unless another clause makes it invalid.
 - [F-123](../by-finding.md#f-123) (an acceptance rests on it): add and sub are unverifiable if the type of an operand is an unmanaged pointer type, unless another clause makes them invalid. The type of an operand that is a native int says nothing of where the value came from, and no clause asks. Author 2's draft has this condition.

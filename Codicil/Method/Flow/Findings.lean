@@ -546,9 +546,9 @@ def FindingId.info : FindingId → Finding
       workingChoice := "No: a catch handler is chosen by the type that its token names, and a filtered \
         handler by its filter. Each is entered on its own condition."
       alternatives :=
-        [ { reading := "Both bullets hold of one entry. An entry of the table has a catch handler or a \
-              filtered handler and never both, so the search then chooses no entry, and neither kind \
-              of handler is checked."
+        [ { reading := "Both bullets hold of one entry. No entry of the table is both a catch entry \
+              and a filtered entry, so the search then chooses no entry, and neither kind of handler \
+              is checked."
             effect := .acceptsMore } ] }
   | .maxStackScope =>
     { number := 321
@@ -758,10 +758,14 @@ def FindingId.info : FindingId → Finding
         , { reading := "A method is accepted if a state can be given to each instruction that control \
               reaches such that every arrival leaves the states as they are, whatever the algorithm \
               does: “ensure that a valid stack state exists for every reachable CIL instruction”. \
-              This accepts more where an arrival that brings what is already kept changes nothing. \
-              That holds of the stack. Of the open component of a frame it is a condition on what a \
-              later judgment defines: if a component did not combine with itself, a method could be \
-              followed in every order and have no such states."
+              This accepts more where arrivals settle, in the sense of \
+              `Codicil.Method.Follow.Settles`: an arrival that has been taken in changes nothing if \
+              it comes again, and still changes nothing after another arrival has been taken in. \
+              Following a method that succeeds then leaves such states \
+              (`Codicil.Method.Follow.runs_stable`). That the arrivals of this judgment settle is \
+              not proved here, and for the open component of a frame it is a condition on what a \
+              later judgment defines. Where arrivals do not settle, a method can be followed in \
+              every order and have no such states."
             effect := .acceptsMore }
         , { reading := "The order is a fixed one, such as the lowest address first. The text gives \
               none."

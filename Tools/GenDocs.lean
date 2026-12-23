@@ -714,7 +714,8 @@ def familyPage (data f : Json) : String := Id.run do
   if cited.isEmpty then
     md := md ++ "No clause of this rule cites a finding.\n"
   else
-    md := md ++ "A finding is an open question about how to read the sources. The clauses of \
+    md := md ++ "A finding records a question about how to read the sources, with the reading \
+      used meanwhile and, where the maintainer has ruled, the ruling. The clauses of \
       this rule cite these findings. A rejection rests on the findings of the clauses that \
       failed. An acceptance rests on those marked, which have a reading that would reject \
       more.\n\n"
@@ -734,7 +735,10 @@ def judgmentPage (data j : Json) : String := Id.run do
   md := md ++ s!"| Written by | {authorText "judgment" (S j "writtenBy")} |\n\n"
   md := md ++ "A rule says what the standard asks of one instruction. A judgment on a whole method \
     says what it asks of the method: of its instructions taken together, of its exception table and \
-    of the paths through it. It has the form of a rule, a list of clauses with their sources, and it \
+    of the paths through it. What is kept for an instruction as a method is followed is a *frame*: \
+    the state of the stack, and one more component that this judgment carries and does not read, \
+    which a later judgment is to define. An *arrival* is control reaching an instruction with a \
+    frame. The judgment has the form of a rule, a list of clauses with their sources, and it \
     has one list, a *tree*, for each kind of place where it is checked:\n\n"
   for t in trees do
     md := md ++ s!"- [`{S t "site"}`](#the-tree-{S t "site"}): {S t "about"}\n"
@@ -769,7 +773,8 @@ def judgmentPage (data j : Json) : String := Id.run do
   md := md ++ "\nEvery definition that the trees use, found by following their own references: "
     ++ usesLine 1 data (S j "id") ++ ".\n\n"
   md := md ++ "## Findings\n\n"
-  md := md ++ "A finding is an open question about how to read the sources. The clauses of this \
+  md := md ++ "A finding records a question about how to read the sources, with the reading used \
+    meanwhile and, where the maintainer has ruled, the ruling. The clauses of this \
     judgment cite these findings. A rejection rests on the findings of the clauses that failed. An \
     acceptance rests on those marked, which have a reading that would reject more.\n\n"
   for id in SS j "findings" do
