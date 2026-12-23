@@ -15,11 +15,17 @@ lake-manifest.json. It prints every difference and exits 1 if there is one.
 
 The source documents are not kept in the repository. `build` takes them from
 sources/ and refuses unless each has the SHA-256 the manifest gives.
+
+A manifest entry of the form COMMIT:PATH, where COMMIT is 7 to 40 hexadecimal
+digits, is the file PATH as it was at that commit of this repository, and not as
+it is in the working tree. `build` reads it with `git show`.
 """
 import argparse
 import hashlib
 import pathlib
+import re
 import shutil
+import subprocess
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -57,6 +63,9 @@ def listing(dest):
     return out
 
 
+AT_COMMIT = re.compile(r"^([0-9a-f]{7,40}):(.+)$")
+
+
 def origin(src, sources):
     """Where a manifest entry is read from: source documents come from `sources`."""
     if src.startswith("sources/"):
@@ -64,12 +73,28 @@ def origin(src, sources):
     return ROOT / src
 
 
+def at_commit(src):
+    """The bytes of a manifest entry COMMIT:PATH, or None if git does not have it."""
+    r = subprocess.run(["git", "-C", str(ROOT), "show", src], capture_output=True)
+    return r.stdout if r.returncode == 0 else None
+
+
 def build(dest, brief, record, sources):
     if dest.exists() and any(dest.iterdir()):
         sys.exit(f"refusing: {dest} exists and is not empty")
     problems = []
     rows = manifest()
+    old = {}
     for src, _, digest in rows:
+        if AT_COMMIT.match(src):
+            data = at_commit(src)
+            if data is None:
+                problems.append(f"missing: {src}")
+            elif digest and hashlib.sha256(data).hexdigest() != digest:
+                problems.append(f"wrong SHA-256: {src}")
+            else:
+                old[src] = data
+            continue
         path = origin(src, sources)
         if not path.is_file():
             problems.append(f"missing: {src}")
@@ -83,7 +108,10 @@ def build(dest, brief, record, sources):
     for src, dst, _ in rows:
         target = dest / dst
         target.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copyfile(origin(src, sources), target)
+        if src in old:
+            target.write_bytes(old[src])
+        else:
+            shutil.copyfile(origin(src, sources), target)
     shutil.copyfile(brief, dest / "BRIEF.md")
     (dest / "Draft").mkdir()
     expected = {dst for _, dst, _ in rows} | {"BRIEF.md"}

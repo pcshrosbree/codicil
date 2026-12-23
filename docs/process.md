@@ -123,8 +123,29 @@ these authors are given name one, F-013: the definitions on types say that it is
 question about what the prefix `constrained.` does with a reference type. They do not
 give its working choice. The rules reconciled from these authors' drafts have replaced those worked
 rules ([the differences](differences/calls-prefixes.md), Part 8).
+
+The authors of the batch `ldloc` write the rule for `ldloc` itself, which until then is
+the worked example and one reader's. This batch is prepared and has not been run. Its
+folder differs from the others in three ways, so that nothing the library says of `ldloc`
+or of the other loads and stores reaches these authors:
+
+- It does not hold the worked rule for `ldloc`. The example is the rule for `ldstr`,
+  copied into one file with the two findings and the place it cites
+  ([`authoring/ldloc/Ldstr.lean`](../authoring/ldloc/Ldstr.lean)).
+- Its format page is the page as the authors of `loads-stores` had it, with that example
+  in place of `ldloc`, and with a made-up rule, which is not a rule of the standard, to
+  show a lookup ([`authoring/ldloc/FORMAT.md`](../authoring/ldloc/FORMAT.md)).
+- Its Lean files are the files as the authors of `loads-stores` were given them, at the
+  commit the manifest names, and not as they are now. Since then the library has
+  recorded, with the findings of the definitions on types, what the rules for the other
+  loads and stores cite and push. The draft is carried over to the present definitions
+  when it is reconciled.
+
+The folder holds neither the definitions on exception handling nor the module of names.
+
 [`scripts/author_copy.py`](../scripts/author_copy.py) builds the folder from the
-manifest and writes a record of every file in it with its SHA-256.
+manifest and writes a record of every file in it with its SHA-256. A line of the manifest
+may name a file as it was at a commit.
 
 ### One prompt
 
