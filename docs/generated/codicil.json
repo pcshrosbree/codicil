@@ -5803,7 +5803,7 @@
      "kind": "standard",
      "cite": "§III.4.16, Correctness"}]},
   {"workingChoice":
-   "The flag is needed for a local variable of an object type as for any other. The Verifiability paragraphs name the ways in which the initialization is done, and that a variable is null at entry is not one of them. Both authors of the rule for ldloc raised the question, and both answered so.",
+   "The flag is needed for a local variable of an object type as for any other. The Verifiability paragraphs name the ways in which the initialization is done, and that a variable is null at entry is not one of them. Both authors of the rule for ldloc raised the question, and neither takes the null at entry for an initialization: each asks of such a variable what it asks of any other, on which the two differ (finding F-006).",
    "summary":
    "Does a load of a local variable of an object type need the localsinit flag at all? §I.12.4.1 says that \"The local variables array always has null for object types and for fields within value types that hold objects\", and only then what the flag adds. §II.11 says of a variable that has a class as its type, \"for example, by calling a method that has a local variable of a class type\", that \"the value shall initially be null\". So such a variable is never without a value. But the Verifiability paragraph of ldloc makes no exception for it. It asks that the instruction \"guarantee that it is not loading an uninitialized value\", and names two ways in which the initialization is done: by the localsinit flag, or \"by previous instructions (where the CLI performs definite-assignment analysis)\". That of ldloca asks the same of \"loading the address of an uninitialized value\", and names the same two.",
    "ruling": null,
@@ -18800,16 +18800,16 @@
     "ret"],
    "lean":
    "/-- The executable form of `Controlled`. -/\ndef controlled : Ty → Bool\n  | .controlled _ => true\n  | _ => false",
-   "last": 807,
+   "last": 809,
    "id": "Codicil.LoadsStores.controlled",
-   "first": 804,
+   "first": 806,
    "file": "Codicil/Families/LoadsStores.lean"},
   {"usedBy": ["stloc", "starg", "ret"],
    "lean":
    "/-- A decision of verifier-assignable-to for the value `src` and the slot type `dst` that a\nstore finds, if it finds both. No other pair needs one. -/\nabbrev Decision (p : Program) (rd : Reading) (src dst : Option Ty) :=\n  ∀ (x : {t // t ∈ src}) (y : {t // t ∈ dst}), Decidable (VerifierIn p rd x.val y.val)",
-   "last": 825,
+   "last": 827,
    "id": "Codicil.LoadsStores.Decision",
-   "first": 822,
+   "first": 824,
    "file": "Codicil/Families/LoadsStores.lean"},
   {"usedBy": ["newobj", "call", "callvirt", "calls"],
    "lean":

@@ -1233,7 +1233,7 @@ Can a token with offset 0 in the user string heap name a string literal? §III.1
 
 Does a load of a local variable of an object type need the localsinit flag at all? §I.12.4.1 says that "The local variables array always has null for object types and for fields within value types that hold objects", and only then what the flag adds. §II.11 says of a variable that has a class as its type, "for example, by calling a method that has a local variable of a class type", that "the value shall initially be null". So such a variable is never without a value. But the Verifiability paragraph of ldloc makes no exception for it. It asks that the instruction "guarantee that it is not loading an uninitialized value", and names two ways in which the initialization is done: by the localsinit flag, or "by previous instructions (where the CLI performs definite-assignment analysis)". That of ldloca asks the same of "loading the address of an uninitialized value", and names the same two.
 
-**Working choice.** The flag is needed for a local variable of an object type as for any other. The Verifiability paragraphs name the ways in which the initialization is done, and that a variable is null at entry is not one of them. Both authors of the rule for ldloc raised the question, and both answered so.
+**Working choice.** The flag is needed for a local variable of an object type as for any other. The Verifiability paragraphs name the ways in which the initialization is done, and that a variable is null at entry is not one of them. Both authors of the rule for ldloc raised the question, and neither takes the null at entry for an initialization: each asks of such a variable what it asks of any other, on which the two differ (finding F-006).
 
 **Other readings.**
 

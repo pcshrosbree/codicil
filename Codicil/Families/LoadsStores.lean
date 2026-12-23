@@ -613,7 +613,9 @@ def FindingId.info : FindingId → Finding
       workingChoice := "The flag is needed for a local variable of an object type as for any \
         other. The Verifiability paragraphs name the ways in which the initialization is done, \
         and that a variable is null at entry is not one of them. Both authors of the rule for \
-        ldloc raised the question, and both answered so."
+        ldloc raised the question, and neither takes the null at entry for an initialization: \
+        each asks of such a variable what it asks of any other, on which the two differ \
+        (finding F-006)."
       alternatives :=
         [ { reading := "A local variable of an object type always holds null at entry, so \
               neither ldloc nor ldloca of one ever meets an uninitialized value, and the flag \

@@ -95,9 +95,10 @@ No passage defines the analysis.
   initialize it on every path. Author 2 keeps the flag as a condition on the method as a whole,
   "for the standard minimum method judgment".
 
-**An input on which they differ.** A method without the flag whose instructions are `ldc.i4.0`,
-`stloc.0` and `ldloc.0`, with one local variable of type `int32`. The `ldloc.0` is unverifiable
-for author 1. For author 2, given the proof that the variable has been assigned, it is accepted.
+**An input on which they differ.** A method without the flag, with one local variable of type
+`int32`, whose instructions are `ldc.i4.0`, `stloc.0`, `ldloc.0`, `pop` and `ret`. The `ldloc.0`
+is unverifiable for author 1. For author 2, given the proof that the variable has been assigned,
+it is accepted.
 
 **The options.**
 
@@ -149,9 +150,10 @@ of §III.3.43 holds only where a CLI performs an analysis that the standard make
 does not define. Options 1 and 2 make the same methods verifiable, so under option 2 the
 library would have to define that analysis only to move a report from the load to the method.
 Option 3 alone accepts more, and it rests on a rationale. OR-003 was written for F-006 before
-this batch, and its case is a method with the instructions of the input above. An implementation that names the instruction it
-rejects tells the three options apart on it. One that reports only on the method tells option 3
-from the other two, and not option 1 from option 2.
+this batch, and its case is the method of the input above. The verdict on that method tells
+option 3 from the other two. It does not tell option 1 from option 2, under both of which the
+method is rejected: for that, an observation has to show how the load is judged apart from
+the method.
 
 **In the library meanwhile.** Option 1, which is also what the old rule had. The clause `init`
 of the rules for `ldloc` and `ldloca` cites F-006. The finding records, as its other reading,
@@ -167,7 +169,7 @@ takes no input that says whether a variable has been assigned.
 | 2 | Author 2's rule takes the form of the instruction with its operand. Author 1's takes the index. Author 1 has a type of forms too, which its examples use. | The index. The library's instructions do not keep the form ([`docs/rule-format.md`](../rule-format.md), section 9). |
 | 3 | Author 1 takes the list of the types of the local variables. Author 2 takes a function from an index to a type and to whether the variable is proved assigned. | The list, as the rules for `ldloca` and `stloc` have it. The second part of author 2's function belongs to question S. |
 | 4 | Author 1 tests the flag above the line that looks the variable up, and author 2 below it. Author 2's test has to stand there, since it reads what the lookup finds. | Above, since the library's test reads only the flag. So a bad index in a method without the flag is reported with both failures. Author 2's rule reports the index only. The verdict is invalid either way. |
-| 5 | The two authors give two findings different kinds. On whether a variable of an object type needs the flag (F-301), author 1 has a conflict, in one finding with F-114, and author 2 an ambiguity. On how many local variables a method can have (F-303), author 1 has a conflict and author 2 an ambiguity. | F-301 is ambiguous: the passages do not contradict each other, and the question is what counts as an uninitialized value. F-303 is a conflict: the passages cannot both be right about the last index. |
+| 5 | The two authors give two findings different kinds. On whether a variable of an object type needs the flag (F-301), author 1 has a conflict, in one finding with F-114, and author 2 an ambiguity. On how many local variables a method can have (F-303), author 1 has a conflict and author 2 an ambiguity. | F-301 is ambiguous: the passages do not contradict each other, and the question is what counts as an uninitialized value. F-303 is a conflict: the rationale of the range counts on a method with 65535 local variables, and §II.23.2.6 allows 65534. The two sentences that set a limit can both be obeyed, since index 65534 is in the range and names no local variable. |
 | 6 | The clause that cites F-302, on the short form: the lookup for author 1, and the test of the operand's width for author 2. | The lookup, `index`, since the library has no clause on the width. |
 
 ## Part 3. Questions the authors answered alike
@@ -177,9 +179,11 @@ The two authors give the same answer to each of these, and it is the working cho
 - **Does the flag suffice for a local variable of value type?** (F-114.) Yes. The finding was
   recorded with the rule for `ldloca`. It now covers a load as well.
 - **Does a local variable of an object type need the flag at all?** (F-301.) §I.12.4.1 says that
-  the local variables array "always has null for object types". Both authors ask for the flag
-  all the same, since the Verifiability paragraph names the ways of initialization and does not
-  name this one. The same holds of `ldloca`, whose rule now cites the finding too.
+  the local variables array "always has null for object types". Neither author takes that for
+  an initialization: the Verifiability paragraph names the ways of initialization and does not
+  name this one. So each asks of such a variable what it asks of any other, which is the flag
+  for author 1, and the flag or a proof of assignment for author 2 (question S). The library
+  asks for the flag. The same holds of `ldloca`, whose rule now cites the finding too.
 - **May `ldloc.s` name local variables 0 to 3?** (F-302.) The Description says that it "provides
   an efficient encoding for accessing local variables 4–255". Both authors say yes: the sentence
   is about efficiency. The sections of `ldarg` and `stloc` have the like sentence, and neither
