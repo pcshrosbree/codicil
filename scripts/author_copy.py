@@ -7,8 +7,8 @@
 `build` makes DEST, which must not exist or must be empty, with exactly the files
 the manifest lists, the brief as BRIEF.md, and an empty Draft folder. It writes
 RECORD: one line for each file in the copy, its SHA-256 and its path. RECORD and
-the brief must lie outside DEST, and RECORD must not exist yet, so that `build`
-overwrites nothing.
+the brief must lie outside DEST, DEST must not lie inside the path of RECORD, and
+RECORD must not exist yet, so that `build` overwrites nothing.
 
 `verify` compares DEST with RECORD after the author has worked. A file the author
 was given must be unchanged. Anything new must be Draft.lean, under Draft/, the
