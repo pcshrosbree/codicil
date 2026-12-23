@@ -169,7 +169,7 @@ Three give a managed pointer to `V`:
 - §II.13.3, Table II.2, "Type of this given the CIL instruction and the declaring type
   of instance method": where the declaring type is a value type, "Boxed or Unboxed", the
   table gives "managed pointer to value type" for `call` and for `callvirt` alike.
-- §I.12.1.6.2.4, in Partition I: "Non-static methods (i.e., instance and virtual
+- §I.12.1.6.2.4, in Partition I, which is informative: "Non-static methods (i.e., instance and virtual
   methods) are supported on value types, but they are given special treatment", and
   "the this pointer on a non-static method of a value type is a byref parameter of the
   value type rather than an ordinary by-value parameter".
@@ -217,7 +217,7 @@ So neither option accepts everything the other does.
 sees it. The note that follows it calls the conversion "the same as unboxing the
 instance". The description of `constrained.` in §III.2.1 agrees: for a value type that
 implements the method, the managed pointer "is passed unmodified as the ‘this’ pointer
-to a call of method implemented by thisType". Table II.2 and §I.12.1.6.2.4 say the same,
+to a call of method implemented by thisType". Table II.2 and the informative §I.12.1.6.2.4 say the same,
 and the second of them is in Partition I, so the conflict is not only between the two
 partitions. Option 2 rests on the second paragraph of §I.8.9.7, item 1, which says that
 such methods "receive an instance of the boxed type", and on §I.8.6.1.5.
@@ -410,7 +410,7 @@ says what is argued and not proved.
 | Finding | Why no clause cites it |
 |---|---|
 | F-028, F-029, F-034, F-035 | They are about the merge of stack states, which no rule uses yet. |
-| F-032, F-039 | Their readings change only how controlled-mutability pointers are related, alone or inside a method signature. No argument or local variable has a type with such a pointer in it. |
+| F-032, F-039 | For these rules their readings change only how controlled-mutability pointers are related, alone or inside a method signature. No argument or local variable has a type with such a pointer in it. The rules for the calls cite F-032 since 2026-12-22. |
 | F-033 | Its readings need the boxed form of a class or of a typed reference on the stack. No instruction pushes one. |
 | F-042 | Its other reading changes the name of the type that `ldarg` pushes for a floating-point argument, F or `float64`. The two are verifier-assignable-to the same types, so no verdict changes. |
 | F-048 | Its other reading removes the identity of a transient type from the relations of §I.8.7, and rule 1 of verifier-assignable-to restores it. The other judgments it removes are on method signatures with a transient type in them, which no argument or local variable has. |

@@ -34,7 +34,7 @@ def Clause.info : Clause → ClauseInfo Numeric.FindingId
       sources :=
         [ .text (std .III [3, 21] "Stack Transition")
         , .text (std .III [3, 21] "Correctness (\"Correct CIL provides two values on the stack\")")
-        , .text LoadsStores.diagram
+        , .text LoadsStores.diagramOfTwo
         , .text LoadsStores.stackHolds ] }
   | .initialized =>
     { kind := requires unverifiable

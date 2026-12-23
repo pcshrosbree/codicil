@@ -413,7 +413,10 @@ other readings is to be worked out when a rule first needs the finding.
 
 Since then, the effect on the rules for the loads and stores has been worked out.
 Neither other reading changes a load or a store: finding F-032, and the last section of
-[`docs/differences/loads-stores.md`](docs/differences/loads-stores.md).
+[`docs/differences/loads-stores.md`](docs/differences/loads-stores.md). On 2026-12-22 the effect on
+all the rules of the library was worked out. Both other readings change the type that a call pushes
+after `readonly.`, and the clause on that type now cites the finding
+([`docs/differences/calls-prefixes.md`](docs/differences/calls-prefixes.md), Part 7).
 
 #### Question 6. What is the boxed form of a reference type?
 

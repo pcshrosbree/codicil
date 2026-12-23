@@ -392,7 +392,8 @@ def Clause.info : Clause → ClauseInfo Cited
         [ .text (virtualCase "items 1 and 6 (\"the verification type of target is verifier-assignable-to (§III.1.8.1.2.3) the this signature of function\")")
         , .text (std .II [14, 6, 1] "the list of conditions for a binding, item 2")
         , .finding (.own .virtualOnType)
-        , .finding (.own .nullTarget) ]
+        , .finding (.own .nullTarget)
+        , .finding (.own .valueTypeTarget) ]
         ++ targetFindings.map .finding
       leftOut := some "The target is the first argument: dup and ldvirtftn leave it beneath the \
         method pointer. That the pointer on top is the one that ldvirtftn or ldftn pushed follows \
@@ -411,7 +412,8 @@ def Clause.info : Clause → ClauseInfo Cited
       sources :=
         [ .text (directCase "item 2 (\"verifier-assignable-to (§III.1.8.1.2.3) the this signature of function, if function refers to an instance method\"; \"null (i.e. the result of ldnull), if function refers to a static method\")")
         , .text (std .II [14, 6, 1] "the list of conditions for a binding, item 2")
-        , .finding (.own .nullTarget) ]
+        , .finding (.own .nullTarget)
+        , .finding (.own .valueTypeTarget) ]
         ++ targetFindings.map .finding }
   | .argument0 =>
     { kind := requires unverifiable
@@ -592,7 +594,8 @@ theorem wellKinded : shape.wellKinded = true := by decide
 theorem findingsCited :
     family.findingsCited
       ([ .own .abstractClass, .own .uninitThis, .own .constructorArguments, .own .delegatePointer
-       , .own .virtualOnType, .own .nullTarget, .own .ldftnVirtual, .own .delegateBranch
+       , .own .virtualOnType, .own .nullTarget, .own .valueTypeTarget, .own .ldftnVirtual
+       , .own .delegateBranch
        , .types .delegateDirections ]
         ++ relationFindings ++ targetFindings ++ assignFindings) = true := by decide
 
@@ -624,7 +627,7 @@ def newobjStated : List (Stated Objects.FindingId) :=
         , std .III [1, 6] "paragraph 2"
         , std .II [14, 6] "paragraph 1, and the list of the delegate methods, item 1"
         , std .II [14, 6, 1] "the list of conditions for a binding, item 2" ]
-      findings := [ .constructorArguments, .delegatePointer, .nullTarget ] } ]
+      findings := [ .constructorArguments, .delegatePointer, .nullTarget, .valueTypeTarget ] } ]
 
 /-! ## Examples
 
@@ -915,6 +918,88 @@ example : (run ctorDel (.ldftn static true false) [ftn, .null, .null]).failed = 
   decide
 example : (run ctorDel (.ldftn static true false) [ftn, .null, .null]).verdict?
     = some .unverifiable := by decide
+
+/-! ### An instance method of a value type (F-176) -/
+
+/-- Null is not related to a managed pointer. -/
+theorem null_not_byref (t : Ty) : ¬ Verifier program .null (.byref t) := fun h => by
+  obtain ⟨x, hx, _⟩ := LoadsStores.Examples.only_byref_to_byref h _ rfl
+  cases hx
+
+/-- In `Siblings.program`, under the working choices, a managed pointer of either sort is related only
+to managed pointers. -/
+theorem from_pointer {f : Fact} (h : Holds program .working f) :
+    let R := fun t => (∃ v, t = .byref v) ∨ ∃ v, t = .controlled v
+    match f with
+    | .sig x y | .method x y | .loc x y | .assign x y | .ver x y => R x → R y
+    | _ => True := by
+  dsimp only
+  induction h with
+  | same | identity | equal => exact id
+  | through _ _ a b | chain _ _ a b => exact fun e => b (a e)
+  | methods _ a | ordinary _ _ _ a | compatible _ a | assignment _ a => exact a
+  | parent hr _ | implements hr _ => rintro (⟨x, rfl⟩ | ⟨x, rfl⟩) <;> cases hr
+  | pointers => intro; exact .inl ⟨_, rfl⟩
+  | controlled | restrict => intro; exact .inr ⟨_, rfl⟩
+  | @representation t u e =>
+    rintro (⟨x, rfl⟩ | ⟨x, rfl⟩)
+    · obtain ⟨y, h⟩ := LoadsStores.Examples.intermediate_byref (x := pointee .working x) e.symm
+      exact .inl ⟨y, h⟩
+    · exact .inr ⟨x, eq_of_intermediate_stuck (.inl ⟨x, rfl⟩) e.symm⟩
+  | native32 e | toNative e => rintro (⟨x, rfl⟩ | ⟨x, rfl⟩) <;> cases e
+  | @via t v u _ _ a b =>
+    intro r
+    have r : (∃ w, verificationIn .working t = .byref w) ∨
+        ∃ w, verificationIn .working t = .controlled w := by
+      rcases r with ⟨x, rfl⟩ | ⟨x, rfl⟩
+      · exact .inl ⟨_, rfl⟩
+      · exact .inr ⟨_, rfl⟩
+    rcases b (a r) with ⟨x, e⟩ | ⟨x, e⟩
+    · exact .inl (LoadsStores.Examples.verification_byref e)
+    · exact .inr ⟨x, eq_of_verification_controlled e⟩
+  | vectors | arrays | list | variant | signature | boxParent | boxInterface | constraintType
+  | nullRef => rintro (⟨x, h⟩ | ⟨x, h⟩) <;> cases h
+  | _ => trivial
+
+/-- A managed pointer is not related to System.Object. -/
+theorem byref_not_root (v : Ty) : ¬ Verifier program (.byref v) root := fun h => by
+  rcases from_pointer h (.inl ⟨_, rfl⟩) with ⟨_, e⟩ | ⟨_, e⟩ <;> cases e
+
+/-- An instance method of the value type `value`, not virtual, whose this signature is a managed
+pointer to it. -/
+def ofValue : Function := { static with this := some (.byref value) }
+
+/-- A virtual method of the value type `value`, not final, with the this signature given. -/
+def virtualOfValue (this : Ty) : Function := { static with this := some this, isVirtual := true }
+
+-- After ldftn of a method that is not virtual: a boxed value and a null are unverifiable, and a
+-- managed pointer to the value, which has the type of the this signature, is invalid.
+example : (run ctorDel (.ldftn ofValue false false) [ftn, .boxed value, .null]
+    (t := apart (LoadsStores.Examples.boxed_not_byref _ _))).failed = [.directTarget] := by decide
+example : (run ctorDel (.ldftn ofValue false false) [ftn, .boxed value, .null]
+    (t := apart (LoadsStores.Examples.boxed_not_byref _ _))).verdict? = some .unverifiable := by decide
+example : (run ctorDel (.ldftn ofValue false false) [ftn, .boxed value, .null]
+    (t := apart (LoadsStores.Examples.boxed_not_byref _ _))).restsOn shape
+    |>.contains (.own .valueTypeTarget) := by decide
+example : (run ctorDel (.ldftn ofValue false false) [ftn, .null, .null]
+    (t := apart (null_not_byref _))).failed = [.directTarget] := by decide
+example : (run ctorDel (.ldftn ofValue false false) [ftn, .byref value, .null]
+    (a := (isFalse (byref_not_root _), ()))).failed = [.correct] := by decide
+example : (run ctorDel (.ldftn ofValue false false) [ftn, .byref value, .null]
+    (a := (isFalse (byref_not_root _), ()))).verdict? = some .invalid := by decide
+
+-- After dup; ldvirtftn of a virtual method, with a boxed value as the target: unverifiable where the
+-- this signature is a managed pointer, and accepted where it is the boxed type.
+example : (run ctorDel (.dupLdvirtftn (virtualOfValue (.byref value)) false) [ftn, .boxed value, .null]
+    (t := apart (LoadsStores.Examples.boxed_not_byref _ _))).failed = [.virtualTarget] := by decide
+example : (run ctorDel (.dupLdvirtftn (virtualOfValue (.byref value)) false) [ftn, .boxed value, .null]
+    (t := apart (LoadsStores.Examples.boxed_not_byref _ _))).verdict? = some .unverifiable := by decide
+example : run ctorDel (.dupLdvirtftn (virtualOfValue (.boxed value)) false)
+    [ftn, .boxed value, .null] = madeDel := by decide
+
+-- The same methods named on System.Object: a boxed value is accepted.
+example : run ctorDel (.dupLdvirtftn (virtualOfValue root) false) [ftn, .boxed value, .null]
+    = madeDel := by decide
 
 /-! ### Delegate-assignable-to -/
 

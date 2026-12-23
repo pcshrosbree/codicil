@@ -32,7 +32,7 @@ def Clause.info : Clause → ClauseInfo Numeric.FindingId
       text := "the stack holds at least two items, value and above it shiftAmount"
       sources :=
         [ .text (std .III [3, 58] "Stack Transition")
-        , .text LoadsStores.diagram
+        , .text LoadsStores.diagramOfTwo
         , .text LoadsStores.stackHolds ] }
   | .initialized =>
     { kind := requires unverifiable

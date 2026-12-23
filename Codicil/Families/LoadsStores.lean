@@ -104,7 +104,7 @@ def FindingId.info : FindingId → Finding
       about :=
         [ std .I [8, 6, 1, 5] "the item on the type of the this pointer, sub-items 2 and 3, and the note on a method that satisfies both a type's and an interface's method definition"
         , std .I [8, 9, 7] "item 1, paragraphs 1 and 2"
-        , std .I [12, 1, 6, 2, 4] "paragraph 1, sentences 2 and 6"
+        , std .I [12, 1, 6, 2, 4] "paragraph 1, sentences 2 and 6, informative"
         , std .II [13, 3] "the paragraph beginning \"Instance and virtual methods of classes\", the note after it, and Table II.2"
         , std .III [2, 1] "Description, the case \"If thisType is a value type and thisType implements method\"" ]
       summary := "What is the type of argument 0 inside a virtual method of a value type V? \
@@ -124,7 +124,7 @@ def FindingId.info : FindingId → Finding
         as the ‘this’ pointer to a call of method implemented by thisType\". Table II.2 of \
         §II.13.3 gives \"managed pointer to value type\" as the type of this for call and for \
         callvirt alike, where the declaring type is a value type, \"Boxed or Unboxed\". \
-        Partition I itself says the same in §I.12.1.6.2.4: \"Non-static methods (i.e., instance \
+        Partition I itself says the same in the informative §I.12.1.6.2.4: \"Non-static methods (i.e., instance \
         and virtual methods) are supported on value types\", and \"the this pointer on a \
         non-static method of a value type is a byref parameter of the value type rather than \
         an ordinary by-value parameter\". The first paragraph of §I.8.9.7, item 1, tells the \
@@ -205,12 +205,12 @@ def FindingId.info : FindingId → Finding
         , std .III [1, 1, 5, 2] "the item beginning \"A managed pointer cannot point to another managed pointer\""
         , std .I [8, 6, 1, 2] "the list of location constraints, to which the augments document adds the byref constraint"
         , .augment "Ref Fields" "I.8.6.1.2" .I [8, 6, 1, 2]
-        , std .I [12, 1, 6, 1] "Table I.8, rows Argument and Local Variable" ]
+        , std .I [12, 1, 6, 1] "Table I.8, rows Argument and Local Variable, informative" ]
       summary := "Where the type of the argument or the local variable is itself a managed \
         pointer type S&, ldarga or ldloca would push a managed pointer to S&. \"A managed \
         pointer cannot point to another managed pointer\", says §III.1.1.5.2, and the augments \
         document says the same in the item on the byref constraint that it adds to §I.8.6.1.2. \
-        Table I.8 gives ldarga and ldloca as the way \
+        Table I.8, which is informative, gives ldarga and ldloca as the way \
         to compute the address of a by-value home, and ldarg and ldloc of a byref one. No \
         passage says whether ldarga or ldloca on a slot of type S& is invalid, unverifiable or \
         allowed."
@@ -362,7 +362,7 @@ def FindingId.info : FindingId → Finding
         [ std .I [12, 4, 1, 5, 2] "last paragraph"
         , std .I [12, 4, 1, 5, 3] "the paragraph beginning \"Like a regular byref parameter\""
         , std .III [1, 1, 5, 2] "the item \"Managed pointers can be passed as arguments and stored in local variables.\""
-        , std .I [12, 1, 6, 1] "Table I.8, row Argument" ]
+        , std .I [12, 1, 6, 1] "Table I.8, row Argument, informative" ]
       summary := "§I.12.4.1.5.2 says that for code to be verifiable \"byref parameters shall \
         only be passed to other methods or referenced via the appropriate stind or ldind \
         instructions\", and §I.12.4.1.5.3 that verification imposes the same restrictions on \
@@ -432,7 +432,7 @@ def FindingId.info : FindingId → Finding
         [ std .I [12, 4, 1] "item 2"
         , std .II [13, 2] "the item on local variables"
         , std .I [12, 3, 2] "the item \"A local variable array\""
-        , std .I [12, 1, 6, 2, 1] "sentence 2"
+        , std .I [12, 1, 6, 2, 1] "sentence 2, informative"
         , std .II [15, 4, 1, 3] "the paragraph beginning \"If init is specified\", and the note after it"
         , std .II [25, 4, 4] "the table of flags, row CorILMethod_InitLocals, printed page 286"
         , std .III [3, 44] "Verifiability, sentence 2" ]
@@ -655,8 +655,14 @@ def stackHolds : Place :=
   std .III [1, 8] "paragraph 5 (\"Correct CIL generation always requires guaranteeing that the top \
     items on the stack correspond to the types shown in the stack transition diagram.\")"
 
-/-- How a stack transition diagram is read. -/
+/-- What a stack transition diagram shows. -/
 def diagram : Place :=
+  std .III [1, 3] "sentence 1 (\"The stack transition diagram displays the state of the evaluation \
+    stack before and after the instruction is executed.\")"
+
+/-- How the diagram of an instruction that takes two operands is read. The sentence is about the
+example that the section gives, which has two. -/
+def diagramOfTwo : Place :=
   std .III [1, 3] "\"This diagram indicates that the stack shall have at least two elements on it\""
 
 /-- The uses of a controlled-mutability managed pointer. -/

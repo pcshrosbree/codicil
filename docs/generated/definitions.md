@@ -1052,7 +1052,7 @@ theorem boxable_iff (t : Ty) : Boxable t ↔ boxable t = true
 - §II.14.6, paragraph 1, and the list of the delegate methods, item 1 ([§II.14.6](by-section.md#II.14.6))
 - §II.14.6.1, the list of conditions for a binding, item 2 ([§II.14.6.1](by-section.md#II.14.6.1))
 
-**Depends on.** [F-164](by-finding.md#f-164), [F-168](by-finding.md#f-168), [F-166](by-finding.md#f-166).
+**Depends on.** [F-164](by-finding.md#f-164), [F-168](by-finding.md#f-168), [F-166](by-finding.md#f-166), [F-176](by-finding.md#f-176).
 
 **Written by.** Two blind authors: each drafted the definition from the sources without seeing the other's draft, and the two drafts were reconciled.
 
@@ -5417,7 +5417,7 @@ theorem holdsAddress_iff (retType : Ty) (otherByrefLike : Bool) :
 
 - §I.8.6.1.5, the item on the type of the this pointer, and the first note after the list of the uses of a signature ([§I.8.6.1.5](by-section.md#I.8.6.1.5))
 - §I.8.9.7, item 1 ([§I.8.9.7](by-section.md#I.8.9.7))
-- §I.12.1.6.2.4, paragraph 1, and the two items after it ([§I.12.1.6.2.4](by-section.md#I.12.1.6.2.4))
+- §I.12.1.6.2.4, paragraph 1, and the two items after it, informative ([§I.12.1.6.2.4](by-section.md#I.12.1.6.2.4))
 - §I.12.4.1.4, item 1 ([§I.12.4.1.4](by-section.md#I.12.4.1.4))
 - §II.13.3, paragraphs 1 and 2, Table II.2 and the example ([§II.13.3](by-section.md#II.13.3))
 - §II.15.2, the paragraph beginning "Instance methods are associated", items 1 to 3 ([§II.15.2](by-section.md#II.15.2))

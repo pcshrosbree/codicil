@@ -45,7 +45,7 @@ Found by following the rule's own references: [`State`](../definitions.md#Codici
 Points raised against this rule that are not settled. Each is to be taken up when the rule is drafted again.
 
 - Whether an uninitialized this may be used here is not settled (finding F-103). The working choice follows the words "No operations can be performed" of §III.1.8.1.4. The state carries no mark for such a value, so ldarg does not say that it pushes one. The judgment on a whole method, not written yet, is to supply the mark to the rules that read it.
-- The type of argument 0 in a virtual method of a value type is not settled: §I.8.6.1.5 and §I.8.9.7 contradict §II.13.3 and §I.12.1.6.2.4. The rule reads the type from its input, so no outcome is reported as resting on it. Finding F-102.
+- The type of argument 0 in a virtual method of a value type is not settled: §I.8.6.1.5 and §I.8.9.7 contradict §II.13.3 and the informative §I.12.1.6.2.4. The rule reads the type from its input, so no outcome is reported as resting on it. Finding F-102.
 
 ## Findings
 

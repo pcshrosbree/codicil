@@ -82,7 +82,7 @@ def Clause.info : Clause → ClauseInfo Cited
   | .stack =>
     { kind := requires invalid
       text := "the stack holds at least two items, obj and above it value"
-      sources := .text (std .III [4, 28] "Stack Transition") :: stackSources }
+      sources := .text (std .III [4, 28] "Stack Transition") :: stackSourcesOfTwo }
   | .objInitialized =>
     { kind := requires unverifiable
       text := "obj is not an uninitialized this, unless the field is an instance field"
@@ -306,6 +306,27 @@ example : run { plain with owner := root } int32 left = stored := by decide
 example : run plain int32 .null = stored := by decide
 example : run { plain with type := root } left left = stored := by decide
 example : run { plain with type := .boolean } int32 left = stored := by decide
+
+/-- An enumeration over int32. -/
+def enum : Ty := .enumeration 3 .w32 false
+
+-- A controlled-mutability pointer to an enumeration, and one to int32: what an array of the enumeration
+-- gives after readonly. under the working choice of F-032, and under its other readings. The field of the
+-- enumeration is reached through the first only, and a field that int32 declares through the second only.
+example : run { plain with owner := enum } int32 (.controlled enum) = stored := by decide
+example : (run { plain with owner := enum } int32 (.controlled int32)).failed = [.suits] := by decide
+example : (run { plain with owner := enum } int32 (.controlled int32)).verdict? = some .invalid := by
+  decide
+example : (run { plain with owner := int32 } int32 (.controlled enum)).failed = [.suits] := by decide
+example : run { plain with owner := int32 } int32 (.controlled int32) = stored := by decide
+
+-- For one stack stfld gives one answer under both readings, and no outcome of stfld rests on F-032.
+example : (@rule program .controlledAsOrdinary .fieldRef (some { plain with owner := enum }) false false
+    false false ⟨[int32, .controlled enum, .null]⟩ pair pair pair).run = stored := by decide
+example : (run { plain with owner := enum } int32 (.controlled int32)).restsOn shape
+    = [.own .fieldObject, .own .controlledField, .types .leastRelation] := by decide
+example : ((run { plain with owner := enum } int32 (.controlled enum)).restsOn shape).contains
+    (.types .controlledPointers) = false := by decide
 
 -- A token of another kind, and one that names nothing.
 example : (@rule program .working .methodDef (some plain) false false false false ⟨[int32, left]⟩

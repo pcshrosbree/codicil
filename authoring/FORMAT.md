@@ -82,6 +82,11 @@ lines is a statement about which condition depends on which, with one exception.
 other, and the lower one is then not reported when the upper one fails. That is a
 limit of the format: the order of those two lines states no dependence.
 
+A rule may take as an input a *mark*: a fact about one value on the stack that the type of the
+value does not show. A mark says something of that value and of no other, so its test counts as
+reading the value: put it below the `bind` line that finds the value. If it has to stand above
+that line, let it hold where there is no such value.
+
 Before the rule comes its **shape**: every clause in the same order, each with its kind
 of line (`bind`, `test`, `note` or `done`), but without what the line tests, looks up
 or gives. Lean rejects a rule that does not have the shape declared for it.

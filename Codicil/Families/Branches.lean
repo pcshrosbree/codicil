@@ -986,7 +986,7 @@ def binaryInfo (pg : Page) (tableFindings : List Cited) : EqualityClause → Cla
       sources :=
         [ pg.at "Stack Transition"
         , pg.at "Correctness (\"shall guarantee that the top two items on the stack correspond to the types shown in Table 4: Binary Comparison or Branch Operations.\")"
-        , .text LoadsStores.diagram
+        , .text LoadsStores.diagramOfTwo
         , .text LoadsStores.stackHolds ] }
   | .initialized =>
     { kind := requires unverifiable

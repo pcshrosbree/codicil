@@ -127,14 +127,14 @@ instructions the project now has a rule.
   - F-135 and F-136 are about instructions that have no rule yet.
   - F-132, F-133, F-137, F-138 and F-139: no clause cites them, and the effect of their other
     readings on a verdict is not established.
-- **The other findings of the instructions on objects and addresses,** F-140 to F-175 without a
+- **The other findings of the instructions on objects and addresses,** F-140 to F-176 without a
   row in the index:
   - F-149, F-150 and F-160: requests are still to be written. The readings of each differ only
     in the kind of rejection.
   - F-170: no valid method separates its readings.
   - F-171: no clause cites it, and no verdict is known to change under its other reading.
   - F-140 to F-143, F-145, F-147, F-148, F-151, F-153, F-156 to F-158, F-162, F-163, F-166,
-    F-168, F-169, F-172 and F-175: requests are still to be written.
+    F-168, F-169, F-172, F-175 and F-176: requests are still to be written.
 - **The other findings of the branches and the other transfers of control,** F-200 to F-223 without a
   row in the index:
   - F-200, F-201, F-203, F-208, F-211 and F-214: requests are still to be written. The readings of

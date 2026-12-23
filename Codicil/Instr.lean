@@ -671,7 +671,7 @@ def callvirt (ps : List Slice.Prefix)
 
 -- constrained. callvirt, on a stack that callvirt alone rejects.
 example : (callvirt [.constrained 1]).run = .ok (.fallThrough ⟨[]⟩) := by decide
-example : (callvirt [] (t := fun _ => Call.Examples.thisApart (Callvirt.Examples.byref_not_root _))).run.failed
+example : (callvirt [] (t := fun _ => Call.Examples.thisApart (Newobj.Examples.byref_not_root _))).run.failed
     = [.callvirt (.calls .thisCorrect), .callvirt (.calls .thisVerifiable)] := by decide
 
 -- constrained. twice; an operand that names no type. What callvirt asks of obj without the prefix is not

@@ -321,6 +321,29 @@ example : (run { plain with owner := value } value).failed = [.objKind] := by de
 example : (run { plain with owner := value } value).verdict? = some .invalid := by decide
 example : (run { plain with owner := .param 0 } (.param 0)).failed = [.objKind] := by decide
 
+/-- An enumeration over int32. -/
+def enum : Ty := .enumeration 3 .w32 false
+
+-- A controlled-mutability pointer to an enumeration, and one to int32: what an array of the enumeration
+-- gives after readonly. under the working choice of F-032, and under its other readings. The field of the
+-- enumeration is reached through the first only, and a field that int32 declares through the second only.
+example : run { plain with owner := enum } (.controlled enum)
+    = .ok (.fallThrough ⟨[.byref int32, .null]⟩) := by decide
+example : (run { plain with owner := enum } (.controlled int32)).failed = [.suits] := by decide
+example : (run { plain with owner := enum } (.controlled int32)).verdict? = some .invalid := by decide
+example : (run { plain with owner := int32 } (.controlled enum)).failed = [.suits] := by decide
+example : run { plain with owner := int32 } (.controlled int32)
+    = .ok (.fallThrough ⟨[.byref int32, .null]⟩) := by decide
+
+-- For one stack ldflda gives one answer under both readings. So F-032 is a question of what is pushed, and
+-- no outcome of ldflda rests on it.
+example : (@rule program .controlledAsOrdinary .fieldRef (some { plain with owner := enum }) false
+    ⟨[.controlled enum, .null]⟩ pair pair).run = .ok (.fallThrough ⟨[.byref int32, .null]⟩) := by decide
+example : (run { plain with owner := enum } (.controlled int32)).restsOn shape
+    = [.own .fieldObject, .types .leastRelation] := by decide
+example : ((run { plain with owner := enum } (.controlled enum)).restsOn shape).contains
+    (.types .controlledPointers) = false := by decide
+
 -- A native int: unverifiable, whatever it points to (F-150). It has no field either.
 example : (run plain nativeInt pair
     (apart LoadsStores.Examples.native_not_left)).failed = [.notNative, .has] := by decide

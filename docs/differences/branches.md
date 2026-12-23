@@ -577,7 +577,11 @@ standard forbids. Part 7 gives the reason.
   it. `box` can put a boxed generic parameter on the stack, and so can `isinst` as the library reads it
   (F-148). No load pushes one (§III.1.8.1.1). No such case was found among values of types that a load does
   leave there. That there is none is not proved.
-- **The findings of the shared definitions that no clause of `ret` cites.** The texts of F-032, F-033, F-039, F-042,
-  F-048 and F-050 say what has been worked out for the instructions of earlier batches. They do not mention `ret`.
-  Its clause tests the same relation as the stores do, so the arguments carry over by reading. That has not been
-  written into the findings.
+- **The findings of the shared definitions that no clause of `ret` cites.** The texts of F-039, F-042, F-048 and
+  F-050 now argue for the branches and the other transfers of control too that none of their other readings changes
+  an outcome. Of these rules only `ret` tests a relation on types: verifier-assignable-to, between the value and
+  the declared return type, which is no type that occurs only on the stack. That is what the stores test, and the
+  arguments are the same. The other rules ask at most for the kind of an operand, and F and `float64` have one
+  kind. The text of F-033 does not mention `ret`. There the argument for the stores carries over by reading. F-032
+  is cited by the rules for the calls, for a type that they push. Its text argues that no other rule but
+  those for the fields tells its readings apart.

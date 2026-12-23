@@ -160,7 +160,7 @@ finding F-018.
   interface’s method definition."
 - §I.8.9.7, item 1, first paragraph: "When a non-static method (i.e., an instance or virtual method) is
   called on the value type, its this pointer is a managed reference to the instance".
-- §I.12.1.6.2.4: "the this pointer on a non-static method of a value type is a byref parameter of the
+- §I.12.1.6.2.4, which is informative: "the this pointer on a non-static method of a value type is a byref parameter of the
   value type". For an unboxed instance, `call` passes "the address of the instance", and "The metadata
   token used with the call instruction shall specify the value type itself as the class of the method."
   For a boxed instance and a method introduced on the value type: "unbox the instance and call the method
@@ -653,7 +653,7 @@ How they are counted:
 A clause with no family in front stands in `call` and in `callvirt`, as `call.calls.method` and
 `callvirt.calls.method`, for example. Where one author raised a question, the other's draft may still have
 an answer. The finding says so. F-261, F-280 and F-283 name convention C-2. The clauses of the batch also
-cite nineteen findings of the shared definitions, of `ldind` and of the numeric instructions.
+cite twenty findings of the shared definitions, of `ldind` and of the numeric instructions.
 
 ### Findings of other modules
 
@@ -672,11 +672,18 @@ cite nineteen findings of the shared definitions, of `ldind` and of the numeric 
   pointer types are reference types too, and an unmanaged pointer type passes `domain`.
 - **F-129**, on a generic parameter as an operand, is cited by `call.argument0`. One of its other readings says that
   a boxed generic parameter is no object reference. The condition on `ldarg 0` then does not bind one.
-- **F-032**, on controlled-mutability pointers. No clause cites it. Its other readings are argued to change
-  no verdict of a call, and this is not proved. As a `this`, such a pointer is compared as an ordinary one.
-  As any other argument for an ordinary managed pointer it is invalid. After `readonly.` a reading may change
-  the name of the element that is pushed, and the call is unverifiable in any case. If question Q is decided
-  for option 2 or 3, this must be worked out again.
+- **F-032**, on controlled-mutability pointers. The clause `result` of both rules now cites it. **This was found
+  on 2026-12-22, after the batch was published,** by the check of the uncited findings at the end of the
+  slice. The rule itself did not change: only the citation is new, and the effect of the two other readings,
+  which was not established. This page used to say that after `readonly.` a reading may change only the name of
+  the element that is pushed. It changes more. Take an array of an enumeration E over `int32`. The pointer
+  pushed is to E under the working choice, and to `int32` under both other readings. `ldflda` and `stfld` reach
+  the instance field of E through the first and not through the second. They reach a field that
+  `System.Int32` declares through the second and not through the first. So each reading rejects some code
+  that the working choice accepts and accepts some that it rejects, and is recorded as rejecting more. No other
+  clause cites F-032. The call is unverifiable in any case by the working choice of F-023 (question Q), so
+  the difference shows only if question Q is decided for option 2 or 3. An accepted call now reports
+  F-032 among the findings it rests on, whatever it pushes, since that list is made clause by clause.
 
 ## Part 8. The worked rules that are gone
 
@@ -739,10 +746,10 @@ changed one at a time. The library was built after each change.
 |---|---|---|---|
 | the rule on the list of prefixes, `Codicil/Groups/Prefixes.lean` | 71 | 56 | 56 |
 | what the calls share, `Codicil/Groups/Calls.lean` | none; those of the two families | 47 | 47 |
-| `call` | 119 | 24 | 24 |
+| `call` | 123 | 24 | 24 |
 | `callvirt` | 92 | 17 | 17 |
 | `Codicil/Instr.lean` | 39 | 4 | 4 |
-| **All** | **321** | **148** | **148** |
+| **All** | **325** | **148** | **148** |
 
 For 48 of the changes a theorem ties the helper to its second form, and would have failed first. Its proof
 was set aside for the test, so that only the examples decided. Every change was undone.
@@ -801,7 +808,18 @@ every instruction what holds only of those that `unaligned.` may precede. And th
   argued. Some readings both accept and reject more than the working choice. By the rule in
   [`docs/rule-format.md`](../rule-format.md), section 6, they are given as rejecting more. Examples are option
   2 of question N, and author 2's reading of F-018.
-- **That F-032 changes no verdict of a call** (Part 7).
+- **That F-032 changes no verdict of a call,** and that only the field instructions tell the two pointers of Part 7
+  apart. A `this` that is such a pointer is compared as an ordinary one, and as any other argument it is invalid.
+  The types pushed are checked by examples in `Call.lean`, under the working choice and one other reading. What
+  each pointer reaches is checked in `Ldflda.lean` and `Stfld.lean`. The library does not define the second
+  other reading.
+- **That the other readings of F-039, F-042, F-048 and F-050 change nothing here.** No clause cites these
+  findings, and the text of each gives the argument. A call compares a value with a parameter type or with the
+  type of `this`, by verifier-assignable-to. Neither is a controlled-mutability pointer (F-039), and rule 1 of
+  that relation restores what F-048 takes away, also for a boxed type compared with itself after
+  `constrained.`. After `tail.` two return types are compared by assignable-to. Either may be `void`, which is
+  not one of the types that F-048 is about. F-042 changes only the name of the floating-point type pushed. F-050
+  has an effect only if a declaration makes a built-in type an enumeration, and no admitted text has one.
 - **What each reading of F-033 does** in `callvirt.boxed` and `callvirt.subclass`. The verdicts under the
   ruled reading are checked by examples.
 - **That the drafts give the answers this page reports.** They were worked out by reading the drafts, except

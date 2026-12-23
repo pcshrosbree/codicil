@@ -232,8 +232,8 @@ text, an observed behaviour, or a choice where the sources are silent.
 **An effect that is not established.** The fourth effect is for a reading whose effect
 on a verdict has not been worked out, or is none for the rules written so far. F-015
 and F-016 have such a reading: they are about misprinted references in the augments
-document, in passages that no rule written so far reads. F-032 has two: they have been
-worked out for the loads and stores, and change nothing there. No clause may cite a finding
+document, in passages that no rule written so far reads. F-042 has one: it has been
+worked out for the rules written so far, and changes only the name of a type. No clause may cite a finding
 that has such a reading. When a rule first needs the finding, the effect is worked
 out in the same batch, and until it is the build fails
 (`cited_findings_have_established_effects`).

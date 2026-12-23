@@ -296,7 +296,7 @@ example : runIn .vectorsInRule6 (.array (.general 0) i32) (.array .vector i32)
     (yes (.assignment (.compatible (.ordinary rfl rfl (.arrays (by decide) (.bits rfl))))))
     = .ok (.fallThrough ⟨[.null]⟩) := by decide
 
--- Finding F-032, which no clause cites: a controlled-mutability pointer to a managed pointer
+-- Finding F-032, which no clause of this rule cites: a controlled-mutability pointer to a managed pointer
 -- variable fails the same clauses under the working choice and under the reading that treats
 -- it as an ordinary managed pointer.
 example : (runIn .working (.byref left) (.controlled left) (no (controlled_not_byref _ _))).failed

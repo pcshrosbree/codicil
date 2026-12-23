@@ -12,7 +12,7 @@ of two authors, neither of whom saw the other's. The rule for `ldind` was also c
 third draft, written before theirs and not shown to them. The tables are in
 `Codicil/Tables/Objects.lean`. This module holds
 
-* the findings of these families, as one type, F-140 to F-175;
+* the findings of these families, as one type, F-140 to F-176;
 * `Cited`, the findings that a clause of these families may cite: those above, and those of the
   shared definitions of types, of `ldind`, of the loads and stores and of the numeric
   instructions that ask the same question;
@@ -105,6 +105,7 @@ inductive FindingId where
   | nullArray
   | boxedElement
   | literalHandle
+  | valueTypeTarget
   deriving DecidableEq, Repr
 
 def FindingId.info : FindingId → Finding
@@ -291,7 +292,7 @@ def FindingId.info : FindingId → Finding
         use it with stind or ldind. Is initobj, ldobj, ldflda or stfld through such a parameter \
         unverifiable? Five lines above that sentence, a list of the \"instructions to support \
         byref parameters\" names \"ldind.*, stind.*, ldfld, etc.\" and \"copy value types (ldobj \
-        and cpobj)\". And §I.12.1.6.2.4 calls the this of a method of a value type a byref \
+        and cpobj)\". And the informative §I.12.1.6.2.4 calls the this of a method of a value type a byref \
         parameter, so the sentence taken by its letter would make every access of such a method to \
         a field of its own value unverifiable. Finding F-111 has the storing of such a pointer. \
         Author 2 raised this. Author 1's draft does not mention it."
@@ -694,7 +695,11 @@ def FindingId.info : FindingId → Finding
       workingChoice := "The value is compared with T only, as both paragraphs say. A native int \
         value stored by stind.i4 through an int32& is accepted, since native int is \
         verifier-assignable-to int32. The type that the form names is assignable-to T, and a \
-        failure is unverifiable, since the Description speaks of type-safe operation. Through a \
+        failure is unverifiable, since the Description speaks of type-safe operation. The \
+        section names neither direction between the two types. For the numeric forms the choice \
+        makes no difference: where one is assignable-to the other, they have one intermediate \
+        type or are related by rule 4 of §I.8.7.3, which holds both ways (\"or vice-versa\"). \
+        That is argued. Through a \
         native int nothing is compared, and stind.i4 of an object reference is only unverifiable \
         there."
       alternatives :=
@@ -709,7 +714,8 @@ def FindingId.info : FindingId → Finding
               native int stored by stind.i4 stays accepted, since it is verifier-assignable-to \
               int32. Nothing that the working choice accepts is rejected: there the value is \
               verifier-assignable-to T, and T and the type of the form are assignable-to each \
-              other. That is argued."
+              other, by rule 3 of §I.8.7.3 or, for an int32 and a native int, by rule 4. That is \
+              argued."
             effect := .verdictOnly }
         , { reading := "As the two paragraphs are printed, the type that the form names is not \
               related to T. stind.i4 of an int64 through an int64& is then accepted."
@@ -1062,6 +1068,57 @@ def FindingId.info : FindingId → Finding
         [ { reading := "§I.8.6.1.2 is taken by its letter: a token in the instruction is a reference \
               from CIL, whatever it is used for. ldtoken of a literal field is then invalid."
             effect := .rejectsMore } ] }
+  | .valueTypeTarget =>
+    { number := 176
+      kind := .conflict
+      about :=
+        [ std .II [14, 6] "the list of the delegate methods, item 1 (\"the first having type System.Object\"; \"the first argument shall be an instance of the class (or one of its derived classes) that defines the target method\")"
+        , std .II [14, 6] "the paragraph after the example, sentence 2 (\"The first argument to the constructor shall be the object on which the method is to be called\")"
+        , std .II [14, 6, 1] "paragraph 2 (\"an object reference, if the target is an instance method\"), and the list of conditions for a binding, item 2"
+        , std .III [4, 21] "Correctness, and Verifiability of virtual dispatch delegate creation, item 6"
+        , std .III [4, 21] "Verifiability of interface dispatch delegate creation for static and instance methods, items 2a and 6"
+        , std .I [8, 6, 1, 5] "the item on the type of the this pointer, sub-items 2 and 3"
+        , std .I [8, 9, 7] "item 1, paragraphs 1 and 2"
+        , std .II [13, 3] "paragraph 2 (\"instance and virtual methods of value types shall be coded to expect a managed pointer\")" ]
+      summary := "Can a delegate be made verifiably for an instance method of a value type V? \
+        §II.14.6 gives the constructor of a delegate a first parameter of type System.Object, and \
+        says that its argument is the object on which the method is to be called. §II.14.6.1 speaks \
+        of \"an object reference, if the target is an instance method\", and makes no exception for \
+        a value type. Both that section and the two lists of §III.4.21 ask that the target be \
+        verifier-assignable-to the this signature of the method. For a method of V that is not \
+        virtual §I.8.6.1.5 and §I.8.9.7 give V& for that signature. By the letter no target then \
+        suits. A V& is not verifier-assignable-to System.Object, so newobj of the delegate is \
+        invalid. Neither boxed V nor null is verifier-assignable-to V&, so with one of them it is \
+        unverifiable. For a virtual method of V the answer depends on its this signature. \
+        §I.8.6.1.5 gives boxed V, which boxed V suits, and §II.13.3 speaks for V&, which it does \
+        not. Findings F-102 and F-268 have that question. Item 6 of the list for ldftn speaks of a \
+        target that is a boxed value type, and so supposes that there can be one. A method that is \
+        named on System.Object, or on another base class or an interface of boxed V, has that type \
+        for its this signature, and boxed V suits it. The project's advisor raised this after the \
+        drafts were reconciled. Neither author's draft mentions it."
+      workingChoice := "By the letter, with no exception for a value type: the target is \
+        verifier-assignable-to the this signature of function, and correct for a parameter of type \
+        System.Object. The this signature is an input of the rule. Where it is V&, no target makes \
+        a verifiable delegate. For a method of V that is not virtual the input is V&. For a virtual \
+        one, after dup; ldvirtftn, a boxed V is accepted if the input is boxed V, and \
+        unverifiable if it is V&, which is what the working choices of F-102 and F-268 give. After \
+        ldftn a virtual method is unverifiable in any case (finding F-167)."
+      alternatives :=
+        [ { reading := "The object on which the method is called is the boxed V, since \"A class \
+              definition for a value type defines both the (unboxed) value type and the associated \
+              boxed type\" (§I.8.9.7), and a call through the delegate passes the method a pointer \
+              to the value in it. For a target, the this signature of every instance method of V is \
+              then read as boxed V. A delegate for such a method with a boxed V as its target is \
+              accepted, after ldftn for a method that is not virtual, and after dup; ldvirtftn for \
+              a virtual one. Nothing that the working choice accepts is rejected, since it accepts \
+              no target where the this signature is V&. Against this reading, §II.13.3 states the \
+              conversion of a boxed value to a managed pointer for a virtual method only."
+            effect := .acceptsMore }
+        , { reading := "The same for a virtual method only, by sub-item 3 of §I.8.6.1.5 and by the \
+              conversion of §II.13.3. A boxed V is then the target of a verifiable delegate after \
+              dup; ldvirtftn, also where the working choices of F-102 and F-268 give V&. For a \
+              method that is not virtual there is still no verifiable delegate."
+            effect := .acceptsMore } ] }
 
 instance : Findings FindingId where
   info := FindingId.info
@@ -1072,7 +1129,7 @@ instance : Findings FindingId where
     , .refFieldStore, .storeUninitThis, .storedValue, .initOnlyStore, .storeSuffix
     , .byrefLikeElement, .constructorArguments, .abstractClass, .nullTarget, .ldftnVirtual
     , .delegatePointer, .virtualOnType, .delegateBranch, .newobjResult, .refElement, .nullArray
-    , .boxedElement, .literalHandle ]
+    , .boxedElement, .literalHandle, .valueTypeTarget ]
 
 theorem findingsHaveReadings : Codicil.findingsHaveReadings FindingId = true := by decide
 theorem rulingsChooseAReading : Codicil.rulingsChooseAReading FindingId = true := by decide
@@ -1149,6 +1206,10 @@ def pushedFindings : List Cited := [.ldind .unmanagedPointer, .types .reducedIts
 
 /-- For the clause that the stack holds what the instruction takes. -/
 def stackSources : List (Source Cited) := [.text LoadsStores.diagram, .text LoadsStores.stackHolds]
+
+/-- The same, for an instruction that takes two operands. -/
+def stackSourcesOfTwo : List (Source Cited) :=
+  [.text LoadsStores.diagramOfTwo, .text LoadsStores.stackHolds]
 
 /-- For the clause that a token is one of the three that name a type. -/
 def typeTokenSources : List (Source Cited) :=

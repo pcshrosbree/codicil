@@ -240,6 +240,7 @@ def FindingId.info : FindingId → Finding
         , std .III [4, 2] "Description, the note on calls to methods on value types"
         , std .I [8, 6, 1, 5] "the item on the type of the this pointer"
         , std .II [13, 3] "paragraph 2"
+        , std .I [12, 1, 6, 2, 4] "the second item after paragraph 1, on a boxed instance, informative"
         , std .I [4, 2] "the sentence \"Unless text is identified as being informative, it is \
             normative.\"" ]
       summary := "§II.13.3 says that \"The callvirt instruction shall not be used with \
@@ -249,7 +250,11 @@ def FindingId.info : FindingId → Finding
         on value types, the this pointer may be a managed pointer, not an instance \
         reference\". That passage is a note, and so informative. But Table II.2, in \
         §II.13.3 itself, gives \"managed pointer to value type\" as the type of this for \
-        callvirt on an instance method of a value type, boxed or unboxed. So Partition II \
+        callvirt on an instance method of a value type, boxed or unboxed. The informative \
+        §I.12.1.6.2.4 has callvirt for a boxed instance where the method is one \"inherited from a \
+        base class\" or \"on interfaces implemented by the value type\". For a method introduced on \
+        the value type itself it says: \"unbox the instance and call the method directly using the \
+        value type as the class of the method\". So Partition II \
         does not say plainly what it is for callvirt to be used with an unboxed value type: \
         that the method belongs to a value type, or that obj is a managed pointer to one."
       workingChoice := "The rule for callvirt has no condition about value types. It accepts \
@@ -366,7 +371,7 @@ def FindingId.info : FindingId → Finding
         [ std .I [8, 6, 1, 5] "the item on the type of the this pointer, sub-items 1 to 4"
         , std .I [8, 6, 1, 5] "the note on a method that satisfies both a type's and an interface's method definition"
         , std .I [8, 9, 7] "item 1, paragraphs 1 and 2"
-        , std .I [12, 1, 6, 2, 4] "paragraph 1, and the two items after it"
+        , std .I [12, 1, 6, 2, 4] "paragraph 1, and the two items after it, informative"
         , std .I [12, 4, 1, 4] "item 1"
         , std .II [13, 3] "paragraphs 1 and 2, Table II.2 and the example after it"
         , std .II [15, 2] "the paragraph beginning \"Instance methods are associated\", items 1 to 3"
@@ -383,7 +388,7 @@ def FindingId.info : FindingId → Finding
         types, the this pointer is a managed pointer, not an instance reference\"); the first \
         paragraph of §I.8.9.7, item 1 (\"When a non-static method (i.e., an instance or virtual \
         method) is called on the value type, its this pointer is a managed reference to the \
-        instance\"); §I.12.1.6.2.4 (\"The metadata token used with the call instruction shall specify \
+        instance\"); the informative §I.12.1.6.2.4 (\"The metadata token used with the call instruction shall specify \
         the value type itself as the class of the method\", and for a boxed instance \"unbox the \
         instance and call the method directly using the value type as the class of the method\"); \
         §I.12.4.1.4 (\"For methods on value types, the this pointer is provided as a byref \
@@ -1153,7 +1158,7 @@ private def callvirt (para : String) : Source Cited := .text (std .III [4, 2] pa
 def thisSources : List (Source Cited) :=
   [ .text (std .I [8, 6, 1, 5] "the item on the type of the this pointer")
   , .text (std .II [13, 3] "paragraphs 1 and 2, and Table II.2")
-  , .text (std .I [12, 1, 6, 2, 4] "paragraph 1, and the first item after it")
+  , .text (std .I [12, 1, 6, 2, 4] "paragraph 1, and the first item after it, informative")
   , .text (std .I [12, 4, 1, 4] "item 1")
   , .finding (.own .thisSignature)
   , .finding (.own .controlledThis) ]
@@ -1351,7 +1356,8 @@ def Clause.info : Clause → ClauseInfo Cited
         , callvirt "Stack Transition, and Verifiability, the sentence after the list"
         , .text (std .III [2, 3] "Description, item 2 (\"The verifier treats the result of the address-of operation as a controlled-mutability managed pointer (§III.1.8.1.2.2).\")")
         , .text LoadsStores.fallsThrough
-        , .finding (.own .tailFallsThrough) ]
+        , .finding (.own .tailFallsThrough)
+        , .finding (.objects (.types .controlledPointers)) ]
         ++ pushedFindings.map fun f => .finding (.objects f)
       leftOut := some "What a constructor that is called does to the mark of an uninitialized this. \
         How the element of a controlled-mutability managed pointer is reduced is finding F-032 of the \
@@ -1491,7 +1497,7 @@ def callsStated : List (Stated FindingId) :=
       cites :=
         [ std .I [8, 6, 1, 5] "the item on the type of the this pointer, and the first note after the list of the uses of a signature"
         , std .I [8, 9, 7] "item 1"
-        , std .I [12, 1, 6, 2, 4] "paragraph 1, and the two items after it"
+        , std .I [12, 1, 6, 2, 4] "paragraph 1, and the two items after it, informative"
         , std .I [12, 4, 1, 4] "item 1"
         , std .II [13, 3] "paragraphs 1 and 2, Table II.2 and the example"
         , std .II [15, 2] "the paragraph beginning \"Instance methods are associated\", items 1 to 3"

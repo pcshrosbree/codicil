@@ -285,7 +285,7 @@ theorem findingsCited :
       , .own .voidResult, .own .uninitThis, .own .callvirtStatic, .own .callvirtConstructor
       , .own .constrainedDomain, .own .endInvoke, .own .genericConstraints, .own .access
       , .own .explicitThis, .own .globalMethod, .objects (.types .boxedForm)
-      , .objects (.types .referenceTypes) ] = true := by decide
+      , .objects (.types .referenceTypes), .objects (.types .controlledPointers) ] = true := by decide
 
 /-- No validity clause of this rule needs a verifiability clause. -/
 theorem crossVerdict : shape.crossVerdict = [] := by decide
@@ -315,7 +315,7 @@ only that the checker agrees with what its author expected. A stack is written t
 namespace Examples
 
 open Siblings Objects.Examples Call.Examples
-open Codicil.Newobj.Examples (settledEach)
+open Codicil.Newobj.Examples (settledEach from_pointer byref_not_root)
 open Codicil.Numeric (int32 int64 nativeInt)
 open Codicil.Numeric.Examples (ftn value)
 open Codicil.LoadsStores.Examples (boxed_not_byref native_not_byref)
@@ -340,45 +340,6 @@ def forCallee {p : Program} {rd : Reading} {nullable : Ty → Option Ty} {pre : 
   cases Option.some.inj ht
   cases Option.some.inj ho
   exact d
-
-/-- In `Siblings.program`, under the working choices, a managed pointer of either sort is related only
-to managed pointers. -/
-theorem from_pointer {f : Fact} (h : Holds program .working f) :
-    let R := fun t => (∃ v, t = .byref v) ∨ ∃ v, t = .controlled v
-    match f with
-    | .sig x y | .method x y | .loc x y | .assign x y | .ver x y => R x → R y
-    | _ => True := by
-  dsimp only
-  induction h with
-  | same | identity | equal => exact id
-  | through _ _ a b | chain _ _ a b => exact fun e => b (a e)
-  | methods _ a | ordinary _ _ _ a | compatible _ a | assignment _ a => exact a
-  | parent hr _ | implements hr _ => rintro (⟨x, rfl⟩ | ⟨x, rfl⟩) <;> cases hr
-  | pointers => intro; exact .inl ⟨_, rfl⟩
-  | controlled | restrict => intro; exact .inr ⟨_, rfl⟩
-  | @representation t u e =>
-    rintro (⟨x, rfl⟩ | ⟨x, rfl⟩)
-    · obtain ⟨y, h⟩ := LoadsStores.Examples.intermediate_byref (x := pointee .working x) e.symm
-      exact .inl ⟨y, h⟩
-    · exact .inr ⟨x, eq_of_intermediate_stuck (.inl ⟨x, rfl⟩) e.symm⟩
-  | native32 e | toNative e => rintro (⟨x, rfl⟩ | ⟨x, rfl⟩) <;> cases e
-  | @via t v u _ _ a b =>
-    intro r
-    have r : (∃ w, verificationIn .working t = .byref w) ∨
-        ∃ w, verificationIn .working t = .controlled w := by
-      rcases r with ⟨x, rfl⟩ | ⟨x, rfl⟩
-      · exact .inl ⟨_, rfl⟩
-      · exact .inr ⟨_, rfl⟩
-    rcases b (a r) with ⟨x, e⟩ | ⟨x, e⟩
-    · exact .inl (LoadsStores.Examples.verification_byref e)
-    · exact .inr ⟨x, eq_of_verification_controlled e⟩
-  | vectors | arrays | list | variant | signature | boxParent | boxInterface | constraintType
-  | nullRef => rintro (⟨x, h⟩ | ⟨x, h⟩) <;> cases h
-  | _ => trivial
-
-/-- A managed pointer is not related to System.Object. -/
-theorem byref_not_root (v : Ty) : ¬ Verifier program (.byref v) root := fun h => by
-  rcases from_pointer h (.inl ⟨_, rfl⟩) with ⟨_, e⟩ | ⟨_, e⟩ <;> cases e
 
 /-- In `Siblings.program`, under the working choices, nothing but itself is related to a boxed type. -/
 theorem to_boxed {f : Fact} (h : Holds program .working f) :

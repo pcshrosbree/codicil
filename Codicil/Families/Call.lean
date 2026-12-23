@@ -205,7 +205,8 @@ theorem findingsCited :
       , .own .framePointers, .own .tailFault, .own .tailCrossReference, .own .tailFallsThrough
       , .own .voidResult, .own .uninitThis, .own .constrainedCall, .own .beginInvoke, .own .endInvoke
       , .own .genericConstraints, .own .access, .own .explicitThis, .own .globalMethod
-      , .own .constructorAgain, .objects (.numeric .genericOperand) ] = true := by decide
+      , .own .constructorAgain, .objects (.numeric .genericOperand)
+      , .objects (.types .controlledPointers) ] = true := by decide
 
 /-- No validity clause of this rule needs a verifiability clause. -/
 theorem crossVerdict : shape.crossVerdict = [] := by decide
@@ -520,6 +521,19 @@ example : pushed .working true (.byref left) = some (.controlled left) := by dec
 example : pushed .working false (.byref left) = some (.byref left) := by decide
 example : pushed .working true (.byref .boolean) = some (.controlled .boolean) := by decide
 example : pushed .working true .boolean = some int32 := by decide
+
+/-- An enumeration over int32. -/
+def enum : Ty := .enumeration 3 .w32 false
+
+-- After readonly., for an array of an enumeration (F-032): the pointer pushed is to the enumeration under
+-- the working choice, and to int32 where the element is reduced as for an ordinary managed pointer. The
+-- examples of ldflda and stfld go on with the two. The call itself is unverifiable by F-023, and that
+-- rejection does not rest on F-032.
+example : pushed .working true (.byref enum) = some (.controlled enum) := by decide
+example : pushed .controlledAsOrdinary true (.byref enum) = some (.controlled int32) := by decide
+example : (run { address with owner := some (.array (.general 1) enum), ret := .byref enum }
+      [int32, int32, .array (.general 1) enum] { readonly := true }).restsOn shape
+    = [.own .byrefReturn, .own .byrefLike] := by decide
 -- readonly. on another method: invalid.
 example : (run (static []) [] { readonly := true }).failed = [.calls .address] := by decide
 example : (run (static []) [] { readonly := true }).verdict? = some .invalid := by decide
@@ -630,6 +644,10 @@ example : ((run (static [right]) [left]).restsOn shape).contains (.own .argument
   decide
 -- An accepted call rests on the findings that have a reading that would reject it.
 example : ((run toString [.byref int32]).restsOn shape).contains (.own .thisSignature) = true := by
+  decide
+-- F-032 is one, for the type pushed. It is reported for every accepted call, since what an outcome rests
+-- on is found clause by clause.
+example : ((run (static []) []).restsOn shape).contains (.objects (.types .controlledPointers)) = true := by
   decide
 example : (run (static []) []).basis shape = .workingChoice := by decide
 

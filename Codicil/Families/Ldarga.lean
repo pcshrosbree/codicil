@@ -79,7 +79,7 @@ def Clause.info : Clause → ClauseInfo LoadsStores.Cited
         [ .text (std .III [1, 1, 5, 2] "the item \"A managed pointer cannot point to another managed pointer, but it can point to an object reference or a value type.\"")
         , .text (std .I [8, 6, 1, 2] "the list of location constraints, to which the augments document adds the byref constraint")
         , .text (.augment "Ref Fields" "I.8.6.1.2" .I [8, 6, 1, 2])
-        , .text (std .I [12, 1, 6, 1] "Table I.8, row Argument")
+        , .text (std .I [12, 1, 6, 1] "Table I.8, row Argument, informative")
         , .finding (.own .pointerToPointer) ] }
   | .result =>
     { kind := defines

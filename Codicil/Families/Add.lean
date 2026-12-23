@@ -40,7 +40,7 @@ def Clause.info : Clause → ClauseInfo Numeric.Cited
       text := "the stack holds at least two items, value1 and above it value2"
       sources :=
         [ .text (std .III [3, 1] "Stack Transition")
-        , .text LoadsStores.diagram
+        , .text LoadsStores.diagramOfTwo
         , .text LoadsStores.stackHolds ] }
   | .initialized =>
     { kind := requires unverifiable

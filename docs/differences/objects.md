@@ -8,7 +8,8 @@
 > The others are settled below, by the text, by decisions already made or by the project's
 > conventions. The exceptions are findings F-160 and F-164, which are to be settled together with
 > earlier findings. The library follows a working choice for each question meanwhile. The batch
-> records thirty-six new findings, F-140 to F-175. Clauses cite all but one of them.
+> records thirty-seven new findings, F-140 to F-176, the last two found after the reconciliation.
+> Clauses cite all but one of them.
 
 This page records how the lead compared and reconciled the two drafts of the batch `objects` (step 4
 of the project), by the procedure in [`docs/process.md`](../process.md), section 3. The families are
@@ -539,6 +540,15 @@ verifiable code. Request [OR-029](../../observations/requests/OR-029.md) has cas
 | F-173 | May the array of `stelem.ref` be null? | both | `stelem` |
 | F-174 | May `stelem.ref` store a boxed value? | author 2 | `stelem` |
 | F-175 | May `ldtoken` name a literal field? | a reader, after the reconciliation | `ldtoken` |
+| F-176 | Can a delegate be made verifiably for an instance method of a value type? | the advisor, after the reconciliation | `newobj` |
+
+**F-176 was found after the reconciliation, by the advisor.** The constructor of a delegate takes a
+`System.Object`, and the target is to be verifier-assignable-to the `this` signature of the method. For an
+instance method of a value type V that is not virtual, that signature is `V&`. A `V&` does not suit the
+constructor, and neither boxed V nor null suits the method. So by the letter no such delegate can be made
+verifiably, and the library follows the letter. For a virtual method of V the rule takes the `this` signature as
+an input: a boxed V is accepted if it is boxed V, and not if it is `V&` (F-102 and F-268). The other readings
+take boxed V as the target. No condition of the rule changed.
 
 F-141, F-149 and F-160 name convention C-1, F-147 and F-157 name C-2, and F-165 and F-167 name C-3.
 The clauses of the batch also cite twenty-five earlier findings: nineteen on the shared
@@ -609,23 +619,24 @@ Each change was run against that family's examples.
 | `box` | 31 | 27 | 27 |
 | `initobj` | 37 | 23 | 23 |
 | `isinst` | 27 | 28 | 28 |
-| `ldflda` | 46 | 40 | 40 |
+| `ldflda` | 54 | 40 | 40 |
 | `ldsfld` | 15 | 9 | 9 |
-| `stfld` | 56 | 50 | 50 |
+| `stfld` | 64 | 50 | 50 |
 | `ldobj` | 23 | 17 | 17 |
 | `ldind` | 40 | 33 | 33 |
 | `stind` | 29 | 20 | 20 |
 | `newarr` | 26 | 22 | 22 |
-| `newobj` | 78 | 59 | 59 |
+| `newobj` | 88 | 59 | 59 |
 | `stelem` | 29 | 31 | 31 |
 | `ldtoken` | 10 | 15 | 15 |
-| **All** | **447** | **374** | **374** |
+| **All** | **473** | **374** | **374** |
 
 In the first run seven changes were noticed by no example, two in `initobj` and five in `stfld`. An
 example was added for each. After the two reads described below, the changes were run again for the
 nine families whose rules had changed, with twenty-seven more changes and as many more examples. For
 every change, at least one example noticed it. The counts above are those after the reads,
-with three examples on F-033 that were added later.
+with twenty-nine examples that were added later: three on F-033, ten on F-176 and sixteen on F-032.
+The changes were not run again after those on F-176 and F-032.
 
 **What a reader can check, and what this page only reports.** The examples and the theorems are in
 the repository. Building the library checks them, and the examples can be counted there. The
@@ -703,19 +714,34 @@ the assembly in two of the requests.
   other. In `box` it also fails the test for byref-like types, since the augments document says that
   typed references "are byref-like types". The effects of the other readings were worked out in this
   batch. What `constrained.` does with a reference type stays the question of F-013.
-- **The findings of the shared definitions that no clause cites.** The texts of F-032, F-039, F-042,
-  F-048 and F-050 argue that none of their other readings changes a verdict of the loads and the stores.
-  (The text of F-039 speaks of stores only.) The texts of F-032 and F-042 argue the same of the numeric
-  rules. The other three do not mention those rules. **For these thirteen families it has not been worked
-  out.** This is what is known:
-  - *F-042.* For a floating-point value and a vector of `float64`, one condition of `stelem.ref` would
-    come out differently under the other reading. The instruction is invalid under both.
-  - *F-048.* For a delegate, `newobj` compares the result type of the delegate with that of the target
-    by assignable-to. A result type may be `void`, which no location has. So one cannot argue that these
-    rules compare only types that a location can have, as an earlier form of this page did. But `void`
-    shows no difference under F-048, since it is not one of the types that occur only on the stack. A
-    `void` result is the question of F-047.
-  - *F-032, F-039 and F-050.* No such case was found. That is a search, and not an argument.
+- **The findings of the shared definitions that no clause cites.** The texts of F-039, F-042, F-048 and
+  F-050 argue that none of their other readings changes what a rule of the library does, on an input that a
+  valid program can supply. For these thirteen families the argument is this:
+  - *F-039.* The two rules that the finding is about lead only to a controlled-mutability pointer, and from
+    one only to another. So they matter only where a value is compared with a type that is such a pointer.
+    These rules compare a value with the type of a field, of a parameter or of an element, with the class of
+    a field, with the `this` signature of a method, with the type that a token names, and with
+    `System.Object`. None of these is such a pointer.
+  - *F-042.* F and `float64` count as one kind, and are verifier-assignable-to the same types. Two
+    relations tell them apart: compatible-with and array-element-compatible-with. For a floating-point
+    value and a vector of `float64`, `stelem.compatible` comes out differently under the other reading. For
+    a floating-point value as the obj and a field that `System.Double` declares, so does `suits` in
+    `ldflda` and `stfld`, and for a static field `has`. Each instruction is invalid under both readings,
+    since the value is no object reference and no address. So no valid program supplies the input.
+  - *F-048.* Where a rule tests verifier-assignable-to, rule 1 of that relation restores what the reading
+    takes away. Where a rule tests a relation of §I.8.7 itself, the type compared with is that of a
+    location, a class, a type that a token names, or a result type. None of these occurs only on the stack.
+    A null and a boxed value are then related to it under neither reading. For a delegate, `newobj`
+    compares the result type of the delegate with that of the target by assignable-to, and a result type
+    may be `void`, which no location has. But `void` is not one of the types that occur only on the stack.
+    A `void` result is the question of F-047.
+  - *F-050.* The reading has an effect only if a declaration makes a built-in type an enumeration. No
+    admitted text has one, and the declaration would belong to the class library and not to the program.
+- **F-032, on controlled-mutability pointers.** The finding is now cited, by the clause of the calls that says
+  what a call pushes ([the batch `calls-prefixes`](calls-prefixes.md), Part 7), and by no clause of these
+  families. After `readonly.` its readings push different pointers, and `ldflda` and `stfld` tell those pointers
+  apart. But for one and the same pointer on the stack each rule here does the same under every reading. That
+  is argued. Examples in `Ldflda.lean` and `Stfld.lean` check it for one pointer and one other reading.
 
 ## Two points that are open
 

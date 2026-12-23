@@ -28,14 +28,18 @@ verifier-assignable-to cite F-011 and the fourteen findings here of which some
 reading changes a store: F-030, F-031, F-036 to F-038, F-040, F-041, F-043 to F-047,
 F-049 and F-051. The clauses that say what `ldarg`, `ldarga` and `ldloca` push cite F-011
 and F-037. The clause that tests delegate-assignable-to cites F-052. Rules that ask whether a
-type has a boxed form cite F-033. The other ten
+type has a boxed form cite F-033. A rule for an instruction that can push a
+controlled-mutability managed pointer cites F-032, for the type pushed. The other nine
 findings are cited by no clause, and the `pending` text of each says why
 (`findings_pending` lists them). F-028, F-029, F-034 and F-035 are about the
-merge, which no rule uses yet. F-032, F-039, F-042, F-048 and F-050 have readings
-that change no verdict of a load or a store. F-053 is about a relation that the library
-does not define. A reading marked `notEstablished` in one of the five says what was
-worked out for the loads and stores. Where a finding says that a statement is argued, the
-library has no proof of it.
+merge, which no rule uses yet. F-039, F-042, F-048 and F-050 have readings that change no
+outcome of the rules written so far, on any input that a valid program can supply. The
+`pending` text of each gives the argument, for the loads and stores, for the arithmetic,
+comparison and conversion instructions, for the instructions on objects, fields, arrays and
+addresses, for the branches and the other transfers of control, and for the calls. F-053 is
+about a relation that the library does not define. A reading marked `notEstablished` in F-042,
+F-048 or F-050 says what was worked out for the same instructions. Where a finding says that a statement is argued, the library has no proof of
+it.
 
 Beside its definitions and laws, each module of `Codicil/Types/` lists what each rests
 on, as records of type `Codicil.Stated`: the declarations a record covers, the places
@@ -270,8 +274,20 @@ def FindingId.info : FindingId → Finding
               pointers or compares method signatures that have one in them, and no argument or \
               local variable has a type of either kind. That is argued, and not proved in the \
               library. It changes no verdict of the rules written so far for arithmetic, \
-              comparison and conversion instructions; that too is argued."
-            effect := .notEstablished }
+              comparison and conversion instructions; that too is argued. It does change the type \
+              that an instruction pushes, where that is a controlled-mutability managed pointer to \
+              an element type that is not its own verification type. Take an enumeration over \
+              int32: the pointer pushed is to the enumeration under the working choice, and to \
+              int32 here. An instruction that reaches a field through the pointer tells the two \
+              apart. One that reaches the instance field of the enumeration is accepted under the \
+              working choice and rejected here. One that reaches a field that the type int32 itself \
+              declares is rejected under the working choice and accepted here. So the reading \
+              rejects some code that the working choice accepts, and accepts some that it rejects. \
+              The types pushed, and both cases for each kind of pointer, are checked on examples. \
+              That no other rule written so far tells the two pointers apart is argued: what a \
+              pointer points to is otherwise compared only in ways that treat a type and its \
+              verification type alike."
+            effect := .rejectsMore }
         , { reading := "The rules of §I.8.7 apply to both kinds of managed pointer, each kind kept \
               apart: the element is reduced as rule 2 says, and two controlled-mutability \
               pointers are compatible-with each other as location types when their verification \
@@ -279,17 +295,17 @@ def FindingId.info : FindingId → Finding
               never with an ordinary pointer. Neither author took this reading, and the library \
               does not define it. For the loads and stores it changes nothing, for the reason \
               given under the first reading; that too is argued. The same holds of the rules \
-              written so far for arithmetic, comparison and conversion instructions."
-            effect := .notEstablished } ]
-      pending := some "No clause cites this finding. Its readings differ only in how a controlled-mutability \
-        pointer is related to another, alone or inside a method signature. Such a pointer can \
-        occur only on the stack (the note after the rules of §III.1.8.1.2.3), so no argument or \
-        local variable has a type with one in it, and what a load pushes and which stores are \
-        accepted do not depend on the reading. Where the value stored is such a pointer, it \
-        is verifier-assignable-to no type that an argument or a local variable can have, \
-        under the working choice and under the first other reading alike. No verdict of the \
-        rules written so far for arithmetic, comparison and conversion instructions depends on \
-        the reading either; that is argued." }
+              written so far for arithmetic, comparison and conversion instructions. It reduces the \
+              element as the first reading does, and so changes the type that an instruction \
+              pushes in the same way. For an element type that is not its own verification type, \
+              such as an enumeration over int32, an instruction that reaches the instance field of \
+              the enumeration through the pointer is accepted under the working choice and \
+              rejected here, and one that reaches a field that the type int32 itself declares is \
+              rejected under the working choice and accepted here. So this reading too rejects some \
+              code that the working choice accepts, and accepts some that it rejects. That it pushes \
+              the same pointer as the first reading is argued, since the library does not define it. \
+              What each pointer reaches is checked on examples."
+            effect := .rejectsMore } ] }
   | .boxedForm =>
     { number := 33
       kind := .ambiguous
@@ -500,8 +516,16 @@ def FindingId.info : FindingId → Finding
       pending := some "No clause cites this finding. Rules 4 and 5 lead only to a controlled-mutability \
         pointer, and such a pointer is verifier-assignable-to nothing but such pointers. No \
         argument or local variable has such a type (the note after the rules of \
-        §III.1.8.1.2.3), so no store depends on how the two rules are read. The effects given \
-        are those on the relation." }
+        §III.1.8.1.2.3), so no store depends on how the two rules are read. The same argument \
+        serves for the other rules written so far. How the two rules are read matters only where \
+        a value is compared with a type that is itself a controlled-mutability pointer. The \
+        type that a value is compared with is that of a location, or is one that a signature, a \
+        token or a declaration gives or that the standard names. None of these is a \
+        controlled-mutability pointer. That holds for the arithmetic, \
+        comparison and conversion instructions, for the instructions on objects, fields, arrays \
+        and addresses, for the branches and the other transfers of control, and for the calls. \
+        It is argued, and not proved in the library. The effects given are those on the \
+        relation." }
   | .constraintVariable =>
     { number := 40
       kind := .ambiguous
@@ -573,7 +597,10 @@ def FindingId.info : FindingId → Finding
               float32 or a float64 argument pushes float64 and not F, and no verdict changes. \
               No verdict of the rules written so far for arithmetic, comparison and conversion \
               instructions changes under this reading: only the name of the floating-point type \
-              that is pushed differs. That is argued, and not proved in the library."
+              that is pushed differs. The same holds for the instructions on objects, fields, \
+              arrays and addresses, for the branches and the other transfers of control, and for \
+              the calls, on every input that a valid program can supply. That is argued, and not \
+              proved in the library."
             effect := .notEstablished } ]
       pending := some "No clause cites this finding. Its other reading changes the name of the type that \
         ldarg pushes for a floating-point argument, and no verdict of a load or a store. Nor \
@@ -581,7 +608,17 @@ def FindingId.info : FindingId → Finding
         conversion instructions, where again only the name of the floating-point type that is \
         pushed differs; that is argued. F and \
         float64 have the same intermediate type, so each is assignable-to the other by rule 3 \
-        of §I.8.7.3, and by transitivity the two are verifier-assignable-to the same types." }
+        of §I.8.7.3, and by transitivity the two are verifier-assignable-to the same types. They \
+        are also one type among those that the CLI tracks (§III.1.5). That serves for the \
+        branches and the other transfers of control and for the calls. It serves for the \
+        instructions on objects, fields, arrays and addresses as well, with one addition. \
+        Compatible-with and array-element-compatible-with do tell the two names apart: float64 \
+        is related to itself, and F is not related to float64. The two readings then differ on \
+        whether a floating-point value on the stack is related to float64 by one of these. Where \
+        a condition asks that, the code is invalid under both readings, for another reason, so no \
+        valid program supplies the input. What a pointer points to and what a signature or a \
+        token names keep their own types under both readings. All this is argued, and not proved \
+        in the library." }
   | .parameterCount =>
     { number := 43
       kind := .silent
@@ -736,12 +773,28 @@ def FindingId.info : FindingId → Finding
               reading changes nothing. The relations of §I.8.7 relate a transient type to \
               itself only, and rule 1 restores that. The other judgments lost compare method \
               signatures with a transient type in them, and no argument or local variable has \
-              such a type. That is argued, and not proved in the library."
+              such a type. The reading also changes nothing for the arithmetic, comparison and \
+              conversion instructions, for the instructions on objects, fields, arrays and \
+              addresses, for the branches and the other transfers of control, and for the calls. \
+              The `pending` text gives the reason. That is argued, and not proved in the library."
             effect := .notEstablished } ]
       pending := some "No clause cites this finding. Its other reading removes from the relations of §I.8.7 \
         only that a transient type is related to itself, which rule 1 of verifier-assignable-to \
         restores, and judgments on method signatures with a transient type in them, which no \
-        argument or local variable can have. So no store depends on the reading." }
+        argument or local variable can have. So no store depends on the reading. For the \
+        arithmetic, comparison and conversion instructions, for the instructions on objects, \
+        fields, arrays and addresses, for the branches and the other transfers of control, and \
+        for the calls, there are three cases. First, a comparison by verifier-assignable-to: rule \
+        1 restores what is lost, as for a store. Second, a comparison by a relation of §I.8.7 \
+        itself. The type compared with is there one that a location, a signature or a token \
+        has, which is never transient. A transient type is related to no such type under either \
+        reading. A result type may be void, which no location has. But void is not one of the \
+        transient types, which §I.8.7 lists as boxed types, controlled-mutability managed pointer \
+        types and the null type. How void is compared is finding F-047. Third, the signature of a \
+        method pointer on the stack. It can carry a boxed type as the type of this (§I.8.6.1.5). \
+        The signature it is compared with is one that a program writes, and has no transient type \
+        in it. So the two are not related, under either reading. This is argued, and not proved in \
+        the library." }
   | .methodPointerLocations =>
     { number := 49
       kind := .ambiguous
@@ -778,11 +831,21 @@ def FindingId.info : FindingId → Finding
       alternatives :=
         [ { reading := "A built-in type is an enumeration where its declaration in the library says so. \
               No admitted text declares one so. On the admitted texts it therefore changes no \
-              load or store."
+              load or store, and nothing for the arithmetic, comparison and conversion \
+              instructions, for the instructions on objects, fields, arrays and addresses, for \
+              the branches and the other transfers of control, or for the calls. That is argued, \
+              and not proved in the library."
             effect := .notEstablished } ]
       pending := some "No clause cites this finding. Its other reading has an effect only if a declaration of \
         the class library makes a built-in type an enumeration. No admitted text has such a \
-        declaration, so no input on which a load or a store would differ is known." }
+        declaration, so no input on which a load or a store would differ is known. The argument \
+        does not depend on the instruction. By §II.14.3 a type is an enum \"if and only if it has \
+        an immediate base type of System.Enum\", and no admitted text gives a built-in type that \
+        base. The declaration would be one of the class library, and not of the program that is \
+        verified. So the two readings agree on every declaration that the texts give, for the \
+        arithmetic, comparison and conversion instructions, for the instructions on objects, \
+        fields, arrays and addresses, for the branches and the other transfers of control, and \
+        for the calls. That is argued, and not proved in the library." }
   | .signatureDirections =>
     { number := 51
       kind := .conflict
@@ -949,11 +1012,11 @@ theorem findings_numbered :
 theorem findings_have_readings : findingsHaveReadings FindingId = true := by decide
 
 /-- The findings that say why no clause cites them. A clause cites each of the other
-sixteen; `findings_cited_or_pending` in `Codicil/Registry.lean` checks
+seventeen; `findings_cited_or_pending` in `Codicil/Registry.lean` checks
 that. -/
 theorem findings_pending :
     (FindingId.all.filter fun f => (FindingId.info f).pending.isSome)
-      = [ .closestSupertype, .boxedParamObjectType, .controlledPointers
+      = [ .closestSupertype, .boxedParamObjectType
         , .mergeNotLeast, .mergeNotComplete, .pointerElementAssignable, .floatStackType
         , .transientDomains, .builtinEnumeration, .covariantReturnRule ] := by
   decide

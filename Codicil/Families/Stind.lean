@@ -54,7 +54,7 @@ def Clause.info : Clause → ClauseInfo Cited
   | .stack =>
     { kind := requires invalid
       text := "the stack holds at least two items, addr and above it val"
-      sources := .text (std .III [3, 62] "Stack Transition") :: stackSources }
+      sources := .text (std .III [3, 62] "Stack Transition") :: stackSourcesOfTwo }
   | .initialized =>
     { kind := requires unverifiable
       text := "neither addr nor val is an uninitialized this"

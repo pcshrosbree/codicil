@@ -846,7 +846,7 @@ def openPoints : List (String × List String) :=
          one. The judgment on a whole method, not written yet, is to supply the mark to \
          the rules that read it."
       , "The type of argument 0 in a virtual method of a value type is not settled: §I.8.6.1.5 \
-         and §I.8.9.7 contradict §II.13.3 and §I.12.1.6.2.4. The rule reads the type from its input, so \
+         and §I.8.9.7 contradict §II.13.3 and the informative §I.12.1.6.2.4. The rule reads the type from its input, so \
          no outcome is reported as resting on it. Finding F-102." ])
   , ("ldarga",
       [ "Whether an uninitialized this may be used here is not settled (finding F-104). The \
@@ -854,7 +854,7 @@ def openPoints : List (String × List String) :=
          §III.1.8.1.4. The state carries no mark for such a value: the rule takes the mark as an input, which \
          the judgment on a whole method, not written yet, is to supply."
       , "The type of argument 0 in a virtual method of a value type is not settled: §I.8.6.1.5 \
-         and §I.8.9.7 contradict §II.13.3 and §I.12.1.6.2.4. The rule reads the type from its input, so \
+         and §I.8.9.7 contradict §II.13.3 and the informative §I.12.1.6.2.4. The rule reads the type from its input, so \
          no outcome is reported as resting on it. Finding F-102." ])
   , ("starg",
       [ "Whether an uninitialized this may be used here is not settled (findings F-108 and F-110). The \
@@ -862,7 +862,7 @@ def openPoints : List (String × List String) :=
          §III.1.8.1.4. The state carries no mark for such a value: the rule takes the mark as an input, which \
          the judgment on a whole method, not written yet, is to supply."
       , "The type of argument 0 in a virtual method of a value type is not settled: §I.8.6.1.5 \
-         and §I.8.9.7 contradict §II.13.3 and §I.12.1.6.2.4. The rule reads the type from its input, so \
+         and §I.8.9.7 contradict §II.13.3 and the informative §I.12.1.6.2.4. The rule reads the type from its input, so \
          no outcome is reported as resting on it. Finding F-102."
       , "The working choice of finding F-109, that a store starg's Correctness paragraph \
          does not name is invalid, is also that of finding F-001 on the parallel sentences for \
@@ -952,6 +952,12 @@ def openPoints : List (String × List String) :=
          convention C-3."
       , "Delegate-assignable-to is defined with the directions that §II.14.6.1 prints. Whether they \
          are the ones that are meant is finding F-052."
+      , "Whether a delegate can be made verifiably for an instance method of a value type is not \
+         settled (finding F-176). Where the this signature of the method is a managed pointer, the \
+         rule accepts no target. The this signature is an input. For a virtual method of a value \
+         type the sources contradict each other on whether it is a managed pointer or the boxed \
+         type (finding F-102 for the loads and stores, and F-268 for the calls), and with the \
+         boxed type the rule accepts a boxed value after dup; ldvirtftn."
       , "The instructions before newobj, what the function token names, and where the branches of \
          the method go are inputs, which the judgment on a whole method, not written yet, is to \
          supply." ])

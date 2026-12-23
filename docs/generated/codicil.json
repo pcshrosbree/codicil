@@ -3975,7 +3975,7 @@
   {"workingChoice":
    "The rule for callvirt has no condition about value types. It accepts a call whose obj is verifier-assignable-to the type of the this pointer that the method's signature gives. What that type is for a method of a value type is finding F-268: a managed pointer to the value type, under its working choice. What the body of such a method is coded to expect is a separate matter. §II.13.3 says that it is a managed pointer to the unboxed value type, and that the CLI converts a boxed value type to such a pointer when it is passed as this to a virtual method that the value type implements.",
    "summary":
-   "§II.13.3 says that \"The callvirt instruction shall not be used with unboxed value types (see Partition I), but it can be used on boxed value types.\" §III.2.1 says that \"Normally the callvirt instruction is not valid on value types.\" Yet the description of callvirt itself has the note \"For calls to methods on value types, the this pointer may be a managed pointer, not an instance reference\". That passage is a note, and so informative. But Table II.2, in §II.13.3 itself, gives \"managed pointer to value type\" as the type of this for callvirt on an instance method of a value type, boxed or unboxed. So Partition II does not say plainly what it is for callvirt to be used with an unboxed value type: that the method belongs to a value type, or that obj is a managed pointer to one.",
+   "§II.13.3 says that \"The callvirt instruction shall not be used with unboxed value types (see Partition I), but it can be used on boxed value types.\" §III.2.1 says that \"Normally the callvirt instruction is not valid on value types.\" Yet the description of callvirt itself has the note \"For calls to methods on value types, the this pointer may be a managed pointer, not an instance reference\". That passage is a note, and so informative. But Table II.2, in §II.13.3 itself, gives \"managed pointer to value type\" as the type of this for callvirt on an instance method of a value type, boxed or unboxed. The informative §I.12.1.6.2.4 has callvirt for a boxed instance where the method is one \"inherited from a base class\" or \"on interfaces implemented by the value type\". For a method introduced on the value type itself it says: \"unbox the instance and call the method directly using the value type as the class of the method\". So Partition II does not say plainly what it is for callvirt to be used with an unboxed value type: that the method belongs to a value type, or that obj is a managed pointer to one.",
    "ruling": null,
    "readings":
    [{"reading":
@@ -4018,6 +4018,10 @@
      "locator": "paragraph 2",
      "kind": "standard",
      "cite": "§II.13.3, paragraph 2"},
+    {"section": "I.12.1.6.2.4",
+     "locator": "the second item after paragraph 1, on a boxed instance, informative",
+     "kind": "standard",
+     "cite": "§I.12.1.6.2.4, the second item after paragraph 1, on a boxed instance, informative"},
     {"section": "I.4.2",
      "locator": "the sentence \"Unless text is identified as being informative, it is normative.\"",
      "kind": "standard",
@@ -4144,7 +4148,7 @@
   {"workingChoice":
    "The class that the reference names decides. If it is a value type S, the this pointer is a managed pointer to S, virtual or not. A boxed value is passed where the reference names a base class or an interface, and then that is the type. A boxed S for a method reference that names S is invalid. For call this is author 2's answer.",
    "summary":
-   "What type shall the this pointer have, in a call of a virtual method through a reference that names a value type S as its class? For boxed S speak: §I.8.6.1.5, by which the type is \"inferred as “boxed” T, if T is a value type and the method definition is virtual\"; §I.8.9.7, by which virtual methods \"receive an instance of the boxed type\"; and the phrase of §III.3.19, \"a non-final virtual method on an instance other than a boxed value type\", which supposes that call can have one. For a managed pointer to S speak: the note in §I.8.6.1.5 itself (\"the this pointer in the method signature for the type’s own method definition is a managed pointer &T\"); the note in §III.3.19 (\"for calls to methods on value types, the this pointer is a managed pointer, not an instance reference\"); the first paragraph of §I.8.9.7, item 1 (\"When a non-static method (i.e., an instance or virtual method) is called on the value type, its this pointer is a managed reference to the instance\"); §I.12.1.6.2.4 (\"The metadata token used with the call instruction shall specify the value type itself as the class of the method\", and for a boxed instance \"unbox the instance and call the method directly using the value type as the class of the method\"); §I.12.4.1.4 (\"For methods on value types, the this pointer is provided as a byref parameter\"); §II.13.3 (\"instance and virtual methods of value types shall be coded to expect a managed pointer\"), with Table II.2 and the example that calls System.Int32::ToString on the address of a local; and §III.2.1 (\"ptr is passed unmodified as the ‘this’ pointer to a call of method implemented by thisType\"). Both are allowed by §II.13.3 where it says \"both instance and virtual methods of a boxed or unboxed value type can be called using the call instruction\", and that \"The CLI shall convert a boxed value type into a managed pointer to the unboxed value type when a boxed value type is passed as the this pointer to a virtual method whose implementation is provided by the unboxed value type\". The authors answered differently. Finding F-102 asks the same of argument 0 inside the method.",
+   "What type shall the this pointer have, in a call of a virtual method through a reference that names a value type S as its class? For boxed S speak: §I.8.6.1.5, by which the type is \"inferred as “boxed” T, if T is a value type and the method definition is virtual\"; §I.8.9.7, by which virtual methods \"receive an instance of the boxed type\"; and the phrase of §III.3.19, \"a non-final virtual method on an instance other than a boxed value type\", which supposes that call can have one. For a managed pointer to S speak: the note in §I.8.6.1.5 itself (\"the this pointer in the method signature for the type’s own method definition is a managed pointer &T\"); the note in §III.3.19 (\"for calls to methods on value types, the this pointer is a managed pointer, not an instance reference\"); the first paragraph of §I.8.9.7, item 1 (\"When a non-static method (i.e., an instance or virtual method) is called on the value type, its this pointer is a managed reference to the instance\"); the informative §I.12.1.6.2.4 (\"The metadata token used with the call instruction shall specify the value type itself as the class of the method\", and for a boxed instance \"unbox the instance and call the method directly using the value type as the class of the method\"); §I.12.4.1.4 (\"For methods on value types, the this pointer is provided as a byref parameter\"); §II.13.3 (\"instance and virtual methods of value types shall be coded to expect a managed pointer\"), with Table II.2 and the example that calls System.Int32::ToString on the address of a local; and §III.2.1 (\"ptr is passed unmodified as the ‘this’ pointer to a call of method implemented by thisType\"). Both are allowed by §II.13.3 where it says \"both instance and virtual methods of a boxed or unboxed value type can be called using the call instruction\", and that \"The CLI shall convert a boxed value type into a managed pointer to the unboxed value type when a boxed value type is passed as the this pointer to a virtual method whose implementation is provided by the unboxed value type\". The authors answered differently. Finding F-102 asks the same of argument 0 inside the method.",
    "ruling": null,
    "readings":
    [{"reading":
@@ -4180,9 +4184,9 @@
      "kind": "standard",
      "cite": "§I.8.9.7, item 1, paragraphs 1 and 2"},
     {"section": "I.12.1.6.2.4",
-     "locator": "paragraph 1, and the two items after it",
+     "locator": "paragraph 1, and the two items after it, informative",
      "kind": "standard",
-     "cite": "§I.12.1.6.2.4, paragraph 1, and the two items after it"},
+     "cite": "§I.12.1.6.2.4, paragraph 1, and the two items after it, informative"},
     {"section": "I.12.4.1.4",
      "locator": "item 1",
      "kind": "standard",
@@ -5043,7 +5047,7 @@
   {"workingChoice":
    "Inside the body of a virtual method that V implements, argument 0 has type V&, a managed pointer to the unboxed value: §II.13.3 says what the method \"shall be coded to expect\", and that the CLI converts a boxed value to it. The judgment on a whole method is to supply the list of argument types so.",
    "summary":
-   "What is the type of argument 0 inside a virtual method of a value type V? The passages contradict each other, and Partition I has passages on both sides. §I.8.6.1.5 says that the type of the this pointer is \"inferred as “boxed” T, if T is a value type and the method definition is virtual\", and §I.8.9.7: \"Instance methods on value types receive a this pointer that is a managed pointer to the unboxed type whereas virtual methods (including those on interfaces implemented by the value type) receive an instance of the boxed type.\" §II.13.3 says: \"instance and virtual methods of value types shall be coded to expect a managed pointer (see Partition I) to an unboxed instance of the value type. The CLI shall convert a boxed value type into a managed pointer to the unboxed value type when a boxed value type is passed as the this pointer to a virtual method whose implementation is provided by the unboxed value type.\" Its note calls that conversion \"the same as unboxing the instance\". §III.2.1 agrees with Partition II: for a value type that implements the method, the managed pointer \"is passed unmodified as the ‘this’ pointer to a call of method implemented by thisType\". Table II.2 of §II.13.3 gives \"managed pointer to value type\" as the type of this for call and for callvirt alike, where the declaring type is a value type, \"Boxed or Unboxed\". Partition I itself says the same in §I.12.1.6.2.4: \"Non-static methods (i.e., instance and virtual methods) are supported on value types\", and \"the this pointer on a non-static method of a value type is a byref parameter of the value type rather than an ordinary by-value parameter\". The first paragraph of §I.8.9.7, item 1, tells the two cases apart by how the method is called and not by whether it is virtual: \"When a non-static method (i.e., an instance or virtual method) is called on the value type, its this pointer is a managed reference to the instance, whereas when the method is called on the associated boxed type, the this pointer is an object reference.\" A note in §I.8.6.1.5 gives &T for the type's own method definition, against the sub-item it follows, and boxed T for an interface's. The rules for ldarg, ldarga and starg read the type of argument 0 from the list of argument types they are given. The choice shows most plainly in ldarga 0: with V& in the list it is invalid, since it would give a pointer to a pointer (finding F-105); with boxed V it is accepted, and pushes a managed pointer to boxed V.",
+   "What is the type of argument 0 inside a virtual method of a value type V? The passages contradict each other, and Partition I has passages on both sides. §I.8.6.1.5 says that the type of the this pointer is \"inferred as “boxed” T, if T is a value type and the method definition is virtual\", and §I.8.9.7: \"Instance methods on value types receive a this pointer that is a managed pointer to the unboxed type whereas virtual methods (including those on interfaces implemented by the value type) receive an instance of the boxed type.\" §II.13.3 says: \"instance and virtual methods of value types shall be coded to expect a managed pointer (see Partition I) to an unboxed instance of the value type. The CLI shall convert a boxed value type into a managed pointer to the unboxed value type when a boxed value type is passed as the this pointer to a virtual method whose implementation is provided by the unboxed value type.\" Its note calls that conversion \"the same as unboxing the instance\". §III.2.1 agrees with Partition II: for a value type that implements the method, the managed pointer \"is passed unmodified as the ‘this’ pointer to a call of method implemented by thisType\". Table II.2 of §II.13.3 gives \"managed pointer to value type\" as the type of this for call and for callvirt alike, where the declaring type is a value type, \"Boxed or Unboxed\". Partition I itself says the same in the informative §I.12.1.6.2.4: \"Non-static methods (i.e., instance and virtual methods) are supported on value types\", and \"the this pointer on a non-static method of a value type is a byref parameter of the value type rather than an ordinary by-value parameter\". The first paragraph of §I.8.9.7, item 1, tells the two cases apart by how the method is called and not by whether it is virtual: \"When a non-static method (i.e., an instance or virtual method) is called on the value type, its this pointer is a managed reference to the instance, whereas when the method is called on the associated boxed type, the this pointer is an object reference.\" A note in §I.8.6.1.5 gives &T for the type's own method definition, against the sub-item it follows, and boxed T for an interface's. The rules for ldarg, ldarga and starg read the type of argument 0 from the list of argument types they are given. The choice shows most plainly in ldarga 0: with V& in the list it is invalid, since it would give a pointer to a pointer (finding F-105); with boxed V it is accepted, and pushes a managed pointer to boxed V.",
    "ruling": null,
    "readings":
    [{"reading":
@@ -5069,9 +5073,9 @@
      "kind": "standard",
      "cite": "§I.8.9.7, item 1, paragraphs 1 and 2"},
     {"section": "I.12.1.6.2.4",
-     "locator": "paragraph 1, sentences 2 and 6",
+     "locator": "paragraph 1, sentences 2 and 6, informative",
      "kind": "standard",
-     "cite": "§I.12.1.6.2.4, paragraph 1, sentences 2 and 6"},
+     "cite": "§I.12.1.6.2.4, paragraph 1, sentences 2 and 6, informative"},
     {"section": "II.13.3",
      "locator":
      "the paragraph beginning \"Instance and virtual methods of classes\", the note after it, and Table II.2",
@@ -5150,7 +5154,7 @@
   {"workingChoice":
    "The type the instruction would push is one the standard says cannot exist, so the standard gives the use no meaning, and the instruction is invalid.",
    "summary":
-   "Where the type of the argument or the local variable is itself a managed pointer type S&, ldarga or ldloca would push a managed pointer to S&. \"A managed pointer cannot point to another managed pointer\", says §III.1.1.5.2, and the augments document says the same in the item on the byref constraint that it adds to §I.8.6.1.2. Table I.8 gives ldarga and ldloca as the way to compute the address of a by-value home, and ldarg and ldloc of a byref one. No passage says whether ldarga or ldloca on a slot of type S& is invalid, unverifiable or allowed.",
+   "Where the type of the argument or the local variable is itself a managed pointer type S&, ldarga or ldloca would push a managed pointer to S&. \"A managed pointer cannot point to another managed pointer\", says §III.1.1.5.2, and the augments document says the same in the item on the byref constraint that it adds to §I.8.6.1.2. Table I.8, which is informative, gives ldarga and ldloca as the way to compute the address of a by-value home, and ldarg and ldloc of a byref one. No passage says whether ldarga or ldloca on a slot of type S& is invalid, unverifiable or allowed.",
    "ruling": null,
    "readings":
    [{"reading":
@@ -5192,9 +5196,9 @@
      "cite": "Augments, Ref Fields, “I.8.6.1.2”, amending §I.8.6.1.2",
      "area": "Ref Fields"},
     {"section": "I.12.1.6.1",
-     "locator": "Table I.8, rows Argument and Local Variable",
+     "locator": "Table I.8, rows Argument and Local Variable, informative",
      "kind": "standard",
-     "cite": "§I.12.1.6.1, Table I.8, rows Argument and Local Variable"}]},
+     "cite": "§I.12.1.6.1, Table I.8, rows Argument and Local Variable, informative"}]},
   {"workingChoice":
    "The address of a slot of method-pointer type may be taken. The normative paragraphs state no exception, and a method pointer is not a managed pointer.",
    "summary":
@@ -5434,9 +5438,9 @@
      "cite":
      "§III.1.1.5.2, the item \"Managed pointers can be passed as arguments and stored in local variables.\""},
     {"section": "I.12.1.6.1",
-     "locator": "Table I.8, row Argument",
+     "locator": "Table I.8, row Argument, informative",
      "kind": "standard",
-     "cite": "§I.12.1.6.1, Table I.8, row Argument"}]},
+     "cite": "§I.12.1.6.1, Table I.8, row Argument, informative"}]},
   {"workingChoice":
    "A typed reference may be stored to an argument of type typedref. Table III.9 is informative, and the normative paragraph of starg governs.",
    "summary":
@@ -5530,9 +5534,9 @@
      "kind": "standard",
      "cite": "§I.12.3.2, the item \"A local variable array\""},
     {"section": "I.12.1.6.2.1",
-     "locator": "sentence 2",
+     "locator": "sentence 2, informative",
      "kind": "standard",
-     "cite": "§I.12.1.6.2.1, sentence 2"},
+     "cite": "§I.12.1.6.2.1, sentence 2, informative"},
     {"section": "II.15.4.1.3",
      "locator": "the paragraph beginning \"If init is specified\", and the note after it",
      "kind": "standard",
@@ -6942,7 +6946,7 @@
   {"workingChoice":
    "No condition: the two instructions of the sentence stand for the instructions that use what a pointer points to, as the list does. The sections of the four instructions state no such condition. A clause of each of the four says that the origin of the address is not tested.",
    "summary":
-   "§I.12.4.1.5.2 says that verifiable code may only pass a byref parameter on, or use it with stind or ldind. Is initobj, ldobj, ldflda or stfld through such a parameter unverifiable? Five lines above that sentence, a list of the \"instructions to support byref parameters\" names \"ldind.*, stind.*, ldfld, etc.\" and \"copy value types (ldobj and cpobj)\". And §I.12.1.6.2.4 calls the this of a method of a value type a byref parameter, so the sentence taken by its letter would make every access of such a method to a field of its own value unverifiable. Finding F-111 has the storing of such a pointer. Author 2 raised this. Author 1's draft does not mention it.",
+   "§I.12.4.1.5.2 says that verifiable code may only pass a byref parameter on, or use it with stind or ldind. Is initobj, ldobj, ldflda or stfld through such a parameter unverifiable? Five lines above that sentence, a list of the \"instructions to support byref parameters\" names \"ldind.*, stind.*, ldfld, etc.\" and \"copy value types (ldobj and cpobj)\". And the informative §I.12.1.6.2.4 calls the this of a method of a value type a byref parameter, so the sentence taken by its letter would make every access of such a method to a field of its own value unverifiable. Finding F-111 has the storing of such a pointer. Author 2 raised this. Author 1's draft does not mention it.",
    "ruling": null,
    "readings":
    [{"reading":
@@ -7576,7 +7580,7 @@
      "kind": "standard",
      "cite": "§III.4.11, Verifiability, sentence 3, and the remark"}]},
   {"workingChoice":
-   "The value is compared with T only, as both paragraphs say. A native int value stored by stind.i4 through an int32& is accepted, since native int is verifier-assignable-to int32. The type that the form names is assignable-to T, and a failure is unverifiable, since the Description speaks of type-safe operation. Through a native int nothing is compared, and stind.i4 of an object reference is only unverifiable there.",
+   "The value is compared with T only, as both paragraphs say. A native int value stored by stind.i4 through an int32& is accepted, since native int is verifier-assignable-to int32. The type that the form names is assignable-to T, and a failure is unverifiable, since the Description speaks of type-safe operation. The section names neither direction between the two types. For the numeric forms the choice makes no difference: where one is assignable-to the other, they have one intermediate type or are related by rule 4 of §I.8.7.3, which holds both ways (\"or vice-versa\"). That is argued. Through a native int nothing is compared, and stind.i4 of an object reference is only unverifiable there.",
    "summary":
    "Neither the Correctness nor the Verifiability paragraph of stind mentions the type that the form names. How is that type related to the value, and to the type T pointed to? The Description calls the numeric forms shortcuts for stobj, and stobj compares the value with its type operand. §I.12.1.1.2 limits the operations that an object reference may be used on, and a numeric form indicates no reference type. Both authors raised this, and answered differently.",
    "ruling": null,
@@ -7585,7 +7589,7 @@
      "Author 1's rule: the value has the type that the variant table names, so that stind.i4 of a native int is invalid. It is not taken, because the same table says \"of type int8\" for stind.i1, and no value on the stack has that type.",
      "effect": "rejectsMore"},
     {"reading":
-     "By the shortcut and §I.12.1.1.2: the value is also verifier-assignable-to the type that the form names, or the instruction is invalid, whatever the address is. stind.i4 of an object reference through a native int is then invalid, where the working choice makes it unverifiable. So is stind.i4 of an int64 through an int64&. A native int stored by stind.i4 stays accepted, since it is verifier-assignable-to int32. Nothing that the working choice accepts is rejected: there the value is verifier-assignable-to T, and T and the type of the form are assignable-to each other. That is argued.",
+     "By the shortcut and §I.12.1.1.2: the value is also verifier-assignable-to the type that the form names, or the instruction is invalid, whatever the address is. stind.i4 of an object reference through a native int is then invalid, where the working choice makes it unverifiable. So is stind.i4 of an int64 through an int64&. A native int stored by stind.i4 stays accepted, since it is verifier-assignable-to int32. Nothing that the working choice accepts is rejected: there the value is verifier-assignable-to T, and T and the type of the form are assignable-to each other, by rule 3 of §I.8.7.3 or, for an int32 and a native int, by rule 4. That is argued.",
      "effect": "verdictOnly"},
     {"reading":
      "As the two paragraphs are printed, the type that the form names is not related to T. stind.i4 of an int64 through an int64& is then accepted.",
@@ -8199,6 +8203,69 @@
      "kind": "standard",
      "cite":
      "§II.16.1.2, the paragraph on literal (\"literal fields become part of the metadata, but cannot be accessed by the code.\")"}]},
+  {"workingChoice":
+   "By the letter, with no exception for a value type: the target is verifier-assignable-to the this signature of function, and correct for a parameter of type System.Object. The this signature is an input of the rule. Where it is V&, no target makes a verifiable delegate. For a method of V that is not virtual the input is V&. For a virtual one, after dup; ldvirtftn, a boxed V is accepted if the input is boxed V, and unverifiable if it is V&, which is what the working choices of F-102 and F-268 give. After ldftn a virtual method is unverifiable in any case (finding F-167).",
+   "summary":
+   "Can a delegate be made verifiably for an instance method of a value type V? §II.14.6 gives the constructor of a delegate a first parameter of type System.Object, and says that its argument is the object on which the method is to be called. §II.14.6.1 speaks of \"an object reference, if the target is an instance method\", and makes no exception for a value type. Both that section and the two lists of §III.4.21 ask that the target be verifier-assignable-to the this signature of the method. For a method of V that is not virtual §I.8.6.1.5 and §I.8.9.7 give V& for that signature. By the letter no target then suits. A V& is not verifier-assignable-to System.Object, so newobj of the delegate is invalid. Neither boxed V nor null is verifier-assignable-to V&, so with one of them it is unverifiable. For a virtual method of V the answer depends on its this signature. §I.8.6.1.5 gives boxed V, which boxed V suits, and §II.13.3 speaks for V&, which it does not. Findings F-102 and F-268 have that question. Item 6 of the list for ldftn speaks of a target that is a boxed value type, and so supposes that there can be one. A method that is named on System.Object, or on another base class or an interface of boxed V, has that type for its this signature, and boxed V suits it. The project's advisor raised this after the drafts were reconciled. Neither author's draft mentions it.",
+   "ruling": null,
+   "readings":
+   [{"reading":
+     "The object on which the method is called is the boxed V, since \"A class definition for a value type defines both the (unboxed) value type and the associated boxed type\" (§I.8.9.7), and a call through the delegate passes the method a pointer to the value in it. For a target, the this signature of every instance method of V is then read as boxed V. A delegate for such a method with a boxed V as its target is accepted, after ldftn for a method that is not virtual, and after dup; ldvirtftn for a virtual one. Nothing that the working choice accepts is rejected, since it accepts no target where the this signature is V&. Against this reading, §II.13.3 states the conversion of a boxed value to a managed pointer for a virtual method only.",
+     "effect": "acceptsMore"},
+    {"reading":
+     "The same for a virtual method only, by sub-item 3 of §I.8.6.1.5 and by the conversion of §II.13.3. A boxed V is then the target of a verifiable delegate after dup; ldvirtftn, also where the working choices of F-102 and F-268 give V&. For a method that is not virtual there is still no verifiable delegate.",
+     "effect": "acceptsMore"}],
+   "pending": null,
+   "number": 176,
+   "kind": "conflict",
+   "id": "F-176",
+   "couldReject": false,
+   "convention": null,
+   "clauses": ["newobj.virtualTarget", "newobj.directTarget"],
+   "about":
+   [{"section": "II.14.6",
+     "locator":
+     "the list of the delegate methods, item 1 (\"the first having type System.Object\"; \"the first argument shall be an instance of the class (or one of its derived classes) that defines the target method\")",
+     "kind": "standard",
+     "cite":
+     "§II.14.6, the list of the delegate methods, item 1 (\"the first having type System.Object\"; \"the first argument shall be an instance of the class (or one of its derived classes) that defines the target method\")"},
+    {"section": "II.14.6",
+     "locator":
+     "the paragraph after the example, sentence 2 (\"The first argument to the constructor shall be the object on which the method is to be called\")",
+     "kind": "standard",
+     "cite":
+     "§II.14.6, the paragraph after the example, sentence 2 (\"The first argument to the constructor shall be the object on which the method is to be called\")"},
+    {"section": "II.14.6.1",
+     "locator":
+     "paragraph 2 (\"an object reference, if the target is an instance method\"), and the list of conditions for a binding, item 2",
+     "kind": "standard",
+     "cite":
+     "§II.14.6.1, paragraph 2 (\"an object reference, if the target is an instance method\"), and the list of conditions for a binding, item 2"},
+    {"section": "III.4.21",
+     "locator": "Correctness, and Verifiability of virtual dispatch delegate creation, item 6",
+     "kind": "standard",
+     "cite":
+     "§III.4.21, Correctness, and Verifiability of virtual dispatch delegate creation, item 6"},
+    {"section": "III.4.21",
+     "locator":
+     "Verifiability of interface dispatch delegate creation for static and instance methods, items 2a and 6",
+     "kind": "standard",
+     "cite":
+     "§III.4.21, Verifiability of interface dispatch delegate creation for static and instance methods, items 2a and 6"},
+    {"section": "I.8.6.1.5",
+     "locator": "the item on the type of the this pointer, sub-items 2 and 3",
+     "kind": "standard",
+     "cite": "§I.8.6.1.5, the item on the type of the this pointer, sub-items 2 and 3"},
+    {"section": "I.8.9.7",
+     "locator": "item 1, paragraphs 1 and 2",
+     "kind": "standard",
+     "cite": "§I.8.9.7, item 1, paragraphs 1 and 2"},
+    {"section": "II.13.3",
+     "locator":
+     "paragraph 2 (\"instance and virtual methods of value types shall be coded to expect a managed pointer\")",
+     "kind": "standard",
+     "cite":
+     "§II.13.3, paragraph 2 (\"instance and virtual methods of value types shall be coded to expect a managed pointer\")"}]},
   {"workingChoice": "Invalid, for every branch, switch and leave. Both authors answered so.",
    "summary":
    "The target of a branch, a switch or a leave is not the first byte of an instruction of the method. Is the instruction invalid, or only unverifiable? The sentence \"The target of all branch instruction shall be a valid branch target (see§III.1.7.2) within the method holding that branch instruction\" stands under the heading \"Branch verification constraints\". But §III.1.7.2 says that the first bytes of the instructions are \"the only valid instruction targets\"; §III.2 says that \"It is not valid CIL to branch to the instruction following the prefix\"; the Correctness paragraph of leave says that \"Correct CIL requires the computed destination lie within the current method\"; and those of the branches ask for \"all of the control transfer rules specified above\", the rule on prefixes among them.",
@@ -10376,19 +10443,18 @@
    "ruling": null,
    "readings":
    [{"reading":
-     "Author 2's (`Reading.controlledAsOrdinary`): the element of a controlled-mutability pointer is reduced as rule 2 says, and the pointer counts as a managed pointer type for §I.8.7.2. A controlled pointer to unsigned int32 is then assignable-to one to int32, and no rule relates a controlled pointer to itself as a location type (`location_not_refl_controlledAsOrdinary`): author 2's rule for two managed pointers is written for ordinary ones only. On these examples verifier-assignable-to gives the same answers, by its rules 4 and 5; that it does everywhere is not proved, since the rule for method signatures compares parameters by assignable-to. For the loads and stores it changes nothing. A judgment that it changes either relates two controlled-mutability pointers or compares method signatures that have one in them, and no argument or local variable has a type of either kind. That is argued, and not proved in the library. It changes no verdict of the rules written so far for arithmetic, comparison and conversion instructions; that too is argued.",
-     "effect": "notEstablished"},
+     "Author 2's (`Reading.controlledAsOrdinary`): the element of a controlled-mutability pointer is reduced as rule 2 says, and the pointer counts as a managed pointer type for §I.8.7.2. A controlled pointer to unsigned int32 is then assignable-to one to int32, and no rule relates a controlled pointer to itself as a location type (`location_not_refl_controlledAsOrdinary`): author 2's rule for two managed pointers is written for ordinary ones only. On these examples verifier-assignable-to gives the same answers, by its rules 4 and 5; that it does everywhere is not proved, since the rule for method signatures compares parameters by assignable-to. For the loads and stores it changes nothing. A judgment that it changes either relates two controlled-mutability pointers or compares method signatures that have one in them, and no argument or local variable has a type of either kind. That is argued, and not proved in the library. It changes no verdict of the rules written so far for arithmetic, comparison and conversion instructions; that too is argued. It does change the type that an instruction pushes, where that is a controlled-mutability managed pointer to an element type that is not its own verification type. Take an enumeration over int32: the pointer pushed is to the enumeration under the working choice, and to int32 here. An instruction that reaches a field through the pointer tells the two apart. One that reaches the instance field of the enumeration is accepted under the working choice and rejected here. One that reaches a field that the type int32 itself declares is rejected under the working choice and accepted here. So the reading rejects some code that the working choice accepts, and accepts some that it rejects. The types pushed, and both cases for each kind of pointer, are checked on examples. That no other rule written so far tells the two pointers apart is argued: what a pointer points to is otherwise compared only in ways that treat a type and its verification type alike.",
+     "effect": "rejectsMore"},
     {"reading":
-     "The rules of §I.8.7 apply to both kinds of managed pointer, each kind kept apart: the element is reduced as rule 2 says, and two controlled-mutability pointers are compatible-with each other as location types when their verification types are identical. A controlled pointer is then compatible-with itself, and never with an ordinary pointer. Neither author took this reading, and the library does not define it. For the loads and stores it changes nothing, for the reason given under the first reading; that too is argued. The same holds of the rules written so far for arithmetic, comparison and conversion instructions.",
-     "effect": "notEstablished"}],
-   "pending":
-   "No clause cites this finding. Its readings differ only in how a controlled-mutability pointer is related to another, alone or inside a method signature. Such a pointer can occur only on the stack (the note after the rules of §III.1.8.1.2.3), so no argument or local variable has a type with one in it, and what a load pushes and which stores are accepted do not depend on the reading. Where the value stored is such a pointer, it is verifier-assignable-to no type that an argument or a local variable can have, under the working choice and under the first other reading alike. No verdict of the rules written so far for arithmetic, comparison and conversion instructions depends on the reading either; that is argued.",
+     "The rules of §I.8.7 apply to both kinds of managed pointer, each kind kept apart: the element is reduced as rule 2 says, and two controlled-mutability pointers are compatible-with each other as location types when their verification types are identical. A controlled pointer is then compatible-with itself, and never with an ordinary pointer. Neither author took this reading, and the library does not define it. For the loads and stores it changes nothing, for the reason given under the first reading; that too is argued. The same holds of the rules written so far for arithmetic, comparison and conversion instructions. It reduces the element as the first reading does, and so changes the type that an instruction pushes in the same way. For an element type that is not its own verification type, such as an enumeration over int32, an instruction that reaches the instance field of the enumeration through the pointer is accepted under the working choice and rejected here, and one that reaches a field that the type int32 itself declares is rejected under the working choice and accepted here. So this reading too rejects some code that the working choice accepts, and accepts some that it rejects. That it pushes the same pointer as the first reading is argued, since the library does not define it. What each pointer reaches is checked on examples.",
+     "effect": "rejectsMore"}],
+   "pending": null,
    "number": 32,
    "kind": "ambiguous",
    "id": "F-032",
    "couldReject": true,
    "convention": null,
-   "clauses": [],
+   "clauses": ["call.calls.result", "callvirt.calls.result"],
    "about":
    [{"section": "I.8.7",
      "locator":
@@ -10757,7 +10823,7 @@
      "Rules 4 and 5 are unusable, the term being undefined; the merge of the last paragraph of §III.1.8.1.3 still holds by its own sentence.",
      "effect": "rejectsMore"}],
    "pending":
-   "No clause cites this finding. Rules 4 and 5 lead only to a controlled-mutability pointer, and such a pointer is verifier-assignable-to nothing but such pointers. No argument or local variable has such a type (the note after the rules of §III.1.8.1.2.3), so no store depends on how the two rules are read. The effects given are those on the relation.",
+   "No clause cites this finding. Rules 4 and 5 lead only to a controlled-mutability pointer, and such a pointer is verifier-assignable-to nothing but such pointers. No argument or local variable has such a type (the note after the rules of §III.1.8.1.2.3), so no store depends on how the two rules are read. The same argument serves for the other rules written so far. How the two rules are read matters only where a value is compared with a type that is itself a controlled-mutability pointer. The type that a value is compared with is that of a location, or is one that a signature, a token or a declaration gives or that the standard names. None of these is a controlled-mutability pointer. That holds for the arithmetic, comparison and conversion instructions, for the instructions on objects, fields, arrays and addresses, for the branches and the other transfers of control, and for the calls. It is argued, and not proved in the library. The effects given are those on the relation.",
    "number": 39,
    "kind": "silent",
    "id": "F-039",
@@ -10882,10 +10948,10 @@
    "ruling": null,
    "readings":
    [{"reading":
-     "float64 is the stack type of both. Both readings map float32 and float64 to one stack type, so the relations relate the same pairs; only the name of the type pushed differs. For the loads and stores this has been worked out: ldarg of a float32 or a float64 argument pushes float64 and not F, and no verdict changes. No verdict of the rules written so far for arithmetic, comparison and conversion instructions changes under this reading: only the name of the floating-point type that is pushed differs. That is argued, and not proved in the library.",
+     "float64 is the stack type of both. Both readings map float32 and float64 to one stack type, so the relations relate the same pairs; only the name of the type pushed differs. For the loads and stores this has been worked out: ldarg of a float32 or a float64 argument pushes float64 and not F, and no verdict changes. No verdict of the rules written so far for arithmetic, comparison and conversion instructions changes under this reading: only the name of the floating-point type that is pushed differs. The same holds for the instructions on objects, fields, arrays and addresses, for the branches and the other transfers of control, and for the calls, on every input that a valid program can supply. That is argued, and not proved in the library.",
      "effect": "notEstablished"}],
    "pending":
-   "No clause cites this finding. Its other reading changes the name of the type that ldarg pushes for a floating-point argument, and no verdict of a load or a store. Nor does it change a verdict of the rules written so far for arithmetic, comparison and conversion instructions, where again only the name of the floating-point type that is pushed differs; that is argued. F and float64 have the same intermediate type, so each is assignable-to the other by rule 3 of §I.8.7.3, and by transitivity the two are verifier-assignable-to the same types.",
+   "No clause cites this finding. Its other reading changes the name of the type that ldarg pushes for a floating-point argument, and no verdict of a load or a store. Nor does it change a verdict of the rules written so far for arithmetic, comparison and conversion instructions, where again only the name of the floating-point type that is pushed differs; that is argued. F and float64 have the same intermediate type, so each is assignable-to the other by rule 3 of §I.8.7.3, and by transitivity the two are verifier-assignable-to the same types. They are also one type among those that the CLI tracks (§III.1.5). That serves for the branches and the other transfers of control and for the calls. It serves for the instructions on objects, fields, arrays and addresses as well, with one addition. Compatible-with and array-element-compatible-with do tell the two names apart: float64 is related to itself, and F is not related to float64. The two readings then differ on whether a floating-point value on the stack is related to float64 by one of these. Where a condition asks that, the code is invalid under both readings, for another reason, so no valid program supplies the input. What a pointer points to and what a signature or a token names keep their own types under both readings. All this is argued, and not proved in the library.",
    "number": 42,
    "kind": "conflict",
    "id": "F-042",
@@ -11215,10 +11281,10 @@
    "ruling": null,
    "readings":
    [{"reading":
-     "Compatible-with and assignable-to do not hold of transient types at all. Rule 1 of verifier-assignable-to still gives identity. For the loads and stores the reading changes nothing. The relations of §I.8.7 relate a transient type to itself only, and rule 1 restores that. The other judgments lost compare method signatures with a transient type in them, and no argument or local variable has such a type. That is argued, and not proved in the library.",
+     "Compatible-with and assignable-to do not hold of transient types at all. Rule 1 of verifier-assignable-to still gives identity. For the loads and stores the reading changes nothing. The relations of §I.8.7 relate a transient type to itself only, and rule 1 restores that. The other judgments lost compare method signatures with a transient type in them, and no argument or local variable has such a type. The reading also changes nothing for the arithmetic, comparison and conversion instructions, for the instructions on objects, fields, arrays and addresses, for the branches and the other transfers of control, and for the calls. The `pending` text gives the reason. That is argued, and not proved in the library.",
      "effect": "notEstablished"}],
    "pending":
-   "No clause cites this finding. Its other reading removes from the relations of §I.8.7 only that a transient type is related to itself, which rule 1 of verifier-assignable-to restores, and judgments on method signatures with a transient type in them, which no argument or local variable can have. So no store depends on the reading.",
+   "No clause cites this finding. Its other reading removes from the relations of §I.8.7 only that a transient type is related to itself, which rule 1 of verifier-assignable-to restores, and judgments on method signatures with a transient type in them, which no argument or local variable can have. So no store depends on the reading. For the arithmetic, comparison and conversion instructions, for the instructions on objects, fields, arrays and addresses, for the branches and the other transfers of control, and for the calls, there are three cases. First, a comparison by verifier-assignable-to: rule 1 restores what is lost, as for a store. Second, a comparison by a relation of §I.8.7 itself. The type compared with is there one that a location, a signature or a token has, which is never transient. A transient type is related to no such type under either reading. A result type may be void, which no location has. But void is not one of the transient types, which §I.8.7 lists as boxed types, controlled-mutability managed pointer types and the null type. How void is compared is finding F-047. Third, the signature of a method pointer on the stack. It can carry a boxed type as the type of this (§I.8.6.1.5). The signature it is compared with is one that a program writes, and has no transient type in it. So the two are not related, under either reading. This is argued, and not proved in the library.",
    "number": 48,
    "kind": "silent",
    "id": "F-048",
@@ -11304,10 +11370,10 @@
    "ruling": null,
    "readings":
    [{"reading":
-     "A built-in type is an enumeration where its declaration in the library says so. No admitted text declares one so. On the admitted texts it therefore changes no load or store.",
+     "A built-in type is an enumeration where its declaration in the library says so. No admitted text declares one so. On the admitted texts it therefore changes no load or store, and nothing for the arithmetic, comparison and conversion instructions, for the instructions on objects, fields, arrays and addresses, for the branches and the other transfers of control, or for the calls. That is argued, and not proved in the library.",
      "effect": "notEstablished"}],
    "pending":
-   "No clause cites this finding. Its other reading has an effect only if a declaration of the class library makes a built-in type an enumeration. No admitted text has such a declaration, so no input on which a load or a store would differ is known.",
+   "No clause cites this finding. Its other reading has an effect only if a declaration of the class library makes a built-in type an enumeration. No admitted text has such a declaration, so no input on which a load or a store would differ is known. The argument does not depend on the instruction. By §II.14.3 a type is an enum \"if and only if it has an immediate base type of System.Enum\", and no admitted text gives a built-in type that base. The declaration would be one of the class library, and not of the program that is verified. So the two readings agree on every declaration that the texts give, for the arithmetic, comparison and conversion instructions, for the instructions on objects, fields, arrays and addresses, for the branches and the other transfers of control, and for the calls. That is argued, and not proved in the library.",
    "number": 50,
    "kind": "silent",
    "id": "F-050",
@@ -11581,7 +11647,7 @@
    "parameters": "the index of the argument",
    "openPoints":
    ["Whether an uninitialized this may be used here is not settled (finding F-103). The working choice follows the words \"No operations can be performed\" of §III.1.8.1.4. The state carries no mark for such a value, so ldarg does not say that it pushes one. The judgment on a whole method, not written yet, is to supply the mark to the rules that read it.",
-    "The type of argument 0 in a virtual method of a value type is not settled: §I.8.6.1.5 and §I.8.9.7 contradict §II.13.3 and §I.12.1.6.2.4. The rule reads the type from its input, so no outcome is reported as resting on it. Finding F-102."],
+    "The type of argument 0 in a virtual method of a value type is not settled: §I.8.6.1.5 and §I.8.9.7 contradict §II.13.3 and the informative §I.12.1.6.2.4. The rule reads the type from its input, so no outcome is reported as resting on it. Finding F-102."],
    "id": "ldarg",
    "forms": ["ldarg num", "ldarg.s num", "ldarg.0", "ldarg.1", "ldarg.2", "ldarg.3"],
    "findings": ["F-103", "F-101", "F-011", "F-037"],
@@ -11601,7 +11667,7 @@
    "parameters": "the index of the argument",
    "openPoints":
    ["Whether an uninitialized this may be used here is not settled (finding F-104). The working choice follows the words \"No operations can be performed\" of §III.1.8.1.4. The state carries no mark for such a value: the rule takes the mark as an input, which the judgment on a whole method, not written yet, is to supply.",
-    "The type of argument 0 in a virtual method of a value type is not settled: §I.8.6.1.5 and §I.8.9.7 contradict §II.13.3 and §I.12.1.6.2.4. The rule reads the type from its input, so no outcome is reported as resting on it. Finding F-102."],
+    "The type of argument 0 in a virtual method of a value type is not settled: §I.8.6.1.5 and §I.8.9.7 contradict §II.13.3 and the informative §I.12.1.6.2.4. The rule reads the type from its input, so no outcome is reported as resting on it. Finding F-102."],
    "id": "ldarga",
    "forms": ["ldarga argNum", "ldarga.s argNum"],
    "findings": ["F-104", "F-106", "F-107", "F-101", "F-105", "F-011", "F-037"],
@@ -11627,7 +11693,7 @@
    "parameters": "the index of the argument",
    "openPoints":
    ["Whether an uninitialized this may be used here is not settled (findings F-108 and F-110). The working choice follows the words \"No operations can be performed\" of §III.1.8.1.4. The state carries no mark for such a value: the rule takes the mark as an input, which the judgment on a whole method, not written yet, is to supply.",
-    "The type of argument 0 in a virtual method of a value type is not settled: §I.8.6.1.5 and §I.8.9.7 contradict §II.13.3 and §I.12.1.6.2.4. The rule reads the type from its input, so no outcome is reported as resting on it. Finding F-102.",
+    "The type of argument 0 in a virtual method of a value type is not settled: §I.8.6.1.5 and §I.8.9.7 contradict §II.13.3 and the informative §I.12.1.6.2.4. The rule reads the type from its input, so no outcome is reported as resting on it. Finding F-102.",
     "The working choice of finding F-109, that a store starg's Correctness paragraph does not name is invalid, is also that of finding F-001 on the parallel sentences for call and callvirt. The two are to be ruled on together.",
     "Whether a generic parameter may be constrained to a type that is not its own verification type, such as unsigned int32, is not settled (§II.9.11). Where it may, the other reading of finding F-031 accepts a store that the rule rejects."],
    "id": "starg",
@@ -12439,6 +12505,7 @@
     "Whether newobj of a constructor of an abstract class is invalid, or is accepted and throws an exception, is not settled (finding F-165). That the rule rejects it rests on convention C-3. That the rejection is invalid rests on the words \"shall not be instantiated\".",
     "Whether ldftn of a virtual instance method may make a delegate is not settled (finding F-167): item 1 of the conditions excludes it, and item 6 supposes it. A static virtual method passes item 1. The working choice rests on convention C-3.",
     "Delegate-assignable-to is defined with the directions that §II.14.6.1 prints. Whether they are the ones that are meant is finding F-052.",
+    "Whether a delegate can be made verifiably for an instance method of a value type is not settled (finding F-176). Where the this signature of the method is a managed pointer, the rule accepts no target. The this signature is an input. For a virtual method of a value type the sources contradict each other on whether it is a managed pointer or the boxed type (finding F-102 for the loads and stores, and F-268 for the calls), and with the boxed type the rule accepts a boxed value after dup; ldvirtftn.",
     "The instructions before newobj, what the function token names, and where the branches of the method go are inputs, which the judgment on a whole method, not written yet, is to supply."],
    "id": "newobj",
    "forms": ["newobj ctor"],
@@ -12466,7 +12533,8 @@
     "F-040",
     "F-041",
     "F-045",
-    "F-166"],
+    "F-166",
+    "F-176"],
    "describedIn":
    {"section": "III.4.21",
     "locator": "whole section",
@@ -13219,7 +13287,8 @@
     "F-290",
     "F-269",
     "F-129",
-    "F-277"],
+    "F-277",
+    "F-032"],
    "describedIn":
    {"section": "III.3.19",
     "locator": "whole section",
@@ -13316,7 +13385,8 @@
     "F-274",
     "F-025",
     "F-024",
-    "F-277"],
+    "F-277",
+    "F-032"],
    "describedIn":
    {"section": "III.4.2",
     "locator": "whole section",
@@ -13922,7 +13992,7 @@
    "lean":
    "/-- The type is a delegate type. -/\ndef DelegateType (t : Ty) : Prop := ∃ n a, t = .named .delegate n a\n\n/-- The executable form of `DelegateType`. -/\ndef delegateType : Ty → Bool\n  | .named .delegate _ _ => true\n  | _ => false\n\ntheorem delegateType_iff (t : Ty) : DelegateType t ↔ delegateType t = true\n  -- proved in the file\n\n/-- \"The instance constructor … shall take exactly two parameters, the first having type\nSystem.Object, and the second having type System.IntPtr.\" (§II.14.6) -/\ndef delegateParams (p : Program) : List Ty := [.named .classType p.objectName .nil, Numeric.nativeInt]\n\n/-- The parameters of the constructor. For a delegate they are fixed. -/\ndef parameters (p : Program) (c : Ctor) : List Ty :=\n  if delegateType c.owner then delegateParams p else c.params\n\n/-- An argument is correct for a parameter (finding F-164). -/\ndef ArgumentCorrect (p : Program) (rd : Reading) (a t : Ty) : Prop :=\n  VerifierIn p rd a t ∨ (Numeric.kindOf a = some .nativeInt ∧ managed rd t = true)\n\n/-- The arguments are correct: for a delegate (`delegate`), the target for its parameter, and a\nmethod pointer or a native int for the other (finding F-168); otherwise each for its parameter. -/\ndef ArgumentsCorrect (p : Program) (rd : Reading) (delegate : Bool) (args params : List Ty) :\n    Prop :=\n  match delegate, args with\n  | true, [target, function] =>\n    ArgumentCorrect p rd target (.named .classType p.objectName .nil) ∧\n      (methodPointer function = true ∨ Numeric.kindOf function = some .nativeInt)\n  | true, _ => False\n  | false, _ => Each (ArgumentCorrect p rd) args params\n\n/-- For an object that is not a delegate, each argument is verifier-assignable-to its parameter. -/\ndef ArgumentsVerifiable (p : Program) (rd : Reading) (delegate : Bool) (args params : List Ty) :\n    Prop :=\n  match delegate with\n  | true => True\n  | false => Each (VerifierIn p rd) args params\n\n/-- The target suits the function: for an instance method it is verifier-assignable-to the this\nsignature, and for a static method it is of the null type. -/\ndef TargetSuits (p : Program) (rd : Reading) (this : Option Ty) (target : Ty) : Prop :=\n  match this with\n  | none => target = .null\n  | some t => VerifierIn p rd target t\n\n/-- `t` is a method pointer. -/\ndef methodPointer : Ty → Bool\n  | .method _ _ _ _ => true\n  | _ => false\n\n/-- `t` is a boxed value type. -/\ndef boxedValue : Ty → Bool\n  | .boxed v => boxableValue v\n  | _ => false",
    "id": "Codicil.Newobj.DelegateType",
-   "findings": ["F-164", "F-168", "F-166"],
+   "findings": ["F-164", "F-168", "F-166", "F-176"],
    "file": "Codicil/Families/Newobj.lean",
    "defines":
    "which arguments of a constructor are correct and which verifiable, and which target suits a method",
@@ -17198,9 +17268,9 @@
      "§I.8.6.1.5, the item on the type of the this pointer, and the first note after the list of the uses of a signature"},
     {"section": "I.8.9.7", "locator": "item 1", "kind": "standard", "cite": "§I.8.9.7, item 1"},
     {"section": "I.12.1.6.2.4",
-     "locator": "paragraph 1, and the two items after it",
+     "locator": "paragraph 1, and the two items after it, informative",
      "kind": "standard",
-     "cite": "§I.12.1.6.2.4, paragraph 1, and the two items after it"},
+     "cite": "§I.12.1.6.2.4, paragraph 1, and the two items after it, informative"},
     {"section": "I.12.4.1.4",
      "locator": "item 1",
      "kind": "standard",
@@ -18505,16 +18575,16 @@
     "ret"],
    "lean":
    "/-- The executable form of `Controlled`. -/\ndef controlled : Ty → Bool\n  | .controlled _ => true\n  | _ => false",
-   "last": 676,
+   "last": 682,
    "id": "Codicil.LoadsStores.controlled",
-   "first": 673,
+   "first": 679,
    "file": "Codicil/Families/LoadsStores.lean"},
   {"usedBy": ["stloc", "starg", "ret"],
    "lean":
    "/-- A decision of verifier-assignable-to for the value `src` and the slot type `dst` that a\nstore finds, if it finds both. No other pair needs one. -/\nabbrev Decision (p : Program) (rd : Reading) (src dst : Option Ty) :=\n  ∀ (x : {t // t ∈ src}) (y : {t // t ∈ dst}), Decidable (VerifierIn p rd x.val y.val)",
-   "last": 694,
+   "last": 700,
    "id": "Codicil.LoadsStores.Decision",
-   "first": 691,
+   "first": 697,
    "file": "Codicil/Families/LoadsStores.lean"},
   {"usedBy": ["newobj", "call", "callvirt", "calls"],
    "lean":
@@ -18715,23 +18785,23 @@
   {"usedBy": ["newobj"],
    "lean":
    "/-- The arguments that `newobj` takes from a stack, in the order they were pushed. -/\ndef taken (p : Program) (c : Ctor) (stack : List Ty) : List Ty :=\n  (stack.take (parameters p c).length).reverse",
-   "last": 496,
+   "last": 498,
    "id": "Codicil.Newobj.taken",
-   "first": 494,
+   "first": 496,
    "file": "Codicil/Families/Newobj.lean"},
   {"usedBy": ["newobj"],
    "lean":
    "/-- The decisions the rule needs, for a constructor, the instructions before it, the signature of\n`Invoke` and a stack: verifier-assignable-to for each argument, and for the target and the this\nsignature of the function; and what delegate-assignable-to needs. -/\nstructure Decisions (p : Program) (rd : Reading) (c : Ctor) (seq : Sequence) (invoke : Signature)\n    (stack : List Ty) where\n  arguments : EachDecision (VerifierIn p rd) (taken p c stack)\n    (compared p (delegateType c.owner) c.params)\n  target : Decides p rd (verifies rd) (taken p c stack).head? (seq.function.bind Function.this)\n  signature : ∀ f : {f // f ∈ seq.function}, SignatureDecision p rd f.val.signature invoke",
-   "last": 513,
+   "last": 515,
    "id": "Codicil.Newobj.Decisions",
-   "first": 505,
+   "first": 507,
    "file": "Codicil/Families/Newobj.lean"},
   {"usedBy": ["newobj"],
    "lean":
    "/-- `TargetSuits` for the function and the target that two lookups find, decided. -/\n@[instance_reducible] def decideTarget {p : Program} {rd : Reading} {o : Option Function}\n    {args : List Ty} {q : Option Function} (sub : ∀ f ∈ q, f ∈ o)\n    (d : Decides p rd (verifies rd) args.head? (o.bind Function.this)) :\n    Decidable (∀ f ∈ q, ∀ t ∈ args.head?, TargetSuits p rd f.this t) :=\n  onFound q fun ⟨f, hf⟩ => onFound args.head? fun ⟨t, ht⟩ =>\n    match h : f.this with\n    | none => inferInstanceAs (Decidable (t = .null))\n    | some r => d ⟨t, ht⟩ ⟨r, found (sub f hf) h⟩",
-   "last": 523,
+   "last": 525,
    "id": "Codicil.Newobj.decideTarget",
-   "first": 515,
+   "first": 517,
    "file": "Codicil/Families/Newobj.lean"},
   {"usedBy": ["add", "sub", "mul", "and", "or", "xor", "shl", "ceq"],
    "lean": "/-- int32, as a type on the stack. -/\nabbrev int32 : Ty := .integer .w32 false",
@@ -18862,114 +18932,114 @@
     "ldtoken"],
    "lean":
    "/-- The kind of a metadata token, as the sections of the instructions name it (§III.1.9). A\nfieldref and a methodref are rows of one table (§II.22.25), and the sections tell them apart. -/\ninductive TokenKind where\n  | typeDef | typeRef | typeSpec\n  | fieldDef | fieldRef\n  | methodDef | methodRef | methodSpec\n  /-- Any other table, or the heap of user strings. -/\n  | other\n  deriving DecidableEq, Repr",
-   "last": 1227,
+   "last": 1288,
    "id": "Codicil.Objects.TokenKind",
-   "first": 1219,
+   "first": 1280,
    "file": "Codicil/Families/Objects.lean"},
   {"usedBy": ["box", "initobj", "isinst", "ldobj", "newarr"],
    "lean":
    "/-- \"a typedef, typeref, or typespec\" -/\ndef TokenKind.isType : TokenKind → Bool\n  | .typeDef | .typeRef | .typeSpec => true\n  | _ => false",
-   "last": 1232,
+   "last": 1293,
    "id": "Codicil.Objects.TokenKind.isType",
-   "first": 1229,
+   "first": 1290,
    "file": "Codicil/Families/Objects.lean"},
   {"usedBy": ["ldflda", "ldsfld", "stfld"],
    "lean":
    "/-- \"a fieldref or fielddef\" -/\ndef TokenKind.isField : TokenKind → Bool\n  | .fieldDef | .fieldRef => true\n  | _ => false",
-   "last": 1237,
+   "last": 1298,
    "id": "Codicil.Objects.TokenKind.isField",
-   "first": 1234,
+   "first": 1295,
    "file": "Codicil/Families/Objects.lean"},
   {"usedBy": ["newobj"],
    "lean":
    "/-- \"a methoddef, methodref or methodspec\" -/\ndef TokenKind.isMethod : TokenKind → Bool\n  | .methodDef | .methodRef | .methodSpec => true\n  | _ => false",
-   "last": 1242,
+   "last": 1303,
    "id": "Codicil.Objects.TokenKind.isMethod",
-   "first": 1239,
+   "first": 1300,
    "file": "Codicil/Families/Objects.lean"},
   {"usedBy": ["ldflda", "ldsfld", "stfld"],
    "lean":
    "/-- What a rule reads of the field that a token names. All of it is input. -/\nstructure Field where\n  /-- \"the Class of field\": the type that declares it. -/\n  owner : Ty\n  /-- The type of the field. -/\n  type : Ty\n  isStatic : Bool\n  /-- Marked `literal` (§II.16.1.2): the field is a constant, and does not exist at run time. -/\n  literal : Bool\n  /-- Marked `initonly` (§II.16.1.2). -/\n  initOnly : Bool\n  /-- It holds an object reference, and another field overlaps it. -/\n  overlappedObjectRef : Bool\n  /-- It is accessible from the method that holds the instruction (§I.8.5.3). -/\n  accessible : Bool\n  /-- Every field that overlaps it is accessible from that method. -/\n  overlapsAccessible : Bool\n  deriving DecidableEq",
-   "last": 1261,
+   "last": 1322,
    "id": "Codicil.Objects.Field",
-   "first": 1244,
+   "first": 1305,
    "file": "Codicil/Families/Objects.lean"},
   {"usedBy": ["newobj"],
    "lean":
    "/-- What a rule reads of the constructor that a token names. All of it is input. -/\nstructure Ctor where\n  /-- The type that declares it. -/\n  owner : Ty\n  /-- The types of its parameters, without `this`. -/\n  params : List Ty\n  /-- It is marked as an instance constructor (§II.10.5.1). -/\n  isCtor : Bool\n  /-- Its type is abstract (§II.10.1.4). -/\n  isAbstract : Bool\n  /-- It is accessible from the site of the instruction (§I.8.5.3). -/\n  accessible : Bool\n  deriving DecidableEq",
-   "last": 1275,
+   "last": 1336,
    "id": "Codicil.Objects.Ctor",
-   "first": 1263,
+   "first": 1324,
    "file": "Codicil/Families/Objects.lean"},
   {"usedBy": ["initobj", "ldflda", "stfld", "ldobj", "stind", "newarr", "callvirt", "ldind"],
    "lean":
    "/-- The executable form of `Points`. -/\ndef points : Ty → Option Ty\n  | .byref v | .controlled v => some v\n  | _ => none",
-   "last": 1286,
+   "last": 1347,
    "id": "Codicil.Objects.points",
-   "first": 1283,
+   "first": 1344,
    "file": "Codicil/Families/Objects.lean"},
   {"usedBy": ["initobj", "ldflda", "stfld", "ldobj", "stind", "newarr", "stelem", "ldind"],
    "lean":
    "/-- The executable form of `Address`. -/\ndef address (t : Ty) : Bool :=\n  match Numeric.kindOf t with\n  | some .nativeInt | some .managed => true\n  | _ => false",
-   "last": 1313,
+   "last": 1374,
    "id": "Codicil.Objects.address",
-   "first": 1309,
+   "first": 1370,
    "file": "Codicil/Families/Objects.lean"},
   {"usedBy": ["newarr", "stelem"],
    "lean":
    "/-- The executable form of `Count`. -/\ndef count (t : Ty) : Bool :=\n  match Numeric.kindOf t with\n  | some .int32 | some .nativeInt => true\n  | _ => false",
-   "last": 1329,
+   "last": 1390,
    "id": "Codicil.Objects.count",
-   "first": 1325,
+   "first": 1386,
    "file": "Codicil/Families/Objects.lean"},
   {"usedBy": ["ldflda", "stfld"],
    "lean":
    "/-- The executable form of `Holder`. -/\ndef holder (obj : Ty) : Ty := (points obj).getD obj",
-   "last": 1345,
+   "last": 1406,
    "id": "Codicil.Objects.holder",
-   "first": 1344,
+   "first": 1405,
    "file": "Codicil/Families/Objects.lean"},
   {"usedBy": ["ldflda", "stfld"],
    "lean":
    "/-- `obj` suits the class of the field (finding F-152): it is of the null type and the class is a\nreference type; or it is a native int, of which nothing is tested; or the type it reaches is\ncompatible-with the class. -/\ndef ObjectSuits (p : Program) (rd : Reading) (obj owner : Ty) : Prop :=\n  (obj = .null ∧ Reference owner) ∨ Numeric.KindOf obj .nativeInt ∨\n    Holds p rd (.sig (holder obj) owner)",
-   "last": 1357,
+   "last": 1418,
    "id": "Codicil.Objects.ObjectSuits",
-   "first": 1352,
+   "first": 1413,
    "file": "Codicil/Families/Objects.lean"},
   {"usedBy": ["ldflda", "stfld"],
    "lean":
    "/-- `obj` has the field (finding F-153). For an instance field the type it reaches is\nverifier-assignable-to the class that declares it, which the null type is where that is a\nreference type. For a static field the two types are the same: they have one verification type,\nsince that is how a managed pointer names what it points to. -/\ndef HasField (p : Program) (rd : Reading) (obj : Ty) (f : Field) : Prop :=\n  if f.isStatic then\n    (obj = .null ∧ Reference f.owner) ∨ verificationIn rd (holder obj) = verificationIn rd f.owner\n  else VerifierIn p rd (holder obj) f.owner",
-   "last": 1366,
+   "last": 1427,
    "id": "Codicil.Objects.HasField",
-   "first": 1359,
+   "first": 1420,
    "file": "Codicil/Families/Objects.lean"},
   {"usedBy": ["box", "isinst", "callvirt", "ldind"],
    "lean":
    "/-- The executable form of `Parameter`. -/\ndef parameter : Ty → Bool\n  | .param _ => true\n  | _ => false",
-   "last": 1376,
+   "last": 1437,
    "id": "Codicil.Objects.parameter",
-   "first": 1373,
+   "first": 1434,
    "file": "Codicil/Families/Objects.lean"},
   {"usedBy": ["box", "isinst", "callvirt"],
    "lean":
    "/-- The executable form of `BoxedForm`. -/\ndef boxedForm (nullable : Ty → Option Ty) (t : Ty) : Ty :=\n  match nullable t with\n  | some a => .boxed a\n  | none => if valueType t || parameter t then .boxed t else t",
-   "last": 1396,
+   "last": 1457,
    "id": "Codicil.Objects.boxedForm",
-   "first": 1392,
+   "first": 1453,
    "file": "Codicil/Families/Objects.lean"},
   {"usedBy": ["box", "isinst", "callvirt"],
    "lean":
    "/-- The executable form of `Boxable`. -/\ndef boxable (t : Ty) : Bool := hasBoxedForm t || reference t",
-   "last": 1427,
+   "last": 1488,
    "id": "Codicil.Objects.boxable",
-   "first": 1426,
+   "first": 1487,
    "file": "Codicil/Families/Objects.lean"},
   {"usedBy": ["stelem"],
    "lean":
    "/-- The three top items, the topmost first, and the rest. -/\ndef top3 : List Ty → Option (Ty × Ty × Ty × List Ty)\n  | c :: b :: a :: rest => some (c, b, a, rest)\n  | _ => none",
-   "last": 1437,
+   "last": 1498,
    "id": "Codicil.Objects.top3",
-   "first": 1434,
+   "first": 1495,
    "file": "Codicil/Families/Objects.lean"},
   {"usedBy":
    ["box",
@@ -18986,37 +19056,37 @@
     "calls"],
    "lean":
    "/-- A decision of one relation for the types that two lookups find, if both find one. No other\npair needs one. -/\nabbrev Decides (p : Program) (rd : Reading) (judge : Ty → Ty → Fact) (src dst : Option Ty) :=\n  ∀ (x : {t // t ∈ src}) (y : {t // t ∈ dst}), Decidable (Holds p rd (judge x.val y.val))",
-   "last": 1449,
+   "last": 1510,
    "id": "Codicil.Objects.Decides",
-   "first": 1446,
+   "first": 1507,
    "file": "Codicil/Families/Objects.lean"},
   {"usedBy": ["box", "ldflda", "stfld", "stind", "newobj", "call", "callvirt", "calls"],
    "lean":
    "/-- The judgment of verifier-assignable-to, which compares verification types. `Decides` for it is\n`LoadsStores.Decision`. -/\nabbrev verifies (rd : Reading) (q r : Ty) : Fact :=\n  .ver (verificationIn rd q) (verificationIn rd r)",
-   "last": 1454,
+   "last": 1515,
    "id": "Codicil.Objects.verifies",
-   "first": 1451,
+   "first": 1512,
    "file": "Codicil/Families/Objects.lean"},
   {"usedBy": ["stind", "newobj", "stelem", "call", "callvirt", "ldind", "calls"],
    "lean":
    "/-- A condition on what a lookup finds, decided from a decision for what it finds. -/\n@[instance_reducible] def onFound {α : Type} {P : α → Prop} (o : Option α)\n    (d : ∀ x : {t // t ∈ o}, Decidable (P x.val)) : Decidable (∀ t ∈ o, P t) :=\n  match o, d with\n  | none, _ => isTrue fun _ h => nomatch h\n  | some t, d =>\n    match d ⟨t, rfl⟩ with\n    | isTrue h => isTrue fun u e => by cases e; exact h\n    | isFalse h => isFalse fun a => h (a t rfl)",
-   "last": 1464,
+   "last": 1525,
    "id": "Codicil.Objects.onFound",
-   "first": 1456,
+   "first": 1517,
    "file": "Codicil/Families/Objects.lean"},
   {"usedBy": ["ldflda", "stfld"],
    "lean":
    "/-- `ObjectSuits` decided from a decision of compatible-with for the type reached. -/\n@[instance_reducible] def decideSuits {p : Program} {rd : Reading} {obj owner : Ty}\n    (d : Decidable (Holds p rd (.sig (holder obj) owner))) :\n    Decidable (ObjectSuits p rd obj owner) :=\n  letI : Decidable (Reference owner) := decidable_of_iff _ (reference_iff owner).symm\n  letI : Decidable (Numeric.KindOf obj .nativeInt) := decidable_of_iff _ (Numeric.kindOf_iff obj _).symm\n  inferInstanceAs (Decidable (_ ∨ _ ∨ _))",
-   "last": 1492,
+   "last": 1553,
    "id": "Codicil.Objects.decideSuits",
-   "first": 1486,
+   "first": 1547,
    "file": "Codicil/Families/Objects.lean"},
   {"usedBy": ["ldflda", "stfld"],
    "lean":
    "/-- `HasField` decided from a decision of verifier-assignable-to for the type reached. -/\n@[instance_reducible] def decideHasField {p : Program} {rd : Reading} {obj : Ty} {f : Field}\n    (d : Decidable (VerifierIn p rd (holder obj) f.owner)) : Decidable (HasField p rd obj f) :=\n  letI : Decidable (Reference f.owner) := decidable_of_iff _ (reference_iff f.owner).symm\n  if h : f.isStatic = true then\n    decidable_of_iff ((obj = .null ∧ Reference f.owner) ∨\n      verificationIn rd (holder obj) = verificationIn rd f.owner) (by simp [HasField, h])\n  else decidable_of_iff (VerifierIn p rd (holder obj) f.owner) (by simp [HasField, h])",
-   "last": 1501,
+   "last": 1562,
    "id": "Codicil.Objects.decideHasField",
-   "first": 1494,
+   "first": 1555,
    "file": "Codicil/Families/Objects.lean"},
   {"usedBy": ["ret"],
    "lean":
@@ -19070,135 +19140,135 @@
   {"usedBy": ["call", "callvirt", "calls"],
    "lean":
    "/-- What the rules read of the method that the token names. All of it is input. -/\nstructure Callee where\n  /-- The type that the method reference names as its class; none for a method outside any type. -/\n  owner : Option Ty\n  /-- The method takes a `this` pointer: it is an instance method, virtual or not. -/\n  takesThis : Bool\n  /-- The type of `this` that the signature gives, if its calling convention is `instance explicit`. -/\n  explicitThis : Option Ty := none\n  /-- The types of the parameters, in order, without `this`. For a call with a variable argument list\n  they include those that the call site gives. -/\n  params : List Ty\n  /-- The return type; `void` for none. -/\n  ret : Ty\n  isVirtual : Bool := false\n  isFinal : Bool := false\n  isAbstract : Bool := false\n  /-- Its visibility and accessibility allow a use from the site of the instruction (§I.8.5.3). For family\n  access the additional requirement of §I.8.5.3.2 on the item it is called through is not included. -/\n  accessible : Bool := true\n  /-- The return type is a byref-like type other than the typed reference, or a generic parameter that\n  allows byref-like types. -/\n  returnsByrefLike : Bool := false\n  /-- The type of some parameter is such a type. -/\n  takesByrefLike : Bool := false\n  /-- It is the `Address` method of an array type (§II.14.2). -/\n  isArrayAddress : Bool := false\n  /-- It is the `BeginInvoke` method of a delegate type (§II.14.6.3.1). -/\n  isBeginInvoke : Bool := false\n  /-- It is an instance constructor of the class of the calling method, or of its base class. -/\n  isChainConstructor : Bool := false\n  deriving DecidableEq",
-   "last": 935,
+   "last": 940,
    "id": "Codicil.Calls.Callee",
-   "first": 905,
+   "first": 910,
    "file": "Codicil/Groups/Calls.lean"},
   {"usedBy": ["call", "callvirt", "calls"],
    "lean":
    "/-- What the rules read of the method that holds the instruction, and of the instructions around it.\nAll of it is input. -/\nstructure Caller (Tok : Type) where\n  /-- The exception table of the method. -/\n  table : Exceptions.Table Tok\n  /-- The address of the instruction, which is that of its first prefix (§III.1.7.1). -/\n  address : Nat\n  /-- The declared return type of the method; `void` for none. -/\n  returns : Ty\n  /-- The instruction that follows is `ret`. -/\n  nextIsRet : Bool\n  /-- The `this` pointer on the stack is the result of `ldarg.s 0`, `ldarg 0` or `ldarg.0`. -/\n  thisIsArgument0 : Bool\n  /-- The body contains `starg.s 0`, `starg 0`, `ldarga.s 0` or `ldarga 0`. -/\n  writesArgument0 : Bool",
-   "last": 951,
+   "last": 956,
    "id": "Codicil.Calls.Caller",
-   "first": 937,
+   "first": 942,
    "file": "Codicil/Groups/Calls.lean"},
   {"usedBy": ["call", "callvirt", "calls"],
    "lean":
    "/-- The executable form of `ThisSig`. -/\ndef thisSig (m : Callee) : Option Ty :=\n  if m.takesThis then\n    match m.explicitThis with\n    | some t => some t\n    | none => m.owner.map fun t => if valueType t then .byref t else t\n  else none",
-   "last": 971,
+   "last": 976,
    "id": "Codicil.Calls.thisSig",
-   "first": 965,
+   "first": 970,
    "file": "Codicil/Groups/Calls.lean"},
   {"usedBy": ["call", "callvirt", "calls"],
    "lean":
    "/-- What a call takes from the stack: `this`, if the method takes one, and the arguments in the order\nthey were pushed; and what it leaves beneath them. -/\nstructure Popped where\n  this : Option Ty\n  args : List Ty\n  rest : List Ty\n  deriving DecidableEq",
-   "last": 1007,
+   "last": 1012,
    "id": "Codicil.Calls.Popped",
-   "first": 1001,
+   "first": 1006,
    "file": "Codicil/Groups/Calls.lean"},
   {"usedBy": ["call", "callvirt", "calls"],
    "lean":
    "/-- The values taken, in the order they were pushed. -/\ndef Popped.taken (q : Popped) : List Ty := q.this.toList ++ q.args",
-   "last": 1010,
+   "last": 1015,
    "id": "Codicil.Calls.Popped.taken",
-   "first": 1009,
+   "first": 1014,
    "file": "Codicil/Groups/Calls.lean"},
   {"usedBy": ["call", "callvirt", "calls"],
    "lean":
    "/-- The executable form of `Pops`. -/\ndef pop (m : Callee) (stack : List Ty) : Option Popped :=\n  if m.takesThis then\n    (popCall m.params.length stack).map fun (this, args, rest) => ⟨some this, args, rest⟩\n  else (popN m.params.length stack).map fun (args, rest) => ⟨none, args, rest⟩",
-   "last": 1021,
+   "last": 1026,
    "id": "Codicil.Calls.pop",
-   "first": 1017,
+   "first": 1022,
    "file": "Codicil/Groups/Calls.lean"},
   {"usedBy": ["call", "callvirt", "calls"],
    "lean":
    "/-- The arguments that a call of `m` takes from a stack, if it holds enough. -/\ndef taken (m : Callee) (stack : List Ty) : List Ty := (stack.take m.params.length).reverse",
-   "last": 1048,
+   "last": 1053,
    "id": "Codicil.Calls.taken",
-   "first": 1047,
+   "first": 1052,
    "file": "Codicil/Groups/Calls.lean"},
   {"usedBy": ["call", "callvirt", "calls"],
    "lean":
    "/-- The `this` that a call of `m` takes from a stack, if it holds enough. -/\ndef receiver (m : Callee) (stack : List Ty) : Option Ty :=\n  if m.takesThis then stack[m.params.length]? else none",
-   "last": 1052,
+   "last": 1057,
    "id": "Codicil.Calls.receiver",
-   "first": 1050,
+   "first": 1055,
    "file": "Codicil/Groups/Calls.lean"},
   {"usedBy": ["call", "callvirt", "calls"],
    "lean":
    "/-- A controlled-mutability managed pointer as `this` is judged as the ordinary managed pointer to the\nsame type (finding F-270). -/\ndef seen : Ty → Ty\n  | .controlled v => .byref v\n  | t => t",
-   "last": 1077,
+   "last": 1082,
    "id": "Codicil.Calls.seen",
-   "first": 1073,
+   "first": 1078,
    "file": "Codicil/Groups/Calls.lean"},
   {"usedBy": ["call", "callvirt", "calls"],
    "lean":
    "/-- `this` is correct for the type that the signature gives (findings F-001 and F-270). For an argument\nthe condition is `Newobj.ArgumentCorrect`: verifier-assignable-to, or a native int for a managed\npointer. -/\ndef ThisCorrect (p : Program) (rd : Reading) (a t : Ty) : Prop :=\n  Newobj.ArgumentCorrect p rd (seen a) t",
-   "last": 1083,
+   "last": 1088,
    "id": "Codicil.Calls.ThisCorrect",
-   "first": 1079,
+   "first": 1084,
    "file": "Codicil/Groups/Calls.lean"},
   {"usedBy": ["call", "callvirt", "calls"],
    "lean":
    "/-- The executable form of `Pointer`. -/\ndef pointer : Ty → Bool\n  | .byref _ | .controlled _ | .typedref => true\n  | _ => false",
-   "last": 1091,
+   "last": 1096,
    "id": "Codicil.Calls.pointer",
-   "first": 1088,
+   "first": 1093,
    "file": "Codicil/Groups/Calls.lean"},
   {"usedBy": ["call", "callvirt", "calls"],
    "lean":
    "/-- The executable form of `Pushed`. -/\ndef pushed (rd : Reading) (readonly : Bool) (r : Ty) : Option Ty :=\n  match r, readonly with\n  | .void, _ => none\n  | .byref v, true => some (intermediateIn rd (.controlled v))\n  | r, _ => some (intermediateIn rd r)",
-   "last": 1113,
+   "last": 1118,
    "id": "Codicil.Calls.pushed",
-   "first": 1108,
+   "first": 1113,
    "file": "Codicil/Groups/Calls.lean"},
   {"usedBy": ["call", "callvirt", "calls"],
    "lean":
    "/-- The successor of a call that takes `q` from the stack and pushes `u`. -/\ndef after (s : State Ty) (q : Popped) (u : Option Ty) : Succ Ty :=\n  .fallThrough (s.withStack (u.toList ++ q.rest))",
-   "last": 1138,
+   "last": 1143,
    "id": "Codicil.Calls.after",
-   "first": 1136,
+   "first": 1141,
    "file": "Codicil/Groups/Calls.lean"},
   {"usedBy": ["call", "callvirt", "calls"],
    "lean":
    "/-- The decisions that the shared lines need, for the method found: assignable-to for the return types,\nif `tail.` is there; verifier-assignable-to for `this`, unless `constrained.` is there, whatever its\noperand names, and for each argument. -/\nstructure Decisions (p : Program) (rd : Reading) (pre : Prefixed) (m : Callee) (returns : Ty)\n    (stack : List Ty) where\n  result : pre.tail = true → Decidable (Holds p rd (.assign m.ret returns))\n  this : pre.constrained = none →\n    Decides p rd (verifies rd) ((receiver m stack).map seen) (thisSig m)\n  arguments : Newobj.EachDecision (VerifierIn p rd) (taken m stack) m.params",
-   "last": 1377,
+   "last": 1383,
    "id": "Codicil.Calls.Decisions",
-   "first": 1369,
+   "first": 1375,
    "file": "Codicil/Groups/Calls.lean"},
   {"usedBy": ["call", "callvirt", "calls"],
    "lean":
    "/-- A condition on `this`, decided from verifier-assignable-to. -/\n@[instance_reducible] def decideThis {p : Program} {rd : Reading} {a sig : Option Ty}\n    {R : Ty → Ty → Prop} (d : Decides p rd (verifies rd) (a.map seen) sig)\n    (r : ∀ x t, Decidable (VerifierIn p rd (seen x) t) → Decidable (R x t)) :\n    Decidable (∀ x ∈ a, ∀ t ∈ sig, R x t) :=\n  onFound a fun ⟨x, hx⟩ => onFound sig fun ⟨t, ht⟩ => r x t (d ⟨seen x, mapped hx⟩ ⟨t, ht⟩)",
-   "last": 1384,
+   "last": 1390,
    "id": "Codicil.Calls.decideThis",
-   "first": 1379,
+   "first": 1385,
    "file": "Codicil/Groups/Calls.lean"},
   {"usedBy": ["call", "callvirt", "calls"],
    "lean":
    "/-- The lines that read neither the method named nor the stack. -/\ndef beforeLines (emb : Clause → D) (pre : Prefixed) (c : Caller Tok) {rest : Shape D}\n    (next : Rule D σ rest) : Rule D σ (beforeShape emb rest) :=\n  .test (emb .tailRet) (pre.tail = true → c.nextIsRet = true) <|\n  .test (emb .tailOutside)\n    (pre.tail = true → Exceptions.tailCallSource c.table c.address = true) <|\n  .note (emb .tailElse) <|\n  .note (emb .delegates) <|\n  next",
-   "last": 1409,
+   "last": 1415,
    "id": "Codicil.Calls.beforeLines",
-   "first": 1401,
+   "first": 1407,
    "file": "Codicil/Groups/Calls.lean"},
   {"usedBy": ["call", "callvirt", "calls"],
    "lean":
    "/-- The lines on the method named. The lines below may use it. -/\ndef methodLines (emb : Clause → D) (p : Program) (rd : Reading) (pre : Prefixed)\n    (callee : Option Callee) (returns : Ty)\n    (d : ∀ m : {m // m ∈ callee}, pre.tail = true → Decidable (Holds p rd (.assign m.val.ret returns)))\n    {rest : Shape D} (next : {m // m ∈ callee} → Rule D σ rest) : Rule D σ (methodShape emb rest) :=\n  .bind (emb .method) callee.attach fun m =>\n  letI : ∀ _ : pre.tail = true, Decidable (Holds p rd (.assign m.val.ret returns)) := d m\n  .test (emb .global) (m.val.owner = none → m.val.takesThis = false) <|\n  .test (emb .accessible) (m.val.accessible = true) <|\n  .test (emb .address) (pre.readonly = true → m.val.isArrayAddress = true) <|\n  .test (emb .byrefReturn) (Ret.holdsAddress m.val.ret m.val.returnsByrefLike = false) <|\n  .test (emb .tailResult) (pre.tail = true → Holds p rd (.assign m.val.ret returns)) <|\n  next m",
-   "last": 1433,
+   "last": 1439,
    "id": "Codicil.Calls.methodLines",
-   "first": 1421,
+   "first": 1427,
    "file": "Codicil/Groups/Calls.lean"},
   {"usedBy": ["call", "callvirt", "calls"],
    "lean":
    "/-- The lines on the values that a call of `m` takes from the stack. The lines below may use them.\n`argumentIsUninitThis`: some argument is an uninitialized `this`. -/\ndef stackLines (emb : Clause → D) (p : Program) (rd : Reading) (pre : Prefixed) (m : Callee)\n    (stack : List Ty) (argumentIsUninitThis : Bool) {returns : Ty}\n    (d : Decisions p rd pre m returns stack) {rest : Shape D} (next : Popped → Rule D σ rest) :\n    Rule D σ (stackShape emb rest) :=\n  .bind (emb .stack) (pop m stack).attach fun ⟨q, hq⟩ =>\n  letI : ∀ _ : pre.constrained = none,\n      Decidable (∀ a ∈ q.this, ∀ t ∈ thisSig m, ThisCorrect p rd a t) := fun h =>\n    decideThis (R := ThisCorrect p rd) (a := q.this) (pop_this hq ▸ d.this h) fun _ _ e =>\n      @instDecidableOr _ _ e inferInstance\n  letI : ∀ _ : pre.constrained = none,\n      Decidable (∀ a ∈ q.this, ∀ t ∈ thisSig m, VerifierIn p rd (seen a) t) := fun h =>\n    decideThis (R := fun a t => VerifierIn p rd (seen a) t) (a := q.this) (pop_this hq ▸ d.this h)\n      fun _ _ e => e\n  letI : Decidable (Newobj.Each (Newobj.ArgumentCorrect p rd) q.args m.params) :=\n    Newobj.decideEach _ _ (Newobj.eachCorrect _ _ (pop_args hq ▸ d.arguments))\n  letI : Decidable (Newobj.Each (VerifierIn p rd) q.args m.params) :=\n    Newobj.decideEach _ _ (pop_args hq ▸ d.arguments)\n  .test (emb .initialized) (argumentIsUninitThis = false) <|\n  .test (emb .thisCorrect)\n    (pre.constrained = none → ∀ a ∈ q.this, ∀ t ∈ thisSig m, ThisCorrect p rd a t) <|\n  .test (emb .thisVerifiable)\n    (pre.constrained = none → ∀ a ∈ q.this, ∀ t ∈ thisSig m, VerifierIn p rd (seen a) t) <|\n  .test (emb .correct) (Newobj.Each (Newobj.ArgumentCorrect p rd) q.args m.params) <|\n  .test (emb .verifiable) (Newobj.Each (VerifierIn p rd) q.args m.params) <|\n  .test (emb .tailStack) (pre.tail = true → q.rest = []) <|\n  .test (emb .tailPointers)\n    (pre.tail = true → m.takesByrefLike = false ∧ q.taken.all (fun v => !pointer v) = true) <|\n  next q",
-   "last": 1476,
+   "last": 1482,
    "id": "Codicil.Calls.stackLines",
-   "first": 1447,
+   "first": 1453,
    "file": "Codicil/Groups/Calls.lean"},
   {"usedBy": ["call", "callvirt", "calls"],
    "lean":
    "/-- The last line. -/\ndef resultLine (emb : Clause → D) (rd : Reading) (pre : Prefixed) (m : Callee) (s : State Ty)\n    (q : Popped) : Rule D (Succ Ty) (.done (emb .result)) :=\n  .done (emb .result) (after s q (pushed rd pre.readonly m.ret))",
-   "last": 1481,
+   "last": 1487,
    "id": "Codicil.Calls.resultLine",
-   "first": 1478,
+   "first": 1484,
    "file": "Codicil/Groups/Calls.lean"},
   {"usedBy": ["prefixes"],
    "lean":
@@ -21655,9 +21725,9 @@
       "area": "Ref Fields"}},
     {"place":
      {"section": "I.12.1.6.1",
-      "locator": "Table I.8, row Local Variable",
+      "locator": "Table I.8, row Local Variable, informative",
       "kind": "standard",
-      "cite": "§I.12.1.6.1, Table I.8, row Local Variable"}},
+      "cite": "§I.12.1.6.1, Table I.8, row Local Variable, informative"}},
     {"finding": "F-105"}],
    "needs": ["ldloca.index"],
    "line": "test",
@@ -21792,10 +21862,11 @@
       "cite": "§III.3.63, Stack Transition"}},
     {"place":
      {"section": "III.1.3",
-      "locator": "\"This diagram indicates that the stack shall have at least two elements on it\"",
+      "locator":
+      "sentence 1 (\"The stack transition diagram displays the state of the evaluation stack before and after the instruction is executed.\")",
       "kind": "standard",
       "cite":
-      "§III.1.3, \"This diagram indicates that the stack shall have at least two elements on it\""}},
+      "§III.1.3, sentence 1 (\"The stack transition diagram displays the state of the evaluation stack before and after the instruction is executed.\")"}},
     {"place":
      {"section": "III.1.8",
       "locator":
@@ -22171,9 +22242,9 @@
       "area": "Ref Fields"}},
     {"place":
      {"section": "I.12.1.6.1",
-      "locator": "Table I.8, row Argument",
+      "locator": "Table I.8, row Argument, informative",
       "kind": "standard",
-      "cite": "§I.12.1.6.1, Table I.8, row Argument"}},
+      "cite": "§I.12.1.6.1, Table I.8, row Argument, informative"}},
     {"finding": "F-105"}],
    "needs": ["ldarga.index"],
    "line": "test",
@@ -22312,10 +22383,11 @@
       "cite": "§III.3.61, Stack Transition"}},
     {"place":
      {"section": "III.1.3",
-      "locator": "\"This diagram indicates that the stack shall have at least two elements on it\"",
+      "locator":
+      "sentence 1 (\"The stack transition diagram displays the state of the evaluation stack before and after the instruction is executed.\")",
       "kind": "standard",
       "cite":
-      "§III.1.3, \"This diagram indicates that the stack shall have at least two elements on it\""}},
+      "§III.1.3, sentence 1 (\"The stack transition diagram displays the state of the evaluation stack before and after the instruction is executed.\")"}},
     {"place":
      {"section": "III.1.8",
       "locator":
@@ -22786,10 +22858,11 @@
       "cite": "§III.3.33, Stack Transition"}},
     {"place":
      {"section": "III.1.3",
-      "locator": "\"This diagram indicates that the stack shall have at least two elements on it\"",
+      "locator":
+      "sentence 1 (\"The stack transition diagram displays the state of the evaluation stack before and after the instruction is executed.\")",
       "kind": "standard",
       "cite":
-      "§III.1.3, \"This diagram indicates that the stack shall have at least two elements on it\""}},
+      "§III.1.3, sentence 1 (\"The stack transition diagram displays the state of the evaluation stack before and after the instruction is executed.\")"}},
     {"place":
      {"section": "III.1.8",
       "locator":
@@ -22883,10 +22956,11 @@
       "cite": "§III.3.54, Stack Transition"}},
     {"place":
      {"section": "III.1.3",
-      "locator": "\"This diagram indicates that the stack shall have at least two elements on it\"",
+      "locator":
+      "sentence 1 (\"The stack transition diagram displays the state of the evaluation stack before and after the instruction is executed.\")",
       "kind": "standard",
       "cite":
-      "§III.1.3, \"This diagram indicates that the stack shall have at least two elements on it\""}},
+      "§III.1.3, sentence 1 (\"The stack transition diagram displays the state of the evaluation stack before and after the instruction is executed.\")"}},
     {"place":
      {"section": "III.1.8",
       "locator":
@@ -25117,10 +25191,11 @@
       "§III.3.27, Correctness (\"Correct CIL has at least one value, of a type specified in Table 8: Conversion Operations, on the stack.\")"}},
     {"place":
      {"section": "III.1.3",
-      "locator": "\"This diagram indicates that the stack shall have at least two elements on it\"",
+      "locator":
+      "sentence 1 (\"The stack transition diagram displays the state of the evaluation stack before and after the instruction is executed.\")",
       "kind": "standard",
       "cite":
-      "§III.1.3, \"This diagram indicates that the stack shall have at least two elements on it\""}},
+      "§III.1.3, sentence 1 (\"The stack transition diagram displays the state of the evaluation stack before and after the instruction is executed.\")"}},
     {"place":
      {"section": "III.1.8",
       "locator":
@@ -25652,10 +25727,11 @@
       "cite": "§III.4.1, Stack Transition"}},
     {"place":
      {"section": "III.1.3",
-      "locator": "\"This diagram indicates that the stack shall have at least two elements on it\"",
+      "locator":
+      "sentence 1 (\"The stack transition diagram displays the state of the evaluation stack before and after the instruction is executed.\")",
       "kind": "standard",
       "cite":
-      "§III.1.3, \"This diagram indicates that the stack shall have at least two elements on it\""}},
+      "§III.1.3, sentence 1 (\"The stack transition diagram displays the state of the evaluation stack before and after the instruction is executed.\")"}},
     {"place":
      {"section": "III.1.8",
       "locator":
@@ -25900,10 +25976,11 @@
       "cite": "§III.4.5, Stack Transition"}},
     {"place":
      {"section": "III.1.3",
-      "locator": "\"This diagram indicates that the stack shall have at least two elements on it\"",
+      "locator":
+      "sentence 1 (\"The stack transition diagram displays the state of the evaluation stack before and after the instruction is executed.\")",
       "kind": "standard",
       "cite":
-      "§III.1.3, \"This diagram indicates that the stack shall have at least two elements on it\""}},
+      "§III.1.3, sentence 1 (\"The stack transition diagram displays the state of the evaluation stack before and after the instruction is executed.\")"}},
     {"place":
      {"section": "III.1.8",
       "locator":
@@ -26188,10 +26265,11 @@
       "cite": "§III.4.6, Stack Transition"}},
     {"place":
      {"section": "III.1.3",
-      "locator": "\"This diagram indicates that the stack shall have at least two elements on it\"",
+      "locator":
+      "sentence 1 (\"The stack transition diagram displays the state of the evaluation stack before and after the instruction is executed.\")",
       "kind": "standard",
       "cite":
-      "§III.1.3, \"This diagram indicates that the stack shall have at least two elements on it\""}},
+      "§III.1.3, sentence 1 (\"The stack transition diagram displays the state of the evaluation stack before and after the instruction is executed.\")"}},
     {"place":
      {"section": "III.1.8",
       "locator":
@@ -26513,10 +26591,11 @@
       "cite": "§III.4.11, Stack Transition"}},
     {"place":
      {"section": "III.1.3",
-      "locator": "\"This diagram indicates that the stack shall have at least two elements on it\"",
+      "locator":
+      "sentence 1 (\"The stack transition diagram displays the state of the evaluation stack before and after the instruction is executed.\")",
       "kind": "standard",
       "cite":
-      "§III.1.3, \"This diagram indicates that the stack shall have at least two elements on it\""}},
+      "§III.1.3, sentence 1 (\"The stack transition diagram displays the state of the evaluation stack before and after the instruction is executed.\")"}},
     {"place":
      {"section": "III.1.8",
       "locator":
@@ -27388,10 +27467,11 @@
       "cite": "§III.4.13, Stack Transition"}},
     {"place":
      {"section": "III.1.3",
-      "locator": "\"This diagram indicates that the stack shall have at least two elements on it\"",
+      "locator":
+      "sentence 1 (\"The stack transition diagram displays the state of the evaluation stack before and after the instruction is executed.\")",
       "kind": "standard",
       "cite":
-      "§III.1.3, \"This diagram indicates that the stack shall have at least two elements on it\""}},
+      "§III.1.3, sentence 1 (\"The stack transition diagram displays the state of the evaluation stack before and after the instruction is executed.\")"}},
     {"place":
      {"section": "III.1.8",
       "locator":
@@ -27959,10 +28039,11 @@
       "cite": "§III.4.20, Stack Transition"}},
     {"place":
      {"section": "III.1.3",
-      "locator": "\"This diagram indicates that the stack shall have at least two elements on it\"",
+      "locator":
+      "sentence 1 (\"The stack transition diagram displays the state of the evaluation stack before and after the instruction is executed.\")",
       "kind": "standard",
       "cite":
-      "§III.1.3, \"This diagram indicates that the stack shall have at least two elements on it\""}},
+      "§III.1.3, sentence 1 (\"The stack transition diagram displays the state of the evaluation stack before and after the instruction is executed.\")"}},
     {"place":
      {"section": "III.1.8",
       "locator":
@@ -28334,10 +28415,11 @@
       "§II.14.6, the list of the delegate methods, item 1 (\"shall take exactly two parameters\")"}},
     {"place":
      {"section": "III.1.3",
-      "locator": "\"This diagram indicates that the stack shall have at least two elements on it\"",
+      "locator":
+      "sentence 1 (\"The stack transition diagram displays the state of the evaluation stack before and after the instruction is executed.\")",
       "kind": "standard",
       "cite":
-      "§III.1.3, \"This diagram indicates that the stack shall have at least two elements on it\""}},
+      "§III.1.3, sentence 1 (\"The stack transition diagram displays the state of the evaluation stack before and after the instruction is executed.\")"}},
     {"place":
      {"section": "III.1.8",
       "locator":
@@ -28489,6 +28571,7 @@
       "cite": "§II.14.6.1, the list of conditions for a binding, item 2"}},
     {"finding": "F-169"},
     {"finding": "F-166"},
+    {"finding": "F-176"},
     {"finding": "F-030"},
     {"finding": "F-038"},
     {"finding": "F-040"},
@@ -28519,6 +28602,7 @@
       "kind": "standard",
       "cite": "§II.14.6.1, the list of conditions for a binding, item 2"}},
     {"finding": "F-166"},
+    {"finding": "F-176"},
     {"finding": "F-030"},
     {"finding": "F-038"},
     {"finding": "F-040"},
@@ -28618,10 +28702,11 @@
       "cite": "§III.4.27, Stack Transition"}},
     {"place":
      {"section": "III.1.3",
-      "locator": "\"This diagram indicates that the stack shall have at least two elements on it\"",
+      "locator":
+      "sentence 1 (\"The stack transition diagram displays the state of the evaluation stack before and after the instruction is executed.\")",
       "kind": "standard",
       "cite":
-      "§III.1.3, \"This diagram indicates that the stack shall have at least two elements on it\""}},
+      "§III.1.3, sentence 1 (\"The stack transition diagram displays the state of the evaluation stack before and after the instruction is executed.\")"}},
     {"place":
      {"section": "III.1.8",
       "locator":
@@ -29307,10 +29392,11 @@
       "§III.3.17, Correctness (\"shall guarantee there is a minimum of one item on the stack\")"}},
     {"place":
      {"section": "III.1.3",
-      "locator": "\"This diagram indicates that the stack shall have at least two elements on it\"",
+      "locator":
+      "sentence 1 (\"The stack transition diagram displays the state of the evaluation stack before and after the instruction is executed.\")",
       "kind": "standard",
       "cite":
-      "§III.1.3, \"This diagram indicates that the stack shall have at least two elements on it\""}},
+      "§III.1.3, sentence 1 (\"The stack transition diagram displays the state of the evaluation stack before and after the instruction is executed.\")"}},
     {"place":
      {"section": "III.1.8",
       "locator":
@@ -29808,10 +29894,11 @@
       "§III.3.18, Correctness (\"shall guarantee there is a minimum of one item on the stack\")"}},
     {"place":
      {"section": "III.1.3",
-      "locator": "\"This diagram indicates that the stack shall have at least two elements on it\"",
+      "locator":
+      "sentence 1 (\"The stack transition diagram displays the state of the evaluation stack before and after the instruction is executed.\")",
       "kind": "standard",
       "cite":
-      "§III.1.3, \"This diagram indicates that the stack shall have at least two elements on it\""}},
+      "§III.1.3, sentence 1 (\"The stack transition diagram displays the state of the evaluation stack before and after the instruction is executed.\")"}},
     {"place":
      {"section": "III.1.8",
       "locator":
@@ -35583,10 +35670,11 @@
       "§III.3.66, Description, paragraph 2 (\"The switch instruction pops value off the stack\")"}},
     {"place":
      {"section": "III.1.3",
-      "locator": "\"This diagram indicates that the stack shall have at least two elements on it\"",
+      "locator":
+      "sentence 1 (\"The stack transition diagram displays the state of the evaluation stack before and after the instruction is executed.\")",
       "kind": "standard",
       "cite":
-      "§III.1.3, \"This diagram indicates that the stack shall have at least two elements on it\""}},
+      "§III.1.3, sentence 1 (\"The stack transition diagram displays the state of the evaluation stack before and after the instruction is executed.\")"}},
     {"place":
      {"section": "III.1.8",
       "locator":
@@ -36299,10 +36387,11 @@
       "cite": "§III.4.31, Stack Transition"}},
     {"place":
      {"section": "III.1.3",
-      "locator": "\"This diagram indicates that the stack shall have at least two elements on it\"",
+      "locator":
+      "sentence 1 (\"The stack transition diagram displays the state of the evaluation stack before and after the instruction is executed.\")",
       "kind": "standard",
       "cite":
-      "§III.1.3, \"This diagram indicates that the stack shall have at least two elements on it\""}},
+      "§III.1.3, sentence 1 (\"The stack transition diagram displays the state of the evaluation stack before and after the instruction is executed.\")"}},
     {"place":
      {"section": "III.1.8",
       "locator":
@@ -36713,10 +36802,11 @@
       "cite": "§III.3.34, Stack Transition"}},
     {"place":
      {"section": "III.1.3",
-      "locator": "\"This diagram indicates that the stack shall have at least two elements on it\"",
+      "locator":
+      "sentence 1 (\"The stack transition diagram displays the state of the evaluation stack before and after the instruction is executed.\")",
       "kind": "standard",
       "cite":
-      "§III.1.3, \"This diagram indicates that the stack shall have at least two elements on it\""}},
+      "§III.1.3, sentence 1 (\"The stack transition diagram displays the state of the evaluation stack before and after the instruction is executed.\")"}},
     {"place":
      {"section": "III.1.8",
       "locator":
@@ -37463,10 +37553,11 @@
       "area": "Static Interface Methods"}},
     {"place":
      {"section": "III.1.3",
-      "locator": "\"This diagram indicates that the stack shall have at least two elements on it\"",
+      "locator":
+      "sentence 1 (\"The stack transition diagram displays the state of the evaluation stack before and after the instruction is executed.\")",
       "kind": "standard",
       "cite":
-      "§III.1.3, \"This diagram indicates that the stack shall have at least two elements on it\""}},
+      "§III.1.3, sentence 1 (\"The stack transition diagram displays the state of the evaluation stack before and after the instruction is executed.\")"}},
     {"place":
      {"section": "III.1.8",
       "locator":
@@ -37537,9 +37628,9 @@
       "cite": "§II.13.3, paragraphs 1 and 2, and Table II.2"}},
     {"place":
      {"section": "I.12.1.6.2.4",
-      "locator": "paragraph 1, and the first item after it",
+      "locator": "paragraph 1, and the first item after it, informative",
       "kind": "standard",
-      "cite": "§I.12.1.6.2.4, paragraph 1, and the first item after it"}},
+      "cite": "§I.12.1.6.2.4, paragraph 1, and the first item after it, informative"}},
     {"place":
      {"section": "I.12.4.1.4",
       "locator": "item 1",
@@ -37621,9 +37712,9 @@
       "cite": "§II.13.3, paragraphs 1 and 2, and Table II.2"}},
     {"place":
      {"section": "I.12.1.6.2.4",
-      "locator": "paragraph 1, and the first item after it",
+      "locator": "paragraph 1, and the first item after it, informative",
       "kind": "standard",
-      "cite": "§I.12.1.6.2.4, paragraph 1, and the first item after it"}},
+      "cite": "§I.12.1.6.2.4, paragraph 1, and the first item after it, informative"}},
     {"place":
      {"section": "I.12.4.1.4",
       "locator": "item 1",
@@ -37927,6 +38018,7 @@
       "cite":
       "§III.1.8.1.1, the paragraph beginning \"With the exception of the unconditional branch instructions\", sentence 1"}},
     {"finding": "F-277"},
+    {"finding": "F-032"},
     {"finding": "F-011"},
     {"finding": "F-037"}],
    "needs": ["call.calls.method", "call.calls.stack"],
@@ -38462,10 +38554,11 @@
       "area": "Static Interface Methods"}},
     {"place":
      {"section": "III.1.3",
-      "locator": "\"This diagram indicates that the stack shall have at least two elements on it\"",
+      "locator":
+      "sentence 1 (\"The stack transition diagram displays the state of the evaluation stack before and after the instruction is executed.\")",
       "kind": "standard",
       "cite":
-      "§III.1.3, \"This diagram indicates that the stack shall have at least two elements on it\""}},
+      "§III.1.3, sentence 1 (\"The stack transition diagram displays the state of the evaluation stack before and after the instruction is executed.\")"}},
     {"place":
      {"section": "III.1.8",
       "locator":
@@ -38536,9 +38629,9 @@
       "cite": "§II.13.3, paragraphs 1 and 2, and Table II.2"}},
     {"place":
      {"section": "I.12.1.6.2.4",
-      "locator": "paragraph 1, and the first item after it",
+      "locator": "paragraph 1, and the first item after it, informative",
       "kind": "standard",
-      "cite": "§I.12.1.6.2.4, paragraph 1, and the first item after it"}},
+      "cite": "§I.12.1.6.2.4, paragraph 1, and the first item after it, informative"}},
     {"place":
      {"section": "I.12.4.1.4",
       "locator": "item 1",
@@ -38620,9 +38713,9 @@
       "cite": "§II.13.3, paragraphs 1 and 2, and Table II.2"}},
     {"place":
      {"section": "I.12.1.6.2.4",
-      "locator": "paragraph 1, and the first item after it",
+      "locator": "paragraph 1, and the first item after it, informative",
       "kind": "standard",
-      "cite": "§I.12.1.6.2.4, paragraph 1, and the first item after it"}},
+      "cite": "§I.12.1.6.2.4, paragraph 1, and the first item after it, informative"}},
     {"place":
      {"section": "I.12.4.1.4",
       "locator": "item 1",
@@ -38958,6 +39051,7 @@
       "cite":
       "§III.1.8.1.1, the paragraph beginning \"With the exception of the unconditional branch instructions\", sentence 1"}},
     {"finding": "F-277"},
+    {"finding": "F-032"},
     {"finding": "F-011"},
     {"finding": "F-037"}],
    "needs": ["callvirt.calls.method", "callvirt.calls.stack"],
@@ -39267,10 +39361,11 @@
       "cite": "§III.3.42, Stack Transition"}},
     {"place":
      {"section": "III.1.3",
-      "locator": "\"This diagram indicates that the stack shall have at least two elements on it\"",
+      "locator":
+      "sentence 1 (\"The stack transition diagram displays the state of the evaluation stack before and after the instruction is executed.\")",
       "kind": "standard",
       "cite":
-      "§III.1.3, \"This diagram indicates that the stack shall have at least two elements on it\""}},
+      "§III.1.3, sentence 1 (\"The stack transition diagram displays the state of the evaluation stack before and after the instruction is executed.\")"}},
     {"place":
      {"section": "III.1.8",
       "locator":
