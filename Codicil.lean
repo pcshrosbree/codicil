@@ -113,4 +113,8 @@ import Codicil.Instr.Examples.Found
 import Codicil.Instr.Examples
 import Codicil.Method.Stored
 import Codicil.Method.Orders
+import Codicil.Method.Flow.Findings
+import Codicil.Method.Flow.Definitions
+import Codicil.Method.Flow
+import Codicil.Method.Flow.Examples
 import Codicil.Registry
