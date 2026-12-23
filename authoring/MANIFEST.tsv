@@ -11,7 +11,10 @@
 # instruction but the worked example, the rule for ldstr, and nothing of the judgment
 # that the batch method-flow wrote. The format page is that of method-flow with a
 # section 10 written for this batch (authoring/method-marks/FORMAT.md). docs/process.md,
-# section 2, says more.
+# section 2, says more. Codicil/Method/Tracked.lean has changed since the batch ran: it
+# gained one sentence, that the two counts of an instruction are given no meaning where
+# its rule gives a stack to no next instruction and no target. The file as the authors
+# were given it is at commit 48c3e66.
 # The list before this one, for the batch method-flow, is this file at commit 820a3bb.
 # That batch wrote what the standard asks of a method as a whole about the flow of
 # control and the stack. Its authors were given the shared definitions on types and on

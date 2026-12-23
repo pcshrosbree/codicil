@@ -77,7 +77,8 @@ inductive Operand where
 `taken` and `put` are given, and come from the rule of the instruction. The rule gives a stack
 for the next instruction, where the instruction falls through, and one for each target that
 its operand names. Each is the stack before the instruction without its top `taken` items, and
-with `put` items on top. -/
+with `put` items on top. Where the rule gives a stack to neither, the two counts are given no
+meaning. -/
 structure Seen where
   /-- The instruction as `Frame.lean` gives it. -/
   decoded : Decoded
