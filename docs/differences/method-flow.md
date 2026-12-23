@@ -7,8 +7,10 @@
 > accepted only if following it succeeds in every order. Five questions are put to the
 > maintainer below, T to X. On T, U and V the drafts give different answers. On W they give
 > the same answer to a question that the standard leaves open. On X their arrivals differ,
-> though with the stack alone no method is argued to separate them. The library follows a
-> working choice on each meanwhile. One consequence on which they agree is set out for the
+> though with the stack alone no method is argued to separate them. On 2026-12-23 the
+> maintainer decided to make no ruling on any of the five until their cases have been
+> observed, and the library follows a working choice on each meanwhile. One consequence
+> on which they agree is set out for the
 > maintainer too: no method with a tiny header is verifiable. The judgment is stated as
 > four clause trees, with 38 clauses and 24 findings. How the trees are put together to
 > follow a method is not part of this batch.*
@@ -187,7 +189,8 @@ only.
 in both drafts, and the standard states validity of instructions and of the file, and
 verification of paths.
 
-**In the library meanwhile.** Option 1. The six conditions are the clauses of the tree
+**In the library meanwhile.** Option 1. By the maintainer's decision of 2026-12-23 it
+stands until the cases have been observed. The six conditions are the clauses of the tree
 `lexical`, which is checked at every instruction. Each cites F-310, which records options
 2 and 3 and one reading more, which neither author takes: that unreached code is followed
 too, from an empty stack, and obeys every condition. That reading rejects more.
@@ -257,7 +260,8 @@ verification. Against it, §III.1.8.1.3 and rule 4 of §I.8.7.3 treat an `int32`
 **Recommendation.** Option 1 as the working choice. It gives each passage something to
 say, at its own level.
 
-**In the library meanwhile.** Option 1. The clause `sameKinds` of the tree `arrival`
+**In the library meanwhile.** Option 1. By the maintainer's decision of 2026-12-23 it
+stands until the cases have been observed. The clause `sameKinds` of the tree `arrival`
 compares the kinds of the two stacks slot by slot, and cites F-324. Author 2's draft
 compared the kinds of the types as written, so that a `bool` and an `int32` were of two
 kinds. The library takes the kind of the intermediate type, the type that a value has on
@@ -336,7 +340,8 @@ pointers, unboxed value types"; reading (b) has no passage of its own.
 
 **Recommendation.** Option 1 with (a), as the working choice.
 
-**In the library meanwhile.** Option 1 with (a). The clause `catchTypeSuits` of the tree
+**In the library meanwhile.** Option 1 with (a). By the maintainer's decision of
+2026-12-23 they stand until the cases have been observed. The clause `catchTypeSuits` of the tree
 `method` cites F-308, which records options 2 to 4 and two narrower readings. The arrival
 at a catch handler is made by the clause `throughExceptions` of the tree `instruction`,
 which cites F-314.
@@ -442,7 +447,10 @@ counterexamples above are all object references, which are of one kind. The answ
 question 1 (F-028) bears on it, since the two readings of the closest common supertype
 merge different pairs.
 
-**In the library meanwhile.** F-328 records the failed law (that the order decides
+**In the library meanwhile.** Option 1. By the maintainer's decision of 2026-12-23 it
+stands until the cases have been observed, the judgment has been joined to the rules of
+the instructions, and it has been examined whether following a method ends. F-328
+records the failed law (that the order decides
 nothing) and option 1 as the working choice. No clause of the four trees cites it: the
 trees are put together in [`Codicil/Method/Whole.lean`](../../Codicil/Method/Whole.lean),
 by definitions and not by clauses. That module states option 1 as `Accepted`: every
@@ -506,7 +514,9 @@ control passing from the `leave` to the handlers.
 
 **Recommendation.** Author 1's reading on both, as the working choice.
 
-**In the library meanwhile.** Author 1's on both. The clause `throughExceptions` makes
+**In the library meanwhile.** Author 1's on both. By the maintainer's decision of
+2026-12-23 they stand until the batch that says what the open component of a frame holds
+has been reconciled and the cases have been observed. The clause `throughExceptions` makes
 no arrival from within a filter and cites F-313. The clause `fromLeave` makes the arrival
 at each finally handler and cites F-318. Each finding says that with the stack alone no
 method separates the readings.

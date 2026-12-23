@@ -676,8 +676,9 @@ depends on one.
 
 **The judgments on a whole method** come after the rules. The first, the batch
 `method-flow`, is drafted and reconciled: [the differences](differences/method-flow.md).
-Five questions of reading are before the maintainer, and the library follows a working
-choice on each meanwhile. The lead then wrote the judgment that follows a method with
+On its five questions of reading the maintainer decided on 2026-12-23 to make no ruling
+until their cases have been observed, and the library follows a working choice on each
+meanwhile. The lead then wrote the judgment that follows a method with
 these trees from its entry, with the certificate checker and the solver of milestone 3
 ([`Codicil/Method/Whole.lean`](../Codicil/Method/Whole.lean)): the lead wrote the
 definitions and the statements of the theorems, and an assistant, an AI model that the
