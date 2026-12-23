@@ -166,6 +166,134 @@ authors do not.
   sentence of §III.3.45, the section of `ldnull`, on what the null type is assignable
   to, and F-051 quotes what §III.3.20 and §III.1.6 say of an implicit `starg`.
 
+The authors of the batch `method-flow` write no rule for an instruction. They write the
+first part of the judgments on a whole method: what the standard asks of a method about
+the flow of control and the evaluation stack, beyond what it asks of each instruction.
+This batch is prepared and has not been run. Its folder holds the files as they are now,
+and differs from the others in three ways:
+
+- It holds the rule of no instruction but the example, and the example is the rule for
+  `ldstr`, in the file made for the batch `ldloc`. The rule for `ldloc`, the example of
+  the other batches, tests a flag of the method header and cites a question about it
+  (F-006), and what the header must hold is part of what these authors read for
+  themselves.
+- Its format page is [`authoring/FORMAT.md`](../authoring/FORMAT.md) with that example in
+  place of `ldloc`, the made-up rule that shows a lookup, and one more section, on the
+  form of a judgment on a method
+  ([`authoring/method-flow/FORMAT.md`](../authoring/method-flow/FORMAT.md)).
+- It holds one more module, [`Codicil/Method/Frame.lean`](../Codicil/Method/Frame.lean):
+  the types that a judgment on a method is written over. The lead wrote it. It states
+  nothing that a method must satisfy. But its form is a choice, and the authors are told
+  to say where the text does not fit it. What is kept for an instruction is one *frame*:
+  the state that the instruction's rule reads, and one more component that this batch
+  carries and does not read, which a later batch is to define. A judgment is three clause
+  trees, each checked at its own kind of place: once for the method, at an instruction
+  that its own rule has accepted, and where control arrives at an instruction. The module
+  also says what is given about the method: its code and exception table, the two fields
+  of its header that are not about the encoding (the declared depth of the stack and the
+  localsinit flag), each instruction as decoded, and what type a token names.
+
+These authors are given the six modules of the definitions on types that every batch of
+rules has been given, the five modules on exception handling, and the module of names.
+They are not given the procedures that decide the relations on types, the rule of any
+instruction but the example, the findings recorded with the other rules, or the page that
+lists the conditions that instructions share.
+
+**What the shared definitions already say of the matter.** Two authors drafted those
+definitions and the drafts were reconciled, as the first step of the work. A few
+declarations and findings were added or changed afterwards, in the reconciliation and to
+carry out decisions of the maintainer, and each says so. Part of what the standard asks of
+a whole method is stated in these modules, and the authors of this batch are told to use
+what is there. On the points below the batch therefore does not give two new readings. It
+takes over one that was made earlier, and its authors are asked to note where they read
+the text differently. The list names the main points. It is not every sentence: the
+authors read the modules whole, with the passages of the standard that the modules quote,
+and the manifest names the files, so that anyone can read what the authors read.
+
+- *Where control arrives.* The definitions on types say what a stack state is, state the
+  merge of two stack states (§III.1.8.1.3), and say what is stored for an instruction when
+  a stack state arrives at it: that state the first time, its merge with the stored state
+  afterwards, and nothing where the merge fails. They quote the passage whole: that the
+  algorithm simulates all control flow paths, merges at the next instruction in the flow,
+  and fails if the merge fails. They give that failure neither of the library's two
+  verdicts. They name three findings on the merge, F-008, F-028 and F-029; the record of
+  F-008 is in a module that these authors are not given. Their laws treat
+  verifier-assignable-to on stack states as a preorder that is not antisymmetric, say
+  where a merge gives a least upper bound and prove that under the working choice it need
+  not (F-034), prove that two types with one may fail to merge (F-035), and say what the
+  merge of a controlled-mutability managed pointer with an ordinary one is.
+- *Stack states.* The same modules say which types occur only on the stack, what types an
+  argument or a local variable may have, and what a load puts on the stack.
+- *Fall through.* The definitions on exception handling say which instructions can fall
+  through, and quote the two lists that the standard gives of those that cannot. They say
+  that the first instruction of a method is at address 0, that no filter or handler stands
+  there, that none follows an instruction that can fall through, that control does not
+  fall through out of a block, and that it falls through into a protected block only with
+  an empty stack. Under the working choice a branch into a protected block has no such
+  condition and may go to the block's first instruction (F-072 and F-073).
+- *Filters and handlers.* They say that control enters a filter or a handler only through
+  the exception mechanism, that a filtered handler runs if its filter evaluates to true,
+  that the order of the table decides which handler is tried first, by which instructions
+  a filter may be left, and how a finally or fault handler ends where it ends without
+  throwing (F-079). Where such a handler ends is an input of that definition, not
+  something it works out.
+- *The exception table.* They state the conditions on a table, among them that a filter
+  ends with one `endfilter`. The findings of these definitions are F-060 to F-080. Several
+  say that no clause cites them yet because the judgment on a whole method is not written.
+- *Verdicts.* They class a failure of each condition on the table and on the flow of
+  control as invalid, also where the text does not say which it is (F-068, F-071 and
+  F-080).
+- *The instructions that transfer control.* They say where each such instruction may
+  stand and where its targets may stand, the same for a call with `tail.`, and that such
+  a call is followed by `ret`. Some of these definitions are readings that the rules do
+  not follow. Where an instruction and its targets may stand is for the rules of those
+  instructions to state, and not for this batch. What must hold at another instruction,
+  such as the `ret` after such a call, the authors of this batch state if they read it
+  so, although a rule tests it too; the overlap is settled when the drafts are
+  reconciled. The modules name four findings of the rule for `leave` (F-004, F-005, F-010 and
+  F-020), as the authors of `branches` saw them, and the definitions on types name F-011
+  and F-013.
+- *What an instruction is, and what a target is.* The format page and the definitions say
+  that an instruction with prefixes begins at its first prefix, that the addresses at
+  which instructions begin are the only valid targets, and that the targets of an
+  instruction are the instructions of the method that might be executed after it, other
+  than by fall through.
+
+**What else these authors see.**
+
+- The example, the rule for `ldstr`, with its two findings (F-118 and F-119). For where
+  control goes after `ldstr` it cites the paragraph of §III.1.8.1.1 on the path from an
+  instruction to the next.
+- `Codicil/Method/Frame.lean`, as described above. The three trees are the form asked
+  for; nothing in the module fixes their number. The module makes assumptions of its own,
+  which are not readings of a passage but do shape a draft: that a method is entered at
+  its first instruction; that the open component has a value there, that two of them may
+  fail to combine, and that a filter or a handler gets its from the frame from which
+  control enters it; that only a branch, a `leave` and a `switch` have operands that name
+  addresses; that a method with an instruction outside the first slice gets no judgment;
+  and that for a method with a tiny header the declared depth of the stack is the one the
+  format gives.
+- The brief. It names the chapters where the matter stands (§III.1.7 and §III.1.8,
+  §I.12.3 and §I.12.4, §II.25.4). It says what a rule gives as its result: a state for
+  falling through and one for each target that the operand names, and no further
+  destination for a transfer that the exception mechanism makes or for what follows when
+  a filter or a handler ends. It says that a rule judges one instruction, and that
+  whatever cannot be judged at one instruction is for this batch, also where the passage
+  names an instruction: what must hold at another instruction, how a path, a block, a
+  filter or a handler must begin or end, and what the header and the table must satisfy.
+  It tells the authors to state what they read the standard to ask of a method whether or
+  not a rule may test the same thing, since overlaps are settled when the drafts are
+  reconciled. It says where a draft has to produce the open component of a frame: at the
+  entry of the method, where control arrives again at an instruction, and at the entry of
+  a filter or a handler. It leaves to another batch what the standard says of an
+  uninitialized `this`, of where a value on the stack came from, of the sequences that
+  create a delegate, and of an analysis of which local variables have been assigned. And
+  it asks the authors to say in their notes, from the text, how the standard describes
+  following a method: where it starts, what is done where control arrives again at an
+  instruction, in what order paths are followed, what is said of an instruction that
+  control never reaches, and which instructions are reached through the exception
+  mechanism and with what stack. The authors write no function that follows a method.
+
 [`scripts/author_copy.py`](../scripts/author_copy.py) builds the folder from the
 manifest and writes a record of every file in it with its SHA-256. A line of the manifest
 may name a file as it was at a commit.

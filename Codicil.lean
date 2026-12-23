@@ -5,6 +5,7 @@ import Codicil.State
 import Codicil.Stack
 import Codicil.Family
 import Codicil.Slice
+import Codicil.Method.Frame
 import Codicil.Unowned
 import Codicil.Tables.Numeric
 import Codicil.Tables.Objects
