@@ -50,6 +50,10 @@ Two lookups answer for a token that names a method: `calleeOf`, which `call` and
 which `newobj` reads. The second is computed from the first, so they agree on the class of the method, its
 parameters and whether it is accessible. What only `newobj` reads is given beside it: which tokens name a
 constructor, and which class is abstract.
+
+The method is not one coherent program in every respect. The examples of the families, from which its types
+come, give the value type of token 1 and the delegate type of token 16 the same name, 9, under different
+kinds. To Lean they are different types.
 -/
 
 /-- `System.Nullable<int32>`. The program does not declare this type: it gives the name no generic parameter, and
@@ -218,6 +222,8 @@ example : (List.range 24).filter (fun t => (M.ctorOf t).isSome)
 -- For the constructors `ctorOf` gives what the examples of `newobj` use.
 example : [5, 15, 16].map M.ctorOf = [ some (Newobj.Examples.ctor []), some (Newobj.Examples.ctor [left])
     , some Newobj.Examples.ctorDel ] := by decide
+-- The tokens that `ctorOf` gives as constructors are those of the table.
+example : (List.range 24).filter (fun t => (M.ctorOf t).any (·.isCtor)) = [5, 15, 16, 21] := by decide
 -- The catch handler is for a class.
 example : M.table = [⟨3, 2, 5, 2, .catch 2⟩] ∧ M.typeOf 2 = some left := by decide
 -- `Nullable<int32>` does not have the number of arguments that the program declares for its name.
