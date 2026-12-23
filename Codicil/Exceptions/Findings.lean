@@ -11,8 +11,8 @@ raised when the drafts were reconciled; where only one author raised a finding, 
 says so, and the other author's draft took the same side without a finding unless
 the finding says otherwise.
 
-The rules that use these definitions cite these findings; a finding that no clause
-cites says why in `pending`.
+The rules and the judgment that use these definitions cite these findings; a finding
+that no clause cites says why in `pending`.
 
 Three questions on this ground are findings the library already has, and are not
 repeated here:
@@ -167,9 +167,7 @@ def FindingId.info : FindingId → Finding
       alternatives :=
         [ { reading := "No two entries may have the same protected block: the condition \
               “mutually protect” of §I.12.4.2.7 can then never be met."
-            effect := .rejectsMore } ]
-      pending := some "No clause cites this finding. It bears on when a method's exception table is allowed, which is a condition on a whole \
-        method. The judgment on a whole method is not written yet." }
+            effect := .rejectsMore } ] }
   | .payloadPerKind =>
     { number := 63
       kind := .ambiguous
@@ -210,9 +208,7 @@ def FindingId.info : FindingId → Finding
       alternatives :=
         [ { reading := "Only the address of an instruction is a boundary, as for a branch target, \
               so no region may end at the end of the method."
-            effect := .rejectsMore } ]
-      pending := some "No clause cites this finding. It bears on when a method's exception table is allowed, which is a condition on a whole \
-        method. The judgment on a whole method is not written yet." }
+            effect := .rejectsMore } ] }
   | .emptyRegions =>
     { number := 65
       kind := .silent
@@ -229,9 +225,7 @@ def FindingId.info : FindingId → Finding
       convention := some .C2
       alternatives :=
         [ { reading := "A region of length 0 is allowed; it contains no address."
-            effect := .acceptsMore } ]
-      pending := some "No clause cites this finding. It bears on when a method's exception table is allowed, which is a condition on a whole \
-        method. The judgment on a whole method is not written yet." }
+            effect := .acceptsMore } ] }
   | .sharedEnds =>
     { number := 66
       kind := .ambiguous
@@ -273,9 +267,7 @@ def FindingId.info : FindingId → Finding
       alternatives :=
         [ { reading := "The test needs three actual regions in the inner entry, so that an entry \
               without a filter can never nest within another."
-            effect := .rejectsMore } ]
-      pending := some "No clause cites this finding. It bears on when a method's exception table is allowed, which is a condition on a whole \
-        method. The judgment on a whole method is not written yet." }
+            effect := .rejectsMore } ] }
   | .tableVerdict =>
     { number := 68
       kind := .silent
@@ -299,9 +291,7 @@ def FindingId.info : FindingId → Finding
         validity."
       alternatives :=
         [ { reading := "Unverifiable: the method is correct CIL outside the verifiable subset."
-            effect := .verdictOnly } ]
-      pending := some "No clause cites this finding. It bears on when a method's exception table is allowed, which is a condition on a whole \
-        method. The judgment on a whole method is not written yet." }
+            effect := .verdictOnly } ] }
   | .orderingScope =>
     { number := 69
       kind := .ambiguous
@@ -325,9 +315,7 @@ def FindingId.info : FindingId → Finding
             effect := .acceptsMore }
         , { reading := "It is a remark on how the search of §I.12.4.2.5 works and puts no \
               condition on the table."
-            effect := .acceptsMore } ]
-      pending := some "No clause cites this finding. It bears on when a method's exception table is allowed, which is a condition on a whole \
-        method. The judgment on a whole method is not written yet." }
+            effect := .acceptsMore } ] }
   | .handlerStarts =>
     { number := 70
       kind := .ambiguous
@@ -351,9 +339,7 @@ def FindingId.info : FindingId → Finding
             effect := .rejectsMore }
         , { reading := "The sentence binds only assembler source (ilasm), and puts no condition \
               on the exception table."
-            effect := .acceptsMore } ]
-      pending := some "No clause cites this finding. It bears on when a method's exception table is allowed, which is a condition on a whole \
-        method. The judgment on a whole method is not written yet." }
+            effect := .acceptsMore } ] }
   | .fallThroughVerdict =>
     { number := 71
       kind := .silent
@@ -381,10 +367,7 @@ def FindingId.info : FindingId → Finding
       alternatives :=
         [ { reading := "Unverifiable, in the cases the question names; falling out of a \
               filter, or of a finally or fault handler, is invalid under both readings."
-            effect := .verdictOnly } ]
-      pending := some "No clause cites this finding. It bears on the restrictions on fall through, which are about an instruction, the one after \
-        it and the blocks around the two, and so on a whole method. The judgment on a whole \
-        method is not written yet." }
+            effect := .verdictOnly } ] }
   | .branchToTryStartStack =>
     { number := 72
       kind := .silent

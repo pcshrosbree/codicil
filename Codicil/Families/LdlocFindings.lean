@@ -49,8 +49,8 @@ def FindingId.info : FindingId → Finding
         define the analysis. The two authors of the rule for ldloc both raised the question, \
         and they answer it differently: author 1 asks for the flag at every load, and author 2 \
         accepts a proof of assignment in its place at the load. Author 2 still asks for the \
-        flag on the method as a whole. Whether a proof may replace it there too is about the \
-        judgment on a whole method, which is not written yet. The question is question S of \
+        flag on the method as a whole. Whether a proof may replace it there too is a question \
+        about a whole method, which is finding F-309. The question is question S of \
         docs/differences/ldloc.md."
       workingChoice := "The flag must be set. Without localsinit, ldloc and ldloca are \
         unverifiable, and no definite-assignment analysis is made. §III.1.8.1 says that the \

@@ -23,6 +23,15 @@ def words {α : Type} [Repr α] (x : α) : List String :=
 /-- A clause's identifier, for example `callvirt.calls.method`. -/
 def clauseId (c : Clause) : String := ".".intercalate (words c)
 
+/-- The identifier of a clause of the library. A clause of an instruction has the one that
+`clauseId` gives. A clause of the judgment on control flow in a whole method has the name of the
+judgment in front of its own, for example `method-flow.sameKinds`. The name has a hyphen, and the
+identifier of a clause of an instruction is made of names of Lean, which have none, so no two of
+different kinds are the same. -/
+def libraryClauseId : LibraryClause → String
+  | .instr c => clauseId c
+  | .methodFlow c => ".".intercalate (Method.Flow.judgment.name :: words c)
+
 /-- The last part of the name of a family's module and namespace, from the family's name:
 each part of the name between dots is capitalised, and the parts are joined. `ldloc` gives
 `Ldloc`, and `ldc.i4` gives `LdcI4`. The modules of `and`, `or` and `xor` are `BitAnd`,

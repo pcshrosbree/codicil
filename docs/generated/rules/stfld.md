@@ -34,7 +34,7 @@ One row for each clause of the rule (a clause is one named condition or step), i
 | <a id="stfld.origin"></a>`stfld.origin` | note | records what is accepted | `stfld.field`, `stfld.stack` | whether obj is a byref parameter is not tested<br>**Left out.** The type of an address does not show where the address came from, and the state does not carry it. | §I.12.4.1.5.2, last paragraph ("byref parameters shall only be passed to other methods or referenced via the appropriate stind or ldind instructions"), and the list of instructions that support byref parameters ([§I.12.4.1.5.2](../by-section.md#I.12.4.1.5.2))<br>Finding [F-146](../by-finding.md#f-146) | a working choice under an open finding | `.note Clause.origin <\|` |
 | <a id="stfld.result"></a>`stfld.result` | done | defines the result | `stfld.field`, `stfld.stack` | obj and value are popped, and control falls through<br>**Left out.** The state does not record that the field was written, nor where an address stored in it came from. The truncation and rounding of the value are matters of execution, and so is the exception for a null obj. | §III.4.28, Stack Transition ([§III.4.28](../by-section.md#III.4.28))<br>§III.4.28, Description, sentence 3 ([§III.4.28](../by-section.md#III.4.28))<br>§III.1.8.1.1, the paragraph beginning "With the exception of the unconditional branch instructions", sentence 1 ([§III.1.8.1.1](../by-section.md#III.1.8.1.1)) | the text | `.done Clause.result (.fallThrough (s.withStack rest))` |
 
-The limit on the depth of the stack (§III.1.7.4) is not a clause of this rule. It belongs to the judgment on a whole method, which is not yet written.
+The limit on the depth of the stack (§III.1.7.4) is not a clause of this rule. The judgment on a whole method states it, in its clause [`method-flow.maxStack`](../judgments/method-flow.md#method-flow.maxStack).
 
 ## The rule as written
 
@@ -91,7 +91,7 @@ Found by following the rule's own references: [`Numeric.KindOf`](../definitions.
 
 Points raised against this rule that are not settled. Each is to be taken up when the rule is drafted again.
 
-- Whether an uninitialized this may be used here is not settled (finding F-159). The working choice follows the words "No operations can be performed" of §III.1.8.1.4, and what they except. The state carries no mark for such a value: the rule takes the mark as an input, which the judgment on a whole method, not written yet, is to supply.
+- Whether an uninitialized this may be used here is not settled (finding F-159). The working choice follows the words "No operations can be performed" of §III.1.8.1.4, and what they except. The state carries no mark for such a value: the rule takes the mark as an input, which a later judgment on a whole method is to supply.
 - The rule rejects, as invalid, a boxed generic parameter as the obj for a field of the class that is its constraint. Both authors' drafts do so by the letter of the Correctness paragraph of ldflda. The note of §II.9.11 supposes that such an access is possible once the value is boxed. Finding F-152.
 - Whether a store to an init-only field outside the initializer is invalid, unverifiable or accepted is not settled (finding F-161). The rule makes it invalid for a static and for an instance field. A write to such a field through its address is not tested.
 - The working choice of finding F-160, that a value which does not suit the field is invalid, is to be settled with those of findings F-109, F-021 and F-001.

@@ -1,11 +1,11 @@
 Codicil audit
 Lean 4.37.1
 
-Declarations checked: 16894 (7118 theorems, compiler-generated ones included).
+Declarations checked: 16962 (7149 theorems, compiler-generated ones included).
 Source files scanned: 121.
 Allowed axioms: [propext, Classical.choice, Quot.sound].
 
-#print axioms, for each of the 1157 theorems written in the source:
+#print axioms, for each of the 1167 theorems written in the source:
 
 'Codicil.Add.crossVerdict' depends on axioms: [propext]
 'Codicil.Add.eachClauseOnce' depends on axioms: [propext]
@@ -271,7 +271,9 @@ Allowed axioms: [propext, Classical.choice, Quot.sound].
 'Codicil.Exceptions.wellFormed_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Codicil.Exceptions.withinAnyBlock_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Codicil.Exceptions.withinAnyProtected_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Codicil.FindingId.cited_eq' depends on axioms: [propext]
+'Codicil.FindingId.cited_eq' depends on axioms: [propext, Classical.choice]
+'Codicil.FindingId.citers_instr' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Codicil.FindingId.citers_methodFlow' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Codicil.Initobj.crossVerdict' does not depend on any axioms
 'Codicil.Initobj.eachClauseOnce' does not depend on any axioms
 'Codicil.Initobj.enumeration_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -1098,8 +1100,9 @@ Allowed axioms: [propext, Classical.choice, Quot.sound].
 'Codicil.branch_notes_listed' depends on axioms: [propext]
 'Codicil.callDecisions_one' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Codicil.callvirtDecisions_one' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Codicil.cited_findings_have_established_effects' depends on axioms: [propext]
-'Codicil.citers_complete' depends on axioms: [propext]
+'Codicil.cited_findings_have_established_effects' depends on axioms: [propext, Classical.choice]
+'Codicil.citer_parts_complete' depends on axioms: [propext]
+'Codicil.citers_complete' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Codicil.citing_all_of' depends on axioms: [propext, Classical.choice]
 'Codicil.citing_any_eq' depends on axioms: [propext, Classical.choice]
 'Codicil.citing_any_of_part' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -1108,6 +1111,7 @@ Allowed axioms: [propext, Classical.choice, Quot.sound].
 'Codicil.citing_names_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Codicil.ctorDecisions_one' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Codicil.definition_findings_listed' depends on axioms: [propext]
+'Codicil.definition_names_distinct' does not depend on any axioms
 'Codicil.definitions_overlook_nothing' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Codicil.distinct_append' depends on axioms: [propext, Quot.sound]
 'Codicil.distinct_flatten' depends on axioms: [propext, Quot.sound]
@@ -1116,12 +1120,15 @@ Allowed axioms: [propext, Classical.choice, Quot.sound].
 'Codicil.every_clause_listed' depends on axioms: [propext, Quot.sound]
 'Codicil.every_clause_sourced' depends on axioms: [propext, Quot.sound]
 'Codicil.every_finding_listed' depends on axioms: [propext, Quot.sound]
+'Codicil.every_library_clause_has_a_line' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Codicil.every_library_clause_listed' depends on axioms: [propext, Quot.sound]
+'Codicil.every_library_clause_sourced' depends on axioms: [propext, Quot.sound]
 'Codicil.every_prefix_clause_has_a_line' depends on axioms: [propext]
 'Codicil.family_names_distinct' does not depend on any axioms
 'Codicil.finding_listed_of_part' depends on axioms: [propext, Quot.sound]
 'Codicil.finding_numbers_distinct' does not depend on any axioms
 'Codicil.finding_places_known' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Codicil.findings_cited_or_pending' depends on axioms: [propext]
+'Codicil.findings_cited_or_pending' depends on axioms: [propext, Classical.choice]
 'Codicil.findings_have_readings' does not depend on any axioms
 'Codicil.honest_attempt' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Codicil.honest_bind' depends on axioms: [propext, Classical.choice]
@@ -1135,8 +1142,10 @@ Allowed axioms: [propext, Classical.choice, Quot.sound].
 'Codicil.honest_map' depends on axioms: [propext, Classical.choice]
 'Codicil.honest_on' depends on axioms: [propext, Classical.choice]
 'Codicil.honest_op' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Codicil.library_all_of' depends on axioms: [propext]
 'Codicil.line_in_families' depends on axioms: [propext, Quot.sound]
 'Codicil.listed_of_part' depends on axioms: [propext, Quot.sound]
+'Codicil.method_flow_citers_complete' depends on axioms: [propext, Classical.choice]
 'Codicil.misprint_findings_cite_the_table' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Codicil.misprint_findings_exist' does not depend on any axioms
 'Codicil.misprints_recorded_by_the_test' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -1152,6 +1161,7 @@ Allowed axioms: [propext, Classical.choice, Quot.sound].
 'Codicil.popN_iff' depends on axioms: [propext]
 'Codicil.prefix_lines_well_kinded' depends on axioms: [propext, Classical.choice]
 'Codicil.rejected_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Codicil.rule_names_distinct' depends on axioms: [propext, Classical.choice]
 'Codicil.rules_overlook_nothing' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Codicil.ruling_numbers_distinct' does not depend on any axioms
 'Codicil.rulings_choose_a_reading' does not depend on any axioms
@@ -1165,7 +1175,7 @@ Allowed axioms: [propext, Classical.choice, Quot.sound].
 'Codicil.step_ok_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Codicil.step_total' depends on axioms: [propext, Classical.choice, Quot.sound]
 
-Generated by the Lean compiler and listed in ALLOWED.md (339):
+Generated by the Lean compiler and listed in ALLOWED.md (341):
 
   Codicil.Add.Clause.ctorIdx: constructor index, with a compiled replacement
   Codicil.Add.Clause.ctorIdx._impl: the compiled replacement of a constructor index, unsafe
@@ -1315,6 +1325,8 @@ Generated by the Lean compiler and listed in ALLOWED.md (339):
   Codicil.Leave.Clause.ctorIdx._impl: the compiled replacement of a constructor index, unsafe
   Codicil.Leave.FindingId.ctorIdx: constructor index, with a compiled replacement
   Codicil.Leave.FindingId.ctorIdx._impl: the compiled replacement of a constructor index, unsafe
+  Codicil.LibraryClause.ctorIdx: constructor index, with a compiled replacement
+  Codicil.LibraryClause.ctorIdx._impl: the compiled replacement of a constructor index, unsafe
   Codicil.LoadsStores.Cited.ctorIdx: constructor index, with a compiled replacement
   Codicil.LoadsStores.Cited.ctorIdx._impl: the compiled replacement of a constructor index, unsafe
   Codicil.LoadsStores.FindingId.ctorIdx: constructor index, with a compiled replacement

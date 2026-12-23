@@ -2,6 +2,7 @@ import Codicil.Augments
 import Codicil.Unowned
 import Codicil.Exceptions.Findings
 import Codicil.Types.Findings
+import Codicil.Method.Flow.Findings
 import Codicil.Groups.Prefixes
 import Codicil.Families.Ldloc
 import Codicil.Families.Ldloca
@@ -357,8 +358,10 @@ def Method.caller (M : Method) (F : Facts) (pc : Nat) : Calls.Caller Nat where
 
 /-! ## One type of finding and one type of clause -/
 
-/-- Every finding, each under the group or family that states it. A finding of a
-shared group has one identifier here, whichever family's clause cites it. -/
+/-- Every finding, each under the group, the family or the judgment that states it. A finding of a
+shared group has one identifier here, whichever family's clause cites it. No rule of an instruction
+cites a finding of the judgment on a whole method. They are here so that there is one type of findings
+of the library. Of that judgment this module imports the findings alone, and not its trees. -/
 inductive FindingId where
   | prefixes (f : Prefixes.FindingId)
   | calls (f : Calls.FindingId)
@@ -373,6 +376,7 @@ inductive FindingId where
   | unowned (f : Unowned.FindingId)
   | exceptions (f : Exceptions.FindingId)
   | types (f : Types.FindingId)
+  | methodFlow (f : Method.Flow.FindingId)
   deriving DecidableEq, Repr
 
 /-- A finding that a clause of `ldarg`, `ldarga`, `starg`, `ldloc`, `ldloca` or `stloc` cites, under
@@ -410,9 +414,19 @@ def FindingId.ofCallsCited : Calls.Cited → FindingId
   | .own f => .calls f
   | .objects f => .ofObjectsCited f
 
+/-- A finding that a clause of the judgment on control flow in a whole method cites, under the
+module that states it. -/
+def FindingId.ofMethodFlowCited : Method.Flow.Cited → FindingId
+  | .own f => .methodFlow f
+  | .branches f => .ofBranchesCited f
+  | .calls f => .calls f
+  | .unowned f => .unowned f
+  | .augments f => .augments f
+
 /-- The findings of the library, in parts: those of each group of shared clauses,
-of each family, of the augments document, those no module owns yet, and those of
-the shared definitions of exception handling and of the types. The
+of each family, of the augments document, those no module owns yet, those of
+the shared definitions of exception handling and of the types, and those of the judgment on control
+flow in a whole method. The
 checks across the library are proved part by part, so that none of them
 evaluates one list of every clause. One check does read one list about every
 finding: that no two findings share a number. -/
@@ -429,7 +443,8 @@ def findingParts : List (List FindingId) :=
   , (Findings.all (F := Augments.FindingId)).map .augments
   , (Findings.all (F := Unowned.FindingId)).map .unowned
   , (Findings.all (F := Exceptions.FindingId)).map .exceptions
-  , (Findings.all (F := Types.FindingId)).map .types ]
+  , (Findings.all (F := Types.FindingId)).map .types
+  , (Findings.all (F := Method.Flow.FindingId)).map .methodFlow ]
 
 instance : Findings FindingId where
   info
@@ -446,6 +461,7 @@ instance : Findings FindingId where
     | .unowned f => Findings.info f
     | .exceptions f => Findings.info f
     | .types f => Findings.info f
+    | .methodFlow f => Findings.info f
   all := findingParts.flatten
 
 inductive Clause where
@@ -517,7 +533,7 @@ def prefixClauses : List Clause := (Clauses.all (C := Prefixes.Clause)).map .pre
 def Clause.of {C F : Type} [Clauses C F] (emb : C → Clause) : List Clause :=
   (Clauses.all (C := C)).map emb
 
-/-- The clauses of the library, in parts: those of the rule on
+/-- The clauses of the rules for the instructions, in parts: those of the rule on
 the list of prefixes, and those of each family. -/
 def clauseParts : List (List Clause) :=
   [ prefixClauses

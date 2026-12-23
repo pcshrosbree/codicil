@@ -27,7 +27,7 @@ One row for each clause of the rule (a clause is one named condition or step), i
 | <a id="stind.origin"></a>`stind.origin` | note | records what is accepted | `stind.stack`, `stind.managed` | whether addr is the address of an init-only field outside the initializer that may write to it is not tested<br>**Left out.** The type of an address does not show where the address came from, and the state does not carry it. | §II.16.1.2, the paragraph on initonly, and the note after it ("However, such code is not valid.") ([§II.16.1.2](../by-section.md#II.16.1.2))<br>Finding [F-161](../by-finding.md#f-161) | a working choice under an open finding | `.note Clause.origin <\|` |
 | <a id="stind.result"></a>`stind.result` | done | defines the result | `stind.stack`, `stind.managed` | addr and val are popped, and control falls through<br>**Left out.** The state does not record that the location was written, nor the alignment of the address (Description, paragraph 1). | §III.3.62, Stack Transition ([§III.3.62](../by-section.md#III.3.62))<br>§III.1.8.1.1, the paragraph beginning "With the exception of the unconditional branch instructions", sentence 1 ([§III.1.8.1.1](../by-section.md#III.1.8.1.1)) | the text | `.done Clause.result (.fallThrough (s.withStack rest))` |
 
-The limit on the depth of the stack (§III.1.7.4) is not a clause of this rule. It belongs to the judgment on a whole method, which is not yet written.
+The limit on the depth of the stack (§III.1.7.4) is not a clause of this rule. The judgment on a whole method states it, in its clause [`method-flow.maxStack`](../judgments/method-flow.md#method-flow.maxStack).
 
 ## The rule as written
 
@@ -67,7 +67,7 @@ Found by following the rule's own references: [`LoadsStores.controlled`](../defi
 
 Points raised against this rule that are not settled. Each is to be taken up when the rule is drafted again.
 
-- Whether an uninitialized this may be used here is not settled (finding F-140). The working choice follows the words "No operations can be performed" of §III.1.8.1.4, and what they except. The state carries no mark for such a value: the rule takes the mark as an input, which the judgment on a whole method, not written yet, is to supply.
+- Whether an uninitialized this may be used here is not settled (finding F-140). The working choice follows the words "No operations can be performed" of §III.1.8.1.4, and what they except. The state carries no mark for such a value: the rule takes the mark as an input, which a later judgment on a whole method is to supply.
 - How wide a type an instruction may name for an address is not settled (finding F-144). The working choice takes assignable-to as it is printed, which relates int32 and int8, so that an instruction that names a four-byte type through an int8& is accepted. Another reading asks for equal verification types.
 
 ## Findings

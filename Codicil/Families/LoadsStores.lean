@@ -145,7 +145,7 @@ def FindingId.info : FindingId → Finding
         pointer to boxed V."
       workingChoice := "Inside the body of a virtual method that V implements, argument 0 has \
         type V&, a managed pointer to the unboxed value: §II.13.3 says what the method \"shall \
-        be coded to expect\", and that the CLI converts a boxed value to it. The judgment on a \
+        be coded to expect\", and that the CLI converts a boxed value to it. A later judgment on a \
         whole method is to supply the list of argument types so."
       alternatives :=
         [ { reading := "§I.8.6.1.5 and the second paragraph of §I.8.9.7, item 1, govern inside the \
@@ -156,8 +156,8 @@ def FindingId.info : FindingId → Finding
               since boxed V is not verifier-assignable-to V&."
             effect := .rejectsMore } ]
       pending := some "The list of argument types is an input of the rules, so no clause \
-        states this choice. It belongs to the judgment on a whole method, which supplies the \
-        list and is not written yet." }
+        states this choice. It belongs to a later judgment on a whole method, which is to supply \
+        the list." }
   | .loadUninitThis =>
     { number := 103
       kind := .ambiguous
@@ -668,7 +668,10 @@ def FindingId.info : FindingId → Finding
         same range and the same rationale. §II.23.2.6 says of Count, the number of local \
         variables in a locals signature: \"It can be any number between 1 and 0xFFFE.\" That is \
         at most 65534 local variables, the last with index 65533. So the last index that the \
-        three sections admit is one that no local variable can have."
+        three sections admit is one that no local variable can have. Author 2 of the judgment on a \
+        whole method, who did not see this finding, had a clause that a signature declares between 1 \
+        and 65534 local variables, which is the working choice. It is a condition on the input and \
+        not on the judgment."
       workingChoice := "§II.23.2.6 says what a locals signature may hold: at most 0xFFFE local \
         variables. The range in the three sections is a condition of its own, and index 65534 \
         fails because no local variable has it. Both authors of the rule for ldloc raised the \
@@ -679,7 +682,8 @@ def FindingId.info : FindingId → Finding
             effect := .acceptsMore } ]
       pending := some "The rules for ldloc, ldloca and stloc take the types of the local \
         variables as input. This finding is about how many that input may hold, and no clause \
-        states it." }
+        states it. The judgment on a whole method takes the method as decoded, and does not state it \
+        either." }
   | .entryConstructors =>
     { number := 304
       kind := .conflict

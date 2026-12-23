@@ -2,7 +2,7 @@
 
 > Generated from the Lean source by `scripts/docs.sh`. Do not edit.
 
-A finding is a place where the sources the project admits are silent, ambiguous or in conflict. Each gives the working choice the rules use meanwhile, and every other reading the sources allow, with what that reading would change. A working choice may apply a [convention](../conventions.md), a choice adopted for a whole class of findings. A ruling is the maintainer's decision on one finding, and gives the reading chosen. **Clauses** lists the clauses that cite the finding, a clause being one named condition or step of a rule; where there are none, the entry says why. **Shared definitions** lists the [shared definitions](definitions.md) whose statement depends on the finding.
+A finding is a place where the sources the project admits are silent, ambiguous or in conflict. Each gives the working choice the rules use meanwhile, and every other reading the sources allow, with what that reading would change. A working choice may apply a [convention](../conventions.md), a choice adopted for a whole class of findings. A ruling is the maintainer's decision on one finding, and gives the reading chosen. **Clauses** lists the clauses that cite the finding, a clause being one named condition or step of a rule or of a judgment on a whole method; where there are none, the entry says why. **Shared definitions** lists the [shared definitions](definitions.md) whose statement depends on the finding.
 
 ## F-002
 
@@ -605,9 +605,9 @@ Is there a path from a call after tail. to the ret that follows it? §III.1.8.1.
 
 **Ruling.** None yet.
 
-**Clauses.** [`call.calls.result`](rules/call.md#call.calls.result), [`callvirt.calls.result`](rules/callvirt.md#callvirt.calls.result)
+**Clauses.** [`call.calls.result`](rules/call.md#call.calls.result), [`callvirt.calls.result`](rules/callvirt.md#callvirt.calls.result), [`method-flow.arrivals`](judgments/method-flow.md#method-flow.arrivals)
 
-**Shared definitions.** [`Calls.Pushed`](definitions.md#Codicil.Calls.Pushed)
+**Shared definitions.** [`Calls.Pushed`](definitions.md#Codicil.Calls.Pushed), [`Method.Flow.ArrivesFrom`](definitions.md#Codicil.Method.Flow.ArrivesFrom)
 
 ## F-278
 
@@ -790,7 +790,7 @@ A method token may instantiate a generic method, or a method of a generic type, 
 
 Is "the method is accessible from the call site" a condition on visibility and accessibility alone, or also on the permissions of the caller? And is a call that breaks it invalid? For family access §I.8.5.3.2 has "an additional requirement" for verifiable code, "that can require a runtime check: the reference shall be made through an item whose exact type supports the exact type of the referent". Author 2 raised this. Author 1's draft answers alike, without a finding.
 
-**Working choice.** On visibility and accessibility alone, which can be read from the metadata. §I.8.5.3.2 gives family access to "referents that support the same type (i.e., an exact type and all of the types that inherit from it)". So the type that declares the member has it, and so has a type that inherits from that type. The augments document adds the types that "implement it as an interface (either explicitly or implicitly)". A nested type has more: its methods "have access to all members of its enclosing type, as well as family access to members of the type from which it inherits" (§I.8.5.3.4). The augments document gives an example in which a type nested in a class that implements an interface "can access protected members" of the interface, and the nested type does not itself implement it. A call that breaks the condition is unverifiable, as its place in the two lists says. The additional requirement on the item is not part of the input, and no clause states it. It needs the type that the calling method belongs to, and is left to the judgment on a whole method.
+**Working choice.** On visibility and accessibility alone, which can be read from the metadata. §I.8.5.3.2 gives family access to "referents that support the same type (i.e., an exact type and all of the types that inherit from it)". So the type that declares the member has it, and so has a type that inherits from that type. The augments document adds the types that "implement it as an interface (either explicitly or implicitly)". A nested type has more: its methods "have access to all members of its enclosing type, as well as family access to members of the type from which it inherits" (§I.8.5.3.4). The augments document gives an example in which a type nested in a class that implements an interface "can access protected members" of the interface, and the nested type does not itself implement it. A call that breaks the condition is unverifiable, as its place in the two lists says. The additional requirement on the item is not part of the input, and no clause states it. It needs the type that the calling method belongs to, and is left to a later judgment on a whole method.
 
 **Other readings.**
 
@@ -864,7 +864,7 @@ May call name a constructor where the this pointer is an object that is already 
 
 **About.** §III.3.43, Verifiability, sentence 1; §III.3.43, Exceptions; §III.3.44, Verifiability, sentence 2; §III.1.8.1.1, paragraph 2, sentence 3 ("Furthermore, verifiable methods shall have the localsinit bit set"), and the rationale after it; §III.1.8.1, paragraph 2 ("creates a minimum level for all compliant implementations of the CLI"), paragraph 3, and the note after it; §II.15.4.1.3, the note after the paragraph beginning "If init is specified" ("Verifiable methods shall include the init keyword.")
 
-Is a load from a local variable verifiable when the method's localsinit flag is not set, but the variable has been assigned on every path to the load? The Verifiability paragraph of ldloc says: "For verifiable code, this instruction shall guarantee that it is not loading an uninitialized value – whether that initialization is done explicitly by having set thelocalsinit bit for the method, or by previous instructions (where the CLI performs definite-assignment analysis)." That of ldloca says the same of loading the address of an uninitialized value. §III.1.8.1.1 says without condition that "verifiable methods shall have the localsinit bit set", and a note of §II.15.4.1.3 that "Verifiable methods shall include the init keyword." The rationale in §III.1.8.1.1 adds that "a CLI might optionally choose to perform definite-assignment analysis – in such a case, it might confirm that a method, even without the localsinit bit set, might in fact be verifiable". The standard does not define the analysis. The two authors of the rule for ldloc both raised the question, and they answer it differently: author 1 asks for the flag at every load, and author 2 accepts a proof of assignment in its place at the load. Author 2 still asks for the flag on the method as a whole. Whether a proof may replace it there too is about the judgment on a whole method, which is not written yet. The question is question S of docs/differences/ldloc.md.
+Is a load from a local variable verifiable when the method's localsinit flag is not set, but the variable has been assigned on every path to the load? The Verifiability paragraph of ldloc says: "For verifiable code, this instruction shall guarantee that it is not loading an uninitialized value – whether that initialization is done explicitly by having set thelocalsinit bit for the method, or by previous instructions (where the CLI performs definite-assignment analysis)." That of ldloca says the same of loading the address of an uninitialized value. §III.1.8.1.1 says without condition that "verifiable methods shall have the localsinit bit set", and a note of §II.15.4.1.3 that "Verifiable methods shall include the init keyword." The rationale in §III.1.8.1.1 adds that "a CLI might optionally choose to perform definite-assignment analysis – in such a case, it might confirm that a method, even without the localsinit bit set, might in fact be verifiable". The standard does not define the analysis. The two authors of the rule for ldloc both raised the question, and they answer it differently: author 1 asks for the flag at every load, and author 2 accepts a proof of assignment in its place at the load. Author 2 still asks for the flag on the method as a whole. Whether a proof may replace it there too is a question about a whole method, which is finding F-309. The question is question S of docs/differences/ldloc.md.
 
 **Working choice.** The flag must be set. Without localsinit, ldloc and ldloca are unverifiable, and no definite-assignment analysis is made. §III.1.8.1 says that the algorithm it specifies "creates a minimum level for all compliant implementations of the CLI", and that an implementation "might also run other programs provided it is able to show they do not violate memory safety". The words "(where the CLI performs definite-assignment analysis)" are read as naming an extension of that kind, which a CLI may make and which is not part of the portable rule.
 
@@ -874,7 +874,7 @@ Is a load from a local variable verifiable when the method's localsinit flag is 
 
 **Ruling.** None yet.
 
-**Clauses.** [`ldloc.init`](rules/ldloc.md#ldloc.init), [`ldloca.init`](rules/ldloca.md#ldloca.init)
+**Clauses.** [`ldloc.init`](rules/ldloc.md#ldloc.init), [`ldloca.init`](rules/ldloca.md#ldloca.init), [`method-flow.localsInit`](judgments/method-flow.md#method-flow.localsInit)
 
 ## F-101
 
@@ -902,7 +902,7 @@ The Correctness paragraphs of ldarg and ldarga ask for "a valid argument index",
 
 What is the type of argument 0 inside a virtual method of a value type V? The passages contradict each other, and Partition I has passages on both sides. §I.8.6.1.5 says that the type of the this pointer is "inferred as “boxed” T, if T is a value type and the method definition is virtual", and §I.8.9.7: "Instance methods on value types receive a this pointer that is a managed pointer to the unboxed type whereas virtual methods (including those on interfaces implemented by the value type) receive an instance of the boxed type." §II.13.3 says: "instance and virtual methods of value types shall be coded to expect a managed pointer (see Partition I) to an unboxed instance of the value type. The CLI shall convert a boxed value type into a managed pointer to the unboxed value type when a boxed value type is passed as the this pointer to a virtual method whose implementation is provided by the unboxed value type." Its note calls that conversion "the same as unboxing the instance". §III.2.1 agrees with Partition II: for a value type that implements the method, the managed pointer "is passed unmodified as the ‘this’ pointer to a call of method implemented by thisType". Table II.2 of §II.13.3 gives "managed pointer to value type" as the type of this for call and for callvirt alike, where the declaring type is a value type, "Boxed or Unboxed". Partition I itself says the same in the informative §I.12.1.6.2.4: "Non-static methods (i.e., instance and virtual methods) are supported on value types", and "the this pointer on a non-static method of a value type is a byref parameter of the value type rather than an ordinary by-value parameter". The first paragraph of §I.8.9.7, item 1, tells the two cases apart by how the method is called and not by whether it is virtual: "When a non-static method (i.e., an instance or virtual method) is called on the value type, its this pointer is a managed reference to the instance, whereas when the method is called on the associated boxed type, the this pointer is an object reference." A note in §I.8.6.1.5 gives &T for the type's own method definition, against the sub-item it follows, and boxed T for an interface's. The rules for ldarg, ldarga and starg read the type of argument 0 from the list of argument types they are given. The choice shows most plainly in ldarga 0: with V& in the list it is invalid, since it would give a pointer to a pointer (finding F-105); with boxed V it is accepted, and pushes a managed pointer to boxed V.
 
-**Working choice.** Inside the body of a virtual method that V implements, argument 0 has type V&, a managed pointer to the unboxed value: §II.13.3 says what the method "shall be coded to expect", and that the CLI converts a boxed value to it. The judgment on a whole method is to supply the list of argument types so.
+**Working choice.** Inside the body of a virtual method that V implements, argument 0 has type V&, a managed pointer to the unboxed value: §II.13.3 says what the method "shall be coded to expect", and that the CLI converts a boxed value to it. A later judgment on a whole method is to supply the list of argument types so.
 
 **Other readings.**
 
@@ -910,7 +910,7 @@ What is the type of argument 0 inside a virtual method of a value type V? The pa
 
 **Ruling.** None yet.
 
-**Clauses.** None yet. The list of argument types is an input of the rules, so no clause states this choice. It belongs to the judgment on a whole method, which supplies the list and is not written yet.
+**Clauses.** None yet. The list of argument types is an input of the rules, so no clause states this choice. It belongs to a later judgment on a whole method, which is to supply the list.
 
 ## F-103
 
@@ -1267,7 +1267,7 @@ May the short form name a slot from 0 to 3? §III.3.43 says that "The ldloc.s in
 
 **About.** §III.3.43, Correctness, sentence 2, and the rationale after it; §III.3.44, Correctness, sentence 2, and the rationale after it; §III.3.63, Correctness, sentence 2, and the rationale after it; §II.23.2.6, the paragraph on Count, sentence 2
 
-How many local variables can a method have? §III.3.43 says that "indx shall lie in the range 0–65534 inclusive (specifically, 65535 is not valid)". Its rationale is that "likely implementations will use a 2-byte integer to track both a local’s index, as well as the total number of locals for a given method", which leaves room for 65535 local variables, the last with index 65534. The sections of ldloca and stloc give the same range and the same rationale. §II.23.2.6 says of Count, the number of local variables in a locals signature: "It can be any number between 1 and 0xFFFE." That is at most 65534 local variables, the last with index 65533. So the last index that the three sections admit is one that no local variable can have.
+How many local variables can a method have? §III.3.43 says that "indx shall lie in the range 0–65534 inclusive (specifically, 65535 is not valid)". Its rationale is that "likely implementations will use a 2-byte integer to track both a local’s index, as well as the total number of locals for a given method", which leaves room for 65535 local variables, the last with index 65534. The sections of ldloca and stloc give the same range and the same rationale. §II.23.2.6 says of Count, the number of local variables in a locals signature: "It can be any number between 1 and 0xFFFE." That is at most 65534 local variables, the last with index 65533. So the last index that the three sections admit is one that no local variable can have. Author 2 of the judgment on a whole method, who did not see this finding, had a clause that a signature declares between 1 and 65534 local variables, which is the working choice. It is a condition on the input and not on the judgment.
 
 **Working choice.** §II.23.2.6 says what a locals signature may hold: at most 0xFFFE local variables. The range in the three sections is a condition of its own, and index 65534 fails because no local variable has it. Both authors of the rule for ldloc raised the question, and both answered so.
 
@@ -1277,7 +1277,7 @@ How many local variables can a method have? §III.3.43 says that "indx shall lie
 
 **Ruling.** None yet.
 
-**Clauses.** None yet. The rules for ldloc, ldloca and stloc take the types of the local variables as input. This finding is about how many that input may hold, and no clause states it.
+**Clauses.** None yet. The rules for ldloc, ldloca and stloc take the types of the local variables as input. This finding is about how many that input may hold, and no clause states it. The judgment on a whole method takes the method as decoded, and does not state it either.
 
 ## F-304
 
@@ -1513,9 +1513,9 @@ A value whose type is a generic parameter is on the stack with that type. When t
 
 **Ruling.** None yet.
 
-**Clauses.** [`add.operands`](rules/add.md#add.operands), [`sub.operands`](rules/sub.md#sub.operands), [`mul.operands`](rules/mul.md#mul.operands), [`bitAnd.operands`](rules/and.md#bitAnd.operands), [`bitOr.operands`](rules/or.md#bitOr.operands), [`bitXor.operands`](rules/xor.md#bitXor.operands), [`shl.operands`](rules/shl.md#shl.operands), [`ceq.operands`](rules/ceq.md#ceq.operands), [`conv.operand`](rules/conv.md#conv.operand), [`isinst.object`](rules/isinst.md#isinst.object), [`ldflda.objKind`](rules/ldflda.md#ldflda.objKind), [`stfld.objKind`](rules/stfld.md#stfld.objKind), [`newarr.count`](rules/newarr.md#newarr.count), [`stelem.index`](rules/stelem.md#stelem.index), [`stelem.object`](rules/stelem.md#stelem.object), [`brfalse.operand`](rules/brfalse.md#brfalse.operand), [`brtrue.operand`](rules/brtrue.md#brtrue.operand), [`beq.operands`](rules/beq.md#beq.operands), [`bge.operands`](rules/bge.md#bge.operands), [`bgeUn.operands`](rules/bge.un.md#bgeUn.operands), [`bgt.operands`](rules/bgt.md#bgt.operands), [`bgtUn.operands`](rules/bgt.un.md#bgtUn.operands), [`ble.operands`](rules/ble.md#ble.operands), [`bleUn.operands`](rules/ble.un.md#bleUn.operands), [`blt.operands`](rules/blt.md#blt.operands), [`bltUn.operands`](rules/blt.un.md#bltUn.operands), [`bneUn.operands`](rules/bne.un.md#bneUn.operands), [`switch.operand`](rules/switch.md#switch.operand), [`throw.operand`](rules/throw.md#throw.operand), [`endfilter.operand`](rules/endfilter.md#endfilter.operand), [`call.argument0`](rules/call.md#call.argument0)
+**Clauses.** [`add.operands`](rules/add.md#add.operands), [`sub.operands`](rules/sub.md#sub.operands), [`mul.operands`](rules/mul.md#mul.operands), [`bitAnd.operands`](rules/and.md#bitAnd.operands), [`bitOr.operands`](rules/or.md#bitOr.operands), [`bitXor.operands`](rules/xor.md#bitXor.operands), [`shl.operands`](rules/shl.md#shl.operands), [`ceq.operands`](rules/ceq.md#ceq.operands), [`conv.operand`](rules/conv.md#conv.operand), [`isinst.object`](rules/isinst.md#isinst.object), [`ldflda.objKind`](rules/ldflda.md#ldflda.objKind), [`stfld.objKind`](rules/stfld.md#stfld.objKind), [`newarr.count`](rules/newarr.md#newarr.count), [`stelem.index`](rules/stelem.md#stelem.index), [`stelem.object`](rules/stelem.md#stelem.object), [`brfalse.operand`](rules/brfalse.md#brfalse.operand), [`brtrue.operand`](rules/brtrue.md#brtrue.operand), [`beq.operands`](rules/beq.md#beq.operands), [`bge.operands`](rules/bge.md#bge.operands), [`bgeUn.operands`](rules/bge.un.md#bgeUn.operands), [`bgt.operands`](rules/bgt.md#bgt.operands), [`bgtUn.operands`](rules/bgt.un.md#bgtUn.operands), [`ble.operands`](rules/ble.md#ble.operands), [`bleUn.operands`](rules/ble.un.md#bleUn.operands), [`blt.operands`](rules/blt.md#blt.operands), [`bltUn.operands`](rules/blt.un.md#bltUn.operands), [`bneUn.operands`](rules/bne.un.md#bneUn.operands), [`switch.operand`](rules/switch.md#switch.operand), [`throw.operand`](rules/throw.md#throw.operand), [`endfilter.operand`](rules/endfilter.md#endfilter.operand), [`call.argument0`](rules/call.md#call.argument0), [`method-flow.sameKinds`](judgments/method-flow.md#method-flow.sameKinds)
 
-**Shared definitions.** [`Numeric.KindOf`](definitions.md#Codicil.Numeric.KindOf), [`Branches.KindIn`](definitions.md#Codicil.Branches.KindIn), [`Call.Bound`](definitions.md#Codicil.Call.Bound)
+**Shared definitions.** [`Numeric.KindOf`](definitions.md#Codicil.Numeric.KindOf), [`Branches.KindIn`](definitions.md#Codicil.Branches.KindIn), [`Call.Bound`](definitions.md#Codicil.Call.Bound), [`Method.Flow.SlotKindOf`](definitions.md#Codicil.Method.Flow.SlotKindOf)
 
 ## F-130
 
@@ -2452,7 +2452,7 @@ The target of a branch, a switch or a leave is not the first byte of an instruct
 
 **Ruling.** None yet.
 
-**Clauses.** [`br.target`](rules/br.md#br.target), [`brfalse.target`](rules/brfalse.md#brfalse.target), [`brtrue.target`](rules/brtrue.md#brtrue.target), [`beq.target`](rules/beq.md#beq.target), [`bge.target`](rules/bge.md#bge.target), [`bgeUn.target`](rules/bge.un.md#bgeUn.target), [`bgt.target`](rules/bgt.md#bgt.target), [`bgtUn.target`](rules/bgt.un.md#bgtUn.target), [`ble.target`](rules/ble.md#ble.target), [`bleUn.target`](rules/ble.un.md#bleUn.target), [`blt.target`](rules/blt.md#blt.target), [`bltUn.target`](rules/blt.un.md#bltUn.target), [`bneUn.target`](rules/bne.un.md#bneUn.target), [`switch.targets`](rules/switch.md#switch.targets), [`leave.target`](rules/leave.md#leave.target)
+**Clauses.** [`br.target`](rules/br.md#br.target), [`brfalse.target`](rules/brfalse.md#brfalse.target), [`brtrue.target`](rules/brtrue.md#brtrue.target), [`beq.target`](rules/beq.md#beq.target), [`bge.target`](rules/bge.md#bge.target), [`bgeUn.target`](rules/bge.un.md#bgeUn.target), [`bgt.target`](rules/bgt.md#bgt.target), [`bgtUn.target`](rules/bgt.un.md#bgtUn.target), [`ble.target`](rules/ble.md#ble.target), [`bleUn.target`](rules/ble.un.md#bleUn.target), [`blt.target`](rules/blt.md#blt.target), [`bltUn.target`](rules/blt.un.md#bltUn.target), [`bneUn.target`](rules/bne.un.md#bneUn.target), [`switch.targets`](rules/switch.md#switch.targets), [`leave.target`](rules/leave.md#leave.target), [`method-flow.targetsBegin`](judgments/method-flow.md#method-flow.targetsBegin)
 
 **Shared definitions.** [`Branches.ValidTarget`](definitions.md#Codicil.Branches.ValidTarget)
 
@@ -2696,7 +2696,7 @@ System.Object "does not inherit from any other object type" (§I.8.9.9), so its 
 
 In a module that opts in, with version 11 or above in its RefSafetyRulesAttribute, "Valid IL shall ensure that the `this` argument of an instance method on a value type does not escape the method" unless one of two conditions holds. The first is an annotation: "The method and any method it overrides are annotated with `System.Diagnostics.CodeAnalysis.UnscopedRefAttribute`. For a property accessor, the annotation may be applied to the property instead." The second is about where the instance is: "The value type instance resides in unmanaged memory, stack-allocated storage, or pinned GC heap storage." Returning the pointer, or one derived from it, is one way to escape. What does the rule for ret make of it? Whether a value comes from this is a fact about the data flow of the whole method, and where the instance resides is a fact of run time. Author 1's draft has one input, that the value escapes and the exemption by annotation does not hold, makes such a ret invalid, and does not count the exemption by residence. Author 2's draft has inputs for the escape and for each of the exemptions, and makes a ret invalid where the value escapes and no exemption holds.
 
-**Working choice.** The rule for ret states no condition and takes no input. It records the passage, and leaves the condition to the judgment on a whole method, which is not written yet.
+**Working choice.** The rule for ret states no condition and takes no input. It records the passage, and leaves the condition to a later judgment on a whole method.
 
 **Other readings.**
 
@@ -2778,9 +2778,9 @@ The value that endfilter takes shall be "one of a specific set of values", 0 or 
 
 **Ruling.** None yet.
 
-**Clauses.** [`endfilter.result`](rules/endfilter.md#endfilter.result), [`endfinally.result`](rules/endfinally.md#endfinally.result), [`leave.result`](rules/leave.md#leave.result)
+**Clauses.** [`endfilter.result`](rules/endfilter.md#endfilter.result), [`endfinally.result`](rules/endfinally.md#endfinally.result), [`leave.result`](rules/leave.md#leave.result), [`method-flow.insideMethod`](judgments/method-flow.md#method-flow.insideMethod), [`method-flow.noFallIntoHandler`](judgments/method-flow.md#method-flow.noFallIntoHandler), [`method-flow.noFallOutOfBlock`](judgments/method-flow.md#method-flow.noFallOutOfBlock), [`method-flow.arrivals`](judgments/method-flow.md#method-flow.arrivals)
 
-**Shared definitions.** [`Branches.exits`](definitions.md#Codicil.Branches.exits)
+**Shared definitions.** [`Branches.exits`](definitions.md#Codicil.Branches.exits), [`Method.Flow.FallClassOf`](definitions.md#Codicil.Method.Flow.FallClassOf), [`Method.Flow.ArrivesFrom`](definitions.md#Codicil.Method.Flow.ArrivesFrom)
 
 ## F-218
 
@@ -2806,17 +2806,19 @@ Verification fails "if a branch target is within these instruction sequences (ot
 
 **About.** §I.12.4, the list of restrictions, item 5; §III.1.7.5, paragraphs 1-3; Augments, Backward branch constraints, “Backward branch constraints”
 
-The augments document deletes the section "Backward branch constraints", and gives its number as II.1.7.5, for §III.1.7.5. Item 5 of the list in §I.12.4 makes a like demand: that the stack "shall normally be empty at the instruction following an unconditional control transfer instruction". The augments document does not mention it. Does it still stand? Both authors raised the question.
+The augments document deletes the section "Backward branch constraints", and gives its number as II.1.7.5, for §III.1.7.5. Item 5 of the list in §I.12.4 makes a like demand: that the stack "shall normally be empty at the instruction following an unconditional control transfer instruction". The augments document does not mention it. Does it still stand? Both authors raised the question. Both authors of the judgment on a whole method raised it again, and answered differently: author 2's draft states item 5, author 1's does not.
 
 **Working choice.** It stands: the deletion is of §III.1.7.5 only.
 
 **Other readings.**
 
-- The reason that the augments document gives for the deletion covers item 5 too, and it is no longer a condition. *Effect: it accepts something the working choice rejects.*
+- Author 1's, for the whole method: the reason that the augments document gives for the deletion (“These constraints were not enforced by any mainstream .NET runtime”) covers item 5 too, and it is no longer a condition. The method `br 3; pop; ret; ldnull; br 1` is then accepted, where the working choice makes it invalid: the last branch brings a null to address 1, which follows a br and which no earlier instruction names. *Effect: it accepts something the working choice rejects.*
 
 **Ruling.** None yet.
 
-**Clauses.** None yet. No clause cites this finding. The demand is about the instruction that follows the transfer and about the branches before it, and so about a whole method. The judgment on a whole method is not written yet.
+**Clauses.** [`method-flow.emptyAfterTransfer`](judgments/method-flow.md#method-flow.emptyAfterTransfer)
+
+**Shared definitions.** [`Method.Flow.EmptyAfterTransfer`](definitions.md#Codicil.Method.Flow.EmptyAfterTransfer)
 
 ## F-220
 
@@ -2870,7 +2872,9 @@ The Description of bge says first that its effect "is identical to performing a 
 
 **Ruling.** None yet.
 
-**Clauses.** None yet. No clause cites this finding. It is about how the paths of a method end, for the judgment on a whole method, which is not written yet.
+**Clauses.** [`method-flow.pathEnds`](judgments/method-flow.md#method-flow.pathEnds)
+
+**Shared definitions.** [`Method.Flow.EndsPath`](definitions.md#Codicil.Method.Flow.EndsPath)
 
 ## F-223
 
@@ -3008,9 +3012,9 @@ The description of ldind gives addr as "an unmanaged pointer, native int, or man
 
 **Ruling.** None yet.
 
-**Clauses.** [`ldloc.result`](rules/ldloc.md#ldloc.result), [`ldloca.result`](rules/ldloca.md#ldloca.result), [`stloc.verifiable`](rules/stloc.md#stloc.verifiable), [`ldarg.result`](rules/ldarg.md#ldarg.result), [`ldarga.result`](rules/ldarga.md#ldarga.result), [`starg.correct`](rules/starg.md#starg.correct), [`starg.verifiable`](rules/starg.md#starg.verifiable), [`add.addresses`](rules/add.md#add.addresses), [`sub.addresses`](rules/sub.md#sub.addresses), [`box.assignable`](rules/box.md#box.assignable), [`initobj.assignable`](rules/initobj.md#initobj.assignable), [`ldflda.result`](rules/ldflda.md#ldflda.result), [`ldsfld.result`](rules/ldsfld.md#ldsfld.result), [`stfld.correct`](rules/stfld.md#stfld.correct), [`stfld.verifiable`](rules/stfld.md#stfld.verifiable), [`ldobj.assignable`](rules/ldobj.md#ldobj.assignable), [`ldobj.result`](rules/ldobj.md#ldobj.result), [`stind.correct`](rules/stind.md#stind.correct), [`stind.suffix`](rules/stind.md#stind.suffix), [`newobj.signature`](rules/newobj.md#newobj.signature), [`newobj.correct`](rules/newobj.md#newobj.correct), [`newobj.verifiable`](rules/newobj.md#newobj.verifiable), [`ret.verifiable`](rules/ret.md#ret.verifiable), [`call.calls.tailResult`](rules/call.md#call.calls.tailResult), [`call.calls.thisCorrect`](rules/call.md#call.calls.thisCorrect), [`call.calls.thisVerifiable`](rules/call.md#call.calls.thisVerifiable), [`call.calls.correct`](rules/call.md#call.calls.correct), [`call.calls.verifiable`](rules/call.md#call.calls.verifiable), [`call.calls.result`](rules/call.md#call.calls.result), [`callvirt.calls.tailResult`](rules/callvirt.md#callvirt.calls.tailResult), [`callvirt.calls.thisCorrect`](rules/callvirt.md#callvirt.calls.thisCorrect), [`callvirt.calls.thisVerifiable`](rules/callvirt.md#callvirt.calls.thisVerifiable), [`callvirt.calls.correct`](rules/callvirt.md#callvirt.calls.correct), [`callvirt.calls.verifiable`](rules/callvirt.md#callvirt.calls.verifiable), [`callvirt.pointsTo`](rules/callvirt.md#callvirt.pointsTo), [`callvirt.calls.result`](rules/callvirt.md#callvirt.calls.result), [`ldind.assignable`](rules/ldind.md#ldind.assignable)
+**Clauses.** [`ldloc.result`](rules/ldloc.md#ldloc.result), [`ldloca.result`](rules/ldloca.md#ldloca.result), [`stloc.verifiable`](rules/stloc.md#stloc.verifiable), [`ldarg.result`](rules/ldarg.md#ldarg.result), [`ldarga.result`](rules/ldarga.md#ldarga.result), [`starg.correct`](rules/starg.md#starg.correct), [`starg.verifiable`](rules/starg.md#starg.verifiable), [`add.addresses`](rules/add.md#add.addresses), [`sub.addresses`](rules/sub.md#sub.addresses), [`box.assignable`](rules/box.md#box.assignable), [`initobj.assignable`](rules/initobj.md#initobj.assignable), [`ldflda.result`](rules/ldflda.md#ldflda.result), [`ldsfld.result`](rules/ldsfld.md#ldsfld.result), [`stfld.correct`](rules/stfld.md#stfld.correct), [`stfld.verifiable`](rules/stfld.md#stfld.verifiable), [`ldobj.assignable`](rules/ldobj.md#ldobj.assignable), [`ldobj.result`](rules/ldobj.md#ldobj.result), [`stind.correct`](rules/stind.md#stind.correct), [`stind.suffix`](rules/stind.md#stind.suffix), [`newobj.signature`](rules/newobj.md#newobj.signature), [`newobj.correct`](rules/newobj.md#newobj.correct), [`newobj.verifiable`](rules/newobj.md#newobj.verifiable), [`ret.verifiable`](rules/ret.md#ret.verifiable), [`call.calls.tailResult`](rules/call.md#call.calls.tailResult), [`call.calls.thisCorrect`](rules/call.md#call.calls.thisCorrect), [`call.calls.thisVerifiable`](rules/call.md#call.calls.thisVerifiable), [`call.calls.correct`](rules/call.md#call.calls.correct), [`call.calls.verifiable`](rules/call.md#call.calls.verifiable), [`call.calls.result`](rules/call.md#call.calls.result), [`callvirt.calls.tailResult`](rules/callvirt.md#callvirt.calls.tailResult), [`callvirt.calls.thisCorrect`](rules/callvirt.md#callvirt.calls.thisCorrect), [`callvirt.calls.thisVerifiable`](rules/callvirt.md#callvirt.calls.thisVerifiable), [`callvirt.calls.correct`](rules/callvirt.md#callvirt.calls.correct), [`callvirt.calls.verifiable`](rules/callvirt.md#callvirt.calls.verifiable), [`callvirt.pointsTo`](rules/callvirt.md#callvirt.pointsTo), [`callvirt.calls.result`](rules/callvirt.md#callvirt.calls.result), [`ldind.assignable`](rules/ldind.md#ldind.assignable), [`method-flow.sameKinds`](judgments/method-flow.md#method-flow.sameKinds), [`method-flow.merge`](judgments/method-flow.md#method-flow.merge)
 
-**Shared definitions.** [`Numeric.ExplicitAddress`](definitions.md#Codicil.Numeric.ExplicitAddress), [`Types.Reading`](definitions.md#Codicil.Types.Reading), [`Types.Pointee`](definitions.md#Codicil.Types.Pointee), [`Types.Verification`](definitions.md#Codicil.Types.Verification), [`Types.Intermediate`](definitions.md#Codicil.Types.Intermediate), [`Types.unmanaged_native_both`](definitions.md#Codicil.Types.unmanaged_native_both), [`Types.unmanaged_loaded_as`](definitions.md#Codicil.Types.unmanaged_loaded_as), [`Types.unmanaged_byref_verification`](definitions.md#Codicil.Types.unmanaged_byref_verification), [`Types.unmanaged_byref_pointer`](definitions.md#Codicil.Types.unmanaged_byref_pointer), [`Types.verifier_working_of_other`](definitions.md#Codicil.Types.verifier_working_of_other), [`Types.boxed_param_unmanaged_constraint`](definitions.md#Codicil.Types.boxed_param_unmanaged_constraint), [`Calls.Pushed`](definitions.md#Codicil.Calls.Pushed)
+**Shared definitions.** [`Numeric.ExplicitAddress`](definitions.md#Codicil.Numeric.ExplicitAddress), [`Types.Reading`](definitions.md#Codicil.Types.Reading), [`Types.Pointee`](definitions.md#Codicil.Types.Pointee), [`Types.Verification`](definitions.md#Codicil.Types.Verification), [`Types.Intermediate`](definitions.md#Codicil.Types.Intermediate), [`Types.unmanaged_native_both`](definitions.md#Codicil.Types.unmanaged_native_both), [`Types.unmanaged_loaded_as`](definitions.md#Codicil.Types.unmanaged_loaded_as), [`Types.unmanaged_byref_verification`](definitions.md#Codicil.Types.unmanaged_byref_verification), [`Types.unmanaged_byref_pointer`](definitions.md#Codicil.Types.unmanaged_byref_pointer), [`Types.verifier_working_of_other`](definitions.md#Codicil.Types.verifier_working_of_other), [`Types.boxed_param_unmanaged_constraint`](definitions.md#Codicil.Types.boxed_param_unmanaged_constraint), [`Calls.Pushed`](definitions.md#Codicil.Calls.Pushed), [`Method.Flow.SlotKindOf`](definitions.md#Codicil.Method.Flow.SlotKindOf)
 
 ## F-022
 
@@ -3065,7 +3069,9 @@ The augments document says that “Section "II.1.7.5 Backward branch constraints
 
 **Ruling.** None yet.
 
-**Clauses.** None yet. §III.1.7.5 bears on the verification of a method as a whole. The rule for that is not yet written, and none of the rules written so far cites the section.
+**Clauses.** [`method-flow.emptyAfterTransfer`](judgments/method-flow.md#method-flow.emptyAfterTransfer)
+
+**Shared definitions.** [`Method.Flow.EmptyAfterTransfer`](definitions.md#Codicil.Method.Flow.EmptyAfterTransfer)
 
 ## F-015
 
@@ -3119,7 +3125,7 @@ The merge rules, and the introduction to the verification type system, cite §II
 
 **Ruling.** None yet.
 
-**Clauses.** None yet. The merge of stack states is now defined, in `Codicil/Types/Merge.lean`, and reads the citation as this working choice does. No rule written so far uses the merge, so no clause cites this finding.
+**Clauses.** [`method-flow.merge`](judgments/method-flow.md#method-flow.merge)
 
 **Shared definitions.** [`Types.Merge`](definitions.md#Codicil.Types.Merge)
 
@@ -3180,7 +3186,7 @@ An exception entry may nest within the handler of another, so a filter may lie w
 
 **Ruling.** None yet.
 
-**Clauses.** None yet. No clause cites this finding. It bears on when a method's exception table is allowed, which is a condition on a whole method. The judgment on a whole method is not written yet.
+**Clauses.** [`method-flow.pairAllowed`](judgments/method-flow.md#method-flow.pairAllowed)
 
 **Shared definitions.** [`Exceptions.Entry`](definitions.md#Codicil.Exceptions.Entry), [`Exceptions.Table`](definitions.md#Codicil.Exceptions.Table), [`Exceptions.NestsWithin`](definitions.md#Codicil.Exceptions.NestsWithin)
 
@@ -3220,7 +3226,7 @@ An exception entry may nest within the handler of another, so a filter may lie w
 
 **Ruling.** None yet.
 
-**Clauses.** None yet. No clause cites this finding. It bears on when a method's exception table is allowed, which is a condition on a whole method. The judgment on a whole method is not written yet.
+**Clauses.** [`method-flow.endsOnBoundary`](judgments/method-flow.md#method-flow.endsOnBoundary)
 
 **Shared definitions.** [`Exceptions.EndsOnBoundary`](definitions.md#Codicil.Exceptions.EndsOnBoundary)
 
@@ -3240,7 +3246,7 @@ The texts describe a protected region and a handler region by their first and la
 
 **Ruling.** None yet.
 
-**Clauses.** None yet. No clause cites this finding. It bears on when a method's exception table is allowed, which is a condition on a whole method. The judgment on a whole method is not written yet.
+**Clauses.** [`method-flow.nonEmpty`](judgments/method-flow.md#method-flow.nonEmpty)
 
 **Shared definitions.** [`Exceptions.NonEmpty`](definitions.md#Codicil.Exceptions.NonEmpty)
 
@@ -3260,9 +3266,9 @@ The standard uses “within” and “encloses” without defining them. Is an a
 
 **Ruling.** None yet.
 
-**Clauses.** [`rethrow.notEmbedded`](rules/rethrow.md#rethrow.notEmbedded), [`rethrow.notInFilter`](rules/rethrow.md#rethrow.notInFilter), [`endfinally.innermost`](rules/endfinally.md#endfinally.innermost), [`leave.srcProtected`](rules/leave.md#leave.srcProtected), [`leave.srcCatch`](rules/leave.md#leave.srcCatch)
+**Clauses.** [`rethrow.notEmbedded`](rules/rethrow.md#rethrow.notEmbedded), [`rethrow.notInFilter`](rules/rethrow.md#rethrow.notInFilter), [`endfinally.innermost`](rules/endfinally.md#endfinally.innermost), [`leave.srcProtected`](rules/leave.md#leave.srcProtected), [`leave.srcCatch`](rules/leave.md#leave.srcCatch), [`method-flow.pairAllowed`](judgments/method-flow.md#method-flow.pairAllowed), [`method-flow.innerTryBlocksFirst`](judgments/method-flow.md#method-flow.innerTryBlocksFirst), [`method-flow.handlerEnds`](judgments/method-flow.md#method-flow.handlerEnds)
 
-**Shared definitions.** [`Exceptions.Within`](definitions.md#Codicil.Exceptions.Within), [`Exceptions.NestsWithin`](definitions.md#Codicil.Exceptions.NestsWithin)
+**Shared definitions.** [`Exceptions.Within`](definitions.md#Codicil.Exceptions.Within), [`Exceptions.NestsWithin`](definitions.md#Codicil.Exceptions.NestsWithin), [`Method.Flow.Completes`](definitions.md#Codicil.Method.Flow.Completes)
 
 ## F-067
 
@@ -3280,7 +3286,7 @@ Two entries nest when “all three regions” of one are within a single region 
 
 **Ruling.** None yet.
 
-**Clauses.** None yet. No clause cites this finding. It bears on when a method's exception table is allowed, which is a condition on a whole method. The judgment on a whole method is not written yet.
+**Clauses.** [`method-flow.pairAllowed`](judgments/method-flow.md#method-flow.pairAllowed)
 
 **Shared definitions.** [`Exceptions.Entry.tryRegion`](definitions.md#Codicil.Exceptions.Entry.tryRegion), [`Exceptions.NestsWithin`](definitions.md#Codicil.Exceptions.NestsWithin)
 
@@ -3300,7 +3306,7 @@ The conditions on an exception table in §I.12.4.2.7, §I.12.4.2.5, §II.19 and 
 
 **Ruling.** None yet.
 
-**Clauses.** None yet. No clause cites this finding. It bears on when a method's exception table is allowed, which is a condition on a whole method. The judgment on a whole method is not written yet.
+**Clauses.** [`method-flow.beginsOnInstruction`](judgments/method-flow.md#method-flow.beginsOnInstruction), [`method-flow.nonEmpty`](judgments/method-flow.md#method-flow.nonEmpty), [`method-flow.filterPrecedesHandler`](judgments/method-flow.md#method-flow.filterPrecedesHandler), [`method-flow.filterEndsWithEndfilter`](judgments/method-flow.md#method-flow.filterEndsWithEndfilter), [`method-flow.singleEndfilter`](judgments/method-flow.md#method-flow.singleEndfilter), [`method-flow.regionsOfEntryDisjoint`](judgments/method-flow.md#method-flow.regionsOfEntryDisjoint), [`method-flow.pairAllowed`](judgments/method-flow.md#method-flow.pairAllowed), [`method-flow.innerTryBlocksFirst`](judgments/method-flow.md#method-flow.innerTryBlocksFirst), [`method-flow.handlerStartsDistinct`](judgments/method-flow.md#method-flow.handlerStartsDistinct)
 
 **Shared definitions.** [`Exceptions.BeginsOnInstruction`](definitions.md#Codicil.Exceptions.BeginsOnInstruction), [`Exceptions.NonEmpty`](definitions.md#Codicil.Exceptions.NonEmpty), [`Exceptions.FilterPrecedesHandler`](definitions.md#Codicil.Exceptions.FilterPrecedesHandler), [`Exceptions.FilterEndsWithEndfilter`](definitions.md#Codicil.Exceptions.FilterEndsWithEndfilter), [`Exceptions.SingleEndfilter`](definitions.md#Codicil.Exceptions.SingleEndfilter), [`Exceptions.RegionsOfEntryDisjoint`](definitions.md#Codicil.Exceptions.RegionsOfEntryDisjoint), [`Exceptions.NestsWithin`](definitions.md#Codicil.Exceptions.NestsWithin), [`Exceptions.InnerTryBlocksFirst`](definitions.md#Codicil.Exceptions.InnerTryBlocksFirst), [`Exceptions.HandlerStartsDistinct`](definitions.md#Codicil.Exceptions.HandlerStartsDistinct), [`Exceptions.WellFormed`](definitions.md#Codicil.Exceptions.WellFormed)
 
@@ -3322,7 +3328,7 @@ Which pairs of entries does the ordering condition bind, and is it a condition a
 
 **Ruling.** None yet.
 
-**Clauses.** None yet. No clause cites this finding. It bears on when a method's exception table is allowed, which is a condition on a whole method. The judgment on a whole method is not written yet.
+**Clauses.** [`method-flow.innerTryBlocksFirst`](judgments/method-flow.md#method-flow.innerTryBlocksFirst)
 
 **Shared definitions.** [`Exceptions.InnerTryBlocksFirst`](definitions.md#Codicil.Exceptions.InnerTryBlocksFirst)
 
@@ -3343,7 +3349,7 @@ Which pairs of entries does the ordering condition bind, and is it a condition a
 
 **Ruling.** None yet.
 
-**Clauses.** None yet. No clause cites this finding. It bears on when a method's exception table is allowed, which is a condition on a whole method. The judgment on a whole method is not written yet.
+**Clauses.** [`method-flow.handlerStartsDistinct`](judgments/method-flow.md#method-flow.handlerStartsDistinct)
 
 **Shared definitions.** [`Exceptions.HandlerStartsDistinct`](definitions.md#Codicil.Exceptions.HandlerStartsDistinct)
 
@@ -3363,9 +3369,9 @@ Of the restrictions on fall through in §I.12.4.2.8.1, only the one on entering 
 
 **Ruling.** None yet.
 
-**Clauses.** None yet. No clause cites this finding. It bears on the restrictions on fall through, which are about an instruction, the one after it and the blocks around the two, and so on a whole method. The judgment on a whole method is not written yet.
+**Clauses.** [`method-flow.noFallOutOfBlock`](judgments/method-flow.md#method-flow.noFallOutOfBlock), [`method-flow.fallsIntoTryEmpty`](judgments/method-flow.md#method-flow.fallsIntoTryEmpty)
 
-**Shared definitions.** [`Exceptions.FallThroughEntryStackEmpty`](definitions.md#Codicil.Exceptions.FallThroughEntryStackEmpty), [`Exceptions.NoFallThroughExit`](definitions.md#Codicil.Exceptions.NoFallThroughExit), [`Exceptions.FallThroughAllowed`](definitions.md#Codicil.Exceptions.FallThroughAllowed)
+**Shared definitions.** [`Exceptions.FallThroughEntryStackEmpty`](definitions.md#Codicil.Exceptions.FallThroughEntryStackEmpty), [`Exceptions.NoFallThroughExit`](definitions.md#Codicil.Exceptions.NoFallThroughExit), [`Exceptions.FallThroughAllowed`](definitions.md#Codicil.Exceptions.FallThroughAllowed), [`Method.Flow.FallsIntoTryEmpty`](definitions.md#Codicil.Method.Flow.FallsIntoTryEmpty)
 
 ## F-072
 
@@ -3443,9 +3449,9 @@ Does “catch handler” in the rule for rethrow include a filtered handler? §I
 
 **Ruling.** None yet.
 
-**Clauses.** [`endfinally.innermost`](rules/endfinally.md#endfinally.innermost)
+**Clauses.** [`endfinally.innermost`](rules/endfinally.md#endfinally.innermost), [`method-flow.handlerEnds`](judgments/method-flow.md#method-flow.handlerEnds)
 
-**Shared definitions.** [`Exceptions.InnermostEnclosing`](definitions.md#Codicil.Exceptions.InnermostEnclosing), [`Exceptions.EndfinallySource`](definitions.md#Codicil.Exceptions.EndfinallySource), [`Exceptions.HandlerEndsNormally`](definitions.md#Codicil.Exceptions.HandlerEndsNormally)
+**Shared definitions.** [`Exceptions.InnermostEnclosing`](definitions.md#Codicil.Exceptions.InnermostEnclosing), [`Exceptions.EndfinallySource`](definitions.md#Codicil.Exceptions.EndfinallySource), [`Exceptions.HandlerEndsNormally`](definitions.md#Codicil.Exceptions.HandlerEndsNormally), [`Method.Flow.Completes`](definitions.md#Codicil.Method.Flow.Completes)
 
 ## F-076
 
@@ -3524,9 +3530,9 @@ When entries mutually protect, they have the same protected block and several ha
 
 **Ruling.** None yet.
 
-**Clauses.** [`throw.anywhere`](rules/throw.md#throw.anywhere)
+**Clauses.** [`throw.anywhere`](rules/throw.md#throw.anywhere), [`method-flow.handlerEnds`](judgments/method-flow.md#method-flow.handlerEnds)
 
-**Shared definitions.** [`Exceptions.ThrowSource`](definitions.md#Codicil.Exceptions.ThrowSource), [`Exceptions.HandlerEndsNormally`](definitions.md#Codicil.Exceptions.HandlerEndsNormally)
+**Shared definitions.** [`Exceptions.ThrowSource`](definitions.md#Codicil.Exceptions.ThrowSource), [`Exceptions.HandlerEndsNormally`](definitions.md#Codicil.Exceptions.HandlerEndsNormally), [`Method.Flow.Completes`](definitions.md#Codicil.Method.Flow.Completes)
 
 ## F-080
 
@@ -3566,7 +3572,7 @@ Rule 3 of the merge reads "Otherwise, if S and T are both object types, then let
 
 **Ruling.** None yet.
 
-**Clauses.** None yet. No clause cites this finding yet. It is about the merge of stack states, which no rule uses yet.
+**Clauses.** [`method-flow.merge`](judgments/method-flow.md#method-flow.merge)
 
 **Shared definitions.** [`Types.Closest`](definitions.md#Codicil.Types.Closest), [`Types.Merge`](definitions.md#Codicil.Types.Merge), [`Types.StackMerge`](definitions.md#Codicil.Types.StackMerge), [`Types.mergeLeast_isLUB`](definitions.md#Codicil.Types.mergeLeast_isLUB), [`Types.Siblings.typeCounterexample`](definitions.md#Codicil.Types.Siblings.typeCounterexample), [`Types.Siblings.mergedLeast`](definitions.md#Codicil.Types.Siblings.mergedLeast), [`Types.Vectors.array_not_least`](definitions.md#Codicil.Types.Vectors.array_not_least), [`Method.merge_keeps_iff`](definitions.md#Codicil.Method.merge_keeps_iff), [`Method.merge_upper`](definitions.md#Codicil.Method.merge_upper), [`Method.managed_base_breaks_upper`](definitions.md#Codicil.Method.managed_base_breaks_upper), [`Method.verifier_line`](definitions.md#Codicil.Method.verifier_line), [`Method.StoreAll`](definitions.md#Codicil.Method.StoreAll), [`Method.storeAll_upper`](definitions.md#Codicil.Method.storeAll_upper), [`Method.Orders.order_decides_success`](definitions.md#Codicil.Method.Orders.order_decides_success), [`Method.Orders.order_decides_result`](definitions.md#Codicil.Method.Orders.order_decides_result), [`Method.mergeLeast_orders_agree`](definitions.md#Codicil.Method.mergeLeast_orders_agree), [`Method.classes_orders_agree`](definitions.md#Codicil.Method.classes_orders_agree), [`Method.DeclaredClass.needed`](definitions.md#Codicil.Method.DeclaredClass.needed)
 
@@ -3586,7 +3592,7 @@ Is the boxed form of a generic parameter an object type for rule 3 of the merge?
 
 **Ruling.** None yet.
 
-**Clauses.** None yet. No clause cites this finding yet. It is about the merge of stack states, which no rule uses yet.
+**Clauses.** None yet. No clause cites this finding. It is about the merge of stack states, and the effect of its other reading is not established.
 
 **Shared definitions.** [`Types.ObjectType`](definitions.md#Codicil.Types.ObjectType), [`Types.Merge`](definitions.md#Codicil.Types.Merge)
 
@@ -3606,7 +3612,7 @@ Rule 6 of compatible-with reads "T is an array with rank r and element type V, a
 
 **Ruling.** [R-001](../../RULINGS.md#r-001).
 
-**Clauses.** [`stloc.verifiable`](rules/stloc.md#stloc.verifiable), [`starg.correct`](rules/starg.md#starg.correct), [`starg.verifiable`](rules/starg.md#starg.verifiable), [`box.assignable`](rules/box.md#box.assignable), [`initobj.assignable`](rules/initobj.md#initobj.assignable), [`stfld.correct`](rules/stfld.md#stfld.correct), [`stfld.verifiable`](rules/stfld.md#stfld.verifiable), [`ldobj.assignable`](rules/ldobj.md#ldobj.assignable), [`stind.correct`](rules/stind.md#stind.correct), [`newobj.signature`](rules/newobj.md#newobj.signature), [`newobj.correct`](rules/newobj.md#newobj.correct), [`newobj.verifiable`](rules/newobj.md#newobj.verifiable), [`newobj.virtualTarget`](rules/newobj.md#newobj.virtualTarget), [`newobj.directTarget`](rules/newobj.md#newobj.directTarget), [`stelem.compatible`](rules/stelem.md#stelem.compatible), [`ret.verifiable`](rules/ret.md#ret.verifiable), [`call.calls.tailResult`](rules/call.md#call.calls.tailResult), [`call.calls.thisCorrect`](rules/call.md#call.calls.thisCorrect), [`call.calls.thisVerifiable`](rules/call.md#call.calls.thisVerifiable), [`call.calls.correct`](rules/call.md#call.calls.correct), [`call.calls.verifiable`](rules/call.md#call.calls.verifiable), [`callvirt.calls.tailResult`](rules/callvirt.md#callvirt.calls.tailResult), [`callvirt.subclass`](rules/callvirt.md#callvirt.subclass), [`callvirt.calls.thisCorrect`](rules/callvirt.md#callvirt.calls.thisCorrect), [`callvirt.calls.thisVerifiable`](rules/callvirt.md#callvirt.calls.thisVerifiable), [`callvirt.calls.correct`](rules/callvirt.md#callvirt.calls.correct), [`callvirt.calls.verifiable`](rules/callvirt.md#callvirt.calls.verifiable)
+**Clauses.** [`stloc.verifiable`](rules/stloc.md#stloc.verifiable), [`starg.correct`](rules/starg.md#starg.correct), [`starg.verifiable`](rules/starg.md#starg.verifiable), [`box.assignable`](rules/box.md#box.assignable), [`initobj.assignable`](rules/initobj.md#initobj.assignable), [`stfld.correct`](rules/stfld.md#stfld.correct), [`stfld.verifiable`](rules/stfld.md#stfld.verifiable), [`ldobj.assignable`](rules/ldobj.md#ldobj.assignable), [`stind.correct`](rules/stind.md#stind.correct), [`newobj.signature`](rules/newobj.md#newobj.signature), [`newobj.correct`](rules/newobj.md#newobj.correct), [`newobj.verifiable`](rules/newobj.md#newobj.verifiable), [`newobj.virtualTarget`](rules/newobj.md#newobj.virtualTarget), [`newobj.directTarget`](rules/newobj.md#newobj.directTarget), [`stelem.compatible`](rules/stelem.md#stelem.compatible), [`ret.verifiable`](rules/ret.md#ret.verifiable), [`call.calls.tailResult`](rules/call.md#call.calls.tailResult), [`call.calls.thisCorrect`](rules/call.md#call.calls.thisCorrect), [`call.calls.thisVerifiable`](rules/call.md#call.calls.thisVerifiable), [`call.calls.correct`](rules/call.md#call.calls.correct), [`call.calls.verifiable`](rules/call.md#call.calls.verifiable), [`callvirt.calls.tailResult`](rules/callvirt.md#callvirt.calls.tailResult), [`callvirt.subclass`](rules/callvirt.md#callvirt.subclass), [`callvirt.calls.thisCorrect`](rules/callvirt.md#callvirt.calls.thisCorrect), [`callvirt.calls.thisVerifiable`](rules/callvirt.md#callvirt.calls.thisVerifiable), [`callvirt.calls.correct`](rules/callvirt.md#callvirt.calls.correct), [`callvirt.calls.verifiable`](rules/callvirt.md#callvirt.calls.verifiable), [`method-flow.merge`](judgments/method-flow.md#method-flow.merge)
 
 **Shared definitions.** [`Types.Reading`](definitions.md#Codicil.Types.Reading), [`Types.Compatible`](definitions.md#Codicil.Types.Compatible), [`Types.vector_not_compatible_general`](definitions.md#Codicil.Types.vector_not_compatible_general)
 
@@ -3626,7 +3632,7 @@ Rule 6 of compatible-with reads "T is an array with rank r and element type V, a
 
 **Ruling.** None yet.
 
-**Clauses.** [`stloc.verifiable`](rules/stloc.md#stloc.verifiable), [`starg.correct`](rules/starg.md#starg.correct), [`starg.verifiable`](rules/starg.md#starg.verifiable), [`box.assignable`](rules/box.md#box.assignable), [`stfld.correct`](rules/stfld.md#stfld.correct), [`stfld.verifiable`](rules/stfld.md#stfld.verifiable), [`stind.correct`](rules/stind.md#stind.correct), [`newobj.correct`](rules/newobj.md#newobj.correct), [`newobj.verifiable`](rules/newobj.md#newobj.verifiable), [`ret.verifiable`](rules/ret.md#ret.verifiable), [`call.calls.thisCorrect`](rules/call.md#call.calls.thisCorrect), [`call.calls.thisVerifiable`](rules/call.md#call.calls.thisVerifiable), [`call.calls.correct`](rules/call.md#call.calls.correct), [`call.calls.verifiable`](rules/call.md#call.calls.verifiable), [`callvirt.calls.thisCorrect`](rules/callvirt.md#callvirt.calls.thisCorrect), [`callvirt.calls.thisVerifiable`](rules/callvirt.md#callvirt.calls.thisVerifiable), [`callvirt.calls.correct`](rules/callvirt.md#callvirt.calls.correct), [`callvirt.calls.verifiable`](rules/callvirt.md#callvirt.calls.verifiable)
+**Clauses.** [`stloc.verifiable`](rules/stloc.md#stloc.verifiable), [`starg.correct`](rules/starg.md#starg.correct), [`starg.verifiable`](rules/starg.md#starg.verifiable), [`box.assignable`](rules/box.md#box.assignable), [`stfld.correct`](rules/stfld.md#stfld.correct), [`stfld.verifiable`](rules/stfld.md#stfld.verifiable), [`stind.correct`](rules/stind.md#stind.correct), [`newobj.correct`](rules/newobj.md#newobj.correct), [`newobj.verifiable`](rules/newobj.md#newobj.verifiable), [`ret.verifiable`](rules/ret.md#ret.verifiable), [`call.calls.thisCorrect`](rules/call.md#call.calls.thisCorrect), [`call.calls.thisVerifiable`](rules/call.md#call.calls.thisVerifiable), [`call.calls.correct`](rules/call.md#call.calls.correct), [`call.calls.verifiable`](rules/call.md#call.calls.verifiable), [`callvirt.calls.thisCorrect`](rules/callvirt.md#callvirt.calls.thisCorrect), [`callvirt.calls.thisVerifiable`](rules/callvirt.md#callvirt.calls.thisVerifiable), [`callvirt.calls.correct`](rules/callvirt.md#callvirt.calls.correct), [`callvirt.calls.verifiable`](rules/callvirt.md#callvirt.calls.verifiable), [`method-flow.merge`](judgments/method-flow.md#method-flow.merge)
 
 **Shared definitions.** [`Types.Assignable`](definitions.md#Codicil.Types.Assignable), [`Types.BoxedConstraintRule`](definitions.md#Codicil.Types.BoxedConstraintRule), [`Types.boxed_param_unmanaged_constraint`](definitions.md#Codicil.Types.boxed_param_unmanaged_constraint), [`Types.boxed_param_not_assignable`](definitions.md#Codicil.Types.boxed_param_not_assignable)
 
@@ -3669,9 +3675,9 @@ Rules 6 and 7 of verifier-assignable-to speak of "boxed V". What is the boxed fo
 
 **Ruling.** [R-002](../../RULINGS.md#r-002).
 
-**Clauses.** [`box.boxable`](rules/box.md#box.boxable), [`isinst.target`](rules/isinst.md#isinst.target), [`callvirt.boxed`](rules/callvirt.md#callvirt.boxed), [`callvirt.subclass`](rules/callvirt.md#callvirt.subclass)
+**Clauses.** [`box.boxable`](rules/box.md#box.boxable), [`isinst.target`](rules/isinst.md#isinst.target), [`callvirt.boxed`](rules/callvirt.md#callvirt.boxed), [`callvirt.subclass`](rules/callvirt.md#callvirt.subclass), [`method-flow.catchTypeSuits`](judgments/method-flow.md#method-flow.catchTypeSuits), [`method-flow.throughExceptions`](judgments/method-flow.md#method-flow.throughExceptions)
 
-**Shared definitions.** [`Objects.Parameter`](definitions.md#Codicil.Objects.Parameter), [`Types.BoxableValue`](definitions.md#Codicil.Types.BoxableValue), [`Types.ValueType`](definitions.md#Codicil.Types.ValueType), [`Types.DirectBase`](definitions.md#Codicil.Types.DirectBase), [`Types.Verifier`](definitions.md#Codicil.Types.Verifier), [`Types.ObjectType`](definitions.md#Codicil.Types.ObjectType), [`Types.typedref_no_boxed_form`](definitions.md#Codicil.Types.typedref_no_boxed_form), [`Callvirt.Compared`](definitions.md#Codicil.Callvirt.Compared)
+**Shared definitions.** [`Objects.Parameter`](definitions.md#Codicil.Objects.Parameter), [`Types.BoxableValue`](definitions.md#Codicil.Types.BoxableValue), [`Types.ValueType`](definitions.md#Codicil.Types.ValueType), [`Types.DirectBase`](definitions.md#Codicil.Types.DirectBase), [`Types.Verifier`](definitions.md#Codicil.Types.Verifier), [`Types.ObjectType`](definitions.md#Codicil.Types.ObjectType), [`Types.typedref_no_boxed_form`](definitions.md#Codicil.Types.typedref_no_boxed_form), [`Callvirt.Compared`](definitions.md#Codicil.Callvirt.Compared), [`Method.Flow.CatchTypesSuit`](definitions.md#Codicil.Method.Flow.CatchTypesSuit), [`Method.Flow.CaughtAs`](definitions.md#Codicil.Method.Flow.CaughtAs)
 
 ## F-034
 
@@ -3689,7 +3695,7 @@ Is a successful merge a least upper bound, under verifier-assignable-to, of the 
 
 **Ruling.** None yet.
 
-**Clauses.** None yet. No clause cites this finding yet. It is about the merge of stack states, which no rule uses yet.
+**Clauses.** [`method-flow.merge`](judgments/method-flow.md#method-flow.merge)
 
 **Shared definitions.** [`Types.Siblings.typeCounterexample`](definitions.md#Codicil.Types.Siblings.typeCounterexample), [`Method.Orders.order_decides_result`](definitions.md#Codicil.Method.Orders.order_decides_result)
 
@@ -3709,7 +3715,7 @@ Do two types that have a least upper bound under verifier-assignable-to always m
 
 **Ruling.** None yet.
 
-**Clauses.** None yet. No clause cites this finding yet. It is about the merge of stack states, which no rule uses yet.
+**Clauses.** [`method-flow.merge`](judgments/method-flow.md#method-flow.merge)
 
 **Shared definitions.** [`Types.merge_not_complete`](definitions.md#Codicil.Types.merge_not_complete), [`Method.Orders.order_decides_success`](definitions.md#Codicil.Method.Orders.order_decides_success)
 
@@ -3729,7 +3735,7 @@ Do two types that have a least upper bound under verifier-assignable-to always m
 
 **Ruling.** None yet.
 
-**Clauses.** [`stloc.verifiable`](rules/stloc.md#stloc.verifiable), [`starg.correct`](rules/starg.md#starg.correct), [`starg.verifiable`](rules/starg.md#starg.verifiable), [`box.boxable`](rules/box.md#box.boxable), [`box.assignable`](rules/box.md#box.assignable), [`isinst.target`](rules/isinst.md#isinst.target), [`stfld.correct`](rules/stfld.md#stfld.correct), [`stfld.verifiable`](rules/stfld.md#stfld.verifiable), [`stind.correct`](rules/stind.md#stind.correct), [`newobj.correct`](rules/newobj.md#newobj.correct), [`newobj.verifiable`](rules/newobj.md#newobj.verifiable), [`stelem.element`](rules/stelem.md#stelem.element), [`stelem.reference`](rules/stelem.md#stelem.reference), [`stelem.compatible`](rules/stelem.md#stelem.compatible), [`ret.verifiable`](rules/ret.md#ret.verifiable), [`call.calls.thisCorrect`](rules/call.md#call.calls.thisCorrect), [`call.calls.thisVerifiable`](rules/call.md#call.calls.thisVerifiable), [`call.calls.correct`](rules/call.md#call.calls.correct), [`call.calls.verifiable`](rules/call.md#call.calls.verifiable), [`callvirt.domain`](rules/callvirt.md#callvirt.domain), [`callvirt.subclass`](rules/callvirt.md#callvirt.subclass), [`callvirt.calls.thisCorrect`](rules/callvirt.md#callvirt.calls.thisCorrect), [`callvirt.calls.thisVerifiable`](rules/callvirt.md#callvirt.calls.thisVerifiable), [`callvirt.calls.correct`](rules/callvirt.md#callvirt.calls.correct), [`callvirt.calls.verifiable`](rules/callvirt.md#callvirt.calls.verifiable)
+**Clauses.** [`stloc.verifiable`](rules/stloc.md#stloc.verifiable), [`starg.correct`](rules/starg.md#starg.correct), [`starg.verifiable`](rules/starg.md#starg.verifiable), [`box.boxable`](rules/box.md#box.boxable), [`box.assignable`](rules/box.md#box.assignable), [`isinst.target`](rules/isinst.md#isinst.target), [`stfld.correct`](rules/stfld.md#stfld.correct), [`stfld.verifiable`](rules/stfld.md#stfld.verifiable), [`stind.correct`](rules/stind.md#stind.correct), [`newobj.correct`](rules/newobj.md#newobj.correct), [`newobj.verifiable`](rules/newobj.md#newobj.verifiable), [`stelem.element`](rules/stelem.md#stelem.element), [`stelem.reference`](rules/stelem.md#stelem.reference), [`stelem.compatible`](rules/stelem.md#stelem.compatible), [`ret.verifiable`](rules/ret.md#ret.verifiable), [`call.calls.thisCorrect`](rules/call.md#call.calls.thisCorrect), [`call.calls.thisVerifiable`](rules/call.md#call.calls.thisVerifiable), [`call.calls.correct`](rules/call.md#call.calls.correct), [`call.calls.verifiable`](rules/call.md#call.calls.verifiable), [`callvirt.domain`](rules/callvirt.md#callvirt.domain), [`callvirt.subclass`](rules/callvirt.md#callvirt.subclass), [`callvirt.calls.thisCorrect`](rules/callvirt.md#callvirt.calls.thisCorrect), [`callvirt.calls.thisVerifiable`](rules/callvirt.md#callvirt.calls.thisVerifiable), [`callvirt.calls.correct`](rules/callvirt.md#callvirt.calls.correct), [`callvirt.calls.verifiable`](rules/callvirt.md#callvirt.calls.verifiable), [`method-flow.merge`](judgments/method-flow.md#method-flow.merge)
 
 **Shared definitions.** [`Types.Reference`](definitions.md#Codicil.Types.Reference), [`Types.Compatible`](definitions.md#Codicil.Types.Compatible), [`Types.Verifier`](definitions.md#Codicil.Types.Verifier)
 
@@ -3749,9 +3755,9 @@ Rule 2 of the reduced type reads "Otherwise, the reduced type is itself." For an
 
 **Ruling.** None yet.
 
-**Clauses.** [`ldloc.result`](rules/ldloc.md#ldloc.result), [`ldloca.result`](rules/ldloca.md#ldloca.result), [`stloc.verifiable`](rules/stloc.md#stloc.verifiable), [`ldarg.result`](rules/ldarg.md#ldarg.result), [`ldarga.result`](rules/ldarga.md#ldarga.result), [`starg.correct`](rules/starg.md#starg.correct), [`starg.verifiable`](rules/starg.md#starg.verifiable), [`box.assignable`](rules/box.md#box.assignable), [`initobj.assignable`](rules/initobj.md#initobj.assignable), [`ldflda.result`](rules/ldflda.md#ldflda.result), [`ldsfld.result`](rules/ldsfld.md#ldsfld.result), [`stfld.correct`](rules/stfld.md#stfld.correct), [`stfld.verifiable`](rules/stfld.md#stfld.verifiable), [`ldobj.assignable`](rules/ldobj.md#ldobj.assignable), [`ldobj.result`](rules/ldobj.md#ldobj.result), [`stind.correct`](rules/stind.md#stind.correct), [`stind.suffix`](rules/stind.md#stind.suffix), [`newobj.signature`](rules/newobj.md#newobj.signature), [`newobj.correct`](rules/newobj.md#newobj.correct), [`newobj.verifiable`](rules/newobj.md#newobj.verifiable), [`stelem.compatible`](rules/stelem.md#stelem.compatible), [`ret.verifiable`](rules/ret.md#ret.verifiable), [`call.calls.tailResult`](rules/call.md#call.calls.tailResult), [`call.calls.thisCorrect`](rules/call.md#call.calls.thisCorrect), [`call.calls.thisVerifiable`](rules/call.md#call.calls.thisVerifiable), [`call.calls.correct`](rules/call.md#call.calls.correct), [`call.calls.verifiable`](rules/call.md#call.calls.verifiable), [`call.calls.result`](rules/call.md#call.calls.result), [`callvirt.calls.tailResult`](rules/callvirt.md#callvirt.calls.tailResult), [`callvirt.calls.thisCorrect`](rules/callvirt.md#callvirt.calls.thisCorrect), [`callvirt.calls.thisVerifiable`](rules/callvirt.md#callvirt.calls.thisVerifiable), [`callvirt.calls.correct`](rules/callvirt.md#callvirt.calls.correct), [`callvirt.calls.verifiable`](rules/callvirt.md#callvirt.calls.verifiable), [`callvirt.pointsTo`](rules/callvirt.md#callvirt.pointsTo), [`callvirt.calls.result`](rules/callvirt.md#callvirt.calls.result), [`ldind.assignable`](rules/ldind.md#ldind.assignable)
+**Clauses.** [`ldloc.result`](rules/ldloc.md#ldloc.result), [`ldloca.result`](rules/ldloca.md#ldloca.result), [`stloc.verifiable`](rules/stloc.md#stloc.verifiable), [`ldarg.result`](rules/ldarg.md#ldarg.result), [`ldarga.result`](rules/ldarga.md#ldarga.result), [`starg.correct`](rules/starg.md#starg.correct), [`starg.verifiable`](rules/starg.md#starg.verifiable), [`box.assignable`](rules/box.md#box.assignable), [`initobj.assignable`](rules/initobj.md#initobj.assignable), [`ldflda.result`](rules/ldflda.md#ldflda.result), [`ldsfld.result`](rules/ldsfld.md#ldsfld.result), [`stfld.correct`](rules/stfld.md#stfld.correct), [`stfld.verifiable`](rules/stfld.md#stfld.verifiable), [`ldobj.assignable`](rules/ldobj.md#ldobj.assignable), [`ldobj.result`](rules/ldobj.md#ldobj.result), [`stind.correct`](rules/stind.md#stind.correct), [`stind.suffix`](rules/stind.md#stind.suffix), [`newobj.signature`](rules/newobj.md#newobj.signature), [`newobj.correct`](rules/newobj.md#newobj.correct), [`newobj.verifiable`](rules/newobj.md#newobj.verifiable), [`stelem.compatible`](rules/stelem.md#stelem.compatible), [`ret.verifiable`](rules/ret.md#ret.verifiable), [`call.calls.tailResult`](rules/call.md#call.calls.tailResult), [`call.calls.thisCorrect`](rules/call.md#call.calls.thisCorrect), [`call.calls.thisVerifiable`](rules/call.md#call.calls.thisVerifiable), [`call.calls.correct`](rules/call.md#call.calls.correct), [`call.calls.verifiable`](rules/call.md#call.calls.verifiable), [`call.calls.result`](rules/call.md#call.calls.result), [`callvirt.calls.tailResult`](rules/callvirt.md#callvirt.calls.tailResult), [`callvirt.calls.thisCorrect`](rules/callvirt.md#callvirt.calls.thisCorrect), [`callvirt.calls.thisVerifiable`](rules/callvirt.md#callvirt.calls.thisVerifiable), [`callvirt.calls.correct`](rules/callvirt.md#callvirt.calls.correct), [`callvirt.calls.verifiable`](rules/callvirt.md#callvirt.calls.verifiable), [`callvirt.pointsTo`](rules/callvirt.md#callvirt.pointsTo), [`callvirt.calls.result`](rules/callvirt.md#callvirt.calls.result), [`ldind.assignable`](rules/ldind.md#ldind.assignable), [`method-flow.sameKinds`](judgments/method-flow.md#method-flow.sameKinds), [`method-flow.merge`](judgments/method-flow.md#method-flow.merge)
 
-**Shared definitions.** [`Types.Reduced`](definitions.md#Codicil.Types.Reduced), [`Types.Pointee`](definitions.md#Codicil.Types.Pointee), [`Types.Verification`](definitions.md#Codicil.Types.Verification), [`Calls.Pushed`](definitions.md#Codicil.Calls.Pushed)
+**Shared definitions.** [`Types.Reduced`](definitions.md#Codicil.Types.Reduced), [`Types.Pointee`](definitions.md#Codicil.Types.Pointee), [`Types.Verification`](definitions.md#Codicil.Types.Verification), [`Calls.Pushed`](definitions.md#Codicil.Calls.Pushed), [`Method.Flow.SlotKindOf`](definitions.md#Codicil.Method.Flow.SlotKindOf)
 
 ## F-038
 
@@ -3769,7 +3775,7 @@ Only compatible-with is said to be the smallest relation closed under its rules.
 
 **Ruling.** None yet.
 
-**Clauses.** [`stloc.verifiable`](rules/stloc.md#stloc.verifiable), [`starg.correct`](rules/starg.md#starg.correct), [`starg.verifiable`](rules/starg.md#starg.verifiable), [`box.assignable`](rules/box.md#box.assignable), [`initobj.assignable`](rules/initobj.md#initobj.assignable), [`ldflda.suits`](rules/ldflda.md#ldflda.suits), [`ldflda.has`](rules/ldflda.md#ldflda.has), [`stfld.suits`](rules/stfld.md#stfld.suits), [`stfld.correct`](rules/stfld.md#stfld.correct), [`stfld.has`](rules/stfld.md#stfld.has), [`stfld.verifiable`](rules/stfld.md#stfld.verifiable), [`ldobj.assignable`](rules/ldobj.md#ldobj.assignable), [`stind.correct`](rules/stind.md#stind.correct), [`stind.suffix`](rules/stind.md#stind.suffix), [`newobj.signature`](rules/newobj.md#newobj.signature), [`newobj.correct`](rules/newobj.md#newobj.correct), [`newobj.verifiable`](rules/newobj.md#newobj.verifiable), [`newobj.virtualTarget`](rules/newobj.md#newobj.virtualTarget), [`newobj.directTarget`](rules/newobj.md#newobj.directTarget), [`stelem.compatible`](rules/stelem.md#stelem.compatible), [`ret.verifiable`](rules/ret.md#ret.verifiable), [`call.calls.tailResult`](rules/call.md#call.calls.tailResult), [`call.calls.thisCorrect`](rules/call.md#call.calls.thisCorrect), [`call.calls.thisVerifiable`](rules/call.md#call.calls.thisVerifiable), [`call.calls.correct`](rules/call.md#call.calls.correct), [`call.calls.verifiable`](rules/call.md#call.calls.verifiable), [`callvirt.calls.tailResult`](rules/callvirt.md#callvirt.calls.tailResult), [`callvirt.subclass`](rules/callvirt.md#callvirt.subclass), [`callvirt.calls.thisCorrect`](rules/callvirt.md#callvirt.calls.thisCorrect), [`callvirt.calls.thisVerifiable`](rules/callvirt.md#callvirt.calls.thisVerifiable), [`callvirt.calls.correct`](rules/callvirt.md#callvirt.calls.correct), [`callvirt.calls.verifiable`](rules/callvirt.md#callvirt.calls.verifiable), [`ldind.assignable`](rules/ldind.md#ldind.assignable)
+**Clauses.** [`stloc.verifiable`](rules/stloc.md#stloc.verifiable), [`starg.correct`](rules/starg.md#starg.correct), [`starg.verifiable`](rules/starg.md#starg.verifiable), [`box.assignable`](rules/box.md#box.assignable), [`initobj.assignable`](rules/initobj.md#initobj.assignable), [`ldflda.suits`](rules/ldflda.md#ldflda.suits), [`ldflda.has`](rules/ldflda.md#ldflda.has), [`stfld.suits`](rules/stfld.md#stfld.suits), [`stfld.correct`](rules/stfld.md#stfld.correct), [`stfld.has`](rules/stfld.md#stfld.has), [`stfld.verifiable`](rules/stfld.md#stfld.verifiable), [`ldobj.assignable`](rules/ldobj.md#ldobj.assignable), [`stind.correct`](rules/stind.md#stind.correct), [`stind.suffix`](rules/stind.md#stind.suffix), [`newobj.signature`](rules/newobj.md#newobj.signature), [`newobj.correct`](rules/newobj.md#newobj.correct), [`newobj.verifiable`](rules/newobj.md#newobj.verifiable), [`newobj.virtualTarget`](rules/newobj.md#newobj.virtualTarget), [`newobj.directTarget`](rules/newobj.md#newobj.directTarget), [`stelem.compatible`](rules/stelem.md#stelem.compatible), [`ret.verifiable`](rules/ret.md#ret.verifiable), [`call.calls.tailResult`](rules/call.md#call.calls.tailResult), [`call.calls.thisCorrect`](rules/call.md#call.calls.thisCorrect), [`call.calls.thisVerifiable`](rules/call.md#call.calls.thisVerifiable), [`call.calls.correct`](rules/call.md#call.calls.correct), [`call.calls.verifiable`](rules/call.md#call.calls.verifiable), [`callvirt.calls.tailResult`](rules/callvirt.md#callvirt.calls.tailResult), [`callvirt.subclass`](rules/callvirt.md#callvirt.subclass), [`callvirt.calls.thisCorrect`](rules/callvirt.md#callvirt.calls.thisCorrect), [`callvirt.calls.thisVerifiable`](rules/callvirt.md#callvirt.calls.thisVerifiable), [`callvirt.calls.correct`](rules/callvirt.md#callvirt.calls.correct), [`callvirt.calls.verifiable`](rules/callvirt.md#callvirt.calls.verifiable), [`ldind.assignable`](rules/ldind.md#ldind.assignable), [`method-flow.merge`](judgments/method-flow.md#method-flow.merge)
 
 **Shared definitions.** [`Types.Compatible`](definitions.md#Codicil.Types.Compatible), [`Types.Assignable`](definitions.md#Codicil.Types.Assignable), [`Types.Verifier`](definitions.md#Codicil.Types.Verifier), [`Types.Decide.decide`](definitions.md#Codicil.Types.Decide.decide), [`Types.Decide.Universe.judge`](definitions.md#Codicil.Types.Decide.Universe.judge), [`Types.Decide.Local.answer`](definitions.md#Codicil.Types.Decide.Local.answer), [`Types.Decide.Local.test`](definitions.md#Codicil.Types.Decide.Local.test), [`Types.Decide.Universe.UniverseCloses`](definitions.md#Codicil.Types.Decide.Universe.UniverseCloses), [`Types.Decide.Universe.Suffices`](definitions.md#Codicil.Types.Decide.Universe.Suffices), [`Types.Decide.Universe.GoalsClose`](definitions.md#Codicil.Types.Decide.Universe.GoalsClose), [`Types.Decide.Universe.UpsFlat`](definitions.md#Codicil.Types.Decide.Universe.UpsFlat), [`Types.Decide.Local.Adequate`](definitions.md#Codicil.Types.Decide.Local.Adequate), [`Types.Decide.Local.conclusive`](definitions.md#Codicil.Types.Decide.Local.conclusive)
 
@@ -3791,7 +3797,7 @@ Rules 4 and 5 of verifier-assignable-to use "V is pointer-element-assignable-to 
 
 **Ruling.** None yet.
 
-**Clauses.** None yet. No clause cites this finding. Rules 4 and 5 lead only to a controlled-mutability pointer, and such a pointer is verifier-assignable-to nothing but such pointers. No argument or local variable has such a type (the note after the rules of §III.1.8.1.2.3), so no store depends on how the two rules are read. The same argument serves for the other rules written so far. How the two rules are read matters only where a value is compared with a type that is itself a controlled-mutability pointer. The type that a value is compared with is that of a location, or is one that a signature, a token or a declaration gives or that the standard names. None of these is a controlled-mutability pointer. That holds for the arithmetic, comparison and conversion instructions, for the instructions on objects, fields, arrays and addresses, for the branches and the other transfers of control, and for the calls. It is argued, and not proved in the library. The effects given are those on the relation.
+**Clauses.** [`method-flow.merge`](judgments/method-flow.md#method-flow.merge)
 
 **Shared definitions.** [`Types.Verifier`](definitions.md#Codicil.Types.Verifier)
 
@@ -3811,7 +3817,7 @@ Rule 8 of verifier-assignable-to reads "T is boxed X for a generic parameter X a
 
 **Ruling.** None yet.
 
-**Clauses.** [`stloc.verifiable`](rules/stloc.md#stloc.verifiable), [`starg.correct`](rules/starg.md#starg.correct), [`starg.verifiable`](rules/starg.md#starg.verifiable), [`box.assignable`](rules/box.md#box.assignable), [`ldflda.has`](rules/ldflda.md#ldflda.has), [`stfld.correct`](rules/stfld.md#stfld.correct), [`stfld.has`](rules/stfld.md#stfld.has), [`stfld.verifiable`](rules/stfld.md#stfld.verifiable), [`stind.correct`](rules/stind.md#stind.correct), [`newobj.correct`](rules/newobj.md#newobj.correct), [`newobj.verifiable`](rules/newobj.md#newobj.verifiable), [`newobj.virtualTarget`](rules/newobj.md#newobj.virtualTarget), [`newobj.directTarget`](rules/newobj.md#newobj.directTarget), [`ret.verifiable`](rules/ret.md#ret.verifiable), [`call.calls.thisCorrect`](rules/call.md#call.calls.thisCorrect), [`call.calls.thisVerifiable`](rules/call.md#call.calls.thisVerifiable), [`call.calls.correct`](rules/call.md#call.calls.correct), [`call.calls.verifiable`](rules/call.md#call.calls.verifiable), [`callvirt.subclass`](rules/callvirt.md#callvirt.subclass), [`callvirt.calls.thisCorrect`](rules/callvirt.md#callvirt.calls.thisCorrect), [`callvirt.calls.thisVerifiable`](rules/callvirt.md#callvirt.calls.thisVerifiable), [`callvirt.calls.correct`](rules/callvirt.md#callvirt.calls.correct), [`callvirt.calls.verifiable`](rules/callvirt.md#callvirt.calls.verifiable)
+**Clauses.** [`stloc.verifiable`](rules/stloc.md#stloc.verifiable), [`starg.correct`](rules/starg.md#starg.correct), [`starg.verifiable`](rules/starg.md#starg.verifiable), [`box.assignable`](rules/box.md#box.assignable), [`ldflda.has`](rules/ldflda.md#ldflda.has), [`stfld.correct`](rules/stfld.md#stfld.correct), [`stfld.has`](rules/stfld.md#stfld.has), [`stfld.verifiable`](rules/stfld.md#stfld.verifiable), [`stind.correct`](rules/stind.md#stind.correct), [`newobj.correct`](rules/newobj.md#newobj.correct), [`newobj.verifiable`](rules/newobj.md#newobj.verifiable), [`newobj.virtualTarget`](rules/newobj.md#newobj.virtualTarget), [`newobj.directTarget`](rules/newobj.md#newobj.directTarget), [`ret.verifiable`](rules/ret.md#ret.verifiable), [`call.calls.thisCorrect`](rules/call.md#call.calls.thisCorrect), [`call.calls.thisVerifiable`](rules/call.md#call.calls.thisVerifiable), [`call.calls.correct`](rules/call.md#call.calls.correct), [`call.calls.verifiable`](rules/call.md#call.calls.verifiable), [`callvirt.subclass`](rules/callvirt.md#callvirt.subclass), [`callvirt.calls.thisCorrect`](rules/callvirt.md#callvirt.calls.thisCorrect), [`callvirt.calls.thisVerifiable`](rules/callvirt.md#callvirt.calls.thisVerifiable), [`callvirt.calls.correct`](rules/callvirt.md#callvirt.calls.correct), [`callvirt.calls.verifiable`](rules/callvirt.md#callvirt.calls.verifiable), [`method-flow.merge`](judgments/method-flow.md#method-flow.merge)
 
 **Shared definitions.** [`Types.Verifier`](definitions.md#Codicil.Types.Verifier)
 
@@ -3831,7 +3837,7 @@ A generic parameter has no direct base class and no directly implemented interfa
 
 **Ruling.** None yet.
 
-**Clauses.** [`stloc.verifiable`](rules/stloc.md#stloc.verifiable), [`starg.correct`](rules/starg.md#starg.correct), [`starg.verifiable`](rules/starg.md#starg.verifiable), [`box.assignable`](rules/box.md#box.assignable), [`stfld.correct`](rules/stfld.md#stfld.correct), [`stfld.verifiable`](rules/stfld.md#stfld.verifiable), [`stind.correct`](rules/stind.md#stind.correct), [`newobj.correct`](rules/newobj.md#newobj.correct), [`newobj.verifiable`](rules/newobj.md#newobj.verifiable), [`newobj.virtualTarget`](rules/newobj.md#newobj.virtualTarget), [`newobj.directTarget`](rules/newobj.md#newobj.directTarget), [`ret.verifiable`](rules/ret.md#ret.verifiable), [`call.calls.thisCorrect`](rules/call.md#call.calls.thisCorrect), [`call.calls.thisVerifiable`](rules/call.md#call.calls.thisVerifiable), [`call.calls.correct`](rules/call.md#call.calls.correct), [`call.calls.verifiable`](rules/call.md#call.calls.verifiable), [`callvirt.subclass`](rules/callvirt.md#callvirt.subclass), [`callvirt.calls.thisCorrect`](rules/callvirt.md#callvirt.calls.thisCorrect), [`callvirt.calls.thisVerifiable`](rules/callvirt.md#callvirt.calls.thisVerifiable), [`callvirt.calls.correct`](rules/callvirt.md#callvirt.calls.correct), [`callvirt.calls.verifiable`](rules/callvirt.md#callvirt.calls.verifiable)
+**Clauses.** [`stloc.verifiable`](rules/stloc.md#stloc.verifiable), [`starg.correct`](rules/starg.md#starg.correct), [`starg.verifiable`](rules/starg.md#starg.verifiable), [`box.assignable`](rules/box.md#box.assignable), [`stfld.correct`](rules/stfld.md#stfld.correct), [`stfld.verifiable`](rules/stfld.md#stfld.verifiable), [`stind.correct`](rules/stind.md#stind.correct), [`newobj.correct`](rules/newobj.md#newobj.correct), [`newobj.verifiable`](rules/newobj.md#newobj.verifiable), [`newobj.virtualTarget`](rules/newobj.md#newobj.virtualTarget), [`newobj.directTarget`](rules/newobj.md#newobj.directTarget), [`ret.verifiable`](rules/ret.md#ret.verifiable), [`call.calls.thisCorrect`](rules/call.md#call.calls.thisCorrect), [`call.calls.thisVerifiable`](rules/call.md#call.calls.thisVerifiable), [`call.calls.correct`](rules/call.md#call.calls.correct), [`call.calls.verifiable`](rules/call.md#call.calls.verifiable), [`callvirt.subclass`](rules/callvirt.md#callvirt.subclass), [`callvirt.calls.thisCorrect`](rules/callvirt.md#callvirt.calls.thisCorrect), [`callvirt.calls.thisVerifiable`](rules/callvirt.md#callvirt.calls.thisVerifiable), [`callvirt.calls.correct`](rules/callvirt.md#callvirt.calls.correct), [`callvirt.calls.verifiable`](rules/callvirt.md#callvirt.calls.verifiable), [`method-flow.merge`](judgments/method-flow.md#method-flow.merge)
 
 **Shared definitions.** [`Types.Verifier`](definitions.md#Codicil.Types.Verifier)
 
@@ -3871,7 +3877,7 @@ Rule 3 of method-signature compatible-with relates "each parameter type of P of 
 
 **Ruling.** None yet.
 
-**Clauses.** [`stloc.verifiable`](rules/stloc.md#stloc.verifiable), [`starg.correct`](rules/starg.md#starg.correct), [`starg.verifiable`](rules/starg.md#starg.verifiable), [`box.assignable`](rules/box.md#box.assignable), [`initobj.assignable`](rules/initobj.md#initobj.assignable), [`stfld.correct`](rules/stfld.md#stfld.correct), [`stfld.verifiable`](rules/stfld.md#stfld.verifiable), [`ldobj.assignable`](rules/ldobj.md#ldobj.assignable), [`stind.correct`](rules/stind.md#stind.correct), [`newobj.signature`](rules/newobj.md#newobj.signature), [`newobj.correct`](rules/newobj.md#newobj.correct), [`newobj.verifiable`](rules/newobj.md#newobj.verifiable), [`stelem.compatible`](rules/stelem.md#stelem.compatible), [`ret.verifiable`](rules/ret.md#ret.verifiable), [`call.calls.tailResult`](rules/call.md#call.calls.tailResult), [`call.calls.thisCorrect`](rules/call.md#call.calls.thisCorrect), [`call.calls.thisVerifiable`](rules/call.md#call.calls.thisVerifiable), [`call.calls.correct`](rules/call.md#call.calls.correct), [`call.calls.verifiable`](rules/call.md#call.calls.verifiable), [`callvirt.calls.tailResult`](rules/callvirt.md#callvirt.calls.tailResult), [`callvirt.calls.thisCorrect`](rules/callvirt.md#callvirt.calls.thisCorrect), [`callvirt.calls.thisVerifiable`](rules/callvirt.md#callvirt.calls.thisVerifiable), [`callvirt.calls.correct`](rules/callvirt.md#callvirt.calls.correct), [`callvirt.calls.verifiable`](rules/callvirt.md#callvirt.calls.verifiable)
+**Clauses.** [`stloc.verifiable`](rules/stloc.md#stloc.verifiable), [`starg.correct`](rules/starg.md#starg.correct), [`starg.verifiable`](rules/starg.md#starg.verifiable), [`box.assignable`](rules/box.md#box.assignable), [`initobj.assignable`](rules/initobj.md#initobj.assignable), [`stfld.correct`](rules/stfld.md#stfld.correct), [`stfld.verifiable`](rules/stfld.md#stfld.verifiable), [`ldobj.assignable`](rules/ldobj.md#ldobj.assignable), [`stind.correct`](rules/stind.md#stind.correct), [`newobj.signature`](rules/newobj.md#newobj.signature), [`newobj.correct`](rules/newobj.md#newobj.correct), [`newobj.verifiable`](rules/newobj.md#newobj.verifiable), [`stelem.compatible`](rules/stelem.md#stelem.compatible), [`ret.verifiable`](rules/ret.md#ret.verifiable), [`call.calls.tailResult`](rules/call.md#call.calls.tailResult), [`call.calls.thisCorrect`](rules/call.md#call.calls.thisCorrect), [`call.calls.thisVerifiable`](rules/call.md#call.calls.thisVerifiable), [`call.calls.correct`](rules/call.md#call.calls.correct), [`call.calls.verifiable`](rules/call.md#call.calls.verifiable), [`callvirt.calls.tailResult`](rules/callvirt.md#callvirt.calls.tailResult), [`callvirt.calls.thisCorrect`](rules/callvirt.md#callvirt.calls.thisCorrect), [`callvirt.calls.thisVerifiable`](rules/callvirt.md#callvirt.calls.thisVerifiable), [`callvirt.calls.correct`](rules/callvirt.md#callvirt.calls.correct), [`callvirt.calls.verifiable`](rules/callvirt.md#callvirt.calls.verifiable), [`method-flow.merge`](judgments/method-flow.md#method-flow.merge)
 
 **Shared definitions.** [`Newobj.Each`](definitions.md#Codicil.Newobj.Each), [`Types.Compatible`](definitions.md#Codicil.Types.Compatible)
 
@@ -3892,7 +3898,7 @@ The augments document changes item iv of §I.8.7 so that only whether a calling 
 
 **Ruling.** None yet.
 
-**Clauses.** [`stloc.verifiable`](rules/stloc.md#stloc.verifiable), [`starg.correct`](rules/starg.md#starg.correct), [`starg.verifiable`](rules/starg.md#starg.verifiable), [`box.assignable`](rules/box.md#box.assignable), [`initobj.assignable`](rules/initobj.md#initobj.assignable), [`stfld.correct`](rules/stfld.md#stfld.correct), [`stfld.verifiable`](rules/stfld.md#stfld.verifiable), [`ldobj.assignable`](rules/ldobj.md#ldobj.assignable), [`stind.correct`](rules/stind.md#stind.correct), [`newobj.signature`](rules/newobj.md#newobj.signature), [`newobj.correct`](rules/newobj.md#newobj.correct), [`newobj.verifiable`](rules/newobj.md#newobj.verifiable), [`stelem.compatible`](rules/stelem.md#stelem.compatible), [`ret.verifiable`](rules/ret.md#ret.verifiable), [`call.calls.tailResult`](rules/call.md#call.calls.tailResult), [`call.calls.thisCorrect`](rules/call.md#call.calls.thisCorrect), [`call.calls.thisVerifiable`](rules/call.md#call.calls.thisVerifiable), [`call.calls.correct`](rules/call.md#call.calls.correct), [`call.calls.verifiable`](rules/call.md#call.calls.verifiable), [`callvirt.calls.tailResult`](rules/callvirt.md#callvirt.calls.tailResult), [`callvirt.calls.thisCorrect`](rules/callvirt.md#callvirt.calls.thisCorrect), [`callvirt.calls.thisVerifiable`](rules/callvirt.md#callvirt.calls.thisVerifiable), [`callvirt.calls.correct`](rules/callvirt.md#callvirt.calls.correct), [`callvirt.calls.verifiable`](rules/callvirt.md#callvirt.calls.verifiable)
+**Clauses.** [`stloc.verifiable`](rules/stloc.md#stloc.verifiable), [`starg.correct`](rules/starg.md#starg.correct), [`starg.verifiable`](rules/starg.md#starg.verifiable), [`box.assignable`](rules/box.md#box.assignable), [`initobj.assignable`](rules/initobj.md#initobj.assignable), [`stfld.correct`](rules/stfld.md#stfld.correct), [`stfld.verifiable`](rules/stfld.md#stfld.verifiable), [`ldobj.assignable`](rules/ldobj.md#ldobj.assignable), [`stind.correct`](rules/stind.md#stind.correct), [`newobj.signature`](rules/newobj.md#newobj.signature), [`newobj.correct`](rules/newobj.md#newobj.correct), [`newobj.verifiable`](rules/newobj.md#newobj.verifiable), [`stelem.compatible`](rules/stelem.md#stelem.compatible), [`ret.verifiable`](rules/ret.md#ret.verifiable), [`call.calls.tailResult`](rules/call.md#call.calls.tailResult), [`call.calls.thisCorrect`](rules/call.md#call.calls.thisCorrect), [`call.calls.thisVerifiable`](rules/call.md#call.calls.thisVerifiable), [`call.calls.correct`](rules/call.md#call.calls.correct), [`call.calls.verifiable`](rules/call.md#call.calls.verifiable), [`callvirt.calls.tailResult`](rules/callvirt.md#callvirt.calls.tailResult), [`callvirt.calls.thisCorrect`](rules/callvirt.md#callvirt.calls.thisCorrect), [`callvirt.calls.thisVerifiable`](rules/callvirt.md#callvirt.calls.thisVerifiable), [`callvirt.calls.correct`](rules/callvirt.md#callvirt.calls.correct), [`callvirt.calls.verifiable`](rules/callvirt.md#callvirt.calls.verifiable), [`method-flow.merge`](judgments/method-flow.md#method-flow.merge)
 
 **Shared definitions.** [`Newobj.Each`](definitions.md#Codicil.Newobj.Each), [`Types.Ty`](definitions.md#Codicil.Types.Ty), [`Types.Compatible`](definitions.md#Codicil.Types.Compatible)
 
@@ -3913,7 +3919,7 @@ Rule 6 of verifier-assignable-to reads "T is boxed V and U is the immediate base
 
 **Ruling.** None yet.
 
-**Clauses.** [`stloc.verifiable`](rules/stloc.md#stloc.verifiable), [`starg.correct`](rules/starg.md#starg.correct), [`starg.verifiable`](rules/starg.md#starg.verifiable), [`box.assignable`](rules/box.md#box.assignable), [`stfld.correct`](rules/stfld.md#stfld.correct), [`stfld.verifiable`](rules/stfld.md#stfld.verifiable), [`stind.correct`](rules/stind.md#stind.correct), [`newobj.correct`](rules/newobj.md#newobj.correct), [`newobj.verifiable`](rules/newobj.md#newobj.verifiable), [`newobj.virtualTarget`](rules/newobj.md#newobj.virtualTarget), [`newobj.directTarget`](rules/newobj.md#newobj.directTarget), [`ret.verifiable`](rules/ret.md#ret.verifiable), [`call.calls.thisCorrect`](rules/call.md#call.calls.thisCorrect), [`call.calls.thisVerifiable`](rules/call.md#call.calls.thisVerifiable), [`call.calls.correct`](rules/call.md#call.calls.correct), [`call.calls.verifiable`](rules/call.md#call.calls.verifiable), [`callvirt.subclass`](rules/callvirt.md#callvirt.subclass), [`callvirt.calls.thisCorrect`](rules/callvirt.md#callvirt.calls.thisCorrect), [`callvirt.calls.thisVerifiable`](rules/callvirt.md#callvirt.calls.thisVerifiable), [`callvirt.calls.correct`](rules/callvirt.md#callvirt.calls.correct), [`callvirt.calls.verifiable`](rules/callvirt.md#callvirt.calls.verifiable)
+**Clauses.** [`stloc.verifiable`](rules/stloc.md#stloc.verifiable), [`starg.correct`](rules/starg.md#starg.correct), [`starg.verifiable`](rules/starg.md#starg.verifiable), [`box.assignable`](rules/box.md#box.assignable), [`stfld.correct`](rules/stfld.md#stfld.correct), [`stfld.verifiable`](rules/stfld.md#stfld.verifiable), [`stind.correct`](rules/stind.md#stind.correct), [`newobj.correct`](rules/newobj.md#newobj.correct), [`newobj.verifiable`](rules/newobj.md#newobj.verifiable), [`newobj.virtualTarget`](rules/newobj.md#newobj.virtualTarget), [`newobj.directTarget`](rules/newobj.md#newobj.directTarget), [`ret.verifiable`](rules/ret.md#ret.verifiable), [`call.calls.thisCorrect`](rules/call.md#call.calls.thisCorrect), [`call.calls.thisVerifiable`](rules/call.md#call.calls.thisVerifiable), [`call.calls.correct`](rules/call.md#call.calls.correct), [`call.calls.verifiable`](rules/call.md#call.calls.verifiable), [`callvirt.subclass`](rules/callvirt.md#callvirt.subclass), [`callvirt.calls.thisCorrect`](rules/callvirt.md#callvirt.calls.thisCorrect), [`callvirt.calls.thisVerifiable`](rules/callvirt.md#callvirt.calls.thisVerifiable), [`callvirt.calls.correct`](rules/callvirt.md#callvirt.calls.correct), [`callvirt.calls.verifiable`](rules/callvirt.md#callvirt.calls.verifiable), [`method-flow.merge`](judgments/method-flow.md#method-flow.merge)
 
 **Shared definitions.** [`Types.DirectBase`](definitions.md#Codicil.Types.DirectBase), [`Types.Verifier`](definitions.md#Codicil.Types.Verifier)
 
@@ -3933,7 +3939,7 @@ The note to rule 1 of method-signature compatible-with says that variables whose
 
 **Ruling.** None yet.
 
-**Clauses.** [`stloc.verifiable`](rules/stloc.md#stloc.verifiable), [`starg.correct`](rules/starg.md#starg.correct), [`starg.verifiable`](rules/starg.md#starg.verifiable), [`box.assignable`](rules/box.md#box.assignable), [`initobj.assignable`](rules/initobj.md#initobj.assignable), [`stfld.correct`](rules/stfld.md#stfld.correct), [`stfld.verifiable`](rules/stfld.md#stfld.verifiable), [`ldobj.assignable`](rules/ldobj.md#ldobj.assignable), [`stind.correct`](rules/stind.md#stind.correct), [`newobj.signature`](rules/newobj.md#newobj.signature), [`newobj.correct`](rules/newobj.md#newobj.correct), [`newobj.verifiable`](rules/newobj.md#newobj.verifiable), [`stelem.compatible`](rules/stelem.md#stelem.compatible), [`ret.verifiable`](rules/ret.md#ret.verifiable), [`call.calls.tailResult`](rules/call.md#call.calls.tailResult), [`call.calls.thisCorrect`](rules/call.md#call.calls.thisCorrect), [`call.calls.thisVerifiable`](rules/call.md#call.calls.thisVerifiable), [`call.calls.correct`](rules/call.md#call.calls.correct), [`call.calls.verifiable`](rules/call.md#call.calls.verifiable), [`callvirt.calls.tailResult`](rules/callvirt.md#callvirt.calls.tailResult), [`callvirt.calls.thisCorrect`](rules/callvirt.md#callvirt.calls.thisCorrect), [`callvirt.calls.thisVerifiable`](rules/callvirt.md#callvirt.calls.thisVerifiable), [`callvirt.calls.correct`](rules/callvirt.md#callvirt.calls.correct), [`callvirt.calls.verifiable`](rules/callvirt.md#callvirt.calls.verifiable)
+**Clauses.** [`stloc.verifiable`](rules/stloc.md#stloc.verifiable), [`starg.correct`](rules/starg.md#starg.correct), [`starg.verifiable`](rules/starg.md#starg.verifiable), [`box.assignable`](rules/box.md#box.assignable), [`initobj.assignable`](rules/initobj.md#initobj.assignable), [`stfld.correct`](rules/stfld.md#stfld.correct), [`stfld.verifiable`](rules/stfld.md#stfld.verifiable), [`ldobj.assignable`](rules/ldobj.md#ldobj.assignable), [`stind.correct`](rules/stind.md#stind.correct), [`newobj.signature`](rules/newobj.md#newobj.signature), [`newobj.correct`](rules/newobj.md#newobj.correct), [`newobj.verifiable`](rules/newobj.md#newobj.verifiable), [`stelem.compatible`](rules/stelem.md#stelem.compatible), [`ret.verifiable`](rules/ret.md#ret.verifiable), [`call.calls.tailResult`](rules/call.md#call.calls.tailResult), [`call.calls.thisCorrect`](rules/call.md#call.calls.thisCorrect), [`call.calls.thisVerifiable`](rules/call.md#call.calls.thisVerifiable), [`call.calls.correct`](rules/call.md#call.calls.correct), [`call.calls.verifiable`](rules/call.md#call.calls.verifiable), [`callvirt.calls.tailResult`](rules/callvirt.md#callvirt.calls.tailResult), [`callvirt.calls.thisCorrect`](rules/callvirt.md#callvirt.calls.thisCorrect), [`callvirt.calls.thisVerifiable`](rules/callvirt.md#callvirt.calls.thisVerifiable), [`callvirt.calls.correct`](rules/callvirt.md#callvirt.calls.correct), [`callvirt.calls.verifiable`](rules/callvirt.md#callvirt.calls.verifiable), [`method-flow.merge`](judgments/method-flow.md#method-flow.merge)
 
 **Shared definitions.** [`Types.Ty`](definitions.md#Codicil.Types.Ty), [`Types.Compatible`](definitions.md#Codicil.Types.Compatible)
 
@@ -3953,7 +3959,7 @@ Rule 4 of method-signature compatible-with compares the return types by assignab
 
 **Ruling.** None yet.
 
-**Clauses.** [`stloc.verifiable`](rules/stloc.md#stloc.verifiable), [`starg.correct`](rules/starg.md#starg.correct), [`starg.verifiable`](rules/starg.md#starg.verifiable), [`box.assignable`](rules/box.md#box.assignable), [`initobj.assignable`](rules/initobj.md#initobj.assignable), [`stfld.correct`](rules/stfld.md#stfld.correct), [`stfld.verifiable`](rules/stfld.md#stfld.verifiable), [`ldobj.assignable`](rules/ldobj.md#ldobj.assignable), [`stind.correct`](rules/stind.md#stind.correct), [`newobj.signature`](rules/newobj.md#newobj.signature), [`newobj.correct`](rules/newobj.md#newobj.correct), [`newobj.verifiable`](rules/newobj.md#newobj.verifiable), [`stelem.compatible`](rules/stelem.md#stelem.compatible), [`ret.verifiable`](rules/ret.md#ret.verifiable), [`call.calls.tailResult`](rules/call.md#call.calls.tailResult), [`call.calls.thisCorrect`](rules/call.md#call.calls.thisCorrect), [`call.calls.thisVerifiable`](rules/call.md#call.calls.thisVerifiable), [`call.calls.correct`](rules/call.md#call.calls.correct), [`call.calls.verifiable`](rules/call.md#call.calls.verifiable), [`callvirt.calls.tailResult`](rules/callvirt.md#callvirt.calls.tailResult), [`callvirt.calls.thisCorrect`](rules/callvirt.md#callvirt.calls.thisCorrect), [`callvirt.calls.thisVerifiable`](rules/callvirt.md#callvirt.calls.thisVerifiable), [`callvirt.calls.correct`](rules/callvirt.md#callvirt.calls.correct), [`callvirt.calls.verifiable`](rules/callvirt.md#callvirt.calls.verifiable)
+**Clauses.** [`stloc.verifiable`](rules/stloc.md#stloc.verifiable), [`starg.correct`](rules/starg.md#starg.correct), [`starg.verifiable`](rules/starg.md#starg.verifiable), [`box.assignable`](rules/box.md#box.assignable), [`initobj.assignable`](rules/initobj.md#initobj.assignable), [`stfld.correct`](rules/stfld.md#stfld.correct), [`stfld.verifiable`](rules/stfld.md#stfld.verifiable), [`ldobj.assignable`](rules/ldobj.md#ldobj.assignable), [`stind.correct`](rules/stind.md#stind.correct), [`newobj.signature`](rules/newobj.md#newobj.signature), [`newobj.correct`](rules/newobj.md#newobj.correct), [`newobj.verifiable`](rules/newobj.md#newobj.verifiable), [`stelem.compatible`](rules/stelem.md#stelem.compatible), [`ret.verifiable`](rules/ret.md#ret.verifiable), [`call.calls.tailResult`](rules/call.md#call.calls.tailResult), [`call.calls.thisCorrect`](rules/call.md#call.calls.thisCorrect), [`call.calls.thisVerifiable`](rules/call.md#call.calls.thisVerifiable), [`call.calls.correct`](rules/call.md#call.calls.correct), [`call.calls.verifiable`](rules/call.md#call.calls.verifiable), [`callvirt.calls.tailResult`](rules/callvirt.md#callvirt.calls.tailResult), [`callvirt.calls.thisCorrect`](rules/callvirt.md#callvirt.calls.thisCorrect), [`callvirt.calls.thisVerifiable`](rules/callvirt.md#callvirt.calls.thisVerifiable), [`callvirt.calls.correct`](rules/callvirt.md#callvirt.calls.correct), [`callvirt.calls.verifiable`](rules/callvirt.md#callvirt.calls.verifiable), [`method-flow.merge`](judgments/method-flow.md#method-flow.merge)
 
 **Shared definitions.** [`Types.Ty`](definitions.md#Codicil.Types.Ty), [`Types.Compatible`](definitions.md#Codicil.Types.Compatible)
 
@@ -3993,7 +3999,7 @@ The informative text says that method signatures are not storage types. How does
 
 **Ruling.** None yet.
 
-**Clauses.** [`stloc.verifiable`](rules/stloc.md#stloc.verifiable), [`starg.correct`](rules/starg.md#starg.correct), [`starg.verifiable`](rules/starg.md#starg.verifiable), [`box.assignable`](rules/box.md#box.assignable), [`initobj.assignable`](rules/initobj.md#initobj.assignable), [`stfld.correct`](rules/stfld.md#stfld.correct), [`stfld.verifiable`](rules/stfld.md#stfld.verifiable), [`ldobj.assignable`](rules/ldobj.md#ldobj.assignable), [`stind.correct`](rules/stind.md#stind.correct), [`newobj.signature`](rules/newobj.md#newobj.signature), [`newobj.correct`](rules/newobj.md#newobj.correct), [`newobj.verifiable`](rules/newobj.md#newobj.verifiable), [`stelem.compatible`](rules/stelem.md#stelem.compatible), [`ret.verifiable`](rules/ret.md#ret.verifiable), [`call.calls.tailResult`](rules/call.md#call.calls.tailResult), [`call.calls.thisCorrect`](rules/call.md#call.calls.thisCorrect), [`call.calls.thisVerifiable`](rules/call.md#call.calls.thisVerifiable), [`call.calls.correct`](rules/call.md#call.calls.correct), [`call.calls.verifiable`](rules/call.md#call.calls.verifiable), [`callvirt.calls.tailResult`](rules/callvirt.md#callvirt.calls.tailResult), [`callvirt.calls.thisCorrect`](rules/callvirt.md#callvirt.calls.thisCorrect), [`callvirt.calls.thisVerifiable`](rules/callvirt.md#callvirt.calls.thisVerifiable), [`callvirt.calls.correct`](rules/callvirt.md#callvirt.calls.correct), [`callvirt.calls.verifiable`](rules/callvirt.md#callvirt.calls.verifiable)
+**Clauses.** [`stloc.verifiable`](rules/stloc.md#stloc.verifiable), [`starg.correct`](rules/starg.md#starg.correct), [`starg.verifiable`](rules/starg.md#starg.verifiable), [`box.assignable`](rules/box.md#box.assignable), [`initobj.assignable`](rules/initobj.md#initobj.assignable), [`stfld.correct`](rules/stfld.md#stfld.correct), [`stfld.verifiable`](rules/stfld.md#stfld.verifiable), [`ldobj.assignable`](rules/ldobj.md#ldobj.assignable), [`stind.correct`](rules/stind.md#stind.correct), [`newobj.signature`](rules/newobj.md#newobj.signature), [`newobj.correct`](rules/newobj.md#newobj.correct), [`newobj.verifiable`](rules/newobj.md#newobj.verifiable), [`stelem.compatible`](rules/stelem.md#stelem.compatible), [`ret.verifiable`](rules/ret.md#ret.verifiable), [`call.calls.tailResult`](rules/call.md#call.calls.tailResult), [`call.calls.thisCorrect`](rules/call.md#call.calls.thisCorrect), [`call.calls.thisVerifiable`](rules/call.md#call.calls.thisVerifiable), [`call.calls.correct`](rules/call.md#call.calls.correct), [`call.calls.verifiable`](rules/call.md#call.calls.verifiable), [`callvirt.calls.tailResult`](rules/callvirt.md#callvirt.calls.tailResult), [`callvirt.calls.thisCorrect`](rules/callvirt.md#callvirt.calls.thisCorrect), [`callvirt.calls.thisVerifiable`](rules/callvirt.md#callvirt.calls.thisVerifiable), [`callvirt.calls.correct`](rules/callvirt.md#callvirt.calls.correct), [`callvirt.calls.verifiable`](rules/callvirt.md#callvirt.calls.verifiable), [`method-flow.merge`](judgments/method-flow.md#method-flow.merge)
 
 **Shared definitions.** [`Types.Location`](definitions.md#Codicil.Types.Location)
 
@@ -4035,7 +4041,7 @@ The built-in value types of Table I.1 are types of the class library. The texts 
 
 **Ruling.** None yet.
 
-**Clauses.** [`stloc.verifiable`](rules/stloc.md#stloc.verifiable), [`starg.correct`](rules/starg.md#starg.correct), [`starg.verifiable`](rules/starg.md#starg.verifiable), [`box.assignable`](rules/box.md#box.assignable), [`initobj.assignable`](rules/initobj.md#initobj.assignable), [`stfld.correct`](rules/stfld.md#stfld.correct), [`stfld.verifiable`](rules/stfld.md#stfld.verifiable), [`ldobj.assignable`](rules/ldobj.md#ldobj.assignable), [`stind.correct`](rules/stind.md#stind.correct), [`newobj.signature`](rules/newobj.md#newobj.signature), [`newobj.correct`](rules/newobj.md#newobj.correct), [`newobj.verifiable`](rules/newobj.md#newobj.verifiable), [`stelem.compatible`](rules/stelem.md#stelem.compatible), [`ret.verifiable`](rules/ret.md#ret.verifiable), [`call.calls.tailResult`](rules/call.md#call.calls.tailResult), [`call.calls.thisCorrect`](rules/call.md#call.calls.thisCorrect), [`call.calls.thisVerifiable`](rules/call.md#call.calls.thisVerifiable), [`call.calls.correct`](rules/call.md#call.calls.correct), [`call.calls.verifiable`](rules/call.md#call.calls.verifiable), [`callvirt.calls.tailResult`](rules/callvirt.md#callvirt.calls.tailResult), [`callvirt.calls.thisCorrect`](rules/callvirt.md#callvirt.calls.thisCorrect), [`callvirt.calls.thisVerifiable`](rules/callvirt.md#callvirt.calls.thisVerifiable), [`callvirt.calls.correct`](rules/callvirt.md#callvirt.calls.correct), [`callvirt.calls.verifiable`](rules/callvirt.md#callvirt.calls.verifiable)
+**Clauses.** [`stloc.verifiable`](rules/stloc.md#stloc.verifiable), [`starg.correct`](rules/starg.md#starg.correct), [`starg.verifiable`](rules/starg.md#starg.verifiable), [`box.assignable`](rules/box.md#box.assignable), [`initobj.assignable`](rules/initobj.md#initobj.assignable), [`stfld.correct`](rules/stfld.md#stfld.correct), [`stfld.verifiable`](rules/stfld.md#stfld.verifiable), [`ldobj.assignable`](rules/ldobj.md#ldobj.assignable), [`stind.correct`](rules/stind.md#stind.correct), [`newobj.signature`](rules/newobj.md#newobj.signature), [`newobj.correct`](rules/newobj.md#newobj.correct), [`newobj.verifiable`](rules/newobj.md#newobj.verifiable), [`stelem.compatible`](rules/stelem.md#stelem.compatible), [`ret.verifiable`](rules/ret.md#ret.verifiable), [`call.calls.tailResult`](rules/call.md#call.calls.tailResult), [`call.calls.thisCorrect`](rules/call.md#call.calls.thisCorrect), [`call.calls.thisVerifiable`](rules/call.md#call.calls.thisVerifiable), [`call.calls.correct`](rules/call.md#call.calls.correct), [`call.calls.verifiable`](rules/call.md#call.calls.verifiable), [`callvirt.calls.tailResult`](rules/callvirt.md#callvirt.calls.tailResult), [`callvirt.calls.thisCorrect`](rules/callvirt.md#callvirt.calls.thisCorrect), [`callvirt.calls.thisVerifiable`](rules/callvirt.md#callvirt.calls.thisVerifiable), [`callvirt.calls.correct`](rules/callvirt.md#callvirt.calls.correct), [`callvirt.calls.verifiable`](rules/callvirt.md#callvirt.calls.verifiable), [`method-flow.merge`](judgments/method-flow.md#method-flow.merge)
 
 **Shared definitions.** [`Types.Compatible`](definitions.md#Codicil.Types.Compatible)
 
@@ -4077,4 +4083,495 @@ The augments document adds a relation, covariant-return-compatible-with, between
 **Ruling.** None yet.
 
 **Clauses.** None yet. The library does not define covariant-return-compatible-with.
+
+## F-305
+
+**Kind.** silent
+
+**About.** §III.1.7.1, paragraph 1, sentence 3 (“The first instruction is at the first byte (lowest address) of the instruction block.”); §I.12.4, restriction 6 (“Control is not permitted to simply “fall through” the end of a method. All paths shall terminate with one of these instructions: ret, throw, jmp, or (tail. followed by call, calli, or callvirt).”); §II.25.4.2, the table (a size of the method body, in 6 bits, which may be 0)
+
+May the instruction block of a method be empty? No text says so. The format can encode a body of size 0, and §III.1.7.1 speaks of “the first instruction” of every block. Both authors raised this and answered alike.
+
+**Working choice.** No: a method without an instruction is invalid. Control enters a method at its first instruction, and no text says what a method without one means. This applies convention [C-2](../conventions.md).
+
+**Other readings.**
+
+- An empty instruction block is allowed: there is no instruction to verify. *Effect: it accepts something the working choice rejects.*
+
+**Ruling.** None yet.
+
+**Clauses.** [`method-flow.firstInstruction`](judgments/method-flow.md#method-flow.firstInstruction)
+
+## F-306
+
+**Kind.** silent
+
+**About.** §I.12.4, the sentence before the list (“there are several restrictions that shall be observed”), restrictions 4, 5 and 6; §I.12.3.2.1, paragraph 2, sentence 2 (“The type state of the stack (the stack depth and types of each element on the stack) at any given point in a program shall be identical for all possible control flow paths.”); §III.1.7, paragraph 1 (“This subclause specifies the general restrictions that apply in addition to this listed for individual instructions.”); §III.1.8.1.3, paragraph 2, sentences 1 and 2 (“If they differ, the merge shall fail.”); §III.1.8.1, last paragraph (“Validity conditions are specified on a per-CIL instruction basis (see §III.3), and on the overall file format in Partition II.”)
+
+Restrictions 4, 5 and 6 of §I.12.4, and the sentence of §I.12.3.2.1 on the type state of the stack, say “shall” and do not say whether breaking them makes a method invalid or only unverifiable. §III.1.8.1 places validity conditions in §III.3 and in the file format of Partition II, and names neither §I.12.4 nor §III.1.7. Both authors raised this and answered alike. The same question on the targets of a branch is finding F-200, and on the restrictions on fall through finding F-071.
+
+**Working choice.** Invalid. These are restrictions on any CIL, not conditions of the verifiable subset, and the sections of §III.1.7 that name a consequence (§III.1.7.1, §III.1.7.3, §III.1.7.4) say “invalid”.
+
+**Other readings.**
+
+- Unverifiable, all of them or those on the stack alone: §III.1.8.1 lists the places where validity conditions are stated, and these are not among them; and of two stacks of different depths §III.1.8.1.3 says only that the merge fails. *Effect: it changes only the verdict of a rejection (invalid or unverifiable).*
+
+**Ruling.** None yet.
+
+**Clauses.** [`method-flow.insideMethod`](judgments/method-flow.md#method-flow.insideMethod), [`method-flow.pathEnds`](judgments/method-flow.md#method-flow.pathEnds), [`method-flow.emptyAfterTransfer`](judgments/method-flow.md#method-flow.emptyAfterTransfer), [`method-flow.sameDepth`](judgments/method-flow.md#method-flow.sameDepth), [`method-flow.sameKinds`](judgments/method-flow.md#method-flow.sameKinds)
+
+**Shared definitions.** [`Method.Flow.EndsPath`](definitions.md#Codicil.Method.Flow.EndsPath), [`Method.Flow.EmptyAfterTransfer`](definitions.md#Codicil.Method.Flow.EmptyAfterTransfer), [`Method.Flow.SlotKindOf`](definitions.md#Codicil.Method.Flow.SlotKindOf)
+
+## F-307
+
+**Kind.** ambiguous
+
+**About.** §II.19.3, paragraph 1 (“This specifies the type of exception object the clause is designed to handle”); §II.25.4.6, the tables of clauses, row ClassToken (“Meta data token for a type-based exception handler”); §III.1.8.1, last paragraph (validity conditions “on the overall file format in Partition II”); §I.12.4.2.1, the paragraph beginning “There are no exceptions for things like ‘MetaDataTokenNotFound.’” (“CIL verification (see Partition III) will detect this inconsistency before the instruction is executed, leading to a verification violation.”)
+
+The class token of a catch handler names no type. Is the method invalid, or only unverifiable? The sentence of §I.12.4.2.1 is about instructions, but it calls a token that is not found a verification violation. Author 2 raised this; author 1 took the same side without a finding.
+
+**Working choice.** Invalid: the token is part of the exception table, whose form Partition II gives, and conditions on the file format are conditions of validity.
+
+**Other readings.**
+
+- Only unverifiable, as §I.12.4.2.1 says of such an inconsistency. *Effect: it changes only the verdict of a rejection (invalid or unverifiable).*
+
+**Ruling.** None yet.
+
+**Clauses.** [`method-flow.catchTokenNamed`](judgments/method-flow.md#method-flow.catchTokenNamed)
+
+**Shared definitions.** [`Method.Flow.CatchTokensNamed`](definitions.md#Codicil.Method.Flow.CatchTokensNamed)
+
+## F-308
+
+**Kind.** ambiguous
+
+**About.** §I.12.4.2, paragraph 1 (“All exception objects are instances of some class (i.e., they can be boxed value types, but not pointers, unboxed value types, etc.).”); §I.12.4.2, paragraph 2, bullet 3 (“A catch handler that handles any exception of a specified class or any of its sub-classes.”); §II.19.3, paragraph 1 and the production “catch TypeReference HandlerBlock”; §I.8.9, the note after the list of explicit type definers, informative (“Array types, explicitly defined object types, and boxed types are object types. Pointer types, function pointer types, and value types are not object types.”)
+
+What type may the class token of a catch handler name? The text speaks of “a specified class”, and says that an exception object may be a boxed value type. The two authors answered differently.
+
+**Working choice.** Author 2's: an object type, or a value type that can be boxed, which names its boxed form; any other type makes the method invalid. An interface, a generic parameter, a pointer type, a typed reference and void are other types.
+
+**Other readings.**
+
+- Author 1's draft: any type at all; the kind of type is not a condition. A handler whose token names an interface is then accepted, and so is one whose token names a pointer type, which catches nothing. *Effect: it accepts something the working choice rejects.*
+- An interface may be named too: the handler catches the objects whose class implements it. *Effect: it accepts something the working choice rejects.*
+- A generic parameter may be named too: the handler catches the objects of the type that the parameter stands for. It would then receive the boxed form of the parameter, as it receives the boxed form of a value type (finding F-314). Author 2's clause rejects this without saying so. *Effect: it accepts something the working choice rejects.*
+- Only a named class may be named: neither a value type nor an array type. *Effect: it rejects something the working choice accepts.*
+- Only a type that a TypeDef or TypeRef token names, as the word TypeReference of the assembly grammar suggests: no instantiated generic class. *Effect: it rejects something the working choice accepts.*
+
+**Ruling.** None yet.
+
+**Clauses.** [`method-flow.catchTypeSuits`](judgments/method-flow.md#method-flow.catchTypeSuits)
+
+**Shared definitions.** [`Method.Flow.CatchTypesSuit`](definitions.md#Codicil.Method.Flow.CatchTypesSuit)
+
+## F-309
+
+**Kind.** ambiguous
+
+**About.** §III.1.8.1.1, paragraph 2, sentences 3 and 4 (“Furthermore, verifiable methods shall have the localsinit bit set, see Partition II (Flags for Method Headers). If this bit is not set, then a CLI might throw a Verification exception at any point where a local variable is accessed, and where the assembly containing that method has not been granted SecurityPermission.SkipVerification.”), and the rationale after it, informative; §II.25.4.4, sentence 1 (“valid only for the Fat format”) and the row CorILMethod_InitLocals of the table; §II.25.4.2, the list (“No local variables are allowed”)
+
+Which methods does the requirement of localsinit bind? A tiny header carries no flags, so a method with a tiny header cannot set the bit; such a method has no local variables. The sentence after the requirement places the consequence where a local variable is accessed, not on the method. Both authors raised this and answered alike. Whether a load in a method without the bit can be verifiable is finding F-006, and whether the bit is enough for a local variable of value type is finding F-114.
+
+**Working choice.** Every method: a method whose header does not set the bit is unverifiable, whether or not it has local variables. As both authors say, no method with a tiny header is then verifiable, since a tiny header has no flags.
+
+**Other readings.**
+
+- Only a method that has local variables, or that allocates from the local memory pool, is bound. *Effect: it accepts something the working choice rejects.*
+- A method with a tiny header is exempt, since the bit has no place in it. *Effect: it accepts something the working choice rejects.*
+- The method as a whole is not bound: only an instruction that accesses a local variable, in a method without the bit, is unverifiable. *Effect: it accepts something the working choice rejects.*
+- A proof that every local variable is assigned before it is read may stand in for the bit, as the rationale says a CLI may allow. *Effect: it accepts something the working choice rejects.*
+
+**Ruling.** None yet.
+
+**Clauses.** [`method-flow.localsInit`](judgments/method-flow.md#method-flow.localsInit)
+
+## F-310
+
+**Kind.** ambiguous
+
+**About.** §III.1.7.1, the note, informative (“Only instructions can appear in the instruction stream, even if unreachable.”; “Unreachable code can appear as the result of machine-generated code and is allowed, but it shall always be in the form of properly formed instruction sequences.”); §I.12.4.2.8.1, the third note, informative (“The determination of validity with respect to fall through can be done lexically; no control-flow or data-flow analysis is required.”), and the paragraph after it (“filters and handlers cannot appear at the beginning of a method, or immediately following any instruction that can cause control flow to fall through”); §III.1.7.6, the sentence of the section (“The target of all branch instruction shall be a valid branch target”); §I.12.4.2.8.2.5, the first note, informative (“The endfilter is required even if no control-flow path reaches it.”); §III.1.8.1.1, the paragraph beginning “The verification algorithm shall simulate all possible control flow paths” (“ensure that a valid stack state exists for every reachable CIL instruction”); §I.12.4, restriction 6 (“Control is not permitted to simply “fall through” the end of a method. All paths shall terminate with one of these instructions: ret, throw, jmp, or (tail. followed by call, calli, or callvirt).”)
+
+Does an instruction that no path reaches have to obey the conditions that can be read off the instructions and the exception table alone: on the targets of its operand, on the tail. prefix, on the end of the method, and on fall through into a handler or out of a block? Verification asks for a valid stack state “for every reachable CIL instruction”, and restriction 6 of §I.12.4 speaks of paths. But the conditions on fall through “can be done lexically”, §III.1.7.6 speaks of “all branch instruction”, and unreachable code “shall always be in the form of properly formed instruction sequences”. The two authors answered differently. That the instructions fill the block, and the conditions on the exception table, bind every method in both drafts.
+
+**Working choice.** Author 2's: yes. The six conditions that read no frame are checked at every instruction of the method, reached or not (the tree `lexical`). A condition that reads a frame is checked only where control arrives.
+
+**Other readings.**
+
+- Author 1's: no. All six bind only an instruction that some path reaches. A method that ends in a ret and an unreached nop is then accepted. *Effect: it accepts something the working choice rejects.*
+- The three conditions on fall through (into a filter or handler, out of a block, and off the end of the method) bind every instruction, since the text calls them lexical; the other three bind only an instruction that some path reaches. *Effect: it accepts something the working choice rejects.*
+- Unreached code is simulated too, from an empty stack, and obeys every condition. *Effect: it rejects something the working choice accepts.*
+
+**Ruling.** None yet.
+
+**Clauses.** [`method-flow.targetsBegin`](judgments/method-flow.md#method-flow.targetsBegin), [`method-flow.tailThenRet`](judgments/method-flow.md#method-flow.tailThenRet), [`method-flow.noTailTarget`](judgments/method-flow.md#method-flow.noTailTarget), [`method-flow.insideMethod`](judgments/method-flow.md#method-flow.insideMethod), [`method-flow.noFallIntoHandler`](judgments/method-flow.md#method-flow.noFallIntoHandler), [`method-flow.noFallOutOfBlock`](judgments/method-flow.md#method-flow.noFallOutOfBlock), [`method-flow.lexicalDone`](judgments/method-flow.md#method-flow.lexicalDone)
+
+## F-311
+
+**Kind.** conflict
+
+**About.** §III.2.4, Description (“Correct CIL shall not branch to the call instruction, but it is permitted to branch to the ret.”); §III.2, paragraph 1 (“It is not valid CIL to branch to the instruction following the prefix, but the prefix itself is a valid branch target.”); §III.1.7.1, the paragraph beginning “Instruction prefixes extend the length” (“begins at the first byte of the first instruction prefix”)
+
+§III.2 makes a prefix a valid branch target; §III.2.4 says that correct CIL shall not branch to a call after tail. May control be transferred to the tail. prefix of a call, and does “branch” cover leave? Both authors raised this and answered alike.
+
+**Working choice.** No, and yes: §III.2.4 is the particular rule. No instruction whose operand names targets (a branch, a conditional branch, a switch or a leave) may name an instruction that carries the tail. prefix. The ret after the call may be a target.
+
+**Other readings.**
+
+- §III.2 governs: the prefix is a valid target, and §III.2.4 forbids only a branch to the opcode of the call after the prefix, where no instruction begins. *Effect: it accepts something the working choice rejects.*
+- “Branch” does not cover leave: a leave may name a tail. call. *Effect: it accepts something the working choice rejects.*
+
+**Ruling.** None yet.
+
+**Clauses.** [`method-flow.noTailTarget`](judgments/method-flow.md#method-flow.noTailTarget)
+
+## F-312
+
+**Kind.** conflict
+
+**About.** §I.12.4, restriction 6 (“Control is not permitted to simply “fall through” the end of a method. All paths shall terminate with one of these instructions: ret, throw, jmp, or (tail. followed by call, calli, or callvirt).”); §I.12.4.2.8.1, the second note, informative (“only unconditional branches, ret, jmp, leave(.s), endfinally, endfault, endfilter, throw, and rethrow do not”); §III.3.34, Description (“After executing the endfilter instruction, control logically flows back to the CLI exception handling mechanism.”); §III.3.35, Description (“The endfinally or endfault instruction transfers control back to the CLI exception mechanism.”); §I.12.4.2.7, paragraph 3, sentence 3 (“The lexically last instruction in the filter must be endfilter.”)
+
+Restriction 6 of §I.12.4 says that all paths shall terminate with ret, throw, jmp or a tail. call. A path through a filter ends at an endfilter, which every filter has, and a path through a finally or fault handler may end at an endfinally. Neither is in the list. Is the list complete, and must every path end? Both authors raised this and answered alike. Whether a path may end at a rethrow, which the list leaves out too, is finding F-222.
+
+**Working choice.** The list is not complete: a path may also end at an endfilter or an endfinally, whose sections give control back to the exception mechanism, and at a rethrow, by the working choice of F-222. No other instruction ends a path. A path need not end: a loop without an exit is allowed.
+
+**Other readings.**
+
+- The list is complete: a method in which a path reaches an endfilter or an endfinally is invalid. *Effect: it rejects something the working choice accepts.*
+- “All paths shall terminate” is a condition: a method with a loop that no path leaves is invalid. *Effect: it rejects something the working choice accepts.*
+
+**Ruling.** None yet.
+
+**Clauses.** [`method-flow.pathEnds`](judgments/method-flow.md#method-flow.pathEnds)
+
+**Shared definitions.** [`Method.Flow.EndsPath`](definitions.md#Codicil.Method.Flow.EndsPath)
+
+## F-313
+
+**Kind.** silent
+
+**About.** §III.1.8.1.1, the paragraph beginning “Verification simulates” (“for conditional branches or instructions within a try block there might be more than one such address”); §II.19, paragraph 1, sentence 3 (“If an exception occurs during execution anywhere within the try block, an exception object is created that describes the problem.”); §I.12.4.2.5, paragraph 2 (“the CLI searches the array for the first protected block”) and its three bullets; §I.12.4.2.1, the paragraph on System.ExecutionEngineException (“It can be thrown by any instruction and indicates an unexpected inconsistency in the CLI.”); §III.3.34, Description (“If an exception is thrown inside the filter block, it is intercepted and a value of exception_continue_search is returned.”); §III.1.8.1.1, the paragraph beginning “The verification algorithm shall simulate all possible control flow paths” (“ensure that a valid stack state exists for every reachable CIL instruction”)
+
+From which instructions does control arrive at which filters and handlers through the exception mechanism, and from which frame? §III.1.8.1.1 says only that an instruction within a try block may have more than one next address. Both authors raised this and answered alike but for an instruction within a filter that lies in the protected block of another entry.
+
+**Working choice.** Every instruction that control reaches within a protected block, and not within a filter, causes an arrival from the frame before it: at the filter of every filtered entry, and at the handler of every other entry, whose protected block encloses it. It does so whether or not its section lists an exception, and whether or not an earlier entry would catch first. An instruction within a filter causes none, which is author 1's answer: an exception there is intercepted.
+
+**Other readings.**
+
+- Only an instruction that can throw causes such arrivals: one whose section lists an exception, or throw and rethrow. *Effect: it accepts something the working choice rejects.*
+- A handler that an earlier entry with the same protected block always takes before it, as a catch of System.Object does, is not reached. *Effect: it accepts something the working choice rejects.*
+- The frame after the instruction arrives as well, since an exception may be thrown once the instruction has had an effect. The stack at the handler is the same, so the reading can change a verdict only through the open component of the frame: one more component has to be combined with the one kept. *Effect: it rejects something the working choice accepts.*
+- Author 2's: an instruction within a filter causes arrivals too, at the entries whose protected block encloses the filter. With the stack alone no method separates this reading from the working choice. That is argued, and not proved: a filter is reached only from its own protected block, whose instructions lie in the outer protected block as well, so the outer handler already has an arrival with the same stack. The reading can change a verdict only through the open component of the frame, which has to be combined once more. *Effect: it rejects something the working choice accepts.*
+- Every filter and handler of the table is entered, even one whose protected block no path reaches. *Effect: it rejects something the working choice accepts.*
+
+**Ruling.** None yet.
+
+**Clauses.** [`method-flow.entry`](judgments/method-flow.md#method-flow.entry), [`method-flow.throughExceptions`](judgments/method-flow.md#method-flow.throughExceptions)
+
+**Shared definitions.** [`Method.Flow.ExceptionArrival`](definitions.md#Codicil.Method.Flow.ExceptionArrival)
+
+## F-314
+
+**Kind.** ambiguous
+
+**About.** §I.12.4.2, paragraph 1 (“All exception objects are instances of some class (i.e., they can be boxed value types, but not pointers, unboxed value types, etc.).”); §I.12.4.2.5, “Some things to notice”, bullets 2 and 3 (“any intermediate results on the evaluation stack at the time the exception was thrown are lost”; “An exception object describing the exception is automatically created by the CLI and pushed onto the evaluation stack as the first item upon entry of a filter or catch clause.”); §II.19.3, paragraph 1 (“This specifies the type of exception object the clause is designed to handle”)
+
+With what type on the stack is a catch handler entered? The text says that an exception object is pushed, and not which type verification gives it. Where the class token names a value type, the object is that value boxed. Both authors raised the question; they answered differently for a value type.
+
+**Working choice.** One slot. Where the token names a value type that can be boxed, it holds the boxed form of that type, which is author 2's answer: an exception object cannot be an unboxed value type (§I.12.4.2). Otherwise it holds the type that the token names.
+
+**Other readings.**
+
+- Author 1's draft: the type that the token names, unboxed where it is a value type. The reading rejects some handlers that the working choice accepts, and accepts some that it rejects. A handler for int32 that throws the object it is given is accepted under the working choice and invalid here, where the operand of throw is an int32. A handler that stores what it is given in a local variable of type int32 is rejected under the working choice and accepted here. *Effect: it rejects something the working choice accepts.*
+- System.Object, whatever the token names, the type of the object not being known before it is caught. A handler that uses the object as the class it names is then rejected. The reading also accepts a handler that the working choice rejects: one in which the object meets, on another path, a value of an interface type that the class does not implement. With System.Object the two merge, and with the class they do not. *Effect: it rejects something the working choice accepts.*
+
+**Ruling.** None yet.
+
+**Clauses.** [`method-flow.throughExceptions`](judgments/method-flow.md#method-flow.throughExceptions)
+
+**Shared definitions.** [`Method.Flow.CaughtAs`](definitions.md#Codicil.Method.Flow.CaughtAs)
+
+## F-315
+
+**Kind.** ambiguous
+
+**About.** §I.12.4.2.5, “Some things to notice”, bullets 2 and 3 (“any intermediate results on the evaluation stack at the time the exception was thrown are lost”; “An exception object describing the exception is automatically created by the CLI and pushed onto the evaluation stack as the first item upon entry of a filter or catch clause.”); §I.12.4.2, paragraph 1 (“All exception objects are instances of some class (i.e., they can be boxed value types, but not pointers, unboxed value types, etc.).”); §II.19.4, the example, informative (“pop exception object” in the filter, “pop the exception object” in the handler)
+
+With what stack are a filter and a filtered handler entered? The text says that an exception object is pushed on entry of “a filter or catch clause”. It does not say which type the object has, and does not name the filtered handler. Both authors raised this and answered alike.
+
+**Working choice.** Each with one slot that holds System.Object, the class of which every exception object is an instance. The filtered handler has it too, as in the example of §II.19.4, whose handler pops the object.
+
+**Other readings.**
+
+- A filtered handler is entered with an empty stack: the text names only a filter and a catch clause, and the example is informative. The reading rejects a handler that begins with a pop, which the working choice accepts. It accepts one that begins with ldnull and throw in a method whose maximum stack is 1, which the working choice rejects. *Effect: it rejects something the working choice accepts.*
+- The object has a more exact type, such as System.Exception, at a filter, at a filtered handler, or at both. The reading accepts a handler that uses the object as that class, which the working choice rejects. It rejects a handler in which the object meets, on another path, a value of an interface type that the class does not implement: with System.Object the two merge, and with the class they do not. *Effect: it rejects something the working choice accepts.*
+
+**Ruling.** None yet.
+
+**Clauses.** [`method-flow.throughExceptions`](judgments/method-flow.md#method-flow.throughExceptions), [`method-flow.fromEndfilter`](judgments/method-flow.md#method-flow.fromEndfilter)
+
+**Shared definitions.** [`Method.Flow.CaughtAs`](definitions.md#Codicil.Method.Flow.CaughtAs), [`Method.Flow.FilteredArrival`](definitions.md#Codicil.Method.Flow.FilteredArrival)
+
+## F-316
+
+**Kind.** silent
+
+**About.** §I.12.4.2.5, “Some things to notice”, bullets 2 and 3 (“any intermediate results on the evaluation stack at the time the exception was thrown are lost”; “An exception object describing the exception is automatically created by the CLI and pushed onto the evaluation stack as the first item upon entry of a filter or catch clause.”); §III.3.46, Description (“The leave instruction empties the evaluation stack and ensures that the appropriate surrounding finally blocks are executed.”); §III.3.35, Description, last sentence (“endfinally empties the evaluation stack as a side-effect.”)
+
+With what stack is a finally or a fault handler entered? The sentence on the exception object names a filter and a catch clause only. Author 2 raised this; author 1 took the same side and gave no other reading.
+
+**Working choice.** With an empty stack: what was on the stack is lost, and no text says that anything is pushed.
+
+**Other readings.**
+
+- A fault handler, which runs only for an exception, is entered with the exception object. The reading accepts a fault handler that begins with a pop, which the working choice rejects. It rejects a method in which control reaches a fault handler and whose maximum stack is 0, which the working choice may accept. *Effect: it rejects something the working choice accepts.*
+
+**Ruling.** None yet.
+
+**Clauses.** [`method-flow.throughExceptions`](judgments/method-flow.md#method-flow.throughExceptions), [`method-flow.fromLeave`](judgments/method-flow.md#method-flow.fromLeave)
+
+**Shared definitions.** [`Method.Flow.CaughtAs`](definitions.md#Codicil.Method.Flow.CaughtAs), [`Method.Flow.FinallyArrival`](definitions.md#Codicil.Method.Flow.FinallyArrival)
+
+## F-317
+
+**Kind.** silent
+
+**About.** §III.3.34, Description (“exception_execute_handler (1) to start the second phase of exception handling where finally blocks are run until the handler associated with this filter clause is located. Then the handler is executed.”); §I.12.4.2.7, paragraph 2, bullet 3 (“A filtered handler is the code that runs if the filter evaluates to true.”); §III.1.8.1.1, the paragraph beginning “The verification algorithm shall simulate” (“does not take advantage of any data values during its simulation”)
+
+From where does control arrive at a filtered handler? Its filter is entered when an exception occurs in the protected block, and the handler runs after the filter has ended with endfilter. Both authors raised this and answered alike.
+
+**Working choice.** From the endfilter of its filter, whatever value the endfilter takes, with the component of the frame before the endfilter. Where no path reaches the endfilter, the handler is not reached.
+
+**Other readings.**
+
+- Also from each instruction of the protected block, as a catch handler is: the handler is then checked even where the filter always throws. *Effect: it rejects something the working choice accepts.*
+
+**Ruling.** None yet.
+
+**Clauses.** [`method-flow.throughExceptions`](judgments/method-flow.md#method-flow.throughExceptions), [`method-flow.fromEndfilter`](judgments/method-flow.md#method-flow.fromEndfilter)
+
+**Shared definitions.** [`Method.Flow.ExceptionArrival`](definitions.md#Codicil.Method.Flow.ExceptionArrival), [`Method.Flow.FilteredArrival`](definitions.md#Codicil.Method.Flow.FilteredArrival)
+
+## F-318
+
+**Kind.** silent
+
+**About.** §I.12.4.2.6, bullet 2 (“Leave a protected block and execute the appropriate finally clauses within a method, without throwing an exception.”); §III.3.46, Description (“The leave instruction empties the evaluation stack and ensures that the appropriate surrounding finally blocks are executed.”); §III.3.35, Description (“This then searches for the next finally clause in the chain, if the protected block was exited with a leave instruction. If the protected block was exited with an exception, the CLI will search for the next finally or fault, or enter the exception handler chosen during the first pass of exception handling.”)
+
+Which arrivals do a leave and an endfinally cause beyond what their rules give? The rule of a leave gives its target. The finally handlers that it runs, and the place where an endfinally passes control, are left to the exception mechanism. Both authors raised this. Author 1's draft has an arrival from a leave at each finally handler that it runs; author 2's has none.
+
+**Working choice.** A leave causes an arrival at the handler of every finally entry whose protected block encloses the leave and not its target, with an empty stack, from the frame that the leave gives its target. That is author 1's answer. It also arrives at its target directly. An endfinally causes no arrival of its own: the places where it passes control are reached by the arrivals that the leave and the instructions of the protected blocks cause. Where it lies in a protected block itself, it causes the arrivals of finding F-313, as every instruction there does.
+
+**Other readings.**
+
+- Author 2's: a leave causes no arrival at a finally handler, which is reached only as it is for an exception, from the instructions of its protected block. With the stack alone no method separates this reading from the working choice. That is argued, and not proved: the leave lies in the protected block, so the handler has an arrival with an empty stack in any case. The reading can change a verdict only through the open component of the frame: there is one arrival less to combine. *Effect: it accepts something the working choice rejects.*
+- An endfinally also causes arrivals, from its own frame, at each place where the mechanism may pass control. As for the first reading, this can change a verdict only through the open component of the frame. *Effect: it rejects something the working choice accepts.*
+- The target of a leave is reached only if each finally handler between can complete: code after a finally handler that always throws is not reached, and is not checked. *Effect: it accepts something the working choice rejects.*
+
+**Ruling.** None yet.
+
+**Clauses.** [`method-flow.fromLeave`](judgments/method-flow.md#method-flow.fromLeave), [`method-flow.arrivals`](judgments/method-flow.md#method-flow.arrivals)
+
+**Shared definitions.** [`Method.Flow.FinallyArrival`](definitions.md#Codicil.Method.Flow.FinallyArrival), [`Method.Flow.ArrivesFrom`](definitions.md#Codicil.Method.Flow.ArrivesFrom)
+
+## F-319
+
+**Kind.** ambiguous
+
+**About.** §I.12.4.2.5, “Some things to notice”, bullet 4 (“Execution cannot be resumed at the location of the exception, except with a filter handler.”); §III.3.34, Description, the list of the two values and the sentence after it
+
+The bullet of §I.12.4.2.5 says that with a filter handler execution can be resumed where the exception occurred. Does an endfilter cause an arrival there? Author 2 raised this; author 1 found the sentence to have no consequence for the trees.
+
+**Working choice.** No. Neither value that §III.3.34 gives an endfilter resumes execution: one continues the search, the other runs the handler.
+
+**Other readings.**
+
+- An endfilter also causes an arrival at each instruction of the protected block, with an empty stack: an instruction that needs an operand then has none. *Effect: it rejects something the working choice accepts.*
+
+**Ruling.** None yet.
+
+**Clauses.** [`method-flow.fromEndfilter`](judgments/method-flow.md#method-flow.fromEndfilter)
+
+**Shared definitions.** [`Method.Flow.FilteredArrival`](definitions.md#Codicil.Method.Flow.FilteredArrival)
+
+## F-320
+
+**Kind.** ambiguous
+
+**About.** §I.12.4.2.5, paragraph 2, the three bullets (“Protects a region including the current instruction pointer and”; “Is a catch handler block and”; “Whose filter wishes to handle the exception”); §I.12.4.2, paragraph 2 (the four kinds of handlers)
+
+The search looks for an entry that is a catch handler block and whose filter wishes to handle the exception. Must one entry be both a catch handler and filtered? Author 2 raised this; author 1 took the same side without a finding.
+
+**Working choice.** No: a catch handler is chosen by the type that its token names, and a filtered handler by its filter. Each is entered on its own condition.
+
+**Other readings.**
+
+- Both bullets hold of one entry. An entry of the table has a catch handler or a filtered handler and never both, so the search then chooses no entry, and neither kind of handler is checked. *Effect: it accepts something the working choice rejects.*
+
+**Ruling.** None yet.
+
+**Clauses.** [`method-flow.throughExceptions`](judgments/method-flow.md#method-flow.throughExceptions)
+
+**Shared definitions.** [`Method.Flow.ExceptionArrival`](definitions.md#Codicil.Method.Flow.ExceptionArrival)
+
+## F-321
+
+**Kind.** ambiguous
+
+**About.** §III.1.7.4, paragraph 1 (“A method that specifies a maximum number of items less than the amount required by a static analysis of the method (using a traditional control flow graph without analysis of the data) is invalid (hence also unverifiable)”), and the note, informative (“the number of items that shall be tracked by an analysis tool”)
+
+Which static analysis gives “the amount required”? The text names “a traditional control flow graph” and no more: not whether instructions that no path reaches count, nor whether the edges into handlers, and the exception object at their entry, are part of it. Author 1 raised this; author 2 took the same side without a finding.
+
+**Working choice.** The depth of the stack on every arrival that the judgment makes: from the entry of the method, from each instruction to those that follow it, and through the exception mechanism, with the exception object at the entry of a catch handler, a filter or a filtered handler. An instruction that no arrival reaches does not count.
+
+**Other readings.**
+
+- The graph also has the instructions that no path from the entry reaches, with the depths that its edges give them. *Effect: it rejects something the working choice accepts.*
+- A traditional control flow graph has no edges into handlers and filters, so the depths at their entry, and within them, do not count. *Effect: it accepts something the working choice rejects.*
+
+**Ruling.** None yet.
+
+**Clauses.** [`method-flow.maxStack`](judgments/method-flow.md#method-flow.maxStack)
+
+## F-322
+
+**Kind.** conflict
+
+**About.** §I.12.4, restriction 5 (“the stack shall normally be empty at the instruction following an unconditional control transfer instruction (br, br.s, ret, jmp, throw, endfilter, endfault, or endfinally). The stack shall be non-empty at such an instruction only if at some earlier location within the method there has been a forward branch to that instruction.”); §I.12.4.2.5, “Some things to notice”, bullets 2 and 3 (“any intermediate results on the evaluation stack at the time the exception was thrown are lost”; “An exception object describing the exception is automatically created by the CLI and pushed onto the evaluation stack as the first item upon entry of a filter or catch clause.”); §I.12.4.2.7, paragraph 3, sentences 2 and 3 (the handler begins where the filter ends, and the last instruction of the filter is endfilter); §III.1.7.5, the note, informative, in the section that the augments document deletes (“because X marks the start of an exception handler, etc.”)
+
+Does restriction 5 of §I.12.4 bind the first instruction of a filter or a handler? Its words make no exception. But a filtered handler always follows an endfilter, one of the instructions the restriction names, and is entered with the exception object on the stack (finding F-315). Author 2 raised this. Author 1's draft does not state the restriction.
+
+**Working choice.** No: the first instruction of a filter or a handler is exempt, since the exception mechanism gives its stack. The support in the text is a note of §III.1.7.5, which gives the start of an exception handler as a case in which the stack is known. The augments document deletes that section.
+
+**Other readings.**
+
+- The restriction holds there too: every filtered handler that takes the exception object is invalid, and so is a catch handler that follows a throw or an endfinally. *Effect: it rejects something the working choice accepts.*
+
+**Ruling.** None yet.
+
+**Clauses.** [`method-flow.emptyAfterTransfer`](judgments/method-flow.md#method-flow.emptyAfterTransfer)
+
+**Shared definitions.** [`Method.Flow.EmptyAfterTransfer`](definitions.md#Codicil.Method.Flow.EmptyAfterTransfer)
+
+## F-323
+
+**Kind.** ambiguous
+
+**About.** §I.12.4, restriction 5 (“the stack shall normally be empty at the instruction following an unconditional control transfer instruction (br, br.s, ret, jmp, throw, endfilter, endfault, or endfinally). The stack shall be non-empty at such an instruction only if at some earlier location within the method there has been a forward branch to that instruction.”); §I.12.4.2.8.1, the second note, informative (“only unconditional branches, ret, jmp, leave(.s), endfinally, endfault, endfilter, throw, and rethrow do not”); §III.3.46, Description, paragraph 1, sentence 1 (“The leave instruction unconditionally transfers control to target.”)
+
+Restriction 5 of §I.12.4 lists the unconditional control transfer instructions, and names neither leave nor rethrow. Is the list complete? And what counts as the earlier “forward branch” that allows a stack that is not empty: must a path reach it, and may it be a leave? Author 2 raised this. Author 1's draft does not state the restriction.
+
+**Working choice.** The list is complete: only the instructions it names count. Any instruction at a lower address whose operand names the instruction counts as the earlier branch, whether or not a path reaches it, a conditional branch, a switch and a leave included.
+
+**Other readings.**
+
+- leave and rethrow are unconditional transfers too, and the instruction after one is bound. *Effect: it rejects something the working choice accepts.*
+- A leave is no branch, so an earlier leave does not count. It empties the stack, and so says nothing of a stack that is not empty. *Effect: it rejects something the working choice accepts.*
+- The earlier branch counts only if a path reaches it. *Effect: it rejects something the working choice accepts.*
+
+**Ruling.** None yet.
+
+**Clauses.** [`method-flow.emptyAfterTransfer`](judgments/method-flow.md#method-flow.emptyAfterTransfer)
+
+**Shared definitions.** [`Method.Flow.EmptyAfterTransfer`](definitions.md#Codicil.Method.Flow.EmptyAfterTransfer)
+
+## F-324
+
+**Kind.** conflict
+
+**About.** §I.12.3.2.1, paragraph 2, sentence 2 (“The type state of the stack (the stack depth and types of each element on the stack) at any given point in a program shall be identical for all possible control flow paths.”); §I.12.3.2.1, paragraph 3 (“the CLI only requires that values be one of”) and its list, in which int64, int32 and native int stand apart; §I.12.4, restriction 4 (“Regardless of the control flow that allows execution to arrive there, each slot on the stack shall have the same data type at any given point within the method body.”); §III.1.8.1.3, paragraphs 1 and 2 (“if S := T then U=S”; “If the merge fails, the verification algorithm shall fail.”); §I.8.7.3, rule 4 (“T has intermediate type native int and U has intermediate type int32, or vice-versa.”); §III.1.8, the paragraph beginning “Correct CIL contains a verifiable subset” (“Verification tracks the types of values in much finer detail than is required for the basic functioning of the CLI”)
+
+Where two paths meet, §I.12.3.2.1 asks that the type state of the stack be identical, and restriction 4 of §I.12.4 that each slot have the same data type. §III.1.8.1.3 merges two stack states whose slot types differ, and says only that if the merge fails the verification algorithm fails. What is asked where paths meet, and what does a failure make the method? The two authors answered differently. They agree that a difference of depth makes the method invalid (finding F-306).
+
+**Working choice.** Author 2's. The passages of Partition I speak of the kinds of value that the CLI tracks: int32, int64, native int, F, a managed pointer, an object reference, or a value of one value type; a typed reference and an unboxed value of one generic parameter are kinds of their own too (finding F-129). Slot by slot the two stacks have the same kinds, or the method is invalid. The slots also merge as §III.1.8.1.3 says, or the method is unverifiable, since it is the verification algorithm that fails. So an int32 that meets a native int is invalid, although the merge would join the two; an int32 that meets an int64 is invalid; and two unrelated interfaces, which have one kind, are unverifiable. The kind is that of the intermediate type, so that no two slots differ only in the storage form of one kind.
+
+**Other readings.**
+
+- Author 1's: depth alone is a condition of validity, and the slots are asked only to merge. The passages of Partition I say for the kinds of value what §III.1.8.1.3 makes exact for verification. An int32 may then meet a native int, and what is kept is whichever arrived first. Slots of two kinds that do not merge, such as an int32 and an int64, are then unverifiable and not invalid. *Effect: it accepts something the working choice rejects.*
+- §I.12.3.2.1 to the letter: the two slots have the same type, and a merge that changes a type is not allowed. Two classes with a common base class may then not meet. *Effect: it rejects something the working choice accepts.*
+- A failure of the merge makes the method invalid too, by restriction 4. *Effect: it changes only the verdict of a rejection (invalid or unverifiable).*
+
+**Ruling.** None yet.
+
+**Clauses.** [`method-flow.sameKinds`](judgments/method-flow.md#method-flow.sameKinds), [`method-flow.merge`](judgments/method-flow.md#method-flow.merge)
+
+**Shared definitions.** [`Method.Flow.SlotKindOf`](definitions.md#Codicil.Method.Flow.SlotKindOf)
+
+## F-325
+
+**Kind.** ambiguous
+
+**About.** §I.12.3.2.1, paragraph 3, the list of what the evaluation stack holds; §III.1.1, the list of basic CLI types (“without distinction as to the type pointed to”); §II.14.5, the note, informative (“The preferred usage, however, is unsigned native int, which works on both 32- and 64-bit architectures.”); §III.1.8.1.2.1, the informative table, row “Method pointer”
+
+Which kind has a method pointer, where the kinds of two slots that meet are compared? The list of what the evaluation stack holds names no method pointer. Finding F-121 asks the same of the operand of an instruction, and answers that a method pointer is none of the six types that the operand tables are for. That answer says what an instruction may do with the value, and not whether two such values may meet. Author 2 raised this. The question does not arise in author 1's draft.
+
+**Working choice.** Author 2's: the kind of a native int, whatever its signature. Two method pointers whose signatures do not merge, and a method pointer and a native int, then make the method unverifiable and not invalid. An unboxed value of a generic parameter has a kind of its own, one for each parameter, by the working choice of finding F-129.
+
+**Other readings.**
+
+- Each method signature is a kind of its own. Two method pointers whose signatures differ but merge are then invalid, and so are the pairs that the working choice makes unverifiable. *Effect: it rejects something the working choice accepts.*
+- A method pointer has a kind of its own, one for all signatures: a method pointer that meets a native int is invalid and not unverifiable. *Effect: it changes only the verdict of a rejection (invalid or unverifiable).*
+
+**Ruling.** None yet.
+
+**Clauses.** [`method-flow.sameKinds`](judgments/method-flow.md#method-flow.sameKinds)
+
+**Shared definitions.** [`Method.Flow.SlotKindOf`](definitions.md#Codicil.Method.Flow.SlotKindOf)
+
+## F-326
+
+**Kind.** silent
+
+**About.** §III.1.8.1.1, the list of the ways the algorithm terminates, items 2 and 3 (“Unsuccessfully when it is not possible to compute a valid stack state for a particular CIL instruction.”; “Unsuccessfully when additional tests specified in this clause fail.”)
+
+Where control arrives again at an instruction, the open component of the frame kept there is combined with the one that arrives (`Carry.combine`). What the component holds is not settled here, and so neither is what the text says of it. What does a failure to combine make the method? Both authors raised this and answered alike.
+
+**Working choice.** Unverifiable: the verification algorithm terminates unsuccessfully, as it does when no valid stack state can be computed.
+
+**Other readings.**
+
+- Invalid, for a component whose condition the text states as one of correct CIL. *Effect: it changes only the verdict of a rejection (invalid or unverifiable).*
+
+**Ruling.** None yet.
+
+**Clauses.** [`method-flow.combine`](judgments/method-flow.md#method-flow.combine)
+
+## F-327
+
+**Kind.** silent
+
+**About.** §III.1.8.1.3, paragraph 1 (“stored to replace the existing stack state for the CIL instruction”); §III.1.8.1.1, the paragraph beginning “The verification algorithm shall simulate all possible control flow paths” (“ensure that a valid stack state exists for every reachable CIL instruction”); §III.1.8.1.1, the list of the ways the algorithm terminates, item 1 (“Successfully, when all control paths have been simulated.”)
+
+Control arrives again at an instruction that has been checked, and the merge replaces the stored state with a different one. Is the instruction checked again with the new state, and are its arrivals made again? The text says that the merge is stored, and not what follows from it. Both authors raised this and answered alike.
+
+**Working choice.** Yes: the instruction is checked again with the frame that is now kept, and the arrivals it then causes are made, until no kept frame changes. Otherwise a use that is allowed for the first type to arrive, and not for the type then kept, would pass. Neither author claims that following a method always ends.
+
+**Other readings.**
+
+- No: an instruction is checked once, with the first state that reaches it, and a later merge changes only what is stored. *Effect: it accepts something the working choice rejects.*
+
+**Ruling.** None yet.
+
+**Clauses.** None yet. No clause cites this finding. It is about how the four trees are put together to follow a method, and the judgment that puts them together is not written yet.
+
+## F-328
+
+**Kind.** a law that does not hold
+
+**About.** §III.1.8.1.1, the paragraph beginning “The verification algorithm shall simulate all possible control flow paths” (“ensure that a valid stack state exists for every reachable CIL instruction”); §III.1.8.1.3, paragraph 2, rules 1 to 4; §III.1.8.1, paragraph 2 (“The algorithm specified here creates a minimum level for all compliant implementations of the CLI”)
+
+In which order are the paths followed, and does the order matter? The text names none. It would not matter if the merge gave one result for every order in which three states arrive. That law fails, by rules 3 and 4 of the merge. The order can decide whether the merge succeeds (`Codicil.Method.Orders.order_decides_success`), and, where every order succeeds, which state is stored (`Codicil.Method.Orders.order_decides_result`), and so whether a later use of it is accepted. It decides neither for class types, under the conditions of `Codicil.Method.classes_orders_agree`. That the kinds of two slots that meet must be the same (finding F-324) does not remove the question: the types of those counterexamples are all object references, which have one kind. Both authors raised this and answered alike.
+
+**Working choice.** A method is accepted only if following it succeeds in every order in which its arrivals can be taken. The algorithm sets a minimum that every implementation accepts, whichever order it follows.
+
+**Other readings.**
+
+- A method is accepted if following it succeeds in some order. *Effect: it accepts something the working choice rejects.*
+- A method is accepted if a state can be given to each instruction that control reaches such that every arrival leaves the states as they are, whatever the algorithm does: “ensure that a valid stack state exists for every reachable CIL instruction”. This accepts more where an arrival that brings what is already kept changes nothing. That holds of the stack. Of the open component of a frame it is a condition on what a later judgment defines: if a component did not combine with itself, a method could be followed in every order and have no such states. *Effect: it accepts something the working choice rejects.*
+- The order is a fixed one, such as the lowest address first. The text gives none. *Effect: it accepts something the working choice rejects.*
+
+**Ruling.** None yet.
+
+**Clauses.** None yet. No clause cites this finding. It is about how the four trees are put together to follow a method, and the judgment that puts them together is not written yet.
 

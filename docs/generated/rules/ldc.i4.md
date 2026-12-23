@@ -18,7 +18,7 @@ One row for each clause of the rule (a clause is one named condition or step), i
 | <a id="ldcI4.verifiable"></a>`ldcI4.verifiable` | note | records what is accepted |  | the instruction is always verifiable | §III.3.40, Verifiability ("The ldc instruction is always verifiable.") ([§III.3.40](../by-section.md#III.3.40)) | the text | `.note Clause.verifiable <\|` |
 | <a id="ldcI4.result"></a>`ldcI4.result` | done | defines the result |  | int32 is pushed, and control falls through | §III.3.40, the table of forms, the rows of the ldc.i4 forms, printed page 365 ([§III.3.40](../by-section.md#III.3.40))<br>§III.3.40, Stack Transition ([§III.3.40](../by-section.md#III.3.40))<br>§III.3.40, Description, paragraph 1, sentence 3 ("All short encodings push 4-byte integers on the stack.") ([§III.3.40](../by-section.md#III.3.40))<br>§III.1.8.1.1, the paragraph beginning "The verification algorithm shall simulate all possible control flow paths", sentence 2 ([§III.1.8.1.1](../by-section.md#III.1.8.1.1))<br>§III.1.8.1.1, the paragraph beginning "With the exception of the unconditional branch instructions", sentence 1 ([§III.1.8.1.1](../by-section.md#III.1.8.1.1)) | the text | `.done Clause.result (.fallThrough (s.push (.integer .w32 false)))` |
 
-The limit on the depth of the stack (§III.1.7.4) is not a clause of this rule. It belongs to the judgment on a whole method, which is not yet written.
+The limit on the depth of the stack (§III.1.7.4) is not a clause of this rule. The judgment on a whole method states it, in its clause [`method-flow.maxStack`](../judgments/method-flow.md#method-flow.maxStack).
 
 ## The rule as written
 

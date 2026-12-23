@@ -29,10 +29,9 @@ reading changes a store: F-030, F-031, F-036 to F-038, F-040, F-041, F-043 to F-
 F-049 and F-051. The clauses that say what `ldarg`, `ldarga`, `ldloc` and `ldloca` push cite F-011
 and F-037. The clause that tests delegate-assignable-to cites F-052. Rules that ask whether a
 type has a boxed form cite F-033. A rule for an instruction that can push a
-controlled-mutability managed pointer cites F-032, for the type pushed. The other nine
-findings are cited by no clause, and the `pending` text of each says why
-(`findings_pending` lists them). F-028, F-029, F-034 and F-035 are about the
-merge, which no rule uses yet. F-039, F-042, F-048 and F-050 have readings that change no
+controlled-mutability managed pointer cites F-032, for the type pushed. A finding that no
+clause cites says why in its `pending` text (`findings_pending` lists them). F-028, F-029,
+F-034 and F-035 are about the merge. F-042, F-048 and F-050 have readings that change no
 outcome of the rules written so far, on any input that a valid program can supply. The
 `pending` text of each gives the argument, for the loads and stores, for the arithmetic,
 comparison and conversion instructions, for the instructions on objects, fields, arrays and
@@ -83,8 +82,8 @@ inductive FindingId where
   | covariantReturnRule
   deriving DecidableEq, Repr
 
-private def unused : Option String := some "No clause cites this finding yet. It is about \
-  the merge of stack states, which no rule uses yet."
+private def unused : Option String := some "No clause cites this finding. It is about the \
+  merge of stack states, and the effect of its other reading is not established."
 
 def FindingId.info : FindingId → Finding
   | .closestSupertype =>
@@ -115,8 +114,7 @@ def FindingId.info : FindingId → Finding
         , { reading := "Any minimal common supertype, where there are several: the merge is then \
               not a function. Neither author takes it. It can give an interface or a class, \
               and so accepts some later uses and rejects others."
-            effect := .rejectsMore } ]
-      pending := unused }
+            effect := .rejectsMore } ] }
   | .boxedParamObjectType =>
     { number := 29
       kind := .ambiguous
@@ -405,8 +403,7 @@ def FindingId.info : FindingId → Finding
               for stacks (`mergeLeast_isLUB`, `stackMergeLeast_isLUB`): Left and Right merge to \
               Shared (`Siblings.mergedLeast`). The effect is that of finding F-028's first other \
               reading."
-            effect := .rejectsMore } ]
-      pending := unused }
+            effect := .rejectsMore } ] }
   | .mergeNotComplete =>
     { number := 35
       kind := .failedLaw
@@ -424,8 +421,7 @@ def FindingId.info : FindingId → Finding
       alternatives :=
         [ { reading := "Interface types count as object types in rule 3: under author 1's \
               reading of finding F-028 the counterexample then merges, to I0."
-            effect := .acceptsMore } ]
-      pending := unused }
+            effect := .acceptsMore } ] }
   | .referenceTypes =>
     { number := 36
       kind := .conflict
@@ -520,20 +516,7 @@ def FindingId.info : FindingId → Finding
             effect := .acceptsMore }
         , { reading := "Rules 4 and 5 are unusable, the term being undefined; the merge of the \
               last paragraph of §III.1.8.1.3 still holds by its own sentence."
-            effect := .rejectsMore } ]
-      pending := some "No clause cites this finding. Rules 4 and 5 lead only to a controlled-mutability \
-        pointer, and such a pointer is verifier-assignable-to nothing but such pointers. No \
-        argument or local variable has such a type (the note after the rules of \
-        §III.1.8.1.2.3), so no store depends on how the two rules are read. The same argument \
-        serves for the other rules written so far. How the two rules are read matters only where \
-        a value is compared with a type that is itself a controlled-mutability pointer. The \
-        type that a value is compared with is that of a location, or is one that a signature, a \
-        token or a declaration gives or that the standard names. None of these is a \
-        controlled-mutability pointer. That holds for the arithmetic, \
-        comparison and conversion instructions, for the instructions on objects, fields, arrays \
-        and addresses, for the branches and the other transfers of control, and for the calls. \
-        It is argued, and not proved in the library. The effects given are those on the \
-        relation." }
+            effect := .rejectsMore } ] }
   | .constraintVariable =>
     { number := 40
       kind := .ambiguous
@@ -1019,14 +1002,12 @@ theorem findings_numbered :
 /-- Every finding gives at least one other reading. -/
 theorem findings_have_readings : findingsHaveReadings FindingId = true := by decide
 
-/-- The findings that say why no clause cites them. A clause cites each of the other
-seventeen; `findings_cited_or_pending` in `Codicil/Registry.lean` checks
-that. -/
+/-- The findings that say why no clause cites them. A clause cites each of the
+others; `findings_cited_or_pending` in `Codicil/Registry.lean` checks that. -/
 theorem findings_pending :
     (FindingId.all.filter fun f => (FindingId.info f).pending.isSome)
-      = [ .closestSupertype, .boxedParamObjectType
-        , .mergeNotLeast, .mergeNotComplete, .pointerElementAssignable, .floatStackType
-        , .transientDomains, .builtinEnumeration, .covariantReturnRule ] := by
+      = [ .boxedParamObjectType, .floatStackType, .transientDomains, .builtinEnumeration
+        , .covariantReturnRule ] := by
   decide
 
 end Codicil.Types

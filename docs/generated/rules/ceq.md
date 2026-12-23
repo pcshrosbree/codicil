@@ -23,7 +23,7 @@ One row for each clause of the rule (a clause is one named condition or step), i
 | <a id="ceq.verifiable"></a>`ceq.verifiable` | test | condition; **unverifiable** if it fails | `ceq.pop`, `ceq.operands`, `ceq.table` | that box of Table III.4 is not shaded | §III.1.5, the paragraph before Table III.4 ("Shaded boxes boxes indicate a CIL instruction that is not verifiable.") and Table III.4, printed pages 302-303 ([§III.1.5](../by-section.md#III.1.5))<br>§III.3.21, Verifiability ("There are no additional verification requirements.") ([§III.3.21](../by-section.md#III.3.21))<br>Finding [F-128](../by-finding.md#f-128) | a working choice under an open finding | `.test Clause.verifiable (box.shaded = false) <\|` |
 | <a id="ceq.result"></a>`ceq.result` | done | defines the result | `ceq.pop`, `ceq.operands`, `ceq.table` | value1 and value2 are popped, int32 is pushed, and control falls through<br>**Left out.** The value computed, 1 or 0. "For floating-point numbers, ceq will return 0 if the numbers are unordered (either or both are NaN). The infinite values are equal to themselves." (§III.3.21, Description) If the state marked the stack slots that hold an uninitialized this, the marks of the operands would go with them, the value pushed would have none, and the marks beneath would stay. | §III.3.21, Stack Transition ([§III.3.21](../by-section.md#III.3.21))<br>§III.3.21, Description, paragraph 1 ("then 1 (of type int32) is pushed on the stack. Otherwise, 0 (of type int32) is pushed on the stack.") ([§III.3.21](../by-section.md#III.3.21))<br>§I.8.7, Definitions, "The intermediate type of a type T", rule 1 ([§I.8.7](../by-section.md#I.8.7))<br>§III.1.8.1.1, the paragraph beginning "With the exception of the unconditional branch instructions", sentence 1 ([§III.1.8.1.1](../by-section.md#III.1.8.1.1)) | the text | `.done Clause.result (.fallThrough (s.withStack (int32 :: rest)))` |
 
-The limit on the depth of the stack (§III.1.7.4) is not a clause of this rule. It belongs to the judgment on a whole method, which is not yet written.
+The limit on the depth of the stack (§III.1.7.4) is not a clause of this rule. The judgment on a whole method states it, in its clause [`method-flow.maxStack`](../judgments/method-flow.md#method-flow.maxStack).
 
 ## The rule as written
 
@@ -51,7 +51,7 @@ Found by following the rule's own references: [`LoadsStores.controlled`](../defi
 
 Points raised against this rule that are not settled. Each is to be taken up when the rule is drafted again.
 
-- Whether an uninitialized this may be used here is not settled (finding F-120). The working choice follows the words "No operations can be performed" of §III.1.8.1.4. The state carries no mark for such a value: the rule takes the mark as an input, which the judgment on a whole method, not written yet, is to supply.
+- Whether an uninitialized this may be used here is not settled (finding F-120). The working choice follows the words "No operations can be performed" of §III.1.8.1.4. The state carries no mark for such a value: the rule takes the mark as an input, which a later judgment on a whole method is to supply.
 - Whether a method pointer may be an operand here is not settled (finding F-121). The rule makes the instruction invalid; another reading takes the pointer as a native int.
 
 ## Findings

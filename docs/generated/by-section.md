@@ -2,7 +2,7 @@
 
 > Generated from the Lean source by `scripts/docs.sh`. Do not edit.
 
-Each section that a family, a group of shared clauses or a shared definition cites, with what cites it, the headings of the [augments document](augments.md) that amend it, a section within it or a section containing it, and the note that says why an amendment is not cited. In **Cited by**, a name such as `call` is a family, the forms of an instruction that one rule covers; `prefixes` and `calls` are groups of shared clauses; a name that begins `Codicil.` is a shared definition, listed on [the definitions page](definitions.md). Each note under a heading begins with the family, group or definition it is about. Where a heading has no note for a name under **Cited by**, that name cites the heading itself. The findings the notes name are listed in [the index by finding](by-finding.md).
+Each section that a family, a group of shared clauses, a judgment on a whole method or a shared definition cites, with what cites it, the headings of the [augments document](augments.md) that amend it, a section within it or a section containing it, and the note that says why an amendment is not cited. In **Cited by**, a name such as `call` is a family, the forms of an instruction that one rule covers; `prefixes` and `calls` are groups of shared clauses; `method-flow` is the [judgment on a whole method](judgments/method-flow.md); a name that begins `Codicil.` is a shared definition, listed on [the definitions page](definitions.md). Each note under a heading begins with the family, group, judgment or definition it is about. Where a heading has no note for a name under **Cited by**, that name cites the heading itself. The findings the notes name are listed in [the index by finding](by-finding.md).
 
 <a id="I.4.2"></a>
 
@@ -100,13 +100,14 @@ Cited by: ldarg, ldarga, starg, calls, Codicil.Calls.ThisSig.
 
 ## §I.8.7
 
-Cited by: ldloc, ldloca, ldarg, ldarga, add, sub, mul, and, or, xor, shl, ceq, conv, initobj, ldflda, ldsfld, stfld, ldobj, newarr, stelem, brfalse, brtrue, beq, bge, bge.un, bgt, bgt.un, ble, ble.un, blt, blt.un, bne.un, switch, throw, endfilter, ldind, Codicil.Numeric.KindOf, Codicil.Types.Ty, Codicil.Types.ArityOk, Codicil.Types.Reading, Codicil.Types.Underlying, Codicil.Types.Reduced, Codicil.Types.Pointee, Codicil.Types.Verification, Codicil.Types.Intermediate, Codicil.Types.DirectBase, Codicil.Types.Interfaces, Codicil.Types.Reference, Codicil.Types.Compatible, Codicil.Types.Assignable, Codicil.Types.Verifier, Codicil.Types.Closest, Codicil.Types.verifier_refl, Codicil.Types.unmanaged_loaded_as, Codicil.Types.unmanaged_byref_verification, Codicil.Types.verifier_working_of_other, Codicil.Types.controlled_assignable_differs, Codicil.Types.Vectors.array_not_least.
+Cited by: ldloc, ldloca, ldarg, ldarga, add, sub, mul, and, or, xor, shl, ceq, conv, initobj, ldflda, ldsfld, stfld, ldobj, newarr, stelem, brfalse, brtrue, beq, bge, bge.un, bgt, bgt.un, ble, ble.un, blt, blt.un, bne.un, switch, throw, endfilter, ldind, Codicil.Numeric.KindOf, Codicil.Types.Ty, Codicil.Types.ArityOk, Codicil.Types.Reading, Codicil.Types.Underlying, Codicil.Types.Reduced, Codicil.Types.Pointee, Codicil.Types.Verification, Codicil.Types.Intermediate, Codicil.Types.DirectBase, Codicil.Types.Interfaces, Codicil.Types.Reference, Codicil.Types.Compatible, Codicil.Types.Assignable, Codicil.Types.Verifier, Codicil.Types.Closest, Codicil.Types.verifier_refl, Codicil.Types.unmanaged_loaded_as, Codicil.Types.unmanaged_byref_verification, Codicil.Types.verifier_working_of_other, Codicil.Types.controlled_assignable_differs, Codicil.Types.Vectors.array_not_least, Codicil.Method.Flow.SlotKindOf.
 
 - Augments, line 892, Covariant Return Types, “I.8.7.1 Assignment compatibility for signature types”.
   - ldloc, ldloca, ldarg, ldarga: The text under this heading adds a relation, covariant-return-compatible-with, that governs the overriding of methods. The rule cites the definitions of the verification type and the intermediate type, which the text leaves as they are.
   - add, sub, mul, and, or, xor, shl, ceq, conv, brfalse, brtrue, beq, bge, bge.un, bgt, bgt.un, ble, ble.un, blt, blt.un, bne.un, switch, throw, endfilter, Codicil.Numeric.KindOf: The text under this heading adds a relation, covariant-return-compatible-with, that governs the overriding of methods. The definitions of the underlying type, the intermediate type and a reference type, which are what is cited here, stay as they are.
   - initobj, ldflda, ldsfld, stfld, ldobj, newarr, stelem, ldind: The text under this heading adds a relation, covariant-return-compatible-with, that governs the overriding of methods. The definitions of §I.8.7 and the relations of §I.8.7.1 that are cited here stay as they are.
   - Codicil.Types.Ty, Codicil.Types.ArityOk, Codicil.Types.Reading, Codicil.Types.Underlying, Codicil.Types.Reduced, Codicil.Types.Pointee, Codicil.Types.Verification, Codicil.Types.Intermediate, Codicil.Types.DirectBase, Codicil.Types.Interfaces, Codicil.Types.Reference, Codicil.Types.Assignable, Codicil.Types.Verifier, Codicil.Types.Closest, Codicil.Types.verifier_refl, Codicil.Types.unmanaged_loaded_as, Codicil.Types.unmanaged_byref_verification, Codicil.Types.verifier_working_of_other, Codicil.Types.controlled_assignable_differs, Codicil.Types.Vectors.array_not_least: The text under this heading adds a relation, covariant-return-compatible-with, that governs the overriding of methods. It changes no rule of the relations of §I.8.7.1, and no definition under `Codicil/Types/` uses the new relation, which the library does not define.
+  - Codicil.Method.Flow.SlotKindOf: The text under this heading adds a relation, covariant-return-compatible-with, that governs the overriding of methods. The definition of the intermediate type, which is what is cited here, stays as it is.
 - Augments, line 955, Function Pointer Type Identity, “I.8.7 Assignment compatibility”.
   - ldloc, ldloca, ldarg, ldarga: The text under this heading changes which part of a calling convention belongs to a function pointer type. It does not change the definitions of the verification type and the intermediate type, which the rule cites.
   - add, sub, mul, and, or, xor, shl, ceq, conv, brfalse, brtrue, beq, bge, bge.un, bgt, bgt.un, ble, ble.un, blt, blt.un, bne.un, switch, throw, endfilter, Codicil.Numeric.KindOf: The text under this heading changes which part of a calling convention belongs to a function pointer type. It does not change the definitions of the underlying type, the intermediate type and a reference type, which are what is cited here.
@@ -173,13 +174,14 @@ Cited by: ldflda, ldsfld, stfld.
 
 ## §I.8.9
 
-Cited by: Codicil.Numeric.KindOf, Codicil.Types.ValueType, Codicil.Types.ObjectType.
+Cited by: method-flow, Codicil.Numeric.KindOf, Codicil.Types.ValueType, Codicil.Types.ObjectType, Codicil.Method.Flow.CatchTypesSuit.
 
 - Augments, line 434, Default Interface Methods, “Proposed specification change”.
-  - Codicil.Numeric.KindOf: For §I.8.9.5 the text changes when a type initializer runs. It does not bear on which types are object types.
+  - method-flow: In §III.2.1 the text under this heading extends the paragraph on the boxing that the constrained. prefix does, and for §I.8.9.5 it changes when a type initializer runs. What is cited here is the opening paragraph of §III.2, on branches to what follows a prefix, and the note of §I.8.9 on which types are object types, both of which the text leaves as they are.
+  - Codicil.Numeric.KindOf, Codicil.Method.Flow.CatchTypesSuit: For §I.8.9.5 the text changes when a type initializer runs. It does not bear on which types are object types.
   - Codicil.Types.ValueType, Codicil.Types.ObjectType: For §I.8.9.5 the text changes when a type initializer runs. It does not bear on which types are value types or object types.
 - Augments, line 1022, Ref Fields, “I.8.9.2”.
-  - Codicil.Numeric.KindOf: The text under this heading adds that an unmanaged pointer type cannot point to a managed pointer. It does not bear on which types are object types.
+  - method-flow, Codicil.Numeric.KindOf, Codicil.Method.Flow.CatchTypesSuit: The text under this heading adds that an unmanaged pointer type cannot point to a managed pointer. It does not bear on which types are object types.
   - Codicil.Types.ValueType, Codicil.Types.ObjectType: The text under this heading adds that an unmanaged pointer type cannot point to a managed pointer. It does not bear on which types are value types or object types.
 
 <a id="I.8.9.1"></a>
@@ -287,7 +289,7 @@ Cited by: ldloc, stloc.
 
 ## §I.12.3.2.1
 
-Cited by: add, sub, mul, and, or, xor, shl, ceq, conv, brfalse, brtrue, beq, bge, bge.un, bgt, bgt.un, ble, ble.un, blt, blt.un, bne.un, switch, throw, endfilter, Codicil.Numeric.KindOf, Codicil.Types.Verification.
+Cited by: add, sub, mul, and, or, xor, shl, ceq, conv, brfalse, brtrue, beq, bge, bge.un, bgt, bgt.un, ble, ble.un, blt, blt.un, bne.un, switch, throw, endfilter, method-flow, Codicil.Numeric.KindOf, Codicil.Types.Verification, Codicil.Method.Flow.SlotKindOf.
 
 - Augments, line 1163, Transient pointers, “Transient pointers”.
 
@@ -309,14 +311,21 @@ Cited by: ldarg, ldarga, starg.
 
 ## §I.12.4
 
-Cited by: ret, Codicil.Exceptions.NoFallThroughIntoFilterOrHandler, Codicil.Exceptions.BranchTarget2, Codicil.Exceptions.LeaveTarget1.
+Cited by: ret, method-flow, Codicil.Exceptions.NoFallThroughIntoFilterOrHandler, Codicil.Exceptions.BranchTarget2, Codicil.Exceptions.LeaveTarget1, Codicil.Method.Flow.EndsPath, Codicil.Method.Flow.EmptyAfterTransfer, Codicil.Method.Flow.SlotKindOf.
+
+
+<a id="I.12.4.1"></a>
+
+## §I.12.4.1
+
+Cited by: method-flow.
 
 
 <a id="I.12.4.1.2"></a>
 
 ## §I.12.4.1.2
 
-Cited by: callvirt.
+Cited by: callvirt, Codicil.Method.Flow.FallClassOf.
 
 
 <a id="I.12.4.1.4"></a>
@@ -344,28 +353,42 @@ Cited by: stloc, starg, calls.
 
 ## §I.12.4.2
 
-Cited by: Codicil.Exceptions.HandlerKind, Codicil.Exceptions.Table.
+Cited by: method-flow, Codicil.Exceptions.HandlerKind, Codicil.Exceptions.Table, Codicil.Method.Flow.CatchTypesSuit, Codicil.Method.Flow.CaughtAs.
+
+
+<a id="I.12.4.2.1"></a>
+
+## §I.12.4.2.1
+
+Cited by: method-flow.
 
 
 <a id="I.12.4.2.5"></a>
 
 ## §I.12.4.2.5
 
-Cited by: Codicil.Exceptions.HandlerKind, Codicil.Exceptions.Table, Codicil.Exceptions.InnerTryBlocksFirst, Codicil.Exceptions.WellFormed.
+Cited by: method-flow, Codicil.Exceptions.HandlerKind, Codicil.Exceptions.Table, Codicil.Exceptions.InnerTryBlocksFirst, Codicil.Exceptions.WellFormed, Codicil.Method.Flow.CaughtAs, Codicil.Method.Flow.ExceptionArrival.
+
+
+<a id="I.12.4.2.6"></a>
+
+## §I.12.4.2.6
+
+Cited by: method-flow, Codicil.Method.Flow.FinallyArrival.
 
 
 <a id="I.12.4.2.7"></a>
 
 ## §I.12.4.2.7
 
-Cited by: Codicil.Exceptions.HandlerKind, Codicil.Exceptions.Entry, Codicil.Exceptions.Table, Codicil.Exceptions.Region, Codicil.Exceptions.Within, Codicil.Exceptions.Overlap, Codicil.Exceptions.Entry.tryRegion, Codicil.Exceptions.BlockKind, Codicil.Exceptions.Block.associatedProtected, Codicil.Exceptions.IsFirstInstruction, Codicil.Exceptions.BeginsOnInstruction, Codicil.Exceptions.EndsOnBoundary, Codicil.Exceptions.NonEmpty, Codicil.Exceptions.FilterPrecedesHandler, Codicil.Exceptions.FilterEndsWithEndfilter, Codicil.Exceptions.RegionsOfEntryDisjoint, Codicil.Exceptions.NestsWithin, Codicil.Exceptions.InnerTryBlocksFirst, Codicil.Exceptions.WellFormed.
+Cited by: method-flow, Codicil.Exceptions.HandlerKind, Codicil.Exceptions.Entry, Codicil.Exceptions.Table, Codicil.Exceptions.Region, Codicil.Exceptions.Within, Codicil.Exceptions.Overlap, Codicil.Exceptions.Entry.tryRegion, Codicil.Exceptions.BlockKind, Codicil.Exceptions.Block.associatedProtected, Codicil.Exceptions.IsFirstInstruction, Codicil.Exceptions.BeginsOnInstruction, Codicil.Exceptions.EndsOnBoundary, Codicil.Exceptions.NonEmpty, Codicil.Exceptions.FilterPrecedesHandler, Codicil.Exceptions.FilterEndsWithEndfilter, Codicil.Exceptions.RegionsOfEntryDisjoint, Codicil.Exceptions.NestsWithin, Codicil.Exceptions.InnerTryBlocksFirst, Codicil.Exceptions.WellFormed, Codicil.Method.Flow.Completes, Codicil.Method.Flow.FilteredArrival.
 
 
 <a id="I.12.4.2.8.1"></a>
 
 ## §I.12.4.2.8.1
 
-Cited by: br, ret, throw, rethrow, endfilter, endfinally, leave, Codicil.Exceptions.FallThroughClass, Codicil.Exceptions.NoFilterOrHandlerAtMethodStart, Codicil.Exceptions.NoFallThroughIntoFilterOrHandler, Codicil.Exceptions.FallThroughEntryStackEmpty, Codicil.Exceptions.NoFallThroughExit, Codicil.Exceptions.FallThroughAllowed, Codicil.Branches.exits.
+Cited by: br, ret, throw, rethrow, endfilter, endfinally, leave, method-flow, Codicil.Exceptions.FallThroughClass, Codicil.Exceptions.NoFilterOrHandlerAtMethodStart, Codicil.Exceptions.NoFallThroughIntoFilterOrHandler, Codicil.Exceptions.FallThroughEntryStackEmpty, Codicil.Exceptions.NoFallThroughExit, Codicil.Exceptions.FallThroughAllowed, Codicil.Branches.exits, Codicil.Method.Flow.FallClassOf, Codicil.Method.Flow.FallsIntoTryEmpty.
 
 
 <a id="I.12.4.2.8.2"></a>
@@ -393,7 +416,7 @@ Cited by: rethrow, Codicil.Exceptions.RethrowSource, Codicil.Exceptions.RethrowA
 
 ## §I.12.4.2.8.2.3
 
-Cited by: ret, calls, Codicil.Exceptions.Encloses, Codicil.Exceptions.RetSource, Codicil.Exceptions.TailCallSource.
+Cited by: ret, calls, method-flow, Codicil.Exceptions.Encloses, Codicil.Exceptions.RetSource, Codicil.Exceptions.TailCallSource.
 
 
 <a id="I.12.4.2.8.2.4"></a>
@@ -407,21 +430,21 @@ Cited by: Codicil.Exceptions.JmpSource.
 
 ## §I.12.4.2.8.2.5
 
-Cited by: endfilter, Codicil.Exceptions.InnermostEnclosing, Codicil.Exceptions.EndfilterSource.
+Cited by: endfilter, method-flow, Codicil.Exceptions.InnermostEnclosing, Codicil.Exceptions.EndfilterSource.
 
 
 <a id="I.12.4.2.8.2.6"></a>
 
 ## §I.12.4.2.8.2.6
 
-Cited by: endfinally, Codicil.Exceptions.InnermostEnclosing, Codicil.Exceptions.EndfinallySource, Codicil.Exceptions.HandlerEndsNormally.
+Cited by: endfinally, method-flow, Codicil.Exceptions.InnermostEnclosing, Codicil.Exceptions.EndfinallySource, Codicil.Exceptions.HandlerEndsNormally, Codicil.Method.Flow.Completes.
 
 
 <a id="I.12.4.2.8.2.7"></a>
 
 ## §I.12.4.2.8.2.7
 
-Cited by: br, brfalse, brtrue, beq, bge, bge.un, bgt, bgt.un, ble, ble.un, blt, blt.un, bne.un, switch, Codicil.Exceptions.IsFirstInstruction, Codicil.Exceptions.FallThroughAllowed, Codicil.Exceptions.BranchSource, Codicil.Exceptions.BranchTarget1, Codicil.Exceptions.BranchTarget2, Codicil.Exceptions.BranchAllowed.
+Cited by: br, brfalse, brtrue, beq, bge, bge.un, bgt, bgt.un, ble, ble.un, blt, blt.un, bne.un, switch, method-flow, Codicil.Exceptions.IsFirstInstruction, Codicil.Exceptions.FallThroughAllowed, Codicil.Exceptions.BranchSource, Codicil.Exceptions.BranchTarget1, Codicil.Exceptions.BranchTarget2, Codicil.Exceptions.BranchAllowed.
 
 
 <a id="I.12.4.2.8.2.8"></a>
@@ -585,7 +608,7 @@ Cited by: initobj, ldflda, ldsfld, stfld, stind.
 
 ## §II.19
 
-Cited by: Codicil.Exceptions.Table, Codicil.Exceptions.InnermostEnclosing, Codicil.Exceptions.Block.associatedProtected, Codicil.Exceptions.HandlerStartsDistinct, Codicil.Exceptions.WellFormed.
+Cited by: method-flow, Codicil.Exceptions.Table, Codicil.Exceptions.InnermostEnclosing, Codicil.Exceptions.Block.associatedProtected, Codicil.Exceptions.HandlerStartsDistinct, Codicil.Exceptions.WellFormed, Codicil.Method.Flow.ExceptionArrival.
 
 
 <a id="II.19.1"></a>
@@ -606,28 +629,28 @@ Cited by: Codicil.Exceptions.Region.
 
 ## §II.19.3
 
-Cited by: Codicil.Exceptions.HandlerKind.
+Cited by: method-flow, Codicil.Exceptions.HandlerKind, Codicil.Method.Flow.CatchTokensNamed, Codicil.Method.Flow.CaughtAs.
 
 
 <a id="II.19.4"></a>
 
 ## §II.19.4
 
-Cited by: Codicil.Exceptions.HandlerKind, Codicil.Exceptions.Entry.tryRegion, Codicil.Exceptions.FilterPrecedesHandler.
+Cited by: method-flow, Codicil.Exceptions.HandlerKind, Codicil.Exceptions.Entry.tryRegion, Codicil.Exceptions.FilterPrecedesHandler.
 
 
 <a id="II.19.5"></a>
 
 ## §II.19.5
 
-Cited by: Codicil.Exceptions.HandlerEndsNormally.
+Cited by: method-flow, Codicil.Exceptions.HandlerEndsNormally, Codicil.Method.Flow.Completes.
 
 
 <a id="II.19.6"></a>
 
 ## §II.19.6
 
-Cited by: Codicil.Exceptions.HandlerEndsNormally.
+Cited by: method-flow, Codicil.Exceptions.HandlerEndsNormally, Codicil.Method.Flow.Completes.
 
 
 <a id="II.22.23"></a>
@@ -671,26 +694,33 @@ Cited by: ldstr.
 
 ## §II.25.4.3
 
-Cited by: ldloc.
+Cited by: ldloc, method-flow.
 
 
 <a id="II.25.4.4"></a>
 
 ## §II.25.4.4
 
-Cited by: ldloc.
+Cited by: ldloc, method-flow.
+
+
+<a id="II.25.4.6"></a>
+
+## §II.25.4.6
+
+Cited by: method-flow, Codicil.Method.Flow.CatchTokensNamed.
 
 
 <a id="III.1.1"></a>
 
 ## §III.1.1
 
-Cited by: add, sub, mul, and, or, xor, shl, ceq, conv, initobj, isinst, ldflda, stfld, ldobj, stind, newarr, stelem, brfalse, brtrue, beq, bge, bge.un, bgt, bgt.un, ble, ble.un, blt, blt.un, bne.un, switch, throw, endfilter, ldind, calls, Codicil.Numeric.KindOf, Codicil.Types.Verification.
+Cited by: add, sub, mul, and, or, xor, shl, ceq, conv, initobj, isinst, ldflda, stfld, ldobj, stind, newarr, stelem, brfalse, brtrue, beq, bge, bge.un, bgt, bgt.un, ble, ble.un, blt, blt.un, bne.un, switch, throw, endfilter, ldind, calls, method-flow, Codicil.Numeric.KindOf, Codicil.Types.Verification, Codicil.Method.Flow.SlotKindOf.
 
 - Augments, line 1039, Ref Fields, “III.1.1.5.2”.
   - add, sub, mul, and, or, xor, shl, ceq, Codicil.Numeric.KindOf: The text under this heading changes what a managed pointer may point to, and permits a null managed pointer. A null managed pointer is still a managed pointer. The text leaves the list of basic CLI types (§III.1.1) and what §III.1.1.5 says of arithmetic on pointers as they are.
   - isinst, ldflda, newarr, stelem: The text under this heading changes what a managed pointer may point to, and permits a null managed pointer. It leaves the list of basic CLI types (§III.1.1) as it is, and the item of §III.1.1.5.2 that a managed pointer cannot point to another managed pointer.
-  - brfalse, brtrue, beq, bge, bge.un, bgt, bgt.un, ble, ble.un, blt, blt.un, bne.un, switch, throw, endfilter: The text under this heading changes what a managed pointer may point to, and permits a null managed pointer. A null managed pointer is still a managed pointer. The text leaves the list of basic CLI types (§III.1.1) as it is.
+  - brfalse, brtrue, beq, bge, bge.un, bgt, bgt.un, ble, ble.un, blt, blt.un, bne.un, switch, throw, endfilter, method-flow, Codicil.Method.Flow.SlotKindOf: The text under this heading changes what a managed pointer may point to, and permits a null managed pointer. A null managed pointer is still a managed pointer. The text leaves the list of basic CLI types (§III.1.1) as it is.
   - calls: The text under this heading changes what a managed pointer may point to, and permits a null managed pointer. It leaves the list of basic CLI types (§III.1.1) as it is.
   - Codicil.Types.Verification: The text under this heading changes what a managed pointer may point to, and permits a null managed pointer. It does not bear on the verification type or the intermediate type of any type, or on the arithmetic on pointers that §III.1.1.5 lists.
 
@@ -746,7 +776,7 @@ Cited by: stloc, starg, dup, pop, add, sub, mul, and, or, xor, shl, ceq, conv, b
 
 ## §III.1.5
 
-Cited by: add, sub, mul, and, or, xor, shl, ceq, conv, brfalse, brtrue, beq, bge, bge.un, bgt, bgt.un, ble, ble.un, blt, blt.un, bne.un, switch, throw, endfilter, Codicil.Numeric.BinaryTable, Codicil.Numeric.ComparisonTable, Codicil.Numeric.IntegerTable, Codicil.Numeric.ShiftTable, Codicil.Numeric.ConversionTable, Codicil.Numeric.KindOf, Codicil.Numeric.White, Codicil.Conv.Destination.
+Cited by: add, sub, mul, and, or, xor, shl, ceq, conv, brfalse, brtrue, beq, bge, bge.un, bgt, bgt.un, ble, ble.un, blt, blt.un, bne.un, switch, throw, endfilter, method-flow, Codicil.Numeric.BinaryTable, Codicil.Numeric.ComparisonTable, Codicil.Numeric.IntegerTable, Codicil.Numeric.ShiftTable, Codicil.Numeric.ConversionTable, Codicil.Numeric.KindOf, Codicil.Numeric.White, Codicil.Conv.Destination, Codicil.Method.Flow.SlotKindOf.
 
 
 <a id="III.1.6"></a>
@@ -764,28 +794,43 @@ Cited by: starg, stfld, newobj, calls, Codicil.Objects.SignatureRow, Codicil.New
 
 ## §III.1.7.1
 
-Cited by: br, brfalse, brtrue, beq, bge, bge.un, bgt, bgt.un, ble, ble.un, blt, blt.un, bne.un, switch, leave, prefixes, Codicil.Exceptions.Code, Codicil.Exceptions.NoFilterOrHandlerAtMethodStart, Codicil.Branches.ValidTarget.
+Cited by: br, brfalse, brtrue, beq, bge, bge.un, bgt, bgt.un, ble, ble.un, blt, blt.un, bne.un, switch, leave, prefixes, method-flow, Codicil.Exceptions.Code, Codicil.Exceptions.NoFilterOrHandlerAtMethodStart, Codicil.Branches.ValidTarget, Codicil.Method.Flow.CodeComplete.
 
 
 <a id="III.1.7.2"></a>
 
 ## §III.1.7.2
 
-Cited by: br, brfalse, brtrue, beq, bge, bge.un, bgt, bgt.un, ble, ble.un, blt, blt.un, bne.un, switch, leave, Codicil.Exceptions.Code, Codicil.Exceptions.BeginsOnInstruction, Codicil.Branches.ValidTarget, Codicil.Branches.Fits.
+Cited by: br, brfalse, brtrue, beq, bge, bge.un, bgt, bgt.un, ble, ble.un, blt, blt.un, bne.un, switch, leave, method-flow, Codicil.Exceptions.Code, Codicil.Exceptions.BeginsOnInstruction, Codicil.Branches.ValidTarget, Codicil.Branches.Fits.
 
 
 <a id="III.1.7.3"></a>
 
 ## §III.1.7.3
 
-Cited by: Codicil.Exceptions.BeginsOnInstruction, Codicil.Exceptions.EndsOnBoundary, Codicil.Exceptions.NonEmpty, Codicil.Exceptions.WellFormed.
+Cited by: method-flow, Codicil.Exceptions.BeginsOnInstruction, Codicil.Exceptions.EndsOnBoundary, Codicil.Exceptions.NonEmpty, Codicil.Exceptions.WellFormed.
 
+
+<a id="III.1.7.4"></a>
+
+## §III.1.7.4
+
+Cited by: method-flow.
+
+
+<a id="III.1.7.5"></a>
+
+## §III.1.7.5
+
+Cited by: method-flow, Codicil.Method.Flow.EmptyAfterTransfer.
+
+- Augments, line 1159, Backward branch constraints, “Backward branch constraints”.
 
 <a id="III.1.7.6"></a>
 
 ## §III.1.7.6
 
-Cited by: br, brfalse, brtrue, beq, bge, bge.un, bgt, bgt.un, ble, ble.un, blt, blt.un, bne.un, switch, leave.
+Cited by: br, brfalse, brtrue, beq, bge, bge.un, bgt, bgt.un, ble, ble.un, blt, blt.un, bne.un, switch, leave, method-flow.
 
 
 <a id="III.1.8"></a>
@@ -806,7 +851,7 @@ Cited by: ldloc.
 
 ## §III.1.8.1.1
 
-Cited by: ldloc, ldloca, stloc, ldarg, ldarga, starg, ldc.i4, ldc.i8, ldnull, ldstr, dup, pop, nop, add, sub, mul, and, or, xor, shl, ceq, conv, box, initobj, isinst, ldflda, ldsfld, stfld, ldobj, stind, newarr, newobj, stelem, ldtoken, br, brfalse, brtrue, beq, bge, bge.un, bgt, bgt.un, ble, ble.un, blt, blt.un, bne.un, switch, ret, throw, rethrow, endfilter, callvirt, ldind, calls, Codicil.Numeric.KindOf, Codicil.Types.Ty, Codicil.Types.ValueType, Codicil.Types.BoxedConstraintRule, Codicil.Types.ObjectType, Codicil.Types.StackMerge, Codicil.Types.boxed_param_not_assignable, Codicil.Exceptions.FallThroughClass, Codicil.Branches.exits, Codicil.Callvirt.Compared.
+Cited by: ldloc, ldloca, stloc, ldarg, ldarga, starg, ldc.i4, ldc.i8, ldnull, ldstr, dup, pop, nop, add, sub, mul, and, or, xor, shl, ceq, conv, box, initobj, isinst, ldflda, ldsfld, stfld, ldobj, stind, newarr, newobj, stelem, ldtoken, br, brfalse, brtrue, beq, bge, bge.un, bgt, bgt.un, ble, ble.un, blt, blt.un, bne.un, switch, ret, throw, rethrow, endfilter, callvirt, ldind, calls, method-flow, Codicil.Numeric.KindOf, Codicil.Types.Ty, Codicil.Types.ValueType, Codicil.Types.BoxedConstraintRule, Codicil.Types.ObjectType, Codicil.Types.StackMerge, Codicil.Types.boxed_param_not_assignable, Codicil.Exceptions.FallThroughClass, Codicil.Branches.exits, Codicil.Callvirt.Compared, Codicil.Method.Flow.ExceptionArrival, Codicil.Method.Flow.ArrivesFrom.
 
 
 <a id="III.1.8.1.2"></a>
@@ -841,7 +886,7 @@ Cited by: stloc, starg, box, stfld, stind, newobj, ret, calls, Codicil.Types.Dir
 
 ## §III.1.8.1.3
 
-Cited by: Codicil.Types.ObjectType, Codicil.Types.Closest, Codicil.Types.Merge, Codicil.Types.StackMerge, Codicil.Types.controlled_merge, Codicil.Types.comparable_least, Codicil.Types.mergeLeast_isLUB, Codicil.Types.Siblings.typeCounterexample, Codicil.Types.Siblings.mergedLeast, Codicil.Types.merge_not_complete, Codicil.Types.Vectors.array_not_least, Codicil.Method.merge_keeps_iff, Codicil.Method.merge_upper, Codicil.Method.managed_base_breaks_upper, Codicil.Method.verifier_line, Codicil.Method.merge_self, Codicil.Method.merge_int32_native, Codicil.Method.StoreAll, Codicil.Method.storeAll_upper, Codicil.Method.Orders.order_decides_success, Codicil.Method.Orders.order_decides_result, Codicil.Method.mergeLeast_orders_agree, Codicil.Method.classes_orders_agree, Codicil.Method.DeclaredClass.needed.
+Cited by: method-flow, Codicil.Types.ObjectType, Codicil.Types.Closest, Codicil.Types.Merge, Codicil.Types.StackMerge, Codicil.Types.controlled_merge, Codicil.Types.comparable_least, Codicil.Types.mergeLeast_isLUB, Codicil.Types.Siblings.typeCounterexample, Codicil.Types.Siblings.mergedLeast, Codicil.Types.merge_not_complete, Codicil.Types.Vectors.array_not_least, Codicil.Method.merge_keeps_iff, Codicil.Method.merge_upper, Codicil.Method.managed_base_breaks_upper, Codicil.Method.verifier_line, Codicil.Method.merge_self, Codicil.Method.merge_int32_native, Codicil.Method.StoreAll, Codicil.Method.storeAll_upper, Codicil.Method.Orders.order_decides_success, Codicil.Method.Orders.order_decides_result, Codicil.Method.mergeLeast_orders_agree, Codicil.Method.classes_orders_agree, Codicil.Method.DeclaredClass.needed.
 
 
 <a id="III.1.8.1.4"></a>
@@ -869,17 +914,20 @@ Cited by: ldstr, box, initobj, isinst, ldobj, newarr, newobj, ldtoken, calls.
 
 ## §III.2
 
-Cited by: br, brfalse, brtrue, beq, bge, bge.un, bgt, bgt.un, ble, ble.un, blt, blt.un, bne.un, switch, leave, prefixes, Codicil.Prefixes.Together.
+Cited by: br, brfalse, brtrue, beq, bge, bge.un, bgt, bgt.un, ble, ble.un, blt, blt.un, bne.un, switch, leave, prefixes, method-flow, Codicil.Prefixes.Together.
 
 - Augments, line 434, Default Interface Methods, “Proposed specification change”.
   - br, brfalse, brtrue, beq, bge, bge.un, bgt, bgt.un, ble, ble.un, blt, blt.un, bne.un, switch, leave: In §III.2.1 the text under this heading extends the paragraph on the boxing that the constrained. prefix does. The rule cites the opening paragraph of §III.2, on branches to what follows a prefix, which the text leaves as it is.
   - prefixes, Codicil.Prefixes.Together: In §III.2.1 the text under this heading extends the paragraph on the case where ptr, the managed pointer operand of constrained., is boxed. It changes nothing about which instruction a prefix may precede, about how prefixes combine, or about the operands of a prefix.
+  - method-flow: In §III.2.1 the text under this heading extends the paragraph on the boxing that the constrained. prefix does, and for §I.8.9.5 it changes when a type initializer runs. What is cited here is the opening paragraph of §III.2, on branches to what follows a prefix, and the note of §I.8.9 on which types are object types, both of which the text leaves as they are.
 - Augments, line 802, Static Interface Methods, “III.2.1, constrained. - (prefix) invoke a member on a value of a variable type (page 316)”.
   - br, brfalse, brtrue, beq, bge, bge.un, bgt, bgt.un, ble, ble.un, blt, blt.un, bne.un, switch, leave: The text under this heading permits the constrained. prefix on call and ldftn. The rule cites the opening paragraph of §III.2, on branches to what follows a prefix, which holds for every prefix and which the text leaves as it is.
+  - method-flow: The text under this heading permits the constrained. prefix on call and ldftn. What is cited here is the opening paragraph of §III.2, on branches to what follows a prefix, which holds for every prefix and which the text leaves as it is.
   - Codicil.Prefixes.Together: The text under this heading permits constrained. on call and ldftn. What is cited here is the opening paragraph of §III.2, on what follows a prefix, and that the operand of constrained. is a valid token, both of which the text leaves as they are.
 - Augments, line 1078, ByRefLike types in generics, “III.2.1”.
   - br, brfalse, brtrue, beq, bge, bge.un, bgt, bgt.un, ble, ble.un, blt, blt.un, bne.un, switch, leave: The text under this heading adds a case to what a call with the constrained. prefix does when it runs. The rule cites the opening paragraph of §III.2, on branches to what follows a prefix, which the text leaves as it is.
   - prefixes, Codicil.Prefixes.Together: The text under this heading adds a case to what a call with the constrained. prefix does when it runs. It changes nothing about which instruction a prefix may precede, about how prefixes combine, about the operands of a prefix, or about what the stack holds.
+  - method-flow: The text under this heading adds a case to what a call with the constrained. prefix does when it runs. What is cited here is the opening paragraph of §III.2, on branches to what follows a prefix, which the text leaves as it is.
 
 <a id="III.2.1"></a>
 
@@ -914,7 +962,7 @@ Cited by: prefixes, calls, Codicil.Prefixes.MayPrecede, Codicil.Prefixes.record,
 
 ## §III.2.4
 
-Cited by: prefixes, calls, Codicil.Exceptions.TailCallSource, Codicil.Prefixes.MayPrecede, Codicil.Prefixes.record.
+Cited by: prefixes, calls, method-flow, Codicil.Exceptions.TailCallSource, Codicil.Prefixes.MayPrecede, Codicil.Prefixes.record.
 
 
 <a id="III.2.5"></a>
@@ -1072,14 +1120,14 @@ Cited by: dup.
 
 ## §III.3.34
 
-Cited by: ret, throw, rethrow, endfilter, Codicil.Exceptions.FilterEndsWithEndfilter, Codicil.Exceptions.SingleEndfilter, Codicil.Exceptions.NestsWithin, Codicil.Exceptions.WellFormed, Codicil.Exceptions.NoFallThroughIntoFilterOrHandler, Codicil.Exceptions.ThrowSource, Codicil.Exceptions.RetSource, Codicil.Exceptions.EndfilterSource, Codicil.Exceptions.LeaveNotInFilterFinallyOrFault, Codicil.Exceptions.RethrowNotInFilterWithinCatch.
+Cited by: ret, throw, rethrow, endfilter, method-flow, Codicil.Exceptions.FilterEndsWithEndfilter, Codicil.Exceptions.SingleEndfilter, Codicil.Exceptions.NestsWithin, Codicil.Exceptions.WellFormed, Codicil.Exceptions.NoFallThroughIntoFilterOrHandler, Codicil.Exceptions.ThrowSource, Codicil.Exceptions.RetSource, Codicil.Exceptions.EndfilterSource, Codicil.Exceptions.LeaveNotInFilterFinallyOrFault, Codicil.Exceptions.RethrowNotInFilterWithinCatch, Codicil.Method.Flow.EndsPath, Codicil.Method.Flow.ExceptionArrival, Codicil.Method.Flow.FilteredArrival.
 
 
 <a id="III.3.35"></a>
 
 ## §III.3.35
 
-Cited by: ret, throw, endfinally, Codicil.Exceptions.NoFallThroughIntoFilterOrHandler, Codicil.Exceptions.NoFallThroughExit, Codicil.Exceptions.ThrowSource, Codicil.Exceptions.RetSource, Codicil.Exceptions.EndfinallySource, Codicil.Exceptions.HandlerEndsNormally, Codicil.Exceptions.LeaveNotInFilterFinallyOrFault.
+Cited by: ret, throw, endfinally, method-flow, Codicil.Exceptions.NoFallThroughIntoFilterOrHandler, Codicil.Exceptions.NoFallThroughExit, Codicil.Exceptions.ThrowSource, Codicil.Exceptions.RetSource, Codicil.Exceptions.EndfinallySource, Codicil.Exceptions.HandlerEndsNormally, Codicil.Exceptions.LeaveNotInFilterFinallyOrFault, Codicil.Method.Flow.EndsPath, Codicil.Method.Flow.FinallyArrival.
 
 
 <a id="III.3.37"></a>
@@ -1151,7 +1199,7 @@ Cited by: ldnull, ceq, conv, brfalse, brtrue, beq, bge, bge.un, bgt, bgt.un, ble
 
 ## §III.3.46
 
-Cited by: leave, Codicil.Exceptions.Block.associatedProtected, Codicil.Exceptions.LeaveSource1, Codicil.Exceptions.LeaveOutward, Codicil.Exceptions.LeaveSource3, Codicil.Exceptions.LeaveTarget2.
+Cited by: leave, method-flow, Codicil.Exceptions.Block.associatedProtected, Codicil.Exceptions.LeaveSource1, Codicil.Exceptions.LeaveOutward, Codicil.Exceptions.LeaveSource3, Codicil.Exceptions.LeaveTarget2, Codicil.Method.Flow.FinallyArrival.
 
 
 <a id="III.3.48"></a>

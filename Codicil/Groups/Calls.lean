@@ -816,7 +816,7 @@ def FindingId.info : FindingId → Finding
         members\" of the interface, and the nested type does not itself implement it. A call \
         that breaks the condition is unverifiable, as its place in the two lists says. The additional \
         requirement on the item is not part of the input, and no clause states it. It needs the type \
-        that the calling method belongs to, and is left to the judgment on a whole method."
+        that the calling method belongs to, and is left to a later judgment on a whole method."
       alternatives :=
         [ { reading := "The security demands of §I.8.5.3 are part of it, and a call is verifiable only \
               if the caller is known to have the permissions."
@@ -1236,7 +1236,7 @@ def Clause.info : Clause → ClauseInfo Cited
       leftOut := some "Whether visibility and accessibility allow the call is input. For family access \
         §I.8.5.3.2 asks more of verifiable code: \"the reference shall be made through an item whose \
         exact type supports the exact type of the referent\". That is not part of the input, and is \
-        not tested. It is left to the judgment on a whole method." }
+        not tested. It is left to a later judgment on a whole method." }
   | .address =>
     { kind := requires invalid
       text := "after readonly., the method is the Address method of an array type"

@@ -161,7 +161,7 @@ def Clause.info : Clause → ClauseInfo Cited
       leftOut := some "In a module that opts in, valid IL ensures that this, in an instance method \
         of a value type, does not escape, and returning it is one way to escape. Whether a value \
         comes from this is a fact about the data flow of the whole method, and the condition is for \
-        the judgment on a whole method, which is not written yet. Where the instance resides, which \
+        a later judgment on a whole method. Where the instance resides, which \
         exempts it, is a fact of run time." }
   | .value =>
     { kind := requires invalid

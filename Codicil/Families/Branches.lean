@@ -443,8 +443,7 @@ def FindingId.info : FindingId → Finding
         2's draft has inputs for the escape and for each of the exemptions, and makes a ret \
         invalid where the value escapes and no exemption holds."
       workingChoice := "The rule for ret states no condition and takes no input. It records the \
-        passage, and leaves the condition to the judgment on a whole method, which is not written \
-        yet."
+        passage, and leaves the condition to a later judgment on a whole method."
       alternatives :=
         [ { reading := "Author 1's: ret is invalid if the value returned is this, or is derived \
               from it, unless the exemption by annotation holds in full (the method, any method \
@@ -561,15 +560,18 @@ def FindingId.info : FindingId → Finding
         gives its number as II.1.7.5, for §III.1.7.5. Item 5 of the list in §I.12.4 makes a like \
         demand: that the stack \"shall normally be empty at the instruction following an \
         unconditional control transfer instruction\". The augments document does not mention it. \
-        Does it still stand? Both authors raised the question."
+        Does it still stand? Both authors raised the question. Both authors of \
+        the judgment on a whole method raised it again, and answered differently: author 2's draft \
+        states item 5, author 1's does not."
       workingChoice := "It stands: the deletion is of §III.1.7.5 only."
       alternatives :=
-        [ { reading := "The reason that the augments document gives for the deletion covers item 5 \
-              too, and it is no longer a condition."
-            effect := .acceptsMore } ]
-      pending := some "No clause cites this finding. The demand is about the instruction that \
-        follows the transfer and about the branches before it, and so about a whole method. The \
-        judgment on a whole method is not written yet." }
+        [ { reading := "Author 1's, for the whole method: the reason that the augments document \
+              gives for the deletion (“These constraints were not enforced by any mainstream .NET \
+              runtime”) covers item 5 too, and it is no longer a condition. The method `br 3; pop; \
+              ret; ldnull; br 1` is then accepted, where the working choice makes it invalid: the \
+              last branch brings a null to address 1, which follows a br and which no earlier \
+              instruction names."
+            effect := .acceptsMore } ] }
   | .returnWidth =>
     { number := 220
       kind := .conflict
@@ -615,9 +617,7 @@ def FindingId.info : FindingId → Finding
       alternatives :=
         [ { reading := "No: the list is complete, and a method with a path that ends in a rethrow \
               is not valid."
-            effect := .rejectsMore } ]
-      pending := some "No clause cites this finding. It is about how the paths of a method end, \
-        for the judgment on a whole method, which is not written yet." }
+            effect := .rejectsMore } ] }
   | .shortSpelling =>
     { number := 223
       kind := .ambiguous
@@ -883,16 +883,18 @@ def noTransfer : String :=
   "Description (\"Control transfers into and out of try, catch, filter, and finally blocks cannot \
    be performed by this instruction.\")"
 
-/-- What the judgment on a whole method is to add, for a branch that also falls through. -/
+/-- What the judgment on a whole method adds, for a branch that also falls through. -/
 def pathsLeftOut : String :=
   "The merge of the states that arrive at an instruction, the \"type-consistency of the stack, \
    locals and arguments\" that Verifiability asks for, is for the judgment on a whole method \
-   (§III.1.8.1.3). So are the rules on fall through: \"Since the conditional branches and switch \
+   (§III.1.8.1.3), whose clause `method-flow.merge` states it for the stack. So are the rules on fall through: \"Since the conditional branches and switch \
    have a fall-through case, they shall also obey the rules for fall through\" \
    (§I.12.4.2.8.2.7, last note). By §I.12.4.2.8.1 control does not fall through into a filter or a \
    handler, or out of a protected block, a filter or a handler, and it falls into a protected \
    block only with an empty stack. These rules are the same for every instruction that falls \
-   through, and no rule of the library states them. Author 2's draft had them as clauses here."
+   through, and no rule of an instruction states them. The clauses `method-flow.noFallIntoHandler`, \
+   `method-flow.noFallOutOfBlock` and `method-flow.fallsIntoTryEmpty` of that judgment do. Author \
+   2's draft had them as clauses here."
 
 /-! ## The clauses on the offset and on the target -/
 

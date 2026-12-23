@@ -159,8 +159,8 @@ type that no object has), F-157 (the address of a field whose type is a managed 
 type), F-201 (a value type or a typed reference as the operand of `brfalse`, `brtrue` or `switch`),
 F-204 (an `int64` or a managed pointer as the operand of `brtrue`), F-207 (an operand of `switch`
 that is no integer), F-261 (a flag of `no.` that the standard does not define), F-280 (`callvirt` of a
-static method) and F-283 (`constrained.` with a type that is neither a reference type, nor a value type,
-nor a generic parameter). Before convention C-2 the working choices disagreed: F-003 accepted the repeated prefix, and F-007 rejected
+static method), F-283 (`constrained.` with a type that is neither a reference type, nor a value type,
+nor a generic parameter) and F-305 (a method whose instruction block is empty). Before convention C-2 the working choices disagreed: F-003 accepted the repeated prefix, and F-007 rejected
 the unlisted operand type.
 
 **The question.** When the standard neither permits nor forbids a use, does the
@@ -230,8 +230,11 @@ for `leave`. C-2 gives no ground for rejecting `leave`.
   reach a typed reference: the sources say what the prefix does with one, and only the condition of
   verification cannot be met. That use is unverifiable, by `callvirt.boxed`.
 - F-065: a protected block or a handler region of length 0 is invalid. This
-  application is a shared definition, `Exceptions.NonEmpty`, which no rule uses yet.
-  The clause of the first rule that uses it will cite the finding too.
+  application is a shared definition, `Exceptions.NonEmpty`. No rule of an instruction uses it. The
+  judgment on a whole method does, in its clause `method-flow.nonEmpty`, which cites the finding too.
+- F-305: a method whose instruction block holds no instruction is invalid. §III.1.7.1 says where the
+  first instruction is, and does not say what a method without one is. The clause is
+  `method-flow.firstInstruction`.
 - F-105: `ldarga` or `ldloca` of an argument or a local variable whose type is a managed
   pointer type is invalid. The instruction would push a managed pointer to a managed
   pointer, and §III.1.1.5.2 says: "A managed pointer cannot point to another managed

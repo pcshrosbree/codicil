@@ -4,8 +4,9 @@ import Codicil.Source
 # Findings that no module owns yet
 
 A finding is stated in the module whose clauses or definitions it bears on. A
-finding met before that module is written is stated here, and says why no clause
-cites it yet. It moves to its module when the module is written.
+finding that was met before any such module was written is stated here. A clause can
+cite it from here, and while none does the finding says why. The one finding here now,
+F-008, is cited by the clause `merge` of `Codicil/Method/Flow.lean`.
 -/
 
 namespace Codicil.Unowned
@@ -40,10 +41,7 @@ def FindingId.info : FindingId → Finding
               the same type. Rules 1 and 2 of the merge would then have no defined meaning. \
               The merges the text defines would be that one and rule 3, which merges two \
               object types to their closest common supertype."
-            effect := .rejectsMore } ]
-      pending := some "The merge of stack states is now defined, in \
-        `Codicil/Types/Merge.lean`, and reads the citation as this working choice does. No \
-        rule written so far uses the merge, so no clause cites this finding." }
+            effect := .rejectsMore } ] }
 
 instance : Findings FindingId where
   info := FindingId.info

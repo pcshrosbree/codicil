@@ -338,7 +338,8 @@ those on the types. The rules for the instructions on objects and addresses use 
 types and the type relations, and so do those for `call` and `callvirt`. The rules for the branches
 and the other transfers of control use those on exception handling, and `ret` uses those on the types
 and the type relations. The rules for `call` and `callvirt` use those on exception handling too, for a
-call after `tail.`. No rule yet uses the merge.
+call after `tail.`. No rule of an instruction uses the merge. The judgment on control flow in a whole
+method (`Codicil/Method/Flow.lean`) uses it, with the definitions on exception handling.
 A declaration added to them afterwards, to carry out a decision of the maintainer, is
 recorded as written by one author, and its entry on the definitions page says so.
 
@@ -488,6 +489,10 @@ As theorems, checked whenever the library is built:
   - family names are distinct (`family_names_distinct`);
   - every clause stands on a line of some family's rule or is one of the clauses of
     the prefix lines (`every_clause_has_a_line`);
+  - the same three checks hold of the clauses of the library, which are those of the
+    instructions and those of the judgment on a whole method
+    (`every_library_clause_listed`, `every_library_clause_has_a_line`,
+    `every_library_clause_sourced`);
   - every clause of the rule on the list of prefixes stands on a line of that rule
     (`every_prefix_clause_has_a_line`);
   - with the prefix lines in front, any rule is well kinded exactly when it is
@@ -496,8 +501,9 @@ As theorems, checked whenever the library is built:
   - finding numbers are distinct;
   - every finding gives another reading (`findings_have_readings`);
   - every finding is cited or says why not (`findings_cited_or_pending`, section 6),
-    where a finding is looked for among the clauses that can cite it, and
-    `citers_complete` proves that no citing clause is left out; the reason given is
+    where a finding is looked for among the clauses that can cite it, those of the
+    judgment on a whole method included, and `citers_complete` proves that no citing clause
+    is left out; the reason given is
     not empty (`pending_reasons_given`);
   - every place in the augments document that a finding is about is in the table of
     headings (`finding_places_known`);
@@ -516,7 +522,8 @@ As theorems, checked whenever the library is built:
 
   A check about every clause is proved for each family from the theorems of the
   family's own module, and the whole follows from the parts; a check about everything
-  that cites the sources is proved for each family, group and definition in turn.
+  that cites the sources is proved for each family, group and definition, and for the judgment
+  on a whole method, in turn.
   None evaluates one list of every clause;
 - in `Codicil/Augments.lean`: the table of headings has 76 entries, in the order of
   their lines, and each misprint of the augments document is recorded by one test.
@@ -596,8 +603,8 @@ points below are about the rules for the calls and the prefixes, unless they say
   accepts a `leave` within a filter, a fault handler or a finally handler when its
   target is within the same region. The descriptions of `endfilter` and `endfinally`
   call such a `leave` not valid (finding F-020).
-- **`maxstack`** is to be checked in the whole-method judgment (§III.1.7.4), as
-  approved in section 14. Each family page says so. That judgment is not written yet.
+- **`maxstack`** is not checked by any rule. The judgment on a whole method states it (§III.1.7.4),
+  as approved in section 14, in its clause `method-flow.maxStack`. Each family page says so.
 - **The prefixes of the first slice only.** `constrained.` may also stand on `ldftn`, `tail.` on
   `calli`, and `readonly.` on `ldelema`. These instructions are not in the slice. The clause
   `prefixes.permitted.constrained`, for example, records as data what it leaves out, and the
@@ -634,8 +641,8 @@ The maintainer decided the four questions this document asked, on 2026-12-20.
    depends on a verifiability clause listed and justified (section 5).
 4. **The stack limit in the whole-method judgment: approved.** Each family page is to
    say so, and the verdict when the limit is exceeded is to be a clause there, with a
-   source. Each family page now says so. There is no clause for the limit yet: the
-   judgments on a whole method are not written.
+   source. Each family page now says so. The clause is `method-flow.maxStack`: a method that
+   exceeds the limit is invalid.
 
 Ruled earlier: a ruling is a fourth kind of source; tools may import the `Lean`
 library; compiler-generated declarations are allowed and listed in

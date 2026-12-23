@@ -340,7 +340,8 @@ theorem augments_in_order : (augments.map (·.line)).Pairwise (· < ·) := by de
 /-! ## Misprints
 
 Three references in the document name another section than the one meant. Each
-is a finding. No clause cites them yet; each finding says why. -/
+is a finding. A clause of the judgment on control flow in a whole method cites the first, F-014.
+No clause cites the other two, and each says why. -/
 
 namespace Augments
 
@@ -365,10 +366,7 @@ def FindingId.info : FindingId → Finding
       alternatives :=
         [ { reading := "Read as printed: the text deletes a section of Partition II that does \
               not exist, and §III.1.7.5 stands."
-            effect := .rejectsMore } ]
-      pending := some "§III.1.7.5 bears on the verification of a method as a whole. The rule \
-        for that is not yet written, and none of the rules written so far cites the \
-        section." }
+            effect := .rejectsMore } ] }
   | .convSection =>
     { number := 15
       kind := .conflict

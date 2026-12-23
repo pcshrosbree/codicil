@@ -1669,9 +1669,7 @@ def BoxedConstraintRule (p : Program) (t u : Ty) : Prop :=
   ∃ n, t = .boxed (.param n) ∧ u ∈ p.constraints n
 ```
 
-<a id="Codicil.Types.Verifier"></a>
-
-#### `Types.Verifier`
+#### [`Types.Verifier`](definitions.md#Codicil.Types.Verifier)
 
 **With.** `Types.VerifierIn`.
 
@@ -1688,18 +1686,6 @@ def BoxedConstraintRule (p : Program) (t u : Ty) : Prop :=
 **Depends on.** [F-038](by-finding.md#f-038), [F-039](by-finding.md#f-039), [F-045](by-finding.md#f-045), [F-040](by-finding.md#f-040), [F-041](by-finding.md#f-041), [F-036](by-finding.md#f-036), [F-033](by-finding.md#f-033).
 
 **Written by.** Two blind authors: each drafted the definition from the sources without seeing the other's draft, and the two drafts were reconciled.
-
-```lean
-/-- Verifier-assignable-to under the working choices. "U := T" means that T is
-verifier-assignable-to U. -/
-abbrev Verifier (p : Program) (q r : Ty) : Prop := VerifierIn p Reading.working q r
-
-/-- Verifier-assignable-to under a reading: "Q is verifier-assignable-to R … if and
-only if T is the verification type of Q, and U is the verification type of R, and" one
-of the rules holds of T and U (§III.1.8.1.2.3). -/
-abbrev VerifierIn (p : Program) (rd : Reading) (q r : Ty) : Prop :=
-  Holds p rd (.ver (verificationIn rd q) (verificationIn rd r))
-```
 
 <a id="Codicil.Types.certificate_iff"></a>
 
@@ -1845,9 +1831,7 @@ theorem Certificate.sound {p : Program} {rd : Reading} {d : Certificate} {f : Fa
 
 ### Shared definitions in `Codicil/Types/Merge.lean`
 
-<a id="Codicil.Types.ObjectType"></a>
-
-#### `Types.ObjectType`
+#### [`Types.ObjectType`](definitions.md#Codicil.Types.ObjectType)
 
 **With.** `Types.objectType`, `Types.objectType_iff`, `Types.ObjectTypeWithBoxedParams`, `Types.objectTypeWithBoxedParams`, `Types.objectTypeWithBoxedParams_iff`.
 
@@ -1866,46 +1850,7 @@ theorem Certificate.sound {p : Program} {rd : Reading} {d : Certificate} {f : Fa
 
 **Written by.** Two blind authors: each drafted the definition from the sources without seeing the other's draft, and the two drafts were reconciled.
 
-```lean
-/-- An object type, for rule 3 of the merge: "Array types, explicitly defined object
-types, and boxed types are object types" (§I.8.9, note); "object types (including
-delegates)" (§I.8.9). Interface types and the null type are not. Under the working
-choice of finding F-029 a boxed generic parameter is not either, although a generic
-parameter has a boxed form (§III.1.8.1.1). A typed reference has no boxed form (finding
-F-033, ruled), so its `boxed` is not an object type under either reading of F-029. -/
-def ObjectType : Ty → Prop
-  | .named k _ _ => k = .classType ∨ k = .delegate
-  | .array .. => True
-  | .boxed v => BoxableValue v
-  | _ => False
-
-def objectType : Ty → Bool
-  | .named .classType .. | .named .delegate .. | .array .. => true
-  | .boxed v => boxableValue v
-  | _ => false
-
-theorem objectType_iff (t : Ty) : ObjectType t ↔ objectType t = true
-  -- proved in the file
-
-/-- Author 1's reading of finding F-029: every boxed type is an object type, the boxed
-form of a generic parameter included. §I.8.2.4 says of the boxed form of a value type
-that "A boxed type is an object type and a boxed value is an object". -/
-def ObjectTypeWithBoxedParams : Ty → Prop
-  | .boxed v => HasBoxedForm v
-  | t => ObjectType t
-
-def objectTypeWithBoxedParams : Ty → Bool
-  | .boxed v => hasBoxedForm v
-  | t => objectType t
-
-theorem objectTypeWithBoxedParams_iff (t : Ty) :
-    ObjectTypeWithBoxedParams t ↔ objectTypeWithBoxedParams t = true
-  -- proved in the file
-```
-
-<a id="Codicil.Types.Closest"></a>
-
-#### `Types.Closest`
+#### [`Types.Closest`](definitions.md#Codicil.Types.Closest)
 
 **With.** `Types.closest`, `Types.closest_iff`, `Types.Line`, `Types.FirstCommon`, `Types.firstCommon`, `Types.firstCommon_iff`, `Types.Height`, `Types.lineage`, `Types.lineage_ok`, `Types.lineage_iff`, `Types.LeastClosest`.
 
@@ -1922,73 +1867,7 @@ theorem objectTypeWithBoxedParams_iff (t : Ty) :
 
 **Written by.** Two blind authors: each drafted the definition from the sources without seeing the other's draft, and the two drafts were reconciled.
 
-```lean
-/-- The closest common supertype of `s` and `t`, under the working choice of finding
-F-028: the first type on the chain of base classes of `s` that is also on the chain of
-`t`. Object types form "a singly rooted tree with System.Object at the base"
-(§I.8.9.9), and "Object types form a single inheritance tree; interface types do not"
-(§I.8.9.11), so among object types this is the nearest common base class, it exists,
-and it is unique. An interface is never the result. -/
-def Closest (p : Program) (s t u : Ty) : Prop :=
-  ∃ xs ys, Line p s xs ∧ Line p t ys ∧ FirstCommon ys xs u
-
-def closest (h : Height p) (s t : Ty) : Option Ty :=
-  firstCommon (lineage h t) (lineage h s)
-
-theorem closest_iff (h : Height p) (s t u : Ty) :
-    Closest p s t u ↔ closest h s t = some u
-  -- proved in the file
-
-/-- `Line p t ts`: `ts` is the chain of base classes from `t` up: `t`, its direct base
-class, that one's, and so on, to a type that has none. -/
-inductive Line (p : Program) : Ty → List Ty → Prop
-  | root {t} : directBase p t = none → Line p t [t]
-  | step {t b bs} : directBase p t = some b → Line p b bs → Line p t (t :: bs)
-
-/-- `FirstCommon ys xs u`: `u` is the first element of `xs` that is in `ys`. -/
-inductive FirstCommon (ys : List Ty) : List Ty → Ty → Prop
-  | hit {x xs} : x ∈ ys → FirstCommon ys (x :: xs) x
-  | skip {x xs u} : x ∉ ys → FirstCommon ys xs u → FirstCommon ys (x :: xs) u
-
-def firstCommon (ys xs : List Ty) : Option Ty := xs.find? (· ∈ ys)
-
-theorem firstCommon_iff (ys xs : List Ty) (u : Ty) :
-    FirstCommon ys xs u ↔ firstCommon ys xs = some u
-  -- proved in the file
-
-/-- A measure that decreases along every base-class edge: what the executable chain
-needs to terminate. In a valid program "The graph of the inherits-relation shall form
-a singly rooted tree with System.Object at the base" (§I.8.9.9); the input supplies
-the measure. -/
-structure Height (p : Program) where
-  depth : Ty → Nat
-  decreases : ∀ t b, directBase p t = some b → depth b < depth t
-
-/-- The executable chain of base classes. -/
-def lineage (h : Height p) (t : Ty) : List Ty :=
-  match _e : directBase p t with
-  | none => [t]
-  | some b => t :: lineage h b
-termination_by h.depth t
-decreasing_by apply h.decreases; assumption
-
-theorem lineage_ok (h : Height p) (t : Ty) : Line p t (lineage h t)
-  -- proved in the file
-
-theorem lineage_iff (h : Height p) (t : Ty) (ts : List Ty) :
-    Line p t ts ↔ lineage h t = ts
-  -- proved in the file
-
-/-- Author 1's reading of finding F-028: the closest common supertype of `s` and `t` is
-a type `u` to which both are verifier-assignable-to, and which is verifier-assignable-to
-every other such type. Where there is none, rule 3 gives nothing and the merge fails. -/
-def LeastClosest (p : Program) (s t u : Ty) : Prop :=
-  Verifier p s u ∧ Verifier p t u ∧ ∀ w, Verifier p s w → Verifier p t w → Verifier p u w
-```
-
-<a id="Codicil.Types.Merge"></a>
-
-#### `Types.Merge`
+#### [`Types.Merge`](definitions.md#Codicil.Types.Merge)
 
 **With.** `Types.MergeBy`, `Types.MergeLeast`, `Types.merge`, `Types.merge_iff`.
 
@@ -2004,47 +1883,7 @@ def LeastClosest (p : Program) (s t u : Ty) : Prop :=
 
 **Written by.** Two blind authors: each drafted the definition from the sources without seeing the other's draft, and the two drafts were reconciled.
 
-```lean
-/-- The merge of two types under the working choices of findings F-028 and F-029. -/
-abbrev Merge (p : Program) : Ty → Ty → Ty → Prop := MergeBy p ObjectType (Closest p)
-
-/-- "Let T be the type from the slot on the newly computed state and S be the type from
-the corresponding slot on the previously stored state. The merged type, U, shall be
-computed as follows (recall that S := T is the compatibility function defined in
-§III.1.8.1.2.2):
-1. if S := T then U=S
-2. Otherwise, if T := S then U=T
-3. Otherwise, if S and T are both object types, then let V be the closest common
-   supertype of S and T then U=V.
-4. Otherwise, the merge shall fail." (§III.1.8.1.3, paragraph 2)
-
-`MergeBy p obj closest s t u`: the merge of the stored `s` and the new `t` is `u`, with
-`obj` for "object types" and `closest` for "the closest common supertype". Where no
-case holds, the merge fails (rule 4). "S := T" is read as: T is verifier-assignable-to S (the
-library's finding F-008). -/
-def MergeBy (p : Program) (obj : Ty → Prop) (closest : Ty → Ty → Ty → Prop) (s t u : Ty) : Prop :=
-  (Verifier p t s ∧ u = s) ∨
-  (¬ Verifier p t s ∧ Verifier p s t ∧ u = t) ∨
-  (¬ Verifier p t s ∧ ¬ Verifier p s t ∧ obj s ∧ obj t ∧ closest s t u)
-
-/-- The merge of two types under author 1's reading of finding F-028. -/
-abbrev MergeLeast (p : Program) : Ty → Ty → Ty → Prop := MergeBy p ObjectType (LeastClosest p)
-
-/-- The executable merge of two types, under the working choices, given a test for
-verifier-assignable-to. -/
-def merge (s t : Ty) : Option Ty :=
-  if test t s then some s
-  else if test s t then some t
-  else if objectType s && objectType t then closest h s t
-  else none
-
-theorem merge_iff (s t u : Ty) : Merge p s t u ↔ merge h test s t = some u
-  -- proved in the file
-```
-
-<a id="Codicil.Types.StackMerge"></a>
-
-#### `Types.StackMerge`
+#### [`Types.StackMerge`](definitions.md#Codicil.Types.StackMerge)
 
 **With.** `Types.StackState`, `Types.StackMergeBy`, `Types.StackMergeLeast`, `Types.stackMerge`, `Types.stackMerge_iff`, `Types.Store`, `Types.store`, `Types.store_iff`, `Types.failure_iff`.
 
@@ -2058,63 +1897,6 @@ theorem merge_iff (s t u : Ty) : Merge p s t u ↔ merge h test s t = some u
 **Depends on.** [F-028](by-finding.md#f-028).
 
 **Written by.** Two blind authors: each drafted the definition from the sources without seeing the other's draft, and the two drafts were reconciled.
-
-```lean
-/-- The merge of two stack states under the working choices. -/
-abbrev StackMerge (p : Program) := StackMergeBy (Merge p)
-
-/-- A stack state: "The stack state specifies the number of slots on the CIL stack at
-that point in the code and for each slot a required type that shall be present in that
-slot" (§III.1.8.1.1). Top first. -/
-abbrev StackState := List Ty
-
-/-- "The merge shall be computed by comparing the number of slots in each stack state.
-If they differ, the merge shall fail. If they match, then the overall merge shall be
-computed by merging the states slot-by-slot" (§III.1.8.1.3, paragraph 2). -/
-inductive StackMergeBy (merge : Ty → Ty → Ty → Prop) : StackState → StackState → StackState → Prop
-  | empty : StackMergeBy merge [] [] []
-  | slot {s t u ss ts us} : merge s t u → StackMergeBy merge ss ts us →
-      StackMergeBy merge (s :: ss) (t :: ts) (u :: us)
-
-/-- The merge of two stack states under author 1's reading of finding F-028. -/
-abbrev StackMergeLeast (p : Program) := StackMergeBy (MergeLeast p)
-
-def stackMerge : StackState → StackState → Option StackState
-  | [], [] => some []
-  | s :: ss, t :: ts => do
-    let u ← merge h test s t
-    let us ← stackMerge ss ts
-    return u :: us
-  | _, _ => none
-
-theorem stackMerge_iff (ss ts us : StackState) :
-    StackMerge p ss ts us ↔ stackMerge h test ss ts = some us
-  -- proved in the file
-
-/-- What is stored at an instruction: the new stack state, if none was stored before
-("If there is no existing stack state, the simulated stack state is stored for future
-use"); otherwise the merge of the stored state and the new one. -/
-def Store (p : Program) (old : Option StackState) (new result : StackState) : Prop :=
-  match old with
-  | none => result = new
-  | some ss => StackMerge p ss new result
-
-def store (old : Option StackState) (new : StackState) : Option StackState :=
-  match old with
-  | none => some new
-  | some ss => stackMerge h test ss new
-
-theorem store_iff (old : Option StackState) (new result : StackState) :
-    Store p old new result ↔ store h test old new = some result
-  -- proved in the file
-
-/-- A failed slot, a difference in the number of slots, and the lack of a common base
-class all come to the same thing: nothing is stored, and "the verification algorithm
-shall fail". -/
-theorem failure_iff (old : Option StackState) (new : StackState) :
-    (¬ ∃ result, Store p old new result) ↔ store h test old new = none
-  -- proved in the file
-```
 
 ### Shared definitions in `Codicil/Types/Laws.lean`
 
@@ -3723,9 +3505,7 @@ theorem local_iff (h : conclusive p r f = true) :
 
 **Written by.** Two blind authors: each drafted the definition from the sources without seeing the other's draft, and the two drafts were reconciled.
 
-<a id="Codicil.Exceptions.Overlap"></a>
-
-#### `Exceptions.Overlap`
+#### [`Exceptions.Overlap`](definitions.md#Codicil.Exceptions.Overlap)
 
 **With.** `Exceptions.Disjoint`.
 
@@ -3737,15 +3517,6 @@ theorem local_iff (h : conclusive p r f = true) :
 - §I.12.4.2.7, paragraph 6, bullet 2 (“pairwise-disjoint (no addresses overlap)”) ([§I.12.4.2.7](by-section.md#I.12.4.2.7))
 
 **Written by.** Two blind authors: each drafted the definition from the sources without seeing the other's draft, and the two drafts were reconciled.
-
-```lean
-/-- Two regions overlap: some address is within both (§I.12.4.2.7, paragraph 6,
-bullet 2: "no addresses overlap"). -/
-def Overlap (r s : Region) : Prop := ∃ a, Within a r ∧ Within a s
-
-/-- Two regions are disjoint: they do not overlap. -/
-def Disjoint (r s : Region) : Prop := ¬ Overlap r s
-```
 
 #### [`Exceptions.Entry.tryRegion`](definitions.md#Codicil.Exceptions.Entry.tryRegion)
 
@@ -3945,9 +3716,7 @@ def EndsOnBoundary (c : Code) (e : Entry Tok) : Prop :=
   ∀ r ∈ e.regionsPresent, r.stop ∈ c.starts ∨ r.stop = c.size
 ```
 
-<a id="Codicil.Exceptions.NonEmpty"></a>
-
-#### `Exceptions.NonEmpty`
+#### [`Exceptions.NonEmpty`](definitions.md#Codicil.Exceptions.NonEmpty)
 
 **Defines.** the protected block and the handler region are not empty.
 
@@ -3961,12 +3730,6 @@ def EndsOnBoundary (c : Code) (e : Entry Tok) : Prop :=
 **If it fails.** The code is invalid.
 
 **Written by.** Two blind authors: each drafted the definition from the sources without seeing the other's draft, and the two drafts were reconciled.
-
-```lean
-/-- The protected block and the handler region each contain an instruction
-(F-065). A lookup; it is decidable. -/
-def NonEmpty (e : Entry Tok) : Prop := 0 < e.tryLength ∧ 0 < e.handlerLength
-```
 
 <a id="Codicil.Exceptions.FilterPrecedesHandler"></a>
 
@@ -4222,9 +3985,7 @@ def pairs {α : Type} : List α → List (α × α)
 
 ### Shared definitions in `Codicil/Exceptions/Flow.lean`
 
-<a id="Codicil.Exceptions.FallThroughClass"></a>
-
-#### `Exceptions.FallThroughClass`
+#### [`Exceptions.FallThroughClass`](definitions.md#Codicil.Exceptions.FallThroughClass)
 
 **With.** `Exceptions.CapableOfFallThrough`.
 
@@ -4239,30 +4000,6 @@ def pairs {α : Type} : List α → List (α × α)
 **Left out.** Which class an instruction belongs to is given, not defined here.
 
 **Written by.** Two blind authors: each drafted the definition from the sources without seeing the other's draft, and the two drafts were reconciled.
-
-```lean
-/-- The classes of instruction that §I.12.4.2.8.1, paragraph 1 distinguishes. Which
-class an instruction belongs to is given: "the ability of an instruction to fall
-through can be determined purely by the type of the instruction" (note 1). -/
-inductive FallThroughClass where
-  /-- "I1 is not a control-flow instruction (i.e., the only way control flow could be
-  altered by I1 would be if it threw an exception)." -/
-  | notControlFlow
-  /-- "I1 is a switch or conditional branch." -/
-  | switchOrConditional
-  /-- "I1 is a method call instruction." -/
-  | methodCall
-  /-- Every other control-flow instruction. Note 2 lists them: "unconditional
-  branches, ret, jmp, leave(.s), endfinally, endfault, endfilter, throw, and
-  rethrow". -/
-  | otherControlFlow
-  deriving DecidableEq, Repr
-
-/-- "An instruction I1 is capable of fall through if one of the following is true":
-it is not a control-flow instruction, a switch or conditional branch, or a method
-call. A lookup; it is decidable. -/
-def CapableOfFallThrough (c : FallThroughClass) : Prop := c ≠ .otherControlFlow
-```
 
 <a id="Codicil.Exceptions.NoFilterOrHandlerAtMethodStart"></a>
 
@@ -6305,11 +6042,747 @@ def program : Program where
 def third : Ty := .named .classType 7 .nil
 ```
 
+### Shared definitions in `Codicil/Method/Flow/Definitions.lean`
+
+<a id="Codicil.Method.Flow.CodeComplete"></a>
+
+#### `Method.Flow.CodeComplete`
+
+**With.** `Method.Flow.codeComplete`, `Method.Flow.codeComplete_iff`, `Method.Flow.Follows`, `Method.Flow.follows`, `Method.Flow.follows_iff`.
+
+**Defines.** whether the instructions given fill the instruction block, one after another.
+
+**Written from.**
+
+- §III.1.7.1, paragraph 3, and the paragraph beginning “Instruction prefixes extend the length” ([§III.1.7.1](by-section.md#III.1.7.1))
+
+**If it fails.** The code is invalid.
+
+**Left out.** That no address is listed twice is a condition on the input.
+
+**Written by.** Two blind authors: each drafted the definition from the sources without seeing the other's draft, and the two drafts were reconciled.
+
+```lean
+/-- "Each instruction occupies an exact number of bytes, and until the end of the instruction
+block, the next instruction begins immediately at the next byte. It is invalid for the instruction
+block (as specified by the block’s length) to end without forming a complete last instruction."
+(§III.1.7.1, paragraph 3.) Every address at which an instruction begins is within the block; it is
+the first address or the address after another instruction; an instruction is decoded there; and it
+ends further on, where another instruction begins or at the end of the block. -/
+def CodeComplete (g : Given Ty) : Prop :=
+  ∀ s ∈ g.code.starts, s < g.code.size ∧ (s = 0 ∨ Follows g s) ∧
+    ∃ d, g.decoded s = some d ∧ s < d.next ∧ (d.next ∈ g.code.starts ∨ d.next = g.code.size)
+
+/-- `CodeComplete`, computed. -/
+def codeComplete (g : Given Ty) : Bool :=
+  g.code.starts.all fun s =>
+    decide (s < g.code.size) && (s == 0 || follows g s) &&
+      (g.decoded s).any fun d =>
+        decide (s < d.next) && (g.code.starts.contains d.next || d.next == g.code.size)
+
+theorem codeComplete_iff (g : Given Ty) : codeComplete g = true ↔ CodeComplete g
+  -- proved in the file
+
+/-- Some instruction of the method ends where `s` begins. -/
+def Follows (g : Given Ty) (s : Nat) : Prop :=
+  ∃ s' ∈ g.code.starts, ∃ d, g.decoded s' = some d ∧ d.next = s
+
+/-- `Follows`, computed. -/
+def follows (g : Given Ty) (s : Nat) : Bool :=
+  g.code.starts.any fun s' => (g.decoded s').any fun d => d.next == s
+
+theorem follows_iff (g : Given Ty) (s : Nat) : follows g s = true ↔ Follows g s
+  -- proved in the file
+```
+
+<a id="Codicil.Method.Flow.CatchTokensNamed"></a>
+
+#### `Method.Flow.CatchTokensNamed`
+
+**With.** `Method.Flow.catchTokensNamed`, `Method.Flow.catchTokensNamed_iff`.
+
+**Defines.** whether the class token of every catch handler names a type.
+
+**Written from.**
+
+- §II.19.3, paragraph 1 ([§II.19.3](by-section.md#II.19.3))
+- §II.25.4.6, the tables of clauses, row ClassToken ([§II.25.4.6](by-section.md#II.25.4.6))
+
+**Depends on.** [F-307](by-finding.md#f-307).
+
+**If it fails.** The code is invalid.
+
+**Written by.** Two blind authors: each drafted the definition from the sources without seeing the other's draft, and the two drafts were reconciled.
+
+```lean
+/-- The class token of every catch handler names a type. -/
+def CatchTokensNamed (g : Given Ty) : Prop :=
+  ∀ e ∈ g.table, ∀ tok, e.handler = .catch tok → ∃ t, g.typeOf tok = some t
+
+/-- `CatchTokensNamed`, computed. -/
+def catchTokensNamed (g : Given Ty) : Bool :=
+  g.table.all fun e =>
+    match e.handler with
+    | .catch tok => (g.typeOf tok).isSome
+    | _ => true
+
+theorem catchTokensNamed_iff (g : Given Ty) :
+    catchTokensNamed g = true ↔ CatchTokensNamed g
+  -- proved in the file
+```
+
+<a id="Codicil.Method.Flow.CatchTypesSuit"></a>
+
+#### `Method.Flow.CatchTypesSuit`
+
+**With.** `Method.Flow.catchTypesSuit`, `Method.Flow.catchTypesSuit_iff`, `Method.Flow.Catchable`, `Method.Flow.catchable`, `Method.Flow.catchable_iff`.
+
+**Defines.** whether the types that catch handlers name are object types or value types that can be boxed.
+
+**Written from.**
+
+- §I.12.4.2, paragraph 1 (“All exception objects are instances of some class (i.e., they can be boxed value types, but not pointers, unboxed value types, etc.).”) ([§I.12.4.2](by-section.md#I.12.4.2))
+- §I.12.4.2, paragraph 2, bullet 3 ([§I.12.4.2](by-section.md#I.12.4.2))
+- §I.8.9, the note after the list of explicit type definers, informative ([§I.8.9](by-section.md#I.8.9))
+
+**Depends on.** [F-033](by-finding.md#f-033), [F-308](by-finding.md#f-308).
+
+**If it fails.** The code is invalid.
+
+**Written by.** Two blind authors: each drafted the definition from the sources without seeing the other's draft, and the two drafts were reconciled.
+
+```lean
+/-- Every type that the class token of a catch handler names is one that it may name. A token that
+names no type is another condition's. -/
+def CatchTypesSuit (g : Given Ty) : Prop :=
+  ∀ e ∈ g.table, ∀ tok t, e.handler = .catch tok → g.typeOf tok = some t → Catchable t
+
+/-- `CatchTypesSuit`, computed. -/
+def catchTypesSuit (g : Given Ty) : Bool :=
+  g.table.all fun e =>
+    match e.handler with
+    | .catch tok => (g.typeOf tok).all catchable
+    | _ => true
+
+theorem catchTypesSuit_iff (g : Given Ty) : catchTypesSuit g = true ↔ CatchTypesSuit g
+  -- proved in the file
+
+/-- What the class token of a catch handler may name (F-308): an object type, or a value type that
+can be boxed. -/
+def Catchable (t : Ty) : Prop := ObjectType t ∨ BoxableValue t
+
+/-- `Catchable`, computed. -/
+def catchable (t : Ty) : Bool := objectType t || boxableValue t
+
+theorem catchable_iff (t : Ty) : catchable t = true ↔ Catchable t
+  -- proved in the file
+```
+
+#### [`Method.Flow.CaughtAs`](definitions.md#Codicil.Method.Flow.CaughtAs)
+
+**With.** `Method.Flow.caughtAs`, `Method.Flow.caughtAs_iff`, `Method.Flow.EntryStack`, `Method.Flow.entryStack`, `Method.Flow.entryStack_iff`, `Method.Flow.exceptionObject`, `Method.Flow.entryTarget`, `Method.Flow.enter`.
+
+**Defines.** where the exception mechanism enters an entry, and with what stack.
+
+**Written from.**
+
+- §I.12.4.2, paragraph 1 (“All exception objects are instances of some class (i.e., they can be boxed value types, but not pointers, unboxed value types, etc.).”) ([§I.12.4.2](by-section.md#I.12.4.2))
+- §I.12.4.2.5, “Some things to notice”, bullets 2 and 3 (“any intermediate results on the evaluation stack at the time the exception was thrown are lost”; “An exception object describing the exception is automatically created by the CLI and pushed onto the evaluation stack as the first item upon entry of a filter or catch clause.”) ([§I.12.4.2.5](by-section.md#I.12.4.2.5))
+- §II.19.3, paragraph 1 ([§II.19.3](by-section.md#II.19.3))
+
+**Depends on.** [F-033](by-finding.md#f-033), [F-314](by-finding.md#f-314), [F-315](by-finding.md#f-315), [F-316](by-finding.md#f-316).
+
+**Written by.** Two blind authors: each drafted the definition from the sources without seeing the other's draft, and the two drafts were reconciled.
+
+<a id="Codicil.Method.Flow.FallClassOf"></a>
+
+#### `Method.Flow.FallClassOf`
+
+**With.** `Method.Flow.fallClass`, `Method.Flow.fallClass_iff`, `Method.Flow.conditionalFamilies`, `Method.Flow.callFamilies`, `Method.Flow.otherTransferFamilies`.
+
+**Defines.** the class of fall through of each family of instructions.
+
+**Written from.**
+
+- §I.12.4.2.8.1, paragraph 1, its three bullets, and the first two notes, informative ([§I.12.4.2.8.1](by-section.md#I.12.4.2.8.1))
+- §I.12.4.1.2, paragraph 1, sentence 1 (“The CIL has three call instructions”) ([§I.12.4.1.2](by-section.md#I.12.4.1.2))
+
+**Depends on.** [F-217](by-finding.md#f-217).
+
+**Written by.** Two blind authors: each drafted the definition from the sources without seeing the other's draft, and the two drafts were reconciled.
+
+```lean
+/-- The class of fall through of a family (§I.12.4.2.8.1, paragraph 1, and its notes). A family that
+is on none of the three lists is not a control-flow instruction. -/
+def FallClassOf (f : Slice.Follower) : FallThroughClass → Prop
+  | .switchOrConditional => f ∈ conditionalFamilies
+  | .methodCall => f ∈ callFamilies
+  | .otherControlFlow => f ∈ otherTransferFamilies
+  | .notControlFlow =>
+    f ∉ conditionalFamilies ∧ f ∉ callFamilies ∧ f ∉ otherTransferFamilies
+
+/-- `FallClassOf`, computed. -/
+def fallClass (f : Slice.Follower) : FallThroughClass :=
+  if f ∈ conditionalFamilies then .switchOrConditional
+  else if f ∈ callFamilies then .methodCall
+  else if f ∈ otherTransferFamilies then .otherControlFlow
+  else .notControlFlow
+
+theorem fallClass_iff (f : Slice.Follower) (c : FallThroughClass) :
+    fallClass f = c ↔ FallClassOf f c
+  -- proved in the file
+
+/-- "I1 is a switch or conditional branch." The families of the slice that are. -/
+def conditionalFamilies : List Slice.Follower :=
+  [ .brfalse, .brtrue, .beq, .bge, .bgeUn, .bgt, .bgtUn, .ble, .bleUn, .blt, .bltUn, .bneUn
+  , .switch ]
+
+/-- "I1 is a method call instruction." The families of the slice that are: call and callvirt
+(§I.12.4.1.2, "The CIL has three call instructions"; the third, calli, is not in the slice). -/
+def callFamilies : List Slice.Follower := [.call, .callvirt]
+
+/-- The other control-flow instructions of the slice, which do not fall through: "only
+unconditional branches, ret, jmp, leave(.s), endfinally, endfault, endfilter, throw, and rethrow do
+not" (§I.12.4.2.8.1, the second note; F-217). -/
+def otherTransferFamilies : List Slice.Follower :=
+  [.br, .ret, .leave, .throw, .rethrow, .endfilter, .endfinally]
+```
+
+<a id="Codicil.Method.Flow.FallsIntoTryEmpty"></a>
+
+#### `Method.Flow.FallsIntoTryEmpty`
+
+**With.** `Method.Flow.fallsIntoTryEmpty`, `Method.Flow.fallsIntoTryEmpty_iff`.
+
+**Defines.** where control falls through into a protected block, the stack is empty.
+
+**Written from.**
+
+- §I.12.4.2.8.1, the paragraph “Entry to protected blocks can be accomplished by fall-through, at which time the evaluation stack shall be empty.” ([§I.12.4.2.8.1](by-section.md#I.12.4.2.8.1))
+
+**Depends on.** [F-071](by-finding.md#f-071).
+
+**If it fails.** The code is invalid.
+
+**Written by.** Two blind authors: each drafted the definition from the sources without seeing the other's draft, and the two drafts were reconciled.
+
+```lean
+/-- Where control falls through from `pc` to `next` into a protected block, the stack that it takes
+there is empty (§I.12.4.2.8.1). Whether control falls through is read from the flow. -/
+def FallsIntoTryEmpty (t : Table Nat) (pc next : Nat) (after : Flow Ty X) : Prop :=
+  ∀ f, after.next = some f → FallThroughEntryStackEmpty t pc next f.state.stack.isEmpty
+
+/-- `FallsIntoTryEmpty`, computed. -/
+def fallsIntoTryEmpty (t : Table Nat) (pc next : Nat) (after : Flow Ty X) : Bool :=
+  after.next.all fun f => fallThroughEntryStackEmpty t pc next f.state.stack.isEmpty
+
+theorem fallsIntoTryEmpty_iff (t : Table Nat) (pc next : Nat) (after : Flow Ty X) :
+    fallsIntoTryEmpty t pc next after = true ↔ FallsIntoTryEmpty t pc next after
+  -- proved in the file
+```
+
+<a id="Codicil.Method.Flow.Completes"></a>
+
+#### `Method.Flow.Completes`
+
+**With.** `Method.Flow.completes`, `Method.Flow.completes_iff`.
+
+**Defines.** whether an instruction is where a finally or fault handler returns control to the exception mechanism.
+
+**Written from.**
+
+- §II.19.5, the sentence after the grammar ([§II.19.5](by-section.md#II.19.5))
+- §II.19.6, the sentence after the grammar ([§II.19.6](by-section.md#II.19.6))
+- §I.12.4.2.7, paragraph 6, bullet 1 (an entry with a filter may lie within a finally handler) ([§I.12.4.2.7](by-section.md#I.12.4.2.7))
+- §I.12.4.2.8.2.6, source, rule 1, and the second note, informative ([§I.12.4.2.8.2.6](by-section.md#I.12.4.2.8.2.6))
+
+**Depends on.** [F-066](by-finding.md#f-066), [F-075](by-finding.md#f-075), [F-079](by-finding.md#f-079).
+
+**Written by.** Two blind authors: each drafted the definition from the sources without seeing the other's draft, and the two drafts were reconciled.
+
+```lean
+/-- The instruction at `pc` is where a finally or fault handler returns control to the exception
+mechanism, the input `completes` of `HandlerEndsNormally` (F-079). Three things hold of it:
+
+* the innermost block of the table that encloses it is the handler of a finally or fault entry.
+  That is `EndfinallySource`, the rule for the place of an endfinally. A block is innermost if it
+  encloses the address and lies within every block that does (`InnermostEnclosing`, F-075), so an
+  instruction in a filter, a protected block or another handler nested in the handler does not end
+  it;
+* it has no successor in the flow that its rule gives;
+* it is not throw or rethrow, which leave the handler by an exception. -/
+def Completes (t : Table Nat) (pc : Nat) (i : Decoded) (after : Flow Ty X) : Prop :=
+  EndfinallySource t pc ∧ after.next = none ∧ after.jumps = [] ∧
+    i.name ≠ .throw ∧ i.name ≠ .rethrow
+
+/-- `Completes`, computed. -/
+def completes (t : Table Nat) (pc : Nat) (i : Decoded) (after : Flow Ty X) : Bool :=
+  endfinallySource t pc && after.next.isNone && after.jumps.isEmpty && i.name != .throw
+    && i.name != .rethrow
+
+theorem completes_iff (t : Table Nat) (pc : Nat) (i : Decoded) (after : Flow Ty X) :
+    completes t pc i after = true ↔ Completes t pc i after
+  -- proved in the file
+```
+
+<a id="Codicil.Method.Flow.EndsPath"></a>
+
+#### `Method.Flow.EndsPath`
+
+**With.** `Method.Flow.endsPath`, `Method.Flow.endsPath_iff`, `Method.Flow.endFamilies`.
+
+**Defines.** whether an instruction without a successor is one at which a path may end.
+
+**Written from.**
+
+- §I.12.4, restriction 6 (“Control is not permitted to simply “fall through” the end of a method. All paths shall terminate with one of these instructions: ret, throw, jmp, or (tail. followed by call, calli, or callvirt).”) ([§I.12.4](by-section.md#I.12.4))
+- §III.3.34, Description, paragraph 2, last sentence ([§III.3.34](by-section.md#III.3.34))
+- §III.3.35, Description, paragraph 2, sentence 2 ([§III.3.35](by-section.md#III.3.35))
+
+**Depends on.** [F-222](by-finding.md#f-222), [F-312](by-finding.md#f-312), [F-306](by-finding.md#f-306).
+
+**If it fails.** The code is invalid.
+
+**Written by.** Two blind authors: each drafted the definition from the sources without seeing the other's draft, and the two drafts were reconciled.
+
+```lean
+/-- An instruction from which control goes to no instruction of the method is one at which a path
+may end. -/
+def EndsPath (i : Decoded) (after : Flow Ty X) : Prop :=
+  after.next = none → after.jumps = [] → i.name ∈ endFamilies ∨ Slice.Prefix.tail ∈ i.prefixes
+
+/-- `EndsPath`, computed. -/
+def endsPath (i : Decoded) (after : Flow Ty X) : Bool :=
+  after.next.isSome || !after.jumps.isEmpty || endFamilies.contains i.name
+    || i.prefixes.contains .tail
+
+theorem endsPath_iff (i : Decoded) (after : Flow Ty X) :
+    endsPath i after = true ↔ EndsPath i after
+  -- proved in the file
+
+/-- The families at which a path may end: ret and throw, by restriction 6 of §I.12.4; rethrow
+(F-222); endfilter and endfinally (F-312). The restriction also names jmp, which is not in the
+slice, and a call after tail., which `EndsPath` has. -/
+def endFamilies : List Slice.Follower := [.ret, .throw, .rethrow, .endfilter, .endfinally]
+```
+
+<a id="Codicil.Method.Flow.ExceptionArrival"></a>
+
+#### `Method.Flow.ExceptionArrival`
+
+**With.** `Method.Flow.exceptionArrivals`, `Method.Flow.mem_exceptionArrivals`, `Method.Flow.WithinFilter`, `Method.Flow.withinFilter`, `Method.Flow.withinFilter_iff`.
+
+**Defines.** the arrivals that the exception mechanism makes from an instruction of a protected block.
+
+**Written from.**
+
+- §III.1.8.1.1, the paragraph beginning “Verification simulates” ([§III.1.8.1.1](by-section.md#III.1.8.1.1))
+- §II.19, paragraph 1, sentences 3 and 4 ([§II.19](by-section.md#II.19))
+- §I.12.4.2.5, paragraph 2 (“the CLI searches the array for the first protected block”) and its three bullets ([§I.12.4.2.5](by-section.md#I.12.4.2.5))
+- §III.3.34, Description, the last sentence ([§III.3.34](by-section.md#III.3.34))
+
+**Depends on.** [F-313](by-finding.md#f-313), [F-320](by-finding.md#f-320), [F-317](by-finding.md#f-317).
+
+**Written by.** Two blind authors: each drafted the definition from the sources without seeing the other's draft, and the two drafts were reconciled.
+
+```lean
+/-- An arrival that the exception mechanism makes from the instruction at `pc` (F-313): the
+instruction is not within a filter, and the arrival is at the filter or handler of an entry whose
+protected block encloses `pc`, with the frame before the instruction entered with the stack of that
+entry. -/
+def ExceptionArrival (g : Given Ty) (k : Carry X) (p : Program) (pc : Nat) (before : Frame Ty X)
+    (a : Arrival Ty X) : Prop :=
+  ¬ WithinFilter g.table pc ∧
+    ∃ e ∈ g.table, Within pc e.tryRegion ∧
+      ∃ s, EntryStack g p e s ∧ a = (entryTarget e, enter k before s)
+
+/-- The arrivals of `ExceptionArrival`, one for each entry, in the order of the table. -/
+def exceptionArrivals (g : Given Ty) (k : Carry X) (p : Program) (pc : Nat) (before : Frame Ty X) :
+    List (Arrival Ty X) :=
+  if withinFilter g.table pc then []
+  else
+    g.table.filterMap fun e =>
+      if Within pc e.tryRegion then
+        (entryStack g p e).map fun s => (entryTarget e, enter k before s)
+      else none
+
+theorem mem_exceptionArrivals (g : Given Ty) (k : Carry X) (p : Program) (pc : Nat)
+    (before : Frame Ty X) (a : Arrival Ty X) :
+    a ∈ exceptionArrivals g k p pc before ↔ ExceptionArrival g k p pc before a
+  -- proved in the file
+
+/-- Address `a` is within a filter of the table. -/
+def WithinFilter (t : Table Nat) (a : Nat) : Prop :=
+  ∃ b ∈ t.blocks, b.IsFilter ∧ Encloses b a
+
+/-- `WithinFilter`, computed. -/
+def withinFilter (t : Table Nat) (a : Nat) : Bool :=
+  t.blocks.any fun b => decide (b.IsFilter ∧ Encloses b a)
+
+theorem withinFilter_iff (t : Table Nat) (a : Nat) :
+    withinFilter t a = true ↔ WithinFilter t a
+  -- proved in the file
+```
+
+<a id="Codicil.Method.Flow.FilteredArrival"></a>
+
+#### `Method.Flow.FilteredArrival`
+
+**With.** `Method.Flow.filteredArrivals`, `Method.Flow.mem_filteredArrivals`.
+
+**Defines.** the arrival at a filtered handler from the endfilter of its filter.
+
+**Written from.**
+
+- §III.3.34, Description, the list of the two values ([§III.3.34](by-section.md#III.3.34))
+- §I.12.4.2.7, paragraph 2, bullet 3 ([§I.12.4.2.7](by-section.md#I.12.4.2.7))
+
+**Depends on.** [F-317](by-finding.md#f-317), [F-315](by-finding.md#f-315), [F-319](by-finding.md#f-319).
+
+**Written by.** Two blind authors: each drafted the definition from the sources without seeing the other's draft, and the two drafts were reconciled.
+
+```lean
+/-- An arrival at a filtered handler from the endfilter at `pc` (F-317): the instruction is
+endfilter, and the arrival is at the handler of a filtered entry whose filter encloses `pc`, with the
+frame before the endfilter entered with the exception object. -/
+def FilteredArrival (g : Given Ty) (k : Carry X) (p : Program) (pc : Nat) (i : Decoded)
+    (before : Frame Ty X) (a : Arrival Ty X) : Prop :=
+  i.name = .endfilter ∧
+    ∃ e ∈ g.table, e.hasFilter = true ∧ Within pc e.filterRegion ∧
+      a = (e.handlerStart, enter k before [exceptionObject p])
+
+/-- The arrivals of `FilteredArrival`, in the order of the table. -/
+def filteredArrivals (g : Given Ty) (k : Carry X) (p : Program) (pc : Nat) (i : Decoded)
+    (before : Frame Ty X) : List (Arrival Ty X) :=
+  if i.name = .endfilter then
+    g.table.filterMap fun e =>
+      if e.hasFilter = true ∧ Within pc e.filterRegion then
+        some (e.handlerStart, enter k before [exceptionObject p])
+      else none
+  else []
+
+theorem mem_filteredArrivals (g : Given Ty) (k : Carry X) (p : Program) (pc : Nat) (i : Decoded)
+    (before : Frame Ty X) (a : Arrival Ty X) :
+    a ∈ filteredArrivals g k p pc i before ↔ FilteredArrival g k p pc i before a
+  -- proved in the file
+```
+
+<a id="Codicil.Method.Flow.FinallyArrival"></a>
+
+#### `Method.Flow.FinallyArrival`
+
+**With.** `Method.Flow.finallyArrivals`, `Method.Flow.mem_finallyArrivals`.
+
+**Defines.** the arrivals at the finally handlers whose protected blocks a leave exits.
+
+**Written from.**
+
+- §I.12.4.2.6, bullet 2 ([§I.12.4.2.6](by-section.md#I.12.4.2.6))
+- §III.3.46, Description, paragraph 2, last sentence ([§III.3.46](by-section.md#III.3.46))
+- §III.3.35, Description, paragraph 2, sentence 3 ([§III.3.35](by-section.md#III.3.35))
+
+**Depends on.** [F-318](by-finding.md#f-318), [F-316](by-finding.md#f-316).
+
+**Written by.** Two blind authors: each drafted the definition from the sources without seeing the other's draft, and the two drafts were reconciled.
+
+```lean
+/-- An arrival at a finally handler from the leave at `pc` (F-318): the instruction is leave, and the
+arrival is at the handler of a finally entry whose protected block encloses `pc` and not the target,
+with the frame that the leave gives that target, entered with an empty stack. -/
+def FinallyArrival (g : Given Ty) (k : Carry X) (pc : Nat) (i : Decoded) (after : Flow Ty X)
+    (a : Arrival Ty X) : Prop :=
+  i.name = .leave ∧
+    ∃ j ∈ after.jumps, ∃ e ∈ g.table, e.handler = .finally ∧ Within pc e.tryRegion ∧
+      ¬ Within j.1 e.tryRegion ∧ a = (e.handlerStart, enter k j.2 [])
+
+/-- The arrivals of `FinallyArrival`, in the order of the table. -/
+def finallyArrivals (g : Given Ty) (k : Carry X) (pc : Nat) (i : Decoded) (after : Flow Ty X) :
+    List (Arrival Ty X) :=
+  if i.name = .leave then
+    after.jumps.flatMap fun j =>
+      g.table.filterMap fun e =>
+        if e.handler = .finally ∧ Within pc e.tryRegion ∧ ¬ Within j.1 e.tryRegion then
+          some (e.handlerStart, enter k j.2 [])
+        else none
+  else []
+
+theorem mem_finallyArrivals (g : Given Ty) (k : Carry X) (pc : Nat) (i : Decoded)
+    (after : Flow Ty X) (a : Arrival Ty X) :
+    a ∈ finallyArrivals g k pc i after ↔ FinallyArrival g k pc i after a
+  -- proved in the file
+```
+
+<a id="Codicil.Method.Flow.ArrivesFrom"></a>
+
+#### `Method.Flow.ArrivesFrom`
+
+**With.** `Method.Flow.arrivalsFrom`, `Method.Flow.mem_arrivalsFrom`.
+
+**Defines.** all the arrivals that an instruction causes.
+
+**Written from.**
+
+- §III.1.8.1.1, the paragraph beginning “With the exception of the unconditional branch instructions” ([§III.1.8.1.1](by-section.md#III.1.8.1.1))
+- §III.1.8.1.1, the paragraph beginning “The verification algorithm shall simulate all possible control flow paths” (“ensure that a valid stack state exists for every reachable CIL instruction”) ([§III.1.8.1.1](by-section.md#III.1.8.1.1))
+
+**Depends on.** [F-217](by-finding.md#f-217), [F-277](by-finding.md#f-277), [F-318](by-finding.md#f-318).
+
+**Written by.** Two blind authors: each drafted the definition from the sources without seeing the other's draft, and the two drafts were reconciled.
+
+```lean
+/-- An arrival that the instruction at `pc` causes: on falling through, at the address after it; at a
+target of its flow; or through the exception mechanism, in one of the three ways above. -/
+def ArrivesFrom (g : Given Ty) (k : Carry X) (p : Program) (pc : Nat) (i : Decoded)
+    (before : Frame Ty X) (after : Flow Ty X) (a : Arrival Ty X) : Prop :=
+  (∃ f, after.next = some f ∧ a = (i.next, f)) ∨ a ∈ after.jumps ∨
+    ExceptionArrival g k p pc before a ∨ FilteredArrival g k p pc i before a ∨
+    FinallyArrival g k pc i after a
+
+/-- The arrivals of `ArrivesFrom`: the fall through first, then the targets, then those through the
+exception mechanism. -/
+def arrivalsFrom (g : Given Ty) (k : Carry X) (p : Program) (pc : Nat) (i : Decoded)
+    (before : Frame Ty X) (after : Flow Ty X) : List (Arrival Ty X) :=
+  (match after.next with
+    | some f => [(i.next, f)]
+    | none => []) ++
+  after.jumps ++ exceptionArrivals g k p pc before ++ filteredArrivals g k p pc i before ++
+    finallyArrivals g k pc i after
+
+theorem mem_arrivalsFrom (g : Given Ty) (k : Carry X) (p : Program) (pc : Nat) (i : Decoded)
+    (before : Frame Ty X) (after : Flow Ty X) (a : Arrival Ty X) :
+    a ∈ arrivalsFrom g k p pc i before after ↔ ArrivesFrom g k p pc i before after a
+  -- proved in the file
+```
+
+<a id="Codicil.Method.Flow.EmptyAfterTransfer"></a>
+
+#### `Method.Flow.EmptyAfterTransfer`
+
+**With.** `Method.Flow.emptyAfterTransfer`, `Method.Flow.emptyAfterTransfer_iff`, `Method.Flow.AfterTransfer`, `Method.Flow.afterTransfer`, `Method.Flow.afterTransfer_iff`, `Method.Flow.restrictedFamilies`, `Method.Flow.BeginsHandler`, `Method.Flow.beginsHandler`, `Method.Flow.beginsHandler_iff`, `Method.Flow.EarlierBranch`, `Method.Flow.earlierBranch`, `Method.Flow.earlierBranch_iff`.
+
+**Defines.** whether a stack may arrive at an instruction that follows an unconditional control transfer instruction.
+
+**Written from.**
+
+- §I.12.4, restriction 5 (“the stack shall normally be empty at the instruction following an unconditional control transfer instruction (br, br.s, ret, jmp, throw, endfilter, endfault, or endfinally). The stack shall be non-empty at such an instruction only if at some earlier location within the method there has been a forward branch to that instruction.”) ([§I.12.4](by-section.md#I.12.4))
+- §III.1.7.5, the note, informative ([§III.1.7.5](by-section.md#III.1.7.5))
+- Augments, Backward branch constraints, “Backward branch constraints”, amending §III.1.7.5 ([§III.1.7.5](by-section.md#III.1.7.5))
+
+**Depends on.** [F-014](by-finding.md#f-014), [F-219](by-finding.md#f-219), [F-322](by-finding.md#f-322), [F-323](by-finding.md#f-323), [F-306](by-finding.md#f-306).
+
+**If it fails.** The code is invalid.
+
+**Written by.** Two blind authors: each drafted the definition from the sources without seeing the other's draft, and the two drafts were reconciled.
+
+```lean
+/-- Restriction 5 of §I.12.4 (F-219), for control that arrives at `a` with `stack`: the stack is
+empty where the instruction follows an unconditional control transfer instruction, unless an earlier
+instruction names it as a target, or it is the first of a filter or a handler. -/
+def EmptyAfterTransfer (g : Given Ty) (a : Nat) (stack : List Ty) : Prop :=
+  AfterTransfer g a → stack = [] ∨ BeginsHandler g.table a ∨ EarlierBranch g a
+
+/-- `EmptyAfterTransfer`, computed. -/
+def emptyAfterTransfer (g : Given Ty) (a : Nat) (stack : List Ty) : Bool :=
+  !afterTransfer g a || stack.isEmpty || beginsHandler g.table a || earlierBranch g a
+
+theorem emptyAfterTransfer_iff (g : Given Ty) (a : Nat) (stack : List Ty) :
+    emptyAfterTransfer g a stack = true ↔ EmptyAfterTransfer g a stack
+  -- proved in the file
+
+/-- The instruction at `a` follows one of those: some instruction of the method that is one of them
+ends where `a` begins. -/
+def AfterTransfer (g : Given Ty) (a : Nat) : Prop :=
+  ∃ s ∈ g.code.starts, ∃ d, g.decoded s = some d ∧ d.next = a ∧ d.name ∈ restrictedFamilies
+
+/-- `AfterTransfer`, computed. -/
+def afterTransfer (g : Given Ty) (a : Nat) : Bool :=
+  g.code.starts.any fun s =>
+    (g.decoded s).any fun d => d.next == a && restrictedFamilies.contains d.name
+
+theorem afterTransfer_iff (g : Given Ty) (a : Nat) : afterTransfer g a = true ↔ AfterTransfer g a
+  -- proved in the file
+
+/-- The unconditional control transfer instructions of the restriction that are in the slice: "br,
+br.s, ret, jmp, throw, endfilter, endfault, or endfinally" (§I.12.4, restriction 5; F-323). br.s is
+a form of br, endfault is a further name of endfinally, and jmp is not in the slice. -/
+def restrictedFamilies : List Slice.Follower := [.br, .ret, .throw, .endfilter, .endfinally]
+
+/-- The instruction at `a` is the first of a filter or a handler (F-322). -/
+def BeginsHandler (t : Table Nat) (a : Nat) : Prop :=
+  ∃ b ∈ t.blocks, b.IsFilterOrHandler ∧ IsFirstInstruction a b
+
+/-- `BeginsHandler`, computed. -/
+def beginsHandler (t : Table Nat) (a : Nat) : Bool :=
+  t.blocks.any fun b => decide (b.IsFilterOrHandler ∧ IsFirstInstruction a b)
+
+theorem beginsHandler_iff (t : Table Nat) (a : Nat) :
+    beginsHandler t a = true ↔ BeginsHandler t a
+  -- proved in the file
+
+/-- "at some earlier location within the method there has been a forward branch to that instruction"
+(§I.12.4, restriction 5; F-323): an instruction at a lower address names `a` as a target. -/
+def EarlierBranch (g : Given Ty) (a : Nat) : Prop :=
+  ∃ s ∈ g.code.starts, s < a ∧ ∃ d, g.decoded s = some d ∧ a ∈ d.targets
+
+/-- `EarlierBranch`, computed. -/
+def earlierBranch (g : Given Ty) (a : Nat) : Bool :=
+  g.code.starts.any fun s => decide (s < a) && (g.decoded s).any fun d => d.targets.contains a
+
+theorem earlierBranch_iff (g : Given Ty) (a : Nat) : earlierBranch g a = true ↔ EarlierBranch g a
+  -- proved in the file
+```
+
+<a id="Codicil.Method.Flow.SlotKindOf"></a>
+
+#### `Method.Flow.SlotKindOf`
+
+**With.** `Method.Flow.slotKind`, `Method.Flow.slotKind_iff`, `Method.Flow.SlotKind`, `Method.Flow.kindOnStack`, `Method.Flow.slotKind_intermediate`, `Method.Flow.SameKinds`, `Method.Flow.sameKinds`, `Method.Flow.sameKinds_iff`.
+
+**Defines.** the kind of the value in a slot, and whether two stacks have the same kinds.
+
+**Written from.**
+
+- §I.12.3.2.1, paragraph 2, sentence 2 (“The type state of the stack (the stack depth and types of each element on the stack) at any given point in a program shall be identical for all possible control flow paths.”) ([§I.12.3.2.1](by-section.md#I.12.3.2.1))
+- §I.12.3.2.1, paragraph 3 and its list ([§I.12.3.2.1](by-section.md#I.12.3.2.1))
+- Augments, Transient pointers, “Transient pointers”, amending §I.12.3.2.1 ([§I.12.3.2.1](by-section.md#I.12.3.2.1))
+- §I.12.4, restriction 4 (“Regardless of the control flow that allows execution to arrive there, each slot on the stack shall have the same data type at any given point within the method body.”) ([§I.12.4](by-section.md#I.12.4))
+- §I.8.7, Definitions, “The intermediate type of a type T”, rules 1-3 ([§I.8.7](by-section.md#I.8.7))
+- Augments, Function Pointer Type Identity, “I.8.7 Assignment compatibility”, amending §I.8.7 ([§I.8.7](by-section.md#I.8.7))
+- Augments, Ref Fields, “I.8.7”, amending §I.8.7 ([§I.8.7](by-section.md#I.8.7))
+- §III.1.5, paragraph 1 ([§III.1.5](by-section.md#III.1.5))
+- §III.1.1, the list of basic CLI types ([§III.1.1](by-section.md#III.1.1))
+
+**Depends on.** [F-011](by-finding.md#f-011), [F-037](by-finding.md#f-037), [F-129](by-finding.md#f-129), [F-324](by-finding.md#f-324), [F-325](by-finding.md#f-325), [F-306](by-finding.md#f-306).
+
+**If it fails.** The code is invalid.
+
+**Written by.** Two blind authors: each drafted the definition from the sources without seeing the other's draft, and the two drafts were reconciled.
+
+```lean
+/-- `SlotKindOf t k`: a value of type `t` has the kind `k` where two paths meet. It is the kind of
+the intermediate type of `t`, the type that a value has on the stack (§I.8.7), as `KindOf` gives it
+for the operand tables; so a `bool`, a `char` and a short integer have the kind of an int32, and
+`float32` that of F. A method pointer, which has none of those six kinds as an operand (F-121), has
+that of a native int here (F-325). Any other type that has none of the six is a kind of its own. -/
+def SlotKindOf (t : Ty) (k : SlotKind) : Prop :=
+  ∃ u, Intermediate Reading.working t u ∧
+    match k with
+    | .tracked k => KindOf u k ∨ (k = .nativeInt ∧ ∃ c r ps v, u = .method c r ps v)
+    | .itself v => v = u ∧ (∀ k, ¬ KindOf u k) ∧ ¬ ∃ c r ps v, u = .method c r ps v
+
+/-- `SlotKindOf`, computed. -/
+def slotKind (t : Ty) : SlotKind := kindOnStack (intermediate t)
+
+theorem slotKind_iff (t : Ty) (k : SlotKind) : SlotKindOf t k ↔ k = slotKind t
+  -- proved in the file
+
+/-- The kind of the value in a slot, for §I.12.3.2.1 and restriction 4 of §I.12.4. -/
+inductive SlotKind where
+  /-- One of the six types that the CLI tracks: int32, int64, native int, F, & and O. -/
+  | tracked (k : Kind)
+  /-- A kind of its own: that of a value of one value type, of a typed reference, or of one generic
+  parameter (F-129). -/
+  | itself (t : Ty)
+  deriving DecidableEq
+
+/-- The kind of a type that is its own intermediate type. -/
+def kindOnStack (u : Ty) : SlotKind :=
+  match kindOf u with
+  | some k => .tracked k
+  | none =>
+    match u with
+    | .method .. => .tracked .nativeInt
+    | _ => .itself u
+
+/-- The kind of a type is that of its intermediate type: two slots never differ in kind only because
+one of them is written in the form of a location. -/
+theorem slotKind_intermediate (t : Ty) : slotKind (intermediate t) = slotKind t
+  -- proved in the file
+
+/-- Two stacks of one depth have the same kinds, slot by slot. Of stacks of two depths it says
+nothing: that is another condition. -/
+def SameKinds (kept arriving : StackState) : Prop :=
+  kept.length = arriving.length →
+    ∀ q ∈ kept.zip arriving, ∃ k, SlotKindOf q.1 k ∧ SlotKindOf q.2 k
+
+/-- `SameKinds`, computed. -/
+def sameKinds (kept arriving : StackState) : Bool :=
+  kept.length != arriving.length ||
+    (kept.zip arriving).all fun q => slotKind q.1 == slotKind q.2
+
+theorem sameKinds_iff (kept arriving : StackState) :
+    sameKinds kept arriving = true ↔ SameKinds kept arriving
+  -- proved in the file
+```
+
 ## Every definition the rules use
 
-A clause is one named condition or step of a rule, and a rule's shape gives the clauses it uses, in order, and the kind of line each stands on (`bind`, `test`, `note` or `done`). Below is every predicate, function, table and structure that a rule or a group of shared clauses mentions, as it is written in the library, found by following the rules' own references. How a rule is read (when it accepts, which clauses fail, the verdict) is defined once, for every rule, in `Codicil/Tree.lean`.
+A clause is one named condition or step of a rule, and a rule's shape gives the clauses it uses, in order, and the kind of line each stands on (`bind`, `test`, `note` or `done`). Below is every predicate, function, table and structure that a rule, a group of shared clauses or a judgment on a whole method mentions, as it is written in the library, found by following their own references. How a rule is read (when it accepts, which clauses fail, the verdict) is defined once, for every rule, in `Codicil/Tree.lean`.
 
 ### `Codicil/Exceptions/Flow.lean`
+
+<a id="Codicil.Exceptions.FallThroughClass"></a>
+
+```lean
+/-- The classes of instruction that §I.12.4.2.8.1, paragraph 1 distinguishes. Which
+class an instruction belongs to is given: "the ability of an instruction to fall
+through can be determined purely by the type of the instruction" (note 1). -/
+inductive FallThroughClass where
+  /-- "I1 is not a control-flow instruction (i.e., the only way control flow could be
+  altered by I1 would be if it threw an exception)." -/
+  | notControlFlow
+  /-- "I1 is a switch or conditional branch." -/
+  | switchOrConditional
+  /-- "I1 is a method call instruction." -/
+  | methodCall
+  /-- Every other control-flow instruction. Note 2 lists them: "unconditional
+  branches, ret, jmp, leave(.s), endfinally, endfault, endfilter, throw, and
+  rethrow". -/
+  | otherControlFlow
+  deriving DecidableEq, Repr
+```
+
+<a id="Codicil.Exceptions.CapableOfFallThrough"></a>
+
+```lean
+/-- "An instruction I1 is capable of fall through if one of the following is true":
+it is not a control-flow instruction, a switch or conditional branch, or a method
+call. A lookup; it is decidable. -/
+def CapableOfFallThrough (c : FallThroughClass) : Prop := c ≠ .otherControlFlow
+```
+
+<a id="Codicil.Exceptions.noFilterOrHandlerAtMethodStart"></a>
+
+```lean
+/-- `NoFilterOrHandlerAtMethodStart`, computed. -/
+def noFilterOrHandlerAtMethodStart (t : Table Tok) : Bool :=
+  t.blocks.all fun b => decide (b.IsFilterOrHandler → ¬ Encloses b 0)
+```
+
+<a id="Codicil.Exceptions.noFallThroughIntoFilterOrHandler"></a>
+
+```lean
+/-- `NoFallThroughIntoFilterOrHandler`, computed. -/
+def noFallThroughIntoFilterOrHandler (t : Table Tok) (src next : Nat) : Bool :=
+  t.blocks.all fun b => decide (b.IsFilterOrHandler → Encloses b next → Encloses b src)
+```
+
+<a id="Codicil.Exceptions.fallThroughEntryStackEmpty"></a>
+
+```lean
+/-- `FallThroughEntryStackEmpty`, computed. -/
+def fallThroughEntryStackEmpty (t : Table Tok) (src next : Nat) (stackEmpty : Bool) : Bool :=
+  t.blocks.all fun b =>
+    decide (b.IsProtected → Encloses b next → ¬ Encloses b src → stackEmpty = true)
+```
+
+<a id="Codicil.Exceptions.noFallThroughExit"></a>
+
+```lean
+/-- `NoFallThroughExit`, computed. -/
+def noFallThroughExit (t : Table Tok) (src next : Nat) : Bool :=
+  t.blocks.all fun b => decide (Encloses b src → Encloses b next)
+```
 
 <a id="Codicil.Exceptions.rethrowSource"></a>
 
@@ -6433,6 +6906,14 @@ def leaveTarget2 (t : Table Tok) (src tgt : Nat) : Bool :=
 def tailCallSource (t : Table Tok) (src : Nat) : Bool := !withinAnyBlock t src
 ```
 
+<a id="Codicil.Exceptions.handlerEndsNormally"></a>
+
+```lean
+/-- `HandlerEndsNormally`, computed. -/
+def handlerEndsNormally (t : Table Tok) (src : Nat) (completes isEndfinally : Bool) : Bool :=
+  !completes || (isEndfinally && endfinallySource t src)
+```
+
 <a id="Codicil.Exceptions.rethrowNotInEmbeddedHandler"></a>
 
 ```lean
@@ -6484,12 +6965,27 @@ exclusive (F-066). A lookup; it is decidable. -/
 def Within (a : Nat) (r : Region) : Prop := r.start ≤ a ∧ a < r.stop
 ```
 
+<a id="Codicil.Exceptions.Overlap"></a>
+
+```lean
+/-- Two regions overlap: some address is within both (§I.12.4.2.7, paragraph 6,
+bullet 2: "no addresses overlap"). -/
+def Overlap (r s : Region) : Prop := ∃ a, Within a r ∧ Within a s
+```
+
 <a id="Codicil.Exceptions.overlaps"></a>
 
 ```lean
 /-- `Overlap`, computed. -/
 def overlaps (r s : Region) : Bool :=
   decide (0 < r.length ∧ 0 < s.length ∧ r.start < s.stop ∧ s.start < r.stop)
+```
+
+<a id="Codicil.Exceptions.Disjoint"></a>
+
+```lean
+/-- Two regions are disjoint: they do not overlap. -/
+def Disjoint (r s : Region) : Prop := ¬ Overlap r s
 ```
 
 <a id="Codicil.Exceptions.regionWithin"></a>
@@ -6533,6 +7029,14 @@ def Entry.filterRegion (e : Entry Tok) : Region :=
 ```lean
 /-- Whether the entry has a filter (a filterstart). -/
 def Entry.hasFilter (e : Entry Tok) : Bool := e.handler.filterStart?.isSome
+```
+
+<a id="Codicil.Exceptions.Entry.regions"></a>
+
+```lean
+/-- The three regions of an entry (§I.12.4.2.7, paragraph 4: "protected block,
+filter, handler region"), the filter being empty when there is none. -/
+def Entry.regions (e : Entry Tok) : List Region := [e.tryRegion, e.filterRegion, e.handlerRegion]
 ```
 
 <a id="Codicil.Exceptions.BlockKind"></a>
@@ -6790,6 +7294,162 @@ structure Code where
   starts : List Nat
   size : Nat
   deriving DecidableEq, Repr
+```
+
+### `Codicil/Exceptions/WellFormed.lean`
+
+<a id="Codicil.Exceptions.PairwiseDisjoint"></a>
+
+```lean
+/-- The regions of the list are pairwise disjoint. -/
+def PairwiseDisjoint : List Region → Prop
+  | [] => True
+  | r :: rs => (∀ s ∈ rs, Disjoint r s) ∧ PairwiseDisjoint rs
+```
+
+<a id="Codicil.Exceptions.pairwiseDisjoint"></a>
+
+```lean
+/-- `PairwiseDisjoint`, computed. -/
+def pairwiseDisjoint : List Region → Bool
+  | [] => true
+  | r :: rs => (rs.all fun s => !overlaps r s) && pairwiseDisjoint rs
+```
+
+<a id="Codicil.Exceptions.Entry.regionsPresent"></a>
+
+```lean
+/-- The regions an entry has: its protected block, its filter if it has a
+filterstart, and its handler region. -/
+def Entry.regionsPresent (e : Entry Tok) : List Region :=
+  e.tryRegion :: ((if e.hasFilter then [e.filterRegion] else []) ++ [e.handlerRegion])
+```
+
+<a id="Codicil.Exceptions.beginsOnInstruction"></a>
+
+```lean
+/-- `BeginsOnInstruction`, computed. -/
+def beginsOnInstruction (c : Code) (e : Entry Tok) : Bool :=
+  e.regionsPresent.all fun r => c.starts.contains r.start
+```
+
+<a id="Codicil.Exceptions.endsOnBoundary"></a>
+
+```lean
+/-- `EndsOnBoundary`, computed. -/
+def endsOnBoundary (c : Code) (e : Entry Tok) : Bool :=
+  e.regionsPresent.all fun r => c.starts.contains r.stop || r.stop == c.size
+```
+
+<a id="Codicil.Exceptions.NonEmpty"></a>
+
+```lean
+/-- The protected block and the handler region each contain an instruction
+(F-065). A lookup; it is decidable. -/
+def NonEmpty (e : Entry Tok) : Prop := 0 < e.tryLength ∧ 0 < e.handlerLength
+```
+
+<a id="Codicil.Exceptions.filterPrecedesHandler"></a>
+
+```lean
+/-- `FilterPrecedesHandler`, computed. -/
+def filterPrecedesHandler (e : Entry Tok) : Bool :=
+  match e.handler.filterStart? with
+  | some fs => decide (fs < e.handlerStart)
+  | none => true
+```
+
+<a id="Codicil.Exceptions.filterEndsWithEndfilter"></a>
+
+```lean
+/-- `FilterEndsWithEndfilter`, computed. -/
+def filterEndsWithEndfilter (c : Code) (isEndfilter : Nat → Bool) (e : Entry Tok) : Bool :=
+  match e.handler.filterStart? with
+  | some fs =>
+    c.starts.any fun s => decide (fs ≤ s ∧ s < e.handlerStart) && isEndfilter s &&
+      c.starts.all fun s' => !decide (fs ≤ s' ∧ s' < e.handlerStart) || decide (s' ≤ s)
+  | none => true
+```
+
+<a id="Codicil.Exceptions.singleEndfilter"></a>
+
+```lean
+/-- `SingleEndfilter`, computed. -/
+def singleEndfilter (c : Code) (isEndfilter : Nat → Bool) (e : Entry Tok) : Bool :=
+  match e.handler.filterStart? with
+  | some fs =>
+    c.starts.all fun s => !(decide (fs ≤ s ∧ s < e.handlerStart) && isEndfilter s) ||
+      c.starts.all fun s' => !decide (fs ≤ s' ∧ s' < e.handlerStart) || decide (s' ≤ s)
+  | none => true
+```
+
+<a id="Codicil.Exceptions.nestsWithin"></a>
+
+```lean
+/-- `NestsWithin`, computed. -/
+def nestsWithin (e1 e2 : Entry Tok) : Bool :=
+  [e2.tryRegion, e2.handlerRegion].any fun r => e1.regions.all fun x => regionWithin x r
+```
+
+<a id="Codicil.Exceptions.Entry.IsCatchOrFiltered"></a>
+
+```lean
+/-- The handler is a catch handler or a filtered handler. A lookup; it is decidable. -/
+def Entry.IsCatchOrFiltered (e : Entry Tok) : Prop :=
+  e.handler.kind = .catch ∨ e.handler.kind = .filtered
+```
+
+<a id="Codicil.Exceptions.mutuallyProtect"></a>
+
+```lean
+/-- `MutuallyProtect`, computed. -/
+def mutuallyProtect (e1 e2 : Entry Tok) : Bool :=
+  decide (e1.tryRegion = e2.tryRegion) &&
+    pairwiseDisjoint [e1.filterRegion, e1.handlerRegion, e2.filterRegion, e2.handlerRegion] &&
+    decide e1.IsCatchOrFiltered && decide e2.IsCatchOrFiltered
+```
+
+<a id="Codicil.Exceptions.pairAllowed"></a>
+
+```lean
+/-- `PairAllowed`, computed. -/
+def pairAllowed (e1 e2 : Entry Tok) : Bool :=
+  nestsWithin e1 e2 || nestsWithin e2 e1 || pairwiseDisjoint (e1.regions ++ e2.regions) ||
+    mutuallyProtect e1 e2
+```
+
+<a id="Codicil.Exceptions.pairs"></a>
+
+```lean
+/-- The pairs of a list, each pair once, the earlier element first. "Every pair of
+exception entries" is read over pairs of distinct positions in the table. -/
+def pairs {α : Type} : List α → List (α × α)
+  | [] => []
+  | x :: xs => xs.map (fun y => (x, y)) ++ pairs xs
+```
+
+<a id="Codicil.Exceptions.everyPairAllowed"></a>
+
+```lean
+/-- `EveryPairAllowed`, computed. -/
+def everyPairAllowed (t : Table Tok) : Bool := (pairs t).all fun p => pairAllowed p.1 p.2
+```
+
+<a id="Codicil.Exceptions.innerTryBlocksFirst"></a>
+
+```lean
+/-- `InnerTryBlocksFirst`, computed. -/
+def innerTryBlocksFirst (t : Table Tok) : Bool :=
+  (pairs t).all fun p =>
+    !(regionWithin p.2.tryRegion p.1.tryRegion && decide (p.2.tryRegion ≠ p.1.tryRegion))
+```
+
+<a id="Codicil.Exceptions.handlerStartsDistinct"></a>
+
+```lean
+/-- `HandlerStartsDistinct`, computed. -/
+def handlerStartsDistinct (t : Table Tok) : Bool :=
+  (pairs t).all fun p => p.1.handlerStart != p.2.handlerStart
 ```
 
 ### `Codicil/Families/Branches.lean`
@@ -8363,6 +9023,552 @@ def rule (resolve : Nat → Option Ty) (ps : List Prefix) (f : Follower) :
   .done Clause.record (record resolve ps)
 ```
 
+### `Codicil/Instr.lean`
+
+<a id="Codicil.Method"></a>
+
+```lean
+/-- What is fixed for the method that holds the instruction. The fields that take a token say what the
+token names, as the method that holds the instruction sees it: whether a field or a method is accessible
+is part of what is looked up. -/
+structure Method where
+  /-- The declarations that the type relations read. -/
+  program : Types.Program
+  /-- The reading of the shared definitions in force. -/
+  reading : Types.Reading
+  /-- `some a` for the type `System.Nullable<a>` (§I.8.2.4), and `none` for any other. -/
+  nullable : Types.Ty → Option Types.Ty
+  /-- The type is byref-like, or a generic parameter that allows byref-like types. -/
+  byrefLike : Types.Ty → Bool
+  /-- The name that the program gives System.String. -/
+  stringName : Nat
+  /-- The three types that `ldtoken` pushes. -/
+  handles : Ldtoken.Handles
+  /-- The types of the method's arguments, `this` first for an instance method, the fixed arguments
+  only. -/
+  args : List Types.Ty
+  /-- The types of the method's local variables, from the locals signature. -/
+  locals : List Types.Ty
+  /-- The `localsinit` flag of the method header. -/
+  localsInit : Bool
+  /-- The declared return type of the method; `void` for none. -/
+  returns : Types.Ty
+  /-- The return type is a byref-like type other than the typed reference, or a generic parameter that
+  allows byref-like types. -/
+  returnsByrefLike : Bool
+  /-- The body contains `starg.s 0`, `starg 0`, `ldarga.s 0` or `ldarga 0`. -/
+  writesArgument0 : Bool
+  /-- The addresses at which the instructions of the method begin. -/
+  code : Exceptions.Code
+  /-- The method's exception table. -/
+  table : Exceptions.Table Nat
+  /-- The addresses within the sequences that create a delegate, other than the first of each. -/
+  interior : List Nat
+  /-- The address of the instruction after the one at an address. For a `switch` it is the address after
+  its table of offsets. -/
+  nextOf : Nat → Nat
+  /-- The kind of a metadata token. -/
+  kindOf : Nat → Objects.TokenKind
+  /-- The type that a token names, if it names one. `constrained.` and the instructions that take a type
+  token read the same lookup. -/
+  typeOf : Nat → Option Types.Ty
+  /-- The field that a token names, if it names one. -/
+  fieldOf : Nat → Option Objects.Field
+  /-- What `newobj` reads of the method that a token names, if it names one. -/
+  ctorOf : Nat → Option Objects.Ctor
+  /-- For a token that names the constructor of a delegate type, the signature of the `Invoke` method of
+  that type. The rule for `newobj` reads it for such a constructor only. But the type of the decisions names
+  a comparison with it for every function that the instructions before `newobj` load, whatever the
+  constructor. So the search in `Codicil/Instr/Decide.lean` asks about it for any constructor that follows
+  `ldftn` or `ldvirtftn`. -/
+  invokeOf : Nat → Newobj.Signature
+  /-- What `call` and `callvirt` read of the method that a token names, if it names one. -/
+  calleeOf : Nat → Option Calls.Callee
+  /-- The token is a valid string literal token of the module. -/
+  stringLiteral : Nat → Bool
+  /-- The token names something. `ldtoken` reads this. -/
+  names : Nat → Bool
+```
+
+### `Codicil/Method/Flow/Definitions.lean`
+
+<a id="Codicil.Method.Flow.isEndfilterAt"></a>
+
+```lean
+/-- Whether the instruction at `a` is endfilter. A lookup. -/
+def isEndfilterAt (g : Given Ty) (a : Nat) : Bool :=
+  (g.decoded a).any fun d => d.name == .endfilter
+```
+
+<a id="Codicil.Method.Flow.nameAt"></a>
+
+```lean
+/-- The family of the instruction at `a`, if one is decoded there. A lookup. -/
+def nameAt (g : Given Ty) (a : Nat) : Option Slice.Follower := (g.decoded a).map (·.name)
+```
+
+<a id="Codicil.Method.Flow.tailAt"></a>
+
+```lean
+/-- Whether the instruction at `a` carries the tail. prefix. A lookup. -/
+def tailAt (g : Given Ty) (a : Nat) : Bool :=
+  (g.decoded a).any fun d => d.prefixes.contains .tail
+```
+
+<a id="Codicil.Method.Flow.follows"></a>
+
+```lean
+/-- `Follows`, computed. -/
+def follows (g : Given Ty) (s : Nat) : Bool :=
+  g.code.starts.any fun s' => (g.decoded s').any fun d => d.next == s
+```
+
+<a id="Codicil.Method.Flow.codeComplete"></a>
+
+```lean
+/-- `CodeComplete`, computed. -/
+def codeComplete (g : Given Ty) : Bool :=
+  g.code.starts.all fun s =>
+    decide (s < g.code.size) && (s == 0 || follows g s) &&
+      (g.decoded s).any fun d =>
+        decide (s < d.next) && (g.code.starts.contains d.next || d.next == g.code.size)
+```
+
+<a id="Codicil.Method.Flow.catchTokensNamed"></a>
+
+```lean
+/-- `CatchTokensNamed`, computed. -/
+def catchTokensNamed (g : Given Ty) : Bool :=
+  g.table.all fun e =>
+    match e.handler with
+    | .catch tok => (g.typeOf tok).isSome
+    | _ => true
+```
+
+<a id="Codicil.Method.Flow.catchable"></a>
+
+```lean
+/-- `Catchable`, computed. -/
+def catchable (t : Ty) : Bool := objectType t || boxableValue t
+```
+
+<a id="Codicil.Method.Flow.catchTypesSuit"></a>
+
+```lean
+/-- `CatchTypesSuit`, computed. -/
+def catchTypesSuit (g : Given Ty) : Bool :=
+  g.table.all fun e =>
+    match e.handler with
+    | .catch tok => (g.typeOf tok).all catchable
+    | _ => true
+```
+
+<a id="Codicil.Method.Flow.CaughtAs"></a>
+
+```lean
+/-- The type of the exception object with which the handler for a catch of `t` is entered (F-314):
+the boxed form of a value type that can be boxed, since exception objects "can be boxed value types"
+and not "unboxed value types" (§I.12.4.2, paragraph 1); otherwise `t`. -/
+def CaughtAs (t u : Ty) : Prop := (BoxableValue t ∧ u = .boxed t) ∨ (¬ BoxableValue t ∧ u = t)
+```
+
+<a id="Codicil.Method.Flow.caughtAs"></a>
+
+```lean
+/-- `CaughtAs`, computed. -/
+def caughtAs (t : Ty) : Ty := if boxableValue t then .boxed t else t
+```
+
+<a id="Codicil.Method.Flow.conditionalFamilies"></a>
+
+```lean
+/-- "I1 is a switch or conditional branch." The families of the slice that are. -/
+def conditionalFamilies : List Slice.Follower :=
+  [ .brfalse, .brtrue, .beq, .bge, .bgeUn, .bgt, .bgtUn, .ble, .bleUn, .blt, .bltUn, .bneUn
+  , .switch ]
+```
+
+<a id="Codicil.Method.Flow.callFamilies"></a>
+
+```lean
+/-- "I1 is a method call instruction." The families of the slice that are: call and callvirt
+(§I.12.4.1.2, "The CIL has three call instructions"; the third, calli, is not in the slice). -/
+def callFamilies : List Slice.Follower := [.call, .callvirt]
+```
+
+<a id="Codicil.Method.Flow.otherTransferFamilies"></a>
+
+```lean
+/-- The other control-flow instructions of the slice, which do not fall through: "only
+unconditional branches, ret, jmp, leave(.s), endfinally, endfault, endfilter, throw, and rethrow do
+not" (§I.12.4.2.8.1, the second note; F-217). -/
+def otherTransferFamilies : List Slice.Follower :=
+  [.br, .ret, .leave, .throw, .rethrow, .endfilter, .endfinally]
+```
+
+<a id="Codicil.Method.Flow.fallClass"></a>
+
+```lean
+/-- `FallClassOf`, computed. -/
+def fallClass (f : Slice.Follower) : FallThroughClass :=
+  if f ∈ conditionalFamilies then .switchOrConditional
+  else if f ∈ callFamilies then .methodCall
+  else if f ∈ otherTransferFamilies then .otherControlFlow
+  else .notControlFlow
+```
+
+<a id="Codicil.Method.Flow.fallsIntoTryEmpty"></a>
+
+```lean
+/-- `FallsIntoTryEmpty`, computed. -/
+def fallsIntoTryEmpty (t : Table Nat) (pc next : Nat) (after : Flow Ty X) : Bool :=
+  after.next.all fun f => fallThroughEntryStackEmpty t pc next f.state.stack.isEmpty
+```
+
+<a id="Codicil.Method.Flow.completes"></a>
+
+```lean
+/-- `Completes`, computed. -/
+def completes (t : Table Nat) (pc : Nat) (i : Decoded) (after : Flow Ty X) : Bool :=
+  endfinallySource t pc && after.next.isNone && after.jumps.isEmpty && i.name != .throw
+    && i.name != .rethrow
+```
+
+<a id="Codicil.Method.Flow.endFamilies"></a>
+
+```lean
+/-- The families at which a path may end: ret and throw, by restriction 6 of §I.12.4; rethrow
+(F-222); endfilter and endfinally (F-312). The restriction also names jmp, which is not in the
+slice, and a call after tail., which `EndsPath` has. -/
+def endFamilies : List Slice.Follower := [.ret, .throw, .rethrow, .endfilter, .endfinally]
+```
+
+<a id="Codicil.Method.Flow.endsPath"></a>
+
+```lean
+/-- `EndsPath`, computed. -/
+def endsPath (i : Decoded) (after : Flow Ty X) : Bool :=
+  after.next.isSome || !after.jumps.isEmpty || endFamilies.contains i.name
+    || i.prefixes.contains .tail
+```
+
+<a id="Codicil.Method.Flow.exceptionObject"></a>
+
+```lean
+/-- System.Object, as a type: that of the exception object at the entry of a filter or a filtered
+handler (F-315). -/
+def exceptionObject (p : Program) : Ty := .named .classType p.objectName .nil
+```
+
+<a id="Codicil.Method.Flow.entryTarget"></a>
+
+```lean
+/-- Where the exception mechanism enters an entry: at its filter, for a filtered handler, and at its
+handler otherwise. A lookup. -/
+def entryTarget (e : Entry Nat) : Nat :=
+  match e.handler with
+  | .filtered fs => fs
+  | _ => e.handlerStart
+```
+
+<a id="Codicil.Method.Flow.EntryStack"></a>
+
+```lean
+/-- The stack with which the exception mechanism enters an entry. For a catch handler: one slot, the
+type that its class token names, or the boxed form of it (F-314). For a filter: one slot that holds
+System.Object (F-315). For a finally or fault handler: none (F-316). Where the class token names no
+type there is no such stack. -/
+def EntryStack (g : Given Ty) (p : Program) (e : Entry Nat) (s : List Ty) : Prop :=
+  match e.handler with
+  | .catch tok => ∃ t u, g.typeOf tok = some t ∧ CaughtAs t u ∧ s = [u]
+  | .filtered _ => s = [exceptionObject p]
+  | .finally | .fault => s = []
+```
+
+<a id="Codicil.Method.Flow.entryStack"></a>
+
+```lean
+/-- `EntryStack`, computed. -/
+def entryStack (g : Given Ty) (p : Program) (e : Entry Nat) : Option (List Ty) :=
+  match e.handler with
+  | .catch tok => (g.typeOf tok).map fun t => [caughtAs t]
+  | .filtered _ => some [exceptionObject p]
+  | .finally | .fault => some []
+```
+
+<a id="Codicil.Method.Flow.enter"></a>
+
+```lean
+/-- The frame with which a filter or a handler is entered from the frame `f`: the open component as
+`Carry.intoHandler` gives it, and the stack replaced. -/
+def enter (k : Carry X) (f : Frame Ty X) (stack : List Ty) : Frame Ty X :=
+  Frame.withStack stack { state := f.state, more := k.intoHandler f.more }
+```
+
+<a id="Codicil.Method.Flow.withinFilter"></a>
+
+```lean
+/-- `WithinFilter`, computed. -/
+def withinFilter (t : Table Nat) (a : Nat) : Bool :=
+  t.blocks.any fun b => decide (b.IsFilter ∧ Encloses b a)
+```
+
+<a id="Codicil.Method.Flow.exceptionArrivals"></a>
+
+```lean
+/-- The arrivals of `ExceptionArrival`, one for each entry, in the order of the table. -/
+def exceptionArrivals (g : Given Ty) (k : Carry X) (p : Program) (pc : Nat) (before : Frame Ty X) :
+    List (Arrival Ty X) :=
+  if withinFilter g.table pc then []
+  else
+    g.table.filterMap fun e =>
+      if Within pc e.tryRegion then
+        (entryStack g p e).map fun s => (entryTarget e, enter k before s)
+      else none
+```
+
+<a id="Codicil.Method.Flow.filteredArrivals"></a>
+
+```lean
+/-- The arrivals of `FilteredArrival`, in the order of the table. -/
+def filteredArrivals (g : Given Ty) (k : Carry X) (p : Program) (pc : Nat) (i : Decoded)
+    (before : Frame Ty X) : List (Arrival Ty X) :=
+  if i.name = .endfilter then
+    g.table.filterMap fun e =>
+      if e.hasFilter = true ∧ Within pc e.filterRegion then
+        some (e.handlerStart, enter k before [exceptionObject p])
+      else none
+  else []
+```
+
+<a id="Codicil.Method.Flow.finallyArrivals"></a>
+
+```lean
+/-- The arrivals of `FinallyArrival`, in the order of the table. -/
+def finallyArrivals (g : Given Ty) (k : Carry X) (pc : Nat) (i : Decoded) (after : Flow Ty X) :
+    List (Arrival Ty X) :=
+  if i.name = .leave then
+    after.jumps.flatMap fun j =>
+      g.table.filterMap fun e =>
+        if e.handler = .finally ∧ Within pc e.tryRegion ∧ ¬ Within j.1 e.tryRegion then
+          some (e.handlerStart, enter k j.2 [])
+        else none
+  else []
+```
+
+<a id="Codicil.Method.Flow.arrivalsFrom"></a>
+
+```lean
+/-- The arrivals of `ArrivesFrom`: the fall through first, then the targets, then those through the
+exception mechanism. -/
+def arrivalsFrom (g : Given Ty) (k : Carry X) (p : Program) (pc : Nat) (i : Decoded)
+    (before : Frame Ty X) (after : Flow Ty X) : List (Arrival Ty X) :=
+  (match after.next with
+    | some f => [(i.next, f)]
+    | none => []) ++
+  after.jumps ++ exceptionArrivals g k p pc before ++ filteredArrivals g k p pc i before ++
+    finallyArrivals g k pc i after
+```
+
+<a id="Codicil.Method.Flow.restrictedFamilies"></a>
+
+```lean
+/-- The unconditional control transfer instructions of the restriction that are in the slice: "br,
+br.s, ret, jmp, throw, endfilter, endfault, or endfinally" (§I.12.4, restriction 5; F-323). br.s is
+a form of br, endfault is a further name of endfinally, and jmp is not in the slice. -/
+def restrictedFamilies : List Slice.Follower := [.br, .ret, .throw, .endfilter, .endfinally]
+```
+
+<a id="Codicil.Method.Flow.afterTransfer"></a>
+
+```lean
+/-- `AfterTransfer`, computed. -/
+def afterTransfer (g : Given Ty) (a : Nat) : Bool :=
+  g.code.starts.any fun s =>
+    (g.decoded s).any fun d => d.next == a && restrictedFamilies.contains d.name
+```
+
+<a id="Codicil.Method.Flow.beginsHandler"></a>
+
+```lean
+/-- `BeginsHandler`, computed. -/
+def beginsHandler (t : Table Nat) (a : Nat) : Bool :=
+  t.blocks.any fun b => decide (b.IsFilterOrHandler ∧ IsFirstInstruction a b)
+```
+
+<a id="Codicil.Method.Flow.earlierBranch"></a>
+
+```lean
+/-- `EarlierBranch`, computed. -/
+def earlierBranch (g : Given Ty) (a : Nat) : Bool :=
+  g.code.starts.any fun s => decide (s < a) && (g.decoded s).any fun d => d.targets.contains a
+```
+
+<a id="Codicil.Method.Flow.emptyAfterTransfer"></a>
+
+```lean
+/-- `EmptyAfterTransfer`, computed. -/
+def emptyAfterTransfer (g : Given Ty) (a : Nat) (stack : List Ty) : Bool :=
+  !afterTransfer g a || stack.isEmpty || beginsHandler g.table a || earlierBranch g a
+```
+
+<a id="Codicil.Method.Flow.SlotKind"></a>
+
+```lean
+/-- The kind of the value in a slot, for §I.12.3.2.1 and restriction 4 of §I.12.4. -/
+inductive SlotKind where
+  /-- One of the six types that the CLI tracks: int32, int64, native int, F, & and O. -/
+  | tracked (k : Kind)
+  /-- A kind of its own: that of a value of one value type, of a typed reference, or of one generic
+  parameter (F-129). -/
+  | itself (t : Ty)
+  deriving DecidableEq
+```
+
+<a id="Codicil.Method.Flow.kindOnStack"></a>
+
+```lean
+/-- The kind of a type that is its own intermediate type. -/
+def kindOnStack (u : Ty) : SlotKind :=
+  match kindOf u with
+  | some k => .tracked k
+  | none =>
+    match u with
+    | .method .. => .tracked .nativeInt
+    | _ => .itself u
+```
+
+<a id="Codicil.Method.Flow.slotKind"></a>
+
+```lean
+/-- `SlotKindOf`, computed. -/
+def slotKind (t : Ty) : SlotKind := kindOnStack (intermediate t)
+```
+
+<a id="Codicil.Method.Flow.sameKinds"></a>
+
+```lean
+/-- `SameKinds`, computed. -/
+def sameKinds (kept arriving : StackState) : Bool :=
+  kept.length != arriving.length ||
+    (kept.zip arriving).all fun q => slotKind q.1 == slotKind q.2
+```
+
+<a id="Codicil.Method.Flow.combineMore"></a>
+
+```lean
+/-- The component to keep: the one that arrives, where none is kept; otherwise what `Carry.combine`
+gives. A lookup. -/
+def combineMore (k : Carry X) (kept : Option (Frame Ty X)) (arriving : Frame Ty X) : Option X :=
+  match kept with
+  | none => some arriving.more
+  | some f => k.combine f.more arriving.more
+```
+
+### `Codicil/Method/Frame.lean`
+
+<a id="Codicil.Method.Frame"></a>
+
+```lean
+/-- What is kept for one instruction: the state that the rule of the instruction reads, and
+one more component, `more`. What `more` holds is not settled by this file. A judgment
+written over this type does not look into it: it moves it with the operations of `Carry`,
+and with nothing else. -/
+structure Frame (Ty X : Type) where
+  state : State Ty
+  more : X
+  deriving DecidableEq, Repr
+```
+
+<a id="Codicil.Method.Frame.withStack"></a>
+
+```lean
+/-- The frame with the stack replaced, and the rest as it was. -/
+def Frame.withStack {Ty X : Type} (stack : List Ty) (f : Frame Ty X) : Frame Ty X :=
+  { f with state := f.state.withStack stack }
+```
+
+<a id="Codicil.Method.Carry"></a>
+
+```lean
+/-- The operations on the component `more` of a frame. A judgment takes them as given. -/
+structure Carry (X : Type) where
+  /-- The component at the first instruction of the method. -/
+  atEntry : X
+  /-- The component to keep where control arrives at an instruction for which a frame is
+  already kept: from the component kept and the one that arrives. `none` where the two
+  cannot be combined. -/
+  combine : (kept arriving : X) → Option X
+  /-- The component with which control enters a filter or a handler, from the component of
+  the frame from which control enters it. -/
+  intoHandler : X → X
+```
+
+<a id="Codicil.Method.Flow"></a>
+
+```lean
+/-- Where control goes after an instruction that its rule accepts, and with what frame. It
+is the result of the rule (`Succ`), with the component `more` as the instruction leaves it.
+It gives a frame for falling through, where the instruction falls through, and a frame for
+each target that the operand of the instruction names, and nothing else. -/
+structure Flow (Ty X : Type) where
+  /-- The frame on falling through to the next instruction; `none` when the instruction
+  does not fall through. -/
+  next : Option (Frame Ty X)
+  /-- The frame carried to each branch target. -/
+  jumps : List (Nat × Frame Ty X)
+  deriving DecidableEq, Repr
+```
+
+<a id="Codicil.Method.Arrival"></a>
+
+```lean
+/-- Control arriving at the instruction at an address, with a frame. -/
+abbrev Arrival (Ty X : Type) := Nat × Frame Ty X
+```
+
+<a id="Codicil.Method.Decoded"></a>
+
+```lean
+/-- One instruction as decoded, as far as a judgment on a method is given it. The operand
+is given only where it names addresses. -/
+structure Decoded where
+  /-- The prefixes on the instruction, in order. -/
+  prefixes : List Slice.Prefix
+  /-- The family of the instruction. -/
+  name : Slice.Follower
+  /-- The addresses that the operand names: one for a branch or a `leave`, each of the
+  targets of a `switch`, and none for any other instruction. -/
+  targets : List Nat
+  /-- The address just past the instruction. -/
+  next : Nat
+  deriving DecidableEq, Repr
+```
+
+<a id="Codicil.Method.Given"></a>
+
+```lean
+/-- What is given about the method. It is taken as decoded: nothing here is computed from
+the file. Every instruction of the method is of the first slice; a method with another
+instruction is given no judgment. -/
+structure Given (Ty : Type) where
+  /-- The addresses at which the instructions begin, and the length of the instruction
+  block. -/
+  code : Exceptions.Code
+  /-- The method's exception table. The type token of a catch handler is a metadata
+  token. -/
+  table : Exceptions.Table Nat
+  /-- The maximum depth of the evaluation stack that the method header declares. For a
+  method with a tiny header it is the depth that the format gives such a method. -/
+  maxStack : Nat
+  /-- The `localsinit` flag of the method header. -/
+  localsInit : Bool
+  /-- The instruction that begins at an address, if one does. -/
+  decoded : Nat → Option Decoded
+  /-- The type that a metadata token names, if it names one. -/
+  typeOf : Nat → Option Ty
+```
+
 ### `Codicil/Slice.lean`
 
 <a id="Codicil.Slice.Prefix"></a>
@@ -8999,6 +10205,13 @@ def intermediateIn (rd : Reading) (t : Ty) : Ty :=
   | v => v
 ```
 
+<a id="Codicil.Types.intermediate"></a>
+
+```lean
+/-- The intermediate type under the working choices. -/
+abbrev intermediate : Ty → Ty := intermediateIn Reading.working
+```
+
 <a id="Codicil.Types.DirectBase"></a>
 
 ```lean
@@ -9095,6 +10308,205 @@ def reference : Ty → Bool
   | .named k _ _ => decide (k ≠ .value)
   | .array .. => true
   | _ => false
+```
+
+### `Codicil/Types/Merge.lean`
+
+<a id="Codicil.Types.ObjectType"></a>
+
+```lean
+/-- An object type, for rule 3 of the merge: "Array types, explicitly defined object
+types, and boxed types are object types" (§I.8.9, note); "object types (including
+delegates)" (§I.8.9). Interface types and the null type are not. Under the working
+choice of finding F-029 a boxed generic parameter is not either, although a generic
+parameter has a boxed form (§III.1.8.1.1). A typed reference has no boxed form (finding
+F-033, ruled), so its `boxed` is not an object type under either reading of F-029. -/
+def ObjectType : Ty → Prop
+  | .named k _ _ => k = .classType ∨ k = .delegate
+  | .array .. => True
+  | .boxed v => BoxableValue v
+  | _ => False
+```
+
+<a id="Codicil.Types.objectType"></a>
+
+```lean
+def objectType : Ty → Bool
+  | .named .classType .. | .named .delegate .. | .array .. => true
+  | .boxed v => boxableValue v
+  | _ => false
+```
+
+<a id="Codicil.Types.Line"></a>
+
+```lean
+/-- `Line p t ts`: `ts` is the chain of base classes from `t` up: `t`, its direct base
+class, that one's, and so on, to a type that has none. -/
+inductive Line (p : Program) : Ty → List Ty → Prop
+  | root {t} : directBase p t = none → Line p t [t]
+  | step {t b bs} : directBase p t = some b → Line p b bs → Line p t (t :: bs)
+```
+
+<a id="Codicil.Types.Height"></a>
+
+```lean
+/-- A measure that decreases along every base-class edge: what the executable chain
+needs to terminate. In a valid program "The graph of the inherits-relation shall form
+a singly rooted tree with System.Object at the base" (§I.8.9.9); the input supplies
+the measure. -/
+structure Height (p : Program) where
+  depth : Ty → Nat
+  decreases : ∀ t b, directBase p t = some b → depth b < depth t
+```
+
+<a id="Codicil.Types.lineage"></a>
+
+```lean
+/-- The executable chain of base classes. -/
+def lineage (h : Height p) (t : Ty) : List Ty :=
+  match _e : directBase p t with
+  | none => [t]
+  | some b => t :: lineage h b
+termination_by h.depth t
+decreasing_by apply h.decreases; assumption
+```
+
+<a id="Codicil.Types.FirstCommon"></a>
+
+```lean
+/-- `FirstCommon ys xs u`: `u` is the first element of `xs` that is in `ys`. -/
+inductive FirstCommon (ys : List Ty) : List Ty → Ty → Prop
+  | hit {x xs} : x ∈ ys → FirstCommon ys (x :: xs) x
+  | skip {x xs u} : x ∉ ys → FirstCommon ys xs u → FirstCommon ys (x :: xs) u
+```
+
+<a id="Codicil.Types.firstCommon"></a>
+
+```lean
+def firstCommon (ys xs : List Ty) : Option Ty := xs.find? (· ∈ ys)
+```
+
+<a id="Codicil.Types.Closest"></a>
+
+```lean
+/-- The closest common supertype of `s` and `t`, under the working choice of finding
+F-028: the first type on the chain of base classes of `s` that is also on the chain of
+`t`. Object types form "a singly rooted tree with System.Object at the base"
+(§I.8.9.9), and "Object types form a single inheritance tree; interface types do not"
+(§I.8.9.11), so among object types this is the nearest common base class, it exists,
+and it is unique. An interface is never the result. -/
+def Closest (p : Program) (s t u : Ty) : Prop :=
+  ∃ xs ys, Line p s xs ∧ Line p t ys ∧ FirstCommon ys xs u
+```
+
+<a id="Codicil.Types.closest"></a>
+
+```lean
+def closest (h : Height p) (s t : Ty) : Option Ty :=
+  firstCommon (lineage h t) (lineage h s)
+```
+
+<a id="Codicil.Types.MergeBy"></a>
+
+```lean
+/-- "Let T be the type from the slot on the newly computed state and S be the type from
+the corresponding slot on the previously stored state. The merged type, U, shall be
+computed as follows (recall that S := T is the compatibility function defined in
+§III.1.8.1.2.2):
+1. if S := T then U=S
+2. Otherwise, if T := S then U=T
+3. Otherwise, if S and T are both object types, then let V be the closest common
+   supertype of S and T then U=V.
+4. Otherwise, the merge shall fail." (§III.1.8.1.3, paragraph 2)
+
+`MergeBy p obj closest s t u`: the merge of the stored `s` and the new `t` is `u`, with
+`obj` for "object types" and `closest` for "the closest common supertype". Where no
+case holds, the merge fails (rule 4). "S := T" is read as: T is verifier-assignable-to S (the
+library's finding F-008). -/
+def MergeBy (p : Program) (obj : Ty → Prop) (closest : Ty → Ty → Ty → Prop) (s t u : Ty) : Prop :=
+  (Verifier p t s ∧ u = s) ∨
+  (¬ Verifier p t s ∧ Verifier p s t ∧ u = t) ∨
+  (¬ Verifier p t s ∧ ¬ Verifier p s t ∧ obj s ∧ obj t ∧ closest s t u)
+```
+
+<a id="Codicil.Types.Merge"></a>
+
+```lean
+/-- The merge of two types under the working choices of findings F-028 and F-029. -/
+abbrev Merge (p : Program) : Ty → Ty → Ty → Prop := MergeBy p ObjectType (Closest p)
+```
+
+<a id="Codicil.Types.merge"></a>
+
+```lean
+/-- The executable merge of two types, under the working choices, given a test for
+verifier-assignable-to. -/
+def merge (s t : Ty) : Option Ty :=
+  if test t s then some s
+  else if test s t then some t
+  else if objectType s && objectType t then closest h s t
+  else none
+```
+
+<a id="Codicil.Types.StackState"></a>
+
+```lean
+/-- A stack state: "The stack state specifies the number of slots on the CIL stack at
+that point in the code and for each slot a required type that shall be present in that
+slot" (§III.1.8.1.1). Top first. -/
+abbrev StackState := List Ty
+```
+
+<a id="Codicil.Types.StackMergeBy"></a>
+
+```lean
+/-- "The merge shall be computed by comparing the number of slots in each stack state.
+If they differ, the merge shall fail. If they match, then the overall merge shall be
+computed by merging the states slot-by-slot" (§III.1.8.1.3, paragraph 2). -/
+inductive StackMergeBy (merge : Ty → Ty → Ty → Prop) : StackState → StackState → StackState → Prop
+  | empty : StackMergeBy merge [] [] []
+  | slot {s t u ss ts us} : merge s t u → StackMergeBy merge ss ts us →
+      StackMergeBy merge (s :: ss) (t :: ts) (u :: us)
+```
+
+<a id="Codicil.Types.StackMerge"></a>
+
+```lean
+/-- The merge of two stack states under the working choices. -/
+abbrev StackMerge (p : Program) := StackMergeBy (Merge p)
+```
+
+<a id="Codicil.Types.stackMerge"></a>
+
+```lean
+def stackMerge : StackState → StackState → Option StackState
+  | [], [] => some []
+  | s :: ss, t :: ts => do
+    let u ← merge h test s t
+    let us ← stackMerge ss ts
+    return u :: us
+  | _, _ => none
+```
+
+<a id="Codicil.Types.Store"></a>
+
+```lean
+/-- What is stored at an instruction: the new stack state, if none was stored before
+("If there is no existing stack state, the simulated stack state is stored for future
+use"); otherwise the merge of the stored state and the new one. -/
+def Store (p : Program) (old : Option StackState) (new result : StackState) : Prop :=
+  match old with
+  | none => result = new
+  | some ss => StackMerge p ss new result
+```
+
+<a id="Codicil.Types.store"></a>
+
+```lean
+def store (old : Option StackState) (new : StackState) : Option StackState :=
+  match old with
+  | none => some new
+  | some ss => stackMerge h test ss new
 ```
 
 ### `Codicil/Types/Relations.lean`
@@ -9310,6 +10722,14 @@ only if T is the verification type of Q, and U is the verification type of R, an
 of the rules holds of T and U (§III.1.8.1.2.3). -/
 abbrev VerifierIn (p : Program) (rd : Reading) (q r : Ty) : Prop :=
   Holds p rd (.ver (verificationIn rd q) (verificationIn rd r))
+```
+
+<a id="Codicil.Types.Verifier"></a>
+
+```lean
+/-- Verifier-assignable-to under the working choices. "U := T" means that T is
+verifier-assignable-to U. -/
+abbrev Verifier (p : Program) (q r : Ty) : Prop := VerifierIn p Reading.working q r
 ```
 
 ### `Codicil/Types/Types.lean`
@@ -9575,5 +10995,15 @@ structure Reading where
   controlledAsManaged : Bool
   unmanaged : UnmanagedReading
   deriving DecidableEq, Repr
+```
+
+<a id="Codicil.Types.Reading.working"></a>
+
+```lean
+/-- The working choices: rule 6 does not relate vectors; the rules of §I.8.7 for
+managed pointers do not apply to controlled-mutability pointers; an unmanaged pointer
+type has the verification type native int. -/
+def Reading.working : Reading :=
+  { rule6Vectors := false, controlledAsManaged := false, unmanaged := .atVerification }
 ```
 

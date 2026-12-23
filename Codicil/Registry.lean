@@ -3,6 +3,7 @@ import Codicil.Exceptions.Flow
 import Codicil.Types.Laws
 import Codicil.Types.Decide
 import Codicil.Method.Orders
+import Codicil.Method.Flow
 
 /-!
 # Every family, finding and ruling, and the checks across them
@@ -10,7 +11,13 @@ import Codicil.Method.Orders
 Each family module proves the checks on its own form. This module lists the
 families and proves the checks that hold only of the library as a whole: no two
 findings share a number, every finding is cited or says why not, every clause
-belongs to a family or to the prefix lines, and the rulings are well formed.
+belongs to a family, to the prefix lines or to a judgment on a whole method, and the
+rulings are well formed.
+
+The judgment on control flow in a whole method (`Codicil/Method/Flow.lean`) is not a family:
+it is four trees over one type of clauses, and none of them is the rule of an instruction. Its
+clauses are not clauses of an instruction (`Clause`). `LibraryClause` is the one type of the
+clauses of both kinds, and the checks on the citing of findings are about that type.
 
 The documentation is generated from these lists, so a family that is not listed
 here has no page.
@@ -422,6 +429,8 @@ theorem every_finding_listed (x : FindingId) : x ∈ Findings.all (F := FindingI
     exact finding_listed_of_part .exceptions (by simp [findingParts]) x (by cases x <;> decide)
   | types x =>
     exact finding_listed_of_part .types (by simp [findingParts]) x (by cases x <;> decide)
+  | methodFlow x =>
+    exact finding_listed_of_part .methodFlow (by simp [findingParts]) x (by cases x <;> decide)
 
 /-! ## Families and clauses -/
 
@@ -595,6 +604,78 @@ theorem every_clause_sourced :
   · exact sourced_part .leave (WithGroup.elim FindingId.ofBranchesCited FindingId.leave) (fun _ => rfl) Leave.sourced
   · exact sourced_part .ldind .ofObjectsCited (fun _ => rfl) Ldind.sourced
 
+/-! ## The clauses of the library
+
+Those of the rules for the instructions, and those of the judgment on control flow in a whole
+method. The three theorems above on the clauses of an instruction, that each is listed, stands on a
+line and has a source, are stated again here of every clause of the library. -/
+
+/-- A clause of the library: one of a rule for an instruction with its prefixes, or one of the
+judgment on control flow in a whole method. -/
+inductive LibraryClause where
+  | instr (c : Clause)
+  | methodFlow (c : Method.Flow.Clause)
+  deriving DecidableEq, Repr
+
+instance : Clauses LibraryClause FindingId where
+  info
+    | .instr c => Clauses.info c
+    | .methodFlow c => (Clauses.info c).map .ofMethodFlowCited
+  all :=
+    (Clauses.all (C := Clause)).map .instr
+      ++ (Clauses.all (C := Method.Flow.Clause)).map .methodFlow
+
+/-- A property of every clause of the library holds if it holds of the clauses of each kind. -/
+theorem library_all_of (p : LibraryClause → Bool)
+    (hi : ((Clauses.all (C := Clause)).all fun c => p (.instr c)) = true)
+    (hm : ((Clauses.all (C := Method.Flow.Clause)).all fun c => p (.methodFlow c)) = true) :
+    (Clauses.all (C := LibraryClause)).all p = true := by
+  show (((Clauses.all (C := Clause)).map LibraryClause.instr
+    ++ (Clauses.all (C := Method.Flow.Clause)).map LibraryClause.methodFlow).all p) = true
+  rw [List.all_append, List.all_map, List.all_map, Bool.and_eq_true]
+  exact ⟨hi, hm⟩
+
+/-- Every clause there is, of an instruction or of the judgment, is in the list of clauses of the
+library. -/
+theorem every_library_clause_listed (c : LibraryClause) :
+    c ∈ Clauses.all (C := LibraryClause) := by
+  cases c with
+  | instr c =>
+    rcases every_clause_listed c with h | h
+    · exact absurd h (by simp [Clause.namesNoClause])
+    · exact List.mem_append_left _ (List.mem_map.2 ⟨c, h, rfl⟩)
+  | methodFlow c =>
+    exact List.mem_append_right _
+      (List.mem_map.2 ⟨c, (by cases c <;> decide : c ∈ Clauses.all (C := Method.Flow.Clause)), rfl⟩)
+
+/-- Does the clause stand on a line: for a clause of an instruction, as `every_clause_has_a_line`
+says; for a clause of the judgment, of one of its four trees? -/
+def LibraryClause.hasLine : LibraryClause → Bool
+  | .instr c => families.any (fun f => f.shape.clauses.contains c) || prefixClauses.contains c
+  | .methodFlow c => Method.Flow.judgment.clauses.contains c
+
+/-- Every clause of the library stands on a line. Proved for the judgment from its own
+`eachClauseOnce`. -/
+theorem every_library_clause_has_a_line :
+    (Clauses.all (C := LibraryClause)).all LibraryClause.hasLine = true := by
+  refine library_all_of _ every_clause_has_a_line ?_
+  have h := List.all_eq_true.1 Method.Flow.eachClauseOnce
+  rw [List.all_eq_true]
+  intro c hc
+  have h1 : Method.Flow.judgment.clauses.count c = 1 := by simpa using h c hc
+  exact List.contains_iff_mem.2 (List.count_pos_iff.1 (by omega))
+
+/-- Every clause of the library has a source. Proved for the judgment from its own `sourced`. -/
+theorem every_library_clause_sourced :
+    ((Clauses.all (C := LibraryClause)).all fun c => !(Clauses.info c).sources.isEmpty) = true := by
+  refine library_all_of _ every_clause_sourced ?_
+  have h := List.all_eq_true.1 Method.Flow.sourced
+  rw [List.all_eq_true]
+  intro c hc
+  have hs := h c hc
+  show (!((Clauses.info c).map FindingId.ofMethodFlowCited).sources.isEmpty) = true
+  simpa [ClauseInfo.map] using hs
+
 /-! ## Findings -/
 
 /-- The numbers of the findings, in order. -/
@@ -613,7 +694,7 @@ theorem pending_reasons_given :
     ((Findings.all (F := FindingId)).all fun x => (Findings.info x).pending != some "") = true := by
   refine all_flatten_of findingParts _ fun part h => ?_
   simp only [findingParts, List.mem_cons, List.not_mem_nil, or_false] at h
-  rcases h with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> decide
+  rcases h with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> decide
 
 /-- Every place in the augments document that a finding is about names a heading
 that is in the table, under its area, and, where it names a section, one that the
@@ -624,7 +705,7 @@ theorem finding_places_known :
       (Findings.info x).about.all Place.augmentKnown) = true := by
   refine all_flatten_of findingParts _ fun part h => ?_
   simp only [findingParts, List.mem_cons, List.not_mem_nil, or_false] at h
-  rcases h with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> decide
+  rcases h with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> decide
 
 /-- The clauses of the six families that can cite the findings of `LoadsStores.Cited`. -/
 def slotClauses : List Clause :=
@@ -673,9 +754,11 @@ branches and the other transfers of control can cite the findings of
 findings of the numeric instructions as well; those of `ret`, which tests verifier-assignable-to,
 the findings that this depends on; and those that read the exception table, the findings of the
 shared definitions on exception handling. The clauses of `call` and `callvirt` can cite, besides the
-findings of `Codicil/Groups/Calls.lean`, what those of the instructions on objects can. No clause can
-name a finding of the augments document, or one that no module owns. `citers_complete` proves that this leaves no citing
-clause out. -/
+findings of `Codicil/Groups/Calls.lean`, what those of the instructions on objects can. No clause of
+an instruction can name a finding of the augments document, one that no module owns, or one of the
+judgment on a whole method. The clauses of that judgment that can cite the finding are given
+beside these (`FindingId.methodFlowCiters`). `citers_complete` proves that the two together leave no
+citing clause out. -/
 def FindingId.citerParts : FindingId → List (List Clause)
   | .prefixes _ => [prefixClauses]
   | .calls _ => [callClauses]
@@ -698,26 +781,51 @@ def FindingId.citerParts : FindingId → List (List Clause)
     [ compareBranchClauses
     , Clause.of .br ++ Clause.of .brfalse ++ Clause.of .brtrue ++ Clause.of .switch
     , Clause.of .throw ++ Clause.of .rethrow ++ Clause.of .endfinally ++ Clause.of .leave ]
-  | .augments _ | .unowned _ => []
+  | .augments _ | .unowned _ | .methodFlow _ => []
 
-/-- The clauses that can cite a finding, as one list. -/
-def FindingId.citers (x : FindingId) : List Clause := x.citerParts.flatten
+/-- The clauses of the judgment on control flow in a whole method that can cite the finding: none for
+a finding of the prefixes, of the instructions on objects or of `leave`, which its type
+`Method.Flow.Cited` cannot name, and every one for any other finding. -/
+def FindingId.methodFlowCiters : FindingId → List Method.Flow.Clause
+  | .prefixes _ | .objects _ | .leave _ => []
+  | _ => Clauses.all (C := Method.Flow.Clause)
 
-/-- Does some clause cite the finding? The parts are looked through one by one, so that the cost
-does not grow with the length of one list. -/
+/-- The clauses that can cite a finding, as one list: those of the rules for the instructions, and
+those of the judgment on a whole method. -/
+def FindingId.citers (x : FindingId) : List LibraryClause :=
+  x.citerParts.flatten.map .instr ++ x.methodFlowCiters.map .methodFlow
+
+/-- Does some clause of the library cite the finding? The parts are looked through one by one, so that
+the cost does not grow with the length of one list. -/
 def FindingId.cited (x : FindingId) : Bool :=
-  x.citerParts.any fun part => part.any fun c => (Clauses.findingsOf c).contains x
+  (x.citerParts.any fun part => part.any fun c => (Clauses.findingsOf c).contains x)
+    || x.methodFlowCiters.any fun c =>
+      (Clauses.findingsOf (LibraryClause.methodFlow c)).contains x
 
 /-- `FindingId.cited` looks among all the clauses that can cite the finding. -/
 theorem FindingId.cited_eq (x : FindingId) :
     x.cited = x.citers.any fun c => (Clauses.findingsOf c).contains x := by
-  simp only [FindingId.cited, FindingId.citers, List.any_flatten]
+  simp only [FindingId.cited, FindingId.citers, List.any_append, List.any_map, List.any_flatten]
+  rfl
 
-/-- Every clause that cites a finding is among the clauses that can cite it.
+/-- A clause of an instruction is among the clauses that can cite a finding if it is in one of the
+parts. -/
+theorem FindingId.citers_instr (x : FindingId) (c : Clause)
+    (h : x.citerParts.flatten.contains c = true) : x.citers.contains (.instr c) = true :=
+  List.contains_iff_mem.2
+    (List.mem_append_left _ (List.mem_map.2 ⟨c, List.contains_iff_mem.1 h, rfl⟩))
+
+/-- A clause of the judgment is among the clauses that can cite a finding if it is listed for it. -/
+theorem FindingId.citers_methodFlow (x : FindingId) (c : Method.Flow.Clause)
+    (h : x.methodFlowCiters.contains c = true) : x.citers.contains (.methodFlow c) = true :=
+  List.contains_iff_mem.2
+    (List.mem_append_right _ (List.mem_map.2 ⟨c, List.contains_iff_mem.1 h, rfl⟩))
+
+/-- Every clause of an instruction that cites a finding is in one of the parts of the finding.
 Proved for the clauses of each part. -/
-theorem citers_complete :
+theorem citer_parts_complete :
     ((Clauses.all (C := Clause)).all fun c =>
-      (Clauses.findingsOf c).all fun x => x.citers.contains c) = true := by
+      (Clauses.findingsOf c).all fun x => x.citerParts.flatten.contains c) = true := by
   refine all_flatten_of clauseParts _ fun part h => ?_
   simp only [clauseParts, List.mem_cons, List.not_mem_nil, or_false] at h
   rcases h with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
@@ -725,6 +833,24 @@ theorem citers_complete :
     | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
     | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
     | rfl | rfl <;> decide
+
+/-- Every clause of the judgment on a whole method that cites a finding is listed for it. -/
+theorem method_flow_citers_complete :
+    ((Clauses.all (C := Method.Flow.Clause)).all fun c =>
+      (Clauses.findingsOf (LibraryClause.methodFlow c)).all fun x =>
+        x.methodFlowCiters.contains c) = true := by decide
+
+/-- Every clause of the library that cites a finding is among the clauses that can cite it. -/
+theorem citers_complete :
+    ((Clauses.all (C := LibraryClause)).all fun c =>
+      (Clauses.findingsOf c).all fun x => x.citers.contains c) = true := by
+  refine library_all_of _ ?_ ?_
+  · have h := List.all_eq_true.1 citer_parts_complete
+    refine List.all_eq_true.2 fun c hc => List.all_eq_true.2 fun x hx => ?_
+    exact x.citers_instr c (List.all_eq_true.1 (h c hc) x hx)
+  · have h := List.all_eq_true.1 method_flow_citers_complete
+    refine List.all_eq_true.2 fun c hc => List.all_eq_true.2 fun x hx => ?_
+    exact x.citers_methodFlow c (List.all_eq_true.1 (h c hc) x hx)
 
 /-- Every finding is cited by a clause, or says why none cites it yet; and none
 does both. Proved for the findings of each part, against the clauses that can
@@ -734,7 +860,7 @@ theorem findings_cited_or_pending :
       x.cited != (Findings.info x).pending.isSome) = true := by
   refine all_flatten_of findingParts _ fun part h => ?_
   simp only [findingParts, List.mem_cons, List.not_mem_nil, or_false] at h
-  rcases h with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> decide
+  rcases h with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> decide
 
 /-- No clause cites a finding one of whose readings has an effect that is not
 established. When a rule first needs such a finding, the effect is worked out in
@@ -745,7 +871,7 @@ theorem cited_findings_have_established_effects :
       !x.cited || (Findings.info x).effectsEstablished) = true := by
   refine all_flatten_of findingParts _ fun part h => ?_
   simp only [findingParts, List.mem_cons, List.not_mem_nil, or_false] at h
-  rcases h with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> decide
+  rcases h with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> decide
 
 /-! ## Rulings -/
 
@@ -780,8 +906,8 @@ on the family's page, and is to be taken up when the rule is drafted again. -/
 def numericOpenPoints : List String :=
   [ "Whether an uninitialized this may be used here is not settled (finding F-120). The \
      working choice follows the words \"No operations can be performed\" of §III.1.8.1.4. The \
-     state carries no mark for such a value: the rule takes the mark as an input, which the \
-     judgment on a whole method, not written yet, is to supply."
+     state carries no mark for such a value: the rule takes the mark as an input, which a later \
+     judgment on a whole method is to supply."
   , "Whether a method pointer may be an operand here is not settled (finding F-121). The \
      rule makes the instruction invalid; another reading takes the pointer as a native int." ]
 
@@ -791,7 +917,7 @@ def objectMarkPoint (finding : String) : String :=
   "Whether an uninitialized this may be used here is not settled (finding " ++ finding ++ "). The \
     working choice follows the words \"No operations can be performed\" of §III.1.8.1.4, and what \
     they except. The state carries no mark for such a value: the rule takes the mark as an input, \
-    which the judgment on a whole method, not written yet, is to supply."
+    which a later judgment on a whole method is to supply."
 
 /-- The point that is open for each instruction that reads or writes through an address by the
 relation the text names. -/
@@ -813,8 +939,8 @@ take the mark. -/
 def uninitThisOpenPoint : String :=
   "Whether an uninitialized this may be used here is not settled (finding F-202). The \
    working choice follows the words \"No operations can be performed\" of §III.1.8.1.4. The \
-   state carries no mark for such a value: the rule takes the mark as an input, which the \
-   judgment on a whole method, not written yet, is to supply."
+   state carries no mark for such a value: the rule takes the mark as an input, which a later \
+   judgment on a whole method is to supply."
 
 /-- The open point on the method pointer, for the branches and `switch`. -/
 def methodPointerOpenPoint : String :=
@@ -827,13 +953,14 @@ def fallThroughOpenPoint : String :=
   "The rule does not state the conditions on fall through: that control does not fall into a \
    filter or a handler, or out of a protected block, a filter or a handler, and that it falls \
    into a protected block only with an empty stack (§I.12.4.2.8.1 and the last note of \
-   §I.12.4.2.8.2.7). They bind every instruction that falls through, and are for the judgment \
-   on a whole method, which is not written yet."
+   §I.12.4.2.8.2.7). They bind every instruction that falls through, and the judgment on a whole \
+   method states them, in its clauses `method-flow.noFallIntoHandler`, \
+   `method-flow.noFallOutOfBlock` and `method-flow.fallsIntoTryEmpty`."
 
 /-- The open point on the sequences that create a delegate. -/
 def delegateOpenPoint : String :=
-  "Which addresses lie within a sequence that creates a delegate is an input of the rule. The \
-   judgment on a whole method, not written yet, is to read them off the instructions."
+  "Which addresses lie within a sequence that creates a delegate is an input of the rule. A \
+   later judgment on a whole method is to read them off the instructions."
 
 /-- The points that are open for the eight ordering branches. -/
 def orderingOpenPoints : List String :=
@@ -854,16 +981,16 @@ def callOpenPoints : List String :=
      unverifiable, is a question for the maintainer, with the same question for starg (findings F-001 \
      and F-109). The rule makes it invalid, but for a native int where a managed pointer is asked for."
   , "Whether an uninitialized this may be used here is not settled (finding F-279). The state carries \
-     no mark for such a value: the rule takes the marks as inputs, which the judgment on a whole \
-     method, not written yet, is to supply. What a call of a constructor does to the mark is not in the \
+     no mark for such a value: the rule takes the marks as inputs, which a later judgment on a whole \
+     method is to supply. What a call of a constructor does to the mark is not in the \
      result, and is for that judgment too."
   , "After tail., passing a managed pointer into the frame that is removed is not correct. The state \
      does not say where a pointer points, so the rule reports such a call as unverifiable and not as \
      invalid. Finding F-274."
   , "Whether visibility and accessibility allow the call is read as one fact about the method. For \
      family access, §I.8.5.3.2 adds a requirement for verifiable code on the item the member is accessed \
-     through. The input does not include it, and the rule does not state it. It is for the judgment on \
-     a whole method. Finding F-287." ]
+     through. The input does not include it, and the rule does not state it. It is for a later \
+     judgment on a whole method. Finding F-287." ]
 
 /-- The open points against each family's rule, by the family's name. -/
 def openPoints : List (String × List String) :=
@@ -875,7 +1002,7 @@ def openPoints : List (String × List String) :=
       [ "Whether an uninitialized this may be used here is not settled (finding F-110). The \
          working choice follows the words \"No operations can be performed\" of \
          §III.1.8.1.4. The state carries no mark for such a value: the rule takes the mark as an input, which \
-         the judgment on a whole method, not written yet, is to supply."
+         a later judgment on a whole method is to supply."
       , "Whether a generic parameter may be constrained to a type that is not its own \
          verification type, such as unsigned int32, is not settled (§II.9.11). Where it may, \
          the other reading of finding F-031 accepts a store that the rule rejects." ])
@@ -883,7 +1010,7 @@ def openPoints : List (String × List String) :=
       [ "Whether an uninitialized this may be used here is not settled (finding F-103). The \
          working choice follows the words \"No operations can be performed\" of \
          §III.1.8.1.4. The state carries no mark for such a value, so ldarg does not say that it pushes \
-         one. The judgment on a whole method, not written yet, is to supply the mark to \
+         one. A later judgment on a whole method is to supply the mark to \
          the rules that read it."
       , "The type of argument 0 in a virtual method of a value type is not settled: §I.8.6.1.5 \
          and §I.8.9.7 contradict §II.13.3 and the informative §I.12.1.6.2.4. The rule reads the type from its input, so \
@@ -892,7 +1019,7 @@ def openPoints : List (String × List String) :=
       [ "Whether an uninitialized this may be used here is not settled (finding F-104). The \
          working choice follows the words \"No operations can be performed\" of \
          §III.1.8.1.4. The state carries no mark for such a value: the rule takes the mark as an input, which \
-         the judgment on a whole method, not written yet, is to supply."
+         a later judgment on a whole method is to supply."
       , "The type of argument 0 in a virtual method of a value type is not settled: §I.8.6.1.5 \
          and §I.8.9.7 contradict §II.13.3 and the informative §I.12.1.6.2.4. The rule reads the type from its input, so \
          no outcome is reported as resting on it. Finding F-102." ])
@@ -900,7 +1027,7 @@ def openPoints : List (String × List String) :=
       [ "Whether an uninitialized this may be used here is not settled (findings F-108 and F-110). The \
          working choice follows the words \"No operations can be performed\" of \
          §III.1.8.1.4. The state carries no mark for such a value: the rule takes the mark as an input, which \
-         the judgment on a whole method, not written yet, is to supply."
+         a later judgment on a whole method is to supply."
       , "The type of argument 0 in a virtual method of a value type is not settled: §I.8.6.1.5 \
          and §I.8.9.7 contradict §II.13.3 and the informative §I.12.1.6.2.4. The rule reads the type from its input, so \
          no outcome is reported as resting on it. Finding F-102."
@@ -917,12 +1044,12 @@ def openPoints : List (String × List String) :=
       [ "Whether an uninitialized this may be used here is not settled (finding F-117). The \
          working choice follows the words \"No operations can be performed\" of \
          §III.1.8.1.4. The state carries no mark for such a value: the rule takes the mark as an input, which \
-         the judgment on a whole method, not written yet, is to supply." ])
+         a later judgment on a whole method is to supply." ])
   , ("pop",
       [ "Whether an uninitialized this may be used here is not settled (finding F-117). The \
          working choice follows the words \"No operations can be performed\" of \
          §III.1.8.1.4. The state carries no mark for such a value: the rule takes the mark as an input, which \
-         the judgment on a whole method, not written yet, is to supply." ])
+         a later judgment on a whole method is to supply." ])
   , ("leave",
       [ "The descriptions of endfilter and endfinally say that it is not valid to execute a \
          leave within a filter, a fault handler or a finally handler. The rule follows \
@@ -931,13 +1058,14 @@ def openPoints : List (String × List String) :=
       , delegateOpenPoint
       , "Finding F-005 says that its readings of \"disjoint\" agree on every exception table \
          that §I.12.4.2.7 allows. That is argued in the finding and is not proved in the \
-         library. The rule does not check the table against §I.12.4.2.7." ])
+         library. The rule does not check the table against §I.12.4.2.7. The judgment on a whole \
+         method does, in its clause `method-flow.pairAllowed` and the clauses beside it." ])
   , ("call", callOpenPoints ++
       [ "Table II.2 marks a call of an instance method of an interface as invalid, and the augments \
          document allows such methods to have bodies without amending the table. The rule follows the \
          table. Finding F-271."
       , "Where the this pointer comes from, and whether the body stores to argument 0 or takes its \
-         address, are inputs, which the judgment on a whole method is to supply. That the condition \
+         address, are inputs, which a later judgment on a whole method is to supply. That the condition \
          does not bind a managed pointer to a value type is finding F-269." ])
   , ("callvirt", callOpenPoints ++
       [ "Partition II says that callvirt shall not be used with unboxed value types. The \
@@ -993,7 +1121,7 @@ def openPoints : List (String × List String) :=
          type (finding F-102 for the loads and stores, and F-268 for the calls), and with the \
          boxed type the rule accepts a boxed value after dup; ldvirtftn."
       , "The instructions before newobj, what the function token names, and where the branches of \
-         the method go are inputs, which the judgment on a whole method, not written yet, is to \
+         the method go are inputs, which a later judgment on a whole method is to \
          supply." ])
   , ("stelem", [objectMarkPoint "F-140"])
   , ("ldtoken",
@@ -1023,12 +1151,12 @@ def openPoints : List (String × List String) :=
          settled: two passages of the standard speak against it, and others for it. The rule makes \
          the instruction unverifiable. Finding F-210."
       , "The rule does not say that this of a value type does not escape through the value \
-         returned, which the augments document asks of a module that opts in. That is for the \
-         judgment on a whole method, which is not written yet. Finding F-213."
+         returned, which the augments document asks of a module that opts in. That is for a \
+         later judgment on a whole method. Finding F-213."
       , "Whether a value of the wrong type is invalid or only unverifiable is to be ruled on with \
          the parallel questions for call, stloc and starg. Finding F-209."
       , "Whether, in a constructor, another constructor has been called on this is an input of the \
-         rule, which the judgment on a whole method is to supply."
+         rule, which a later judgment on a whole method is to supply."
       , uninitThisOpenPoint ])
   , ("rethrow",
       [ "A rethrow in a filter within a catch handler is invalid by convention C-3, and that is \
@@ -1036,7 +1164,8 @@ def openPoints : List (String × List String) :=
   , ("endfilter",
       [ "§III.3.34 asks more of a filter than this rule states: that it end with an endfilter, \
          and that it hold no try block. These are conditions on the method and its exception \
-         table, for the judgment on a whole method." ]) ]
+         table. The judgment on a whole method states them, in its clauses \
+         `method-flow.filterEndsWithEndfilter` and `method-flow.pairAllowed`." ]) ]
 
 /-- Every list of open points is for a family that exists. -/
 theorem open_points_name_families :
@@ -1047,7 +1176,7 @@ theorem open_points_name_families :
 
 The augments document amends sections of the standard. Whatever cites a section
 has to take account of an amendment to it: a family's rule, a group of shared
-clauses, a shared definition, and later the judgments on whole methods. Each of
+clauses, a shared definition, and a judgment on a whole method. Each of
 them is listed here with the places it cites. The checks below are proved for
 each of them in turn. -/
 
@@ -1056,7 +1185,8 @@ definitions the numeric instructions share; the definitions of each module of `C
 and of `Codicil/Exceptions/`; the one the loads and stores share; the forms of `conv`; those of the
 instructions on objects and addresses, with delegate-assignable-to; what the branches share and `ret`
 adds; which prefixes may stand where; what the calls share and each of the two adds;
-and the laws of the merge as a method is followed. The checks below are proved part by part. -/
+the laws of the merge as a method is followed; and those of the judgment on control flow in a whole
+method. The checks below are proved part by part. -/
 def definitionParts : List (List Definition) :=
   [ Numeric.numericStated.map Stated.toDefinition
   , Objects.objectsStated.map Stated.toDefinition
@@ -1080,7 +1210,8 @@ def definitionParts : List (List Definition) :=
   , Call.callStated.map Stated.toDefinition
   , Callvirt.callvirtStated.map Stated.toDefinition
   , Method.storedStated.map Stated.toDefinition
-  , Method.ordersStated.map Stated.toDefinition ]
+  , Method.ordersStated.map Stated.toDefinition
+  , Method.Flow.flowStated.map Stated.toDefinition ]
 
 /-- The shared definitions written so far. -/
 def definitions : List Definition := definitionParts.flatten
@@ -1092,11 +1223,11 @@ theorem definition_findings_listed :
   refine all_flatten_of definitionParts _ fun part h => ?_
   simp only [definitionParts, List.mem_cons, List.not_mem_nil, or_false] at h
   rcases h with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-    | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> decide
+    | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> decide
 
 /-- What kind of thing cites the sources. -/
 inductive CitingKind where
-  | family | group | definition
+  | family | group | judgment | definition
   deriving DecidableEq, Repr
 
 /-- Something that cites the sources, with the places it cites. -/
@@ -1122,18 +1253,20 @@ def Clause.ofGroup : Clause → Bool
 def Definition.citing (d : Definition) : Citing :=
   { kind := .definition, name := d.name, places := d.cites }
 
-/-- The families and the groups of shared clauses, as things that cite the
-sources. A family is counted with the section that describes it and the places
-its own clauses cite. -/
+/-- The families, the groups of shared clauses and the judgment on a whole method, as things that
+cite the sources. A family is counted with the section that describes it and the places
+its own clauses cite, and the judgment with the places that the clauses of its four trees cite. -/
 def citingRules : List Citing :=
   (families.map fun f =>
     { kind := .family, name := f.name
       places := f.describedIn :: placesOf (f.shape.clauses.filter fun c => !c.ofGroup) })
   ++ [ { kind := .group, name := "prefixes", places := placesOf (Clauses.all (C := Prefixes.Clause)) }
-     , { kind := .group, name := "calls", places := placesOf (Clauses.all (C := Calls.Clause)) } ]
+     , { kind := .group, name := "calls", places := placesOf (Clauses.all (C := Calls.Clause)) }
+     , { kind := .judgment, name := Method.Flow.judgment.name
+         places := placesOf Method.Flow.judgment.clauses } ]
 
-/-- Everything that cites the sources: the families, the groups of shared clauses
-and the shared definitions. -/
+/-- Everything that cites the sources: the families, the groups of shared clauses, the judgment on a
+whole method and the shared definitions. -/
 def citing : List Citing := citingRules ++ definitions.map Definition.citing
 
 /-- A property of everything that cites the sources holds if it holds of each
@@ -1196,7 +1329,7 @@ def Citing.touchedBy (u : Citing) (a : Augment) : Bool :=
 /-- A recorded reason why something cites a section that the augments document
 amends, without citing the amendment. -/
 structure AugmentNote where
-  /-- The name of the family, group or definition. -/
+  /-- The name of the family, group, judgment or definition. -/
   name : String
   /-- The line of the heading, as in `Codicil.augments`. -/
   line : Nat
@@ -1649,11 +1782,49 @@ def callAugmentNotes : List (List AugmentNote) :=
         nothing to apply. The doubt it casts on §III.1.6 is recorded in finding F-001."
       [ "calls" ] ]
 
+/-- The notes for the judgment on control flow in a whole method and for the definitions it states, one
+list for each heading and reason. -/
+def methodFlowAugmentNotes : List (List AugmentNote) :=
+  [ notesFor 434
+      "In §III.2.1 the text under this heading extends the paragraph on the boxing that the \
+        constrained. prefix does, and for §I.8.9.5 it changes when a type initializer runs. What is \
+        cited here is the opening paragraph of §III.2, on branches to what follows a prefix, and the \
+        note of §I.8.9 on which types are object types, both of which the text leaves as they are."
+      [ "method-flow" ]
+  , notesFor 802
+      "The text under this heading permits the constrained. prefix on call and ldftn. What is cited \
+        here is the opening paragraph of §III.2, on branches to what follows a prefix, which holds \
+        for every prefix and which the text leaves as it is."
+      [ "method-flow" ]
+  , notesFor 1022
+      "The text under this heading adds that an unmanaged pointer type cannot point to a managed \
+        pointer. It does not bear on which types are object types."
+      [ "method-flow", "Codicil.Method.Flow.CatchTypesSuit" ]
+  , notesFor 1039
+      "The text under this heading changes what a managed pointer may point to, and permits a null \
+        managed pointer. A null managed pointer is still a managed pointer. The text leaves the list \
+        of basic CLI types (§III.1.1) as it is."
+      [ "method-flow", "Codicil.Method.Flow.SlotKindOf" ]
+  , notesFor 1078
+      "The text under this heading adds a case to what a call with the constrained. prefix does when \
+        it runs. What is cited here is the opening paragraph of §III.2, on branches to what follows a \
+        prefix, which the text leaves as it is."
+      [ "method-flow" ]
+  , notesFor 434
+      "For §I.8.9.5 the text changes when a type initializer runs. It does not bear on which types \
+        are object types."
+      [ "Codicil.Method.Flow.CatchTypesSuit" ]
+  , notesFor 892
+      "The text under this heading adds a relation, covariant-return-compatible-with, that governs \
+        the overriding of methods. The definition of the intermediate type, which is what is cited \
+        here, stays as it is."
+      [ "Codicil.Method.Flow.SlotKindOf" ] ]
+
 /-- The notes, in parts. A check looks through the parts one by one, so that its cost does not grow
 with the length of one list. -/
 def augmentNoteParts : List (List AugmentNote) :=
   typeAugmentNotes ++ loadStoreAugmentNotes ++ numericAugmentNotes
-    ++ objectsAugmentNotes ++ branchAugmentNotes ++ callAugmentNotes
+    ++ objectsAugmentNotes ++ branchAugmentNotes ++ callAugmentNotes ++ methodFlowAugmentNotes
 
 /-- Every note. -/
 def augmentNotes : List AugmentNote := augmentNoteParts.flatten
@@ -1690,15 +1861,29 @@ theorem overlooked_of_part (part : List AugmentNote) (hp : ∀ n ∈ part, n ∈
 /-- The notes for the branches are among the notes. -/
 theorem branch_notes_listed : ∀ n ∈ branchAugmentNotes.flatten, n ∈ augmentNotes := fun n h => by
   simp only [augmentNotes, augmentNoteParts, List.flatten_append, List.mem_append]
-  exact .inl (.inr h)
+  exact .inl (.inl (.inr h))
+
+/-- No two families, groups or judgments share a name, and none has the name of a shared definition. -/
+theorem rule_names_distinct :
+    (distinct (citingRules.map (·.name))
+      && (definitionParts.map fun part => part.map fun d => d.citing.name).all
+        (apart (citingRules.map (·.name)))) = true := by
+  decide
+
+/-- No two shared definitions share a name. Checked part by part and pair by pair. -/
+theorem definition_names_distinct :
+    distinctParts (definitionParts.map fun part => part.map fun d => d.citing.name) = true := by
+  decide
 
 /-- No two of the things that cite the sources share a name, so a note names one. Checked
 part by part and pair by pair (`distinct_flatten`). -/
 theorem citing_names_distinct : distinct (citing.map (·.name)) = true := by
   rw [citing_names_eq, distinct_flatten]
-  decide
+  show (_ && distinctParts (definitionParts.map fun part => part.map fun d => d.citing.name)) = true
+  rw [definition_names_distinct, Bool.and_true]
+  exact rule_names_distinct
 
-/-- No family or group overlooks an amendment. -/
+/-- No family or group overlooks an amendment, and neither does the judgment on a whole method. -/
 theorem rules_overlook_nothing :
     (citingRules.all fun u => u.overlooked.isEmpty) = true := by
   simp only [citingRules, families, List.map_cons, List.map_nil, List.cons_append,
@@ -1711,11 +1896,11 @@ theorem definitions_overlook_nothing (part : List Definition) (h : part ∈ defi
     (part.all fun d => d.citing.overlooked.isEmpty) = true := by
   simp only [definitionParts, List.mem_cons, List.not_mem_nil, or_false] at h
   rcases h with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-    | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> decide
+    | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> decide
 
 /-- **No amendment is overlooked.** Where the augments document touches a section
-that a family, a group of shared clauses or a shared definition cites, it cites
-the heading, as an amendment of a section or for what the text under it says, or
+that a family, a group of shared clauses, the judgment on a whole method or a shared
+definition cites, it cites the heading, as an amendment of a section or for what the text under it says, or
 has a note for that heading. The check is by heading: it does not show that the
 citation is of the amended section itself. `augment_note_reasons_given` checks
 that the note gives a reason; whether the reason is a good one is for a reader. -/
@@ -1733,7 +1918,7 @@ theorem augment_notes_needed :
       = true := by
   simp only [augmentNotes, augmentNoteParts, List.flatten_append, List.all_append,
     Bool.and_eq_true]
-  refine ⟨⟨⟨⟨⟨?_, ?_⟩, ?_⟩, ?_⟩, ?_⟩, ?_⟩
+  refine ⟨⟨⟨⟨⟨⟨?_, ?_⟩, ?_⟩, ?_⟩, ?_⟩, ?_⟩, ?_⟩
   · refine all_flatten_of typeAugmentNotes _ fun part h => ?_
     simp only [typeAugmentNotes, List.mem_cons, List.not_mem_nil, or_false] at h
     rcases h with rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> (simp only [citing_any_eq]; decide)
@@ -1765,6 +1950,16 @@ theorem augment_notes_needed :
       | exact citing_any_of_part (part := Callvirt.callvirtStated.map Stated.toDefinition)
           (by simp [definitionParts]) (by decide)
       | exact citing_any_of_rule (by decide)
+  · refine all_flatten_of methodFlowAugmentNotes _ fun part h => ?_
+    simp only [methodFlowAugmentNotes, List.mem_cons, List.not_mem_nil, or_false] at h
+    rcases h with rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
+      simp only [notesFor, List.map_cons, List.map_nil, List.all_cons, List.all_nil, Bool.and_true,
+        Bool.and_eq_true]
+    all_goals repeat' apply And.intro
+    all_goals first
+      | exact citing_any_of_part (part := Method.Flow.flowStated.map Stated.toDefinition)
+          (by simp [definitionParts]) (by decide)
+      | exact citing_any_of_rule (by decide)
 
 /-- Every note gives a reason. -/
 theorem augment_note_reasons_given : (augmentNotes.all fun n => n.reason != "") = true := by
@@ -1774,12 +1969,13 @@ theorem augment_note_reasons_given : (augmentNotes.all fun n => n.reason != "") 
     fun parts h => all_flatten_of parts _ (List.all_eq_true.1 h)
   simp only [augmentNotes, augmentNoteParts, List.flatten_append, List.all_append,
     Bool.and_eq_true]
-  exact ⟨⟨⟨⟨⟨h typeAugmentNotes (by decide), h loadStoreAugmentNotes (by decide)⟩,
+  exact ⟨⟨⟨⟨⟨⟨h typeAugmentNotes (by decide), h loadStoreAugmentNotes (by decide)⟩,
     h numericAugmentNotes (by decide)⟩, h objectsAugmentNotes (by decide)⟩,
-    h branchAugmentNotes (by decide)⟩, h callAugmentNotes (by decide)⟩
+    h branchAugmentNotes (by decide)⟩, h callAugmentNotes (by decide)⟩,
+    h methodFlowAugmentNotes (by decide)⟩
 
 /-- Every citation of the augments document by a family, a group of shared
-clauses or a shared definition names a heading that is in the table, under its
+clauses, the judgment on a whole method or a shared definition names a heading that is in the table, under its
 area, and, where it names a section, one that the heading amends.
 `finding_places_known` says the same of the places the findings are about. -/
 theorem augment_places_known :
@@ -1791,6 +1987,6 @@ theorem augment_places_known :
     all_goals decide
   · simp only [definitionParts, List.mem_cons, List.not_mem_nil, or_false] at h
     rcases h with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-      | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> decide
+      | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> decide
 
 end Codicil
