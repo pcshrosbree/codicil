@@ -16,9 +16,18 @@ lake-manifest.json. It prints every difference and exits 1 if there is one.
 The source documents are not kept in the repository. `build` takes them from
 sources/ and refuses unless each has the SHA-256 the manifest gives.
 
-A manifest entry of the form COMMIT:PATH, where COMMIT is 7 to 40 hexadecimal
-digits, is the file PATH as it was at that commit of this repository, and not as
-it is in the working tree. `build` reads it with `git show`.
+A manifest entry of the form COMMIT:PATH, where COMMIT is the full identifier of
+a commit of this repository (40 hexadecimal digits, in lower case), is the file
+PATH as it was at that commit, and not as it is in the working tree. `build`
+reads it from git, and refuses if git does not have a file there. No file of the
+working tree can be named in that form.
+
+`build` also refuses a manifest that names one place in the copy twice, or that
+names BRIEF.md or the Draft folder as a place.
+
+`verify` compares the copy with the record that `build` wrote. It does not show
+that `build` took the files the manifest names: the record is the evidence of
+that, and it is to be read when the copy is made.
 """
 import argparse
 import hashlib
@@ -63,7 +72,8 @@ def listing(dest):
     return out
 
 
-AT_COMMIT = re.compile(r"^([0-9a-f]{7,40}):(.+)$")
+AT_COMMIT = re.compile(r"^([0-9a-f]{40}):(.+)$")
+RESERVED = ("BRIEF.md", "Draft", "Draft.lean", "NOTES.md")
 
 
 def origin(src, sources):
@@ -74,9 +84,18 @@ def origin(src, sources):
 
 
 def at_commit(src):
-    """The bytes of a manifest entry COMMIT:PATH, or None if git does not have it."""
-    r = subprocess.run(["git", "-C", str(ROOT), "show", src], capture_output=True)
-    return r.stdout if r.returncode == 0 else None
+    """The bytes of a manifest entry COMMIT:PATH, and None for a problem; or None and what
+    git said, if git does not have a file there."""
+    kind = subprocess.run(["git", "-C", str(ROOT), "cat-file", "-t", src],
+                          capture_output=True, text=True)
+    if kind.returncode != 0:
+        return None, kind.stderr.strip() or "git does not have it"
+    if kind.stdout.strip() != "blob":
+        return None, "it is a " + kind.stdout.strip() + ", not a file"
+    blob = subprocess.run(["git", "-C", str(ROOT), "cat-file", "blob", src], capture_output=True)
+    if blob.returncode != 0:
+        return None, blob.stderr.decode(errors="replace").strip() or "git could not read it"
+    return blob.stdout, None
 
 
 def build(dest, brief, record, sources):
@@ -84,12 +103,18 @@ def build(dest, brief, record, sources):
         sys.exit(f"refusing: {dest} exists and is not empty")
     problems = []
     rows = manifest()
+    places = [dst for _, dst, _ in rows]
+    for dst in sorted(set(places)):
+        if places.count(dst) > 1:
+            problems.append(f"named twice as a place in the copy: {dst}")
+        if dst in RESERVED or dst.startswith("Draft/"):
+            problems.append(f"not a place a given file may have: {dst}")
     old = {}
     for src, _, digest in rows:
         if AT_COMMIT.match(src):
-            data = at_commit(src)
+            data, why = at_commit(src)
             if data is None:
-                problems.append(f"missing: {src}")
+                problems.append(f"missing: {src} ({why})")
             elif digest and hashlib.sha256(data).hexdigest() != digest:
                 problems.append(f"wrong SHA-256: {src}")
             else:

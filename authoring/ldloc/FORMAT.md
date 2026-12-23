@@ -48,7 +48,7 @@ or a record that something is accepted. Each clause has an identifier and this d
 
 A source is a place in the standard, a place in the augments document, or a finding.
 A place in the standard is a partition, a section number and a locator within the
-section: `.standard .III [3, 43] "Correctness, sentence 2"`. Make the locator exact
+section: `.standard .III [4, 16] "Correctness"`. Make the locator exact
 enough that a reader finds the sentence at once. Where you quote, quote exactly.
 
 ## 3. A rule

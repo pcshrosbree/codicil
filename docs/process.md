@@ -126,8 +126,9 @@ rules ([the differences](differences/calls-prefixes.md), Part 8).
 
 The authors of the batch `ldloc` write the rule for `ldloc` itself, which until then is
 the worked example and one reader's. This batch is prepared and has not been run. Its
-folder differs from the others in three ways, so that nothing the library says of `ldloc`
-or of the other loads and stores reaches these authors:
+folder differs from the others in three ways, so that what the library has written about
+`ldloc`, and since the batch `loads-stores` about the other loads and stores, does not
+reach these authors:
 
 - It does not hold the worked rule for `ldloc`. The example is the rule for `ldstr`,
   copied into one file with the two findings and the place it cites
@@ -142,6 +143,15 @@ or of the other loads and stores reaches these authors:
   when it is reconciled.
 
 The folder holds neither the definitions on exception handling nor the module of names.
+
+What these authors do see of the matter is what the authors of `loads-stores` saw. The
+files of that commit use §III.3.43 as an example of how a place is written and F-006 as
+an example of how a finding is numbered, without saying what the finding is about. One
+of them names "the type of a local" as an example of a value that a rule looks up. And
+the laws of the definitions on types, with the finding F-042, say that a load from an
+argument or a local puts the intermediate type of the declared type on the stack, with
+the Verifiability paragraphs of §III.3.38 and §III.3.43 as their source, and what that
+type is for an unmanaged pointer type under each reading of F-011.
 
 [`scripts/author_copy.py`](../scripts/author_copy.py) builds the folder from the
 manifest and writes a record of every file in it with its SHA-256. A line of the manifest
