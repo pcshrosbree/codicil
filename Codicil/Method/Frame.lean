@@ -18,7 +18,8 @@ the instructions already read.
 
 * `Frame`: what is kept for one instruction.
 * `Flow`: where control goes after an instruction that its rule accepts, in frames.
-* `Carry`: the operations on the part of a frame that this file leaves open.
+* `Carry`: the operations on the part of a frame that this file leaves open, and `Entered`,
+  what control enters where it enters a filter or a handler.
 * `Decoded`, `Given`: what is given about one instruction and about the method.
 * `Arrival`: control arriving at an instruction, with a frame.
 * `Judgment`: what a judgment states about itself, and the checks on its form.
@@ -45,6 +46,14 @@ structure Frame (Ty X : Type) where
 def Frame.withStack {Ty X : Type} (stack : List Ty) (f : Frame Ty X) : Frame Ty X :=
   { f with state := f.state.withStack stack }
 
+/-- What control enters, where it enters a filter or a handler: the handler of a catch entry
+of the exception table, the filter of a filtered entry, the handler of a filtered entry, a
+finally handler or a fault handler. It names the place, and not the way in which control
+comes there. -/
+inductive Entered where
+  | catchHandler | filter | filteredHandler | finallyHandler | faultHandler
+  deriving DecidableEq, Repr
+
 /-- The operations on the component `more` of a frame. A judgment takes them as given. -/
 structure Carry (X : Type) where
   /-- The component at the first instruction of the method. -/
@@ -53,9 +62,9 @@ structure Carry (X : Type) where
   already kept: from the component kept and the one that arrives. `none` where the two
   cannot be combined. -/
   combine : (kept arriving : X) → Option X
-  /-- The component with which control enters a filter or a handler, from the component of
-  the frame from which control enters it. -/
-  intoHandler : X → X
+  /-- The component with which control enters a filter or a handler, from what is entered
+  and the component of the frame from which control enters it. -/
+  intoHandler : Entered → X → X
 
 /-- Where control goes after an instruction that its rule accepts, and with what frame. It
 is the result of the rule (`Succ`), with the component `more` as the instruction leaves it.

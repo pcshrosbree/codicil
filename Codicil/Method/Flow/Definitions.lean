@@ -294,10 +294,19 @@ theorem entryStack_iff (g : Given Ty) (p : Program) (e : Entry Nat) (s : List Ty
     | some t => simp; exact eq_comm
   | _ => simp [eq_comm]
 
+/-- What the exception mechanism enters at an entry: its filter, for a filtered entry, and its handler
+otherwise (`entryTarget`). A lookup. -/
+def entryEntered (e : Entry Nat) : Entered :=
+  match e.handler with
+  | .catch _ => .catchHandler
+  | .filtered _ => .filter
+  | .finally => .finallyHandler
+  | .fault => .faultHandler
+
 /-- The frame with which a filter or a handler is entered from the frame `f`: the open component as
-`Carry.intoHandler` gives it, and the stack replaced. -/
-def enter (k : Carry X) (f : Frame Ty X) (stack : List Ty) : Frame Ty X :=
-  Frame.withStack stack { state := f.state, more := k.intoHandler f.more }
+`Carry.intoHandler` gives it for what is entered, and the stack replaced. -/
+def enter (k : Carry X) (what : Entered) (f : Frame Ty X) (stack : List Ty) : Frame Ty X :=
+  Frame.withStack stack { state := f.state, more := k.intoHandler what f.more }
 
 /-- Address `a` is within a filter of the table. -/
 def WithinFilter (t : Table Nat) (a : Nat) : Prop :=
@@ -319,7 +328,7 @@ def ExceptionArrival (g : Given Ty) (k : Carry X) (p : Program) (pc : Nat) (befo
     (a : Arrival Ty X) : Prop :=
   ¬ WithinFilter g.table pc ∧
     ∃ e ∈ g.table, Within pc e.tryRegion ∧
-      ∃ s, EntryStack g p e s ∧ a = (entryTarget e, enter k before s)
+      ∃ s, EntryStack g p e s ∧ a = (entryTarget e, enter k (entryEntered e) before s)
 
 /-- The arrivals of `ExceptionArrival`, one for each entry, in the order of the table. -/
 def exceptionArrivals (g : Given Ty) (k : Carry X) (p : Program) (pc : Nat) (before : Frame Ty X) :
@@ -328,7 +337,7 @@ def exceptionArrivals (g : Given Ty) (k : Carry X) (p : Program) (pc : Nat) (bef
   else
     g.table.filterMap fun e =>
       if Within pc e.tryRegion then
-        (entryStack g p e).map fun s => (entryTarget e, enter k before s)
+        (entryStack g p e).map fun s => (entryTarget e, enter k (entryEntered e) before s)
       else none
 
 theorem mem_exceptionArrivals (g : Given Ty) (k : Carry X) (p : Program) (pc : Nat)
@@ -357,7 +366,7 @@ def FilteredArrival (g : Given Ty) (k : Carry X) (p : Program) (pc : Nat) (i : D
     (before : Frame Ty X) (a : Arrival Ty X) : Prop :=
   i.name = .endfilter ∧
     ∃ e ∈ g.table, e.hasFilter = true ∧ Within pc e.filterRegion ∧
-      a = (e.handlerStart, enter k before [exceptionObject p])
+      a = (e.handlerStart, enter k .filteredHandler before [exceptionObject p])
 
 /-- The arrivals of `FilteredArrival`, in the order of the table. -/
 def filteredArrivals (g : Given Ty) (k : Carry X) (p : Program) (pc : Nat) (i : Decoded)
@@ -365,7 +374,7 @@ def filteredArrivals (g : Given Ty) (k : Carry X) (p : Program) (pc : Nat) (i : 
   if i.name = .endfilter then
     g.table.filterMap fun e =>
       if e.hasFilter = true ∧ Within pc e.filterRegion then
-        some (e.handlerStart, enter k before [exceptionObject p])
+        some (e.handlerStart, enter k .filteredHandler before [exceptionObject p])
       else none
   else []
 
@@ -392,7 +401,7 @@ def FinallyArrival (g : Given Ty) (k : Carry X) (pc : Nat) (i : Decoded) (after 
     (a : Arrival Ty X) : Prop :=
   i.name = .leave ∧
     ∃ j ∈ after.jumps, ∃ e ∈ g.table, e.handler = .finally ∧ Within pc e.tryRegion ∧
-      ¬ Within j.1 e.tryRegion ∧ a = (e.handlerStart, enter k j.2 [])
+      ¬ Within j.1 e.tryRegion ∧ a = (e.handlerStart, enter k .finallyHandler j.2 [])
 
 /-- The arrivals of `FinallyArrival`, in the order of the table. -/
 def finallyArrivals (g : Given Ty) (k : Carry X) (pc : Nat) (i : Decoded) (after : Flow Ty X) :
@@ -401,7 +410,7 @@ def finallyArrivals (g : Given Ty) (k : Carry X) (pc : Nat) (i : Decoded) (after
     after.jumps.flatMap fun j =>
       g.table.filterMap fun e =>
         if e.handler = .finally ∧ Within pc e.tryRegion ∧ ¬ Within j.1 e.tryRegion then
-          some (e.handlerStart, enter k j.2 [])
+          some (e.handlerStart, enter k .finallyHandler j.2 [])
         else none
   else []
 
@@ -641,7 +650,7 @@ def flowStated : List (Stated FindingId) :=
         , "Codicil.Method.Flow.caughtAs_iff", "Codicil.Method.Flow.EntryStack"
         , "Codicil.Method.Flow.entryStack", "Codicil.Method.Flow.entryStack_iff"
         , "Codicil.Method.Flow.exceptionObject", "Codicil.Method.Flow.entryTarget"
-        , "Codicil.Method.Flow.enter" ]
+        , "Codicil.Method.Flow.entryEntered", "Codicil.Method.Flow.enter" ]
       defines := "where the exception mechanism enters an entry, and with what stack"
       cites := [ exceptionObjects, objectPushed, std .II [19, 3] "paragraph 1" ]
       findings := [ .catchStack, .filterStack, .cleanupStack ]

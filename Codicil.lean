@@ -6,6 +6,7 @@ import Codicil.Stack
 import Codicil.Family
 import Codicil.Slice
 import Codicil.Method.Frame
+import Codicil.Method.Tracked
 import Codicil.Method.Follow
 import Codicil.Method.Follow.Examples
 import Codicil.Unowned

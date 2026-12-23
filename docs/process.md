@@ -297,6 +297,63 @@ and the manifest names the files, so that anyone can read what the authors read.
   control never reaches, and which instructions are reached through the exception
   mechanism and with what stack. The authors write no function that follows a method.
 
+The authors of the batch `method-marks` write what the open component of a frame holds:
+what the standard has a verifier keep track of along the paths of a method that the
+types on the stack do not show. The batch is prepared and has not been run. Its folder
+holds what the authors of `method-flow` were given, as those files now are, and differs
+in three ways:
+
+- It holds one more module,
+  [`Codicil/Method/Tracked.lean`](../Codicil/Method/Tracked.lean), which the lead wrote.
+  It says what such a judgment is given about the method and about an instruction: of the
+  method, whether it is called on an instance, whether it is an instance constructor, and
+  whether a value type declares it; of an instruction, the number of the argument or
+  local variable it names, or, for a method it names, whether that method is called on an
+  instance, whether it is virtual or final, and whether it is an instance constructor of
+  the class of the method that is checked or of its base class; and how many items the
+  instruction takes from the stack and puts on it. It states nothing that a method must
+  satisfy. But what it gives is a choice, and the authors are told to take any further
+  fact they need as a parameter and to name the passage that calls for it.
+- `Codicil/Method/Frame.lean` has changed since the first batch. The operation that gives
+  the open component on entry to a filter or a handler is now told what is entered: a
+  catch handler, a filter, the handler of a filtered entry, a finally handler or a fault
+  handler. Without that a draft could not keep anything in step with the stack there,
+  which holds one item in the first three and none in the last two, and could not treat
+  one kind of handler differently from another.
+- Its format page is that of `method-flow` with the last section written for this batch
+  ([`authoring/method-marks/FORMAT.md`](../authoring/method-marks/FORMAT.md)). In the form
+  asked for, the judgment is a type for the component and four clause trees, one for
+  each kind of place where the component is produced: at the entry of the method, after
+  an instruction, where control arrives at an instruction for which a component is kept,
+  and where a filter or a handler is entered.
+
+These authors are not given the rule of any instruction but the example, and so not the
+facts about `this` and about where a value came from that the rules take as given. They
+are not given the judgment on the flow of control that the first batch wrote, its
+findings, or the module that follows a method with it, which states what the combining
+of two components must satisfy for following to keep a certificate. Whether what the
+authors read out of the standard satisfies that is learned when the drafts are
+reconciled.
+
+The brief names two passages to start from: §III.1.8.1.4, on the initialization of
+classes and objects, and the paragraph of §III.3.19 on a call of a non-final virtual
+method. It asks the authors to find what else in the standard has a verifier remember
+something along a path. It tells them to track what the text makes a verifier track and
+no more, with the condition that needs each part; to state every condition that reads
+what is tracked, whether or not a rule may test the same thing; and to say what the text
+says, or leaves open, where two paths meet and for each kind of filter and handler. It
+does not name any question that the rules have recorded on these passages.
+
+**Delegates are left out of this batch.** The standard verifies the creation of a
+delegate by sequences of instructions (§III.1.8.1.5 and §III.4.21): `dup`, `ldvirtftn`,
+`newobj`, or `ldftn`, `newobj`. `ldftn` and `ldvirtftn` are not in the first slice, and a
+method with an instruction outside the slice is given no judgment. So no method that the
+library judges holds such a sequence. The rules of `newobj` and of the branches state
+their conditions on the sequences as conditions on something they are given, and no
+method exercises them until the slice has those two instructions. Until then a `newobj`
+of a delegate's constructor is unverifiable in every method that is judged, by the
+sentence "No other cases are verifiable" of §III.4.21.
+
 [`scripts/author_copy.py`](../scripts/author_copy.py) builds the folder from the
 manifest and writes a record of every file in it with its SHA-256. A line of the manifest
 may name a file as it was at a commit.

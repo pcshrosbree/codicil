@@ -6180,7 +6180,7 @@ theorem catchable_iff (t : Ty) : catchable t = true ↔ Catchable t
 
 #### [`Method.Flow.CaughtAs`](definitions.md#Codicil.Method.Flow.CaughtAs)
 
-**With.** `Method.Flow.caughtAs`, `Method.Flow.caughtAs_iff`, `Method.Flow.EntryStack`, `Method.Flow.entryStack`, `Method.Flow.entryStack_iff`, `Method.Flow.exceptionObject`, `Method.Flow.entryTarget`, `Method.Flow.enter`.
+**With.** `Method.Flow.caughtAs`, `Method.Flow.caughtAs_iff`, `Method.Flow.EntryStack`, `Method.Flow.entryStack`, `Method.Flow.entryStack_iff`, `Method.Flow.exceptionObject`, `Method.Flow.entryTarget`, `Method.Flow.entryEntered`, `Method.Flow.enter`.
 
 **Defines.** where the exception mechanism enters an entry, and with what stack.
 
@@ -6394,7 +6394,7 @@ def ExceptionArrival (g : Given Ty) (k : Carry X) (p : Program) (pc : Nat) (befo
     (a : Arrival Ty X) : Prop :=
   ¬ WithinFilter g.table pc ∧
     ∃ e ∈ g.table, Within pc e.tryRegion ∧
-      ∃ s, EntryStack g p e s ∧ a = (entryTarget e, enter k before s)
+      ∃ s, EntryStack g p e s ∧ a = (entryTarget e, enter k (entryEntered e) before s)
 
 /-- The arrivals of `ExceptionArrival`, one for each entry, in the order of the table. -/
 def exceptionArrivals (g : Given Ty) (k : Carry X) (p : Program) (pc : Nat) (before : Frame Ty X) :
@@ -6403,7 +6403,7 @@ def exceptionArrivals (g : Given Ty) (k : Carry X) (p : Program) (pc : Nat) (bef
   else
     g.table.filterMap fun e =>
       if Within pc e.tryRegion then
-        (entryStack g p e).map fun s => (entryTarget e, enter k before s)
+        (entryStack g p e).map fun s => (entryTarget e, enter k (entryEntered e) before s)
       else none
 
 theorem mem_exceptionArrivals (g : Given Ty) (k : Carry X) (p : Program) (pc : Nat)
@@ -6449,7 +6449,7 @@ def FilteredArrival (g : Given Ty) (k : Carry X) (p : Program) (pc : Nat) (i : D
     (before : Frame Ty X) (a : Arrival Ty X) : Prop :=
   i.name = .endfilter ∧
     ∃ e ∈ g.table, e.hasFilter = true ∧ Within pc e.filterRegion ∧
-      a = (e.handlerStart, enter k before [exceptionObject p])
+      a = (e.handlerStart, enter k .filteredHandler before [exceptionObject p])
 
 /-- The arrivals of `FilteredArrival`, in the order of the table. -/
 def filteredArrivals (g : Given Ty) (k : Carry X) (p : Program) (pc : Nat) (i : Decoded)
@@ -6457,7 +6457,7 @@ def filteredArrivals (g : Given Ty) (k : Carry X) (p : Program) (pc : Nat) (i : 
   if i.name = .endfilter then
     g.table.filterMap fun e =>
       if e.hasFilter = true ∧ Within pc e.filterRegion then
-        some (e.handlerStart, enter k before [exceptionObject p])
+        some (e.handlerStart, enter k .filteredHandler before [exceptionObject p])
       else none
   else []
 
@@ -6493,7 +6493,7 @@ def FinallyArrival (g : Given Ty) (k : Carry X) (pc : Nat) (i : Decoded) (after 
     (a : Arrival Ty X) : Prop :=
   i.name = .leave ∧
     ∃ j ∈ after.jumps, ∃ e ∈ g.table, e.handler = .finally ∧ Within pc e.tryRegion ∧
-      ¬ Within j.1 e.tryRegion ∧ a = (e.handlerStart, enter k j.2 [])
+      ¬ Within j.1 e.tryRegion ∧ a = (e.handlerStart, enter k .finallyHandler j.2 [])
 
 /-- The arrivals of `FinallyArrival`, in the order of the table. -/
 def finallyArrivals (g : Given Ty) (k : Carry X) (pc : Nat) (i : Decoded) (after : Flow Ty X) :
@@ -6502,7 +6502,7 @@ def finallyArrivals (g : Given Ty) (k : Carry X) (pc : Nat) (i : Decoded) (after
     after.jumps.flatMap fun j =>
       g.table.filterMap fun e =>
         if e.handler = .finally ∧ Within pc e.tryRegion ∧ ¬ Within j.1 e.tryRegion then
-          some (e.handlerStart, enter k j.2 [])
+          some (e.handlerStart, enter k .finallyHandler j.2 [])
         else none
   else []
 
@@ -9296,13 +9296,26 @@ def entryStack (g : Given Ty) (p : Program) (e : Entry Nat) : Option (List Ty) :
   | .finally | .fault => some []
 ```
 
+<a id="Codicil.Method.Flow.entryEntered"></a>
+
+```lean
+/-- What the exception mechanism enters at an entry: its filter, for a filtered entry, and its handler
+otherwise (`entryTarget`). A lookup. -/
+def entryEntered (e : Entry Nat) : Entered :=
+  match e.handler with
+  | .catch _ => .catchHandler
+  | .filtered _ => .filter
+  | .finally => .finallyHandler
+  | .fault => .faultHandler
+```
+
 <a id="Codicil.Method.Flow.enter"></a>
 
 ```lean
 /-- The frame with which a filter or a handler is entered from the frame `f`: the open component as
-`Carry.intoHandler` gives it, and the stack replaced. -/
-def enter (k : Carry X) (f : Frame Ty X) (stack : List Ty) : Frame Ty X :=
-  Frame.withStack stack { state := f.state, more := k.intoHandler f.more }
+`Carry.intoHandler` gives it for what is entered, and the stack replaced. -/
+def enter (k : Carry X) (what : Entered) (f : Frame Ty X) (stack : List Ty) : Frame Ty X :=
+  Frame.withStack stack { state := f.state, more := k.intoHandler what f.more }
 ```
 
 <a id="Codicil.Method.Flow.withinFilter"></a>
@@ -9323,7 +9336,7 @@ def exceptionArrivals (g : Given Ty) (k : Carry X) (p : Program) (pc : Nat) (bef
   else
     g.table.filterMap fun e =>
       if Within pc e.tryRegion then
-        (entryStack g p e).map fun s => (entryTarget e, enter k before s)
+        (entryStack g p e).map fun s => (entryTarget e, enter k (entryEntered e) before s)
       else none
 ```
 
@@ -9336,7 +9349,7 @@ def filteredArrivals (g : Given Ty) (k : Carry X) (p : Program) (pc : Nat) (i : 
   if i.name = .endfilter then
     g.table.filterMap fun e =>
       if e.hasFilter = true ∧ Within pc e.filterRegion then
-        some (e.handlerStart, enter k before [exceptionObject p])
+        some (e.handlerStart, enter k .filteredHandler before [exceptionObject p])
       else none
   else []
 ```
@@ -9351,7 +9364,7 @@ def finallyArrivals (g : Given Ty) (k : Carry X) (pc : Nat) (i : Decoded) (after
     after.jumps.flatMap fun j =>
       g.table.filterMap fun e =>
         if e.handler = .finally ∧ Within pc e.tryRegion ∧ ¬ Within j.1 e.tryRegion then
-          some (e.handlerStart, enter k j.2 [])
+          some (e.handlerStart, enter k .finallyHandler j.2 [])
         else none
   else []
 ```
@@ -9488,6 +9501,18 @@ def Frame.withStack {Ty X : Type} (stack : List Ty) (f : Frame Ty X) : Frame Ty 
   { f with state := f.state.withStack stack }
 ```
 
+<a id="Codicil.Method.Entered"></a>
+
+```lean
+/-- What control enters, where it enters a filter or a handler: the handler of a catch entry
+of the exception table, the filter of a filtered entry, the handler of a filtered entry, a
+finally handler or a fault handler. It names the place, and not the way in which control
+comes there. -/
+inductive Entered where
+  | catchHandler | filter | filteredHandler | finallyHandler | faultHandler
+  deriving DecidableEq, Repr
+```
+
 <a id="Codicil.Method.Carry"></a>
 
 ```lean
@@ -9499,9 +9524,9 @@ structure Carry (X : Type) where
   already kept: from the component kept and the one that arrives. `none` where the two
   cannot be combined. -/
   combine : (kept arriving : X) → Option X
-  /-- The component with which control enters a filter or a handler, from the component of
-  the frame from which control enters it. -/
-  intoHandler : X → X
+  /-- The component with which control enters a filter or a handler, from what is entered
+  and the component of the frame from which control enters it. -/
+  intoHandler : Entered → X → X
 ```
 
 <a id="Codicil.Method.Flow"></a>

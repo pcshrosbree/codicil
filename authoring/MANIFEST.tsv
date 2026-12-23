@@ -3,17 +3,26 @@
 # for a source document its SHA-256 as given in SOURCES.md.
 # The copy holds these files, the batch's brief as BRIEF.md, and an empty Draft
 # folder. It holds nothing else.
-# This is the list for the batch method-flow, which writes what the standard asks of a
-# method as a whole about the flow of control and the stack. Its authors are given the
-# shared definitions on types and on exception handling, the names of the families, and
-# Codicil/Method/Frame.lean, the types their judgment is written over. They are given
-# the rule of no instruction but the worked example. That example is not the rule for
-# ldloc, which records a question about the method header, but the rule for ldstr,
-# copied into one file (authoring/ldloc/Ldstr.lean), and the format page is
-# authoring/FORMAT.md with that example in place of ldloc and a section on the form of
-# a judgment on a method (authoring/method-flow/FORMAT.md). docs/process.md, section 2,
-# says more.
-# The list before this one, for the batch ldloc, is this file at commit 7ea1f96. An
+# This is the list for the batch method-marks, which writes what the open component of a
+# frame holds: what the standard has a verifier keep, beyond the stack, as it follows the
+# paths of a method. Its authors are given what the authors of the batch method-flow
+# were given, and one more file, Codicil/Method/Tracked.lean, with what their judgment is
+# given about an instruction and about the method. They are given the rule of no
+# instruction but the worked example, the rule for ldstr, and nothing of the judgment
+# that the batch method-flow wrote. The format page is that of method-flow with a
+# section 10 written for this batch (authoring/method-marks/FORMAT.md). docs/process.md,
+# section 2, says more.
+# The list before this one, for the batch method-flow, is this file at commit 820a3bb.
+# That batch wrote what the standard asks of a method as a whole about the flow of
+# control and the stack. Its authors were given the shared definitions on types and on
+# exception handling, the names of the families, and Codicil/Method/Frame.lean, the types
+# their judgment is written over. Their example was not the rule for ldloc, which records
+# a question about the method header, but the rule for ldstr, copied into one file
+# (authoring/ldloc/Ldstr.lean), and their format page was authoring/FORMAT.md with that
+# example in place of ldloc and a section on the form of a judgment on a method
+# (authoring/method-flow/FORMAT.md). Codicil/Method/Frame.lean has changed since: the
+# operation on entering a filter or a handler is now told what is entered.
+# The list for the batch ldloc is this file at commit 7ea1f96. An
 # entry COMMIT:PATH in that file names the file as it was at COMMIT. The list for the batch
 # calls-prefixes is this file at commit 2cca2e0. To the list of the batch branches it
 # added Codicil/Slice.lean. The list of branches is this file at commit 1634ecf: to the
@@ -25,8 +34,8 @@
 # from	to	sha256
 lean-toolchain	lean-toolchain
 authoring/lakefile.toml	lakefile.toml
-authoring/method-flow/FORMAT.md	FORMAT.md
-authoring/method-flow/Codicil.lean	Codicil.lean
+authoring/method-marks/FORMAT.md	FORMAT.md
+authoring/method-marks/Codicil.lean	Codicil.lean
 Codicil/Source.lean	Codicil/Source.lean
 Codicil/Tree.lean	Codicil/Tree.lean
 Codicil/State.lean	Codicil/State.lean
@@ -45,6 +54,7 @@ Codicil/Exceptions/WellFormed.lean	Codicil/Exceptions/WellFormed.lean
 Codicil/Exceptions/Flow.lean	Codicil/Exceptions/Flow.lean
 Codicil/Slice.lean	Codicil/Slice.lean
 Codicil/Method/Frame.lean	Codicil/Method/Frame.lean
+Codicil/Method/Tracked.lean	Codicil/Method/Tracked.lean
 sources/ECMA-335_6th_edition_june_2012.pdf	sources/ECMA-335_6th_edition_june_2012.pdf	8c1decf6d482f020776a12dd601537e024d5d5f30df130a3ea3bbf3c51adb1d6
 sources/ECMA-335_6th_edition_june_2012.layout.txt	sources/ECMA-335_6th_edition_june_2012.layout.txt	a1b789e9851d38300fd52b68c0261f57d8cec17a9cc597a8b6ffcfeb2da032da
 sources/Ecma-335-Augments@1da9846aeb98.md	sources/Ecma-335-Augments@1da9846aeb98.md	a3442394aa411b1c3fd8bf384cabd13c25b0144e81ac2cf6349f734324d5fe96

@@ -139,7 +139,7 @@ def height : Height program where
 
 /-- With nothing in the open component. -/
 def nothing : Carry Unit :=
-  { atEntry := (), combine := fun _ _ => some (), intoHandler := fun _ => () }
+  { atEntry := (), combine := fun _ _ => some (), intoHandler := fun _ _ => () }
 
 /-- A frame with nothing in the open component. The top of the stack is the first type. -/
 def fr (stack : List Ty) : Frame Ty Unit := { state := { stack := stack }, more := () }
@@ -632,7 +632,7 @@ they agree but for that, and the larger is kept. -/
 def counting : Carry Nat :=
   { atEntry := 0
     combine := fun a b => if a % 100 = b % 100 then some (max a b) else none
-    intoHandler := fun n => n + 100 }
+    intoHandler := fun _ n => n + 100 }
 
 /-- A frame with a number. -/
 def fn (stack : List Ty) (n : Nat) : Frame Ty Nat := { state := { stack := stack }, more := n }
@@ -683,6 +683,42 @@ example : (instruction filterInTry counting program 3 (ins .endfilter 4) (fn [i3
 -- frame after it, whose component is 5.
 example : (instruction filterInTry counting program 4 (ins .pop 5) (fn [root] 104)
     ⟨some (fn [] 5), []⟩).run = .ok [(5, fn [] 5), (6, fn [left] 204)] := by decide
+
+/-! ### What is entered
+
+The operation on the open component is told what control enters (`Entered`). Here it puts a number
+for that in place of the component: 1 for a catch handler, 2 for a filter, 3 for the handler of a
+filtered entry, 4 for a finally handler and 5 for a fault handler. -/
+
+def naming : Carry Nat :=
+  { atEntry := 0
+    combine := fun a _ => some a
+    intoHandler := fun what _ =>
+      match what with
+      | .catchHandler => 1
+      | .filter => 2
+      | .filteredHandler => 3
+      | .finallyHandler => 4
+      | .faultHandler => 5 }
+
+-- An exception in the protected block of `filterInTry` enters the filter of the inner entry and the
+-- catch handler of the outer one.
+example : (instruction filterInTry naming program 0 (ins .throw 1) (fn [.null] 0)
+    ⟨none, []⟩).run = .ok [(1, fn [root] 2), (6, fn [left] 1)] := by decide
+-- The endfilter enters the handler of the filtered entry.
+example : (instruction filterInTry naming program 3 (ins .endfilter 4) (fn [i32] 0)
+    ⟨none, []⟩).run = .ok [(4, fn [root] 3)] := by decide
+-- The finally handler of `cleaning`, entered twice from its leave: once as for an exception, and
+-- once because the leave runs it.
+example : (instruction cleaning naming program 1 (ins .leave 2 [4]) (fn [] 0)
+    ⟨none, [(4, fn [] 0)]⟩).run = .ok [(4, fn [] 0), (2, fn [] 4), (2, fn [] 4)] := by decide
+
+/-- `cleaning` with a fault handler in place of its finally handler. -/
+def faulting : Given Ty := { cleaning with table := [⟨0, 2, 2, 2, .fault⟩] }
+
+-- A fault handler is entered as for an exception only: the leave does not run it.
+example : (instruction faulting naming program 1 (ins .leave 2 [4]) (fn [] 0)
+    ⟨none, [(4, fn [] 0)]⟩).run = .ok [(4, fn [] 0), (2, fn [] 5)] := by decide
 
 /-! ## An arrival -/
 

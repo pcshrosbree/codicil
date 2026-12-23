@@ -733,7 +733,7 @@ theorem noManagedBase_not_enough :
   intro h
   let s : Setting Unit Unit :=
     { given := ⟨⟨[], 0⟩, [], 1, true, fun _ => none, fun _ => none⟩
-      carry := ⟨(), fun _ _ => some (), id⟩
+      carry := ⟨(), fun _ _ => some (), fun _ => id⟩
       program := ValueBase.program
       height := ValueBase.height
       test := fun a b => decide (Verifier ValueBase.program a b)
