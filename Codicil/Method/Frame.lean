@@ -59,8 +59,8 @@ structure Carry (X : Type) where
 
 /-- Where control goes after an instruction that its rule accepts, and with what frame. It
 is the result of the rule (`Succ`), with the component `more` as the instruction leaves it.
-It names the next instruction and the targets that the operand of the instruction names, and
-nothing else. -/
+It gives a frame for falling through, where the instruction falls through, and a frame for
+each target that the operand of the instruction names, and nothing else. -/
 structure Flow (Ty X : Type) where
   /-- The frame on falling through to the next instruction; `none` when the instruction
   does not fall through. -/

@@ -192,32 +192,70 @@ and differs from the others in three ways:
   localsinit flag), each instruction as decoded, and what type a token names.
 
 These authors are given the definitions on types and on exception handling whole, and
-the module of names. They are not given the rules of the instructions, the findings
-recorded with those rules, or the page that lists the conditions that instructions
-share. What they do see of the matter:
+the module of names. They are not given the rule of any instruction but the example, the
+findings recorded with the other rules, or the page that lists the conditions that
+instructions share.
 
-- The definitions on types state the merge of two stack states (§III.1.8.1.3), with the
-  three findings on it (F-008, F-028 and F-029), and their laws prove that a merge under
-  the working choice need not give a least upper bound (F-034) and that two types with
-  one may fail to merge (F-035).
-- The definitions on exception handling state the conditions on an exception table and
-  on fall through into and out of protected blocks, filters and handlers, with their
-  findings, F-060 to F-080. Several of those findings say that no clause cites them yet
+**What the shared definitions already say of the matter.** Two authors drafted those
+definitions and the drafts were reconciled, as the first step of the work. Part of what
+the standard asks of a whole method is stated in them, and these authors are told to use
+what is there. On the points below the batch does not give two new readings. It takes
+over one that two earlier authors made, and its authors are asked to note where they read
+the text differently.
+
+- *Where control arrives.* The definitions on types say what a stack state is, state the
+  merge of two stack states (§III.1.8.1.3), and say what is stored for an instruction when
+  a stack state arrives at it: that state the first time, its merge with the stored state
+  afterwards, and nothing where the merge fails. They name three findings on the merge,
+  F-008, F-028 and F-029; the record of F-008 is in a module that these authors are not
+  given. Their laws give an order on stack states. They prove that a merge under the
+  working choice need not give a least upper bound (F-034) and that two types with one
+  may fail to merge (F-035), and they say what the merge of a controlled-mutability
+  managed pointer with an ordinary one is.
+- *Fall through.* The definitions on exception handling say which instructions can fall
+  through, that no filter or handler stands at the start of a method, that control does
+  not fall through into a filter or a handler or out of a block, and that it falls
+  through into a protected block only with an empty stack, with no such condition on a
+  branch (F-071 to F-073).
+- *The exception table.* They state the conditions on a table, among them that a filter
+  ends with one `endfilter`, and they say how a finally or fault handler ends (F-079).
+  The findings of these definitions are F-060 to F-080. Several say that no clause cites them yet
   because the judgment on a whole method is not written.
-- The example cites, for where control goes after `ldstr`, the paragraph of §III.1.8.1.1
-  on the path from an instruction to the next.
-- The brief names the chapters where the matter stands (§III.1.7 and §III.1.8, §I.12.3
-  and §I.12.4, §II.25.4). It says what the rules of the instructions already state, so
-  that these authors do not state it again: what the standard asks of an instruction's
-  operand and of the stack, and of the source and each target of an instruction that
-  transfers control. It leaves to another batch what the standard says of an
+- *Verdicts.* They class a failure of each of these conditions as invalid, also where the
+  text does not say which it is (F-071).
+- *The instructions that transfer control.* They say where each such instruction may
+  stand and where its targets may stand, and the same for a call with `tail.`. The rules
+  of those instructions state these conditions, and this batch does not. The modules name
+  four findings of the rule for `leave` (F-004, F-005, F-010 and F-020), as the authors of
+  `branches` saw them, and the definitions on types name F-011 and F-013.
+- *What an instruction is.* The format page and the definitions say that an instruction
+  with prefixes begins at its first prefix, and that the addresses at which instructions
+  begin are the only valid targets.
+
+**What else these authors see.**
+
+- The example, the rule for `ldstr`, with its two findings (F-118 and F-119). For where
+  control goes after `ldstr` it cites the paragraph of §III.1.8.1.1 on the path from an
+  instruction to the next.
+- `Codicil/Method/Frame.lean`, as described above. The three trees are the form asked
+  for; nothing in the module fixes their number. Its three operations on the open
+  component are assumptions about how that component moves: it has a value at the entry
+  of the method, two of them may fail to combine, and a filter or a handler gets its from
+  the frame from which control enters it.
+- The brief. It names the chapters where the matter stands (§III.1.7 and §III.1.8,
+  §I.12.3 and §I.12.4, §II.25.4). It says what a rule gives as its result: a state for
+  falling through and one for each target that the operand names, and no destination that
+  the exception mechanism chooses. It says that a rule judges one instruction, and that
+  whatever cannot be judged at one instruction is for this batch, also where the passage
+  names an instruction. It asks the authors to read for themselves what the standard asks
+  of the method's header. It leaves to another batch what the standard says of an
   uninitialized `this`, of where a value on the stack came from, of the sequences that
-  create a delegate, and of an analysis of which local variables have been assigned.
-  And it asks the authors to say in their notes, from the text, how the standard
-  describes following a method: where it starts, what is done where control arrives
-  again at an instruction, in what order paths are followed, and what is said of an
-  instruction that control never reaches or reaches through the exception mechanism.
-  The authors write no function that follows a method.
+  create a delegate, and of an analysis of which local variables have been assigned. And
+  it asks the authors to say in their notes, from the text, how the standard describes
+  following a method: where it starts, what is done where control arrives again at an
+  instruction, in what order paths are followed, and what is said of an instruction that
+  control never reaches or reaches through the exception mechanism. The authors write no
+  function that follows a method.
 
 [`scripts/author_copy.py`](../scripts/author_copy.py) builds the folder from the
 manifest and writes a record of every file in it with its SHA-256. A line of the manifest

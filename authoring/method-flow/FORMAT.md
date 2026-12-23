@@ -260,9 +260,13 @@ the tree's shape. The checks on its form are in `Frame.lean` (`Judgment.eachClau
 `noStrayClause`, `sourced`, `wellKinded`, `findingsCited`), and are proved as theorems,
 as a family proves its own. `Judgment.crossVerdict` lists every pair of a validity clause
 and a verifiability clause that it needs, in any one tree: when the second fails, the
-first is not checked, so the verdict is *unverifiable* although the first might have made
-it *invalid*. A judgment states what that list is, as a theorem, and gives the reason for
-each pair.
+first is not checked, so the verdict can be *unverifiable* where the first would have
+made it *invalid*. A judgment states what that list is, as a theorem, and gives the
+reason for each pair.
+
+**The three trees are the form asked for, not a limit.** Nothing in `Frame.lean` fixes
+their number or their names. Your brief says what to do if the standard asks something
+that none of the three can state.
 
 **What you do not write.** `Tree.lean` gives, for each tree, when it accepts, which
 clauses fail, the verdict and the checker. How the three trees are put together to
