@@ -135,8 +135,8 @@ Part 4.
 
 ### Question N. The type of `this` for a method of a value type (finding F-268, with F-269)
 
-**The question.** A method reference names a value type `S` as its class, and its signature does not state the type
-of `this`. What type does the signature then give to `this`? For a method that is not virtual, the passages on that
+**The question.** A method reference names an instance method of a value type `S`, and its signature does not state
+the type of `this`. What type does the signature then give to `this`? For a method that is not virtual, the passages on that
 type agree on `S&`. For a virtual one they contradict each other. A signature that states the type (an explicit
 `this`) takes precedence, by §I.8.6.1.5 and §II.15.2, item 3. That is finding F-288, and no part of this
 question. Whether `callvirt` may be used there at all is a separate question,
@@ -344,7 +344,8 @@ maintainer in full.**
 **What each draft says.** Author 1: an argument is correct if it is verifier-assignable-to the
 parameter's type, or if it is a `native int` or an unmanaged pointer and the parameter is a managed pointer.
 The second is unverifiable. Any other is invalid. Author 2: a mismatch is invalid where the kinds of the
-two types do not fit, and unverifiable where they do. The kinds are drawn from the columns of Table III.9: `int32`;
+two types do not fit, and unverifiable where they do. The kinds are compared on the intermediate types of the
+argument and the parameter. They are drawn from the columns of Table III.9: `int32`;
 `native int`, with the unmanaged pointers and the method pointers; managed pointer; and object reference. Any other
 type is a kind of its own. Two types of one kind fit. So do an `int32` and a `native int`, either way, and a
 `native int` for a managed pointer, but not the reverse. The third
@@ -363,8 +364,11 @@ drafts: every mismatch is unverifiable. Each says the same of `this` as of an ar
 verdict. Option 3 also rejects a few calls that the others accept.
 
 1. Invalid, but for a `native int` or an unmanaged pointer where the parameter is a managed pointer. That is correct,
-   and unverifiable. The Correctness paragraphs name the `native int`. This is the reading that both
-   authors of the batch `loads-stores` gave the sentence of `starg`, and the working choice of F-109.
+   and unverifiable. The Correctness paragraphs name the `native int`. That the sentence closes the set of
+   correct arguments is the reading that both authors of the batch `loads-stores` gave the sentence of
+   `starg`, and the working choice of F-109. The exception of `starg` is narrower in the library: its rule
+   asks for the type `native int` on the stack, where the rule for the calls asks for the kind, which an
+   unmanaged pointer kept as a type of its own has too.
 2. Unverifiable always. This was the working choice of F-001 until this batch.
 3. Invalid where the kinds of the two types do not fit, as author 2's draft has them, and a mismatch that fits is
    unverifiable. Author 2's rule
@@ -575,16 +579,19 @@ How they are counted:
 - **Scope before reading and verdict.** Where one draft has a condition on a fact that the other draft's rule does not
   take as an input, the difference is of scope. It is counted so although the first may then reject what the other
   accepts, or give another verdict. The marks for an uninitialized `this` are an example. Where the other rule does
-  take the facts in, and answers without the condition, the difference is of reading. An example is `call` of an
-  instance method of an interface: author 1's rule reads the class of the method, and has no condition on it.
+  take the facts in, and gives another answer on some input for want of the condition, the difference is of reading.
+  An example is `call` of an instance method of an interface: author 1's rule reads the class of the method, and has
+  no condition on it.
 - **The type pushed.** The types that the two rules give for the value pushed are compared also where a rule rejects
   the call. So the element of the pointer pushed after `readonly.` is a difference of its own under question Q,
   although author 1's rule rejects every such call.
 - **Form.** Rows 2 and 3 of Part 6 are counted, because the two drafts put a condition in different rules: the rule on
   the list of prefixes, or the rules for the calls. So the rules take different inputs, and a failure is reported by
   another rule. Row 8 is not counted: in both drafts the rules for the calls have these conditions, and only
-  the text is
-  written once or twice.
+  the text is written once or twice. Row 9 is counted as form although both rules are given the parameters and
+  only author 2's looks at them: no answer changes. Where a parameter is a managed pointer and the value passed for
+  it is not one, the value is not verifier-assignable-to the parameter, so another condition of both rules already
+  rejects the call, and not more mildly.
 - The points of Parts 3 and 5 on which the two drafts do not differ are not counted.
 
 ## Part 7. The findings

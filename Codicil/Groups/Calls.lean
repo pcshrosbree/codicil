@@ -120,7 +120,8 @@ def FindingId.info : FindingId → Finding
         , { reading := "Author 2's: the call is invalid where the kinds of the two types do not fit, \
               such as an int64 for an int32. Where they fit and the types are not related, it is \
               unverifiable, such as an object of another class, or a native int for a managed pointer. \
-              The kinds are drawn from the columns of Table III.9: int32; native int, with the \
+              The kinds are compared on the intermediate types of the argument and the parameter. \
+              They are drawn from the columns of Table III.9: int32; native int, with the \
               unmanaged pointers and the method pointers; managed pointer; and object reference. Any \
               other type is a kind of its own. Two types of one kind fit. So do an int32 and a native \
               int, either way, and a native int for a managed pointer, but not the reverse. The kinds \
