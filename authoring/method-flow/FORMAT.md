@@ -258,11 +258,10 @@ type of findings. Every clause stands on exactly one line of exactly one tree.
 tree, a `Part` with the kind of site, one line saying what a site of that kind is, and
 the tree's shape. The checks on its form are in `Frame.lean` (`Judgment.eachClauseOnce`,
 `noStrayClause`, `sourced`, `wellKinded`, `findingsCited`), and are proved as theorems,
-as a family proves its own. `Judgment.crossVerdict` lists every pair of a validity clause
-and a verifiability clause that it needs, in any one tree: when the second fails, the
-first is not checked, so the verdict can be *unverifiable* where the first would have
-made it *invalid*. A judgment states what that list is, as a theorem, and gives the
-reason for each pair.
+as a family proves its own. `Judgment.crossVerdict` lists, for all the trees, the pairs
+that `Shape.crossVerdict` of `Tree.lean` lists for one: a validity clause, and a
+verifiability clause that it needs. A judgment states what that list is, as a theorem,
+and gives the reason for each pair.
 
 **The three trees are the form asked for, not a limit.** Nothing in `Frame.lean` fixes
 their number or their names. Your brief says what to do if the standard asks something
