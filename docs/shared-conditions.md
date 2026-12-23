@@ -205,8 +205,11 @@ current frame." (§III.2.4).
   that reads the field may have to be edited.
 - **The verification types will carry what section 3.2 lists.**
 - **Each family is given the fixed inputs its rule reads**, from section 3.3, singly or in
-  records, as each family has them. When the judgments on a whole method
-  are written, one record for the method will supply them.
+  records, as each family has them. One record for the method (`Method`, in `Codicil/Instr.lean`)
+  holds what is fixed for the method, and the rule for an instruction with its prefixes reads
+  them there. The facts about one instruction, such as that a value is an uninitialized
+  `this`, are still inputs: they stand in a second record (`Facts`), which the judgments on a whole
+  method, not written yet, are to supply.
 - **Two groups of shared clauses exist,** for the calls and for the prefixes. Two more were
   planned, for access to a local and for the use of `this` in a constructor, and are not written:
   each rule has clauses of its own for these. Two others were planned, for the target of a branch

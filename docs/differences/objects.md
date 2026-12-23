@@ -589,9 +589,10 @@ instructions (F-121, F-122 and F-129).
   accepts more. The clauses `box.boxable` and `isinst.target` cite the finding.
 
 The rule for an instruction with its prefixes (`Codicil/Instr.lean`) included the third draft of
-`ldind`. The reconciled `ldind` uses the library's own types and the definitions on them. The rule with
-prefixes still allows any representation of types. So it no longer includes `ldind`, as it no longer
-includes `add`.
+`ldind`. The reconciled `ldind` uses the library's own types and the definitions on them. When this batch
+was reconciled the rule with prefixes still allowed any representation of types, and so it left out
+`ldind`, and `add` as well. It now uses the library's own types and includes every family of the first
+slice.
 
 ## Part 7. Slips in the drafts
 

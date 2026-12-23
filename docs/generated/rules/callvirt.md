@@ -98,7 +98,6 @@ Points raised against this rule that are not settled. Each is to be taken up whe
 - Whether an uninitialized this may be used here is not settled (finding F-279). The state carries no mark for such a value: the rule takes the marks as inputs, which the judgment on a whole method, not written yet, is to supply. What a call of a constructor does to the mark is not in the result, and is for that judgment too.
 - After tail., passing a managed pointer into the frame that is removed is not correct. The state does not say where a pointer points, so the rule reports such a call as unverifiable and not as invalid. Finding F-274.
 - Whether visibility and accessibility allow the call is read as one fact about the method. For family access, §I.8.5.3.2 adds a requirement for verifiable code on the item the member is accessed through. The input does not include it, and the rule does not state it. It is for the judgment on a whole method. Finding F-287.
-- What the prefixes on the instruction shall be is stated once, by the rule on the list of prefixes. Examples in `Codicil/Instr.lean` put its lines in front of this rule or of others like it. No definition does so for every family of the slice.
 - Partition II says that callvirt shall not be used with unboxed value types. The rule has no condition about value types. Finding F-018.
 - §I.12.4.1.3 says that the method token shall refer to a virtual method on a class that is a direct ancestor of the class of the first argument. The rule does not require the method to be virtual. Finding F-019.
 

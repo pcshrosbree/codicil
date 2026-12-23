@@ -130,7 +130,9 @@ it cites.
   - `Families/`: one module for each family, with its clauses, its rule and its
     examples;
   - `Groups/`: the clauses that several rules share, for calls and for prefixes;
-  - `Instr.lean`: the rule for an instruction with its prefixes;
+  - `Instr.lean`: the rule for an instruction with its prefixes, for every family;
+  - `Instr/`: a function that tries to find the decisions on types that this rule
+    takes, and examples;
   - `Registry.lean`: the list of families, and the checks made across all of them.
 
 ## Building and checking

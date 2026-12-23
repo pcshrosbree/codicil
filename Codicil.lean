@@ -97,4 +97,6 @@ import Codicil.Families.Callvirt
 import Codicil.Families.Leave
 import Codicil.Families.Ldind
 import Codicil.Instr
+import Codicil.Instr.Decide
+import Codicil.Instr.Examples
 import Codicil.Registry

@@ -12299,8 +12299,7 @@
     "/-- `rd`: the reading of the shared definitions in force; `kind`: the kind of the token; `field`:\nthe field it names; `s`: the state before the instruction. -/\ndef rule (rd : Reading) (kind : TokenKind) (field : Option Field) (s : State Ty) :\n    Rule Clause (Succ Ty) shape :=\n  .test Clause.token (kind.isField = true) <|\n  .bind Clause.field field fun f =>\n  .test Clause.static (f.isStatic = true) <|\n  .test Clause.notLiteral (f.literal = false) <|\n  .test Clause.accessible (f.accessible = true) <|\n  .done Clause.result (.fallThrough (s.push (intermediateIn rd f.type)))",
     "id": "Codicil.Ldsfld.rule"},
    "parameters": "the field token field",
-   "openPoints":
-   ["What the prefixes on the instruction shall be is stated once, by the rule on the list of prefixes. Examples in `Codicil/Instr.lean` put its lines in front of this rule or of others like it. No definition does so for every family of the slice."],
+   "openPoints": [],
    "id": "ldsfld",
    "forms": ["ldsfld field"],
    "findings": ["F-155", "F-011", "F-037"],
@@ -12328,8 +12327,7 @@
    ["Whether an uninitialized this may be used here is not settled (finding F-159). The working choice follows the words \"No operations can be performed\" of §III.1.8.1.4, and what they except. The state carries no mark for such a value: the rule takes the mark as an input, which the judgment on a whole method, not written yet, is to supply.",
     "The rule rejects, as invalid, a boxed generic parameter as the obj for a field of the class that is its constraint. Both authors' drafts do so by the letter of the Correctness paragraph of ldflda. The note of §II.9.11 supposes that such an access is possible once the value is boxed. Finding F-152.",
     "Whether a store to an init-only field outside the initializer is invalid, unverifiable or accepted is not settled (finding F-161). The rule makes it invalid for a static and for an instance field. A write to such a field through its address is not tested.",
-    "The working choice of finding F-160, that a value which does not suit the field is invalid, is to be settled with those of findings F-109, F-021 and F-001.",
-    "What the prefixes on the instruction shall be is stated once, by the rule on the list of prefixes. Examples in `Codicil/Instr.lean` put its lines in front of this rule or of others like it. No definition does so for every family of the slice."],
+    "The working choice of finding F-160, that a value which does not suit the field is invalid, is to be settled with those of findings F-109, F-021 and F-001."],
    "id": "stfld",
    "forms": ["stfld field"],
    "findings":
@@ -12396,8 +12394,7 @@
     "id": "Codicil.Ldobj.rule"},
    "parameters": "the type token typeTok",
    "openPoints":
-   ["How wide a type an instruction may name for an address is not settled (finding F-144). The working choice takes assignable-to as it is printed, which relates int32 and int8, so that an instruction that names a four-byte type through an int8& is accepted. Another reading asks for equal verification types.",
-    "What the prefixes on the instruction shall be is stated once, by the rule on the list of prefixes. Examples in `Codicil/Instr.lean` put its lines in front of this rule or of others like it. No definition does so for every family of the slice."],
+   ["How wide a type an instruction may name for an address is not settled (finding F-144). The working choice takes assignable-to as it is printed, which relates int32 and int8, so that an instruction that names a four-byte type through an int8& is accepted. Another reading asks for equal verification types."],
    "id": "ldobj",
    "forms": ["ldobj typeTok"],
    "findings":
@@ -12443,8 +12440,7 @@
    "parameters": "the type named by the instruction",
    "openPoints":
    ["Whether an uninitialized this may be used here is not settled (finding F-140). The working choice follows the words \"No operations can be performed\" of §III.1.8.1.4, and what they except. The state carries no mark for such a value: the rule takes the mark as an input, which the judgment on a whole method, not written yet, is to supply.",
-    "How wide a type an instruction may name for an address is not settled (finding F-144). The working choice takes assignable-to as it is printed, which relates int32 and int8, so that an instruction that names a four-byte type through an int8& is accepted. Another reading asks for equal verification types.",
-    "What the prefixes on the instruction shall be is stated once, by the rule on the list of prefixes. Examples in `Codicil/Instr.lean` put its lines in front of this rule or of others like it. No definition does so for every family of the slice."],
+    "How wide a type an instruction may name for an address is not settled (finding F-144). The working choice takes assignable-to as it is printed, which relates int32 and int8, so that an instruction that names a four-byte type through an int8& is accepted. Another reading asks for equal verification types."],
    "id": "stind",
    "forms": ["stind.i4", "stind.i8"],
    "findings":
@@ -12592,8 +12588,7 @@
     "id": "Codicil.Stelem.rule"},
    "parameters": "the type named by the instruction",
    "openPoints":
-   ["Whether an uninitialized this may be used here is not settled (finding F-140). The working choice follows the words \"No operations can be performed\" of §III.1.8.1.4, and what they except. The state carries no mark for such a value: the rule takes the mark as an input, which the judgment on a whole method, not written yet, is to supply.",
-    "What the prefixes on the instruction shall be is stated once, by the rule on the list of prefixes. Examples in `Codicil/Instr.lean` put its lines in front of this rule or of others like it. No definition does so for every family of the slice."],
+   ["Whether an uninitialized this may be used here is not settled (finding F-140). The working choice follows the words \"No operations can be performed\" of §III.1.8.1.4, and what they except. The state carries no mark for such a value: the rule takes the mark as an input, which the judgment on a whole method, not written yet, is to supply."],
    "id": "stelem",
    "forms": ["stelem.ref"],
    "findings":
@@ -13263,7 +13258,6 @@
     "Whether an uninitialized this may be used here is not settled (finding F-279). The state carries no mark for such a value: the rule takes the marks as inputs, which the judgment on a whole method, not written yet, is to supply. What a call of a constructor does to the mark is not in the result, and is for that judgment too.",
     "After tail., passing a managed pointer into the frame that is removed is not correct. The state does not say where a pointer points, so the rule reports such a call as unverifiable and not as invalid. Finding F-274.",
     "Whether visibility and accessibility allow the call is read as one fact about the method. For family access, §I.8.5.3.2 adds a requirement for verifiable code on the item the member is accessed through. The input does not include it, and the rule does not state it. It is for the judgment on a whole method. Finding F-287.",
-    "What the prefixes on the instruction shall be is stated once, by the rule on the list of prefixes. Examples in `Codicil/Instr.lean` put its lines in front of this rule or of others like it. No definition does so for every family of the slice.",
     "Table II.2 marks a call of an instance method of an interface as invalid, and the augments document allows such methods to have bodies without amending the table. The rule follows the table. Finding F-271.",
     "Where the this pointer comes from, and whether the body stores to argument 0 or takes its address, are inputs, which the judgment on a whole method is to supply. That the condition does not bind a managed pointer to a value type is finding F-269."],
    "id": "call",
@@ -13359,7 +13353,6 @@
     "Whether an uninitialized this may be used here is not settled (finding F-279). The state carries no mark for such a value: the rule takes the marks as inputs, which the judgment on a whole method, not written yet, is to supply. What a call of a constructor does to the mark is not in the result, and is for that judgment too.",
     "After tail., passing a managed pointer into the frame that is removed is not correct. The state does not say where a pointer points, so the rule reports such a call as unverifiable and not as invalid. Finding F-274.",
     "Whether visibility and accessibility allow the call is read as one fact about the method. For family access, §I.8.5.3.2 adds a requirement for verifiable code on the item the member is accessed through. The input does not include it, and the rule does not state it. It is for the judgment on a whole method. Finding F-287.",
-    "What the prefixes on the instruction shall be is stated once, by the rule on the list of prefixes. Examples in `Codicil/Instr.lean` put its lines in front of this rule or of others like it. No definition does so for every family of the slice.",
     "Partition II says that callvirt shall not be used with unboxed value types. The rule has no condition about value types. Finding F-018.",
     "§I.12.4.1.3 says that the method token shall refer to a virtual method on a class that is a direct ancestor of the class of the first argument. The rule does not require the method to be virtual. Finding F-019."],
    "id": "callvirt",
@@ -13496,8 +13489,7 @@
    "openPoints":
    ["The Correctness paragraph of §III.3.42 asks that ldind be used in a manner consistent with the type of the pointer. The rule states no such condition of validity. Both authors' drafts do. Finding F-027.",
     "How wide a type an instruction may name for an address is not settled (finding F-027). The working choice takes assignable-to as it is printed, which relates int32 and int8, so that an instruction that names a four-byte type through an int8& is accepted. Another reading asks for equal verification types.",
-    "The Description asks that the address be aligned for the type. The state the rule reads records no alignment, and no clause states the requirement.",
-    "What the prefixes on the instruction shall be is stated once, by the rule on the list of prefixes. Examples in `Codicil/Instr.lean` put its lines in front of this rule or of others like it. No definition does so for every family of the slice."],
+    "The Description asks that the address be aligned for the type. The state the rule reads records no alignment, and no clause states the requirement."],
    "id": "ldind",
    "forms":
    ["ldind.i1",

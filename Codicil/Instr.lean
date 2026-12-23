@@ -65,39 +65,110 @@ import Codicil.Families.Ldind
 # An instruction with its prefixes
 
 Each family's module gives the rule for one family, with clauses named for that
-family alone. This module puts them together: one type of clause and one type of
-finding for every instruction, the rule for an instruction with its prefixes,
-and the checker. Nothing about any instruction is stated here; every line of
+family alone. This module puts the 57 families of the first slice together: one type of
+instruction, one type of clause and one type of finding, the rule for an instruction with
+its prefixes, and the checker. Nothing about any instruction is stated here; every line of
 every rule comes from a family or from a shared group.
 
-The clauses and findings are those of every family. The rule for an instruction with its
-prefixes is the lines on the list of prefixes (`Prefixes.lines` of `Codicil/Groups/Prefixes.lean`) in
-front of the rule for the operation. Those lines are the same for every instruction.
+The rule for an instruction with its prefixes is the lines on the list of prefixes
+(`Prefixes.lines` of `Codicil/Groups/Prefixes.lean`) in front of the rule for the operation.
+Those lines are the same for every instruction. The rules for `call` and `callvirt` are also
+given the record of the prefixes that the list gives.
 
-The operations here are `ldloc` and `leave`, whose rules are stated over any type of types, and so is the
-rule for an instruction. The rules of the other families are stated over the types of `Codicil/Types/`:
-the loads and stores (`Codicil/Families/LoadsStores.lean`), the numeric instructions
-(`Codicil/Families/Numeric.lean`), the instructions on objects and addresses
-(`Codicil/Families/Objects.lean`), the branches and the other transfers of control but for `leave`
-(`Codicil/Families/Branches.lean`), and `call` and `callvirt` (`Codicil/Groups/Calls.lean`). They are not
-among the operations here: their clauses are listed, and each rule is run in its own module. The examples
-at the end put the lines on the prefixes in front of some of them, as the rule for an instruction puts
-them in front of an operation. No definition does so for the whole slice.
+Each family's rule has parameters of its own. Here they come from six places:
+
+* the operation (`Op`), for the operands;
+* one record for the method (`Method`), for what is fixed for it and for what a metadata token
+  names;
+* one record for the instruction (`Facts`), for what a rule takes as given about it, such as
+  that a value is an uninitialized `this`. The rule computes none of these facts;
+* the address of the instruction;
+* the state before it;
+* the decisions of the relations on types that the rule tests (`Decisions`). A caller gives
+  them. `Codicil/Instr/Decide.lean` has a function that tries to find them.
+
+The types are those of `Codicil/Types/`. The rules for `ldloc` and `leave` are stated over any
+type of types, and are used here at that one. The rule for `ldloc` also takes as an input the
+function that gives the intermediate type of a type. Here it is given `Types.intermediateIn` of the
+reading in force. That is the one place where this module chooses something for a rule: the rule
+for `ldloc`, which is one reader's, leaves the function open.
 
 Agreement between the checker and the rules is an instance of the theorems of
-`Codicil.Tree`, which hold for every rule.
+`Codicil.Tree`, which hold for every rule. Examples are in `Codicil/Instr/Examples.lean`.
 -/
 
 namespace Codicil
 
 /-! ## Instructions -/
 
-/-- The decoded instructions written so far. Short and long encodings decode to
-the same value: `ldloc.0`, `ldloc.s 0` and `ldloc 0` are all `ldloc 0`. The exception is
-`leave`, which keeps its form, since the form limits the offset. -/
+/-- The decoded instructions of the first slice, one constructor for each family, in the order of
+`Slice.Follower`. Short and long encodings decode to the same value: `ldloc.0`, `ldloc.s 0` and
+`ldloc 0` are all `ldloc 0`. The exceptions are `leave` and the branches, which keep their form, since the
+form limits the offset. A metadata token is a natural number. An operand that no rule reads, such as the
+constant of `ldc.i4`, is kept too, since it is part of the instruction. -/
 inductive Op where
-  | ldloc (index : Nat)
+  -- loads and stores
+  | ldarg (num : Nat)
+  | ldarga (argNum : Nat)
+  | starg (num : Nat)
+  | ldloc (indx : Nat)
+  | ldloca (indx : Nat)
+  | stloc (indx : Nat)
+  | ldcI4 (num : Int)
+  | ldcI8 (num : Int)
+  | ldnull
+  | ldstr (string : Nat)
+  | dup
+  | pop
+  | nop
+  -- numeric
+  | add
+  | sub
+  | mul
+  | bitAnd
+  | bitOr
+  | bitXor
+  | shl
+  | ceq
+  | conv (form : Conv.Form)
+  -- branches
+  | br (form : Branches.OffsetForm) (offset : Int)
+  | brfalse (form : Branches.OffsetForm) (offset : Int)
+  | brtrue (form : Branches.OffsetForm) (offset : Int)
+  | beq (form : Branches.OffsetForm) (offset : Int)
+  | bge (form : Branches.OffsetForm) (offset : Int)
+  | bgeUn (form : Branches.OffsetForm) (offset : Int)
+  | bgt (form : Branches.OffsetForm) (offset : Int)
+  | bgtUn (form : Branches.OffsetForm) (offset : Int)
+  | ble (form : Branches.OffsetForm) (offset : Int)
+  | bleUn (form : Branches.OffsetForm) (offset : Int)
+  | blt (form : Branches.OffsetForm) (offset : Int)
+  | bltUn (form : Branches.OffsetForm) (offset : Int)
+  | bneUn (form : Branches.OffsetForm) (offset : Int)
+  | switch (offsets : List Int)
+  | ret
   | leave (form : Branches.OffsetForm) (offset : Int)
+  | throw
+  | rethrow
+  | endfilter
+  | endfinally
+  -- objects
+  | box (typeTok : Nat)
+  | initobj (typeTok : Nat)
+  | isinst (typeTok : Nat)
+  | ldflda (field : Nat)
+  | ldsfld (field : Nat)
+  | stfld (field : Nat)
+  | ldobj (typeTok : Nat)
+  | ldind (form : Ldind.Form)
+  | stind (form : Stind.Form)
+  | newarr (etype : Nat)
+  | newobj (ctor : Nat)
+  | stelem
+  | ldtoken (token : Nat)
+  -- calls
+  | call (method : Nat)
+  | callvirt (method : Nat)
   deriving DecidableEq, Repr
 
 /-- An instruction with its prefixes. "An instruction having one or more prefixes
@@ -110,40 +181,179 @@ structure Instr where
 
 /-- The family of an operation, by the name that the rule on the list of prefixes has for it. -/
 def Op.follower : Op → Slice.Follower
+  | .ldarg _ => .ldarg
+  | .ldarga _ => .ldarga
+  | .starg _ => .starg
   | .ldloc _ => .ldloc
+  | .ldloca _ => .ldloca
+  | .stloc _ => .stloc
+  | .ldcI4 _ => .ldcI4
+  | .ldcI8 _ => .ldcI8
+  | .ldnull => .ldnull
+  | .ldstr _ => .ldstr
+  | .dup => .dup
+  | .pop => .pop
+  | .nop => .nop
+  | .add => .add
+  | .sub => .sub
+  | .mul => .mul
+  | .bitAnd => .bitAnd
+  | .bitOr => .bitOr
+  | .bitXor => .bitXor
+  | .shl => .shl
+  | .ceq => .ceq
+  | .conv _ => .conv
+  | .br _ _ => .br
+  | .brfalse _ _ => .brfalse
+  | .brtrue _ _ => .brtrue
+  | .beq _ _ => .beq
+  | .bge _ _ => .bge
+  | .bgeUn _ _ => .bgeUn
+  | .bgt _ _ => .bgt
+  | .bgtUn _ _ => .bgtUn
+  | .ble _ _ => .ble
+  | .bleUn _ _ => .bleUn
+  | .blt _ _ => .blt
+  | .bltUn _ _ => .bltUn
+  | .bneUn _ _ => .bneUn
+  | .switch _ => .switch
+  | .ret => .ret
   | .leave _ _ => .leave
+  | .throw => .throw
+  | .rethrow => .rethrow
+  | .endfilter => .endfilter
+  | .endfinally => .endfinally
+  | .box _ => .box
+  | .initobj _ => .initobj
+  | .isinst _ => .isinst
+  | .ldflda _ => .ldflda
+  | .ldsfld _ => .ldsfld
+  | .stfld _ => .stfld
+  | .ldobj _ => .ldobj
+  | .ldind _ => .ldind
+  | .stind _ => .stind
+  | .newarr _ => .newarr
+  | .newobj _ => .newobj
+  | .stelem => .stelem
+  | .ldtoken _ => .ldtoken
+  | .call _ => .call
+  | .callvirt _ => .callvirt
 
 /-! ## What the rules read
 
-All of it is input. The field `intermediate` is a question the shared definitions
-answer; nothing here says what the answer is. -/
+All of it is input, in two records. `Method` holds what is fixed for the method that the instruction
+stands in, and what each metadata token names there. `Facts` holds what a rule takes as given about one
+instruction. Nothing here computes a fact, or checks that one is true. -/
 
-structure Env (Ty : Type) where
-  intermediate : Ty → Ty
+/-- What is fixed for the method that holds the instruction. The fields that take a token say what the
+token names, as the method that holds the instruction sees it: whether a field or a method is accessible
+is part of what is looked up. -/
+structure Method where
+  /-- The declarations that the type relations read. -/
+  program : Types.Program
+  /-- The reading of the shared definitions in force. -/
+  reading : Types.Reading
+  /-- `some a` for the type `System.Nullable<a>` (§I.8.2.4), and `none` for any other. -/
+  nullable : Types.Ty → Option Types.Ty
+  /-- The type is byref-like, or a generic parameter that allows byref-like types. -/
+  byrefLike : Types.Ty → Bool
+  /-- The name that the program gives System.String. -/
+  stringName : Nat
+  /-- The three types that `ldtoken` pushes. -/
+  handles : Ldtoken.Handles
+  /-- The types of the method's arguments, `this` first for an instance method, the fixed arguments
+  only. -/
+  args : List Types.Ty
   /-- The types of the method's local variables, from the locals signature. -/
-  locals : List Ty
+  locals : List Types.Ty
   /-- The `localsinit` flag of the method header. -/
   localsInit : Bool
-  /-- What a metadata token refers to, when it refers to a type. The rule on the list of prefixes
-  reads it for `constrained.`. -/
-  typeOf : Nat → Option Types.Ty
-  /-- The addresses at which the instructions of this method begin. -/
+  /-- The declared return type of the method; `void` for none. -/
+  returns : Types.Ty
+  /-- The return type is a byref-like type other than the typed reference, or a generic parameter that
+  allows byref-like types. -/
+  returnsByrefLike : Bool
+  /-- The body contains `starg.s 0`, `starg 0`, `ldarga.s 0` or `ldarga 0`. -/
+  writesArgument0 : Bool
+  /-- The addresses at which the instructions of the method begin. -/
   code : Exceptions.Code
   /-- The method's exception table. -/
   table : Exceptions.Table Nat
-  /-- The addresses within the sequences that create a delegate, other than the first of
-  each. -/
+  /-- The addresses within the sequences that create a delegate, other than the first of each. -/
   interior : List Nat
-  /-- The address of the instruction after the one at an address. -/
+  /-- The address of the instruction after the one at an address. For a `switch` it is the address after
+  its table of offsets. -/
   nextOf : Nat → Nat
+  /-- The kind of a metadata token. -/
+  kindOf : Nat → Objects.TokenKind
+  /-- The type that a token names, if it names one. `constrained.` and the instructions that take a type
+  token read the same lookup. -/
+  typeOf : Nat → Option Types.Ty
+  /-- The field that a token names, if it names one. -/
+  fieldOf : Nat → Option Objects.Field
+  /-- What `newobj` reads of the method that a token names, if it names one. -/
+  ctorOf : Nat → Option Objects.Ctor
+  /-- For a token that names the constructor of a delegate type, the signature of the `Invoke` method of
+  that type. For another token it is not read. -/
+  invokeOf : Nat → Newobj.Signature
+  /-- What `call` and `callvirt` read of the method that a token names, if it names one. -/
+  calleeOf : Nat → Option Calls.Callee
+  /-- The token is a valid string literal token of the module. -/
+  stringLiteral : Nat → Bool
+  /-- The token names something. `ldtoken` reads this. -/
+  names : Nat → Bool
 
-/-- What `leave` reads, at address `pc`. -/
-def Env.site {Ty : Type} (E : Env Ty) (pc : Nat) : Branches.Site Nat where
-  code := E.code
-  table := E.table
-  interior := E.interior
+/-- What a rule takes as given about one instruction. The state has no mark for an uninitialized `this`,
+and does not say where a value came from, so these are inputs. Each rule reads those that bear on its
+instruction and no others. -/
+structure Facts where
+  /-- Argument 0 is an uninitialized `this` here. Read by `ldarga` and `starg`. -/
+  argument0IsUninitThis : Bool
+  /-- The value on top of the stack is an uninitialized `this`. -/
+  topIsUninitThis : Bool
+  /-- The value below the top of the stack is one. -/
+  belowIsUninitThis : Bool
+  /-- The third value of the stack is one. It is the array of `stelem`. -/
+  thirdIsUninitThis : Bool
+  /-- Some argument of the call or the `newobj` is an uninitialized `this`. -/
+  argumentIsUninitThis : Bool
+  /-- The `this` pointer of the call is one. -/
+  receiverIsUninitThis : Bool
+  /-- The `this` pointer of the call is the result of `ldarg.s 0`, `ldarg 0` or `ldarg.0`. -/
+  receiverIsArgument0 : Bool
+  /-- The type that `constrained.` names is constrained to implement the interface that the method called
+  belongs to. -/
+  implementsInterface : Bool
+  /-- The instruction that follows is `ret`. -/
+  nextIsRet : Bool
+  /-- The method is an object constructor, and on some path to the instruction no constructor of the base
+  class or of the class has been called on `this`. Read by `ret`. -/
+  constructorPending : Bool
+  /-- The instruction stands in the type initializer of the type that declares the field of `stfld`. -/
+  inTypeInitializer : Bool
+  /-- The instruction stands in an instance constructor of the type that declares the field of
+  `stfld`. -/
+  inInstanceConstructor : Bool
+  /-- The instructions before `newobj`, with what they name, and whether a branch has its target inside
+  the sequence. -/
+  sequence : Newobj.Sequence
+
+/-- What a branch reads, at address `pc`. -/
+def Method.site (M : Method) (pc : Nat) : Branches.Site Nat where
+  code := M.code
+  table := M.table
+  interior := M.interior
   address := pc
-  next := E.nextOf pc
+  next := M.nextOf pc
+
+/-- What a call at address `pc` reads of the method that holds it and of the instructions around it. -/
+def Method.caller (M : Method) (F : Facts) (pc : Nat) : Calls.Caller Nat where
+  table := M.table
+  address := pc
+  returns := M.returns
+  nextIsRet := F.nextIsRet
+  thisIsArgument0 := F.receiverIsArgument0
+  writesArgument0 := M.writesArgument0
 
 /-! ## One type of finding and one type of clause -/
 
@@ -434,17 +644,198 @@ instance : Clauses Clause FindingId where
 
 /-! ## The rule for an instruction without its prefix lines -/
 
+/-- The shape of the rule for an operation: that of its family, with the clauses renamed. -/
 def Op.shape : Op → Shape Clause
+  | .ldarg _ => Ldarg.shape.map .ldarg
+  | .ldarga _ => Ldarga.shape.map .ldarga
+  | .starg _ => Starg.shape.map .starg
   | .ldloc _ => Ldloc.shape.map .ldloc
+  | .ldloca _ => Ldloca.shape.map .ldloca
+  | .stloc _ => Stloc.shape.map .stloc
+  | .ldcI4 _ => LdcI4.shape.map .ldcI4
+  | .ldcI8 _ => LdcI8.shape.map .ldcI8
+  | .ldnull => Ldnull.shape.map .ldnull
+  | .ldstr _ => Ldstr.shape.map .ldstr
+  | .dup => Dup.shape.map .dup
+  | .pop => Pop.shape.map .pop
+  | .nop => Nop.shape.map .nop
+  | .add => Add.shape.map .add
+  | .sub => Sub.shape.map .sub
+  | .mul => Mul.shape.map .mul
+  | .bitAnd => BitAnd.shape.map .bitAnd
+  | .bitOr => BitOr.shape.map .bitOr
+  | .bitXor => BitXor.shape.map .bitXor
+  | .shl => Shl.shape.map .shl
+  | .ceq => Ceq.shape.map .ceq
+  | .conv _ => Conv.shape.map .conv
+  | .br _ _ => Br.shape.map .br
+  | .brfalse _ _ => Brfalse.shape.map .brfalse
+  | .brtrue _ _ => Brtrue.shape.map .brtrue
+  | .beq _ _ => Beq.shape.map .beq
+  | .bge _ _ => Bge.shape.map .bge
+  | .bgeUn _ _ => BgeUn.shape.map .bgeUn
+  | .bgt _ _ => Bgt.shape.map .bgt
+  | .bgtUn _ _ => BgtUn.shape.map .bgtUn
+  | .ble _ _ => Ble.shape.map .ble
+  | .bleUn _ _ => BleUn.shape.map .bleUn
+  | .blt _ _ => Blt.shape.map .blt
+  | .bltUn _ _ => BltUn.shape.map .bltUn
+  | .bneUn _ _ => BneUn.shape.map .bneUn
+  | .switch _ => Switch.shape.map .switch
+  | .ret => Ret.shape.map .ret
   | .leave _ _ => Leave.shape.map .leave
+  | .throw => Throw.shape.map .throw
+  | .rethrow => Rethrow.shape.map .rethrow
+  | .endfilter => Endfilter.shape.map .endfilter
+  | .endfinally => Endfinally.shape.map .endfinally
+  | .box _ => Box.shape.map .box
+  | .initobj _ => Initobj.shape.map .initobj
+  | .isinst _ => Isinst.shape.map .isinst
+  | .ldflda _ => Ldflda.shape.map .ldflda
+  | .ldsfld _ => Ldsfld.shape.map .ldsfld
+  | .stfld _ => Stfld.shape.map .stfld
+  | .ldobj _ => Ldobj.shape.map .ldobj
+  | .ldind _ => Ldind.shape.map .ldind
+  | .stind _ => Stind.shape.map .stind
+  | .newarr _ => Newarr.shape.map .newarr
+  | .newobj _ => Newobj.shape.map .newobj
+  | .stelem => Stelem.shape.map .stelem
+  | .ldtoken _ => Ldtoken.shape.map .ldtoken
+  | .call _ => Call.shape.map .call
+  | .callvirt _ => Callvirt.shape.map .callvirt
+
+/-! ### The decisions that the rules take
+
+Fourteen of the families test a relation on types, and the rule of each takes a decision of every
+judgment it tests. `OpDecisions` is the type of what one operation needs, and `Unit` for the operations
+that need nothing. It is built from `Decidable` propositions, so it has at most one value
+(`opDecisions_one`). How to find the value is not said here: `Codicil/Instr/Decide.lean` has a function
+that tries. -/
 
 section
-variable {Ty : Type} (E : Env Ty)
+variable (M : Method) (F : Facts) (pre : Prefixes.Prefixed) (s : State Types.Ty)
 
-/-- The rule for an operation without prefixes, at address `pc`, in state `s`. -/
-def opRule (pc : Nat) (s : State Ty) : (op : Op) → Rule Clause (Succ Ty) op.shape
-  | .ldloc n => (Ldloc.rule E.intermediate E.locals E.localsInit n s).map Clause.ldloc
-  | .leave form offset => (Leave.rule form offset (E.site pc) s).map Clause.leave
+/-- What the rule for an operation needs decided, where the prefixes on it give the record `pre`. -/
+def OpDecisions : Op → Type
+  | .starg num => LoadsStores.Decision M.program M.reading s.stack.head? M.args[num]?
+  | .stloc indx => LoadsStores.Decision M.program M.reading s.stack.head? M.locals[indx]?
+  | .ret =>
+    LoadsStores.Decision M.program M.reading (Ret.valueReturned M.returns s.stack) (some M.returns)
+  | .box tok =>
+    Objects.Decides M.program M.reading (Objects.verifies M.reading) s.stack.head? (M.typeOf tok)
+  | .initobj tok =>
+    Objects.Decides M.program M.reading .assign (M.typeOf tok) (s.stack.head?.bind Objects.points)
+  | .ldflda tok =>
+    Objects.Decides M.program M.reading .sig (s.stack.head?.map Objects.holder)
+        ((M.fieldOf tok).map Objects.Field.owner) ×
+      Objects.Decides M.program M.reading (Objects.verifies M.reading) (s.stack.head?.map Objects.holder)
+        ((M.fieldOf tok).map Objects.Field.owner)
+  | .stfld tok =>
+    Objects.Decides M.program M.reading .sig (s.stack[1]?.map Objects.holder)
+        ((M.fieldOf tok).map Objects.Field.owner) ×
+      Objects.Decides M.program M.reading (Objects.verifies M.reading) (s.stack[1]?.map Objects.holder)
+        ((M.fieldOf tok).map Objects.Field.owner) ×
+      Objects.Decides M.program M.reading (Objects.verifies M.reading) s.stack[0]?
+        ((M.fieldOf tok).map Objects.Field.type)
+  | .ldobj tok =>
+    Objects.Decides M.program M.reading .assign (s.stack.head?.bind Objects.points) (M.typeOf tok)
+  | .ldind form =>
+    Objects.Decides M.program M.reading .assign (s.stack.head?.bind Objects.points) form.type
+  | .stind form =>
+    Objects.Decides M.program M.reading (Objects.verifies M.reading) s.stack[0]?
+        (s.stack[1]?.bind Objects.points) ×
+      Objects.Decides M.program M.reading .assign (some form.type) (s.stack[1]?.bind Objects.points)
+  | .newobj tok => ∀ c : {c // c ∈ M.ctorOf tok},
+    Newobj.Decisions M.program M.reading c.val F.sequence (M.invokeOf tok) s.stack
+  | .stelem =>
+    Objects.Decides M.program M.reading .elem s.stack[0]? (s.stack[2]?.bind Stelem.vectorElement)
+  | .call tok => ∀ m : {m // m ∈ M.calleeOf tok},
+    Calls.Decisions M.program M.reading pre m.val M.returns s.stack
+  | .callvirt tok => ∀ m : {m // m ∈ M.calleeOf tok},
+    Callvirt.Decided M.program M.reading M.nullable pre m.val M.returns s.stack
+  | _ => Unit
+
+/-- The rule for an operation at address `pc`, in state `s`. `pre`: the record of the prefixes that stand
+on it, which `call` and `callvirt` read; `d`: the decisions that the rule needs. -/
+def opRule (pc : Nat) : (op : Op) → OpDecisions M F pre s op → Rule Clause (Succ Types.Ty) op.shape
+  | .ldarg num, _ => (Ldarg.rule M.reading M.args num s).map Clause.ldarg
+  | .ldarga argNum, _ => (Ldarga.rule M.reading M.args F.argument0IsUninitThis argNum
+      s).map Clause.ldarga
+  | .starg num, d => (Starg.rule M.program M.reading M.args F.argument0IsUninitThis num
+      F.topIsUninitThis s (d := d)).map Clause.starg
+  | .ldloc indx, _ => (Ldloc.rule (Types.intermediateIn M.reading) M.locals M.localsInit indx
+      s).map Clause.ldloc
+  | .ldloca indx, _ => (Ldloca.rule M.reading M.locals M.localsInit indx s).map Clause.ldloca
+  | .stloc indx, d => (Stloc.rule M.program M.reading M.locals indx F.topIsUninitThis s
+      (d := d)).map Clause.stloc
+  | .ldcI4 _, _ => (LdcI4.rule s).map Clause.ldcI4
+  | .ldcI8 _, _ => (LdcI8.rule s).map Clause.ldcI8
+  | .ldnull, _ => (Ldnull.rule s).map Clause.ldnull
+  | .ldstr string, _ => (Ldstr.rule M.stringLiteral M.stringName string s).map Clause.ldstr
+  | .dup, _ => (Dup.rule F.topIsUninitThis s).map Clause.dup
+  | .pop, _ => (Pop.rule F.topIsUninitThis s).map Clause.pop
+  | .nop, _ => (Nop.rule s).map Clause.nop
+  | .add, _ => (Add.rule F.topIsUninitThis F.belowIsUninitThis s).map Clause.add
+  | .sub, _ => (Sub.rule F.topIsUninitThis F.belowIsUninitThis s).map Clause.sub
+  | .mul, _ => (Mul.rule F.topIsUninitThis F.belowIsUninitThis s).map Clause.mul
+  | .bitAnd, _ => (BitAnd.rule F.topIsUninitThis F.belowIsUninitThis s).map Clause.bitAnd
+  | .bitOr, _ => (BitOr.rule F.topIsUninitThis F.belowIsUninitThis s).map Clause.bitOr
+  | .bitXor, _ => (BitXor.rule F.topIsUninitThis F.belowIsUninitThis s).map Clause.bitXor
+  | .shl, _ => (Shl.rule F.topIsUninitThis F.belowIsUninitThis s).map Clause.shl
+  | .ceq, _ => (Ceq.rule F.topIsUninitThis F.belowIsUninitThis s).map Clause.ceq
+  | .conv form, _ => (Conv.rule M.reading form F.topIsUninitThis s).map Clause.conv
+  | .br form offset, _ => (Br.rule form offset (M.site pc) s).map Clause.br
+  | .brfalse form offset, _ => (Brfalse.rule form offset (M.site pc) F.topIsUninitThis
+      s).map Clause.brfalse
+  | .brtrue form offset, _ => (Brtrue.rule form offset (M.site pc) F.topIsUninitThis
+      s).map Clause.brtrue
+  | .beq form offset, _ => (Beq.rule form offset (M.site pc) F.topIsUninitThis F.belowIsUninitThis
+      s).map Clause.beq
+  | .bge form offset, _ => (Bge.rule form offset (M.site pc) s).map Clause.bge
+  | .bgeUn form offset, _ => (BgeUn.rule form offset (M.site pc) s).map Clause.bgeUn
+  | .bgt form offset, _ => (Bgt.rule form offset (M.site pc) s).map Clause.bgt
+  | .bgtUn form offset, _ => (BgtUn.rule form offset (M.site pc) s).map Clause.bgtUn
+  | .ble form offset, _ => (Ble.rule form offset (M.site pc) s).map Clause.ble
+  | .bleUn form offset, _ => (BleUn.rule form offset (M.site pc) s).map Clause.bleUn
+  | .blt form offset, _ => (Blt.rule form offset (M.site pc) s).map Clause.blt
+  | .bltUn form offset, _ => (BltUn.rule form offset (M.site pc) s).map Clause.bltUn
+  | .bneUn form offset, _ => (BneUn.rule form offset (M.site pc) F.topIsUninitThis F.belowIsUninitThis
+      s).map Clause.bneUn
+  | .switch offsets, _ => (Switch.rule offsets (M.site pc) s).map Clause.switch
+  | .ret, d => (Ret.rule M.program M.reading M.returns M.returnsByrefLike F.constructorPending
+      F.topIsUninitThis M.table pc s (d := d)).map Clause.ret
+  | .leave form offset, _ => (Leave.rule form offset (M.site pc) s).map Clause.leave
+  | .throw, _ => (Throw.rule F.topIsUninitThis s).map Clause.throw
+  | .rethrow, _ => (Rethrow.rule M.table pc).map Clause.rethrow
+  | .endfilter, _ => (Endfilter.rule M.table pc (M.nextOf pc) s).map Clause.endfilter
+  | .endfinally, _ => (Endfinally.rule M.table pc).map Clause.endfinally
+  | .box tok, d => (Box.rule M.program M.reading M.nullable M.byrefLike (M.kindOf tok) (M.typeOf tok)
+      F.topIsUninitThis s (d := d)).map Clause.box
+  | .initobj tok, d => (Initobj.rule M.program M.reading (M.kindOf tok) (M.typeOf tok) s
+      (d := d)).map Clause.initobj
+  | .isinst tok, _ => (Isinst.rule M.nullable (M.kindOf tok) (M.typeOf tok) F.topIsUninitThis
+      s).map Clause.isinst
+  | .ldflda tok, d => (Ldflda.rule M.program M.reading (M.kindOf tok) (M.fieldOf tok) F.topIsUninitThis
+      s (c := d.1) (d := d.2)).map Clause.ldflda
+  | .ldsfld tok, _ => (Ldsfld.rule M.reading (M.kindOf tok) (M.fieldOf tok) s).map Clause.ldsfld
+  | .stfld tok, d => (Stfld.rule M.program M.reading (M.kindOf tok) (M.fieldOf tok) F.inTypeInitializer
+      F.inInstanceConstructor F.topIsUninitThis F.belowIsUninitThis s (c := d.1) (d := d.2.1)
+      (e := d.2.2)).map Clause.stfld
+  | .ldobj tok, d => (Ldobj.rule M.program M.reading (M.kindOf tok) (M.typeOf tok) s
+      (d := d)).map Clause.ldobj
+  | .ldind form, d => (Ldind.rule M.program M.reading form s (d := d)).map Clause.ldind
+  | .stind form, d => (Stind.rule M.program M.reading form F.topIsUninitThis F.belowIsUninitThis s
+      (d := d.1) (e := d.2)).map Clause.stind
+  | .newarr tok, _ => (Newarr.rule M.byrefLike (M.kindOf tok) (M.typeOf tok) s).map Clause.newarr
+  | .newobj tok, d => (Newobj.rule M.program M.reading (M.kindOf tok) (M.ctorOf tok)
+      F.argumentIsUninitThis F.sequence (M.invokeOf tok) s d).map Clause.newobj
+  | .stelem, d => (Stelem.rule M.program M.reading F.topIsUninitThis F.thirdIsUninitThis s
+      (d := d)).map Clause.stelem
+  | .ldtoken tok, _ => (Ldtoken.rule M.handles (M.kindOf tok) (M.names tok) s).map Clause.ldtoken
+  | .call tok, d => (Call.rule M.program M.reading pre F.implementsInterface (M.calleeOf tok)
+      (M.caller F pc) F.argumentIsUninitThis F.receiverIsUninitThis s d).map Clause.call
+  | .callvirt tok, d => (Callvirt.rule M.program M.reading M.nullable pre (M.calleeOf tok)
+      (M.caller F pc) F.argumentIsUninitThis F.receiverIsUninitThis s d).map Clause.callvirt
 
 end
 
@@ -454,270 +845,130 @@ end
 def Instr.shape (i : Instr) : Shape Clause :=
   Prefixes.linesShape .prefixes i.op.shape
 
+/-- What the rule for an instruction with its prefixes needs decided. -/
+abbrev Decisions (M : Method) (F : Facts) (i : Instr) (s : State Types.Ty) : Type :=
+  OpDecisions M F (Prefixes.record M.typeOf i.prefixes) s i.op
+
 section
-variable {Ty : Type} (E : Env Ty)
+variable (M : Method) (F : Facts) (pc : Nat) (i : Instr) (s : State Types.Ty) (d : Decisions M F i s)
 
-/-- The rule for an instruction with its prefixes, at address `pc`, in state `s`. -/
-def rule (pc : Nat) (i : Instr) (s : State Ty) : Rule Clause (Succ Ty) i.shape :=
-  Prefixes.lines Clause.prefixes E.typeOf i.prefixes i.op.follower (opRule E pc s i.op)
+/-- The rule for an instruction with its prefixes, at address `pc`, in state `s`: the lines on the list
+of prefixes, and then the rule for the operation, which is given the record of that list. -/
+def rule : Rule Clause (Succ Types.Ty) i.shape :=
+  Prefixes.lines Clause.prefixes M.typeOf i.prefixes i.op.follower
+    (opRule M F (Prefixes.record M.typeOf i.prefixes) s pc i.op d)
 
-/-- `Accepted E pc i s σ`: instruction `i` at address `pc`, in state `s`, is
+/-- `Accepted M F pc i s d σ`: instruction `i` at address `pc`, in state `s`, is
 accepted, with successors `σ`. -/
-def Accepted (pc : Nat) (i : Instr) (s : State Ty) (σ : Succ Ty) : Prop :=
-  (rule E pc i s).Accepts σ
+def Accepted (σ : Succ Types.Ty) : Prop := (rule M F pc i s d).Accepts σ
 
-/-- `Failed E pc i s c`: clause `c` fails for instruction `i`. -/
-def Failed (pc : Nat) (i : Instr) (s : State Ty) (c : Clause) : Prop :=
-  (rule E pc i s).Fails c
+/-- `Failed M F pc i s d c`: clause `c` fails for instruction `i`. -/
+def Failed (c : Clause) : Prop := (rule M F pc i s d).Fails c
 
-/-- `Rejected E pc i s v`: instruction `i` is rejected, with verdict `v`. -/
-def Rejected (pc : Nat) (i : Instr) (s : State Ty) (v : Verdict) : Prop :=
-  (rule E pc i s).Rejects v
+/-- `Rejected M F pc i s d v`: instruction `i` is rejected, with verdict `v`. -/
+def Rejected (v : Verdict) : Prop := (rule M F pc i s d).Rejects v
 
 /-- The checker: the successors, or every clause that failed. -/
-def step (pc : Nat) (i : Instr) (s : State Ty) : Result Clause (Succ Ty) :=
-  (rule E pc i s).run
+def step : Result Clause (Succ Types.Ty) := (rule M F pc i s d).run
 
 end
 
 /-! ## Agreement
 
-Each is an instance of a theorem proved once in `Codicil.Tree`. -/
+Each is an instance of a theorem proved once in `Codicil.Tree`. Each holds for any value `d` of the
+decisions. -/
 
 section
-variable {Ty : Type} {E : Env Ty} {pc : Nat} {i : Instr} {s : State Ty}
+variable {M : Method} {F : Facts} {pc : Nat} {i : Instr} {s : State Types.Ty} {d : Decisions M F i s}
 
 /-- **Agreement on acceptance.** -/
-theorem step_ok_iff {σ : Succ Ty} : Accepted E pc i s σ ↔ step E pc i s = .ok σ :=
+theorem step_ok_iff {σ : Succ Types.Ty} : Accepted M F pc i s d σ ↔ step M F pc i s d = .ok σ :=
   Rule.run_ok_iff _ _
 
 /-- **Agreement on failed clauses.** -/
-theorem step_fail_iff {c : Clause} : Failed E pc i s c ↔ c ∈ (step E pc i s).failed :=
+theorem step_fail_iff {c : Clause} : Failed M F pc i s d c ↔ c ∈ (step M F pc i s d).failed :=
   Rule.run_fail_iff _ _
 
 /-- **Agreement on the verdict.** -/
-theorem rejected_iff {v : Verdict} : Rejected E pc i s v ↔ (step E pc i s).verdict? = some v :=
+theorem rejected_iff {v : Verdict} :
+    Rejected M F pc i s d v ↔ (step M F pc i s d).verdict? = some v :=
   Rule.run_verdict_iff _ _
 
 /-- **The rules are total.** -/
-theorem step_total : (∃ σ, Accepted E pc i s σ) ∨ (∃ c, Failed E pc i s c) :=
+theorem step_total : (∃ σ, Accepted M F pc i s d σ) ∨ (∃ c, Failed M F pc i s d c) :=
   Rule.total _
 
 /-- **Acceptance is deterministic.** -/
-theorem accepted_unique {σ σ' : Succ Ty}
-    (h : Accepted E pc i s σ) (h' : Accepted E pc i s σ') : σ = σ' :=
+theorem accepted_unique {σ σ' : Succ Types.Ty}
+    (h : Accepted M F pc i s d σ) (h' : Accepted M F pc i s d σ') : σ = σ' :=
   Rule.accepts_unique _ h h'
 
 /-- **Acceptance and failure exclude each other.** -/
-theorem accepted_not_failed {σ : Succ Ty} {c : Clause}
-    (h : Accepted E pc i s σ) : ¬ Failed E pc i s c :=
+theorem accepted_not_failed {σ : Succ Types.Ty} {c : Clause}
+    (h : Accepted M F pc i s d σ) : ¬ Failed M F pc i s d c :=
   Rule.accepts_not_fails _ h
 
 end
 
-/-! ## Examples
+/-! ## The decisions have at most one value -/
 
-These run the checker on instructions with prefixes. Lean's kernel checks each by evaluation. A passing
-example shows only that the checker agrees with what its author expected.
+/-- There is at most one decision for each two items of two lists. -/
+theorem eachDecision_one {R : Types.Ty → Types.Ty → Prop} :
+    (xs ys : List Types.Ty) → Subsingleton (Newobj.EachDecision R xs ys)
+  | [], _ => ⟨fun _ _ => rfl⟩
+  | _ :: _, [] => ⟨fun _ _ => rfl⟩
+  | _ :: xs, _ :: ys =>
+    have := eachDecision_one (R := R) xs ys
+    inferInstanceAs (Subsingleton (Decidable _ × Newobj.EachDecision R xs ys))
 
-The operations run over a type system of two types. The rules that are stated over the types of
-`Codicil/Types/` are not operations of `Op`: for them the lines on the prefixes are put in front of the
-family's rule here (`prefixed`), as `rule` does for an operation, and run on the program
-`Siblings.program` of `Codicil/Types/Laws.lean`. A stack is written top first. -/
+/-- There is at most one value of the decisions for a constructor. -/
+theorem ctorDecisions_one {p : Types.Program} {rd : Types.Reading} {c : Objects.Ctor}
+    {seq : Newobj.Sequence} {invoke : Newobj.Signature} {stack : List Types.Ty} :
+    Subsingleton (Newobj.Decisions p rd c seq invoke stack) where
+  allEq
+    | ⟨a, t, g⟩, ⟨a', t', g'⟩ => by
+      have := eachDecision_one (R := Types.VerifierIn p rd)
+      have := eachDecision_one (R := fun x y => Types.Holds p rd (.assign x y))
+      rw [Subsingleton.elim a a', Subsingleton.elim t t', Subsingleton.elim g g']
 
-namespace Instr.Examples
+/-- There is at most one value of the decisions for a method called. -/
+theorem callDecisions_one {p : Types.Program} {rd : Types.Reading} {pre : Prefixes.Prefixed}
+    {m : Calls.Callee} {returns : Types.Ty} {stack : List Types.Ty} :
+    Subsingleton (Calls.Decisions p rd pre m returns stack) where
+  allEq
+    | ⟨r, t, a⟩, ⟨r', t', a'⟩ => by
+      have := eachDecision_one (R := Types.VerifierIn p rd)
+      rw [Subsingleton.elim r r', Subsingleton.elim t t', Subsingleton.elim a a']
 
-inductive Toy where
-  | int32 | object
-  deriving DecidableEq, Repr
+/-- There is at most one value of the decisions for a method called by `callvirt`. -/
+theorem callvirtDecisions_one {p : Types.Program} {rd : Types.Reading}
+    {nullable : Types.Ty → Option Types.Ty} {pre : Prefixes.Prefixed} {m : Calls.Callee}
+    {returns : Types.Ty} {stack : List Types.Ty} :
+    Subsingleton (Callvirt.Decided p rd nullable pre m returns stack) where
+  allEq
+    | ⟨a, b⟩, ⟨a', b'⟩ => by
+      have := callDecisions_one (p := p) (rd := rd) (pre := pre) (m := m) (returns := returns)
+        (stack := stack)
+      rw [Subsingleton.elim a a', Subsingleton.elim b b']
 
-/-- Token 1 names the value type of `Siblings.program`, and token 2 the class `left`. No other names a
-type. -/
-def typeOf : Nat → Option Types.Ty
-  | 1 => some Numeric.Examples.value
-  | 2 => some Types.Siblings.left
-  | _ => none
+/-- **An operation has at most one value of its decisions.** -/
+theorem opDecisions_one (M : Method) (F : Facts) (pre : Prefixes.Prefixed) (s : State Types.Ty)
+    (op : Op) : Subsingleton (OpDecisions M F pre s op) := by
+  have := @ctorDecisions_one
+  have := @callDecisions_one
+  have := @callvirtDecisions_one
+  cases op <;> unfold OpDecisions <;> infer_instance
 
-def E : Env Toy where
-  intermediate := id
-  locals := [.int32]
-  localsInit := true
-  typeOf := typeOf
-  code := ⟨List.range 8, 8⟩
-  table := []
-  interior := []
-  nextOf pc := pc + 1
+/-- **The checker does not depend on which value of the decisions it is given.** -/
+theorem step_independent {M : Method} {F : Facts} {pc : Nat} {i : Instr} {s : State Types.Ty}
+    (d d' : Decisions M F i s) : step M F pc i s d = step M F pc i s d' := by
+  have := opDecisions_one M F (Prefixes.record M.typeOf i.prefixes) s i.op
+  rw [Subsingleton.elim d d']
 
-/-- The checker on an instruction with the given prefixes. -/
-def run (prefixes : List Slice.Prefix) (op : Op) (stack : List Toy) : Result Clause (Succ Toy) :=
-  step E 0 ⟨prefixes, op⟩ ⟨stack⟩
-
-def shapeOf (prefixes : List Slice.Prefix) (op : Op) : Shape Clause := Instr.shape ⟨prefixes, op⟩
-
-/-! ### Operations -/
-
--- With no prefix the lines ask nothing.
-example : run [] (.ldloc 0) [] = .ok (.fallThrough ⟨[.int32]⟩) := by decide
-example (op : Op) (s : State Toy) : step E 0 ⟨[], op⟩ s = (opRule E 0 s op).run :=
+/-- With no prefix the lines on the prefixes ask nothing, and the operation is given the empty record. -/
+theorem step_no_prefix (M : Method) (F : Facts) (pc : Nat) (op : Op) (s : State Types.Ty)
+    (d : OpDecisions M F {} s op) :
+    step M F pc ⟨[], op⟩ s d = (opRule M F {} s pc op d).run :=
   Prefixes.lines_nil _ _ _ _
-
--- volatile. and constrained. before an instruction they may not precede.
-example :
-    (run [.volatile] (.ldloc 0) []).failed = [.prefixes (.permitted .volatile)] := by
-  decide
-example :
-    (run [.volatile] (.ldloc 0) []).restsOn (shapeOf [.volatile] (.ldloc 0))
-      = [.prefixes .shallOrShould] := by decide
-example :
-    (run [.constrained 1] (.ldloc 0) []).failed
-      = [.prefixes (.permitted .constrained)] := by decide
-
-example : (run [.volatile] (.leave .short 5) []).failed = [.prefixes (.permitted .volatile)] := by decide
-
--- A clause of the list and one of the operation are both reported.
-example : (run [.tail] (.ldloc 1) []).failed
-    = [.prefixes (.permitted .tail), .ldloc .index] := by decide
-
--- leave reads the instructions of the method through the rule for an instruction: from the address 0
--- to 6, and to 8, where none begins.
-example : run [] (.leave .short 5) [.int32] = .ok (.branchTo 6 ⟨[]⟩) := by decide
-example : (run [] (.leave .short 7) [.int32]).failed = [.leave .target] := by decide
-
-/-! ### The lines in front of the rules of other families -/
-
-open Types.Siblings (left root program)
-
-/-- The rule `r` of a family, with the prefixes `ps` on an instruction of the family `f`. -/
-def prefixed {sh : Shape Clause} (ps : List Slice.Prefix) (f : Slice.Follower)
-    (r : Rule Clause (Succ Types.Ty) sh) : Rule Clause (Succ Types.Ty) (Prefixes.linesShape .prefixes sh) :=
-  Prefixes.lines Clause.prefixes typeOf ps f r
-
-/-- int32&. -/
-def int32Ref : Types.Ty := .byref Numeric.int32
-
-/-- ldind.i4 with the prefixes, on an int32&. -/
-def ldind (ps : List Slice.Prefix) :
-    Rule Clause (Succ Types.Ty) (Prefixes.linesShape .prefixes (Ldind.shape.map .ldind)) :=
-  prefixed ps .ldind
-    ((@Ldind.rule program .working .i4 ⟨[int32Ref]⟩ Objects.Examples.pair).map Clause.ldind)
-
-/-- What an ldind.i4 leaves. -/
-def loaded : Result Clause (Succ Types.Ty) := .ok (.fallThrough ⟨[Numeric.int32]⟩)
-
--- volatile. and unaligned. change nothing about the stack: each alone, and both in both orders.
-example : (ldind [.volatile]).run = loaded := by decide
-example : (ldind [.unaligned 1]).run = loaded := by decide
-example : (ldind [.unaligned 1, .volatile]).run = loaded := by decide
-example : (ldind [.volatile, .unaligned 1]).run = loaded := by decide
-
--- That acceptance rests on the findings whose other readings reject something the working choice
--- accepts: those of the lines on the prefixes, and those of ldind, among them the one about its
--- "consistent with the type of the pointer", and the one about unmanaged pointers.
-example : (ldind [.volatile]).run.restsOn (Prefixes.linesShape .prefixes (Ldind.shape.map .ldind))
-    = [ .prefixes .diagram, .prefixes .alignmentDuty, .prefixes .unmanagedGloss
-      , .numeric .unmanagedKind, .ldind .consistentUse, .ldind .unmanagedPointer
-      , .types .reducedItself, .objects .pastEnd ] := by decide
-example : (ldind [.volatile]).run.basis (Prefixes.linesShape .prefixes (Ldind.shape.map .ldind))
-    = .workingChoice := by decide
-
--- A repeated prefix: invalid, by a working choice under the finding on repetition.
-example : (ldind [.volatile, .volatile]).run.failed = [.prefixes (.once .volatile)] := by decide
-example : (ldind [.volatile, .volatile]).run.verdict? = some .invalid := by decide
-example : (ldind [.volatile, .volatile]).run.restsOn
-      (Prefixes.linesShape .prefixes (Ldind.shape.map .ldind))
-    = [.prefixes .repeated] := by decide
-
-/-- stfld of an int32 to an instance field of `left`, with the prefixes. -/
-def stfld (ps : List Slice.Prefix) :
-    Rule Clause (Succ Types.Ty) (Prefixes.linesShape .prefixes (Stfld.shape.map .stfld)) :=
-  prefixed ps .stfld
-    ((@Stfld.rule program .working .fieldRef (some Stfld.Examples.plain) false false false false
-      ⟨[Numeric.int32, left]⟩ Objects.Examples.pair Objects.Examples.pair
-      Objects.Examples.pair).map Clause.stfld)
-
--- no. nullcheck before stfld: correct, and unverifiable. no. rangecheck is invalid there.
-example : (stfld []).run = .ok (.fallThrough ⟨[]⟩) := by decide
--- unaligned. before stfld to a field of an object: accepted. Each other reading of F-266 rejects it.
-example : (stfld [.unaligned 1]).run = .ok (.fallThrough ⟨[]⟩) := by decide
-example : (stfld [.no 4]).run.failed = [.prefixes .noVerifiable] := by decide
-example : (stfld [.no 4]).run.verdict? = some .unverifiable := by decide
-example : (stfld [.no 2]).run.failed = [.prefixes (.permitted .no), .prefixes .noVerifiable] := by decide
-example : (stfld [.no 2]).run.verdict? = some .invalid := by decide
-
-/-- callvirt with the prefixes, of a virtual method of System.Object that takes an int32, on an int32
-above a managed pointer to the value type. The rule reads the record of the prefixes. -/
-def callvirt (ps : List Slice.Prefix)
-    (t : (Prefixes.record typeOf ps).constrained = none →
-      Objects.Decides program .working (Objects.verifies .working)
-        ((Calls.receiver Callvirt.Examples.ofObject
-          [Numeric.int32, .byref Numeric.Examples.value]).map Calls.seen)
-        (Calls.thisSig Callvirt.Examples.ofObject) := by exact fun h => absurd h (by decide))
-    (b : ∀ (t : {t // t ∈ (Prefixes.record typeOf ps).thisType})
-        (u : {u // u ∈ Callvirt.comparedWith Callvirt.Examples.ofObject}), Objects.boxable t.val = true →
-        Decidable (Types.VerifierIn program .working
-          (Callvirt.compared Objects.Examples.nullable Callvirt.Examples.ofObject.owner t.val)
-          u.val) := by
-      first
-        | exact Callvirt.Examples.forTwo fun _ => Objects.Examples.settled (by decide)
-        | exact fun t => nomatch t.property) :
-    Rule Clause (Succ Types.Ty) (Prefixes.linesShape .prefixes (Callvirt.shape.map .callvirt)) :=
-  prefixed ps .callvirt
-    ((Callvirt.rule program .working Objects.Examples.nullable (Prefixes.record typeOf ps)
-      (some Callvirt.Examples.ofObject) Call.Examples.beforeRet false false
-      ⟨[Numeric.int32, .byref Numeric.Examples.value]⟩
-      (Callvirt.Examples.forCallee
-        ⟨⟨fun _ => Objects.Examples.settled (by decide), t,
-          Newobj.Examples.settledEach _ _ (by decide)⟩, b⟩)).map Clause.callvirt)
-
--- constrained. callvirt, on a stack that callvirt alone rejects.
-example : (callvirt [.constrained 1]).run = .ok (.fallThrough ⟨[]⟩) := by decide
-example : (callvirt [] (t := fun _ => Call.Examples.thisApart (Newobj.Examples.byref_not_root _))).run.failed
-    = [.callvirt (.calls .thisCorrect), .callvirt (.calls .thisVerifiable)] := by decide
-
--- constrained. twice; an operand that names no type. What callvirt asks of obj without the prefix is not
--- asked in either case.
-example : (callvirt [.constrained 1, .constrained 1]).run.failed
-    = [.prefixes (.once .constrained)] := by decide
-example : (callvirt [.constrained 3]).run.failed = [.prefixes .thisType] := by decide
-example : (callvirt [.constrained 3]).run.verdict? = some .invalid := by decide
-
--- Two different prefixes that the standard does not say can be combined: volatile., which may not
--- precede callvirt, with constrained.; and tail. with constrained., each of which may.
-example : (callvirt [.volatile, .constrained 1]).run.failed
-    = [.prefixes (.permitted .volatile), .prefixes .together] := by decide
-example : (callvirt [.tail, .constrained 1]).run.failed
-    = [.prefixes .together, .callvirt (.calls .tailPointers)] := by decide
-
--- The order in which the prefixes stand is not read.
-example : (callvirt [.constrained 1, .volatile]).run = (callvirt [.volatile, .constrained 1]).run := by
-  decide
-
-/-- call with the prefixes, of a static method that takes nothing and returns nothing, in the method that
-`c` describes. -/
-def call (ps : List Slice.Prefix) (c : Calls.Caller Nat)
-    (r : (Prefixes.record typeOf ps).tail = true →
-      Decidable (Types.Holds program .working (.assign .void c.returns)) := by
-        exact fun _ => Objects.Examples.settled (by decide)) :
-    Rule Clause (Succ Types.Ty) (Prefixes.linesShape .prefixes (Call.shape.map .call)) :=
-  prefixed ps .call
-    ((Call.rule program .working (Prefixes.record typeOf ps) false (some (Call.Examples.static [])) c
-      false false ⟨[]⟩
-      (Call.Examples.forMethod ⟨r, fun _ => Objects.Examples.noFirst, ()⟩)).map Clause.call)
-
--- tail. before call: accepted with a ret after it, and invalid without.
-example : (call [.tail] Call.Examples.beforeRet).run = .ok (.fallThrough ⟨[]⟩) := by decide
-example : (call [.tail] Call.Examples.site).run.failed = [.call (.calls .tailRet)] := by decide
-example : (call [] Call.Examples.site).run = .ok (.fallThrough ⟨[]⟩) := by decide
-
--- constrained. before call of a static method that is not virtual, with an operand that names a type and with
--- one that names none. The method is unsuitable whatever the operand names, and is reported in both cases.
--- That the type does not implement the interface is reported only where there is a type.
-example : (call [.constrained 2] Call.Examples.site).run.failed
-    = [.call .staticTarget, .call .implementor] := by decide
-example : (call [.constrained 3] Call.Examples.site).run.failed
-    = [.prefixes .thisType, .call .staticTarget] := by decide
-example : (call [.constrained 3] Call.Examples.site).run.verdict? = some .invalid := by decide
-
-end Instr.Examples
 
 end Codicil

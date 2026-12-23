@@ -798,13 +798,6 @@ def orderingOpenPoints : List String :=
 /-- The points that are open for `beq` and `bne.un`. -/
 def equalityOpenPoints : List String := uninitThisOpenPoint :: orderingOpenPoints
 
-/-- The open point on the prefixes, for the families whose instructions may have one and are not
-operations of `Op`. -/
-def prefixOpenPoint : String :=
-  "What the prefixes on the instruction shall be is stated once, by the rule on the list of prefixes. \
-   Examples in `Codicil/Instr.lean` put its lines in front of this rule or of others like it. No \
-   definition does so for every family of the slice."
-
 /-- The points that are open for `call` and `callvirt` alike. -/
 def callOpenPoints : List String :=
   [ "What type the this pointer has, where the method is virtual and the reference names a value type \
@@ -826,8 +819,7 @@ def callOpenPoints : List String :=
   , "Whether visibility and accessibility allow the call is read as one fact about the method. For \
      family access, §I.8.5.3.2 adds a requirement for verifiable code on the item the member is accessed \
      through. The input does not include it, and the rule does not state it. It is for the judgment on \
-     a whole method. Finding F-287."
-  , prefixOpenPoint ]
+     a whole method. Finding F-287." ]
 
 /-- The open points against each family's rule, by the family's name. -/
 def openPoints : List (String × List String) :=
@@ -911,9 +903,7 @@ def openPoints : List (String × List String) :=
          validity. Both authors' drafts do. Finding F-027."
       , widthPoint "F-027"
       , "The Description asks that the address be aligned for the type. The state the rule \
-         reads records no alignment, and no clause states the requirement."
-      , prefixOpenPoint ])
-  , ("ldsfld", [prefixOpenPoint])
+         reads records no alignment, and no clause states the requirement." ])
   , ("add", numericOpenPoints)
   , ("sub", numericOpenPoints)
   , ("mul", numericOpenPoints)
@@ -934,10 +924,9 @@ def openPoints : List (String × List String) :=
          accepted is not settled (finding F-161). The rule makes it invalid for a static and for an \
          instance field. A write to such a field through its address is not tested."
       , "The working choice of finding F-160, that a value which does not suit the field is \
-         invalid, is to be settled with those of findings F-109, F-021 and F-001."
-      , prefixOpenPoint ])
-  , ("ldobj", [widthPoint "F-144", prefixOpenPoint])
-  , ("stind", [objectMarkPoint "F-140", widthPoint "F-144", prefixOpenPoint])
+         invalid, is to be settled with those of findings F-109, F-021 and F-001." ])
+  , ("ldobj", [widthPoint "F-144"])
+  , ("stind", [objectMarkPoint "F-140", widthPoint "F-144"])
   , ("newobj",
       [ objectMarkPoint "F-140"
       , "Whether newobj of a constructor of an abstract class is invalid, or is accepted and throws \
@@ -958,7 +947,7 @@ def openPoints : List (String × List String) :=
       , "The instructions before newobj, what the function token names, and where the branches of \
          the method go are inputs, which the judgment on a whole method, not written yet, is to \
          supply." ])
-  , ("stelem", [objectMarkPoint "F-140", prefixOpenPoint])
+  , ("stelem", [objectMarkPoint "F-140"])
   , ("ldtoken",
       [ "Whether a token may name a literal field is not settled (finding F-175). The rule accepts \
          one, and does not read whether the field is literal." ])
