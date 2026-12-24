@@ -84,7 +84,7 @@ instructions the project now has a rule.
 | [OR-039](requests/OR-039.md) | F-023 | Is a call of an array's `Address` method verifiable, with `readonly.` or without? |
 | [OR-040](requests/OR-040.md) | F-001 | Is a call with an argument or a `this` of the wrong type invalid, or only unverifiable? |
 | [OR-041](requests/OR-041.md) | F-271 | May `call` name an instance method of an interface that has a body? |
-| [OR-042](requests/OR-042.md) | F-018 and F-019 | May `constrained. callvirt` name a method that a value type declares? And must the method be virtual? |
+| [OR-042](requests/OR-042.md) | F-018, F-019 and F-013 | May `constrained. callvirt` name a method that a value type declares? And must the method be virtual? |
 
 ## Findings without a request
 
@@ -154,8 +154,10 @@ instructions the project now has a rule.
   - F-260 to F-264, F-267, F-274 and F-289: requests are still to be written. The readings of each
     differ only in the kind of rejection.
   - F-265, F-266, F-270, F-272, F-273, F-275 to F-288 and F-290: requests are still to be written.
-- **Other readings added to findings that have a request.** F-013 now has five other readings, and
-  OR-008 has a case for one of them. OR-042 says what each of the five gives for its cases. F-018 now
+- **Other readings added to findings that have a request.** F-013 now has five other readings. Case A
+  of OR-008 separates two of them from the working choice: the literal reading of "subclass", which
+  that request sets out, and the reading by which the first sentence on verifiability governs, which
+  was recorded after it. OR-042 says what each of the five gives for its cases. F-018 now
   has three: OR-007 and OR-038 have cases without `constrained.`, and OR-042 has the cases with it.
   F-019 has a second one, on `constrained. callvirt`, which OR-042 covers. F-268 has a third one, which
   case 7 of OR-038 separates from the others; the note at the end of that request says so.
