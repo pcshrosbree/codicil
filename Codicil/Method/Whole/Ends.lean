@@ -45,10 +45,10 @@ component of a frame.
   is stopped in no order. That following ends in some order is no further demand. And every method is
   accepted or rejected (`accepted_or_rejected`).
 
-**What is not proved.** That the rules of this library give only finitely many types for a method: no
-list `U` is given for any of them. Until one is, nothing here says that following a method of real
-instructions ends. It is not claimed either that the conditions are necessary, or that the bound is
-near the number of visits that a method takes.
+**What is not proved.** Nothing here is about the rules of this library: no list `U` is given for them
+in this module. `Codicil/Method/Joined/Ends.lean` gives one, and so applies the result to a method of
+real instructions. It is not claimed that the conditions are necessary, or that the bound is near the
+number of visits that a method takes.
 
 `Codicil/Method/Whole/Ends/Examples.lean` has methods that are never finished, each without one of the
 conditions, and says of which conditions there is no such example. `Codicil/Method/Marks/Ends.lean`

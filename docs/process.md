@@ -739,17 +739,23 @@ not been asked to decide on them. The status table in the [README](../README.md)
 what is proved of it and what is not claimed.
 
 The maintainer's decision on question W of `method-flow` waits, among other things, for
-an examination of whether following a method ends. The lead has begun it
+an examination of whether following a method ends. The lead has made it
 ([`Codicil/Method/Follow/Ends.lean`](../Codicil/Method/Follow/Ends.lean),
-[`Codicil/Method/Whole/Ends.lean`](../Codicil/Method/Whole/Ends.lean)). The lead set the
+[`Codicil/Method/Whole/Ends.lean`](../Codicil/Method/Whole/Ends.lean),
+[`Codicil/Method/Joined/Ends.lean`](../Codicil/Method/Joined/Ends.lean)). The lead set the
 argument and the statements, and an assistant, an AI model that the lead directed, wrote
 the definitions in their final form, the proofs and the examples. One statement of the
 lead's was false as first written, about the ways of taking the next address for which
 the bound holds. The assistant proved that, and the statement was changed; some
 conditions also came out weaker than the lead had set them. No blind authors drafted these modules, and they read no passage of the
 standard. They prove that following ends under stated conditions, within a number of
-visits that can be computed beforehand. They do not yet show those conditions of the
-rules of the library, so nothing is proved of a method of real instructions.
+visits that can be computed beforehand. The third module shows those conditions of the
+rules of the library, where the test for verifier-assignable-to is right for every two
+types and no class is declared to extend a managed pointer. There the assistant found
+that the condition on the program which the lead had named was not enough, and that a
+method can be neither accepted nor rejected, and proved an example of each. No test that
+can be run is proved right for every two types, so nothing is proved of a run of the
+command-line driver.
 
 The tests that show that one type is not verifier-assignable-to another
 ([`Codicil/Types/Decide/Apart.lean`](../Codicil/Types/Decide/Apart.lean) and the files

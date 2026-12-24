@@ -136,4 +136,6 @@ import Codicil.Method.Marks.Ends
 import Codicil.Method.Marks.Examples
 import Codicil.Method.Joined
 import Codicil.Method.Joined.Examples
+import Codicil.Method.Joined.Ends
+import Codicil.Method.Joined.Ends.Examples
 import Codicil.Registry
