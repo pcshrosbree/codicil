@@ -1,6 +1,6 @@
 {
   "kind": "method",
-  "about": "The class that arrives is not assignable to the one that is kept, and the other way round is not settled.",
+  "about": "The interface that arrives is not assignable to the one that is kept, and the other way round is not settled.",
   "method": {
     "program": {
       "objectName": 0,
@@ -17,7 +17,7 @@
         [9, [], ["named", "classType", 0, []]],
         [10, [], ["named", "classType", 0, []]]
       ],
-      "variance": [[4, ["invariant"]]]
+      "variance": [[4, ["invariant"]], [21, ["covariant"]]]
     },
     "stringName": 30,
     "handles": {
@@ -26,8 +26,8 @@
       "field": ["named", "value", 22, []]
     },
     "args": [
-      ["named", "classType", 5, []],
-      ["named", "classType", 10, []],
+      ["named", "iface", 21, [["named", "classType", 5, []]]],
+      ["named", "iface", 22, []],
       ["named", "classType", 5, []]
     ],
     "locals": [["named", "classType", 5, []], ["integer", "w64", false]],

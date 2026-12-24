@@ -2,13 +2,15 @@
   "answer": "rejected",
   "why": "stopped",
   "where": {"kept":
-   {"stack": [["named", "value", 8, []], ["integer", "w64", false]],
+   {"stack":
+    [["named", "value", 8, []], ["named", "iface", 21, [["named", "classType", 5, []]]]],
     "owed": false,
     "marks": [{"raw": false, "direct": true}, {"raw": false, "direct": false}]},
    "from": ["instruction", 4],
    "at": "arrival",
    "arriving":
-   {"stack": [["named", "value", 9, []], ["integer", "w32", false]],
+   {"stack":
+    [["named", "value", 9, []], ["named", "iface", 21, [["named", "classType", 9, []]]]],
     "owed": false,
     "marks": [{"raw": false, "direct": false}, {"raw": false, "direct": false}]},
    "address": 7},

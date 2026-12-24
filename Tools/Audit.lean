@@ -1,6 +1,7 @@
 import Lean
 import Codicil
 import Tools.Height
+import Tools.Rows
 
 /-!
 # The audit
@@ -24,8 +25,9 @@ library and fails, with a non-zero exit code, if any check fails.
    included. Every `.lean` file under `Codicil/` must be imported by the
    library, so that no file escapes the first two checks.
 
-One module of the tools is checked in the same three ways: `Tools/Height.lean`,
-which holds a proof that the command-line driver hands to the library.
+Two modules of the tools are checked in the same three ways: `Tools/Height.lean`,
+which holds a proof that the command-line driver hands to the library, and
+`Tools/Rows.lean`, which holds the proof that a "no" of the driver rests on.
 
 This file is a tool, not part of the specification. It imports the `Lean`
 compiler library that ships with the pinned toolchain.
@@ -48,9 +50,10 @@ def flagPartial := "is partial"
 def flagReplaced := "has a compiled replacement"
 def flagForeign := "has a foreign implementation"
 
-/-- Is the module part of the specification library, or the one module of the tools
-that is checked with it? -/
-def isCheckedModule (m : Name) : Bool := m.getRoot == `Codicil || m == `Tools.Height
+/-- Is the module part of the specification library, or one of the two modules of the tools
+that are checked with it? -/
+def isCheckedModule (m : Name) : Bool :=
+  m.getRoot == `Codicil || m == `Tools.Height || m == `Tools.Rows
 
 def isWordChar (c : Char) : Bool := c.isAlphanum || c == '_' || c == '\''
 
@@ -66,10 +69,11 @@ def containsWord (text word : String) : Bool := Id.run do
     before := after
   return false
 
-/-- Every `.lean` file of the library, and the one of the tools that is checked with it, relative to
+/-- Every `.lean` file of the library, and the two of the tools that are checked with it, relative to
 the repository root. -/
 def libraryFiles : IO (Array System.FilePath) := do
-  let mut files := #[System.FilePath.mk "Codicil.lean", System.FilePath.mk "Tools/Height.lean"]
+  let mut files := #[System.FilePath.mk "Codicil.lean", System.FilePath.mk "Tools/Height.lean",
+    System.FilePath.mk "Tools/Rows.lean"]
   for f in (← System.FilePath.walkDir "Codicil") do
     if f.extension == some "lean" then files := files.push f
   return files.qsort (fun a b => a.toString < b.toString)

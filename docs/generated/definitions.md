@@ -3410,6 +3410,358 @@ theorem local_iff (h : conclusive p r f = true) :
   -- proved in the file
 ```
 
+### Shared definitions in `Codicil/Types/Decide/Apart.lean`
+
+<a id="Codicil.Types.Decide.verifierApart"></a>
+
+#### `Types.Decide.verifierApart`
+
+**With.** `Types.Decide.verifierApart_holds`, `Types.Decide.verifierApart_doesNotHold`, `Types.Decide.verifierApart_or`, `Types.Decide.verifierMore`, `Types.Decide.verifierMore_holds`, `Types.Decide.verifierMore_doesNotHold`, `Types.Decide.verifierMore_or`, `Types.Decide.Apart.verifierWith`, `Types.Decide.Apart.refutes`, `Types.Decide.Apart.refutesMore`.
+
+**Defines.** two procedures for verifier-assignable-to under the working choices, which take the steps of the combined answer with tests that say no. The no of the first is right for every program, that of the second for a program that meets Apart.Rows. Neither reads a new passage of the sources.
+
+**Written from.**
+
+- §I.8.7.1, rules 1-9 and the definitions after them ([§I.8.7.1](by-section.md#I.8.7.1))
+- §I.8.7.2, rules 1-2 ([§I.8.7.2](by-section.md#I.8.7.2))
+- §I.8.7.3, rules 1-5 ([§I.8.7.3](by-section.md#I.8.7.3))
+- §III.1.8.1.2.3, rules 1-9 ([§III.1.8.1.2.3](by-section.md#III.1.8.1.2.3))
+
+**Depends on.** [F-011](by-finding.md#f-011), [F-038](by-finding.md#f-038), [F-030](by-finding.md#f-030), [F-032](by-finding.md#f-032).
+
+**Left out.** Neither decides every judgment. The answer undecided says nothing about the judgment, which may hold.
+
+**Written by.** One author, joining the two drafts. The reader who reconciled the two blind authors' drafts wrote this definition to put together what the drafts state. It adds no reading of the sources: what it states is proved from the drafts. It is not the product of two independent readings.
+
+```lean
+/-- Is the first type verifier-assignable-to the second, under the working choices? As `verifier`, with the
+three tests that need nothing of the program. -/
+def verifierApart (p : Program) (fuel : Nat) (q r : Ty) : Outcome :=
+  Apart.verifierWith (Apart.refutes p fuel) p fuel q r
+
+/-- **Soundness of `holds`**, for every program and fuel. -/
+theorem verifierApart_holds (h : verifierApart p fuel q r = .holds) : Verifier p q r
+  -- proved in the file
+
+/-- **Soundness of `doesNotHold`**, for every program and fuel. -/
+theorem verifierApart_doesNotHold (h : verifierApart p fuel q r = .doesNotHold) : ¬ Verifier p q r
+  -- proved in the file
+
+/-- It answers what `verifier` answers, or "no". -/
+theorem verifierApart_or :
+    verifierApart p fuel q r = verifier p fuel q r ∨ verifierApart p fuel q r = .doesNotHold
+  -- proved in the file
+
+/-- The same with all six tests. **Its "no" is right only for a program that meets `Apart.Rows`**
+(`verifierMore_doesNotHold`): the function cannot see whether the program does. -/
+def verifierMore (p : Program) (fuel : Nat) (q r : Ty) : Outcome :=
+  Apart.verifierWith (Apart.refutesMore p fuel) p fuel q r
+
+/-- **Soundness of `holds`**, for every program and fuel. The conditions of `Apart.Rows` are not needed. -/
+theorem verifierMore_holds (h : verifierMore p fuel q r = .holds) : Verifier p q r
+  -- proved in the file
+
+/-- **Soundness of `doesNotHold`**, for every fuel and every program that meets `Apart.Rows`. -/
+theorem verifierMore_doesNotHold (hr : Apart.Rows p) (h : verifierMore p fuel q r = .doesNotHold) :
+    ¬ Verifier p q r
+  -- proved in the file
+
+/-- It answers what `verifier` answers, or "no". -/
+theorem verifierMore_or :
+    verifierMore p fuel q r = verifier p fuel q r ∨ verifierMore p fuel q r = .doesNotHold
+  -- proved in the file
+
+/-- The steps that `decide` takes for the judgment that `verifier` asks, with `test` asked where the search
+from the goal does not know. -/
+def verifierWith (test : Ty → Ty → Bool) (p : Program) (fuel : Nat) (q r : Ty) : Outcome :=
+  let t := verificationIn .working q
+  let u := verificationIn .working r
+  match Local.answer p .working (.ver t u) with
+  | some true => .holds
+  | some false => .doesNotHold
+  | none =>
+    if test t u = true then .doesNotHold else
+      match Universe.judge p .working fuel (.ver t u) with
+      | .holds => .holds
+      | .noDerivation =>
+        if flatChecked p .working fuel (.ver t u) = true then .doesNotHold else .undecided
+      | .outOfFuel | .noUniverse => .undecided
+
+/-- Does one of the tests that need nothing of the program show that `t` is not verifier-assignable-to
+`u`? Both are verification types. The list for `list_not` is found by adding what is `above` its types
+until nothing new comes, in as many rounds as the fuel allows. -/
+def refutes (p : Program) (fuel : Nat) (t u : Ty) : Bool :=
+  (inert t && key .working t != key .working u) ||
+  (isPointer t && !pointerRelated t u) ||
+  (closeBy (above p) fuel [t]).any fun L =>
+    Decidable.decide (t ∈ L) && Decidable.decide (u ∉ L) && closedList p L
+
+/-- Does any of the six tests show it? -/
+def refutesMore (p : Program) (fuel : Nat) (t u : Ty) : Bool :=
+  refutes p fuel t u || chainRefutes p fuel t u || nullRefutes t u || arrayRefutes p fuel t u
+```
+
+### Shared definitions in `Codicil/Types/Decide/Apart/Closure.lean`
+
+<a id="Codicil.Types.Decide.Apart.region_all"></a>
+
+#### `Types.Decide.Apart.region_all`
+
+**With.** `Types.Decide.Apart.inert_not`, `Types.Decide.Apart.inert`, `Types.Decide.Apart.list_not`, `Types.Decide.Apart.closedList`, `Types.Decide.Apart.fixed`, `Types.Decide.Apart.above`, `Types.Decide.Apart.pointer_not`, `Types.Decide.Apart.isPointer`, `Types.Decide.Apart.pointerRelated`.
+
+**Defines.** a set of types that no rule leaves has everything that its members are related to, for every program and reading; and three tests that rest on it and show, for every program, that a type is not verifier-assignable-to another: from a type that only its representation relates to another, and from a type of a finite list that is closed under what its types extend, implement and are constrained to, under every reading; and from a managed pointer, under the working choices.
+
+**Written from.**
+
+- §I.8.7.1, rules 1-9 and the definitions after them ([§I.8.7.1](by-section.md#I.8.7.1))
+- §I.8.7.2, rules 1-2 ([§I.8.7.2](by-section.md#I.8.7.2))
+- §I.8.7.3, rules 1-5 ([§I.8.7.3](by-section.md#I.8.7.3))
+- §III.1.8.1.2.3, rules 1-9 ([§III.1.8.1.2.3](by-section.md#III.1.8.1.2.3))
+
+**Depends on.** [F-011](by-finding.md#f-011), [F-038](by-finding.md#f-038), [F-032](by-finding.md#f-032).
+
+**Written by.** One author, joining the two drafts. The reader who reconciled the two blind authors' drafts wrote this definition to put together what the drafts state. It adds no reading of the sources: what it states is proved from the drafts. It is not the product of two independent readings.
+
+```lean
+/-- **A set of types that no rule leaves has everything that its members are related to**, for every
+program and reading, and for compatible-with on signature types and on location types, method-signature
+compatible-with, assignable-to and verifier-assignable-to alike.
+
+The set is `reg`. Each hypothesis says that the set is not left in one way:
+
+* `hkey`: by the representation of a type. `Universe.key` gives two types the same class exactly when
+  rule 1, 3 or 4 of assignable-to relates them, and a type the class of its verification type;
+* `hup`: from a reference type to its direct base class or to an interface that it implements;
+* `hvar`: between two instances of an interface or delegate type whose arguments agree under the
+  declared variances;
+* `harr` and `hlist`: from an array to an array, and from a vector to the interface `IList`;
+* `hmeth`: between method signature types with one calling convention;
+* `hctl`: from a managed pointer of either kind to a controlled-mutability one;
+* `hbox`: from a boxed type to the types that rules 6 to 8 of verifier-assignable-to give for it;
+* `hnull`: from the null type to a reference type.
+
+`region_closed` (`Codicil/Types/Laws.lean`) is the case of a set of named types under the working
+reading. Such a set meets all of these but `hup` and `hvar` without more; the example below derives it.
+It keeps the proof that it has. -/
+theorem region_all (p : Program) (rd : Reading) (reg : Ty → Prop)
+    (hkey : ∀ t u, key rd t = key rd u → reg t → reg u)
+    (hup : ∀ t u, reference t = true → (directBase p t = some u ∨ u ∈ interfaces p t) → reg t → reg u)
+    (hvar : ∀ k n a b, (k = .iface ∨ k = .delegate) → Holds p rd (.args (p.variance n) a b) →
+      reg (.named k n a) → reg (.named k n b))
+    (harr : ∀ s z v w, (s = .vector ∧ z = .vector ∨ Rule6Shapes rd s z) → Holds p rd (.elem v w) →
+      reg (.array s v) → reg (.array z w))
+    (hlist : ∀ v w, Holds p rd (.elem v w) → reg (.array .vector v) →
+      reg (.named .iface p.listName (.cons w .nil)))
+    (hmeth : ∀ c i j a b t u, reg (.method c i a t) → reg (.method c j b u))
+    (hctl : ∀ v w, verificationIn rd (.byref v) = verificationIn rd (.byref w) →
+      (reg (.byref v) ∨ reg (.controlled v)) → reg (.controlled w))
+    (hbox : ∀ v u, u ∈ boxedTargets p (.boxed v) → reg (.boxed v) → reg u)
+    (hnull : ∀ u, reference u = true → reg .null → reg u)
+    {f : Fact} (h : Holds p rd f) :
+    match f with
+    | .sig a b | .method a b | .loc a b | .assign a b | .ver a b => reg a → reg b
+    | _ => True
+  -- proved in the file
+
+/-- **An inert type is related only to the types of its own class.** So an int32 is not
+verifier-assignable-to an int64, nor to any reference type. It needs nothing of the program, and holds
+under every reading. -/
+theorem inert_not {t u : Ty} (ht : inert t = true) (hk : key rd t ≠ key rd u) :
+    ¬ Holds p rd (.ver t u)
+  -- proved in the file
+
+/-- Is the type one that no rule leads from, but for its representation? So are the numeric types, the
+value types, the unmanaged pointer types and the generic parameters, among others. The reference types,
+the method signature types, the boxed types, the null type and the managed pointers are not. -/
+def inert : Ty → Bool
+  | .named k _ _ => k == .value
+  | .array .. | .method .. | .boxed _ | .null | .byref _ | .controlled _ => false
+  | _ => true
+
+/-- **A type of a closed list is related only to types of the list.** So a class is not
+verifier-assignable-to the null type, or to a class that is not among its base classes, where neither it
+nor what it extends and implements is an interface or delegate type with variance. It needs nothing of the
+program, and holds under every reading: the condition is on the list, which is finite, and can be
+computed. -/
+theorem list_not {L : List Ty} (hc : closedList p L = true) {t u : Ty} (ht : t ∈ L) (hu : u ∉ L) :
+    ¬ Holds p rd (.ver t u)
+  -- proved in the file
+
+/-- Has the list, for each of its types, all the types `above` it, and are all of its types `fixed`? -/
+def closedList (p : Program) (L : List Ty) : Bool :=
+  L.all (fixed p) && L.all fun t => (above p t).all fun u => decide (u ∈ L)
+
+/-- May the type stand in a list of `list_not`? A boxed type may, and a named type, but for an interface
+or delegate type with a parameter that is declared covariant or contravariant: rule 8 of compatible-with
+can lead from such a type to other instances of it, which are not declared anywhere. -/
+def fixed (p : Program) : Ty → Bool
+  | .named k n _ => !(k == .iface || k == .delegate) || (p.variance n).all (· == .invariant)
+  | .boxed _ => true
+  | _ => false
+
+/-- The types that one rule gives for a type from the tables of the program: its direct base class and
+its interfaces, and for a boxed type also what rules 6 to 8 of verifier-assignable-to give. -/
+def above (p : Program) (t : Ty) : List Ty := nextTypes p t ++ boxedTargets p t
+
+/-- **A managed pointer is related only to managed pointers, as `pointerRelated` says.** So int32& is not
+verifier-assignable-to int64&, nor to a class. It needs nothing of the program. It is proved under the
+working reading only. -/
+theorem pointer_not {t u : Ty} (ht : isPointer t = true) (hu : pointerRelated t u = false) :
+    ¬ Holds p .working (.ver t u)
+  -- proved in the file
+
+/-- Is the type a managed pointer, ordinary or controlled-mutability? -/
+def isPointer : Ty → Bool
+  | .byref _ | .controlled _ => true
+  | _ => false
+
+/-- Is a managed pointer related to the other type? It is where the two point to types with the same
+verification type, and the first is not a controlled-mutability pointer with the second an ordinary
+one. -/
+def pointerRelated : Ty → Ty → Bool
+  | .byref v, .byref w | .byref v, .controlled w | .controlled v, .controlled w =>
+    verification (.byref v) == verification (.byref w)
+  | _, _ => false
+```
+
+### Shared definitions in `Codicil/Types/Decide/Apart/Rows.lean`
+
+<a id="Codicil.Types.Decide.Apart.Rows"></a>
+
+#### `Types.Decide.Apart.Rows`
+
+**With.** `Types.Decide.Apart.NamedUps`, `Types.Decide.Apart.InterfacesOnly`, `Types.Decide.Apart.refNamed`, `Types.Decide.Apart.isIface`, `Types.Decide.Apart.isArray`, `Types.Decide.Apart.chain_not`, `Types.Decide.Apart.closedChain`, `Types.Decide.Apart.null_not`, `Types.Decide.Apart.array_iff`, `Types.Decide.Apart.elem_trans`, `Types.Decide.Apart.Needed.null_not_needs_base`, `Types.Decide.Apart.Needed.null_not_needs_iface`, `Types.Decide.Apart.Needed.array_iff_needs_base`, `Types.Decide.Apart.Needed.array_iff_needs_iface`, `Types.Decide.Apart.Needed.array_iff_needs_constr`, `Types.Decide.Apart.Needed.array_iff_needs_constr_null`, `Types.Decide.Apart.Needed.chain_not_needs_ifaces`.
+
+**Defines.** conditions on what kind of type the tables of a program give for a base class, an interface and a constraint, and three tests that use them: from a class or an array to a type that is neither an interface nor an array, and from the null type, under every reading; and, under the working choices, what is verifier-assignable-to an array. For each condition a program that breaks it has a relation that a test would refute. Whether the standard asks the conditions is not said.
+
+**Written from.**
+
+- §I.8.7.1, rules 1-9 and the definitions after them ([§I.8.7.1](by-section.md#I.8.7.1))
+- §I.8.7.2, rules 1-2 ([§I.8.7.2](by-section.md#I.8.7.2))
+- §I.8.7.3, rules 1-5 ([§I.8.7.3](by-section.md#I.8.7.3))
+- §III.1.8.1.2.3, rules 1-9 ([§III.1.8.1.2.3](by-section.md#III.1.8.1.2.3))
+
+**Depends on.** [F-038](by-finding.md#f-038), [F-030](by-finding.md#f-030).
+
+**Written by.** One author, joining the two drafts. The reader who reconciled the two blind authors' drafts wrote this definition to put together what the drafts state. It adds no reading of the sources: what it states is proved from the drafts. It is not the product of two independent readings.
+
+```lean
+/-- The conditions on the tables of a program that `chain_not`, `null_not` and `array_iff` use. Only one
+who knows the tables can show them of a program. -/
+structure Rows (p : Program) : Prop where
+  /-- For `null_not` and `array_iff`. -/
+  named : NamedUps p
+  /-- For `chain_not`. -/
+  ifaces : InterfacesOnly p
+
+/-- What the tables of the program give is named: every type in the table of base classes, and every one
+in the table of interfaces, is a class, delegate or interface type, and no constraint of a generic
+parameter is an array or the null type. It is a condition on the program that is given, as
+`InterfacesOnly` is: `Program` holds functions and not checked declarations, so it does not say this. -/
+structure NamedUps (p : Program) : Prop where
+  /-- What a class or delegate extends is a class, delegate or interface type. -/
+  base : ∀ n a u, p.extendsAt n a = some u → refNamed u = true
+  /-- What a type implements is a class, delegate or interface type. -/
+  iface : ∀ t u, u ∈ p.implementsAt t → refNamed u = true
+  /-- What constrains a generic parameter is neither an array nor the null type. -/
+  constr : ∀ n u, u ∈ p.constraints n → isArray u = false ∧ u ≠ .null
+
+/-- Every type in the table of interfaces is an interface type. It is a condition on the program that is
+given: `Program` holds functions and not checked declarations, so it does not say this. -/
+def InterfacesOnly (p : Program) : Prop := ∀ t u, u ∈ p.implementsAt t → isIface u = true
+
+/-- Is the type a class, delegate or interface type? -/
+def refNamed : Ty → Bool
+  | .named k _ _ => k != .value
+  | _ => false
+
+/-- Is the type an interface type? -/
+def isIface : Ty → Bool
+  | .named .iface .. => true
+  | _ => false
+
+/-- Is the type an array? -/
+def isArray : Ty → Bool
+  | .array .. => true
+  | _ => false
+
+/-- **A type is related to no type outside its chain of base classes but interfaces and arrays.** So a
+class that implements an interface with variance, which `list_not` does not cover, is not
+verifier-assignable-to an unrelated class, and an array is not either. It needs `InterfacesOnly`, and
+holds under every reading. -/
+theorem chain_not (hi : InterfacesOnly p) {arr : Bool} {L : List Ty} (hc : closedChain p arr L = true)
+    {t u : Ty} (ht : t ∈ L ∨ arr = true ∧ isArray t = true)
+    (hu : u ∉ L) (hu1 : isIface u = false) (hu2 : isArray u = false) : ¬ Holds p rd (.ver t u)
+  -- proved in the file
+
+/-- As `closedList`, but that only base classes, and what is given for a boxed type, have to stay in the
+list, and interfaces may be anything. The list has System.Object, which every interface leads to, and, if
+the first type is an array (`arr`), System.Array. -/
+def closedChain (p : Program) (arr : Bool) (L : List Ty) : Bool :=
+  L.all (fun t => fixed p t || isIface t) && Decidable.decide (.named .classType p.objectName .nil ∈ L) &&
+  (!arr || Decidable.decide (.named .classType p.arrayName .nil ∈ L)) &&
+  L.all fun t => ((directBase p t).toList ++ boxedTargets p t).all fun u => isIface u || Decidable.decide (u ∈ L)
+
+/-- **The null type is related only to itself and to reference types.** So it is not
+verifier-assignable-to an int32, to a managed pointer or to a boxed type. It needs `NamedUps`, and holds
+under every reading. -/
+theorem null_not (hp : NamedUps p) {u : Ty} (h1 : u ≠ .null) (h2 : reference u = false) :
+    ¬ Holds p rd (.ver .null u)
+  -- proved in the file
+
+/-- **What is related to an array**: the null type, and an array of the same shape whose element type is
+array-element-compatible-with that of the first. So a class is not verifier-assignable-to an array, and
+of two arrays the question goes down to their element types. It needs `NamedUps`, and is proved under the
+working reading only. -/
+theorem array_iff (hp : NamedUps p) {t w : Ty} {z : ArrayShape} :
+    Holds p .working (.ver t (.array z w)) ↔
+      t = .null ∨ ∃ v, t = .array z v ∧ Holds p .working (.elem v w)
+  -- proved in the file
+
+/-- Array-element-compatible-with is transitive, where the tables give no other than named types. No rule
+of the relation says so. -/
+theorem elem_trans (hp : NamedUps p) {t v u : Ty} (h1 : Holds p rd (.elem t v))
+    (h2 : Holds p rd (.elem v u)) : Holds p rd (.elem t u)
+  -- proved in the file
+
+/-- `null_not` needs the first part of `NamedUps`: where a class extends an int32, the null type is
+verifier-assignable-to an int32, through the class. -/
+theorem null_not_needs_base : ¬ NamedUps (extending i32) ∧ Verifier (extending i32) .null i32
+  -- proved in the file
+
+/-- `null_not` needs the second part: the same, where the class implements an int32. -/
+theorem null_not_needs_iface : ¬ NamedUps (implementing i32) ∧ Verifier (implementing i32) .null i32
+  -- proved in the file
+
+/-- `array_iff` needs the first part of `NamedUps`: where a class extends an array, the class is
+verifier-assignable-to the array, and is neither the null type nor an array. -/
+theorem array_iff_needs_base : ¬ NamedUps (extending i32s) ∧ Verifier (extending i32s) five i32s
+  -- proved in the file
+
+/-- `array_iff` needs the second part: the same, where the class implements an array. -/
+theorem array_iff_needs_iface :
+    ¬ NamedUps (implementing i32s) ∧ Verifier (implementing i32s) five i32s
+  -- proved in the file
+
+/-- `array_iff` needs the third part, for an array: where an array constrains a generic parameter, the
+boxed parameter is verifier-assignable-to the array. -/
+theorem array_iff_needs_constr :
+    ¬ NamedUps (constraining i32s) ∧ Verifier (constraining i32s) (.boxed (.param 0)) i32s
+  -- proved in the file
+
+/-- And for the null type: where it constrains a generic parameter, the boxed parameter is
+verifier-assignable-to it, and through it to every array. -/
+theorem array_iff_needs_constr_null :
+    ¬ NamedUps (constraining .null) ∧ Verifier (constraining .null) (.boxed (.param 0)) i32s
+  -- proved in the file
+
+/-- `chain_not` needs `InterfacesOnly`: where class 5 implements class 6, it is verifier-assignable-to
+class 6, which is not among its base classes. -/
+theorem chain_not_needs_ifaces :
+    ¬ InterfacesOnly (implementing six) ∧ Verifier (implementing six) five six
+  -- proved in the file
+```
+
 ### Shared definitions in `Codicil/Exceptions/Table.lean`
 
 #### [`Exceptions.HandlerKind`](definitions.md#Codicil.Exceptions.HandlerKind)

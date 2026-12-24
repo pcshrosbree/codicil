@@ -1,17 +1,23 @@
 {
   "answer": "undecided",
   "where": {"kept":
-   {"stack": [["named", "classType", 5, []], ["integer", "w64", false]],
+   {"stack":
+    [["named", "classType", 5, []],
+     ["named", "iface", 21, [["named", "classType", 5, []]]]],
     "owed": false,
-    "marks": [{"raw": false, "direct": true}, {"raw": false, "direct": false}]},
+    "marks": [{"raw": false, "direct": false}, {"raw": false, "direct": true}]},
    "from": ["instruction", 4],
    "at": "arrival",
    "arriving":
-   {"stack": [["named", "classType", 5, []], ["integer", "w32", false]],
+   {"stack":
+    [["named", "classType", 5, []],
+     ["named", "iface", 21, [["named", "classType", 9, []]]]],
     "owed": false,
     "marks": [{"raw": false, "direct": false}, {"raw": false, "direct": false}]},
    "address": 7},
-  "judgment": ["ver", ["integer", "w32", false], ["integer", "w64", false]],
+  "judgment": ["ver",
+   ["named", "iface", 21, [["named", "classType", 9, []]]],
+   ["named", "iface", 21, [["named", "classType", 5, []]]]],
   "kind": "method",
   "reading": "working",
   "fuel": 40,

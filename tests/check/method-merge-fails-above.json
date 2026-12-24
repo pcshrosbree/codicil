@@ -16,7 +16,7 @@
         [6, [], ["named", "classType", 0, []]],
         [9, [], ["named", "classType", 0, []]]
       ],
-      "variance": [[4, ["invariant"]]]
+      "variance": [[4, ["invariant"]], [21, ["covariant"]]]
     },
     "stringName": 30,
     "handles": {
@@ -27,7 +27,9 @@
     "args": [
       ["named", "value", 8, []],
       ["named", "value", 9, []],
-      ["named", "classType", 5, []]
+      ["named", "classType", 5, []],
+      ["named", "iface", 21, [["named", "classType", 5, []]]],
+      ["named", "iface", 21, [["named", "classType", 9, []]]]
     ],
     "locals": [["named", "classType", 5, []], ["integer", "w64", false]],
     "localsInit": true,
@@ -51,10 +53,10 @@
   "instrs": [
     [0, {"prefixes": [], "op": ["ldarg", 2]}],
     [1, {"prefixes": [], "op": ["brfalse", "long", 3]}],
-    [2, {"prefixes": [], "op": ["ldcI4", 0]}],
+    [2, {"prefixes": [], "op": ["ldarg", 4]}],
     [3, {"prefixes": [], "op": ["ldarg", 1]}],
     [4, {"prefixes": [], "op": ["br", "long", 2]}],
-    [5, {"prefixes": [], "op": ["ldcI8", 0]}],
+    [5, {"prefixes": [], "op": ["ldarg", 3]}],
     [6, {"prefixes": [], "op": ["ldarg", 0]}],
     [7, {"prefixes": [], "op": "pop"}],
     [8, {"prefixes": [], "op": "pop"}],

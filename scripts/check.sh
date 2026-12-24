@@ -11,5 +11,5 @@ unset CDPATH
 CODICIL_CHECK_FROM=$PWD
 export CODICIL_CHECK_FROM
 cd "$(dirname "$0")/.."
-scripts/tools.sh Ids Height Follow Case
+scripts/tools.sh Ids Height Rows Follow Case
 exec lake env lean --run Tools/Check.lean "$@"

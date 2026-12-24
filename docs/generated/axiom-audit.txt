@@ -1,11 +1,11 @@
 Codicil audit
 Lean 4.37.1
 
-Declarations checked: 18953 (8150 theorems, compiler-generated ones included).
-Source files scanned: 131.
+Declarations checked: 19304 (8375 theorems, compiler-generated ones included).
+Source files scanned: 136.
 Allowed axioms: [propext, Classical.choice, Quot.sound].
 
-#print axioms, for each of the 1408 theorems written in the source:
+#print axioms, for each of the 1464 theorems written in the source:
 
 'Codicil.Add.crossVerdict' depends on axioms: [propext]
 'Codicil.Add.eachClauseOnce' depends on axioms: [propext]
@@ -1011,12 +1011,61 @@ Allowed axioms: [propext, Classical.choice, Quot.sound].
 'Codicil.Tools.Bases.complete' depends on axioms: [propext, Classical.choice]
 'Codicil.Tools.climb_more' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Codicil.Tools.climb_none' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Codicil.Tools.compare_doesNotHold' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Codicil.Tools.compare_holds' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Codicil.Tools.heightOf_isSome_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Codicil.Tools.heightOf_none' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Codicil.Tools.length_le_of_mem' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Codicil.Tools.mem_of_lookup' does not depend on any axioms
+'Codicil.Tools.mem_row' depends on axioms: [propext, Quot.sound]
+'Codicil.Tools.rows_of_meet' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Codicil.Types.BoxableValue.valueType' depends on axioms: [propext, Classical.choice]
 'Codicil.Types.Certificate.sound' depends on axioms: [propext, Classical.choice]
+'Codicil.Types.Decide.Apart.Examples.left_undecided' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Codicil.Types.Decide.Apart.Examples.settled' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Codicil.Types.Decide.Apart.Examples.settledMore' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Codicil.Types.Decide.Apart.Examples.small_rows' depends on axioms: [propext, Classical.choice]
+'Codicil.Types.Decide.Apart.Examples.verifier_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Codicil.Types.Decide.Apart.NamedUps.base' depends on axioms: [propext, Classical.choice]
+'Codicil.Types.Decide.Apart.NamedUps.constr' depends on axioms: [propext, Classical.choice]
+'Codicil.Types.Decide.Apart.NamedUps.iface' depends on axioms: [propext, Classical.choice]
+'Codicil.Types.Decide.Apart.Needed.array_iff_needs_base' depends on axioms: [propext, Classical.choice]
+'Codicil.Types.Decide.Apart.Needed.array_iff_needs_constr' depends on axioms: [propext, Classical.choice]
+'Codicil.Types.Decide.Apart.Needed.array_iff_needs_constr_null' depends on axioms: [propext, Classical.choice]
+'Codicil.Types.Decide.Apart.Needed.array_iff_needs_iface' depends on axioms: [propext, Classical.choice]
+'Codicil.Types.Decide.Apart.Needed.chain_not_needs_ifaces' depends on axioms: [propext, Classical.choice]
+'Codicil.Types.Decide.Apart.Needed.null_not_needs_base' depends on axioms: [propext, Classical.choice]
+'Codicil.Types.Decide.Apart.Needed.null_not_needs_iface' depends on axioms: [propext, Classical.choice]
+'Codicil.Types.Decide.Apart.Rows.ifaces' depends on axioms: [propext, Classical.choice]
+'Codicil.Types.Decide.Apart.Rows.named' depends on axioms: [propext, Classical.choice]
+'Codicil.Types.Decide.Apart.args_invariant' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Codicil.Types.Decide.Apart.array_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Codicil.Types.Decide.Apart.chain_not' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Codicil.Types.Decide.Apart.elem_trans' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Codicil.Types.Decide.Apart.inert_key' depends on axioms: [propext, Classical.choice]
+'Codicil.Types.Decide.Apart.inert_not' depends on axioms: [propext, Classical.choice]
+'Codicil.Types.Decide.Apart.into_all' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Codicil.Types.Decide.Apart.key_boxed' depends on axioms: [propext, Classical.choice]
+'Codicil.Types.Decide.Apart.key_byref' depends on axioms: [propext, Classical.choice]
+'Codicil.Types.Decide.Apart.key_controlled' depends on axioms: [propext, Classical.choice]
+'Codicil.Types.Decide.Apart.key_fixed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Codicil.Types.Decide.Apart.key_null' depends on axioms: [propext, Classical.choice]
+'Codicil.Types.Decide.Apart.key_verification' depends on axioms: [propext, Classical.choice]
+'Codicil.Types.Decide.Apart.list_not' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Codicil.Types.Decide.Apart.noElem_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Codicil.Types.Decide.Apart.null_not' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Codicil.Types.Decide.Apart.pointer_not' depends on axioms: [propext, Classical.choice]
+'Codicil.Types.Decide.Apart.reduced_cases' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Codicil.Types.Decide.Apart.refutesMore_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Codicil.Types.Decide.Apart.refutes_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Codicil.Types.Decide.Apart.region_all' depends on axioms: [propext, Classical.choice]
+'Codicil.Types.Decide.Apart.sig_array' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Codicil.Types.Decide.Apart.sig_from_plain' depends on axioms: [propext, Classical.choice]
+'Codicil.Types.Decide.Apart.sig_to_integer' depends on axioms: [propext, Classical.choice]
+'Codicil.Types.Decide.Apart.ups_named' depends on axioms: [propext, Classical.choice]
+'Codicil.Types.Decide.Apart.verifierWith_doesNotHold' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Codicil.Types.Decide.Apart.verifierWith_holds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Codicil.Types.Decide.Apart.verifierWith_or' depends on axioms: [propext, Classical.choice]
 'Codicil.Types.Decide.Examples.ladder_judge' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Codicil.Types.Decide.Examples.ladder_not_adequate' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Codicil.Types.Decide.Local.Chain.beyond' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -1208,6 +1257,7 @@ Allowed axioms: [propext, Classical.choice, Quot.sound].
 'Codicil.Types.Decide.Universe.verifierInQ_agrees' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Codicil.Types.Decide.Universe.verifierQ_agrees' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Codicil.Types.Decide.Universe.vt_struct' depends on axioms: [propext, Classical.choice]
+'Codicil.Types.Decide.apartStated_sourced' does not depend on any axioms
 'Codicil.Types.Decide.assignable_doesNotHold' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Codicil.Types.Decide.assignable_holds' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Codicil.Types.Decide.compatible_doesNotHold' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -1223,8 +1273,14 @@ Allowed axioms: [propext, Classical.choice, Quot.sound].
 'Codicil.Types.Decide.location_doesNotHold' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Codicil.Types.Decide.location_holds' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Codicil.Types.Decide.not_holds_of_flatChecked' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Codicil.Types.Decide.verifierApart_doesNotHold' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Codicil.Types.Decide.verifierApart_holds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Codicil.Types.Decide.verifierApart_or' depends on axioms: [propext, Classical.choice]
 'Codicil.Types.Decide.verifierIn_doesNotHold' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Codicil.Types.Decide.verifierIn_holds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Codicil.Types.Decide.verifierMore_doesNotHold' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Codicil.Types.Decide.verifierMore_holds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Codicil.Types.Decide.verifierMore_or' depends on axioms: [propext, Classical.choice]
 'Codicil.Types.Decide.verifier_doesNotHold' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Codicil.Types.Decide.verifier_holds' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Codicil.Types.Height.decreases' depends on axioms: [propext, Classical.choice]
@@ -1416,7 +1472,7 @@ Allowed axioms: [propext, Classical.choice, Quot.sound].
 'Codicil.step_ok_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Codicil.step_total' depends on axioms: [propext, Classical.choice, Quot.sound]
 
-Generated by the Lean compiler and listed in ALLOWED.md (371):
+Generated by the Lean compiler and listed in ALLOWED.md (372):
 
   Codicil.Add.Clause.ctorIdx: constructor index, with a compiled replacement
   Codicil.Add.Clause.ctorIdx._impl: the compiled replacement of a constructor index, unsafe
@@ -1740,6 +1796,7 @@ Generated by the Lean compiler and listed in ALLOWED.md (371):
   Codicil.Types.Certificate.check._unsafe_rec: the compiled copy of a recursive definition, partial
   Codicil.Types.Certificate.ctorIdx: constructor index, with a compiled replacement
   Codicil.Types.Certificate.ctorIdx._impl: the compiled replacement of a constructor index, unsafe
+  Codicil.Types.Decide.Apart.noElem._unsafe_rec: the compiled copy of a recursive definition, partial
   Codicil.Types.Decide.Local.argsWeight._unsafe_rec: the compiled copy of a recursive definition, partial
   Codicil.Types.Decide.Local.run._unsafe_rec: the compiled copy of a recursive definition, partial
   Codicil.Types.Decide.Local.weight._unsafe_rec: the compiled copy of a recursive definition, partial

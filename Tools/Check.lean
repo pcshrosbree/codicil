@@ -218,7 +218,7 @@ def keptJson (k : Kept (Frame Ty Tracked)) : Json :=
     (k.frame pc).map fun f => .arr #[num pc, frameJson f]).toArray
 
 /-- What the solver gave: the answer, and the fields that go with it. -/
-def methodAnswer (x : Input) (visits : Nat) :
+def methodAnswer (x : Run) (visits : Nat) :
     Except (List Nat) (Whole.Solved Tracked Why) → String × List (String × Json)
   | .error addresses =>
     ("rejected", [("why", Json.str "below zero"), ("addresses", .arr (addresses.map num).toArray)])

@@ -598,13 +598,27 @@ has passed, since the rows are finitely many. The case is then an error of the i
   a boxed generic parameter included.
 
 **The test for the merge.** The merge asks whether one type is verifier-assignable-to another. That is a
-comparison of the verification types of the two. The driver answers with the library's procedure for it,
+comparison of the verification types of the two. The driver answers with one of two procedures of the
+library ([`Codicil/Types/Decide/Apart.lean`](../Codicil/Types/Decide/Apart.lean)),
 at the fuel of `--fuel`, and **always under the working choices**, whatever `--reading` says: both the
 verification types and the comparison are those of the working choices. The rules of the instructions decide under the reading that you
 choose. So with another reading the rules and the merge do not read the relation alike, and `note` says
 so in the output.
 
-The procedure does not settle every comparison, and the merge knows only yes and no. The driver must
+Which of the two it is depends on the rows of the case's `program`. The stronger one, `verifierMore`, is
+asked where they meet three conditions:
+
+- every type in `extendsAt` is a class, a delegate or an interface;
+- every type in the lists of `implementsAt` is an interface;
+- no type in the lists of `constraints` is an array or the null type.
+
+Lean has checked the proof that the "no" of this procedure is right for a program with such rows
+([`Tools/Rows.lean`](../Tools/Rows.lean)). Every row counts, whether or not the method uses its type.
+Rows that break a condition are no error of the input. The driver then asks the weaker one,
+`verifierApart`, whose "no" is right for every program. It settles less, so the answer may be `undecided`
+where other rows would give a verdict. The output does not say which of the two was asked.
+
+Neither procedure settles every comparison, and the merge knows only yes and no. The driver must
 not make a "no" of "not settled". So before each arrival at an address where a frame is kept, it asks
 the procedure for each comparison that the merge would make, and for no other. It asks in the order of
 the merge: slot by slot from the top of the stack, first whether the type that arrives is assignable to
@@ -614,9 +628,24 @@ two stacks of different depths, since the merge is computed there too. The check
 at the end, asks in the same way. A comparison that is not settled there is a fault with a `judgment`,
 and the answer is `not finished`.
 
-Many comparisons are not settled at present. Examples are an int32 with an int64, and a class with
-the null type where the null type is the one that is kept. Ten times the default fuel does not settle
-these two. So whether a method is `undecided` can depend on which path reaches the meeting first.
+What is settled, and what is not:
+
+- Both procedures settle an int32 with an int64, two managed pointers, and a class with the null type or
+  with another class, where no class of the pair extends or implements, directly or through others, an
+  interface or a delegate with a covariant or contravariant parameter.
+- Only the stronger one settles such a class with another class or with the null type, an array with a
+  class, two arrays whose
+  element types are settled, and whether the null type is assignable to a type that is not a reference
+  type.
+- Neither settles, where the one is not assignable to the other: two instances of an interface with a
+  covariant parameter, an array with an interface, or a boxed generic parameter that is constrained to
+  an unmanaged pointer type with a type that is no array.
+
+These are examples and not a full list. For the last three no fuel helps. Whether a method is
+`undecided` can depend on which path reaches the meeting first.
+
+The rules of the instructions do not ask these two procedures. They ask the one of section 10, so that
+storing an int32 in an int64 local variable stays `undecided` in a whole method too.
 
 In every run in which no such question stopped the driver, it also runs the library's own solver on
 the same input, and compares the two answers. If they differ, it prints no answer, and the exit code

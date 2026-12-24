@@ -2,6 +2,7 @@ import Lean.Data.Json
 import Codicil
 import Tools.Ids
 import Tools.Height
+import Tools.Rows
 import Tools.Follow
 
 /-!
@@ -326,11 +327,13 @@ def byTy {ν : Type} (what : String) (value : String → Json → Read ν) :
     String → Json → Read (List (Ty × ν)) :=
   table ["type", what] (one ty) value
 
-/-- The program, and the rows of its table of base classes, which `heightOf` needs. -/
+/-- The program; the rows of its table of base classes, which `heightOf` needs; and what the rows of its
+tables show of it (`rowsOf`). -/
 structure ReadProgram where
   program : Program
   bases : List ((Nat × Args) × Ty)
   fromRows : ∀ n a, program.extendsAt n a = bases.lookup (n, a)
+  known : Known program
 
 def program (path : String) (j : Json) : Read ReadProgram := do
   let o ← object [ "objectName", "arrayName", "valueName", "enumName", "listName", "extendsAt"
@@ -342,16 +345,17 @@ def program (path : String) (j : Json) : Read ReadProgram := do
   let interfaces ← o.fieldOr "implementsAt" [] (byTy "interfaces" (list ty))
   let declared ← o.fieldOr "variance" [] (byNat "name" "variances" (list variance))
   let bounds ← o.fieldOr "constraints" [] (byNat "parameter" "types" (list ty))
-  return { program :=
-             { objectName := ← o.field "objectName" nat, arrayName := ← o.field "arrayName" nat
-               valueName := ← o.field "valueName" nat, enumName := ← o.field "enumName" nat
-               listName := ← o.field "listName" nat
-               extendsAt := fun n a => bases.lookup (n, a)
-               implementsAt := fun t => (interfaces.lookup t).getD []
-               variance := fun n => (declared.lookup n).getD []
-               constraints := fun x => (bounds.lookup x).getD [] }
-           bases
-           fromRows := fun _ _ => rfl }
+  let program : Program :=
+    { objectName := ← o.field "objectName" nat, arrayName := ← o.field "arrayName" nat
+      valueName := ← o.field "valueName" nat, enumName := ← o.field "enumName" nat
+      listName := ← o.field "listName" nat
+      extendsAt := fun n a => bases.lookup (n, a)
+      implementsAt := fun t => (interfaces.lookup t).getD []
+      variance := fun n => (declared.lookup n).getD []
+      constraints := fun x => (bounds.lookup x).getD [] }
+  return { program, bases
+           fromRows := fun _ _ => rfl
+           known := rowsOf program bases interfaces bounds (fun _ _ => rfl) (fun _ => rfl) fun _ => rfl }
 
 /-! ## What a token names -/
 
@@ -429,12 +433,13 @@ def code (path : String) (j : Json) : Read Exceptions.Code := do
   let o ← object ["starts", "size"] path j
   return { starts := ← o.field "starts" (list nat), size := ← o.field "size" nat }
 
-/-- The method, the rows of the two tables that have no default where a rule reads them, and those of
-the table of base classes. -/
+/-- The method, the rows of the two tables that have no default where a rule reads them, those of the
+table of base classes, and what the rows of the program show of it. -/
 structure ReadMethod where
   method : Method
   bases : List ((Nat × Args) × Ty)
   fromRows : ∀ n a, method.program.extendsAt n a = bases.lookup (n, a)
+  known : Known method.program
   nextRows : List (Nat × Nat)
   invokeRows : List (Nat × Newobj.Signature)
 
@@ -486,7 +491,7 @@ def method (reading : Types.Reading) (whole : Bool) (path : String) (j : Json) :
       calleeOf := fun t => calleeOf.lookup t
       stringLiteral := fun t => (stringLiteral.lookup t).getD false
       names := fun t => (names.lookup t).getD false }
-  return ⟨m, P.bases, P.fromRows, nextOf, invokeOf⟩
+  return ⟨m, P.bases, P.fromRows, P.known, nextOf, invokeOf⟩
 
 /-! ## The facts -/
 
@@ -650,7 +655,7 @@ the slice is reported as such only in a case that is otherwise well written. -/
 def instruction (reading : Types.Reading) (j : Json) : Read Case := do
   let o ← object ["kind", "about", "method", "facts", "pc", "instr", "state"] "" j
   let _ ← o.fieldOr "about" "" string
-  let ⟨M, _, _, nextRows, invokeRows⟩ ← o.field "method" (method reading false)
+  let ⟨M, _, _, _, nextRows, invokeRows⟩ ← o.field "method" (method reading false)
   let F ← o.field "facts" facts
   let pc ← o.field "pc" nat
   let s ← o.field "state" state
@@ -690,18 +695,19 @@ def instrOrName (path : String) (j : Json) : Read (Except String Instr) := do
 /-- A case that is a whole method, with the length of its list of instruction starts. -/
 structure MethodCase where
   starts : Nat
-  /-- The inputs of `Codicil.Method.Joined.solve`, but for the number of visits; or the address and
-  the name of the first instruction that is outside the slice. -/
-  input : Except (Nat × String) Method.Joined.Input
+  /-- The inputs of `Codicil.Method.Joined.solve`, but for the number of visits, with what is known of the
+  program; or the address and the name of the first instruction that is outside the slice. -/
+  input : Except (Nat × String) Run
 
 /-- A case that is a whole method. The driver makes two fields of the input: the measure along the
-base classes (`heightOf`), and the test for the merge (`workingTest`). An instruction outside the
+base classes (`heightOf`), and the test for the merge (`workingTest`), which depends on what the rows of
+the program show (`rowsOf`). Rows that show nothing are no error. An instruction outside the
 slice is reported as such only in a case that is otherwise well written. -/
 def wholeMethod (reading : Types.Reading) (fuel : Nat) (j : Json) : Read MethodCase := do
   let o ← object [ "kind", "about", "method", "instrs", "declared", "maxStack", "standing"
                  , "implementsInterface", "inTypeInitializer", "inInstanceConstructor" ] "" j
   let _ ← o.fieldOr "about" "" string
-  let ⟨M, bases, fromRows, nextRows, _⟩ ← o.field "method" (method reading true)
+  let ⟨M, bases, fromRows, known, nextRows, _⟩ ← o.field "method" (method reading true)
   let D ← o.field "declared" declared
   let maxStack ← o.field "maxStack" nat
   let standings ← o.fieldOr "standing" [] (byNat "token" "standing" standing)
@@ -725,11 +731,11 @@ def wholeMethod (reading : Types.Reading) (fuel : Nat) (j : Json) : Read MethodC
       implementsInterface := fun pc => (implementsInterface.lookup pc).getD false
       inTypeInitializer := fun pc => (inTypeInitializer.lookup pc).getD false
       inInstanceConstructor := fun pc => (inInstanceConstructor.lookup pc).getD false
-      fuel, height, test := workingTest M.program fuel }
+      fuel, height, test := workingTest known fuel }
   let outside := rows.findSome? fun
     | (pc, .error name) => some (pc, name)
     | _ => none
-  return ⟨M.code.starts.length, match outside with | some i => .error i | none => .ok input⟩
+  return ⟨M.code.starts.length, match outside with | some i => .error i | none => .ok ⟨input, known, rfl⟩⟩
 
 /-- A case of either kind. -/
 inductive AnyCase where

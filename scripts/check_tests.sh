@@ -11,7 +11,7 @@
 set -eu
 unset CDPATH
 cd "$(dirname "$0")/.."
-scripts/tools.sh Ids Height Follow Case
+scripts/tools.sh Ids Height Rows Follow Case
 tests=tests/check
 mkdir -p .lake
 work=$(mktemp -d "$PWD/.lake/check_tests.XXXXXX")

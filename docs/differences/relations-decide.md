@@ -8,7 +8,9 @@
 > the other gives up. The library keeps both and adds one combined answer, which can
 > still be "undecided". Neither procedure is complete for every program. Neither author
 > found a condition that the standard puts on a program's declarations and that would
-> make one complete. There is no question for the maintainer.
+> make one complete. There is no question for the maintainer. Tests that the lead added
+> later, which show more pairs of types not to be related, have a section of their own
+> below; they are not the work of the two authors.
 
 This page records how the lead compared and reconciled the two drafts of the batch
 `relations-decide` (step 4 of the project), by the procedure in
@@ -136,6 +138,45 @@ verifier-assignable-to takes a decision of it as an input, and a decision is a p
 a refutation: it has no third answer. So whoever supplies the decision from `decide` can
 meet `undecided` on types that are not named, such as these two, and must then find the
 decision another way or leave the instruction unsettled.
+
+## Added after the reconciliation: tests that show two types not to be related
+
+Two further procedures for verifier-assignable-to are in
+[`Codicil/Types/Decide/Apart.lean`](../../Codicil/Types/Decide/Apart.lean). The lead added
+them after the batch. **They are not the work of the two authors**, and neither author
+saw them. They read no passage of the standard: each of their tests is a theorem about
+the relations as the shared definitions state them. `decide` and the two authors'
+procedures are as they were.
+
+Both take the steps of `decide`. Between its two searches they ask tests that show that
+a judgment does not hold. The tests rest on one theorem (`Apart.region_all`): a set of
+types that no rule of the relations leaves has everything that its members are related
+to. So a set that has the first type, lacks the second and is left by no rule shows that
+the two are not related.
+
+- `verifierApart` asks three tests that need nothing of the program. Its answers `holds`
+  and `doesNotHold` are proved right for every program and fuel. It answers
+  `doesNotHold` for `int32` and `int64`.
+- `verifierMore` asks three more. Its answer `holds` is proved right for every program.
+  Its answer `doesNotHold` is proved right for a program whose tables meet three
+  conditions (`Apart.Rows`): every type that a class or delegate extends is a class,
+  delegate or interface type; every type that a type implements is an interface type;
+  and no constraint of a generic parameter is an array or the null type. A program is
+  given by functions, so the procedure cannot see whether it meets them; one who knows
+  the tables can show it. For each condition the module proves an example: a program
+  that breaks it, and a judgment that holds there and that a test would refute. These
+  are conditions that the three tests use. Whether the standard asks them of a program
+  is not said.
+
+Each of the two answers what `verifier` answers, or `doesNotHold` where `verifier`
+answers otherwise (`verifierApart_or`, `verifierMore_or`). For a program that meets the
+conditions, that can only be where `verifier` answers `undecided`. Neither is complete.
+[`Codicil/Types/Decide/Apart/Examples.lean`](../../Codicil/Types/Decide/Apart/Examples.lean)
+has pairs that both leave `undecided`: two instances of an interface with a covariant
+parameter, and an array with an interface.
+
+The command-line driver asks these two for the merge where the paths of a method meet
+([`docs/driver.md`](../driver.md), section 13).
 
 ## What the batch found about the standard
 

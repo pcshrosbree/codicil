@@ -2,6 +2,7 @@ import Codicil.Instr
 import Codicil.Exceptions.Flow
 import Codicil.Types.Laws
 import Codicil.Types.Decide
+import Codicil.Types.Decide.Apart
 import Codicil.Method.Orders
 import Codicil.Method.Flow
 import Codicil.Method.Marks
@@ -1300,6 +1301,7 @@ def definitionParts : List (List Definition) :=
   , Types.mergeStated.map Stated.toDefinition
   , Types.lawsStated.map Stated.toDefinition
   , Types.Decide.decideStated.map Stated.toDefinition
+  , Types.Decide.apartStated.map Stated.toDefinition
   , Exceptions.tableStated.map Stated.toDefinition
   , Exceptions.regionsStated.map Stated.toDefinition
   , Exceptions.wellFormedStated.map Stated.toDefinition
@@ -1327,7 +1329,7 @@ theorem definition_findings_listed :
   refine all_flatten_of definitionParts _ fun part h => ?_
   simp only [definitionParts, List.mem_cons, List.not_mem_nil, or_false] at h
   rcases h with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-    | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> decide
+    | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> decide
 
 /-- What kind of thing cites the sources. -/
 inductive CitingKind where
@@ -1490,7 +1492,10 @@ def typeAugmentNotes : List (List AugmentNote) :=
       , "Codicil.Types.Decide.Universe.GoalsClose"
       , "Codicil.Types.Decide.Universe.UpsFlat"
       , "Codicil.Types.Decide.Local.Adequate"
-      , "Codicil.Types.Decide.Local.conclusive" ]
+      , "Codicil.Types.Decide.Local.conclusive"
+      , "Codicil.Types.Decide.verifierApart"
+      , "Codicil.Types.Decide.Apart.region_all"
+      , "Codicil.Types.Decide.Apart.Rows" ]
   , notesFor 955
       "The text under this heading changes item iv of the list on determining a type \
         from a signature: only whether a calling convention is managed or unmanaged is \
@@ -1539,7 +1544,10 @@ def typeAugmentNotes : List (List AugmentNote) :=
       , "Codicil.Types.Decide.Universe.GoalsClose"
       , "Codicil.Types.Decide.Universe.UpsFlat"
       , "Codicil.Types.Decide.Local.Adequate"
-      , "Codicil.Types.Decide.Local.conclusive" ]
+      , "Codicil.Types.Decide.Local.conclusive"
+      , "Codicil.Types.Decide.verifierApart"
+      , "Codicil.Types.Decide.Apart.region_all"
+      , "Codicil.Types.Decide.Apart.Rows" ]
   , notesFor 1019
       "The text under this heading changes only the section from which the byref \
         constraint is referenced, in the list on determining a type from a signature. It \
@@ -1585,7 +1593,10 @@ def typeAugmentNotes : List (List AugmentNote) :=
       , "Codicil.Types.Decide.Universe.GoalsClose"
       , "Codicil.Types.Decide.Universe.UpsFlat"
       , "Codicil.Types.Decide.Local.Adequate"
-      , "Codicil.Types.Decide.Local.conclusive" ]
+      , "Codicil.Types.Decide.Local.conclusive"
+      , "Codicil.Types.Decide.verifierApart"
+      , "Codicil.Types.Decide.Apart.region_all"
+      , "Codicil.Types.Decide.Apart.Rows" ]
   , notesFor 1022
       "The text under this heading adds that an unmanaged pointer type cannot point to a \
         managed pointer. It does not bear on which types are value types or object types."
@@ -1998,7 +2009,7 @@ theorem rule_names_distinct :
 /-- No two shared definitions share a name. Checked part by part and pair by pair. -/
 theorem definition_names_distinct :
     distinctParts (definitionParts.map fun part => part.map fun d => d.citing.name) = true := by
-  decide
+  decide +kernel
 
 /-- No two of the things that cite the sources share a name, so a note names one. Checked
 part by part and pair by pair (`distinct_flatten`). -/
@@ -2021,7 +2032,7 @@ theorem definitions_overlook_nothing (part : List Definition) (h : part ∈ defi
     (part.all fun d => d.citing.overlooked.isEmpty) = true := by
   simp only [definitionParts, List.mem_cons, List.not_mem_nil, or_false] at h
   rcases h with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-    | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> decide
+    | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> decide
 
 /-- **No amendment is overlooked.** Where the augments document touches a section
 that a family, a group of shared clauses, a judgment on a whole method or a shared
@@ -2122,6 +2133,6 @@ theorem augment_places_known :
     all_goals decide
   · simp only [definitionParts, List.mem_cons, List.not_mem_nil, or_false] at h
     rcases h with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-      | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> decide
+      | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> decide
 
 end Codicil

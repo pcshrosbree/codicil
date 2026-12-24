@@ -1,6 +1,6 @@
 {
   "kind": "method",
-  "about": "The same reading, and an int32* meets an int64. The comparison that is not settled is one of verification types.",
+  "about": "The reading unmanagedAsOwnType, and a class that implements an interface with a covariant parameter meets an int32*. Class 7 extends an array, so that the comparison is not settled. It is one of verification types.",
   "method": {
     "program": {
       "objectName": 0,
@@ -14,9 +14,11 @@
         [3, [], ["named", "classType", 2, []]],
         [5, [], ["named", "classType", 6, []]],
         [6, [], ["named", "classType", 0, []]],
+        [7, [], ["array", ["general", 1], ["integer", "w32", false]]],
         [9, [], ["named", "classType", 0, []]]
       ],
-      "variance": [[4, ["invariant"]]]
+      "variance": [[4, ["invariant"]], [21, ["covariant"]]],
+      "implementsAt": [[["named", "classType", 9, []], [["named", "iface", 21, [["named", "classType", 5, []]]]]]]
     },
     "stringName": 30,
     "handles": {
@@ -25,8 +27,8 @@
       "field": ["named", "value", 22, []]
     },
     "args": [
-      ["integer", "w64", false],
       ["unmanaged", ["integer", "w32", false]],
+      ["named", "classType", 9, []],
       ["named", "classType", 5, []]
     ],
     "locals": [["named", "classType", 5, []], ["integer", "w64", false]],

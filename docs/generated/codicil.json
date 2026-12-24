@@ -920,6 +920,18 @@
      "line": 892,
      "by": "Codicil.Types.Decide.Local.conclusive"},
     {"reason":
+     "The text under this heading adds a relation, covariant-return-compatible-with, that governs the overriding of methods. It changes no rule of the relations of §I.8.7.1, and no definition under `Codicil/Types/` uses the new relation, which the library does not define.",
+     "line": 892,
+     "by": "Codicil.Types.Decide.verifierApart"},
+    {"reason":
+     "The text under this heading adds a relation, covariant-return-compatible-with, that governs the overriding of methods. It changes no rule of the relations of §I.8.7.1, and no definition under `Codicil/Types/` uses the new relation, which the library does not define.",
+     "line": 892,
+     "by": "Codicil.Types.Decide.Apart.region_all"},
+    {"reason":
+     "The text under this heading adds a relation, covariant-return-compatible-with, that governs the overriding of methods. It changes no rule of the relations of §I.8.7.1, and no definition under `Codicil/Types/` uses the new relation, which the library does not define.",
+     "line": 892,
+     "by": "Codicil.Types.Decide.Apart.Rows"},
+    {"reason":
      "The text under this heading changes which part of a calling convention belongs to a function pointer type, which the library's relations take into account (finding F-044). It does not change the definitions of §I.8.7 that are cited here, nor what is said there of void and of literal fields.",
      "line": 955,
      "by": "ldflda"},
@@ -987,6 +999,18 @@
      "The text under this heading changes item iv of the list on determining a type from a signature: only whether a calling convention is managed or unmanaged is part of a function pointer type. The model of method signature types (`Codicil.Types.Ty`) and the rules of compatible-with (`Codicil.Types.Compatible`, finding F-044) cite it. This definition takes method signature types as that model gives them, and the text changes nothing else that §I.8.7 defines.",
      "line": 955,
      "by": "Codicil.Types.Decide.Local.conclusive"},
+    {"reason":
+     "The text under this heading changes item iv of the list on determining a type from a signature: only whether a calling convention is managed or unmanaged is part of a function pointer type. The model of method signature types (`Codicil.Types.Ty`) and the rules of compatible-with (`Codicil.Types.Compatible`, finding F-044) cite it. This definition takes method signature types as that model gives them, and the text changes nothing else that §I.8.7 defines.",
+     "line": 955,
+     "by": "Codicil.Types.Decide.verifierApart"},
+    {"reason":
+     "The text under this heading changes item iv of the list on determining a type from a signature: only whether a calling convention is managed or unmanaged is part of a function pointer type. The model of method signature types (`Codicil.Types.Ty`) and the rules of compatible-with (`Codicil.Types.Compatible`, finding F-044) cite it. This definition takes method signature types as that model gives them, and the text changes nothing else that §I.8.7 defines.",
+     "line": 955,
+     "by": "Codicil.Types.Decide.Apart.region_all"},
+    {"reason":
+     "The text under this heading changes item iv of the list on determining a type from a signature: only whether a calling convention is managed or unmanaged is part of a function pointer type. The model of method signature types (`Codicil.Types.Ty`) and the rules of compatible-with (`Codicil.Types.Compatible`, finding F-044) cite it. This definition takes method signature types as that model gives them, and the text changes nothing else that §I.8.7 defines.",
+     "line": 955,
+     "by": "Codicil.Types.Decide.Apart.Rows"},
     {"reason":
      "The text under this heading changes only the section from which the byref constraint is referenced. It does not change the definitions of §I.8.7 that are cited here, nor what is said there of void and of literal fields.",
      "line": 1019,
@@ -1058,7 +1082,19 @@
     {"reason":
      "The text under this heading changes only the section from which the byref constraint is referenced, in the list on determining a type from a signature. It changes no definition of §I.8.7.",
      "line": 1019,
-     "by": "Codicil.Types.Decide.Local.conclusive"}],
+     "by": "Codicil.Types.Decide.Local.conclusive"},
+    {"reason":
+     "The text under this heading changes only the section from which the byref constraint is referenced, in the list on determining a type from a signature. It changes no definition of §I.8.7.",
+     "line": 1019,
+     "by": "Codicil.Types.Decide.verifierApart"},
+    {"reason":
+     "The text under this heading changes only the section from which the byref constraint is referenced, in the list on determining a type from a signature. It changes no definition of §I.8.7.",
+     "line": 1019,
+     "by": "Codicil.Types.Decide.Apart.region_all"},
+    {"reason":
+     "The text under this heading changes only the section from which the byref constraint is referenced, in the list on determining a type from a signature. It changes no definition of §I.8.7.",
+     "line": 1019,
+     "by": "Codicil.Types.Decide.Apart.Rows"}],
    "id": "I.8.7.1",
    "citedBy":
    ["ldflda",
@@ -1079,7 +1115,10 @@
     "Codicil.Types.Decide.Universe.GoalsClose",
     "Codicil.Types.Decide.Universe.UpsFlat",
     "Codicil.Types.Decide.Local.Adequate",
-    "Codicil.Types.Decide.Local.conclusive"],
+    "Codicil.Types.Decide.Local.conclusive",
+    "Codicil.Types.Decide.verifierApart",
+    "Codicil.Types.Decide.Apart.region_all",
+    "Codicil.Types.Decide.Apart.Rows"],
    "augments": [892, 955, 1019]},
   {"notes":
    [{"reason":
@@ -1135,6 +1174,18 @@
      "line": 955,
      "by": "Codicil.Types.Decide.Local.conclusive"},
     {"reason":
+     "The text under this heading changes item iv of the list on determining a type from a signature: only whether a calling convention is managed or unmanaged is part of a function pointer type. The model of method signature types (`Codicil.Types.Ty`) and the rules of compatible-with (`Codicil.Types.Compatible`, finding F-044) cite it. This definition takes method signature types as that model gives them, and the text changes nothing else that §I.8.7 defines.",
+     "line": 955,
+     "by": "Codicil.Types.Decide.verifierApart"},
+    {"reason":
+     "The text under this heading changes item iv of the list on determining a type from a signature: only whether a calling convention is managed or unmanaged is part of a function pointer type. The model of method signature types (`Codicil.Types.Ty`) and the rules of compatible-with (`Codicil.Types.Compatible`, finding F-044) cite it. This definition takes method signature types as that model gives them, and the text changes nothing else that §I.8.7 defines.",
+     "line": 955,
+     "by": "Codicil.Types.Decide.Apart.region_all"},
+    {"reason":
+     "The text under this heading changes item iv of the list on determining a type from a signature: only whether a calling convention is managed or unmanaged is part of a function pointer type. The model of method signature types (`Codicil.Types.Ty`) and the rules of compatible-with (`Codicil.Types.Compatible`, finding F-044) cite it. This definition takes method signature types as that model gives them, and the text changes nothing else that §I.8.7 defines.",
+     "line": 955,
+     "by": "Codicil.Types.Decide.Apart.Rows"},
+    {"reason":
      "The text under this heading changes only the section from which the byref constraint is referenced. It does not change the relations of §I.8.7.2 and §I.8.7.3, which are what is cited here.",
      "line": 1019,
      "by": "callvirt"},
@@ -1185,7 +1236,19 @@
     {"reason":
      "The text under this heading changes only the section from which the byref constraint is referenced, in the list on determining a type from a signature. It changes no definition of §I.8.7.",
      "line": 1019,
-     "by": "Codicil.Types.Decide.Local.conclusive"}],
+     "by": "Codicil.Types.Decide.Local.conclusive"},
+    {"reason":
+     "The text under this heading changes only the section from which the byref constraint is referenced, in the list on determining a type from a signature. It changes no definition of §I.8.7.",
+     "line": 1019,
+     "by": "Codicil.Types.Decide.verifierApart"},
+    {"reason":
+     "The text under this heading changes only the section from which the byref constraint is referenced, in the list on determining a type from a signature. It changes no definition of §I.8.7.",
+     "line": 1019,
+     "by": "Codicil.Types.Decide.Apart.region_all"},
+    {"reason":
+     "The text under this heading changes only the section from which the byref constraint is referenced, in the list on determining a type from a signature. It changes no definition of §I.8.7.",
+     "line": 1019,
+     "by": "Codicil.Types.Decide.Apart.Rows"}],
    "id": "I.8.7.2",
    "citedBy":
    ["callvirt",
@@ -1200,7 +1263,10 @@
     "Codicil.Types.Decide.Local.answer",
     "Codicil.Types.Decide.Local.test",
     "Codicil.Types.Decide.Universe.UpsFlat",
-    "Codicil.Types.Decide.Local.conclusive"],
+    "Codicil.Types.Decide.Local.conclusive",
+    "Codicil.Types.Decide.verifierApart",
+    "Codicil.Types.Decide.Apart.region_all",
+    "Codicil.Types.Decide.Apart.Rows"],
    "augments": [955, 1019]},
   {"notes":
    [{"reason":
@@ -1291,6 +1357,18 @@
      "The text under this heading changes item iv of the list on determining a type from a signature: only whether a calling convention is managed or unmanaged is part of a function pointer type. The model of method signature types (`Codicil.Types.Ty`) and the rules of compatible-with (`Codicil.Types.Compatible`, finding F-044) cite it. This definition takes method signature types as that model gives them, and the text changes nothing else that §I.8.7 defines.",
      "line": 955,
      "by": "Codicil.Types.Decide.Local.conclusive"},
+    {"reason":
+     "The text under this heading changes item iv of the list on determining a type from a signature: only whether a calling convention is managed or unmanaged is part of a function pointer type. The model of method signature types (`Codicil.Types.Ty`) and the rules of compatible-with (`Codicil.Types.Compatible`, finding F-044) cite it. This definition takes method signature types as that model gives them, and the text changes nothing else that §I.8.7 defines.",
+     "line": 955,
+     "by": "Codicil.Types.Decide.verifierApart"},
+    {"reason":
+     "The text under this heading changes item iv of the list on determining a type from a signature: only whether a calling convention is managed or unmanaged is part of a function pointer type. The model of method signature types (`Codicil.Types.Ty`) and the rules of compatible-with (`Codicil.Types.Compatible`, finding F-044) cite it. This definition takes method signature types as that model gives them, and the text changes nothing else that §I.8.7 defines.",
+     "line": 955,
+     "by": "Codicil.Types.Decide.Apart.region_all"},
+    {"reason":
+     "The text under this heading changes item iv of the list on determining a type from a signature: only whether a calling convention is managed or unmanaged is part of a function pointer type. The model of method signature types (`Codicil.Types.Ty`) and the rules of compatible-with (`Codicil.Types.Compatible`, finding F-044) cite it. This definition takes method signature types as that model gives them, and the text changes nothing else that §I.8.7 defines.",
+     "line": 955,
+     "by": "Codicil.Types.Decide.Apart.Rows"},
     {"reason":
      "The text under this heading changes item iv of the list on determining a type from a signature: only whether a calling convention is managed or unmanaged is part of a function pointer type. The model of method signature types (`Codicil.Types.Ty`) and the rules of compatible-with (`Codicil.Types.Compatible`, finding F-044) cite it. This definition takes method signature types as that model gives them, and the text changes nothing else that §I.8.7 defines.",
      "line": 955,
@@ -1386,6 +1464,18 @@
     {"reason":
      "The text under this heading changes only the section from which the byref constraint is referenced, in the list on determining a type from a signature. It changes no definition of §I.8.7.",
      "line": 1019,
+     "by": "Codicil.Types.Decide.verifierApart"},
+    {"reason":
+     "The text under this heading changes only the section from which the byref constraint is referenced, in the list on determining a type from a signature. It changes no definition of §I.8.7.",
+     "line": 1019,
+     "by": "Codicil.Types.Decide.Apart.region_all"},
+    {"reason":
+     "The text under this heading changes only the section from which the byref constraint is referenced, in the list on determining a type from a signature. It changes no definition of §I.8.7.",
+     "line": 1019,
+     "by": "Codicil.Types.Decide.Apart.Rows"},
+    {"reason":
+     "The text under this heading changes only the section from which the byref constraint is referenced, in the list on determining a type from a signature. It changes no definition of §I.8.7.",
+     "line": 1019,
      "by": "Codicil.Method.merge_int32_native"}],
    "id": "I.8.7.3",
    "citedBy":
@@ -1411,6 +1501,9 @@
     "Codicil.Types.Decide.Universe.UpsFlat",
     "Codicil.Types.Decide.Local.Adequate",
     "Codicil.Types.Decide.Local.conclusive",
+    "Codicil.Types.Decide.verifierApart",
+    "Codicil.Types.Decide.Apart.region_all",
+    "Codicil.Types.Decide.Apart.Rows",
     "Codicil.Method.merge_int32_native"],
    "augments": [955, 1019]},
   {"notes": [], "id": "I.8.8", "citedBy": ["ldflda", "ldsfld", "stfld"], "augments": []},
@@ -2799,6 +2892,9 @@
     "Codicil.Types.Decide.Universe.GoalsClose",
     "Codicil.Types.Decide.Local.Adequate",
     "Codicil.Types.Decide.Local.conclusive",
+    "Codicil.Types.Decide.verifierApart",
+    "Codicil.Types.Decide.Apart.region_all",
+    "Codicil.Types.Decide.Apart.Rows",
     "Codicil.Method.verifier_line",
     "Codicil.Method.merge_self"],
    "augments": []},
@@ -17866,6 +17962,127 @@
    "file": "Codicil/Types/Decide/Local/Conditions.lean",
    "defines":
    "a condition on one judgment that can be checked by evaluation, under which the search from the goal is right both ways. The standard does not ask it",
+   "cites":
+   [{"section": "I.8.7.1",
+     "locator": "rules 1-9 and the definitions after them",
+     "kind": "standard",
+     "cite": "§I.8.7.1, rules 1-9 and the definitions after them"},
+    {"section": "I.8.7.2",
+     "locator": "rules 1-2",
+     "kind": "standard",
+     "cite": "§I.8.7.2, rules 1-2"},
+    {"section": "I.8.7.3",
+     "locator": "rules 1-5",
+     "kind": "standard",
+     "cite": "§I.8.7.3, rules 1-5"},
+    {"section": "III.1.8.1.2.3",
+     "locator": "rules 1-9",
+     "kind": "standard",
+     "cite": "§III.1.8.1.2.3, rules 1-9"}]},
+  {"writtenBy": "joined",
+   "others":
+   ["Codicil.Types.Decide.verifierApart_holds",
+    "Codicil.Types.Decide.verifierApart_doesNotHold",
+    "Codicil.Types.Decide.verifierApart_or",
+    "Codicil.Types.Decide.verifierMore",
+    "Codicil.Types.Decide.verifierMore_holds",
+    "Codicil.Types.Decide.verifierMore_doesNotHold",
+    "Codicil.Types.Decide.verifierMore_or",
+    "Codicil.Types.Decide.Apart.verifierWith",
+    "Codicil.Types.Decide.Apart.refutes",
+    "Codicil.Types.Decide.Apart.refutesMore"],
+   "onFail": null,
+   "leftOut":
+   "Neither decides every judgment. The answer undecided says nothing about the judgment, which may hold.",
+   "lean":
+   "/-- Is the first type verifier-assignable-to the second, under the working choices? As `verifier`, with the\nthree tests that need nothing of the program. -/\ndef verifierApart (p : Program) (fuel : Nat) (q r : Ty) : Outcome :=\n  Apart.verifierWith (Apart.refutes p fuel) p fuel q r\n\n/-- **Soundness of `holds`**, for every program and fuel. -/\ntheorem verifierApart_holds (h : verifierApart p fuel q r = .holds) : Verifier p q r\n  -- proved in the file\n\n/-- **Soundness of `doesNotHold`**, for every program and fuel. -/\ntheorem verifierApart_doesNotHold (h : verifierApart p fuel q r = .doesNotHold) : ¬ Verifier p q r\n  -- proved in the file\n\n/-- It answers what `verifier` answers, or \"no\". -/\ntheorem verifierApart_or :\n    verifierApart p fuel q r = verifier p fuel q r ∨ verifierApart p fuel q r = .doesNotHold\n  -- proved in the file\n\n/-- The same with all six tests. **Its \"no\" is right only for a program that meets `Apart.Rows`**\n(`verifierMore_doesNotHold`): the function cannot see whether the program does. -/\ndef verifierMore (p : Program) (fuel : Nat) (q r : Ty) : Outcome :=\n  Apart.verifierWith (Apart.refutesMore p fuel) p fuel q r\n\n/-- **Soundness of `holds`**, for every program and fuel. The conditions of `Apart.Rows` are not needed. -/\ntheorem verifierMore_holds (h : verifierMore p fuel q r = .holds) : Verifier p q r\n  -- proved in the file\n\n/-- **Soundness of `doesNotHold`**, for every fuel and every program that meets `Apart.Rows`. -/\ntheorem verifierMore_doesNotHold (hr : Apart.Rows p) (h : verifierMore p fuel q r = .doesNotHold) :\n    ¬ Verifier p q r\n  -- proved in the file\n\n/-- It answers what `verifier` answers, or \"no\". -/\ntheorem verifierMore_or :\n    verifierMore p fuel q r = verifier p fuel q r ∨ verifierMore p fuel q r = .doesNotHold\n  -- proved in the file\n\n/-- The steps that `decide` takes for the judgment that `verifier` asks, with `test` asked where the search\nfrom the goal does not know. -/\ndef verifierWith (test : Ty → Ty → Bool) (p : Program) (fuel : Nat) (q r : Ty) : Outcome :=\n  let t := verificationIn .working q\n  let u := verificationIn .working r\n  match Local.answer p .working (.ver t u) with\n  | some true => .holds\n  | some false => .doesNotHold\n  | none =>\n    if test t u = true then .doesNotHold else\n      match Universe.judge p .working fuel (.ver t u) with\n      | .holds => .holds\n      | .noDerivation =>\n        if flatChecked p .working fuel (.ver t u) = true then .doesNotHold else .undecided\n      | .outOfFuel | .noUniverse => .undecided\n\n/-- Does one of the tests that need nothing of the program show that `t` is not verifier-assignable-to\n`u`? Both are verification types. The list for `list_not` is found by adding what is `above` its types\nuntil nothing new comes, in as many rounds as the fuel allows. -/\ndef refutes (p : Program) (fuel : Nat) (t u : Ty) : Bool :=\n  (inert t && key .working t != key .working u) ||\n  (isPointer t && !pointerRelated t u) ||\n  (closeBy (above p) fuel [t]).any fun L =>\n    Decidable.decide (t ∈ L) && Decidable.decide (u ∉ L) && closedList p L\n\n/-- Does any of the six tests show it? -/\ndef refutesMore (p : Program) (fuel : Nat) (t u : Ty) : Bool :=\n  refutes p fuel t u || chainRefutes p fuel t u || nullRefutes t u || arrayRefutes p fuel t u",
+   "id": "Codicil.Types.Decide.verifierApart",
+   "findings": ["F-011", "F-038", "F-030", "F-032"],
+   "file": "Codicil/Types/Decide/Apart.lean",
+   "defines":
+   "two procedures for verifier-assignable-to under the working choices, which take the steps of the combined answer with tests that say no. The no of the first is right for every program, that of the second for a program that meets Apart.Rows. Neither reads a new passage of the sources",
+   "cites":
+   [{"section": "I.8.7.1",
+     "locator": "rules 1-9 and the definitions after them",
+     "kind": "standard",
+     "cite": "§I.8.7.1, rules 1-9 and the definitions after them"},
+    {"section": "I.8.7.2",
+     "locator": "rules 1-2",
+     "kind": "standard",
+     "cite": "§I.8.7.2, rules 1-2"},
+    {"section": "I.8.7.3",
+     "locator": "rules 1-5",
+     "kind": "standard",
+     "cite": "§I.8.7.3, rules 1-5"},
+    {"section": "III.1.8.1.2.3",
+     "locator": "rules 1-9",
+     "kind": "standard",
+     "cite": "§III.1.8.1.2.3, rules 1-9"}]},
+  {"writtenBy": "joined",
+   "others":
+   ["Codicil.Types.Decide.Apart.inert_not",
+    "Codicil.Types.Decide.Apart.inert",
+    "Codicil.Types.Decide.Apart.list_not",
+    "Codicil.Types.Decide.Apart.closedList",
+    "Codicil.Types.Decide.Apart.fixed",
+    "Codicil.Types.Decide.Apart.above",
+    "Codicil.Types.Decide.Apart.pointer_not",
+    "Codicil.Types.Decide.Apart.isPointer",
+    "Codicil.Types.Decide.Apart.pointerRelated"],
+   "onFail": null,
+   "leftOut": null,
+   "lean":
+   "/-- **A set of types that no rule leaves has everything that its members are related to**, for every\nprogram and reading, and for compatible-with on signature types and on location types, method-signature\ncompatible-with, assignable-to and verifier-assignable-to alike.\n\nThe set is `reg`. Each hypothesis says that the set is not left in one way:\n\n* `hkey`: by the representation of a type. `Universe.key` gives two types the same class exactly when\n  rule 1, 3 or 4 of assignable-to relates them, and a type the class of its verification type;\n* `hup`: from a reference type to its direct base class or to an interface that it implements;\n* `hvar`: between two instances of an interface or delegate type whose arguments agree under the\n  declared variances;\n* `harr` and `hlist`: from an array to an array, and from a vector to the interface `IList`;\n* `hmeth`: between method signature types with one calling convention;\n* `hctl`: from a managed pointer of either kind to a controlled-mutability one;\n* `hbox`: from a boxed type to the types that rules 6 to 8 of verifier-assignable-to give for it;\n* `hnull`: from the null type to a reference type.\n\n`region_closed` (`Codicil/Types/Laws.lean`) is the case of a set of named types under the working\nreading. Such a set meets all of these but `hup` and `hvar` without more; the example below derives it.\nIt keeps the proof that it has. -/\ntheorem region_all (p : Program) (rd : Reading) (reg : Ty → Prop)\n    (hkey : ∀ t u, key rd t = key rd u → reg t → reg u)\n    (hup : ∀ t u, reference t = true → (directBase p t = some u ∨ u ∈ interfaces p t) → reg t → reg u)\n    (hvar : ∀ k n a b, (k = .iface ∨ k = .delegate) → Holds p rd (.args (p.variance n) a b) →\n      reg (.named k n a) → reg (.named k n b))\n    (harr : ∀ s z v w, (s = .vector ∧ z = .vector ∨ Rule6Shapes rd s z) → Holds p rd (.elem v w) →\n      reg (.array s v) → reg (.array z w))\n    (hlist : ∀ v w, Holds p rd (.elem v w) → reg (.array .vector v) →\n      reg (.named .iface p.listName (.cons w .nil)))\n    (hmeth : ∀ c i j a b t u, reg (.method c i a t) → reg (.method c j b u))\n    (hctl : ∀ v w, verificationIn rd (.byref v) = verificationIn rd (.byref w) →\n      (reg (.byref v) ∨ reg (.controlled v)) → reg (.controlled w))\n    (hbox : ∀ v u, u ∈ boxedTargets p (.boxed v) → reg (.boxed v) → reg u)\n    (hnull : ∀ u, reference u = true → reg .null → reg u)\n    {f : Fact} (h : Holds p rd f) :\n    match f with\n    | .sig a b | .method a b | .loc a b | .assign a b | .ver a b => reg a → reg b\n    | _ => True\n  -- proved in the file\n\n/-- **An inert type is related only to the types of its own class.** So an int32 is not\nverifier-assignable-to an int64, nor to any reference type. It needs nothing of the program, and holds\nunder every reading. -/\ntheorem inert_not {t u : Ty} (ht : inert t = true) (hk : key rd t ≠ key rd u) :\n    ¬ Holds p rd (.ver t u)\n  -- proved in the file\n\n/-- Is the type one that no rule leads from, but for its representation? So are the numeric types, the\nvalue types, the unmanaged pointer types and the generic parameters, among others. The reference types,\nthe method signature types, the boxed types, the null type and the managed pointers are not. -/\ndef inert : Ty → Bool\n  | .named k _ _ => k == .value\n  | .array .. | .method .. | .boxed _ | .null | .byref _ | .controlled _ => false\n  | _ => true\n\n/-- **A type of a closed list is related only to types of the list.** So a class is not\nverifier-assignable-to the null type, or to a class that is not among its base classes, where neither it\nnor what it extends and implements is an interface or delegate type with variance. It needs nothing of the\nprogram, and holds under every reading: the condition is on the list, which is finite, and can be\ncomputed. -/\ntheorem list_not {L : List Ty} (hc : closedList p L = true) {t u : Ty} (ht : t ∈ L) (hu : u ∉ L) :\n    ¬ Holds p rd (.ver t u)\n  -- proved in the file\n\n/-- Has the list, for each of its types, all the types `above` it, and are all of its types `fixed`? -/\ndef closedList (p : Program) (L : List Ty) : Bool :=\n  L.all (fixed p) && L.all fun t => (above p t).all fun u => decide (u ∈ L)\n\n/-- May the type stand in a list of `list_not`? A boxed type may, and a named type, but for an interface\nor delegate type with a parameter that is declared covariant or contravariant: rule 8 of compatible-with\ncan lead from such a type to other instances of it, which are not declared anywhere. -/\ndef fixed (p : Program) : Ty → Bool\n  | .named k n _ => !(k == .iface || k == .delegate) || (p.variance n).all (· == .invariant)\n  | .boxed _ => true\n  | _ => false\n\n/-- The types that one rule gives for a type from the tables of the program: its direct base class and\nits interfaces, and for a boxed type also what rules 6 to 8 of verifier-assignable-to give. -/\ndef above (p : Program) (t : Ty) : List Ty := nextTypes p t ++ boxedTargets p t\n\n/-- **A managed pointer is related only to managed pointers, as `pointerRelated` says.** So int32& is not\nverifier-assignable-to int64&, nor to a class. It needs nothing of the program. It is proved under the\nworking reading only. -/\ntheorem pointer_not {t u : Ty} (ht : isPointer t = true) (hu : pointerRelated t u = false) :\n    ¬ Holds p .working (.ver t u)\n  -- proved in the file\n\n/-- Is the type a managed pointer, ordinary or controlled-mutability? -/\ndef isPointer : Ty → Bool\n  | .byref _ | .controlled _ => true\n  | _ => false\n\n/-- Is a managed pointer related to the other type? It is where the two point to types with the same\nverification type, and the first is not a controlled-mutability pointer with the second an ordinary\none. -/\ndef pointerRelated : Ty → Ty → Bool\n  | .byref v, .byref w | .byref v, .controlled w | .controlled v, .controlled w =>\n    verification (.byref v) == verification (.byref w)\n  | _, _ => false",
+   "id": "Codicil.Types.Decide.Apart.region_all",
+   "findings": ["F-011", "F-038", "F-032"],
+   "file": "Codicil/Types/Decide/Apart/Closure.lean",
+   "defines":
+   "a set of types that no rule leaves has everything that its members are related to, for every program and reading; and three tests that rest on it and show, for every program, that a type is not verifier-assignable-to another: from a type that only its representation relates to another, and from a type of a finite list that is closed under what its types extend, implement and are constrained to, under every reading; and from a managed pointer, under the working choices",
+   "cites":
+   [{"section": "I.8.7.1",
+     "locator": "rules 1-9 and the definitions after them",
+     "kind": "standard",
+     "cite": "§I.8.7.1, rules 1-9 and the definitions after them"},
+    {"section": "I.8.7.2",
+     "locator": "rules 1-2",
+     "kind": "standard",
+     "cite": "§I.8.7.2, rules 1-2"},
+    {"section": "I.8.7.3",
+     "locator": "rules 1-5",
+     "kind": "standard",
+     "cite": "§I.8.7.3, rules 1-5"},
+    {"section": "III.1.8.1.2.3",
+     "locator": "rules 1-9",
+     "kind": "standard",
+     "cite": "§III.1.8.1.2.3, rules 1-9"}]},
+  {"writtenBy": "joined",
+   "others":
+   ["Codicil.Types.Decide.Apart.NamedUps",
+    "Codicil.Types.Decide.Apart.InterfacesOnly",
+    "Codicil.Types.Decide.Apart.refNamed",
+    "Codicil.Types.Decide.Apart.isIface",
+    "Codicil.Types.Decide.Apart.isArray",
+    "Codicil.Types.Decide.Apart.chain_not",
+    "Codicil.Types.Decide.Apart.closedChain",
+    "Codicil.Types.Decide.Apart.null_not",
+    "Codicil.Types.Decide.Apart.array_iff",
+    "Codicil.Types.Decide.Apart.elem_trans",
+    "Codicil.Types.Decide.Apart.Needed.null_not_needs_base",
+    "Codicil.Types.Decide.Apart.Needed.null_not_needs_iface",
+    "Codicil.Types.Decide.Apart.Needed.array_iff_needs_base",
+    "Codicil.Types.Decide.Apart.Needed.array_iff_needs_iface",
+    "Codicil.Types.Decide.Apart.Needed.array_iff_needs_constr",
+    "Codicil.Types.Decide.Apart.Needed.array_iff_needs_constr_null",
+    "Codicil.Types.Decide.Apart.Needed.chain_not_needs_ifaces"],
+   "onFail": null,
+   "leftOut": null,
+   "lean":
+   "/-- The conditions on the tables of a program that `chain_not`, `null_not` and `array_iff` use. Only one\nwho knows the tables can show them of a program. -/\nstructure Rows (p : Program) : Prop where\n  /-- For `null_not` and `array_iff`. -/\n  named : NamedUps p\n  /-- For `chain_not`. -/\n  ifaces : InterfacesOnly p\n\n/-- What the tables of the program give is named: every type in the table of base classes, and every one\nin the table of interfaces, is a class, delegate or interface type, and no constraint of a generic\nparameter is an array or the null type. It is a condition on the program that is given, as\n`InterfacesOnly` is: `Program` holds functions and not checked declarations, so it does not say this. -/\nstructure NamedUps (p : Program) : Prop where\n  /-- What a class or delegate extends is a class, delegate or interface type. -/\n  base : ∀ n a u, p.extendsAt n a = some u → refNamed u = true\n  /-- What a type implements is a class, delegate or interface type. -/\n  iface : ∀ t u, u ∈ p.implementsAt t → refNamed u = true\n  /-- What constrains a generic parameter is neither an array nor the null type. -/\n  constr : ∀ n u, u ∈ p.constraints n → isArray u = false ∧ u ≠ .null\n\n/-- Every type in the table of interfaces is an interface type. It is a condition on the program that is\ngiven: `Program` holds functions and not checked declarations, so it does not say this. -/\ndef InterfacesOnly (p : Program) : Prop := ∀ t u, u ∈ p.implementsAt t → isIface u = true\n\n/-- Is the type a class, delegate or interface type? -/\ndef refNamed : Ty → Bool\n  | .named k _ _ => k != .value\n  | _ => false\n\n/-- Is the type an interface type? -/\ndef isIface : Ty → Bool\n  | .named .iface .. => true\n  | _ => false\n\n/-- Is the type an array? -/\ndef isArray : Ty → Bool\n  | .array .. => true\n  | _ => false\n\n/-- **A type is related to no type outside its chain of base classes but interfaces and arrays.** So a\nclass that implements an interface with variance, which `list_not` does not cover, is not\nverifier-assignable-to an unrelated class, and an array is not either. It needs `InterfacesOnly`, and\nholds under every reading. -/\ntheorem chain_not (hi : InterfacesOnly p) {arr : Bool} {L : List Ty} (hc : closedChain p arr L = true)\n    {t u : Ty} (ht : t ∈ L ∨ arr = true ∧ isArray t = true)\n    (hu : u ∉ L) (hu1 : isIface u = false) (hu2 : isArray u = false) : ¬ Holds p rd (.ver t u)\n  -- proved in the file\n\n/-- As `closedList`, but that only base classes, and what is given for a boxed type, have to stay in the\nlist, and interfaces may be anything. The list has System.Object, which every interface leads to, and, if\nthe first type is an array (`arr`), System.Array. -/\ndef closedChain (p : Program) (arr : Bool) (L : List Ty) : Bool :=\n  L.all (fun t => fixed p t || isIface t) && Decidable.decide (.named .classType p.objectName .nil ∈ L) &&\n  (!arr || Decidable.decide (.named .classType p.arrayName .nil ∈ L)) &&\n  L.all fun t => ((directBase p t).toList ++ boxedTargets p t).all fun u => isIface u || Decidable.decide (u ∈ L)\n\n/-- **The null type is related only to itself and to reference types.** So it is not\nverifier-assignable-to an int32, to a managed pointer or to a boxed type. It needs `NamedUps`, and holds\nunder every reading. -/\ntheorem null_not (hp : NamedUps p) {u : Ty} (h1 : u ≠ .null) (h2 : reference u = false) :\n    ¬ Holds p rd (.ver .null u)\n  -- proved in the file\n\n/-- **What is related to an array**: the null type, and an array of the same shape whose element type is\narray-element-compatible-with that of the first. So a class is not verifier-assignable-to an array, and\nof two arrays the question goes down to their element types. It needs `NamedUps`, and is proved under the\nworking reading only. -/\ntheorem array_iff (hp : NamedUps p) {t w : Ty} {z : ArrayShape} :\n    Holds p .working (.ver t (.array z w)) ↔\n      t = .null ∨ ∃ v, t = .array z v ∧ Holds p .working (.elem v w)\n  -- proved in the file\n\n/-- Array-element-compatible-with is transitive, where the tables give no other than named types. No rule\nof the relation says so. -/\ntheorem elem_trans (hp : NamedUps p) {t v u : Ty} (h1 : Holds p rd (.elem t v))\n    (h2 : Holds p rd (.elem v u)) : Holds p rd (.elem t u)\n  -- proved in the file\n\n/-- `null_not` needs the first part of `NamedUps`: where a class extends an int32, the null type is\nverifier-assignable-to an int32, through the class. -/\ntheorem null_not_needs_base : ¬ NamedUps (extending i32) ∧ Verifier (extending i32) .null i32\n  -- proved in the file\n\n/-- `null_not` needs the second part: the same, where the class implements an int32. -/\ntheorem null_not_needs_iface : ¬ NamedUps (implementing i32) ∧ Verifier (implementing i32) .null i32\n  -- proved in the file\n\n/-- `array_iff` needs the first part of `NamedUps`: where a class extends an array, the class is\nverifier-assignable-to the array, and is neither the null type nor an array. -/\ntheorem array_iff_needs_base : ¬ NamedUps (extending i32s) ∧ Verifier (extending i32s) five i32s\n  -- proved in the file\n\n/-- `array_iff` needs the second part: the same, where the class implements an array. -/\ntheorem array_iff_needs_iface :\n    ¬ NamedUps (implementing i32s) ∧ Verifier (implementing i32s) five i32s\n  -- proved in the file\n\n/-- `array_iff` needs the third part, for an array: where an array constrains a generic parameter, the\nboxed parameter is verifier-assignable-to the array. -/\ntheorem array_iff_needs_constr :\n    ¬ NamedUps (constraining i32s) ∧ Verifier (constraining i32s) (.boxed (.param 0)) i32s\n  -- proved in the file\n\n/-- And for the null type: where it constrains a generic parameter, the boxed parameter is\nverifier-assignable-to it, and through it to every array. -/\ntheorem array_iff_needs_constr_null :\n    ¬ NamedUps (constraining .null) ∧ Verifier (constraining .null) (.boxed (.param 0)) i32s\n  -- proved in the file\n\n/-- `chain_not` needs `InterfacesOnly`: where class 5 implements class 6, it is verifier-assignable-to\nclass 6, which is not among its base classes. -/\ntheorem chain_not_needs_ifaces :\n    ¬ InterfacesOnly (implementing six) ∧ Verifier (implementing six) five six\n  -- proved in the file",
+   "id": "Codicil.Types.Decide.Apart.Rows",
+   "findings": ["F-038", "F-030"],
+   "file": "Codicil/Types/Decide/Apart/Rows.lean",
+   "defines":
+   "conditions on what kind of type the tables of a program give for a base class, an interface and a constraint, and three tests that use them: from a class or an array to a type that is neither an interface nor an array, and from the null type, under every reading; and, under the working choices, what is verifier-assignable-to an array. For each condition a program that breaks it has a relation that a test would refute. Whether the standard asks the conditions is not said",
    "cites":
    [{"section": "I.8.7.1",
      "locator": "rules 1-9 and the definitions after them",

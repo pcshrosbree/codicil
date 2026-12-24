@@ -213,7 +213,7 @@ method-dup 31 method-dup.json
 method-stloc 31 method-stloc.json
 method-later-call 30 method-later-call.json
 method-constructs-again 30 method-constructs-again.json
-method-one-path 32 method-one-path.json
+method-one-path 30 method-one-path.json
 method-one-path-null-last 30 method-one-path-null-last.json
 method-on-argument0 30 method-on-argument0.json
 method-on-argument1 31 method-on-argument1.json
@@ -242,26 +242,42 @@ method-constrained-call-default 31 method-constrained-call-default.json
 method-standing-default 31 method-standing-default.json
 method-value-type 30 method-value-type.json
 method-no-instruction 31 method-no-instruction.json
+method-merge-numbers 31 method-merge-numbers.json
 method-undecided-arrival 32 method-undecided-arrival.json
 method-undecided-arrival-top-first 32 method-undecided-arrival-top-first.json
 method-undecided-arrival-below 32 method-undecided-arrival-below.json
+method-undecided-arrival-other-way 32 method-undecided-arrival-other-way.json
+method-undecided-array-interface 32 method-undecided-array-interface.json
+method-merge-numbers-twice 31 method-merge-numbers-twice.json
+method-merge-numbers-below 31 method-merge-numbers-below.json
 method-merge-fails-above 31 method-merge-fails-above.json
 method-merge-classes 30 method-merge-classes.json
-method-undecided-arrival-other-way 32 method-undecided-arrival-other-way.json
+method-merge-classes-longer-chain 30 method-merge-classes-longer-chain.json
 method-merge-subclass 30 method-merge-subclass.json
 method-merge-superclass 30 method-merge-superclass.json
 method-visited-twice 30 method-visited-twice.json
 method-visited-twice-one-visit-short 33 method-visited-twice.json --visits 8
 method-merge-null 30 method-merge-null.json
-method-merge-to-null 32 method-merge-to-null.json
-method-merge-reading 32 method-merge-reading.json
-method-merge-reading-vectors 32 method-merge-reading.json --reading vectorsInRule6
+method-merge-to-null 30 method-merge-to-null.json
+method-merge-null-number 31 method-merge-null-number.json
+method-merge-array-class 30 method-merge-array-class.json
+method-merge-arrays 30 method-merge-arrays.json
+method-rows-base 32 method-rows-base.json
+method-rows-interface 32 method-rows-interface.json
+method-rows-constraint-array 32 method-rows-constraint-array.json
+method-rows-constraint-null 32 method-rows-constraint-null.json
+method-rows-numbers 31 method-rows-numbers.json
+method-rows-holds 30 method-rows-holds.json
+method-merge-reading 30 method-merge-reading.json
+method-merge-reading-vectors 30 method-merge-reading.json --reading vectorsInRule6
 method-rule-reading 32 method-rule-reading.json
 method-rule-reading-vectors 30 method-rule-reading.json --reading vectorsInRule6
 method-another-depth 31 method-another-depth.json
+method-another-depth-numbers 31 method-another-depth-numbers.json
 method-another-depth-undecided 32 method-another-depth-undecided.json
 method-checker-faults 33 method-checker-faults.json
 method-merge-verification-type 30 method-merge-verification-type.json --reading unmanagedAsOwnType
+method-merge-verification-type-numbers 31 method-merge-verification-type-numbers.json --reading unmanagedAsOwnType
 method-undecided-verification-type 32 method-undecided-verification-type.json --reading unmanagedAsOwnType
 method-merge-boxed-parameter 31 method-merge-boxed-parameter.json --reading unmanagedAsOwnType
 method-undecided-boxed-parameter 32 method-undecided-boxed-parameter.json --reading unmanagedAsOwnType

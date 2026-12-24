@@ -36,6 +36,10 @@ import Codicil.Types.Decide.Local.Conditions
 import Codicil.Types.Decide.Local.Agreement
 import Codicil.Types.Decide.Local.Examples
 import Codicil.Types.Decide
+import Codicil.Types.Decide.Apart.Closure
+import Codicil.Types.Decide.Apart.Rows
+import Codicil.Types.Decide.Apart
+import Codicil.Types.Decide.Apart.Examples
 import Codicil.Groups.Prefixes
 import Codicil.Families.LdindFindings
 import Codicil.Families.LdlocFindings
