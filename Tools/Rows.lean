@@ -4,11 +4,11 @@ import Tools.Height
 /-!
 # What the rows of a program's tables show of it, and which procedure to ask
 
-The library has two procedures for verifier-assignable-to that say "no" more often than
-`Codicil.Types.Decide.verifier` (`Codicil/Types/Decide/Apart.lean`). The "no" of the stronger one,
-`verifierMore`, is right for a program that meets the conditions `Rows`. A program holds functions, so
-the conditions cannot be computed from it. Where its functions are given by tables with finitely many
-rows, they can be checked row by row.
+The library has two procedures for verifier-assignable-to (`Codicil/Types/Decide/Apart.lean`).
+`verifierApart` is `Codicil.Types.Decide.verifier`, which the rules of the instructions rest on.
+`verifierMore` answers `doesNotHold` more often, and that answer is right for a program that meets the
+conditions `Rows`. A program holds functions, so the conditions cannot be computed from it. Where its
+functions are given by tables with finitely many rows, they can be checked row by row.
 
 * `rowsOf` checks the rows, and gives the proof that the program meets `Rows`, or nothing.
 * `compare` asks `verifierMore` where there is such a proof, and `verifierApart`, whose "no" needs

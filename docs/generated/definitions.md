@@ -2753,9 +2753,9 @@ theorem region_closed (p : Program) (reg : Ty → Prop)
 
 #### `Types.Decide.decide`
 
-**With.** `Types.Decide.Outcome`, `Types.Decide.decide_holds`, `Types.Decide.decide_doesNotHold`, `Types.Decide.decide_of_answer`, `Types.Decide.decide_of_judge`, `Types.Decide.decide_of_answer_false`, `Types.Decide.decide_complete_of_adequate`, `Types.Decide.decide_complete_of_universe`, `Types.Decide.compatible`, `Types.Decide.location`, `Types.Decide.assignable`, `Types.Decide.verifierIn`, `Types.Decide.verifier`, `Types.Decide.flatChecked`, `Types.Decide.not_holds_of_flatChecked`.
+**With.** `Types.Decide.Outcome`, `Types.Decide.decide_holds`, `Types.Decide.decide_doesNotHold`, `Types.Decide.decide_of_answer`, `Types.Decide.decide_of_judge`, `Types.Decide.decide_of_answer_false`, `Types.Decide.decide_complete_of_adequate`, `Types.Decide.decide_complete_of_universe`, `Types.Decide.decide_other`, `Types.Decide.decide_or`, `Types.Decide.decideWithout`, `Types.Decide.compatible`, `Types.Decide.location`, `Types.Decide.assignable`, `Types.Decide.verifierIn`, `Types.Decide.verifier`, `Types.Decide.flatChecked`, `Types.Decide.not_holds_of_flatChecked`.
 
-**Defines.** the combined answer to whether a judgment of the relations holds: holds, does not hold, or undecided. It asks the two procedures below, and its answers are proved from their theorems.
+**Defines.** the combined answer to whether a judgment of the relations holds: holds, does not hold, or undecided. It asks the two procedures below. For verifier-assignable-to it also asks, between the two, three tests that were added after the two drafts were joined and that show that a judgment does not hold; they have a record of their own. Its answers are proved from the theorems of the procedures and of the tests.
 
 **Written from.**
 
@@ -2772,13 +2772,19 @@ theorem region_closed (p : Program) (reg : Ty → Prop)
 
 ```lean
 /-- Does the judgment hold? The search from the goal is asked first. Where it does not know,
-the search of a universe is asked, with the fuel given. Its answer `holds` is used, and its
-answer `noDerivation` where the universe is checked to suffice. -/
+the tests of `Apart.refutesIn` are asked: they are for verifier-assignable-to, and say
+`doesNotHold` or nothing. Where none refutes, the search of a universe is asked. Its answer
+`holds` is used, and its answer `noDerivation` where the universe is checked to suffice. The
+fuel is for the search of a universe and for the list that one of the tests computes.
+
+The two searches are the two authors' drafts. The tests were added later, and are not their
+work. They come before the search of a universe because they cost much less. -/
 def decide (p : Program) (rd : Reading) (fuel : Nat) (f : Fact) : Outcome :=
   match Local.answer p rd f with
   | some true => .holds
   | some false => .doesNotHold
   | none =>
+    if Apart.refutesIn p rd fuel f = true then .doesNotHold else
     match Universe.judge p rd fuel f with
     | .holds => .holds
     | .noDerivation => if flatChecked p rd fuel f = true then .doesNotHold else .undecided
@@ -2790,7 +2796,7 @@ inductive Outcome where
   | holds
   /-- The judgment does not hold. -/
   | doesNotHold
-  /-- Neither procedure settled the judgment. It may hold and it may not. -/
+  /-- Neither procedure settled the judgment, and nor did a test. It may hold and it may not. -/
   | undecided
   deriving DecidableEq, Repr
 
@@ -2828,6 +2834,31 @@ theorem decide_complete_of_universe (closes : Universe.UniverseCloses p rd f)
     (suff : Universe.Suffices p rd f) (h : Holds p rd f) :
     ∃ n, ∀ m, n ≤ m → decide p rd m f = .holds
   -- proved in the file
+
+/-- **For every judgment that is not one of verifier-assignable-to, `decide` is what it was
+without the tests**, for every program, reading and fuel. -/
+theorem decide_other (h : ∀ t u, f ≠ .ver t u) :
+    decide p rd fuel f = decideWithout p rd fuel f
+  -- proved in the file
+
+/-- **All that the tests change is `undecided`, and they change it to `doesNotHold` only**, for
+every program, reading, fuel and judgment. -/
+theorem decide_or : decide p rd fuel f = decideWithout p rd fuel f ∨
+    decideWithout p rd fuel f = .undecided ∧ decide p rd fuel f = .doesNotHold
+  -- proved in the file
+
+/-- `decide` without the tests: the combined answer as it was when the two drafts were joined.
+It is kept so that what the tests add can be stated (`decide_or`, `decide_other`), and nothing
+is decided with it. -/
+def decideWithout (p : Program) (rd : Reading) (fuel : Nat) (f : Fact) : Outcome :=
+  match Local.answer p rd f with
+  | some true => .holds
+  | some false => .doesNotHold
+  | none =>
+    match Universe.judge p rd fuel f with
+    | .holds => .holds
+    | .noDerivation => if flatChecked p rd fuel f = true then .doesNotHold else .undecided
+    | .outOfFuel | .noUniverse => .undecided
 
 /-- Compatible-with on signature types (§I.8.7.1), under the working choices. -/
 def compatible (p : Program) (fuel : Nat) (t u : Ty) : Outcome :=
@@ -3416,9 +3447,9 @@ theorem local_iff (h : conclusive p r f = true) :
 
 #### `Types.Decide.verifierApart`
 
-**With.** `Types.Decide.verifierApart_holds`, `Types.Decide.verifierApart_doesNotHold`, `Types.Decide.verifierApart_or`, `Types.Decide.verifierMore`, `Types.Decide.verifierMore_holds`, `Types.Decide.verifierMore_doesNotHold`, `Types.Decide.verifierMore_or`, `Types.Decide.Apart.verifierWith`, `Types.Decide.Apart.refutes`, `Types.Decide.Apart.refutesMore`.
+**With.** `Types.Decide.verifierApart_holds`, `Types.Decide.verifierApart_doesNotHold`, `Types.Decide.verifierApart_or`, `Types.Decide.verifierApart_eq`, `Types.Decide.verifierMore`, `Types.Decide.verifierMore_holds`, `Types.Decide.verifierMore_doesNotHold`, `Types.Decide.verifierMore_or`, `Types.Decide.Apart.verifierWith`, `Types.Decide.Apart.refutesIn`, `Types.Decide.Apart.refutesIn_sound`, `Types.Decide.Apart.refutes`, `Types.Decide.Apart.refutesMore`.
 
-**Defines.** two procedures for verifier-assignable-to under the working choices, which take the steps of the combined answer with tests that say no. The no of the first is right for every program, that of the second for a program that meets Apart.Rows. Neither reads a new passage of the sources.
+**Defines.** two procedures for verifier-assignable-to under the working choices, which take the steps of the combined answer with tests that say no, and the tests as functions. The first asks the three tests that the combined answer asks, and is equal to it; its no is right for every program. The second asks three more, and its no is right for a program that meets Apart.Rows. Neither reads a new passage of the sources.
 
 **Written from.**
 
@@ -3434,8 +3465,9 @@ theorem local_iff (h : conclusive p r f = true) :
 **Written by.** One author, joining the two drafts. The reader who reconciled the two blind authors' drafts wrote this definition to put together what the drafts state. It adds no reading of the sources: what it states is proved from the drafts. It is not the product of two independent readings.
 
 ```lean
-/-- Is the first type verifier-assignable-to the second, under the working choices? As `verifier`, with the
-three tests that need nothing of the program. -/
+/-- Is the first type verifier-assignable-to the second, under the working choices? It asks the three tests
+that need nothing of the program. **It is `verifier`** (`verifierApart_eq`), which did not ask them when this was
+written. -/
 def verifierApart (p : Program) (fuel : Nat) (q r : Ty) : Outcome :=
   Apart.verifierWith (Apart.refutes p fuel) p fuel q r
 
@@ -3447,12 +3479,16 @@ theorem verifierApart_holds (h : verifierApart p fuel q r = .holds) : Verifier p
 theorem verifierApart_doesNotHold (h : verifierApart p fuel q r = .doesNotHold) : ¬ Verifier p q r
   -- proved in the file
 
-/-- It answers what `verifier` answers, or `doesNotHold`. -/
+/-- It answers what `verifier` answers, or `doesNotHold`. The first always holds (`verifierApart_eq`). -/
 theorem verifierApart_or :
     verifierApart p fuel q r = verifier p fuel q r ∨ verifierApart p fuel q r = .doesNotHold
   -- proved in the file
 
-/-- The same with all six tests. **Its answer `doesNotHold` is proved right for a program that meets `Apart.Rows`**
+/-- It is `verifier`, for every program, fuel and pair of types. -/
+theorem verifierApart_eq : verifierApart p fuel q r = verifier p fuel q r
+  -- proved in the file
+
+/-- The same steps with all six tests. **Its answer `doesNotHold` is proved right for a program that meets `Apart.Rows`**
 (`verifierMore_doesNotHold`), and can be wrong for another: the function cannot see whether the program
 does. -/
 def verifierMore (p : Program) (fuel : Nat) (q r : Ty) : Outcome :=
@@ -3472,8 +3508,8 @@ theorem verifierMore_or :
     verifierMore p fuel q r = verifier p fuel q r ∨ verifierMore p fuel q r = .doesNotHold
   -- proved in the file
 
-/-- The steps that `decide` takes for the judgment that `verifier` asks, with `test` asked where the search
-from the goal does not know. -/
+/-- The steps that `decide` takes for the judgment that `verifier` asks, with `test` in the place of its own
+tests. -/
 def verifierWith (test : Ty → Ty → Bool) (p : Program) (fuel : Nat) (q r : Ty) : Outcome :=
   let t := verificationIn .working q
   let u := verificationIn .working r
@@ -3488,14 +3524,23 @@ def verifierWith (test : Ty → Ty → Bool) (p : Program) (fuel : Nat) (q r : T
         if flatChecked p .working fuel (.ver t u) = true then .doesNotHold else .undecided
       | .outOfFuel | .noUniverse => .undecided
 
-/-- Does one of the tests that need nothing of the program show that `t` is not verifier-assignable-to
-`u`? Both are verification types. The list for `list_not` is found by adding what is `above` its types
-until nothing new comes, in as many rounds as the fuel allows. -/
-def refutes (p : Program) (fuel : Nat) (t u : Ty) : Bool :=
-  (inert t && key .working t != key .working u) ||
-  (isPointer t && !pointerRelated t u) ||
-  (closeBy (above p) fuel [t]).any fun L =>
-    Decidable.decide (t ∈ L) && Decidable.decide (u ∉ L) && closedList p L
+/-- Does one of the tests that need nothing of the program show that the judgment does not hold? The list
+for `list_not` is found by adding what is `above` its types until nothing new comes, in as many rounds as
+the fuel allows. -/
+def refutesIn (p : Program) (rd : Reading) (fuel : Nat) : Fact → Bool
+  | .ver t u =>
+    (inert t && key rd t != key rd u) ||
+    (rd == .working && isPointer t && !pointerRelated t u) ||
+    (closeBy (above p) fuel [t]).any fun L =>
+      Decidable.decide (t ∈ L) && Decidable.decide (u ∉ L) && closedList p L
+  | _ => false
+
+/-- **Where a test refutes, the judgment does not hold**, for every program, reading, fuel and judgment. -/
+theorem refutesIn_sound {f : Fact} (h : refutesIn p rd fuel f = true) : ¬ Holds p rd f
+  -- proved in the file
+
+/-- The same for the relation of the working choices. Both types are verification types. -/
+def refutes (p : Program) (fuel : Nat) (t u : Ty) : Bool := refutesIn p .working fuel (.ver t u)
 
 /-- Does any of the six tests show it? -/
 def refutesMore (p : Program) (fuel : Nat) (t u : Ty) : Bool :=

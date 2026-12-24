@@ -1,7 +1,7 @@
 {
   "answer": "undecided",
   "where": {"at": "instruction", "address": 1},
-  "judgment": ["ver", ["integer", "w32", false], ["integer", "w64", false]],
+  "judgment": ["ver", ["array", ["general", 1], ["integer", "w32", false]], ["named", "iface", 7, []]],
   "kind": "method",
   "reading": "working",
   "fuel": 40,

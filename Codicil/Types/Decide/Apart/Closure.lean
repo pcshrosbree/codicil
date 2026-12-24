@@ -16,7 +16,8 @@ nothing of the program:
 * `list_not`: from a type whose declared supertypes are a finite list that is found;
 * `pointer_not`: from a managed pointer, under the working reading.
 
-`Codicil/Types/Decide/Apart/Rows.lean` has three more, which need conditions on the program.
+`Codicil/Types/Decide/Apart/Tests.lean` joins the three, and the combined answer of `Codicil/Types/Decide.lean`
+asks them. `Codicil/Types/Decide/Apart/Rows.lean` has three more, which need conditions on the program.
 
 A test that does not succeed says nothing: the two types may be related and may not.
 -/

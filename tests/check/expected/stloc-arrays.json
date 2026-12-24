@@ -1,0 +1,10 @@
+{
+  "answer": "undecided",
+  "judgment": ["ver",
+   ["array", ["general", 1], ["integer", "w32", false]],
+   ["array", ["general", 1], ["integer", "w64", false]]],
+  "kind": "instruction",
+  "reading": "working",
+  "fuel": 40,
+  "commit": "COMMIT"
+}

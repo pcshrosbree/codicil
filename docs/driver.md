@@ -74,11 +74,13 @@ full.
   `unmanagedAsOwnType`. The default is `working`, the project's working choices.
 - `--fuel N` bounds a search for the answer to a comparison of types. `N` is a natural number, and
   the default is 40, the fuel of the library's examples of `stepWith`. The library compares types
-  in two steps ([`Codicil/Types/Decide.lean`](../Codicil/Types/Decide.lean)). The first uses no
-  fuel. Only where it does not know is the second asked: it collects the types that can play a
-  part, and then searches among them. The fuel bounds the number of rounds of the collection and the
-  depth of the search. 0 is allowed. The second step then settles nothing, and what the first
-  does not settle is `undecided`.
+  in three steps ([`Codicil/Types/Decide.lean`](../Codicil/Types/Decide.lean)), and asks each only
+  where the one before does not know. The first is a search that uses no fuel. The second is for
+  verifier-assignable-to only: three tests, each of which can show that the relation does not hold.
+  One of them collects the types that the first type leads to, and the fuel bounds the number of
+  rounds. The third collects the types that can play a part, and then searches among them. The fuel
+  bounds the number of rounds of the collection and the depth of the search. 0 is allowed. The third
+  step and that one test then settle nothing.
 - `--visits N` bounds the following of a whole method, and is an error of use for an instruction:
   section 13.
 
@@ -401,8 +403,21 @@ before the conditions of the rule are tested, in a fixed order, and the search s
 that it cannot settle. It can ask for a comparison even where another condition already settles the
 verdict. So the answer can be `undecided` for an instruction that the rules would reject for another
 reason.
-Storing an int32 in an int64 local variable is `undecided` at present, although the library has a
-proof that the rule rejects it: the procedure is not complete.
+
+Storing an int32 in an int64 local variable is `unverifiable`: the procedure shows that an int32 is not
+verifier-assignable-to an int64. It shows the same, under every reading, for any two numeric types that are
+not related, and for a class and a type that its rows do not lead to (section 13 gives the limits of that).
+For two managed pointers, such as an int32& and an int64&, it shows this under the reading `working`
+only. The procedure is not complete. These stay `undecided` for verifier-assignable-to, whatever the
+fuel:
+
+- two instances of an interface with a covariant parameter, where the argument of the first is not
+  compatible with that of the second;
+- an array and an interface that no rule relates to it;
+- two arrays that are not related. In a whole method the merge can settle these, and the rules of the
+  instructions cannot (section 13).
+
+These are examples and not a full list.
 
 **Under another reading** the verdict, the failed clauses and the successors are those of that
 reading. The driver does not run the case again under the working reading, and does not say whether
@@ -615,7 +630,8 @@ asked where they meet three conditions:
 Lean has checked the proof that the "no" of this procedure is right for a program with such rows
 ([`Tools/Rows.lean`](../Tools/Rows.lean)). Every row counts, whether or not the method uses its type.
 Rows that break a condition are no error of the input. The driver then asks the weaker one,
-`verifierApart`, whose "no" is right for every program. It settles less, so the answer may be `undecided`
+`verifierApart`, whose "no" is right for every program. It is the procedure that the rules of the
+instructions ask (section 10), under the working choices. It settles less, so the answer may be `undecided`
 where other rows would give a verdict. The output does not say which of the two was asked.
 
 Neither procedure settles every comparison, and the merge knows only yes and no. The driver must
@@ -654,8 +670,11 @@ These are examples and not a full list. More fuel does not help with the pairs o
 tests do not apply to them, and the search of a universe never answers "no" for this relation. Whether a
 method is `undecided` can depend on which path reaches the meeting first.
 
-The rules of the instructions do not ask these two procedures. They ask the one of section 10, so that
-storing an int32 in an int64 local variable stays `undecided` in a whole method too.
+The rules of the instructions ask the weaker procedure, whatever the rows are, and under the reading that you
+choose. So storing an int32 in an int64 local variable is refused in a whole method too, and the method is
+`rejected`. What only the stronger one shows stays `undecided` in a rule: storing an array of int32 in a
+local variable that is an array of int64 is an example, although the merge of the two is settled. Under a
+reading other than `working` the rules do not ask the test for managed pointers.
 
 In every run in which no such question stopped the driver, it also runs the library's own solver on
 the same input, and compares the two answers. If they differ, it prints no answer, and the exit code

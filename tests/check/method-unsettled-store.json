@@ -1,6 +1,6 @@
 {
   "kind": "method",
-  "about": "Codicil/Method/Joined/Examples.lean: def unsettledStore : Input := instanceMethod [.ldcI4 0, .stloc 1, .ret]",
+  "about": "Codicil/Method/Joined/Examples.lean: def unsettledStore: ldarg.1; stloc.1; ret, where argument 1 is an array and local variable 1 is of an interface type",
   "method": {
     "program": {
       "objectName": 0,
@@ -24,12 +24,8 @@
       "type": ["named", "value", 21, []],
       "field": ["named", "value", 22, []]
     },
-    "args": [
-      ["named", "classType", 5, []],
-      ["named", "classType", 5, []],
-      ["named", "classType", 5, []]
-    ],
-    "locals": [["named", "classType", 5, []], ["integer", "w64", false]],
+    "args": [["named", "classType", 5, []], ["array", ["general", 1], ["integer", "w32", false]]],
+    "locals": [["named", "classType", 5, []], ["named", "iface", 7, []]],
     "localsInit": true,
     "returns": "void",
     "returnsByrefLike": false,
@@ -38,7 +34,7 @@
     "nextOf": [[0, 1], [1, 2], [2, 3]]
   },
   "instrs": [
-    [0, {"prefixes": [], "op": ["ldcI4", 0]}],
+    [0, {"prefixes": [], "op": ["ldarg", 1]}],
     [1, {"prefixes": [], "op": ["stloc", 1]}],
     [2, {"prefixes": [], "op": "ret"}]
   ],

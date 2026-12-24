@@ -3,11 +3,13 @@ import Codicil.Types.Decide.Apart
 /-!
 # Examples of the tests that say "no"
 
-For each of the six tests: pairs that it settles and that `verifier` leaves `undecided`. Then pairs that
-stay `undecided` after all six. The programs are small and made for the purpose.
+For each of the three tests that `verifier` asks: pairs that it settles and that the two searches leave
+`undecided` by themselves (`decideWithout`). For each of the three that only `verifierMore` asks: pairs that it
+settles and that `verifier` leaves `undecided`. Then pairs that stay `undecided` after all six. The programs are
+small and made for the purpose.
 
-Lean's kernel checks each example by evaluation, and what each then says of `verifier` is proved from the
-evaluation for every fuel. An example shows what the procedures compute, not that the relations read the
+Lean's kernel checks each example by evaluation. What each says of an answer at every fuel is proved from the
+evaluation. An example shows what the procedures compute, not that the relations read the
 standard correctly.
 -/
 
@@ -79,21 +81,22 @@ theorem left_undecided
   · rfl
   · rfl
 
-/-- `verifier` is the procedure with a test that never refutes. -/
-theorem verifier_eq : verifier p fuel t u = verifierWith (fun _ _ => false) p fuel t u := by
-  rcases verifierWith_or (test := fun _ _ => false) (p := p) (fuel := fuel) (q := t) (r := u) with e | e
-  · exact e.symm
-  · unfold verifierWith at e ⊢
-    unfold verifier verifierIn decide
-    simp only [Bool.false_eq_true, ite_false]
-    rfl
+/-- The answer of the two searches without a test: that of `verifier` before it asked the tests. -/
+def searches (p : Program) (fuel : Nat) (t u : Ty) : Outcome :=
+  decideWithout p .working fuel (.ver (verificationIn .working t) (verificationIn .working u))
+
+/-- It is the procedure with a test that never refutes. -/
+theorem searches_eq : searches p fuel t u = verifierWith (fun _ _ => false) p fuel t u := by
+  unfold searches decideWithout verifierWith
+  simp only [Bool.false_eq_true, ite_false]
+  rfl
 
 end
 
-/-- The pair is left `undecided` by `verifier` at every fuel, and `verifierApart` says that it is not
-related. -/
+/-- The two searches leave the pair `undecided` at every fuel, and `verifier` says that it is not related: a
+test shows it. -/
 def Settled (t u : Ty) : Prop :=
-  (∀ fuel, verifier small fuel t u = .undecided) ∧ verifierApart small 8 t u = .doesNotHold
+  (∀ fuel, searches small fuel t u = .undecided) ∧ verifier small 8 t u = .doesNotHold
 
 /-- The pair is left `undecided` by `verifier` at every fuel, and by `verifierApart`, and `verifierMore` says
 that it is not related. -/
@@ -105,16 +108,28 @@ def SettledMore (t u : Ty) : Prop :=
 def unknown (t u : Ty) : Bool :=
   Local.answer small .working (.ver (verificationIn .working t) (verificationIn .working u)) == none
 
-theorem settled {t u : Ty} (h : unknown t u = true) (a : verifierApart small 8 t u = .doesNotHold) :
+theorem settled {t u : Ty} (h : unknown t u = true) (a : verifier small 8 t u = .doesNotHold) :
     Settled t u :=
-  ⟨fun _ => verifier_eq.trans (left_undecided (beq_iff_eq.1 h) rfl (verifierApart_doesNotHold a)), a⟩
+  ⟨fun _ => searches_eq.trans (left_undecided (beq_iff_eq.1 h) rfl (verifier_doesNotHold a)), a⟩
+
+/-- A check that none of the three tests that `verifier` asks refutes the pair, at any fuel. The first type, or
+one `above` it, may not stand in a list of `list_not`; and the other two tests, which use no fuel, do not
+refute the pair. -/
+def noTest (t u : Ty) : Bool :=
+  !(t :: above small t).all (fixed small) && !(inert t && Universe.key .working t != Universe.key .working u) &&
+    !(isPointer t && !pointerRelated t u)
+
+theorem refutes_never {t u : Ty} (h : noTest t u = true) (fuel : Nat) : refutes small fuel t u = false := by
+  simp only [noTest, Bool.and_eq_true, Bool.not_eq_true'] at h
+  exact refutesIn_of_not_fixed h.1.1 h.1.2 (by simpa using h.2) fuel
 
 theorem settledMore {t u : Ty} (h : unknown t u = true)
-    (n : refutes small 8 (verificationIn .working t) (verificationIn .working u) = false)
+    (n : noTest (verificationIn .working t) (verificationIn .working u) = true)
     (a : verifierMore small 8 t u = .doesNotHold) : SettledMore t u :=
   have no := verifierMore_doesNotHold small_rows a
-  ⟨fun _ => verifier_eq.trans (left_undecided (beq_iff_eq.1 h) rfl no),
-    left_undecided (beq_iff_eq.1 h) n no, a⟩
+  have left := fun fuel => (verifierApart_eq (fuel := fuel)).symm.trans
+    (left_undecided (test := refutes small fuel) (beq_iff_eq.1 h) (refutes_never n fuel) no)
+  ⟨left, verifierApart_eq.trans (left 8), a⟩
 
 /-! ## The tests that need nothing of the program -/
 
@@ -144,7 +159,7 @@ example : Settled (.controlled i32) (.byref i32) := settled (by decide) (by deci
 example : Settled (.controlled i32) (.controlled i64) := settled (by decide) (by decide)
 
 /-- So an int32 is not verifier-assignable-to an int64, by the theorem and the evaluation. -/
-example : ¬ Verifier small i32 i64 := verifierApart_doesNotHold (fuel := 8) (by decide)
+example : ¬ Verifier small i32 i64 := verifier_doesNotHold (fuel := 8) (by decide)
 
 /-! ## The tests that need the conditions on the program -/
 
@@ -192,7 +207,7 @@ def smaller : Program :=
     implementsAt := fun t => if t = cls 8 then [iface 21 (one (cls 0))] else []
     variance := fun n => if n = 4 then [.invariant] else if n = 21 then [.covariant] else [] }
 
-/-- The pair is left `undecided` by all three. -/
+/-- The pair is left `undecided` by `verifier`, by `verifierApart`, which is the same, and by `verifierMore`. -/
 def Left (t u : Ty) : Prop :=
   verifier smaller 6 t u = .undecided ∧ verifierApart smaller 6 t u = .undecided ∧
     verifierMore smaller 6 t u = .undecided
@@ -211,7 +226,7 @@ example : Left (grid i32) (iface 22 .nil) := by decide +kernel
 /-! ## Why `verifierMore` needs the conditions
 
 Where class 5 extends an int32 (`Needed.null_not_needs_base`), the null type is verifier-assignable-to an
-int32. `verifierApart` does not deny it. The answer of `verifierMore` is `doesNotHold`, and it is wrong. -/
+int32. `verifier`, which is `verifierApart`, does not deny it. The answer of `verifierMore` is `doesNotHold`, and it is wrong. -/
 
 example : Verifier (Needed.extending i32) .null i32 ∧
     verifierApart (Needed.extending i32) 8 .null i32 = .undecided ∧

@@ -1,32 +1,33 @@
 import Codicil.Types.Decide
-import Codicil.Types.Decide.Apart.Closure
+import Codicil.Types.Decide.Apart.Tests
 import Codicil.Types.Decide.Apart.Rows
 
 /-!
-# Two procedures for verifier-assignable-to that answer `doesNotHold` more often
+# Procedures for verifier-assignable-to that ask tests for `doesNotHold`
 
-`verifier` (`Codicil/Types/Decide.lean`) answers whether one type is verifier-assignable-to another. It
-finds many of the pairs that are related. Of those that are not it leaves many `undecided`, because its
-one way to answer `doesNotHold` for this relation looks one step from the first type and at named types only. The two
-procedures here ask the tests of `Codicil/Types/Decide/Apart/Closure.lean` and
-`Codicil/Types/Decide/Apart/Rows.lean` as well:
+`verifier` (`Codicil/Types/Decide.lean`) answers whether one type is verifier-assignable-to another. It asks
+the search from the goal; where that does not know, the three tests of
+`Codicil/Types/Decide/Apart/Closure.lean`, which need nothing of the program; and where none of them refutes,
+the search of a universe. `Codicil/Types/Decide/Apart/Rows.lean` has three more tests, which need conditions
+on the program. This file has the procedure that asks those as well:
 
 | | Tests | What its `doesNotHold` needs |
 |---|---|---|
-| `verifierApart` | `inert_not`, `list_not`, `pointer_not` | nothing |
+| `verifier`, and `verifierApart`, which is the same | `inert_not`, `list_not`, `pointer_not` | nothing |
 | `verifierMore` | those, and `chain_not`, `null_not`, `array_iff` | `Apart.Rows` of the program |
 
-Both take the steps of `decide` in their order, with the tests in the middle: the search from the goal;
-where that does not know, the tests; and where no test refutes, the search of a universe. The tests come
-before the search of a universe because they cost much less. For a program that meets the conditions the
-order changes no `holds` into a `doesNotHold`, since each step is proved right.
+`verifierApart` was written first, when `verifier` did not ask the tests. It is now `verifier` under another
+name (`verifierApart_eq`).
 
-Each answers what `verifier` answers, or `doesNotHold` (`verifierApart_or`, `verifierMore_or`). So
-neither finds a pair that is related and that `verifier` leaves `undecided`. Where `verifier` and one of
-the two differ and the answer `doesNotHold` of that one is proved right, `verifier` answers `undecided`:
-so it is for `verifierApart` always, and for `verifierMore` on a program that meets `Apart.Rows`. On a
-program that does not meet them, `verifierMore` can answer `doesNotHold` where `verifier` answers
-`holds`, and is then wrong; `Codicil/Types/Decide/Apart/Examples.lean` ends with such a program.
+All take the same steps in the same order, with the tests in the middle. The tests come before the search of
+a universe because they cost much less. For a program that meets the conditions the order changes no `holds`
+into a `doesNotHold`, since each step is proved right.
+
+`verifierMore` answers what `verifier` answers, or `doesNotHold` (`verifierMore_or`). So it finds no pair that
+is related and that `verifier` leaves `undecided`. On a program that meets `Apart.Rows`, where the two differ
+`verifier` answers `undecided`. On a program that does not meet them, `verifierMore` can answer `doesNotHold`
+where `verifier` answers `holds`, and is then wrong; `Codicil/Types/Decide/Apart/Examples.lean` ends with a
+program on which it is wrong.
 
 **`undecided` is not `doesNotHold`** here either. `Codicil/Types/Decide/Apart/Examples.lean` has pairs that both
 leave `undecided`: two instances of an interface with variance, and an array with an interface.
@@ -36,33 +37,14 @@ namespace Codicil.Types.Decide
 
 namespace Apart
 
-open Codicil.Types.Decide.Universe (key closeBy)
+open Codicil.Types.Decide.Universe (closeBy)
 open Codicil.Types.Decide.Local (boxedTargets)
 
 variable {p : Program}
 
-/-! ## The tests, as one -/
+/-! ## The six tests, as one
 
-/-- Does one of the tests that need nothing of the program show that `t` is not verifier-assignable-to
-`u`? Both are verification types. The list for `list_not` is found by adding what is `above` its types
-until nothing new comes, in as many rounds as the fuel allows. -/
-def refutes (p : Program) (fuel : Nat) (t u : Ty) : Bool :=
-  (inert t && key .working t != key .working u) ||
-  (isPointer t && !pointerRelated t u) ||
-  (closeBy (above p) fuel [t]).any fun L =>
-    Decidable.decide (t ∈ L) && Decidable.decide (u ∉ L) && closedList p L
-
-theorem refutes_sound {fuel : Nat} {t u : Ty} (h : refutes p fuel t u = true) :
-    ¬ Holds p .working (.ver t u) := by
-  simp only [refutes, Bool.or_eq_true] at h
-  rcases h with (h | h) | h
-  · simp only [Bool.and_eq_true, bne_iff_ne] at h; exact inert_not h.1 h.2
-  · simp only [Bool.and_eq_true, Bool.not_eq_true'] at h; exact pointer_not h.1 h.2
-  · cases e : closeBy (above p) fuel [t] with
-    | none => simp [e] at h
-    | some L =>
-      simp only [e, Option.any_some, Bool.and_eq_true, decide_eq_true_eq] at h
-      exact list_not h.2 h.1.1 h.1.2
+`refutes` (`Codicil/Types/Decide/Apart/Tests.lean`) is the three that need nothing of the program. -/
 
 /-- What `closedChain` asks to be in its list for a type: its direct base class and what is given for a
 boxed type, but for the interfaces. -/
@@ -119,8 +101,8 @@ theorem refutesMore_sound (hr : Rows p) {fuel : Nat} {t u : Ty} (h : refutesMore
 
 /-! ## The steps of `decide`, with a test in the middle -/
 
-/-- The steps that `decide` takes for the judgment that `verifier` asks, with `test` asked where the search
-from the goal does not know. -/
+/-- The steps that `decide` takes for the judgment that `verifier` asks, with `test` in the place of its own
+tests. -/
 def verifierWith (test : Ty → Ty → Bool) (p : Program) (fuel : Nat) (q r : Ty) : Outcome :=
   let t := verificationIn .working q
   let u := verificationIn .working r
@@ -137,10 +119,12 @@ def verifierWith (test : Ty → Ty → Bool) (p : Program) (fuel : Nat) (q r : T
 
 variable {test : Ty → Ty → Bool} {fuel : Nat} {q r : Ty}
 
-/-- With any test it is `verifier`, or its answer is `doesNotHold`. -/
-theorem verifierWith_or :
-    verifierWith test p fuel q r = verifier p fuel q r ∨ verifierWith test p fuel q r = .doesNotHold := by
-  unfold verifierWith verifier verifierIn decide
+/-- With any test it is what `decide` was without its tests, or its answer is `doesNotHold`. -/
+theorem verifierWith_without :
+    verifierWith test p fuel q r =
+        decideWithout p .working fuel (.ver (verificationIn .working q) (verificationIn .working r)) ∨
+      verifierWith test p fuel q r = .doesNotHold := by
+  unfold verifierWith decideWithout
   dsimp only
   cases Local.answer p .working (.ver (verificationIn .working q) (verificationIn .working r)) with
   | some b => cases b <;> exact .inl rfl
@@ -150,9 +134,26 @@ theorem verifierWith_or :
     · exact .inr rfl
     · exact .inl rfl
 
+/-- With a test that refutes wherever those of `decide` do, it is `verifier`, or its answer is
+`doesNotHold`. For another test it need not be: `verifier` can then refute what the test does not. -/
+theorem verifierWith_or (ht : ∀ {t u}, refutes p fuel t u = true → test t u = true) :
+    verifierWith test p fuel q r = verifier p fuel q r ∨ verifierWith test p fuel q r = .doesNotHold := by
+  unfold verifierWith verifier verifierIn decide
+  dsimp only
+  cases Local.answer p .working (.ver (verificationIn .working q) (verificationIn .working r)) with
+  | some b => cases b <;> exact .inl rfl
+  | none =>
+    dsimp only
+    split
+    · exact .inr rfl
+    · rename_i n
+      rw [ite_eq_right (show ¬ refutesIn p .working fuel (.ver (verificationIn .working q)
+        (verificationIn .working r)) = true from fun h => n (ht h))]
+      exact .inl rfl
+
 theorem verifierWith_holds (h : verifierWith test p fuel q r = .holds) : Verifier p q r := by
-  rcases verifierWith_or (test := test) (p := p) (fuel := fuel) (q := q) (r := r) with e | e
-  · exact verifier_holds (e.symm.trans h)
+  rcases verifierWith_without (test := test) (p := p) (fuel := fuel) (q := q) (r := r) with e | e
+  · exact decideWithout_holds (e.symm.trans h)
   · rw [e] at h; cases h
 
 /-- Its answer `doesNotHold` is right where the test is. -/
@@ -177,12 +178,13 @@ end Apart
 
 /-! ## The two procedures -/
 
-/-- Is the first type verifier-assignable-to the second, under the working choices? As `verifier`, with the
-three tests that need nothing of the program. -/
+/-- Is the first type verifier-assignable-to the second, under the working choices? It asks the three tests
+that need nothing of the program. **It is `verifier`** (`verifierApart_eq`), which did not ask them when this was
+written. -/
 def verifierApart (p : Program) (fuel : Nat) (q r : Ty) : Outcome :=
   Apart.verifierWith (Apart.refutes p fuel) p fuel q r
 
-/-- The same with all six tests. **Its answer `doesNotHold` is proved right for a program that meets `Apart.Rows`**
+/-- The same steps with all six tests. **Its answer `doesNotHold` is proved right for a program that meets `Apart.Rows`**
 (`verifierMore_doesNotHold`), and can be wrong for another: the function cannot see whether the program
 does. -/
 def verifierMore (p : Program) (fuel : Nat) (q r : Ty) : Outcome :=
@@ -190,6 +192,9 @@ def verifierMore (p : Program) (fuel : Nat) (q r : Ty) : Outcome :=
 
 section
 variable {p : Program} {fuel : Nat} {q r : Ty}
+
+/-- It is `verifier`, for every program, fuel and pair of types. -/
+theorem verifierApart_eq : verifierApart p fuel q r = verifier p fuel q r := rfl
 
 /-- **Soundness of `holds`**, for every program and fuel. -/
 theorem verifierApart_holds (h : verifierApart p fuel q r = .holds) : Verifier p q r :=
@@ -199,10 +204,10 @@ theorem verifierApart_holds (h : verifierApart p fuel q r = .holds) : Verifier p
 theorem verifierApart_doesNotHold (h : verifierApart p fuel q r = .doesNotHold) : ¬ Verifier p q r :=
   Apart.verifierWith_doesNotHold Apart.refutes_sound h
 
-/-- It answers what `verifier` answers, or `doesNotHold`. -/
+/-- It answers what `verifier` answers, or `doesNotHold`. The first always holds (`verifierApart_eq`). -/
 theorem verifierApart_or :
     verifierApart p fuel q r = verifier p fuel q r ∨ verifierApart p fuel q r = .doesNotHold :=
-  Apart.verifierWith_or
+  .inl verifierApart_eq
 
 /-- **Soundness of `holds`**, for every program and fuel. The conditions of `Apart.Rows` are not needed. -/
 theorem verifierMore_holds (h : verifierMore p fuel q r = .holds) : Verifier p q r :=
@@ -216,20 +221,21 @@ theorem verifierMore_doesNotHold (hr : Apart.Rows p) (h : verifierMore p fuel q 
 /-- It answers what `verifier` answers, or `doesNotHold`. -/
 theorem verifierMore_or :
     verifierMore p fuel q r = verifier p fuel q r ∨ verifierMore p fuel q r = .doesNotHold :=
-  Apart.verifierWith_or
+  Apart.verifierWith_or fun h => by simp only [Apart.refutesMore, h, Bool.true_or]
 
 end
 
 /-! ## Sources -/
 
-/-- What the tests and the two procedures rest on. They are laws of the reconciled relations, proved from
+/-- What the tests and the procedures that ask them rest on. The combined answer `decide` asks the first three
+tests too; its record is in `decideStated`. They are laws of the reconciled relations, proved from
 the definitions, and read no passage that the relations do not cite: they cite the rules that the searches
 apply, as the records of `decideStated` do. Whether the standard asks the conditions of
 `Apart.Rows` is not said. That each heading of the augments document which amends a section cited here has been looked at is
 recorded in `Codicil/Registry.lean`. -/
 def apartStated : List (Stated FindingId) :=
-  [ { declarations := [ "Codicil.Types.Decide.verifierApart", "Codicil.Types.Decide.verifierApart_holds", "Codicil.Types.Decide.verifierApart_doesNotHold", "Codicil.Types.Decide.verifierApart_or", "Codicil.Types.Decide.verifierMore", "Codicil.Types.Decide.verifierMore_holds", "Codicil.Types.Decide.verifierMore_doesNotHold", "Codicil.Types.Decide.verifierMore_or", "Codicil.Types.Decide.Apart.verifierWith", "Codicil.Types.Decide.Apart.refutes", "Codicil.Types.Decide.Apart.refutesMore" ]
-      defines := "two procedures for verifier-assignable-to under the working choices, which take the steps of the combined answer with tests that say no. The no of the first is right for every program, that of the second for a program that meets Apart.Rows. Neither reads a new passage of the sources"
+  [ { declarations := [ "Codicil.Types.Decide.verifierApart", "Codicil.Types.Decide.verifierApart_holds", "Codicil.Types.Decide.verifierApart_doesNotHold", "Codicil.Types.Decide.verifierApart_or", "Codicil.Types.Decide.verifierApart_eq", "Codicil.Types.Decide.verifierMore", "Codicil.Types.Decide.verifierMore_holds", "Codicil.Types.Decide.verifierMore_doesNotHold", "Codicil.Types.Decide.verifierMore_or", "Codicil.Types.Decide.Apart.verifierWith", "Codicil.Types.Decide.Apart.refutesIn", "Codicil.Types.Decide.Apart.refutesIn_sound", "Codicil.Types.Decide.Apart.refutes", "Codicil.Types.Decide.Apart.refutesMore" ]
+      defines := "two procedures for verifier-assignable-to under the working choices, which take the steps of the combined answer with tests that say no, and the tests as functions. The first asks the three tests that the combined answer asks, and is equal to it; its no is right for every program. The second asks three more, and its no is right for a program that meets Apart.Rows. Neither reads a new passage of the sources"
       cites := ruleSources
       authorship := .joined
       findings := [ .leastRelation, .vectorsInRule6, .controlledPointers ]

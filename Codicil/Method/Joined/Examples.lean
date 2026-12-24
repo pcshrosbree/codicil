@@ -88,17 +88,17 @@ def above : List (Ty × List Ty) := [(C, [B, root]), (B, [root]), (root, []), (.
 def test : Ty → Ty → Bool := testBy above
 
 /-- For each two types of the list the test agrees with the procedure that decides
-verifier-assignable-to, but where null stands on the right of a class: the procedure does not settle
-that. -/
-example : ∀ s ∈ above.map (·.1), ∀ t ∈ [C, B, root],
+verifier-assignable-to. -/
+example : ∀ s ∈ above.map (·.1), ∀ t ∈ above.map (·.1),
     Types.Decide.decide program .working 40 (.ver s t) =
       if test s t then .holds else .doesNotHold := by decide
-/-- The test says no there, and rightly. -/
+/-- That no class of the list is verifier-assignable-to null follows from the laws of the relation too, without
+the procedure. -/
 example : ∀ s ∈ [C, B, root], test s .null = false ∧ ¬ Verifier program s .null := fun s hs =>
   ⟨(by decide : ∀ s ∈ [C, B, root], test s .null = false) s hs, fun h =>
     absurd (region_list program [C, B, root] (by decide) (by decide) (by decide) (by decide) h hs)
       (by decide)⟩
-/-- The pair that is left: null and null. -/
+/-- So does that null is verifier-assignable-to null. -/
 example : test .null .null = true ∧ Verifier program .null .null := ⟨by decide, .equal⟩
 
 /-! ## The methods
@@ -555,19 +555,34 @@ below 0, so that it is the third part of `Certified` that fails. -/
 theorem noMark_not : belowZero throwsThis = [] ∧ ¬ Certified throwsThis noMark :=
   ⟨by decide +kernel, fun h => absurd (h.2.2 1 _ rfl) (by unfold InStep; decide)⟩
 
-/-! ## A judgment that the procedure does not settle -/
+/-! ## A store that the procedure shows to be wrong, and one that it does not settle -/
 
 /-- `ldc.i4.0; stloc.1; ret`, where the local variable is an int64. -/
-def unsettledStore : Input := instanceMethod [.ldcI4 0, .stloc 1, .ret]
+def numbersStore : Input := instanceMethod [.ldcI4 0, .stloc 1, .ret]
 
-/-- The procedure does not settle whether an int32 is verifier-assignable-to int64. -/
+/-- The procedure shows that an int32 is not verifier-assignable-to int64. So the store is refused by a clause
+of its rule, and the method is rejected. -/
+example : Types.Decide.decide program .working 40 (.ver int32 int64) = .doesNotHold := by decide
+theorem numbersStore_stops : StopsAt numbersStore 4 1 [.stloc .verifiable] := by decide +kernel
+example : Rejected numbersStore := numbersStore_stops.rejected
+
+/-- An array of int32 of rank 1 that is no vector. -/
+def numbers : Ty := .array (.general 1) int32
+
+/-- `ldarg.1; stloc.1; ret`, where the argument is that array and the local variable is of the interface
+type `I`. -/
+def unsettledStore : Input :=
+  let x := instanceMethod [.ldarg 1, .stloc 1, .ret]
+  { x with method := { x.method with args := [C, numbers], locals := [C, I] } }
+
+/-- The procedure does not settle whether the array is verifier-assignable-to the interface. -/
 def unsettledStop : Stop (Frame Ty Tracked) (Whole.Refusal Why) :=
-  .refused (.instruction 1) (.rule (.undecided (.ver int32 int64)))
+  .refused (.instruction 1) (.rule (.undecided (.ver numbers I)))
 
 theorem unsettledStore_solve : solve unsettledStore 4 = .ok (.checked (.stopped unsettledStop)) := by
   decide +kernel
 
-example : Types.Decide.decide program .working 40 (.ver int32 int64) = .undecided := by decide
+example : Types.Decide.decide program .working 40 (.ver numbers I) = .undecided := by decide +kernel
 
 section Stops
 

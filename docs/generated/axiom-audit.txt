@@ -1,11 +1,11 @@
 Codicil audit
 Lean 4.37.1
 
-Declarations checked: 19304 (8375 theorems, compiler-generated ones included).
-Source files scanned: 136.
+Declarations checked: 19339 (8399 theorems, compiler-generated ones included).
+Source files scanned: 137.
 Allowed axioms: [propext, Classical.choice, Quot.sound].
 
-#print axioms, for each of the 1464 theorems written in the source:
+#print axioms, for each of the 1476 theorems written in the source:
 
 'Codicil.Add.crossVerdict' depends on axioms: [propext]
 'Codicil.Add.eachClauseOnce' depends on axioms: [propext]
@@ -496,6 +496,7 @@ Allowed axioms: [propext, Classical.choice, Quot.sound].
 'Codicil.Method.Joined.Examples.noMark_not' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Codicil.Method.Joined.Examples.noMark_whole' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Codicil.Method.Joined.Examples.noStack_solve' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Codicil.Method.Joined.Examples.numbersStore_stops' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Codicil.Method.Joined.Examples.onArgument0_accepted' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Codicil.Method.Joined.Examples.stops_within' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Codicil.Method.Joined.Examples.strayBranch_not' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -1022,10 +1023,11 @@ Allowed axioms: [propext, Classical.choice, Quot.sound].
 'Codicil.Types.BoxableValue.valueType' depends on axioms: [propext, Classical.choice]
 'Codicil.Types.Certificate.sound' depends on axioms: [propext, Classical.choice]
 'Codicil.Types.Decide.Apart.Examples.left_undecided' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Codicil.Types.Decide.Apart.Examples.refutes_never' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Codicil.Types.Decide.Apart.Examples.searches_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Codicil.Types.Decide.Apart.Examples.settled' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Codicil.Types.Decide.Apart.Examples.settledMore' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Codicil.Types.Decide.Apart.Examples.small_rows' depends on axioms: [propext, Classical.choice]
-'Codicil.Types.Decide.Apart.Examples.verifier_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Codicil.Types.Decide.Apart.NamedUps.base' depends on axioms: [propext, Classical.choice]
 'Codicil.Types.Decide.Apart.NamedUps.constr' depends on axioms: [propext, Classical.choice]
 'Codicil.Types.Decide.Apart.NamedUps.iface' depends on axioms: [propext, Classical.choice]
@@ -1056,6 +1058,9 @@ Allowed axioms: [propext, Classical.choice, Quot.sound].
 'Codicil.Types.Decide.Apart.null_not' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Codicil.Types.Decide.Apart.pointer_not' depends on axioms: [propext, Classical.choice]
 'Codicil.Types.Decide.Apart.reduced_cases' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Codicil.Types.Decide.Apart.refutesIn_of_not_fixed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Codicil.Types.Decide.Apart.refutesIn_other' depends on axioms: [propext, Classical.choice]
+'Codicil.Types.Decide.Apart.refutesIn_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Codicil.Types.Decide.Apart.refutesMore_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Codicil.Types.Decide.Apart.refutes_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Codicil.Types.Decide.Apart.region_all' depends on axioms: [propext, Classical.choice]
@@ -1066,6 +1071,7 @@ Allowed axioms: [propext, Classical.choice, Quot.sound].
 'Codicil.Types.Decide.Apart.verifierWith_doesNotHold' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Codicil.Types.Decide.Apart.verifierWith_holds' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Codicil.Types.Decide.Apart.verifierWith_or' depends on axioms: [propext, Classical.choice]
+'Codicil.Types.Decide.Apart.verifierWith_without' depends on axioms: [propext, Classical.choice]
 'Codicil.Types.Decide.Examples.ladder_judge' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Codicil.Types.Decide.Examples.ladder_not_adequate' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Codicil.Types.Decide.Local.Chain.beyond' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -1263,6 +1269,7 @@ Allowed axioms: [propext, Classical.choice, Quot.sound].
 'Codicil.Types.Decide.compatible_doesNotHold' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Codicil.Types.Decide.compatible_holds' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Codicil.Types.Decide.decideStated_sourced' does not depend on any axioms
+'Codicil.Types.Decide.decideWithout_holds' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Codicil.Types.Decide.decide_complete_of_adequate' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Codicil.Types.Decide.decide_complete_of_universe' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Codicil.Types.Decide.decide_doesNotHold' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -1270,10 +1277,15 @@ Allowed axioms: [propext, Classical.choice, Quot.sound].
 'Codicil.Types.Decide.decide_of_answer' depends on axioms: [propext, Classical.choice]
 'Codicil.Types.Decide.decide_of_answer_false' depends on axioms: [propext, Classical.choice]
 'Codicil.Types.Decide.decide_of_judge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Codicil.Types.Decide.decide_of_not_refutes' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Codicil.Types.Decide.decide_of_refutes' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Codicil.Types.Decide.decide_or' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Codicil.Types.Decide.decide_other' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Codicil.Types.Decide.location_doesNotHold' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Codicil.Types.Decide.location_holds' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Codicil.Types.Decide.not_holds_of_flatChecked' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Codicil.Types.Decide.verifierApart_doesNotHold' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Codicil.Types.Decide.verifierApart_eq' depends on axioms: [propext, Classical.choice]
 'Codicil.Types.Decide.verifierApart_holds' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Codicil.Types.Decide.verifierApart_or' depends on axioms: [propext, Classical.choice]
 'Codicil.Types.Decide.verifierIn_doesNotHold' depends on axioms: [propext, Classical.choice, Quot.sound]

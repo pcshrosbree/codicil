@@ -1,6 +1,6 @@
 {
   "kind": "instruction",
-  "about": "Codicil/Instr/Examples/Found.lean: example : find 40 [] (.stloc 2) [int32] = .undecided (.ver int32 int64) := by decide",
+  "about": "Codicil/Instr/Examples/Found.lean: example : stepWith 40 withVariance F 0 ⟨[], .stloc 0⟩ ⟨[producer int32]⟩ = .undecided (.ver (producer int32) (producer int64)) := by decide",
   "method": {
     "program": {
       "objectName": 0,
@@ -25,7 +25,7 @@
           [["named", "iface", 7, []]]
         ]
       ],
-      "variance": [[4, ["invariant"]]],
+      "variance": [[4, ["invariant"]], [40, ["covariant"]]],
       "constraints": []
     },
     "nullable": [],
@@ -37,12 +37,7 @@
       "field": ["named", "value", 22, []]
     },
     "args": [["named", "classType", 5, []], ["unmanaged", ["integer", "w32", false]]],
-    "locals": [
-      ["integer", "w32", false],
-      ["named", "classType", 5, []],
-      ["integer", "w64", false],
-      ["unmanaged", ["integer", "w32", false]]
-    ],
+    "locals": [["named", "iface", 40, [["integer", "w64", false]]]],
     "localsInit": true,
     "returns": "void",
     "returnsByrefLike": false,
@@ -84,6 +79,6 @@
     "sequence": "other"
   },
   "pc": 0,
-  "instr": {"prefixes": [], "op": ["stloc", 2]},
-  "state": {"stack": [["integer", "w32", false]]}
+  "instr": {"prefixes": [], "op": ["stloc", 0]},
+  "state": {"stack": [["named", "iface", 40, [["integer", "w32", false]]]]}
 }

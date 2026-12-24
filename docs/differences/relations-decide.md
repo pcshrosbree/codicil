@@ -8,9 +8,9 @@
 > the other gives up. The library keeps both and adds one combined answer, which can
 > still be "undecided". Neither procedure is complete for every program. Neither author
 > found a condition that the standard puts on a program's declarations and that would
-> make one complete. There is no question for the maintainer. Tests that the lead added
-> later, which show more pairs of types not to be related, have a section of their own
-> below; they are not the work of the two authors.
+> make one complete. There is no question for the maintainer. The combined answer now also asks
+> tests that the lead added later, which show more pairs of types not to be related. They
+> have a section of their own below, and are not the work of the two authors.
 
 This page records how the lead compared and reconciled the two drafts of the batch
 `relations-decide` (step 4 of the project), by the procedure in
@@ -109,75 +109,98 @@ theorems. The numbers are those of the list above.
 
 ## The resolution: both, and one combined answer
 
-`Codicil/Types/Decide.lean` defines `decide`, with three answers.
+`Codicil/Types/Decide.lean` defines `decide`, with three answers. It joins the two
+authors' procedures. Since the reconciliation, tests that are not theirs stand between the
+two.
 
-- It asks the search from the goal first. If that says yes, `decide` answers `holds`. If
-  it says no, `decide` answers `doesNotHold`.
-- If that gives no answer, it asks the search of a universe, with the fuel given. If that
-  answers `holds`, so does `decide`. If it answers `noDerivation`, and a check that can be
-  computed (`flatChecked`) shows that the list suffices, `decide` answers `doesNotHold`.
-  Everything else is `undecided`.
+- It asks the search from the goal first (author 2). If that says yes, `decide` answers
+  `holds`. If it says no, `decide` answers `doesNotHold`.
+- **Added later, and by neither author:** if that gives no answer, and the judgment is one of
+  verifier-assignable-to, it asks three tests. If one of them shows that the judgment does not
+  hold, `decide` answers `doesNotHold`. The next section describes them.
+- If there is still no answer, it asks the search of a universe (author 1), with the fuel
+  given. If that answers `holds`, so does `decide`. If it answers `noDerivation`, and a check
+  that can be computed (`flatChecked`) shows that the list suffices, `decide` answers
+  `doesNotHold`. Everything else is `undecided`.
 
 `decide_holds` and `decide_doesNotHold` prove the first two answers right for every
 program, reading, fuel and judgment. `undecided` does not mean "no": the judgment may
 hold, and may not. `decide` and `flatChecked` were written at reconciliation, to join the two drafts,
 and their record says so. They add no reading of the standard: what they state follows
-from the two drafts' theorems.
+from the theorems of the two drafts and of the tests.
+
+The answer as it was at the reconciliation, without the tests, is kept as `decideWithout`.
+Two theorems say what the tests change. For every judgment that is not one of
+verifier-assignable-to, `decide` is `decideWithout` (`decide_other`). For every judgment, the two
+are equal, or `decideWithout` answers `undecided` and `decide` answers `doesNotHold`
+(`decide_or`).
 
 The rules for instructions do not call `decide`. A rule that tests a relation takes
 the decision as an input.
 
-**What `decide` does not settle.** The check that the list suffices does not cover
-verifier-assignable-to, and the other procedure's finite check covers named types only.
-So `decide` can answer `undecided` for that relation however much fuel it is given.
-The pair `int32` and `int64` is an example. With fuel 10, in a program that declares
-nothing of its own, `decide` answers `doesNotHold` for compatible-with, for compatible-with
-on location types and for assignable-to. For verifier-assignable-to it answers
-`undecided`, where the search of the universe answers `noDerivation`. A rule that tests
-verifier-assignable-to takes a decision of it as an input, and a decision is a proof or
-a refutation: it has no third answer. So whoever supplies the decision from `decide` can
-meet `undecided` on types that are not named, such as these two, and must then find the
-decision another way or leave the instruction unsettled.
+**What `decide` does not settle.** Of the two authors' procedures, neither gives a "no" for
+verifier-assignable-to between types that are not named: the check that the list suffices does
+not cover that relation, and the other procedure's finite check covers named types only. So at
+the reconciliation the pair `int32` and `int64` was `undecided` for that relation, however much
+fuel was given. In a program that declares nothing of its own, and with fuel 10, `decideWithout`
+answers so, where the search of the universe answers `noDerivation`. The tests settle that pair,
+and `decide` answers `doesNotHold`, as it does for compatible-with, for compatible-with on
+location types and for assignable-to.
+
+Other pairs are still `undecided`, at any fuel. Two instances of an interface with a
+covariant parameter are an example, where the argument of the first is not compatible with that of
+the second. A rule that tests verifier-assignable-to takes a decision of it as an input, and a
+decision is a proof or a refutation: it has no third answer. So whoever supplies the
+decision from `decide` can meet `undecided` on such types, and must then find the decision
+another way or leave the instruction unsettled.
 
 ## Added after the reconciliation: tests that show two types not to be related
 
-Two further procedures for verifier-assignable-to are in
-[`Codicil/Types/Decide/Apart.lean`](../../Codicil/Types/Decide/Apart.lean). The lead added
-them after the batch. **They are not the work of the two authors**, and neither author
-saw them. They read no passage of the standard: each of their tests is a theorem about
-the relations as the shared definitions state them. `decide` and the two authors'
-procedures are as they were.
+The lead added six tests for verifier-assignable-to after the batch. **They are not the work of
+the two authors**, and neither author saw them. They read no passage of the standard: each is a
+theorem about the relations as the shared definitions state them. The two authors' procedures
+are as they were. Only `decide`, which joins them, has changed.
 
-Both take the steps of `decide`. Between its two searches they ask tests that show that
-a judgment does not hold. The tests rest on one theorem (`Apart.region_all`): a set of
-types that no rule of the relations leaves has everything that its members are related
-to. So a set that has the first type, lacks the second and is left by no rule shows that
-the two are not related.
+The tests rest on one theorem (`Apart.region_all`): a set of types that no rule of the
+relations leaves has everything that its members are related to. So a set that has the first
+type, lacks the second and is left by no rule shows that the two are not related.
 
-- `verifierApart` asks three tests that need nothing of the program. Its answers `holds`
-  and `doesNotHold` are proved right for every program and fuel. It answers
-  `doesNotHold` for `int32` and `int64`.
-- `verifierMore` asks three more. Its answer `holds` is proved right for every program.
-  Its answer `doesNotHold` is proved right for a program whose tables meet three
-  conditions (`Apart.Rows`): every type that a class or delegate extends is a class,
-  delegate or interface type; every type that a type implements is an interface type;
-  and no constraint of a generic parameter is an array or the null type. A program is
-  given by functions, so the procedure cannot see whether it meets them; one who knows
-  the tables can show it. For each condition the module proves an example: a program
-  that breaks it, and a judgment that holds there and that a test would refute. These
-  are conditions that the three tests use. Whether the standard asks them of a program
-  is not said.
+**Three tests need nothing of the program,** and `decide` asks them, between its two searches
+([`Codicil/Types/Decide/Apart/Tests.lean`](../../Codicil/Types/Decide/Apart/Tests.lean)). Each is
+asked only where it is proved right:
 
-Each of the two answers what `verifier` answers, or `doesNotHold` where `verifier`
-answers otherwise (`verifierApart_or`, `verifierMore_or`). For `verifierApart`, and for
-`verifierMore` on a program that meets the conditions, that can only be where `verifier`
-answers `undecided`. On a program that does not meet them, `verifierMore` can answer
-`doesNotHold` for a judgment that holds, and that `verifier` finds. Neither is complete.
+| Test | From | Under |
+|---|---|---|
+| `inert_not` | a type that only its representation relates to another, such as a numeric type | every reading |
+| `list_not` | a type whose base classes, interfaces and constraints lead to a finite list of named and boxed types, none of them an interface or delegate type with a covariant or contravariant parameter | every reading |
+| `pointer_not` | a managed pointer | the working reading only |
+
+**Three more need conditions on the program** (`chain_not`, `null_not`, `array_iff`), and `decide`
+does not ask them. A program is given by functions, so a procedure cannot see whether it meets
+the conditions; one who knows its tables can show it. The conditions (`Apart.Rows`) are three:
+every type that a class or delegate extends is a class, delegate or interface type; every type
+that a type implements is an interface type; and no constraint of a generic parameter is an
+array or the null type. For each condition the module proves an example: a program that breaks
+it, and a judgment that holds there and that a test would refute. Whether the standard asks the
+conditions of a program is not said.
+
+Two procedures in [`Codicil/Types/Decide/Apart.lean`](../../Codicil/Types/Decide/Apart.lean) are
+for verifier-assignable-to under the working choices:
+
+- `verifierApart` asks the first three tests. It was written before `decide` asked them. It is now
+  equal to `verifier`, which is `decide` for this relation (`verifierApart_eq`).
+- `verifierMore` asks all six. Its answer `holds` is proved right for every program, and its
+  answer `doesNotHold` for a program that meets the three conditions. It answers what `verifier`
+  answers, or `doesNotHold` (`verifierMore_or`). On a program that meets the conditions, the two
+  can differ only where `verifier` answers `undecided`. On another, `verifierMore` can answer
+  `doesNotHold` for a judgment that holds, and that `verifier` finds.
+
+Neither is complete.
 [`Codicil/Types/Decide/Apart/Examples.lean`](../../Codicil/Types/Decide/Apart/Examples.lean)
 has pairs that both leave `undecided`: two instances of an interface with a covariant
 parameter, and an array with an interface.
 
-The command-line driver asks these two for the merge where the paths of a method meet
+The command-line driver asks one of these two for the merge where the paths of a method meet
 ([`docs/driver.md`](../driver.md), section 13).
 
 ## What the batch found about the standard

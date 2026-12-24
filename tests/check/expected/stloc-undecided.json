@@ -1,6 +1,8 @@
 {
   "answer": "undecided",
-  "judgment": ["ver", ["integer", "w32", false], ["integer", "w64", false]],
+  "judgment": ["ver",
+   ["named", "iface", 40, [["integer", "w32", false]]],
+   ["named", "iface", 40, [["integer", "w64", false]]]],
   "kind": "instruction",
   "reading": "working",
   "fuel": 40,

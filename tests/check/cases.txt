@@ -15,6 +15,11 @@ ldloca-pointer-intermediate 0 ldloca-pointer.json --reading unmanagedNativeAtInt
 starg-accepted 0 starg-accepted.json
 stloc-accepted 0 stloc-accepted.json
 stloc-undecided 12 stloc-undecided.json
+stloc-numbers 11 stloc-numbers.json
+stloc-numbers-without-fuel 11 stloc-numbers.json --fuel 0
+stloc-arrays 12 stloc-arrays.json
+stloc-class-chain 11 stloc-class-chain.json
+stloc-class-chain-own-type 11 stloc-class-chain.json --reading unmanagedAsOwnType
 ldcI4-accepted 0 ldcI4-accepted.json
 ldcI8-accepted 0 ldcI8-accepted.json
 ldnull-accepted 0 ldnull-accepted.json
@@ -141,7 +146,9 @@ program-contravariant 0 program-contravariant.json
 program-generic-base 0 program-generic-base.json
 reading-working 12 reading-working.json
 reading-vectors-in-rule6 0 reading-working.json --reading vectorsInRule6
-reading-own-type 12 reading-pointer.json --reading unmanagedAsOwnType
+reading-own-type 11 reading-pointer.json --reading unmanagedAsOwnType
+reading-managed-pointer 11 reading-managed-pointer.json
+reading-managed-pointer-own-type 12 reading-managed-pointer.json --reading unmanagedAsOwnType
 reading-pointer 0 reading-pointer.json
 reading-controlled 0 reading-controlled.json --reading controlledAsOrdinary
 reading-controlled-working 0 reading-controlled.json
@@ -226,6 +233,7 @@ method-lexical 31 method-lexical.json
 method-tail-without-ret 31 method-tail-without-ret.json
 method-tail-ret 30 method-tail-ret.json
 method-unsettled-store 32 method-unsettled-store.json
+method-store-numbers 31 method-store-numbers.json
 method-no-stack 31 method-no-stack.json
 method-stack-of-one 30 method-stack-of-one.json
 method-no-localsinit 31 method-no-localsinit.json

@@ -1,6 +1,7 @@
 import Codicil.Types.Decide.Universe.Fragment
 import Codicil.Types.Decide.Universe.Counterexamples
 import Codicil.Types.Decide.Local.Agreement
+import Codicil.Types.Decide.Apart.Tests
 
 /-!
 # Deciding the relations on types
@@ -16,15 +17,30 @@ does. Two were drafted, each by an author who had not seen the other's, and both
   declarations of the type it stands on, to a depth it computes from the judgment. For some
   judgments it also checks, by a finite set of types, that no derivation exists.
 
-`decide` asks `Local.answer` first and `Universe.judge` where that does not know. Its answer
-`holds` is right, and its answer `doesNotHold` is right, for every program, reading and fuel
-(`decide_holds`, `decide_doesNotHold`). The answer `noDerivation` of `Universe.judge` speaks
-only of the universe, so `decide` takes it as "no" only where a check that can be computed
-shows that the universe suffices (`flatChecked`).
+`decide` asks in three steps, and each only where the one before does not know:
+
+1. `Local.answer`;
+2. for verifier-assignable-to, three tests that show that a judgment does not hold
+   (`Apart.refutesIn`, in `Codicil/Types/Decide/Apart/Tests.lean`);
+3. `Universe.judge`.
+
+**The tests were added after the two drafts were joined, and are not the work of the two
+authors.** They need nothing of the program. For every other kind of judgment they are not
+asked, and `decide` is what it was without them (`decide_other`). For verifier-assignable-to
+they can only turn `undecided` into `doesNotHold` (`decide_or`). `decideWithout` is `decide`
+without them, as it was when the drafts were joined.
+
+The answer `holds` of `decide` is right, and its answer `doesNotHold` is right, for every
+program, reading and fuel (`decide_holds`, `decide_doesNotHold`). The answer `noDerivation` of
+`Universe.judge` speaks only of the universe, so `decide` takes it as "no" only where a check
+that can be computed shows that the universe suffices (`flatChecked`). That check does not
+cover verifier-assignable-to, so for that relation `doesNotHold`
+comes from the first two steps only.
 
 **`undecided` is not "no".** The judgment may hold and may not; examples of both are below. A
 caller must not treat it as a refusal. More fuel may turn it into `holds` or `doesNotHold`,
-since fuel is what `Universe.judge` can lack; for some judgments no fuel does.
+since fuel is what `Universe.judge` can lack, and one of the tests; for some judgments no fuel
+does.
 
 ## What is not complete, and under what conditions it is
 
@@ -64,7 +80,7 @@ inductive Outcome where
   | holds
   /-- The judgment does not hold. -/
   | doesNotHold
-  /-- Neither procedure settled the judgment. It may hold and it may not. -/
+  /-- Neither procedure settled the judgment, and nor did a test. It may hold and it may not. -/
   | undecided
   deriving DecidableEq, Repr
 
@@ -81,9 +97,28 @@ def flatChecked (p : Program) (rd : Reading) (fuel : Nat) (f : Fact) : Bool :=
   | _ => false
 
 /-- Does the judgment hold? The search from the goal is asked first. Where it does not know,
-the search of a universe is asked, with the fuel given. Its answer `holds` is used, and its
-answer `noDerivation` where the universe is checked to suffice. -/
+the tests of `Apart.refutesIn` are asked: they are for verifier-assignable-to, and say
+`doesNotHold` or nothing. Where none refutes, the search of a universe is asked. Its answer
+`holds` is used, and its answer `noDerivation` where the universe is checked to suffice. The
+fuel is for the search of a universe and for the list that one of the tests computes.
+
+The two searches are the two authors' drafts. The tests were added later, and are not their
+work. They come before the search of a universe because they cost much less. -/
 def decide (p : Program) (rd : Reading) (fuel : Nat) (f : Fact) : Outcome :=
+  match Local.answer p rd f with
+  | some true => .holds
+  | some false => .doesNotHold
+  | none =>
+    if Apart.refutesIn p rd fuel f = true then .doesNotHold else
+    match Universe.judge p rd fuel f with
+    | .holds => .holds
+    | .noDerivation => if flatChecked p rd fuel f = true then .doesNotHold else .undecided
+    | .outOfFuel | .noUniverse => .undecided
+
+/-- `decide` without the tests: the combined answer as it was when the two drafts were joined.
+It is kept so that what the tests add can be stated (`decide_or`, `decide_other`), and nothing
+is decided with it. -/
+def decideWithout (p : Program) (rd : Reading) (fuel : Nat) (f : Fact) : Outcome :=
   match Local.answer p rd f with
   | some true => .holds
   | some false => .doesNotHold
@@ -122,10 +157,12 @@ theorem decide_holds (h : decide p rd fuel f = .holds) : Holds p rd f := by
   · exact Local.answer_sound (by assumption)
   · cases h
   · split at h
-    · exact Universe.judge_sound (by assumption)
-    · split at h <;> cases h
     · cases h
-    · cases h
+    · split at h
+      · exact Universe.judge_sound (by assumption)
+      · split at h <;> cases h
+      · cases h
+      · cases h
 
 /-- **Soundness of `doesNotHold`**, for every program, reading, fuel and judgment. -/
 theorem decide_doesNotHold (h : decide p rd fuel f = .doesNotHold) : ¬ Holds p rd f := by
@@ -134,12 +171,14 @@ theorem decide_doesNotHold (h : decide p rd fuel f = .doesNotHold) : ¬ Holds p 
   · cases h
   · exact Local.answer_false (by assumption)
   · split at h
-    · cases h
+    · exact Apart.refutesIn_sound (by assumption)
     · split at h
-      · exact not_holds_of_flatChecked (by assumption) (by assumption)
       · cases h
-    · cases h
-    · cases h
+      · split at h
+        · exact not_holds_of_flatChecked (by assumption) (by assumption)
+        · cases h
+      · cases h
+      · cases h
 
 /-- Where the search from the goal answers `some true`, `decide` answers `holds`. -/
 theorem decide_of_answer (h : Local.answer p rd f = some true) :
@@ -153,7 +192,9 @@ theorem decide_of_judge (h : Universe.judge p rd fuel f = .holds) :
   split
   · rfl
   · exact absurd (Universe.judge_sound h) (Local.answer_false (by assumption))
-  · rw [h]
+  · split
+    · exact absurd (Universe.judge_sound h) (Apart.refutesIn_sound (by assumption))
+    · rw [h]
 
 /-- Where the search from the goal answers `some false`, `decide` answers `doesNotHold`. -/
 theorem decide_of_answer_false (h : Local.answer p rd f = some false) :
@@ -172,6 +213,52 @@ theorem decide_complete_of_universe (closes : Universe.UniverseCloses p rd f)
     ∃ n, ∀ m, n ≤ m → decide p rd m f = .holds := by
   obtain ⟨n, hn⟩ := Universe.judge_complete closes suff h
   exact ⟨n, fun m hm => decide_of_judge (hn m hm)⟩
+
+/-! ## What the tests add -/
+
+/-- Where a test refutes, `decide` answers `doesNotHold`, whatever else is asked. -/
+theorem decide_of_refutes (h : Apart.refutesIn p rd fuel f = true) :
+    decide p rd fuel f = .doesNotHold := by
+  unfold decide
+  split
+  · exact absurd (Local.answer_sound (by assumption)) (Apart.refutesIn_sound h)
+  · rfl
+  · rw [ite_eq_left h]
+
+/-- Where no test refutes, `decide` is what it was without them. -/
+theorem decide_of_not_refutes (h : Apart.refutesIn p rd fuel f = false) :
+    decide p rd fuel f = decideWithout p rd fuel f := by
+  simp only [decide, decideWithout, h, Bool.false_eq_true, ite_false]
+
+/-- **For every judgment that is not one of verifier-assignable-to, `decide` is what it was
+without the tests**, for every program, reading and fuel. -/
+theorem decide_other (h : ∀ t u, f ≠ .ver t u) :
+    decide p rd fuel f = decideWithout p rd fuel f :=
+  decide_of_not_refutes (Apart.refutesIn_other h)
+
+theorem decideWithout_holds (h : decideWithout p rd fuel f = .holds) : Holds p rd f := by
+  unfold decideWithout at h
+  split at h
+  · exact Local.answer_sound (by assumption)
+  · cases h
+  · split at h
+    · exact Universe.judge_sound (by assumption)
+    · split at h <;> cases h
+    · cases h
+    · cases h
+
+/-- **All that the tests change is `undecided`, and they change it to `doesNotHold` only**, for
+every program, reading, fuel and judgment. -/
+theorem decide_or : decide p rd fuel f = decideWithout p rd fuel f ∨
+    decideWithout p rd fuel f = .undecided ∧ decide p rd fuel f = .doesNotHold := by
+  cases h : Apart.refutesIn p rd fuel f with
+  | false => exact .inl (decide_of_not_refutes h)
+  | true =>
+    have no := decide_of_refutes h
+    cases e : decideWithout p rd fuel f with
+    | holds => exact absurd (decideWithout_holds e) (Apart.refutesIn_sound h)
+    | doesNotHold => exact .inl no
+    | undecided => exact .inr ⟨rfl, no⟩
 
 end
 
@@ -465,10 +552,31 @@ example : decide Local.Miss.prog .working 20 miss = .undecided := by decide
 -- `undecided`, for a judgment that does not hold, for want of fuel: with fuel 10 the answer
 -- is `doesNotHold`, above.
 example : compatible bare 0 i32 i64 = .undecided := by decide
--- `undecided` with fuel enough for `noDerivation`: the check does not cover
--- verifier-assignable-to.
+example : location bare 0 i32 i64 = .undecided := by decide
+example : assignable bare 0 i32 i64 = .undecided := by decide
+-- `doesNotHold` for verifier-assignable-to, from a test. The two searches leave the pair
+-- `undecided`: the search of a universe answers `noDerivation`, and the check that the universe
+-- suffices does not cover this relation. The first test needs no fuel.
 example : Universe.verifierQ bare 10 i32 i64 = .noDerivation := by decide
-example : verifier bare 10 i32 i64 = .undecided := by decide
+example : decideWithout bare .working 10 (.ver i32 i64) = .undecided := by decide
+example : verifier bare 10 i32 i64 = .doesNotHold := by decide
+example : verifier bare 0 i32 i64 = .doesNotHold := by decide
+-- `undecided` for verifier-assignable-to, where the search of a universe answers `noDerivation`
+-- and no test applies: two instances of an interface whose parameter is covariant.
+example : Universe.verifierQ lists 14 (enumerable i32) (enumerable i64) = .noDerivation := by
+  decide
+example : verifier lists 14 (enumerable i32) (enumerable i64) = .undecided := by decide
+
+/-! ### Which test is asked under which reading -/
+
+-- The test for a numeric type, and that for a class, are asked under every reading. That for a
+-- managed pointer is asked under the working reading only: under another, the pair is
+-- `undecided`.
+example : verifierIn bare .vectorsInRule6 6 i32 i64 = .doesNotHold := by decide
+example : verifierIn bare .vectorsInRule6 6 (cls 5) .null = .doesNotHold := by decide
+example : verifier bare 6 (cls 5) .null = .doesNotHold := by decide
+example : verifier bare 6 (.byref i32) (.byref i64) = .doesNotHold := by decide
+example : verifierIn bare .vectorsInRule6 6 (.byref i32) (.byref i64) = .undecided := by decide
 
 end Examples
 
@@ -488,12 +596,13 @@ def transitivitySources : List Place :=
   , .standard .III [1, 8, 1, 2, 3] "rule 2" ]
 
 /-- What the two procedures, the combined answer and their conditions rest on: the rules
-that the searches apply. No condition is asked by the standard, and each record of one says
+that the searches apply. The tests that the combined answer asks as well have a record of their
+own, in `Codicil/Types/Decide/Apart.lean`. No condition is asked by the standard, and each record of one says
 so. That each heading of the augments document which amends a section cited here has been
 looked at is recorded in `Codicil/Registry.lean`. -/
 def decideStated : List (Stated FindingId) :=
-  [ { declarations := [ "Codicil.Types.Decide.decide", "Codicil.Types.Decide.Outcome", "Codicil.Types.Decide.decide_holds", "Codicil.Types.Decide.decide_doesNotHold", "Codicil.Types.Decide.decide_of_answer", "Codicil.Types.Decide.decide_of_judge", "Codicil.Types.Decide.decide_of_answer_false", "Codicil.Types.Decide.decide_complete_of_adequate", "Codicil.Types.Decide.decide_complete_of_universe", "Codicil.Types.Decide.compatible", "Codicil.Types.Decide.location", "Codicil.Types.Decide.assignable", "Codicil.Types.Decide.verifierIn", "Codicil.Types.Decide.verifier", "Codicil.Types.Decide.flatChecked", "Codicil.Types.Decide.not_holds_of_flatChecked" ]
-      defines := "the combined answer to whether a judgment of the relations holds: holds, does not hold, or undecided. It asks the two procedures below, and its answers are proved from their theorems"
+  [ { declarations := [ "Codicil.Types.Decide.decide", "Codicil.Types.Decide.Outcome", "Codicil.Types.Decide.decide_holds", "Codicil.Types.Decide.decide_doesNotHold", "Codicil.Types.Decide.decide_of_answer", "Codicil.Types.Decide.decide_of_judge", "Codicil.Types.Decide.decide_of_answer_false", "Codicil.Types.Decide.decide_complete_of_adequate", "Codicil.Types.Decide.decide_complete_of_universe", "Codicil.Types.Decide.decide_other", "Codicil.Types.Decide.decide_or", "Codicil.Types.Decide.decideWithout", "Codicil.Types.Decide.compatible", "Codicil.Types.Decide.location", "Codicil.Types.Decide.assignable", "Codicil.Types.Decide.verifierIn", "Codicil.Types.Decide.verifier", "Codicil.Types.Decide.flatChecked", "Codicil.Types.Decide.not_holds_of_flatChecked" ]
+      defines := "the combined answer to whether a judgment of the relations holds: holds, does not hold, or undecided. It asks the two procedures below. For verifier-assignable-to it also asks, between the two, three tests that were added after the two drafts were joined and that show that a judgment does not hold; they have a record of their own. Its answers are proved from the theorems of the procedures and of the tests"
       cites := ruleSources
       authorship := .joined
       findings := [ .leastRelation ]

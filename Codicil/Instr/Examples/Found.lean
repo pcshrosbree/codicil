@@ -35,11 +35,27 @@ example : find 40 [] (.newobj 5) [] = .found (leaves [right]) := by decide
 example (d : Decisions M F ⟨[], .stloc 1⟩ ⟨[left]⟩) : step M F 0 ⟨[], .stloc 1⟩ ⟨[left]⟩ d = leaves [] :=
   stepWith_found (fuel := 40) (by decide) d
 
--- `undecided` is not a refusal, and not an acceptance. The procedure does not settle whether an int32 is
--- verifier-assignable-to int64. It is not, and `step` rejects the store where it is given the proof.
-example : find 40 [] (.stloc 2) [int32] = .undecided (.ver int32 int64) := by decide
+-- The procedure shows that an int32 is not verifier-assignable-to int64, and the store is rejected. `step`
+-- rejects it too, where it is given the proof.
+example : find 40 [] (.stloc 2) [int32] = .found (.fail [.stloc .verifiable]) := by decide
 example : (run [] (.stloc 2) [int32] (d := no Objects.Examples.int32_not_int64)).failed
     = [.stloc .verifiable] := by decide
+
+/-- An instance of an interface with one parameter, which is covariant in `withVariance`. -/
+def producer (t : Types.Ty) : Types.Ty := .named .iface 40 (.cons t .nil)
+
+/-- The method with that interface in its program, and one local variable, of type `producer int64`. -/
+def withVariance : Method :=
+  { M with
+    program := { M.program with variance := fun n => if n = 40 then [.covariant] else M.program.variance n }
+    locals := [producer int64] }
+
+-- `undecided` is not a refusal, and not an acceptance. The procedure does not settle whether one instance of
+-- that interface is verifier-assignable-to another.
+example : stepWith 40 withVariance F 0 ⟨[], .stloc 0⟩ ⟨[producer int32]⟩
+    = .undecided (.ver (producer int32) (producer int64)) := by decide
+-- The store of the same type is accepted.
+example : stepWith 40 withVariance F 0 ⟨[], .stloc 0⟩ ⟨[producer int64]⟩ = .found (leaves []) := by decide
 
 /-- A static method that takes nothing and returns an int64. -/
 def returnsInt64 : Newobj.Function :=
