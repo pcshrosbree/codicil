@@ -39,8 +39,7 @@ Codicil is itself written by AI agents, under a human maintainer who makes every
 ruling. That is why it is built the way it is. Every proof is checked by Lean's kernel.
 Every clause cites the text it rests on, or the recorded finding where the text runs
 out. Each batch of the specification will be written twice, independently, with every
-disagreement between the two recorded. The worked rules that show the format are the
-exception: each had one author, and says so. You are not asked to trust the authors.
+disagreement between the two recorded. You are not asked to trust the authors.
 You are asked to read a rule beside the passage it cites and say where it is wrong.
 
 ## What it is

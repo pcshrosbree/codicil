@@ -708,7 +708,10 @@ module. It reads the standard through the four trees only, and its header lists 
 chooses beyond them: choices that the text does not make, on which the maintainer has
 not been asked to decide except where a question of the differences page covers one. It
 takes what the rule of each instruction gives as something supplied, so that by itself it
-is no verdict on a method of real instructions.
+is no verdict on a method of real instructions. Where the [charter](../CHARTER.md), section
+4, speaks of a map from blocks to stack states, the certificate of this library keeps a
+frame for each instruction that control reaches. The maintainer confirmed on 2026-12-24
+that such a map satisfies the charter, which stays as it is.
 
 The second, the batch `method-marks`, is drafted and reconciled too:
 [the differences](differences/method-marks.md). It says what the open component of a
