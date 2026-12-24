@@ -1,6 +1,6 @@
 {
   "kind": "method",
-  "about": "The same reading, and a boxed generic parameter with the constraint native int meets an int32* that is kept. It is assignable to the verification type of the pointer, so that the two merge; their kinds are not the same.",
+  "about": "The same reading, and a boxed generic parameter with the constraint native int meets an int32* that is kept. It is verifier-assignable-to the verification type of the pointer, so that the two merge; their kinds are not the same.",
   "method": {
     "program": {
       "objectName": 0,

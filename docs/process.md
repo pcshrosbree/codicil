@@ -739,6 +739,16 @@ The command-line driver then gained its second kind of case, a whole method (abo
 under *A command-line driver*): an assistant, an AI model that the lead directed, wrote
 it to the lead's design.
 
+**The additional requirement of family access.** Where a member is reached under family
+access, §I.8.5.3.2 asks more of verifiable code: "the reference shall be made through an
+item whose exact type supports the exact type of the referent". That depends on the type
+of the item on the stack, and no rule of the first slice tests it. The clauses on
+accessibility of `call`, `callvirt`, `ldflda` and `stfld` say that it is left out, with
+findings F-287 and F-155. The maintainer decided on 2026-12-24 to keep it out of the
+judgments on a whole method and of milestones 2 and 3. It is planned work: two authors
+will draft it in a batch of its own after those judgments, as section 2 describes, and
+the release notes of milestones 2 and 3 will list it as left out.
+
 **Milestone releases.** Three milestones are planned:
 
 1. Milestone 1: the shared definitions and their laws, reconciled and ruled on.
