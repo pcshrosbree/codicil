@@ -23,20 +23,28 @@ open Codicil.Types
 open Codicil.Method Codicil.Method.Joined
 open Codicil.Method.Marks (Tracked)
 
-/-- The test for verifier-assignable-to that the merge is given: the procedure of the library, under
-the working choices. -/
+/-- The test for verifier-assignable-to that the merge is given: the procedure of the library for
+`Types.Verifier`, which compares the verification types of the two, under the working choices. That
+is what `Whole.TestRight` asks the test to be right for. -/
 def workingTest (p : Program) (fuel : Nat) (a b : Ty) : Bool :=
-  Types.Decide.decide p .working fuel (.ver a b) == .holds
+  Types.Decide.verifier p fuel a b == .holds
+
+/-- The judgment that the test asks about, on the verification types. -/
+def asked (a b : Ty) : Fact := .ver (verificationIn .working a) (verificationIn .working b)
+
+example (p : Program) (fuel : Nat) (a b : Ty) :
+    Types.Decide.verifier p fuel a b = Types.Decide.decide p .working fuel (asked a b) := rfl
 
 /-- The first comparison that the merge of the type `s`, which is kept, and the type `t`, which
 arrives, asks for and the procedure does not settle. As in `Types.merge`, the first is whether `t` is
-assignable to `s`, and only where it is not is the other asked for. -/
+assignable to `s`, and only where it is not is the other asked for. The procedure is that of the test
+(`workingTest`). -/
 def unsettledSlot (x : Input) (s t : Ty) : Option Fact :=
-  let ask (f : Fact) := Types.Decide.decide x.method.program .working x.fuel f
-  match ask (.ver t s) with
-  | .undecided => some (.ver t s)
+  let ask (a b : Ty) := Types.Decide.verifier x.method.program x.fuel a b
+  match ask t s with
+  | .undecided => some (asked t s)
   | .holds => none
-  | .doesNotHold => if ask (.ver s t) = .undecided then some (.ver s t) else none
+  | .doesNotHold => if ask s t = .undecided then some (asked s t) else none
 
 /-- The same for the merge of two stacks. As in `Types.stackMerge`, the slots come from the top, and
 where one does not merge nothing more is asked for. -/
@@ -137,6 +145,16 @@ example (S : Steps (Frame Ty Tracked) (Whole.Refusal Why)) (n : Nat) (k : Kept (
   rw [h]
   dsimp only
   cases check S k <;> rfl
+
+-- The test compares verification types: `boxed_param_unmanaged_constraint` in
+-- `Codicil/Types/Laws.lean`. A boxed generic parameter with the constraint int32* is not
+-- verifier-assignable-to int32*, whose verification type is native int, although the comparison of the
+-- two types as they stand holds. No case shows this of the test alone: the guard asks the same
+-- question first, and stops at this pair.
+private def constrained : Program := { Joined.Examples.program with constraints := fun _ => [.unmanaged Numeric.int32] }
+#guard !workingTest constrained 40 (.boxed (.param 1)) (.unmanaged Numeric.int32)
+#guard Types.Decide.decide constrained .working 40 (.ver (.boxed (.param 1)) (.unmanaged Numeric.int32))
+  = .holds
 
 end Check
 

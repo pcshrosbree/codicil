@@ -1,0 +1,10 @@
+{
+  "answer": "outside the slice",
+  "address": 2,
+  "instruction": "ldlen",
+  "kind": "method",
+  "reading": "working",
+  "fuel": 40,
+  "visits": 400,
+  "commit": "COMMIT"
+}

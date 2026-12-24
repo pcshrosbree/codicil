@@ -1,0 +1,51 @@
+{
+  "kind": "method",
+  "about": "The same reading, and an int32* meets an int64. The comparison that is not settled is one of verification types.",
+  "method": {
+    "program": {
+      "objectName": 0,
+      "arrayName": 1,
+      "valueName": 2,
+      "enumName": 3,
+      "listName": 4,
+      "extendsAt": [
+        [1, [], ["named", "classType", 0, []]],
+        [2, [], ["named", "classType", 0, []]],
+        [3, [], ["named", "classType", 2, []]],
+        [5, [], ["named", "classType", 6, []]],
+        [6, [], ["named", "classType", 0, []]],
+        [9, [], ["named", "classType", 0, []]]
+      ],
+      "variance": [[4, ["invariant"]]]
+    },
+    "stringName": 30,
+    "handles": {
+      "method": ["named", "value", 20, []],
+      "type": ["named", "value", 21, []],
+      "field": ["named", "value", 22, []]
+    },
+    "args": [
+      ["integer", "w64", false],
+      ["unmanaged", ["integer", "w32", false]],
+      ["named", "classType", 5, []]
+    ],
+    "locals": [["named", "classType", 5, []], ["integer", "w64", false]],
+    "localsInit": true,
+    "returns": "void",
+    "returnsByrefLike": false,
+    "code": {"starts": [0, 1, 2, 3, 4, 5, 6], "size": 7},
+    "table": [],
+    "nextOf": [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [5, 6], [6, 7]]
+  },
+  "instrs": [
+    [0, {"prefixes": [], "op": ["ldarg", 2]}],
+    [1, {"prefixes": [], "op": ["brfalse", "long", 2]}],
+    [2, {"prefixes": [], "op": ["ldarg", 1]}],
+    [3, {"prefixes": [], "op": ["br", "long", 1]}],
+    [4, {"prefixes": [], "op": ["ldarg", 0]}],
+    [5, {"prefixes": [], "op": "pop"}],
+    [6, {"prefixes": [], "op": "ret"}]
+  ],
+  "declared": {"hasThis": false, "instanceConstructor": false, "declaredByValueType": false},
+  "maxStack": 8
+}

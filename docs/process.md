@@ -620,8 +620,8 @@ order of the visits, and prints what it gave: a certificate, a rejection, or no 
 It makes two parts of that input itself. One is the measure along the base classes that
 the library asks for, with a proof that it is one, which the audit checks. The other is
 the test for the merge, which is the library's procedure; where the procedure does not
-settle a comparison that the merge needs, the driver answers `undecided`. The driver
-ships with milestone 2.
+settle a comparison that the merge needs as the method is followed, the driver answers
+`undecided`. The driver ships with milestone 2.
 
 **The batches of the first slice.** The rules for the first slice are to be drafted
 in six batches, each by two authors as in section 2. All six have been drafted and

@@ -24,11 +24,7 @@
       "type": ["named", "value", 21, []],
       "field": ["named", "value", 22, []]
     },
-    "args": [
-      ["named", "classType", 5, []],
-      ["named", "classType", 5, []],
-      ["named", "classType", 5, []]
-    ],
+    "args": [["byref", ["named", "value", 8, []]]],
     "locals": [["named", "classType", 5, []], ["integer", "w64", false]],
     "localsInit": true,
     "returns": "void",

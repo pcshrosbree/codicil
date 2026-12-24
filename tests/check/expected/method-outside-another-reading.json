@@ -1,0 +1,10 @@
+{
+  "answer": "outside the slice",
+  "address": 2,
+  "instruction": "ldelem.ref",
+  "kind": "method",
+  "reading": "vectorsInRule6",
+  "fuel": 40,
+  "visits": 400,
+  "commit": "COMMIT"
+}

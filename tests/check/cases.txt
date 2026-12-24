@@ -250,6 +250,8 @@ method-merge-classes 30 method-merge-classes.json
 method-undecided-arrival-other-way 32 method-undecided-arrival-other-way.json
 method-merge-subclass 30 method-merge-subclass.json
 method-merge-superclass 30 method-merge-superclass.json
+method-visited-twice 30 method-visited-twice.json
+method-visited-twice-one-visit-short 33 method-visited-twice.json --visits 8
 method-merge-null 30 method-merge-null.json
 method-merge-to-null 32 method-merge-to-null.json
 method-merge-reading 32 method-merge-reading.json
@@ -257,12 +259,19 @@ method-merge-reading-vectors 32 method-merge-reading.json --reading vectorsInRul
 method-rule-reading 32 method-rule-reading.json
 method-rule-reading-vectors 30 method-rule-reading.json --reading vectorsInRule6
 method-another-depth 31 method-another-depth.json
+method-another-depth-undecided 32 method-another-depth-undecided.json
 method-checker-faults 33 method-checker-faults.json
+method-merge-verification-type 30 method-merge-verification-type.json --reading unmanagedAsOwnType
+method-undecided-verification-type 32 method-undecided-verification-type.json --reading unmanagedAsOwnType
+method-merge-boxed-parameter 31 method-merge-boxed-parameter.json --reading unmanagedAsOwnType
+method-undecided-boxed-parameter 32 method-undecided-boxed-parameter.json --reading unmanagedAsOwnType
 method-rule-fuel 30 method-rule-fuel.json
 method-rule-without-fuel 32 method-rule-fuel.json --fuel 0
 method-merge-fuel 30 method-merge-fuel.json
 method-merge-without-fuel 32 method-merge-fuel.json --fuel 0
 method-outside 34 method-outside.json
+method-outside-another-reading 34 method-outside.json --reading vectorsInRule6
+method-outside-row-order 34 method-outside-row-order.json
 method-error-bases 20 method-error-bases.json
 method-error-bases-object 20 method-error-bases-object.json
 method-error-bases-itself 20 method-error-bases-itself.json

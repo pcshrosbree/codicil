@@ -1,0 +1,21 @@
+{
+  "answer": "undecided",
+  "where": {"kept":
+   {"stack": [["unmanaged", ["integer", "w32", false]]],
+    "owed": false,
+    "marks": [{"raw": false, "direct": true}]},
+   "from": ["instruction", 3],
+   "at": "arrival",
+   "arriving":
+   {"stack": [["boxed", ["param", 1]]],
+    "owed": false,
+    "marks": [{"raw": false, "direct": false}]},
+   "address": 5},
+  "judgment": ["ver", ["boxed", ["param", 1]], ["integer", "native", false]],
+  "note": "The rules of the instructions take the reading of this run. The merge where paths meet reads the relation on types under the library's working choices, whatever the reading.",
+  "kind": "method",
+  "reading": "unmanagedAsOwnType",
+  "fuel": 40,
+  "visits": 700,
+  "commit": "COMMIT"
+}

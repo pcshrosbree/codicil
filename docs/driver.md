@@ -590,14 +590,17 @@ has passed, since the rows are finitely many. The case is then an error of the i
 `method.program.extendsAt`. Three things to know:
 
 - Every row counts, whether or not the method uses its type.
-- A type that no row covers ends its chain. That is no error.
-- Some steps have no row: from an array to System.Array, from an interface to System.Object, and from
-  a boxed type to System.ValueType or System.Enum. So a row by which System.Object extends an
-  interface makes a chain that does not end.
+- A class or a delegate that no row covers ends its chain. That is no error.
+- Some types have a direct base class without a row. That of an array is System.Array, and that of an
+  interface is System.Object. That of a boxed enumeration is System.Enum, and that of any other boxed
+  value type is System.ValueType, but for a boxed typed reference, which has none. So a row by which
+  System.Object extends an interface makes a chain that does not end. Every other type ends its chain,
+  a boxed generic parameter included.
 
-**The test for the merge.** The merge asks whether one type is verifier-assignable-to another. The
-driver answers with the library's procedure, at the fuel of `--fuel`, and **always under the working
-choices**, whatever `--reading` says. The rules of the instructions decide under the reading that you
+**The test for the merge.** The merge asks whether one type is verifier-assignable-to another. That is a
+comparison of the verification types of the two. The driver answers with the library's procedure for it,
+at the fuel of `--fuel`, and **always under the working choices**, whatever `--reading` says: both the
+verification types and the comparison are those of the working choices. The rules of the instructions decide under the reading that you
 choose. So with another reading the rules and the merge do not read the relation alike, and `note` says
 so in the output.
 
