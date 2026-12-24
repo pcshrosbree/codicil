@@ -37,8 +37,9 @@ verifier-assignable-to.
    item and put one, as `isinst` does with its own class. `counts_right` proves this much of the
    table: the stack that a rule gives is the stack before it without its top `taken` items, with
    `put` items on top. That does not fix the two numbers in every case. For `dup`, 0 and 1 would
-   do as well as 1 and 2, and the marks would come out the same; and nothing is said of the
-   numbers of an instruction whose rule gives no stack.
+   do as well as 1 and 2, and the marks would come out the same where the frame has a mark for
+   the item on top; and nothing is said of the numbers of an instruction whose rule gives no
+   stack.
 3. *`leave` takes the whole stack*, since its rule gives its target the empty stack. So the
    counts of an instruction depend on the state.
 4. *An operand that names an address below 0* names no instruction, and `Decoded.targets` holds
@@ -67,8 +68,9 @@ address below 0, with faults against the conditions that read no frame, or with 
 one for a judgment that is not settled (`solve_below`, `solve_lexical`, `solve_stopped`). Its
 other answers, that the fuel ran out or that the checker faults what was kept, show neither
 judgment. What following keeps, in whatever order the addresses are visited, is a certificate,
-under a condition on the program and where the test is right (`followed_certified`). In both, that
-every frame kept has one mark for each item of its stack is `kept_in_step`.
+where no operand names an address below 0, under a condition on the program, and where the test
+is right (`followed_certified`). In both, that every frame kept has one mark for each item of its
+stack is `kept_in_step`.
 
 **What is not proved.** That following a method ends. That a method is `Accepted` where the
 solver keeps a map: the solver follows one order. And that the facts move the right way for the
@@ -92,9 +94,10 @@ exactly where the rules are given so (`Calls.Callee.isChainConstructor`, and `ct
 (whether it has a `this`, and whether it is an instance constructor).
 
 The rules decide the relations on types under the reading of the method (`method.reading`). The
-merge does not take a reading: `Whole.TestRight` asks that `test` is right for
-verifier-assignable-to under the working choices. Where `method.reading` is another reading, the
-rules and the merge do not read the relation alike. -/
+merge takes no reading: it uses `test`, whatever that is. Nothing here checks `test`. The theorem
+on what following keeps asks, as `Whole.TestRight`, that it is right for verifier-assignable-to
+under the working choices; where `method.reading` is another reading, the rules and such a test
+do not read the relation alike. -/
 structure Input where
   /-- The method, as the rules of the instructions take it. Its fields `writesArgument0` and
   `interior` are not read (`methodOf`). -/
@@ -162,7 +165,7 @@ def belowZero (x : Input) : List Nat :=
 
 /-- What the judgment `method-marks` is given of the operand of an operation. For `newobj` the
 constructor is given as a method that has a `this` and is neither virtual nor final. Nothing rests
-on those three: that judgment reads the operand of a `call` or a `callvirt` only. -/
+on those three: that judgment reads what is given of a method for `call` and `callvirt` only. -/
 def operand (x : Input) : Op → Operand
   | .ldarg n | .ldarga n | .starg n => .argument n
   | .ldloc n | .ldloca n | .stloc n => .localVariable n
@@ -872,7 +875,8 @@ theorem settles {x : Input} (hb : Whole.ObjectBases x.method.program)
     (ht : Whole.TestRight (setting x)) : Settles (Whole.steps (setting x)) :=
   Whole.steps_settle (setting x) hb ht (Marks.carry_settles x.declared)
 
-/-- Then what following keeps, in whatever order the addresses are visited, is a certificate. -/
+/-- Then what following keeps, in whatever order the addresses are visited, is a certificate, where
+no operand names an address below 0. -/
 theorem followed_certified {x : Input} (hb : Whole.ObjectBases x.method.program)
     (ht : Whole.TestRight (setting x)) (h0 : belowZero x = []) {k : Kept (Frame Ty Tracked)}
     (h : Whole.Followed (setting x) k) : Certified x k :=

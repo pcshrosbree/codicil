@@ -365,7 +365,8 @@ it is given that there is no sequence, by the sentence "No other cases are verif
 of §III.4.21. When the batch was drafted, the module that follows a method did not call
 the rules, so this was what the rule says, and not a verdict on a method. The module that
 joins them, written since (section 7), gives every `newobj` that there is no sequence, so
-that a method which creates a delegate is refused at its `newobj`.
+that the `newobj` of a delegate's constructor is refused by its rule wherever following
+reaches it.
 
 [`scripts/author_copy.py`](../scripts/author_copy.py) builds the folder from the
 manifest and writes a record of every file in it with its SHA-256. A line of the manifest
@@ -724,7 +725,7 @@ follows a method, the lead wrote the definitions and the statements of the theor
 an assistant, an AI model that the lead directed, wrote the proofs and the examples. The
 advisor read the definitions before any proof was written and found two faults in them,
 which were mended first. No blind authors drafted this module. It reads no passage of the
-standard, and its header lists the six choices that the joining makes; the maintainer has
+standard, and its header lists the seven choices that the joining makes; the maintainer has
 not been asked to decide on them. The status table in the [README](../README.md) says
 what is proved of it and what is not claimed.
 
