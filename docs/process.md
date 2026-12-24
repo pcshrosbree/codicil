@@ -742,7 +742,10 @@ The maintainer's decision on question W of `method-flow` waits, among other thin
 an examination of whether following a method ends. The lead has made it
 ([`Codicil/Method/Follow/Ends.lean`](../Codicil/Method/Follow/Ends.lean),
 [`Codicil/Method/Whole/Ends.lean`](../Codicil/Method/Whole/Ends.lean),
-[`Codicil/Method/Joined/Ends.lean`](../Codicil/Method/Joined/Ends.lean)). The lead set the
+[`Codicil/Method/Joined/Ends.lean`](../Codicil/Method/Joined/Ends.lean)), and
+has stated what follows for the solver: with enough fuel it finds a certificate of every
+accepted method
+([`Codicil/Method/Joined/Complete.lean`](../Codicil/Method/Joined/Complete.lean)). The lead set the
 argument and the statements, and an assistant, an AI model that the lead directed, wrote
 the definitions in their final form, the proofs and the examples. One statement of the
 lead's was false as first written, about the ways of taking the next address for which

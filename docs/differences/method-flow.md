@@ -477,6 +477,14 @@ to extend a managed pointer of either kind, a controlled-mutability one included
 more than the condition above. A method of twenty real instructions with a wrong test is
 proved never to be finished by the solver. Under the two conditions a method is accepted,
 or rejected, or stopped only at judgments on types that the procedure does not settle.
+With more fuel than that number of visits, and where every type that a class or delegate is
+declared to extend is of the kind of an object reference, the solver ends on every accepted
+method with frames kept, and they are a certificate
+([`Codicil/Method/Joined/Complete.lean`](../../Codicil/Method/Joined/Complete.lean)). The
+converse fails, and its example bears on this question: a method of ten real instructions,
+with a right test, in which a class, System.Object and an interface meet at one address.
+One order of the arrivals follows it to the end, and another is stopped, so that it is not
+accepted under option 1 although the solver keeps frames for it.
 **Not proved:** anything for a test that is only sound where it answers, as the test of
 the command-line driver is. F-328
 records the failed law (that the order decides

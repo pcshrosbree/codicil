@@ -138,4 +138,6 @@ import Codicil.Method.Joined
 import Codicil.Method.Joined.Examples
 import Codicil.Method.Joined.Ends
 import Codicil.Method.Joined.Ends.Examples
+import Codicil.Method.Joined.Complete
+import Codicil.Method.Joined.Complete.Examples
 import Codicil.Registry
