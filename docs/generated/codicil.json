@@ -13784,7 +13784,7 @@
     "id": "Codicil.Stloc.rule"},
    "parameters": "the index of the local variable",
    "openPoints":
-   ["Whether an uninitialized this may be used here is not settled (finding F-110). The working choice follows the words \"No operations can be performed\" of §III.1.8.1.4. The state carries no mark for such a value: the rule takes the mark as an input. The judgment method-marks states which items of the stack are one, in the function `itemIsUninitThis` of `Codicil/Method/Marks.lean`. The module that joins that function to the record `Facts` of `Codicil/Instr.lean`, which the rules read, is not written.",
+   ["Whether an uninitialized this may be used here is not settled (finding F-110). The working choice follows the words \"No operations can be performed\" of §III.1.8.1.4. The state carries no mark for such a value: the rule takes the mark as an input. The judgment method-marks states which items of the stack are one, in the function `itemIsUninitThis` of `Codicil/Method/Marks.lean`. Where a whole method is followed, `Codicil/Method/Joined.lean` gives the rule the answer of that function, in the record `Facts` of `Codicil/Instr.lean`.",
     "Whether a generic parameter may be constrained to a type that is not its own verification type, such as unsigned int32, is not settled (§II.9.11). Where it may, the other reading of finding F-031 accepts a store that the rule rejects."],
    "id": "stloc",
    "forms": ["stloc indx", "stloc.s indx", "stloc.0", "stloc.1", "stloc.2", "stloc.3"],
@@ -13832,7 +13832,7 @@
     "id": "Codicil.Ldarg.rule"},
    "parameters": "the index of the argument",
    "openPoints":
-   ["Whether an uninitialized this may be used here is not settled (finding F-103). The working choice follows the words \"No operations can be performed\" of §III.1.8.1.4. The state carries no mark for such a value, so ldarg does not say that it pushes one. The judgment method-marks states it, in its clause `method-marks.loadsArgument0`, and the function `itemIsUninitThis` of `Codicil/Method/Marks.lean` gives the mark for the rules that read it. The module that joins that function to the record `Facts` of `Codicil/Instr.lean`, which the rules read, is not written.",
+   ["Whether an uninitialized this may be used here is not settled (finding F-103). The working choice follows the words \"No operations can be performed\" of §III.1.8.1.4. The state carries no mark for such a value, so ldarg does not say that it pushes one. The judgment method-marks states it, in its clause `method-marks.loadsArgument0`, and the function `itemIsUninitThis` of `Codicil/Method/Marks.lean` gives the mark for the rules that read it. Where a whole method is followed, `Codicil/Method/Joined.lean` gives those rules the answer of that function, in the record `Facts` of `Codicil/Instr.lean`.",
     "The type of argument 0 in a virtual method of a value type is not settled: §I.8.6.1.5 and §I.8.9.7 contradict §II.13.3 and the informative §I.12.1.6.2.4. The rule reads the type from its input, so no outcome is reported as resting on it. Finding F-102."],
    "id": "ldarg",
    "forms": ["ldarg num", "ldarg.s num", "ldarg.0", "ldarg.1", "ldarg.2", "ldarg.3"],
@@ -13852,7 +13852,7 @@
     "id": "Codicil.Ldarga.rule"},
    "parameters": "the index of the argument",
    "openPoints":
-   ["Whether an uninitialized this may be used here is not settled (finding F-104). The working choice follows the words \"No operations can be performed\" of §III.1.8.1.4. The state carries no mark for such a value: the rule takes the mark as an input. The judgment method-marks states whether argument 0 is one, in the function `argument0IsUninitThis` of `Codicil/Method/Marks.lean`. The module that joins that function to the record `Facts` of `Codicil/Instr.lean`, which the rules read, is not written.",
+   ["Whether an uninitialized this may be used here is not settled (finding F-104). The working choice follows the words \"No operations can be performed\" of §III.1.8.1.4. The state carries no mark for such a value: the rule takes the mark as an input. The judgment method-marks states whether argument 0 is one, in the function `argument0IsUninitThis` of `Codicil/Method/Marks.lean`. Where a whole method is followed, `Codicil/Method/Joined.lean` gives the rule the answer of that function, in the record `Facts` of `Codicil/Instr.lean`.",
     "The type of argument 0 in a virtual method of a value type is not settled: §I.8.6.1.5 and §I.8.9.7 contradict §II.13.3 and the informative §I.12.1.6.2.4. The rule reads the type from its input, so no outcome is reported as resting on it. Finding F-102."],
    "id": "ldarga",
    "forms": ["ldarga argNum", "ldarga.s argNum"],
@@ -13878,7 +13878,7 @@
     "id": "Codicil.Starg.rule"},
    "parameters": "the index of the argument",
    "openPoints":
-   ["Whether an uninitialized this may be used here is not settled (findings F-108 and F-110). The working choice follows the words \"No operations can be performed\" of §III.1.8.1.4. The state carries no mark for such a value: the rule takes two marks as inputs, one for argument 0 and one for the value stored. The judgment method-marks states them, in the functions `argument0IsUninitThis` and `itemIsUninitThis` of `Codicil/Method/Marks.lean`. The module that joins those functions to the record `Facts` of `Codicil/Instr.lean`, which the rules read, is not written.",
+   ["Whether an uninitialized this may be used here is not settled (findings F-108 and F-110). The working choice follows the words \"No operations can be performed\" of §III.1.8.1.4. The state carries no mark for such a value: the rule takes two marks as inputs, one for argument 0 and one for the value stored. The judgment method-marks states them, in the functions `argument0IsUninitThis` and `itemIsUninitThis` of `Codicil/Method/Marks.lean`. Where a whole method is followed, `Codicil/Method/Joined.lean` gives the rule the answers of those functions, in the record `Facts` of `Codicil/Instr.lean`.",
     "The type of argument 0 in a virtual method of a value type is not settled: §I.8.6.1.5 and §I.8.9.7 contradict §II.13.3 and the informative §I.12.1.6.2.4. The rule reads the type from its input, so no outcome is reported as resting on it. Finding F-102.",
     "The working choice of finding F-109, that a store starg's Correctness paragraph does not name is invalid, is also that of finding F-001 on the parallel sentences for call and callvirt. The two are to be ruled on together.",
     "Whether a generic parameter may be constrained to a type that is not its own verification type, such as unsigned int32, is not settled (§II.9.11). Where it may, the other reading of finding F-031 accepts a store that the rule rejects."],
@@ -14017,7 +14017,7 @@
     "id": "Codicil.Dup.rule"},
    "parameters": "none",
    "openPoints":
-   ["Whether an uninitialized this may be used here is not settled (finding F-117). The working choice follows the words \"No operations can be performed\" of §III.1.8.1.4. The state carries no mark for such a value: the rule takes the mark as an input. The judgment method-marks states which items of the stack are one, in the function `itemIsUninitThis` of `Codicil/Method/Marks.lean`. The module that joins that function to the record `Facts` of `Codicil/Instr.lean`, which the rules read, is not written."],
+   ["Whether an uninitialized this may be used here is not settled (finding F-117). The working choice follows the words \"No operations can be performed\" of §III.1.8.1.4. The state carries no mark for such a value: the rule takes the mark as an input. The judgment method-marks states which items of the stack are one, in the function `itemIsUninitThis` of `Codicil/Method/Marks.lean`. Where a whole method is followed, `Codicil/Method/Joined.lean` gives the rule the answer of that function, in the record `Facts` of `Codicil/Instr.lean`."],
    "id": "dup",
    "forms": ["dup"],
    "findings": ["F-117", "F-116"],
@@ -14036,7 +14036,7 @@
     "id": "Codicil.Pop.rule"},
    "parameters": "none",
    "openPoints":
-   ["Whether an uninitialized this may be used here is not settled (finding F-117). The working choice follows the words \"No operations can be performed\" of §III.1.8.1.4. The state carries no mark for such a value: the rule takes the mark as an input. The judgment method-marks states which items of the stack are one, in the function `itemIsUninitThis` of `Codicil/Method/Marks.lean`. The module that joins that function to the record `Facts` of `Codicil/Instr.lean`, which the rules read, is not written."],
+   ["Whether an uninitialized this may be used here is not settled (finding F-117). The working choice follows the words \"No operations can be performed\" of §III.1.8.1.4. The state carries no mark for such a value: the rule takes the mark as an input. The judgment method-marks states which items of the stack are one, in the function `itemIsUninitThis` of `Codicil/Method/Marks.lean`. Where a whole method is followed, `Codicil/Method/Joined.lean` gives the rule the answer of that function, in the record `Facts` of `Codicil/Instr.lean`."],
    "id": "pop",
    "forms": ["pop"],
    "findings": ["F-117", "F-116"],
@@ -14073,7 +14073,7 @@
     "id": "Codicil.Add.rule"},
    "parameters": "none",
    "openPoints":
-   ["Whether an uninitialized this may be used here is not settled (finding F-120). The working choice follows the words \"No operations can be performed\" of §III.1.8.1.4. The state carries no mark for such a value: the rule takes the mark as an input. The judgment method-marks states which items of the stack are one, in the function `itemIsUninitThis` of `Codicil/Method/Marks.lean`. The module that joins that function to the record `Facts` of `Codicil/Instr.lean`, which the rules read, is not written.",
+   ["Whether an uninitialized this may be used here is not settled (finding F-120). The working choice follows the words \"No operations can be performed\" of §III.1.8.1.4. The state carries no mark for such a value: the rule takes the mark as an input. The judgment method-marks states which items of the stack are one, in the function `itemIsUninitThis` of `Codicil/Method/Marks.lean`. Where a whole method is followed, `Codicil/Method/Joined.lean` gives the rule the answer of that function, in the record `Facts` of `Codicil/Instr.lean`.",
     "Whether a method pointer may be an operand here is not settled (finding F-121). The rule makes the instruction invalid; another reading takes the pointer as a native int."],
    "id": "add",
    "forms": ["add"],
@@ -14101,7 +14101,7 @@
     "id": "Codicil.Sub.rule"},
    "parameters": "none",
    "openPoints":
-   ["Whether an uninitialized this may be used here is not settled (finding F-120). The working choice follows the words \"No operations can be performed\" of §III.1.8.1.4. The state carries no mark for such a value: the rule takes the mark as an input. The judgment method-marks states which items of the stack are one, in the function `itemIsUninitThis` of `Codicil/Method/Marks.lean`. The module that joins that function to the record `Facts` of `Codicil/Instr.lean`, which the rules read, is not written.",
+   ["Whether an uninitialized this may be used here is not settled (finding F-120). The working choice follows the words \"No operations can be performed\" of §III.1.8.1.4. The state carries no mark for such a value: the rule takes the mark as an input. The judgment method-marks states which items of the stack are one, in the function `itemIsUninitThis` of `Codicil/Method/Marks.lean`. Where a whole method is followed, `Codicil/Method/Joined.lean` gives the rule the answer of that function, in the record `Facts` of `Codicil/Instr.lean`.",
     "Whether a method pointer may be an operand here is not settled (finding F-121). The rule makes the instruction invalid; another reading takes the pointer as a native int."],
    "id": "sub",
    "forms": ["sub"],
@@ -14129,7 +14129,7 @@
     "id": "Codicil.Mul.rule"},
    "parameters": "none",
    "openPoints":
-   ["Whether an uninitialized this may be used here is not settled (finding F-120). The working choice follows the words \"No operations can be performed\" of §III.1.8.1.4. The state carries no mark for such a value: the rule takes the mark as an input. The judgment method-marks states which items of the stack are one, in the function `itemIsUninitThis` of `Codicil/Method/Marks.lean`. The module that joins that function to the record `Facts` of `Codicil/Instr.lean`, which the rules read, is not written.",
+   ["Whether an uninitialized this may be used here is not settled (finding F-120). The working choice follows the words \"No operations can be performed\" of §III.1.8.1.4. The state carries no mark for such a value: the rule takes the mark as an input. The judgment method-marks states which items of the stack are one, in the function `itemIsUninitThis` of `Codicil/Method/Marks.lean`. Where a whole method is followed, `Codicil/Method/Joined.lean` gives the rule the answer of that function, in the record `Facts` of `Codicil/Instr.lean`.",
     "Whether a method pointer may be an operand here is not settled (finding F-121). The rule makes the instruction invalid; another reading takes the pointer as a native int."],
    "id": "mul",
    "forms": ["mul"],
@@ -14149,7 +14149,7 @@
     "id": "Codicil.BitAnd.rule"},
    "parameters": "none",
    "openPoints":
-   ["Whether an uninitialized this may be used here is not settled (finding F-120). The working choice follows the words \"No operations can be performed\" of §III.1.8.1.4. The state carries no mark for such a value: the rule takes the mark as an input. The judgment method-marks states which items of the stack are one, in the function `itemIsUninitThis` of `Codicil/Method/Marks.lean`. The module that joins that function to the record `Facts` of `Codicil/Instr.lean`, which the rules read, is not written.",
+   ["Whether an uninitialized this may be used here is not settled (finding F-120). The working choice follows the words \"No operations can be performed\" of §III.1.8.1.4. The state carries no mark for such a value: the rule takes the mark as an input. The judgment method-marks states which items of the stack are one, in the function `itemIsUninitThis` of `Codicil/Method/Marks.lean`. Where a whole method is followed, `Codicil/Method/Joined.lean` gives the rule the answer of that function, in the record `Facts` of `Codicil/Instr.lean`.",
     "Whether a method pointer may be an operand here is not settled (finding F-121). The rule makes the instruction invalid; another reading takes the pointer as a native int."],
    "id": "and",
    "forms": ["and"],
@@ -14170,7 +14170,7 @@
     "id": "Codicil.BitOr.rule"},
    "parameters": "none",
    "openPoints":
-   ["Whether an uninitialized this may be used here is not settled (finding F-120). The working choice follows the words \"No operations can be performed\" of §III.1.8.1.4. The state carries no mark for such a value: the rule takes the mark as an input. The judgment method-marks states which items of the stack are one, in the function `itemIsUninitThis` of `Codicil/Method/Marks.lean`. The module that joins that function to the record `Facts` of `Codicil/Instr.lean`, which the rules read, is not written.",
+   ["Whether an uninitialized this may be used here is not settled (finding F-120). The working choice follows the words \"No operations can be performed\" of §III.1.8.1.4. The state carries no mark for such a value: the rule takes the mark as an input. The judgment method-marks states which items of the stack are one, in the function `itemIsUninitThis` of `Codicil/Method/Marks.lean`. Where a whole method is followed, `Codicil/Method/Joined.lean` gives the rule the answer of that function, in the record `Facts` of `Codicil/Instr.lean`.",
     "Whether a method pointer may be an operand here is not settled (finding F-121). The rule makes the instruction invalid; another reading takes the pointer as a native int."],
    "id": "or",
    "forms": ["or"],
@@ -14190,7 +14190,7 @@
     "id": "Codicil.BitXor.rule"},
    "parameters": "none",
    "openPoints":
-   ["Whether an uninitialized this may be used here is not settled (finding F-120). The working choice follows the words \"No operations can be performed\" of §III.1.8.1.4. The state carries no mark for such a value: the rule takes the mark as an input. The judgment method-marks states which items of the stack are one, in the function `itemIsUninitThis` of `Codicil/Method/Marks.lean`. The module that joins that function to the record `Facts` of `Codicil/Instr.lean`, which the rules read, is not written.",
+   ["Whether an uninitialized this may be used here is not settled (finding F-120). The working choice follows the words \"No operations can be performed\" of §III.1.8.1.4. The state carries no mark for such a value: the rule takes the mark as an input. The judgment method-marks states which items of the stack are one, in the function `itemIsUninitThis` of `Codicil/Method/Marks.lean`. Where a whole method is followed, `Codicil/Method/Joined.lean` gives the rule the answer of that function, in the record `Facts` of `Codicil/Instr.lean`.",
     "Whether a method pointer may be an operand here is not settled (finding F-121). The rule makes the instruction invalid; another reading takes the pointer as a native int."],
    "id": "xor",
    "forms": ["xor"],
@@ -14211,7 +14211,7 @@
     "id": "Codicil.Shl.rule"},
    "parameters": "none",
    "openPoints":
-   ["Whether an uninitialized this may be used here is not settled (finding F-120). The working choice follows the words \"No operations can be performed\" of §III.1.8.1.4. The state carries no mark for such a value: the rule takes the mark as an input. The judgment method-marks states which items of the stack are one, in the function `itemIsUninitThis` of `Codicil/Method/Marks.lean`. The module that joins that function to the record `Facts` of `Codicil/Instr.lean`, which the rules read, is not written.",
+   ["Whether an uninitialized this may be used here is not settled (finding F-120). The working choice follows the words \"No operations can be performed\" of §III.1.8.1.4. The state carries no mark for such a value: the rule takes the mark as an input. The judgment method-marks states which items of the stack are one, in the function `itemIsUninitThis` of `Codicil/Method/Marks.lean`. Where a whole method is followed, `Codicil/Method/Joined.lean` gives the rule the answer of that function, in the record `Facts` of `Codicil/Instr.lean`.",
     "Whether a method pointer may be an operand here is not settled (finding F-121). The rule makes the instruction invalid; another reading takes the pointer as a native int."],
    "id": "shl",
    "forms": ["shl"],
@@ -14231,7 +14231,7 @@
     "id": "Codicil.Ceq.rule"},
    "parameters": "none",
    "openPoints":
-   ["Whether an uninitialized this may be used here is not settled (finding F-120). The working choice follows the words \"No operations can be performed\" of §III.1.8.1.4. The state carries no mark for such a value: the rule takes the mark as an input. The judgment method-marks states which items of the stack are one, in the function `itemIsUninitThis` of `Codicil/Method/Marks.lean`. The module that joins that function to the record `Facts` of `Codicil/Instr.lean`, which the rules read, is not written.",
+   ["Whether an uninitialized this may be used here is not settled (finding F-120). The working choice follows the words \"No operations can be performed\" of §III.1.8.1.4. The state carries no mark for such a value: the rule takes the mark as an input. The judgment method-marks states which items of the stack are one, in the function `itemIsUninitThis` of `Codicil/Method/Marks.lean`. Where a whole method is followed, `Codicil/Method/Joined.lean` gives the rule the answer of that function, in the record `Facts` of `Codicil/Instr.lean`.",
     "Whether a method pointer may be an operand here is not settled (finding F-121). The rule makes the instruction invalid; another reading takes the pointer as a native int."],
    "id": "ceq",
    "forms": ["ceq"],
@@ -14258,7 +14258,7 @@
     "id": "Codicil.Conv.rule"},
    "parameters": "the target type of the conversion",
    "openPoints":
-   ["Whether an uninitialized this may be used here is not settled (finding F-120). The working choice follows the words \"No operations can be performed\" of §III.1.8.1.4. The state carries no mark for such a value: the rule takes the mark as an input. The judgment method-marks states which items of the stack are one, in the function `itemIsUninitThis` of `Codicil/Method/Marks.lean`. The module that joins that function to the record `Facts` of `Codicil/Instr.lean`, which the rules read, is not written.",
+   ["Whether an uninitialized this may be used here is not settled (finding F-120). The working choice follows the words \"No operations can be performed\" of §III.1.8.1.4. The state carries no mark for such a value: the rule takes the mark as an input. The judgment method-marks states which items of the stack are one, in the function `itemIsUninitThis` of `Codicil/Method/Marks.lean`. Where a whole method is followed, `Codicil/Method/Joined.lean` gives the rule the answer of that function, in the record `Facts` of `Codicil/Instr.lean`.",
     "Whether a method pointer may be an operand here is not settled (finding F-121). The rule makes the instruction invalid; another reading takes the pointer as a native int."],
    "id": "conv",
    "forms": ["conv.i", "conv.i8", "conv.u", "conv.u2", "conv.u8"],
@@ -14285,7 +14285,7 @@
     "id": "Codicil.Box.rule"},
    "parameters": "the type token typeTok",
    "openPoints":
-   ["Whether an uninitialized this may be used here is not settled (finding F-140). The working choice follows the words \"No operations can be performed\" of §III.1.8.1.4, and what they except. The state carries no mark for such a value: the rule takes the mark as an input. The judgment method-marks states which items of the stack are one, in the function `itemIsUninitThis` of `Codicil/Method/Marks.lean`. The module that joins that function to the record `Facts` of `Codicil/Instr.lean`, which the rules read, is not written."],
+   ["Whether an uninitialized this may be used here is not settled (finding F-140). The working choice follows the words \"No operations can be performed\" of §III.1.8.1.4, and what they except. The state carries no mark for such a value: the rule takes the mark as an input. The judgment method-marks states which items of the stack are one, in the function `itemIsUninitThis` of `Codicil/Method/Marks.lean`. Where a whole method is followed, `Codicil/Method/Joined.lean` gives the rule the answer of that function, in the record `Facts` of `Codicil/Instr.lean`."],
    "id": "box",
    "forms": ["box typeTok"],
    "findings":
@@ -14382,7 +14382,7 @@
     "id": "Codicil.Isinst.rule"},
    "parameters": "the type token typeTok",
    "openPoints":
-   ["Whether an uninitialized this may be used here is not settled (finding F-140). The working choice follows the words \"No operations can be performed\" of §III.1.8.1.4, and what they except. The state carries no mark for such a value: the rule takes the mark as an input. The judgment method-marks states which items of the stack are one, in the function `itemIsUninitThis` of `Codicil/Method/Marks.lean`. The module that joins that function to the record `Facts` of `Codicil/Instr.lean`, which the rules read, is not written."],
+   ["Whether an uninitialized this may be used here is not settled (finding F-140). The working choice follows the words \"No operations can be performed\" of §III.1.8.1.4, and what they except. The state carries no mark for such a value: the rule takes the mark as an input. The judgment method-marks states which items of the stack are one, in the function `itemIsUninitThis` of `Codicil/Method/Marks.lean`. Where a whole method is followed, `Codicil/Method/Joined.lean` gives the rule the answer of that function, in the record `Facts` of `Codicil/Instr.lean`."],
    "id": "isinst",
    "forms": ["isinst typeTok"],
    "findings": ["F-140", "F-129", "F-147", "F-036", "F-033", "F-148"],
@@ -14408,7 +14408,7 @@
     "id": "Codicil.Ldflda.rule"},
    "parameters": "the field token field",
    "openPoints":
-   ["Whether an uninitialized this may be used here is not settled (finding F-154). The working choice follows the words \"No operations can be performed\" of §III.1.8.1.4, and what they except. The state carries no mark for such a value: the rule takes the mark as an input. The judgment method-marks states which items of the stack are one, in the function `itemIsUninitThis` of `Codicil/Method/Marks.lean`. The module that joins that function to the record `Facts` of `Codicil/Instr.lean`, which the rules read, is not written.",
+   ["Whether an uninitialized this may be used here is not settled (finding F-154). The working choice follows the words \"No operations can be performed\" of §III.1.8.1.4, and what they except. The state carries no mark for such a value: the rule takes the mark as an input. The judgment method-marks states which items of the stack are one, in the function `itemIsUninitThis` of `Codicil/Method/Marks.lean`. Where a whole method is followed, `Codicil/Method/Joined.lean` gives the rule the answer of that function, in the record `Facts` of `Codicil/Instr.lean`.",
     "The rule rejects, as invalid, a boxed generic parameter as the obj for a field of the class that is its constraint. Both authors' drafts do so by the letter of the Correctness paragraph of ldflda. The note of §II.9.11 supposes that such an access is possible once the value is boxed. Finding F-152."],
    "id": "ldflda",
    "forms": ["ldflda field"],
@@ -14486,7 +14486,7 @@
     "id": "Codicil.Stfld.rule"},
    "parameters": "the field token field",
    "openPoints":
-   ["Whether an uninitialized this may be used here is not settled (finding F-159). The working choice follows the words \"No operations can be performed\" of §III.1.8.1.4, and what they except. The state carries no mark for such a value: the rule takes the mark as an input. The judgment method-marks states which items of the stack are one, in the function `itemIsUninitThis` of `Codicil/Method/Marks.lean`. The module that joins that function to the record `Facts` of `Codicil/Instr.lean`, which the rules read, is not written.",
+   ["Whether an uninitialized this may be used here is not settled (finding F-159). The working choice follows the words \"No operations can be performed\" of §III.1.8.1.4, and what they except. The state carries no mark for such a value: the rule takes the mark as an input. The judgment method-marks states which items of the stack are one, in the function `itemIsUninitThis` of `Codicil/Method/Marks.lean`. Where a whole method is followed, `Codicil/Method/Joined.lean` gives the rule the answer of that function, in the record `Facts` of `Codicil/Instr.lean`.",
     "The rule rejects, as invalid, a boxed generic parameter as the obj for a field of the class that is its constraint. Both authors' drafts do so by the letter of the Correctness paragraph of ldflda. The note of §II.9.11 supposes that such an access is possible once the value is boxed. Finding F-152.",
     "Whether a store to an init-only field outside the initializer is invalid, unverifiable or accepted is not settled (finding F-161). The rule makes it invalid for a static and for an instance field. A write to such a field through its address is not tested.",
     "The working choice of finding F-160, that a value which does not suit the field is invalid, is to be settled with those of findings F-109, F-021 and F-001."],
@@ -14601,7 +14601,7 @@
     "id": "Codicil.Stind.rule"},
    "parameters": "the type named by the instruction",
    "openPoints":
-   ["Whether an uninitialized this may be used here is not settled (finding F-140). The working choice follows the words \"No operations can be performed\" of §III.1.8.1.4, and what they except. The state carries no mark for such a value: the rule takes the mark as an input. The judgment method-marks states which items of the stack are one, in the function `itemIsUninitThis` of `Codicil/Method/Marks.lean`. The module that joins that function to the record `Facts` of `Codicil/Instr.lean`, which the rules read, is not written.",
+   ["Whether an uninitialized this may be used here is not settled (finding F-140). The working choice follows the words \"No operations can be performed\" of §III.1.8.1.4, and what they except. The state carries no mark for such a value: the rule takes the mark as an input. The judgment method-marks states which items of the stack are one, in the function `itemIsUninitThis` of `Codicil/Method/Marks.lean`. Where a whole method is followed, `Codicil/Method/Joined.lean` gives the rule the answer of that function, in the record `Facts` of `Codicil/Instr.lean`.",
     "How wide a type an instruction may name for an address is not settled (finding F-144). The working choice takes assignable-to as it is printed, which relates int32 and int8, so that an instruction that names a four-byte type through an int8& is accepted. Another reading asks for equal verification types."],
    "id": "stind",
    "forms": ["stind.i4", "stind.i8"],
@@ -14682,7 +14682,7 @@
     "id": "Codicil.Newobj.rule"},
    "parameters": "the method token ctor",
    "openPoints":
-   ["Whether an uninitialized this may be used here is not settled (finding F-140). The working choice follows the words \"No operations can be performed\" of §III.1.8.1.4, and what they except. The state carries no mark for such a value: the rule takes the mark as an input. The judgment method-marks states whether an argument is one, in the function `argumentIsUninitThis` of `Codicil/Method/Marks.lean`. The module that joins that function to the record `Facts` of `Codicil/Instr.lean`, which the rules read, is not written.",
+   ["Whether an uninitialized this may be used here is not settled (finding F-140). The working choice follows the words \"No operations can be performed\" of §III.1.8.1.4, and what they except. The state carries no mark for such a value: the rule takes the mark as an input. The judgment method-marks states whether an argument is one, in the function `argumentIsUninitThis` of `Codicil/Method/Marks.lean`. Where a whole method is followed, `Codicil/Method/Joined.lean` gives the rule the answer of that function, in the record `Facts` of `Codicil/Instr.lean`.",
     "Whether newobj of a constructor of an abstract class is invalid, or is accepted and throws an exception, is not settled (finding F-165). That the rule rejects it rests on convention C-3. That the rejection is invalid rests on the words \"shall not be instantiated\".",
     "Whether ldftn of a virtual instance method may make a delegate is not settled (finding F-167): item 1 of the conditions excludes it, and item 6 supposes it. A static virtual method passes item 1. The working choice rests on convention C-3.",
     "Delegate-assignable-to is defined with the directions that §II.14.6.1 prints. Whether they are the ones that are meant is finding F-052.",
@@ -14750,7 +14750,7 @@
     "id": "Codicil.Stelem.rule"},
    "parameters": "the type named by the instruction",
    "openPoints":
-   ["Whether an uninitialized this may be used here is not settled (finding F-140). The working choice follows the words \"No operations can be performed\" of §III.1.8.1.4, and what they except. The state carries no mark for such a value: the rule takes the mark as an input. The judgment method-marks states which items of the stack are one, in the function `itemIsUninitThis` of `Codicil/Method/Marks.lean`. The module that joins that function to the record `Facts` of `Codicil/Instr.lean`, which the rules read, is not written."],
+   ["Whether an uninitialized this may be used here is not settled (finding F-140). The working choice follows the words \"No operations can be performed\" of §III.1.8.1.4, and what they except. The state carries no mark for such a value: the rule takes the mark as an input. The judgment method-marks states which items of the stack are one, in the function `itemIsUninitThis` of `Codicil/Method/Marks.lean`. Where a whole method is followed, `Codicil/Method/Joined.lean` gives the rule the answer of that function, in the record `Facts` of `Codicil/Instr.lean`."],
    "id": "stelem",
    "forms": ["stelem.ref"],
    "findings":
@@ -14816,7 +14816,7 @@
     "id": "Codicil.Br.rule"},
    "parameters": "the offset of the target, and the form (long or short)",
    "openPoints":
-   ["Which addresses lie within a sequence that creates a delegate is an input of the rule. No judgment of the library reads them off the instructions."],
+   ["Which addresses lie within a sequence that creates a delegate is an input of the rule. No judgment of the library reads them off the instructions. Where a whole method is followed (`Codicil/Method/Joined.lean`), no address is taken to lie within one: the instructions that begin such a sequence, ldftn and ldvirtftn, are not in the first slice."],
    "id": "br",
    "forms": ["br target", "br.s target"],
    "findings": ["F-200", "F-072", "F-073"],
@@ -14842,10 +14842,10 @@
     "id": "Codicil.Brfalse.rule"},
    "parameters": "the offset of the target, and the form (long or short)",
    "openPoints":
-   ["Whether an uninitialized this may be used here is not settled (finding F-202). The working choice follows the words \"No operations can be performed\" of §III.1.8.1.4. The state carries no mark for such a value: the rule takes the mark as an input. The judgment method-marks states which items of the stack are one, in the function `itemIsUninitThis` of `Codicil/Method/Marks.lean`. The module that joins that function to the record `Facts` of `Codicil/Instr.lean`, which the rules read, is not written.",
+   ["Whether an uninitialized this may be used here is not settled (finding F-202). The working choice follows the words \"No operations can be performed\" of §III.1.8.1.4. The state carries no mark for such a value: the rule takes the mark as an input. The judgment method-marks states which items of the stack are one, in the function `itemIsUninitThis` of `Codicil/Method/Marks.lean`. Where a whole method is followed, `Codicil/Method/Joined.lean` gives the rule the answer of that function, in the record `Facts` of `Codicil/Instr.lean`.",
     "Whether a method pointer may be the operand here is not settled (finding F-121). The rule makes the instruction invalid. The drafts of both authors of this rule took the pointer as a native int.",
     "The rule does not state the conditions on fall through: that control does not fall into a filter or a handler, or out of a protected block, a filter or a handler, and that it falls into a protected block only with an empty stack (§I.12.4.2.8.1 and the last note of §I.12.4.2.8.2.7). They bind every instruction that falls through, and the judgment on control flow in a whole method states them, in its clauses `method-flow.noFallIntoHandler`, `method-flow.noFallOutOfBlock` and `method-flow.fallsIntoTryEmpty`.",
-    "Which addresses lie within a sequence that creates a delegate is an input of the rule. No judgment of the library reads them off the instructions."],
+    "Which addresses lie within a sequence that creates a delegate is an input of the rule. No judgment of the library reads them off the instructions. Where a whole method is followed (`Codicil/Method/Joined.lean`), no address is taken to lie within one: the instructions that begin such a sequence, ldftn and ldvirtftn, are not in the first slice."],
    "id": "brfalse",
    "forms":
    ["brfalse target",
@@ -14882,10 +14882,10 @@
    "parameters": "the offset of the target, and the form (long or short)",
    "openPoints":
    ["Which types the operand may have is not settled, and is a question for the maintainer (finding F-204). §III.3.18 names native int and O. The rule also takes an int32, which §III.3.5 needs. An int64 and a managed pointer, which §III.3.17 names for brfalse, are invalid by convention C-2.",
-    "Whether an uninitialized this may be used here is not settled (finding F-202). The working choice follows the words \"No operations can be performed\" of §III.1.8.1.4. The state carries no mark for such a value: the rule takes the mark as an input. The judgment method-marks states which items of the stack are one, in the function `itemIsUninitThis` of `Codicil/Method/Marks.lean`. The module that joins that function to the record `Facts` of `Codicil/Instr.lean`, which the rules read, is not written.",
+    "Whether an uninitialized this may be used here is not settled (finding F-202). The working choice follows the words \"No operations can be performed\" of §III.1.8.1.4. The state carries no mark for such a value: the rule takes the mark as an input. The judgment method-marks states which items of the stack are one, in the function `itemIsUninitThis` of `Codicil/Method/Marks.lean`. Where a whole method is followed, `Codicil/Method/Joined.lean` gives the rule the answer of that function, in the record `Facts` of `Codicil/Instr.lean`.",
     "Whether a method pointer may be the operand here is not settled (finding F-121). The rule makes the instruction invalid. The drafts of both authors of this rule took the pointer as a native int.",
     "The rule does not state the conditions on fall through: that control does not fall into a filter or a handler, or out of a protected block, a filter or a handler, and that it falls into a protected block only with an empty stack (§I.12.4.2.8.1 and the last note of §I.12.4.2.8.2.7). They bind every instruction that falls through, and the judgment on control flow in a whole method states them, in its clauses `method-flow.noFallIntoHandler`, `method-flow.noFallOutOfBlock` and `method-flow.fallsIntoTryEmpty`.",
-    "Which addresses lie within a sequence that creates a delegate is an input of the rule. No judgment of the library reads them off the instructions."],
+    "Which addresses lie within a sequence that creates a delegate is an input of the rule. No judgment of the library reads them off the instructions. Where a whole method is followed (`Codicil/Method/Joined.lean`), no address is taken to lie within one: the instructions that begin such a sequence, ldftn and ldvirtftn, are not in the first slice."],
    "id": "brtrue",
    "forms": ["brtrue target", "brtrue.s target", "brinst target", "brinst.s target"],
    "findings":
@@ -14916,10 +14916,10 @@
     "id": "Codicil.Beq.rule"},
    "parameters": "the offset of the target, and the form (long or short)",
    "openPoints":
-   ["Whether an uninitialized this may be used here is not settled (finding F-202). The working choice follows the words \"No operations can be performed\" of §III.1.8.1.4. The state carries no mark for such a value: the rule takes the mark as an input. The judgment method-marks states which items of the stack are one, in the function `itemIsUninitThis` of `Codicil/Method/Marks.lean`. The module that joins that function to the record `Facts` of `Codicil/Instr.lean`, which the rules read, is not written.",
+   ["Whether an uninitialized this may be used here is not settled (finding F-202). The working choice follows the words \"No operations can be performed\" of §III.1.8.1.4. The state carries no mark for such a value: the rule takes the mark as an input. The judgment method-marks states which items of the stack are one, in the function `itemIsUninitThis` of `Codicil/Method/Marks.lean`. Where a whole method is followed, `Codicil/Method/Joined.lean` gives the rule the answer of that function, in the record `Facts` of `Codicil/Instr.lean`.",
     "Whether a method pointer may be the operand here is not settled (finding F-121). The rule makes the instruction invalid. The drafts of both authors of this rule took the pointer as a native int.",
     "The rule does not state the conditions on fall through: that control does not fall into a filter or a handler, or out of a protected block, a filter or a handler, and that it falls into a protected block only with an empty stack (§I.12.4.2.8.1 and the last note of §I.12.4.2.8.2.7). They bind every instruction that falls through, and the judgment on control flow in a whole method states them, in its clauses `method-flow.noFallIntoHandler`, `method-flow.noFallOutOfBlock` and `method-flow.fallsIntoTryEmpty`.",
-    "Which addresses lie within a sequence that creates a delegate is an input of the rule. No judgment of the library reads them off the instructions."],
+    "Which addresses lie within a sequence that creates a delegate is an input of the rule. No judgment of the library reads them off the instructions. Where a whole method is followed (`Codicil/Method/Joined.lean`), no address is taken to lie within one: the instructions that begin such a sequence, ldftn and ldvirtftn, are not in the first slice."],
    "id": "beq",
    "forms": ["beq target", "beq.s target"],
    "findings": ["F-202", "F-007", "F-121", "F-122", "F-129", "F-126", "F-200", "F-072", "F-073"],
@@ -14953,7 +14953,7 @@
    "openPoints":
    ["Whether a method pointer may be the operand here is not settled (finding F-121). The rule makes the instruction invalid. The drafts of both authors of this rule took the pointer as a native int.",
     "The rule does not state the conditions on fall through: that control does not fall into a filter or a handler, or out of a protected block, a filter or a handler, and that it falls into a protected block only with an empty stack (§I.12.4.2.8.1 and the last note of §I.12.4.2.8.2.7). They bind every instruction that falls through, and the judgment on control flow in a whole method states them, in its clauses `method-flow.noFallIntoHandler`, `method-flow.noFallOutOfBlock` and `method-flow.fallsIntoTryEmpty`.",
-    "Which addresses lie within a sequence that creates a delegate is an input of the rule. No judgment of the library reads them off the instructions."],
+    "Which addresses lie within a sequence that creates a delegate is an input of the rule. No judgment of the library reads them off the instructions. Where a whole method is followed (`Codicil/Method/Joined.lean`), no address is taken to lie within one: the instructions that begin such a sequence, ldftn and ldvirtftn, are not in the first slice."],
    "id": "bge",
    "forms": ["bge target", "bge.s target"],
    "findings":
@@ -14986,7 +14986,7 @@
    "openPoints":
    ["Whether a method pointer may be the operand here is not settled (finding F-121). The rule makes the instruction invalid. The drafts of both authors of this rule took the pointer as a native int.",
     "The rule does not state the conditions on fall through: that control does not fall into a filter or a handler, or out of a protected block, a filter or a handler, and that it falls into a protected block only with an empty stack (§I.12.4.2.8.1 and the last note of §I.12.4.2.8.2.7). They bind every instruction that falls through, and the judgment on control flow in a whole method states them, in its clauses `method-flow.noFallIntoHandler`, `method-flow.noFallOutOfBlock` and `method-flow.fallsIntoTryEmpty`.",
-    "Which addresses lie within a sequence that creates a delegate is an input of the rule. No judgment of the library reads them off the instructions."],
+    "Which addresses lie within a sequence that creates a delegate is an input of the rule. No judgment of the library reads them off the instructions. Where a whole method is followed (`Codicil/Method/Joined.lean`), no address is taken to lie within one: the instructions that begin such a sequence, ldftn and ldvirtftn, are not in the first slice."],
    "id": "bge.un",
    "forms": ["bge.un target", "bge.un.s target"],
    "findings": ["F-007", "F-121", "F-122", "F-129", "F-126", "F-206", "F-200", "F-072", "F-073"],
@@ -15018,7 +15018,7 @@
    "openPoints":
    ["Whether a method pointer may be the operand here is not settled (finding F-121). The rule makes the instruction invalid. The drafts of both authors of this rule took the pointer as a native int.",
     "The rule does not state the conditions on fall through: that control does not fall into a filter or a handler, or out of a protected block, a filter or a handler, and that it falls into a protected block only with an empty stack (§I.12.4.2.8.1 and the last note of §I.12.4.2.8.2.7). They bind every instruction that falls through, and the judgment on control flow in a whole method states them, in its clauses `method-flow.noFallIntoHandler`, `method-flow.noFallOutOfBlock` and `method-flow.fallsIntoTryEmpty`.",
-    "Which addresses lie within a sequence that creates a delegate is an input of the rule. No judgment of the library reads them off the instructions."],
+    "Which addresses lie within a sequence that creates a delegate is an input of the rule. No judgment of the library reads them off the instructions. Where a whole method is followed (`Codicil/Method/Joined.lean`), no address is taken to lie within one: the instructions that begin such a sequence, ldftn and ldvirtftn, are not in the first slice."],
    "id": "bgt",
    "forms": ["bgt target", "bgt.s target"],
    "findings":
@@ -15051,7 +15051,7 @@
    "openPoints":
    ["Whether a method pointer may be the operand here is not settled (finding F-121). The rule makes the instruction invalid. The drafts of both authors of this rule took the pointer as a native int.",
     "The rule does not state the conditions on fall through: that control does not fall into a filter or a handler, or out of a protected block, a filter or a handler, and that it falls into a protected block only with an empty stack (§I.12.4.2.8.1 and the last note of §I.12.4.2.8.2.7). They bind every instruction that falls through, and the judgment on control flow in a whole method states them, in its clauses `method-flow.noFallIntoHandler`, `method-flow.noFallOutOfBlock` and `method-flow.fallsIntoTryEmpty`.",
-    "Which addresses lie within a sequence that creates a delegate is an input of the rule. No judgment of the library reads them off the instructions."],
+    "Which addresses lie within a sequence that creates a delegate is an input of the rule. No judgment of the library reads them off the instructions. Where a whole method is followed (`Codicil/Method/Joined.lean`), no address is taken to lie within one: the instructions that begin such a sequence, ldftn and ldvirtftn, are not in the first slice."],
    "id": "bgt.un",
    "forms": ["bgt.un target", "bgt.un.s target"],
    "findings":
@@ -15084,7 +15084,7 @@
    "openPoints":
    ["Whether a method pointer may be the operand here is not settled (finding F-121). The rule makes the instruction invalid. The drafts of both authors of this rule took the pointer as a native int.",
     "The rule does not state the conditions on fall through: that control does not fall into a filter or a handler, or out of a protected block, a filter or a handler, and that it falls into a protected block only with an empty stack (§I.12.4.2.8.1 and the last note of §I.12.4.2.8.2.7). They bind every instruction that falls through, and the judgment on control flow in a whole method states them, in its clauses `method-flow.noFallIntoHandler`, `method-flow.noFallOutOfBlock` and `method-flow.fallsIntoTryEmpty`.",
-    "Which addresses lie within a sequence that creates a delegate is an input of the rule. No judgment of the library reads them off the instructions."],
+    "Which addresses lie within a sequence that creates a delegate is an input of the rule. No judgment of the library reads them off the instructions. Where a whole method is followed (`Codicil/Method/Joined.lean`), no address is taken to lie within one: the instructions that begin such a sequence, ldftn and ldvirtftn, are not in the first slice."],
    "id": "ble",
    "forms": ["ble target", "ble.s target"],
    "findings":
@@ -15117,7 +15117,7 @@
    "openPoints":
    ["Whether a method pointer may be the operand here is not settled (finding F-121). The rule makes the instruction invalid. The drafts of both authors of this rule took the pointer as a native int.",
     "The rule does not state the conditions on fall through: that control does not fall into a filter or a handler, or out of a protected block, a filter or a handler, and that it falls into a protected block only with an empty stack (§I.12.4.2.8.1 and the last note of §I.12.4.2.8.2.7). They bind every instruction that falls through, and the judgment on control flow in a whole method states them, in its clauses `method-flow.noFallIntoHandler`, `method-flow.noFallOutOfBlock` and `method-flow.fallsIntoTryEmpty`.",
-    "Which addresses lie within a sequence that creates a delegate is an input of the rule. No judgment of the library reads them off the instructions."],
+    "Which addresses lie within a sequence that creates a delegate is an input of the rule. No judgment of the library reads them off the instructions. Where a whole method is followed (`Codicil/Method/Joined.lean`), no address is taken to lie within one: the instructions that begin such a sequence, ldftn and ldvirtftn, are not in the first slice."],
    "id": "ble.un",
    "forms": ["ble.un target", "ble.un.s target"],
    "findings": ["F-007", "F-121", "F-122", "F-129", "F-126", "F-206", "F-200", "F-072", "F-073"],
@@ -15149,7 +15149,7 @@
    "openPoints":
    ["Whether a method pointer may be the operand here is not settled (finding F-121). The rule makes the instruction invalid. The drafts of both authors of this rule took the pointer as a native int.",
     "The rule does not state the conditions on fall through: that control does not fall into a filter or a handler, or out of a protected block, a filter or a handler, and that it falls into a protected block only with an empty stack (§I.12.4.2.8.1 and the last note of §I.12.4.2.8.2.7). They bind every instruction that falls through, and the judgment on control flow in a whole method states them, in its clauses `method-flow.noFallIntoHandler`, `method-flow.noFallOutOfBlock` and `method-flow.fallsIntoTryEmpty`.",
-    "Which addresses lie within a sequence that creates a delegate is an input of the rule. No judgment of the library reads them off the instructions."],
+    "Which addresses lie within a sequence that creates a delegate is an input of the rule. No judgment of the library reads them off the instructions. Where a whole method is followed (`Codicil/Method/Joined.lean`), no address is taken to lie within one: the instructions that begin such a sequence, ldftn and ldvirtftn, are not in the first slice."],
    "id": "blt",
    "forms": ["blt target", "blt.s target"],
    "findings":
@@ -15182,7 +15182,7 @@
    "openPoints":
    ["Whether a method pointer may be the operand here is not settled (finding F-121). The rule makes the instruction invalid. The drafts of both authors of this rule took the pointer as a native int.",
     "The rule does not state the conditions on fall through: that control does not fall into a filter or a handler, or out of a protected block, a filter or a handler, and that it falls into a protected block only with an empty stack (§I.12.4.2.8.1 and the last note of §I.12.4.2.8.2.7). They bind every instruction that falls through, and the judgment on control flow in a whole method states them, in its clauses `method-flow.noFallIntoHandler`, `method-flow.noFallOutOfBlock` and `method-flow.fallsIntoTryEmpty`.",
-    "Which addresses lie within a sequence that creates a delegate is an input of the rule. No judgment of the library reads them off the instructions."],
+    "Which addresses lie within a sequence that creates a delegate is an input of the rule. No judgment of the library reads them off the instructions. Where a whole method is followed (`Codicil/Method/Joined.lean`), no address is taken to lie within one: the instructions that begin such a sequence, ldftn and ldvirtftn, are not in the first slice."],
    "id": "blt.un",
    "forms": ["blt.un target", "blt.un.s target"],
    "findings": ["F-007", "F-121", "F-122", "F-129", "F-126", "F-206", "F-200", "F-072", "F-073"],
@@ -15212,10 +15212,10 @@
     "id": "Codicil.BneUn.rule"},
    "parameters": "the offset of the target, and the form (long or short)",
    "openPoints":
-   ["Whether an uninitialized this may be used here is not settled (finding F-202). The working choice follows the words \"No operations can be performed\" of §III.1.8.1.4. The state carries no mark for such a value: the rule takes the mark as an input. The judgment method-marks states which items of the stack are one, in the function `itemIsUninitThis` of `Codicil/Method/Marks.lean`. The module that joins that function to the record `Facts` of `Codicil/Instr.lean`, which the rules read, is not written.",
+   ["Whether an uninitialized this may be used here is not settled (finding F-202). The working choice follows the words \"No operations can be performed\" of §III.1.8.1.4. The state carries no mark for such a value: the rule takes the mark as an input. The judgment method-marks states which items of the stack are one, in the function `itemIsUninitThis` of `Codicil/Method/Marks.lean`. Where a whole method is followed, `Codicil/Method/Joined.lean` gives the rule the answer of that function, in the record `Facts` of `Codicil/Instr.lean`.",
     "Whether a method pointer may be the operand here is not settled (finding F-121). The rule makes the instruction invalid. The drafts of both authors of this rule took the pointer as a native int.",
     "The rule does not state the conditions on fall through: that control does not fall into a filter or a handler, or out of a protected block, a filter or a handler, and that it falls into a protected block only with an empty stack (§I.12.4.2.8.1 and the last note of §I.12.4.2.8.2.7). They bind every instruction that falls through, and the judgment on control flow in a whole method states them, in its clauses `method-flow.noFallIntoHandler`, `method-flow.noFallOutOfBlock` and `method-flow.fallsIntoTryEmpty`.",
-    "Which addresses lie within a sequence that creates a delegate is an input of the rule. No judgment of the library reads them off the instructions."],
+    "Which addresses lie within a sequence that creates a delegate is an input of the rule. No judgment of the library reads them off the instructions. Where a whole method is followed (`Codicil/Method/Joined.lean`), no address is taken to lie within one: the instructions that begin such a sequence, ldftn and ldvirtftn, are not in the first slice."],
    "id": "bne.un",
    "forms": ["bne.un target", "bne.un.s target"],
    "findings": ["F-202", "F-007", "F-121", "F-122", "F-129", "F-126", "F-200", "F-072", "F-073"],
@@ -15249,7 +15249,7 @@
    "openPoints":
    ["Whether a method pointer may be the operand here is not settled (finding F-121). The rule makes the instruction invalid. The drafts of both authors of this rule took the pointer as a native int.",
     "The rule does not state the conditions on fall through: that control does not fall into a filter or a handler, or out of a protected block, a filter or a handler, and that it falls into a protected block only with an empty stack (§I.12.4.2.8.1 and the last note of §I.12.4.2.8.2.7). They bind every instruction that falls through, and the judgment on control flow in a whole method states them, in its clauses `method-flow.noFallIntoHandler`, `method-flow.noFallOutOfBlock` and `method-flow.fallsIntoTryEmpty`.",
-    "Which addresses lie within a sequence that creates a delegate is an input of the rule. No judgment of the library reads them off the instructions."],
+    "Which addresses lie within a sequence that creates a delegate is an input of the rule. No judgment of the library reads them off the instructions. Where a whole method is followed (`Codicil/Method/Joined.lean`), no address is taken to lie within one: the instructions that begin such a sequence, ldftn and ldvirtftn, are not in the first slice."],
    "id": "switch",
    "forms": ["switch (t1, t2 … tN)"],
    "findings": ["F-207", "F-201", "F-121", "F-122", "F-129", "F-200", "F-072", "F-073"],
@@ -15280,8 +15280,8 @@
    ["Whether a managed pointer or a byref-like value may be returned verifiably is not settled: two passages of the standard speak against it, and others for it. The rule makes the instruction unverifiable. Finding F-210.",
     "The rule does not say that this of a value type does not escape through the value returned, which the augments document asks of a module that opts in. No judgment states it either: the judgment method-marks keeps nothing of where a managed pointer came from (finding F-340). Finding F-213.",
     "Whether a value of the wrong type is invalid or only unverifiable is to be ruled on with the parallel questions for call, stloc and starg. Finding F-209.",
-    "Whether, in a constructor, another constructor has been called on this is an input of the rule. The judgment method-marks states whether one is still owed, in the function `constructorPending` of `Codicil/Method/Marks.lean`. The module that joins that function to the record `Facts` of `Codicil/Instr.lean`, which the rules read, is not written.",
-    "Whether an uninitialized this may be used here is not settled (finding F-202). The working choice follows the words \"No operations can be performed\" of §III.1.8.1.4. The state carries no mark for such a value: the rule takes the mark as an input. The judgment method-marks states which items of the stack are one, in the function `itemIsUninitThis` of `Codicil/Method/Marks.lean`. The module that joins that function to the record `Facts` of `Codicil/Instr.lean`, which the rules read, is not written."],
+    "Whether, in a constructor, another constructor has been called on this is an input of the rule. The judgment method-marks states whether one is still owed, in the function `constructorPending` of `Codicil/Method/Marks.lean`. Where a whole method is followed, `Codicil/Method/Joined.lean` gives the rule the answer of that function, in the record `Facts` of `Codicil/Instr.lean`.",
+    "Whether an uninitialized this may be used here is not settled (finding F-202). The working choice follows the words \"No operations can be performed\" of §III.1.8.1.4. The state carries no mark for such a value: the rule takes the mark as an input. The judgment method-marks states which items of the stack are one, in the function `itemIsUninitThis` of `Codicil/Method/Marks.lean`. Where a whole method is followed, `Codicil/Method/Joined.lean` gives the rule the answer of that function, in the record `Facts` of `Codicil/Instr.lean`."],
    "id": "ret",
    "forms": ["ret"],
    "findings":
@@ -15332,7 +15332,7 @@
     "id": "Codicil.Throw.rule"},
    "parameters": "none",
    "openPoints":
-   ["Whether an uninitialized this may be used here is not settled (finding F-202). The working choice follows the words \"No operations can be performed\" of §III.1.8.1.4. The state carries no mark for such a value: the rule takes the mark as an input. The judgment method-marks states which items of the stack are one, in the function `itemIsUninitThis` of `Codicil/Method/Marks.lean`. The module that joins that function to the record `Facts` of `Codicil/Instr.lean`, which the rules read, is not written."],
+   ["Whether an uninitialized this may be used here is not settled (finding F-202). The working choice follows the words \"No operations can be performed\" of §III.1.8.1.4. The state carries no mark for such a value: the rule takes the mark as an input. The judgment method-marks states which items of the stack are one, in the function `itemIsUninitThis` of `Codicil/Method/Marks.lean`. Where a whole method is followed, `Codicil/Method/Joined.lean` gives the rule the answer of that function, in the record `Facts` of `Codicil/Instr.lean`."],
    "id": "throw",
    "forms": ["throw"],
    "findings": ["F-079", "F-202", "F-129"],
@@ -15417,11 +15417,11 @@
    ["What type the this pointer has, where the method is virtual and the reference names a value type as its class, is a question for the maintainer (finding F-268). The passages contradict each other. The rule takes a managed pointer to the value type, and makes the boxed value invalid.",
     "Whether a call of the Address method of an array is an exception to the sentence that a call of a method returning a managed pointer is not verifiable is a question for the maintainer (finding F-023). The rule makes it unverifiable, with readonly. or without.",
     "Whether an argument or a this pointer of the wrong type makes the call invalid, or only unverifiable, is a question for the maintainer, with the same question for starg (findings F-001 and F-109). The rule makes it invalid, but for a native int where a managed pointer is asked for.",
-    "Whether an uninitialized this may be used here is not settled (finding F-279). The state carries no mark for such a value: the rule takes the marks as inputs. The judgment method-marks states them, in the functions `receiverIsUninitThis` and `argumentIsUninitThis` of `Codicil/Method/Marks.lean`. What a call of a constructor does to the marks is not in the result of the rule: that judgment states it, in its clause `method-marks.constructs`. The module that joins the functions to the record `Facts` of `Codicil/Instr.lean`, which the rules read, is not written.",
+    "Whether an uninitialized this may be used here is not settled (finding F-279). The state carries no mark for such a value: the rule takes the marks as inputs. The judgment method-marks states them, in the functions `receiverIsUninitThis` and `argumentIsUninitThis` of `Codicil/Method/Marks.lean`. What a call of a constructor does to the marks is not in the result of the rule: that judgment states it, in its clause `method-marks.constructs`. Where a whole method is followed, `Codicil/Method/Joined.lean` gives the rule the answers of the functions, in the record `Facts` of `Codicil/Instr.lean`, and moves the marks as that judgment states.",
     "After tail., passing a managed pointer into the frame that is removed is not correct. The state does not say where a pointer points, and the judgment method-marks keeps nothing of where one came from (finding F-340), so the rule reports such a call as unverifiable and not as invalid. Finding F-274.",
     "Whether visibility and accessibility allow the call is read as one fact about the method. For family access, §I.8.5.3.2 adds a requirement for verifiable code on the item the member is accessed through. The input does not include it, and the rule does not state it. No judgment of the library states it. Finding F-287.",
     "Table II.2 marks a call of an instance method of an interface as invalid, and the augments document allows such methods to have bodies without amending the table. The rule follows the table. Finding F-271.",
-    "Whether the this pointer is the result of ldarg 0, and whether the body stores to argument 0 or takes its address, are inputs. The judgment method-marks states them, in the functions `receiverIsArgument0` and `writesArgument0` of `Codicil/Method/Marks.lean`. The module that joins those functions to the records `Facts` and `Method` of `Codicil/Instr.lean`, which the rules read, is not written. That the condition does not bind a managed pointer to a value type is finding F-269."],
+    "Whether the this pointer is the result of ldarg 0, and whether the body stores to argument 0 or takes its address, are inputs. The judgment method-marks states them, in the functions `receiverIsArgument0` and `writesArgument0` of `Codicil/Method/Marks.lean`. Where a whole method is followed, `Codicil/Method/Joined.lean` gives the rule the answers of those functions, in the records `Facts` and `Method` of `Codicil/Instr.lean`. That the condition does not bind a managed pointer to a value type is finding F-269."],
    "id": "call",
    "forms": ["call method"],
    "findings":
@@ -15512,7 +15512,7 @@
    ["What type the this pointer has, where the method is virtual and the reference names a value type as its class, is a question for the maintainer (finding F-268). The passages contradict each other. The rule takes a managed pointer to the value type, and makes the boxed value invalid.",
     "Whether a call of the Address method of an array is an exception to the sentence that a call of a method returning a managed pointer is not verifiable is a question for the maintainer (finding F-023). The rule makes it unverifiable, with readonly. or without.",
     "Whether an argument or a this pointer of the wrong type makes the call invalid, or only unverifiable, is a question for the maintainer, with the same question for starg (findings F-001 and F-109). The rule makes it invalid, but for a native int where a managed pointer is asked for.",
-    "Whether an uninitialized this may be used here is not settled (finding F-279). The state carries no mark for such a value: the rule takes the marks as inputs. The judgment method-marks states them, in the functions `receiverIsUninitThis` and `argumentIsUninitThis` of `Codicil/Method/Marks.lean`. What a call of a constructor does to the marks is not in the result of the rule: that judgment states it, in its clause `method-marks.constructs`. The module that joins the functions to the record `Facts` of `Codicil/Instr.lean`, which the rules read, is not written.",
+    "Whether an uninitialized this may be used here is not settled (finding F-279). The state carries no mark for such a value: the rule takes the marks as inputs. The judgment method-marks states them, in the functions `receiverIsUninitThis` and `argumentIsUninitThis` of `Codicil/Method/Marks.lean`. What a call of a constructor does to the marks is not in the result of the rule: that judgment states it, in its clause `method-marks.constructs`. Where a whole method is followed, `Codicil/Method/Joined.lean` gives the rule the answers of the functions, in the record `Facts` of `Codicil/Instr.lean`, and moves the marks as that judgment states.",
     "After tail., passing a managed pointer into the frame that is removed is not correct. The state does not say where a pointer points, and the judgment method-marks keeps nothing of where one came from (finding F-340), so the rule reports such a call as unverifiable and not as invalid. Finding F-274.",
     "Whether visibility and accessibility allow the call is read as one fact about the method. For family access, §I.8.5.3.2 adds a requirement for verifiable code on the item the member is accessed through. The input does not include it, and the rule does not state it. No judgment of the library states it. Finding F-287.",
     "Partition II says that callvirt shall not be used with unboxed value types. The rule has no condition about value types. Finding F-018.",
@@ -15609,7 +15609,7 @@
    "parameters": "the offset of the target, and the form (long or short)",
    "openPoints":
    ["The descriptions of endfilter and endfinally say that it is not valid to execute a leave within a filter, a fault handler or a finally handler. The rule follows §I.12.4.2.8.2.8 alone and accepts such a leave when its target is within the same region. Finding F-020.",
-    "Which addresses lie within a sequence that creates a delegate is an input of the rule. No judgment of the library reads them off the instructions.",
+    "Which addresses lie within a sequence that creates a delegate is an input of the rule. No judgment of the library reads them off the instructions. Where a whole method is followed (`Codicil/Method/Joined.lean`), no address is taken to lie within one: the instructions that begin such a sequence, ldftn and ldvirtftn, are not in the first slice.",
     "Finding F-005 says that its readings of \"disjoint\" agree on every exception table that §I.12.4.2.7 allows. That is argued in the finding and is not proved in the library. The rule does not check the table against §I.12.4.2.7. The judgment on control flow in a whole method does, in its clause `method-flow.pairAllowed` and the clauses beside it."],
    "id": "leave",
    "forms": ["leave target", "leave.s target"],

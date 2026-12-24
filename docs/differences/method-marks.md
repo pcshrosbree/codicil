@@ -6,7 +6,10 @@
 > on most of it: what a constructor owes, which call settles it, that nothing fails where
 > two paths meet, and what a handler starts with. Three questions are put to the
 > maintainer below, Y, Z and AA, and a note sets out three points on which both authors
-> read the text otherwise than a rule of the library does. Six more differences fall
+> read the text otherwise than a rule of the library does. On 2026-12-23 the maintainer
+> decided: no ruling on Y and AA until their cases have been observed, and on Z that the
+> library tracks no origin of a pointer for now; the working choices stand. Six more
+> differences fall
 > under findings that the rules already have. The reconciled judgment states no condition
 > of its own: the rules of the instructions already test the conditions that are kept
 > under the working choices, and the judgment supplies what they read. Part 2 says what
@@ -236,6 +239,11 @@ in method 3 it treats as uninitialized no value that is so on no path. It follow
 as a whole: on each point it takes the reading of one author, and each author's own
 draft is an option above.
 
+**In the library meanwhile.** Option 3. By the maintainer's decision of 2026-12-23 there
+is no ruling until the cases have been observed, and the working choice stands: a later
+call counts (finding F-334), and a value is restricted only for what it is on one and
+the same path (finding F-336). No observation request has been written for them yet.
+
 ### Question Z. Does the judgment follow where a managed pointer came from? (finding F-340)
 
 **The question.** Three passages restrict what may be done with a managed pointer
@@ -337,6 +345,14 @@ that, so it is not a ground. Under option 1 the condition on escape stays unstat
 finding F-213 now says so, with this reason. Author 2's design is recorded under F-340
 as the other reading.
 
+**In the library meanwhile.** Option 1. The maintainer decided on 2026-12-23 that this
+is what the library states for now: the judgment tracks no origin of a managed pointer.
+Findings F-213 and F-340 record that the tracking of origins, and with it the condition
+on the escape of `this` of a value type, are left out. The decision is one of scope, and
+is no ruling on what the three passages ask: F-340 stays open, to be looked at again
+when the uses of a byref parameter that only author 2 restricts, such as `ceq` and
+`brfalse`, have been observed.
+
 ### Question AA. Is `ldarg.0` in a static method "the result of ldarg.0"? (finding F-330)
 
 **The question.** §III.3.19 allows a `call` of a virtual method that is not final only on
@@ -380,13 +396,18 @@ records that reading as another one.
 **Recommendation.** Option 1 as the working choice: the normative sentence is clear, and
 a rationale explains a condition without adding one. The case is a good one to observe.
 
+**In the library meanwhile.** Option 1. By the maintainer's decision of 2026-12-23 there
+is no ruling until the case has been observed, and the working choice stands (finding
+F-330). No observation request has been written for it yet.
+
 ### A note for the maintainer: three points on which both authors read otherwise than a rule
 
 These are not differences between the drafts. On each, the two authors of this batch
 agree with each other and not with the working choice of a rule that is already
 published. The lead has not changed a published working choice because a later batch
 disagrees with it: each stands until the maintainer rules, and each finding now records
-that two further readers took the other side.
+that two further readers took the other side. The note went to the maintainer with the
+questions on 2026-12-23, and the three working choices are unchanged.
 
 1. **The constructor of `System.Object`** (finding F-212). Both authors exempt it: it
    has no base class, so it owes no call. The working choice of F-212 is "No exemption:
@@ -438,10 +459,12 @@ whether argument 0 is an uninitialized `this`; whether the item at a given depth
 whether the `this` pointer of a call is one, and whether it is the result of `ldarg.0`;
 whether an explicit argument is one; whether a constructor is pending; and whether the
 body stores to argument 0 or takes its address. They are on
-[the generated page](../generated/judgments/method-marks.md). The module that joins them
-to the rules is not written yet, so no method of real instructions has a verdict from
-them: the whole methods among the examples are followed with a rule made up for the
-examples.
+[the generated page](../generated/judgments/method-marks.md). A module written after the
+reconciliation joins them to the rules
+([`Codicil/Method/Joined.lean`](../../Codicil/Method/Joined.lean)): a method of real
+instructions is followed with the rule of each instruction, which is given these facts
+from what the judgment keeps. The whole methods among the examples of the judgment
+itself are followed with a rule made up for the examples.
 
 Fourteen families take an operand and read no such fact: the ordered comparisons that
 branch, `switch`, `endfilter`, `newarr`, `initobj`, `ldobj` and `ldind`. Under the working
@@ -577,6 +600,13 @@ Two consequences that neither author recorded are now in those findings.
   methods of questions Z and AA are not among the examples: the made-up rule has no
   condition on pointers or on virtual calls. For AA an example gives the fact that the
   rule of `call` would read.
+- **Whole methods, with the rules of the instructions.** The module that joins the judgment
+  to the rules, written after the reconciliation, has methods of the same shapes that are
+  followed with the rules themselves
+  ([`Codicil/Method/Joined/Examples.lean`](../../Codicil/Method/Joined/Examples.lean)).
+  Under the working choices, methods 1 and 2 of question Y are accepted in every order,
+  method 3 has a certificate, and the method of question AA is accepted in every order.
+  It has no method of question Z: no rule reads where a pointer came from.
 - **Changes that the examples and theorems must notice.** The writer of the module made
   144 changes, one at a time, to the named functions, the trees and the carry. 143 are
   noticed by an example. The other exchanges the two components that meet, which no
@@ -671,7 +701,8 @@ standard is right.
   uninitialized `this` (Part 2).
 - That the facts move the right way for the rules: the laws prove which way each fact
   moves as paths meet, and not that every rule which reads a fact refuses more when the
-  fact moves that way. That belongs with the module that joins the two, which is not
-  written.
+  fact moves that way. The module that joins the two, written since
+  ([`Codicil/Method/Joined.lean`](../../Codicil/Method/Joined.lean)), does not prove it
+  either.
 - The answers of each draft on the methods of this page were worked by hand from the
   drafts. The drafts were built, and were not run on these methods.

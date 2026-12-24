@@ -10,7 +10,8 @@ Small methods on which `Codicil/Method/Whole.lean` is run. Lean's kernel checks 
 function of the address and of the frame, to give the flow that the example needs. It is not the
 rule of any instruction, and the name of an instruction is there only for the conditions that read
 it. The examples show how the judgment runs. They do not show that it reads the standard
-correctly.
+correctly. Methods followed with the rules of the instructions are in
+`Codicil/Method/Joined/Examples.lean`.
 
 * `diamond`: a method with a branch and a place where two paths meet. It is followed to an end, and
   accepted in every order. What the checker says of wrong maps: each kind of fault once.

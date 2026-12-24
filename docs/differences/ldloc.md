@@ -123,7 +123,8 @@ This is worked out from the text and not proved. When this comparison was writte
 library had no judgment on a whole method. The judgment on the flow of control and the stack,
 written since, asks for the flag of every method ([its differences](method-flow.md), Part 2).
 The judgment that follows a method with it is written too
-([`Codicil/Method/Whole.lean`](../../Codicil/Method/Whole.lean)), and is not yet joined to the rules.
+([`Codicil/Method/Whole.lean`](../../Codicil/Method/Whole.lean)), and a later module joins it to
+the rules ([`Codicil/Method/Joined.lean`](../../Codicil/Method/Joined.lean)).
 Four things follow.
 
 - Options 1 and 2 make the same methods verifiable. A method without the flag fails the

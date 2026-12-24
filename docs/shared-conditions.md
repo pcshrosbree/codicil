@@ -77,12 +77,14 @@ evaluation stack, is written ([its page](generated/judgments/method-flow.md)), a
 below name its clauses. It states what is asked at each place of a method. How a method is
 followed with it from its entry is stated in
 [`Codicil/Method/Whole.lean`](../Codicil/Method/Whole.lean), which takes what the rule of
-each instruction gives as something supplied and is not yet joined to the rules.
+each instruction gives as something supplied.
+[`Codicil/Method/Joined.lean`](../Codicil/Method/Joined.lean) supplies it from
+the rules of section 2.1, and so follows a method of real instructions.
 
 | Condition | Where the standard states it | The text's word |
 |---|---|---|
 | A verifiable method has the localsinit bit set in its header. | §III.1.8.1.1: "verifiable methods shall have the localsinit bit set" | shall, of verifiable methods. The condition is on the method, whether or not the method uses a local. `ldloc` and `ldloca` state it today, at each load, under finding F-006; section 3.1 gives the optional analysis that bears on it. Whether a proof of assignment may take the place of the bit is question S of [the batch `ldloc`](differences/ldloc.md). The judgment states the condition for the method (clause `localsInit`), and finding F-309 asks which methods it binds: a tiny header has no flags, so under the working choice no method with a tiny header is verifiable. |
-| Every reachable instruction has a valid stack state. | §III.1.8.1.1: "ensure that a valid stack state exists for every reachable CIL instruction" | the verification algorithm ends "Unsuccessfully" otherwise. The judgment gives the arrivals that each instruction causes and says what is kept where control arrives. Which instructions are reached is said by following the method with them, which `Codicil/Method/Whole.lean` states (findings F-327 and F-328); it is not yet joined to the rule for an instruction. |
+| Every reachable instruction has a valid stack state. | §III.1.8.1.1: "ensure that a valid stack state exists for every reachable CIL instruction" | the verification algorithm ends "Unsuccessfully" otherwise. The judgment gives the arrivals that each instruction causes and says what is kept where control arrives. Which instructions are reached is said by following the method with them, which `Codicil/Method/Whole.lean` states (findings F-327 and F-328); `Codicil/Method/Joined.lean` follows a method so with the rule for each instruction. |
 | Where paths meet, the stack states merge. | §III.1.8.1.3: "The merge shall be computed by comparing the number of slots in each stack state."; §I.12.3.2.1: "shall be identical for all possible control flow paths." | shall. The two passages differ: one merges types, the other asks that they be identical. The judgment states both, under finding F-324: the same depth and the same kinds of value, or the method is invalid (clauses `sameDepth` and `sameKinds`), and the merge, or it is unverifiable (clause `merge`). |
 | At the instruction that follows an unconditional transfer of control, the stack is empty unless an earlier branch has that instruction as its target. | §III.1.7.5: "the CLI demands that the evaluation stack at X be empty"; §I.12.4: "The stack shall be non-empty at such an instruction only if at some" | invalid in §III.1.7.5. The augments document deletes a section that it names "II.1.7.5 Backward branch constraints", which the project reads as §III.1.7.5 (finding F-014), and it does not mention §I.12.4. The sentence of §I.12.4 lists the unconditional transfers as "(br, br.s, ret, jmp, throw, endfilter, endfault, or endfinally)"; it names neither `rethrow` nor `leave`, which the note in §I.12.4.2.8.1 lists among the instructions that do not fall through. The judgment states the sentence of §I.12.4 (clause `emptyAfterTransfer`). Finding F-219 asks whether the deletion covers it, F-323 what its list means, and F-322 whether it binds the first instruction of a filter or a handler; the working choice is that it does not. |
 | No branch has its target inside a sequence that constructs a delegate, other than at the start of the sequence. | §III.1.8.1.5: "The verification algorithm shall fail if a branch target is within these instruction sequences (other than at the start of the sequence)." | verification fails. The rule for `newobj` states this already, and takes as input whether a branch has such a target. The rules for the branches, `switch` and `leave` state it from the other end, and take as input which addresses lie within such a sequence. |
@@ -194,9 +196,11 @@ rule for `call` also takes the second fact of the table as input: whether the `t
 lists: whether its body stores to argument 0 or takes its address.
 
 The judgment `method-marks` says what each of them is, as a named function of what it
-keeps. It states no condition itself: the conditions stay in the rules. The module that
-joins its functions to the rules is not written yet, so the rules still take the marks as
-given. The judgment on the flow of control and the stack carries what `method-marks` keeps
+keeps. It states no condition itself: the conditions stay in the rules. A rule still takes
+the marks as given. Where a whole method is followed,
+[`Codicil/Method/Joined.lean`](../Codicil/Method/Joined.lean) gives each rule the
+answers of those functions, and computes from the instructions whether the body stores to
+argument 0 or takes its address. The judgment on the flow of control and the stack carries what `method-marks` keeps
 as a component of the frame, and does not read it. The fact that `newobj` takes for a
 delegate is not among them: `ldftn` and `ldvirtftn` are outside the first slice. What these
 instructions may do with an uninitialized `this` stays open under a working choice, by the
@@ -260,8 +264,12 @@ current frame." (§III.2.4).
   holds what is fixed for the method, and the rule for an instruction with its prefixes reads
   them there. The facts about one instruction, such as that a value is an uninitialized
   `this`, are still inputs: they stand in a second record (`Facts`). The judgment
-  `method-marks` gives those about `this` as functions of what it keeps; the module that
-  fills the record from them is not written yet.
+  `method-marks` gives those about `this` as functions of what it keeps, and
+  `Codicil/Method/Joined.lean` fills the record from them where a whole method is followed.
+  Three facts of the record are given by no judgment, and that module takes them as given:
+  whether the type that `constrained.` names is constrained to implement the interface of the
+  method called, and whether a `stfld` stands in a type initializer, or in an instance
+  constructor, of the type that declares the field.
 - **Two groups of shared clauses exist,** for the calls and for the prefixes. Two more were
   planned, for access to a local and for the use of `this` in a constructor, and are not written:
   each rule has clauses of its own for these. Two others were planned, for the target of a branch

@@ -50,7 +50,22 @@ verifier-assignable-to.
    the next address is `ret`, as the clause `tailThenRet` of the judgment on control flow reads
    it.
 
-That following a method ends is not proved here either.
+**What is proved.** No method is both `Accepted` and `Rejected`. The table of counts is right
+(`counts_right`). What `rule` answers is what the rule of the instruction gives, whatever
+decisions on types that rule is handed (`rule_ok`, `rule_failed`), or a judgment that the
+procedure does not settle (`rule_undecided`). A map that the solver keeps is a certificate
+(`solve_certified`). A method is `Rejected` where the solver answers with operands that name an
+address below 0, with faults against the conditions that read no frame, or with a stop other than
+one for a judgment that is not settled (`solve_below`, `solve_lexical`, `solve_stopped`). Its
+other answers, that the fuel ran out or that the checker faults what was kept, show neither
+judgment. What following keeps, in whatever order the addresses are visited, is a certificate,
+under a condition on the program and where the test is right (`followed_certified`). And every
+frame kept has one mark for each item of its stack (`kept_in_step`).
+
+**What is not proved.** That following a method ends. That a method is `Accepted` where the
+solver keeps a map: the solver follows one order. And that the facts move the right way for the
+rules where paths meet, so that a rule which accepts at a frame kept after a meeting would accept
+at each frame that met there.
 -/
 
 namespace Codicil.Method.Joined
@@ -286,5 +301,621 @@ else the answer of `Whole.solve`. It follows the method in one order, and its an
 happens in that order. -/
 def solve (x : Input) (fuel : Nat) : Except (List Nat) (Whole.Solved Tracked Why) :=
   if belowZero x = [] then .ok (Whole.solve (setting x) fuel) else .error (belowZero x)
+
+/-! ## The table of counts is right -/
+
+section Counts
+
+variable {C D σ : Type} {P : σ → Prop}
+
+/-- Every result with which the rule can accept has the property. -/
+def EachResult (P : σ → Prop) {sh : Shape C} (r : Rule C σ sh) : Prop := ∀ a, r.Accepts a → P a
+
+theorem each_done {c : C} {a : σ} (h : P a) : EachResult P (.done c a : Rule C σ _) :=
+  fun _ e => (show _ = a from e) ▸ h
+
+theorem each_test {c : C} {p : Prop} {_ : Decidable p} {sh : Shape C} {next : Rule C σ sh}
+    (h : p → EachResult P next) : EachResult P (.test c p next) := fun a e => h e.1 a e.2
+
+theorem each_note {c : C} {sh : Shape C} {next : Rule C σ sh} (h : EachResult P next) :
+    EachResult P (.note c next) := fun a e => h a e
+
+theorem each_bind {c : C} {α : Type} {found : Option α} {sh : Shape C} {next : α → Rule C σ sh}
+    (h : ∀ v, found = some v → EachResult P (next v)) : EachResult P (.bind c found next) :=
+  fun a ⟨v, e, r⟩ => h v e a r
+
+theorem each_map {f : C → D} {sh : Shape C} {r : Rule C σ sh} (h : EachResult P r) :
+    EachResult P (r.map f) := fun a e => h a ((Rule.map_accepts f r a).1 e)
+
+/-- The lines on the prefixes do not change the result of the rule behind them. -/
+theorem each_lines {emb : Prefixes.Clause → D} {resolve : Nat → Option Ty}
+    {ps : List Slice.Prefix} {f : Slice.Follower} {sh : Shape D} {next : Rule D σ sh}
+    (h : EachResult P next) : EachResult P (Prefixes.lines emb resolve ps f next) := by
+  unfold Prefixes.lines Prefixes.kindLines
+  repeat' first
+    | exact h
+    | refine each_test fun _ => ?_
+    | refine each_note ?_
+
+end Counts
+
+/-- The states that a result gives, to the next instruction or to a target. -/
+def LeadsTo (σ : Succ Ty) (t : State Ty) : Prop := σ.next = some t ∨ ∃ a, (a, t) ∈ σ.jumps
+
+/-- The state is one whose stack is `stack` without its top `n.1` items, with `n.2` items on top. -/
+def Moved (stack : List Ty) (n : Nat × Nat) (t : State Ty) : Prop :=
+  n.1 ≤ stack.length ∧ ∃ new, new.length = n.2 ∧ t.stack = new ++ stack.drop n.1
+
+/-- Every state that a result gives is such a one. -/
+def Moves (stack : List Ty) (n : Nat × Nat) (σ : Succ Ty) : Prop :=
+  ∀ t, LeadsTo σ t → Moved stack n t
+
+section Moves
+
+variable {stack : List Ty} {n : Nat × Nat} {u : State Ty}
+
+theorem moves_exits : Moves stack n Branches.exits := by
+  rintro t (h | ⟨_, h⟩) <;> cases h
+
+theorem moves_fall (h : Moved stack n u) : Moves stack n (.fallThrough u) := by
+  rintro t (e | ⟨_, e⟩) <;> cases e
+  exact h
+
+theorem moves_branch {a : Nat} (h : Moved stack n u) : Moves stack n (.branchTo a u) := by
+  rintro t (e | ⟨_, e⟩)
+  · cases e
+  · cases List.mem_singleton.1 e
+    exact h
+
+theorem moves_or {a : Nat} (h : Moved stack n u) : Moves stack n (.fallThroughOr a u) := by
+  rintro t (e | ⟨_, e⟩)
+  · cases e
+    exact h
+  · cases List.mem_singleton.1 e
+    exact h
+
+theorem moves_each {as : List Nat} (h : Moved stack n u) :
+    Moves stack n (Branches.fallThroughOrEach as u) := by
+  rintro t (e | ⟨_, e⟩)
+  · cases e
+    exact h
+  · obtain ⟨_, _, e⟩ := List.mem_map.1 e
+    cases e
+    exact h
+
+variable {s : State Ty} {a b c v w : Ty} {rest : List Ty}
+
+theorem moved_push : Moved s.stack (0, 1) (s.push v) := ⟨Nat.zero_le _, [v], rfl, rfl⟩
+
+theorem moved_none : Moved s.stack (0, 0) s := ⟨Nat.zero_le _, [], rfl, rfl⟩
+
+theorem moved_head (h : s.stack.head? = some v) (new : List Ty) :
+    Moved s.stack (1, new.length) (s.withStack (new ++ s.stack.tail)) := by
+  obtain ⟨l⟩ := s
+  cases l with
+  | nil => cases h
+  | cons x l => exact ⟨Nat.le_add_left 1 _, new, rfl, rfl⟩
+
+theorem moved_top1 (h : top1 s.stack = some (a, rest)) (new : List Ty) :
+    Moved s.stack (1, new.length) (s.withStack (new ++ rest)) := by
+  obtain ⟨l⟩ := s
+  cases l with
+  | nil => cases h
+  | cons x l => cases h; exact ⟨Nat.le_add_left 1 _, new, rfl, rfl⟩
+
+theorem moved_top2 (h : top2 s.stack = some (a, b, rest)) (new : List Ty) :
+    Moved s.stack (2, new.length) (s.withStack (new ++ rest)) := by
+  obtain ⟨l⟩ := s
+  match l, h with
+  | _ :: _ :: l, h => cases h; exact ⟨Nat.le_add_left 2 _, new, rfl, rfl⟩
+
+theorem moved_top3 (h : Objects.top3 s.stack = some (a, b, c, rest)) (new : List Ty) :
+    Moved s.stack (3, new.length) (s.withStack (new ++ rest)) := by
+  obtain ⟨l⟩ := s
+  match l, h with
+  | _ :: _ :: _ :: l, h => cases h; exact ⟨Nat.le_add_left 3 _, new, rfl, rfl⟩
+
+theorem moved_popN {k : Nat} {items : List Ty} (h : popN k s.stack = some (items, rest))
+    (new : List Ty) : Moved s.stack (k, new.length) (s.withStack (new ++ rest)) := by
+  unfold popN at h
+  split at h
+  · cases h; exact ⟨by assumption, new, rfl, rfl⟩
+  · cases h
+
+theorem moved_pop {m : Calls.Callee} {q : Calls.Popped} (h : Calls.pop m s.stack = some q)
+    (new : List Ty) :
+    Moved s.stack (m.params.length + (if m.takesThis then 1 else 0), new.length)
+      (s.withStack (new ++ q.rest)) := by
+  obtain ⟨e, t, k⟩ := (Calls.pop_iff m s.stack q).2 h
+  have l : q.taken.reverse.length = m.params.length + (if m.takesThis then 1 else 0) := by
+    rw [List.length_reverse, Calls.Popped.taken, List.length_append, k, ← t, Nat.add_comm]
+    cases q.this <;> rfl
+  refine ⟨?_, new, rfl, ?_⟩
+  · rw [e, List.length_append, l]
+    exact Nat.le_add_right _ _
+  · show new ++ q.rest = _
+    rw [e, List.drop_left' l]
+
+theorem pushed_length (rd : Reading) (b : Bool) (r : Ty) :
+    (Calls.pushed rd b r).toList.length = if r = .void then 0 else 1 := by
+  unfold Calls.pushed
+  split <;> simp_all
+
+end Moves
+
+/-- **The table says what the rule for an operation does to the stack.** -/
+theorem opRule_moves (x : Input) {M : Codicil.Method} (hc : M.calleeOf = x.method.calleeOf)
+    (hn : M.ctorOf = x.method.ctorOf) (F : Facts) (pre : Prefixes.Prefixed) (s : State Ty)
+    (pc : Nat) (op : Op) (d : OpDecisions M F pre s op) :
+    EachResult (Moves s.stack (counts x s.stack op)) (opRule M F pre s pc op d) := by
+  cases op
+  case ldarg | ldarga | ldloc | ldloca | ldcI4 | ldcI8 | ldnull | ldstr | ldsfld | ldtoken =>
+    refine each_map ?_
+    repeat' first
+      | exact each_done (moves_fall moved_push)
+      | refine each_test fun _ => ?_
+      | refine each_note ?_
+      | refine each_bind fun _ _ => ?_
+  case nop => exact each_map (each_note (each_done (moves_fall moved_none)))
+  case dup =>
+    refine each_map (each_test fun _ => each_bind fun v h => each_test fun _ => each_done
+      (moves_fall ?_))
+    obtain ⟨l⟩ := s
+    cases l with
+    | nil => cases h
+    | cons y l => cases h; exact ⟨Nat.le_add_left 1 _, [v, v], rfl, rfl⟩
+  case pop =>
+    refine each_map (each_test fun _ => each_bind fun ⟨_, _⟩ h => ?_)
+    exact each_test fun _ => each_done (moves_fall (moved_top1 h []))
+  case add | sub | mul | bitAnd | bitOr | bitXor | shl | ceq =>
+    refine each_map (each_bind fun ⟨_, _, _⟩ h => ?_)
+    repeat' first
+      | exact each_done (moves_fall (moved_top2 h [_]))
+      | refine each_test fun _ => ?_
+      | refine each_bind fun _ _ => ?_
+  case conv =>
+    refine each_map (each_bind fun ⟨_, _⟩ h => ?_)
+    repeat' first
+      | exact each_done (moves_fall (moved_top1 h [_]))
+      | refine each_test fun _ => ?_
+      | refine each_bind fun _ _ => ?_
+  case br =>
+    refine each_map (each_test fun _ => each_bind fun _ _ => ?_)
+    repeat' first
+      | exact each_done (moves_branch moved_none)
+      | refine each_test fun _ => ?_
+  case leave =>
+    refine each_map (each_test fun _ => each_bind fun _ _ => ?_)
+    repeat' first
+      | exact each_done (moves_branch ⟨Nat.le_refl _, [], rfl, List.drop_length.symm⟩)
+      | refine each_test fun _ => ?_
+  case brfalse | brtrue =>
+    refine each_map (each_test fun _ => each_bind fun ⟨_, _⟩ h => ?_)
+    repeat' first
+      | exact each_done (moves_or (moved_top1 h []))
+      | refine each_test fun _ => ?_
+      | refine each_bind fun _ _ => ?_
+  case beq | bge | bgeUn | bgt | bgtUn | ble | bleUn | blt | bltUn | bneUn =>
+    refine each_map (each_test fun _ => each_bind fun ⟨_, _, _⟩ h => ?_)
+    repeat' first
+      | exact each_done (moves_or (moved_top2 h []))
+      | refine each_test fun _ => ?_
+      | refine each_bind fun _ _ => ?_
+  case switch =>
+    refine each_map (each_test fun _ => each_bind fun ⟨_, _⟩ h => ?_)
+    repeat' first
+      | exact each_done (moves_each (moved_top1 h []))
+      | refine each_test fun _ => ?_
+      | refine each_bind fun _ _ => ?_
+  case ret | throw | rethrow | endfilter | endfinally =>
+    refine each_map ?_
+    repeat' first
+      | exact each_done moves_exits
+      | refine each_test fun _ => ?_
+      | refine each_note ?_
+      | refine each_bind fun ⟨⟨_, _⟩, _⟩ _ => ?_
+      | refine each_bind fun ⟨_, _⟩ _ => ?_
+  case starg | stloc =>
+    refine each_map (each_test fun _ => each_test fun _ => each_note (each_bind fun ⟨_, h⟩ _ => ?_))
+    repeat' first
+      | exact each_done (moves_fall (moved_head h []))
+      | refine each_test fun _ => ?_
+      | refine each_bind fun ⟨_, _⟩ _ => ?_
+  case box =>
+    refine each_map (each_test fun _ => each_test fun _ => each_test fun _ =>
+      each_bind fun ⟨_, _⟩ _ => each_test fun _ => each_test fun _ => each_bind fun ⟨_, h⟩ _ => ?_)
+    exact each_test fun _ => each_done (moves_fall (moved_head h [_]))
+  case initobj =>
+    refine each_map (each_test fun _ => each_test fun _ => each_test fun _ =>
+      each_bind fun ⟨_, _⟩ _ => each_test fun _ => each_test fun _ => each_bind fun ⟨_, h⟩ _ =>
+      each_bind fun ⟨_, _⟩ _ => ?_)
+    exact each_test fun _ => each_note (each_note (each_done (moves_fall (moved_head h []))))
+  case isinst =>
+    refine each_map (each_test fun _ => each_test fun _ => each_test fun _ =>
+      each_bind fun _ _ => each_test fun _ => each_bind fun ⟨_, _⟩ h => ?_)
+    exact each_done (moves_fall (moved_top1 h [_]))
+  case newarr =>
+    refine each_map (each_test fun _ => each_bind fun _ _ => each_test fun _ => each_test fun _ =>
+      each_bind fun ⟨_, _⟩ h => ?_)
+    exact each_test fun _ => each_done (moves_fall (moved_top1 h [_]))
+  case ldflda =>
+    refine each_map (each_test fun _ => each_test fun _ => each_test fun _ => each_test fun _ =>
+      each_bind fun ⟨_, _⟩ _ => each_test fun _ => each_test fun _ => each_test fun _ =>
+      each_test fun _ => each_test fun _ => each_bind fun ⟨_, h⟩ _ => ?_)
+    exact each_test fun _ => each_test fun _ =>
+      each_note (each_done (moves_fall (moved_head h [_])))
+  case ldobj =>
+    refine each_map (each_test fun _ => each_test fun _ => each_bind fun ⟨_, _⟩ _ =>
+      each_test fun _ => each_bind fun ⟨_, h⟩ _ => each_bind fun ⟨_, _⟩ _ => ?_)
+    exact each_test fun _ => each_note (each_note (each_done (moves_fall (moved_head h [_]))))
+  case ldind =>
+    refine each_map (each_bind fun ⟨_, h⟩ _ => each_test fun _ => each_test fun _ =>
+      each_bind fun ⟨_, _⟩ _ => ?_)
+    exact each_test fun _ => each_test fun _ =>
+      each_note (each_done (moves_fall (moved_head h [_])))
+  case stfld =>
+    refine each_map (each_test fun _ => each_test fun _ => each_test fun _ => each_test fun _ =>
+      each_bind fun ⟨_, _⟩ _ => each_test fun _ => each_test fun _ => each_test fun _ =>
+      each_test fun _ => each_bind fun ⟨⟨_, _, _⟩, h⟩ _ => ?_)
+    repeat' first
+      | exact each_done (moves_fall (moved_top2 h []))
+      | refine each_test fun _ => ?_
+      | refine each_note ?_
+  case stind =>
+    refine each_map (each_bind fun ⟨⟨_, _, _⟩, h⟩ _ => ?_)
+    repeat' first
+      | exact each_done (moves_fall (moved_top2 h []))
+      | refine each_test fun _ => ?_
+      | refine each_note ?_
+      | refine each_bind fun ⟨_, _⟩ _ => ?_
+  case stelem =>
+    refine each_map (each_bind fun ⟨⟨_, _, _, _⟩, h⟩ _ => ?_)
+    repeat' first
+      | exact each_done (moves_fall (moved_top3 h []))
+      | refine each_test fun _ => ?_
+  case newobj tok =>
+    refine each_map (each_test fun _ => each_bind fun ⟨c, h⟩ _ => ?_)
+    have e : counts x s.stack (.newobj tok) = ((Newobj.parameters M.program c).length, 1) := by
+      have h' : x.method.ctorOf tok = some c := hn ▸ h
+      simp only [counts, h', Newobj.parameters]
+      split <;> rfl
+    rw [e]
+    refine each_test fun _ => each_test fun _ => each_test fun _ => each_note
+      (each_test fun _ => each_test fun _ => each_test fun _ => each_test fun _ =>
+        each_test fun _ => each_bind fun ⟨⟨_, _⟩, k⟩ _ => ?_)
+    repeat' first
+      | exact each_done (moves_fall (moved_popN k [_]))
+      | refine each_test fun _ => ?_
+  case call tok =>
+    refine each_map (each_test fun _ => each_test fun _ => each_note (each_note
+      (each_bind fun ⟨m, h⟩ _ => ?_)))
+    have h' : x.method.calleeOf tok = some m := hc ▸ h
+    simp only [counts, h', ← pushed_length M.reading pre.readonly m.ret]
+    refine each_test fun _ => each_test fun _ => each_test fun _ => each_test fun _ =>
+      each_test fun _ => each_test fun _ => each_test fun _ => each_test fun _ =>
+      each_test fun _ => each_test fun _ => each_bind fun ⟨_, k⟩ _ => ?_
+    repeat' first
+      | exact each_done (moves_fall (moved_pop k _))
+      | refine each_test fun _ => ?_
+  case callvirt tok =>
+    refine each_map (each_test fun _ => each_test fun _ => each_test fun _ => each_test fun _ =>
+      each_note (each_note (each_bind fun ⟨m, h⟩ _ => ?_)))
+    have h' : x.method.calleeOf tok = some m := hc ▸ h
+    simp only [counts, h', ← pushed_length M.reading pre.readonly m.ret]
+    refine each_test fun _ => each_test fun _ => each_test fun _ => each_test fun _ =>
+      each_test fun _ => each_test fun _ => each_note (each_note (each_test fun _ =>
+      each_bind fun ⟨_, k⟩ _ => ?_))
+    repeat' first
+      | exact each_done (moves_fall (moved_pop k _))
+      | refine each_test fun _ => ?_
+
+/-- **The table `counts` says what each rule does to the stack**, for every family. Each state that the
+rule of an instruction gives, to the next instruction or to a target, has the stack before the
+instruction without its top items, as many as the first number, and with as many items on top as the
+second number. The rule may read any method that finds the same methods and constructors for a token as
+the one given. -/
+theorem counts_right (x : Input) {M : Codicil.Method} (hc : M.calleeOf = x.method.calleeOf)
+    (hn : M.ctorOf = x.method.ctorOf) {F : Facts} {pc : Nat} {i : Instr} {s : State Ty}
+    {d : Decisions M F i s} {σ : Succ Ty} (h : step M F pc i s d = .ok σ) {t : State Ty}
+    (ht : σ.next = some t ∨ ∃ a, (a, t) ∈ σ.jumps) :
+    (counts x s.stack i.op).1 ≤ s.stack.length ∧
+      ∃ new, new.length = (counts x s.stack i.op).2 ∧
+        t.stack = new ++ s.stack.drop (counts x s.stack i.op).1 :=
+  each_lines (opRule_moves x hc hn F _ s pc i.op d) σ (step_ok_iff.2 h) t ht
+
+/-! ## What a flow and a refusal of the rule are -/
+
+section Rule
+
+variable {x : Input} {pc : Nat} {dc : Decoded} {f : Frame Ty Tracked}
+
+/-- A flow is that of `step`, at any value of the decisions, with the component after the
+instruction. -/
+theorem rule_ok {fl : Flow Ty Tracked} (h : rule x pc dc f = .ok fl) :
+    ∃ i σ, x.instrs pc = some i ∧
+      (∀ d, step (methodOf x) (facts x pc i f) pc i f.state d = .ok σ) ∧
+      fl = flowOf σ (Marks.afterInstruction (seen x pc i f.state.stack) f.more) := by
+  unfold rule at h
+  split at h
+  · cases h
+  · rename_i i hi
+    split at h
+    · cases h
+    · cases h
+    · rename_i σ hs
+      cases h
+      exact ⟨i, σ, hi, fun d => stepWith_found hs d, rfl⟩
+
+/-- A refusal is that of `step`, at any value of the decisions, with the same clauses. -/
+theorem rule_failed {cs : List Clause} (h : rule x pc dc f = .error (.failed cs)) :
+    ∃ i, x.instrs pc = some i ∧
+      ∀ d, step (methodOf x) (facts x pc i f) pc i f.state d = .fail cs := by
+  unfold rule at h
+  split at h
+  · cases h
+  · rename_i i hi
+    split at h
+    · cases h
+    · rename_i hs
+      cases h
+      exact ⟨i, hi, fun d => stepWith_found hs d⟩
+    · cases h
+
+/-- A judgment that is given back is one that the procedure does not settle at the fuel given. -/
+theorem rule_undecided {j : Fact} (h : rule x pc dc f = .error (.undecided j)) :
+    Types.Decide.decide (methodOf x).program (methodOf x).reading x.fuel j = .undecided := by
+  unfold rule at h
+  split at h
+  · cases h
+  · split at h
+    · rename_i hs
+      cases h
+      exact stepWith_undecided hs
+    · cases h
+    · cases h
+
+end Rule
+
+/-! ## Following and the certificate -/
+
+/-- The arrivals of a method of real instructions settle, where every type that a class or delegate is
+declared to extend has the kind of an object reference and the test for verifier-assignable-to is
+right. Nothing is asked of the component. -/
+theorem settles {x : Input} (hb : Whole.ObjectBases x.method.program)
+    (ht : Whole.TestRight (setting x)) : Settles (Whole.steps (setting x)) :=
+  Whole.steps_settle (setting x) hb ht (Marks.carry_settles x.declared)
+
+/-- Then what following keeps, in whatever order the addresses are visited, is a certificate. -/
+theorem followed_certified {x : Input} (hb : Whole.ObjectBases x.method.program)
+    (ht : Whole.TestRight (setting x)) (h0 : belowZero x = []) {k : Kept (Frame Ty Tracked)}
+    (h : Whole.Followed (setting x) k) : Certified x k :=
+  ⟨h0, Whole.followed_certified (settles hb ht) h⟩
+
+/-- No method is both. -/
+theorem not_accepted_and_rejected (x : Input) : ¬ (Accepted x ∧ Rejected x) := by
+  rintro ⟨⟨h0, hl, _, hn⟩, h | h | ⟨st, h, _⟩⟩
+  · exact h h0
+  · exact h hl
+  · exact hn st h
+
+/-! ## What the answers of the solver mean -/
+
+section Solve
+
+variable {x : Input} {fuel : Nat}
+
+/-- An answer beside the list of addresses is that of `Whole.solve`, and no operand names an address
+below 0. -/
+theorem solve_ok {a : Whole.Solved Tracked Why} (h : solve x fuel = .ok a) :
+    belowZero x = [] ∧ Whole.solve (setting x) fuel = a := by
+  unfold solve at h
+  split at h
+  · exact ⟨by assumption, Except.ok.inj h⟩
+  · cases h
+
+/-- A method with an operand that names an address below 0 is rejected. -/
+theorem solve_below {as : List Nat} (h : solve x fuel = .error as) : Rejected x := by
+  unfold solve at h
+  split at h
+  · cases h
+  · exact .inl (by assumption)
+
+/-- So is one with an instruction that breaks a condition that reads no frame. -/
+theorem solve_lexical {faults : List Whole.LexicalFault}
+    (h : solve x fuel = .ok (.lexical faults)) : Rejected x := by
+  refine .inr (.inl fun hl => ?_)
+  have h' := (solve_ok h).2
+  have none : Whole.lexicalFaults (setting x).given = [] := (Whole.lexical_iff_faults _).1 hl
+  unfold Whole.solve at h'
+  rw [none] at h'
+  cases h'
+
+/-- And one at which the solver is stopped, unless it is stopped for a judgment that is not settled. -/
+theorem solve_stopped {st : Stop (Frame Ty Tracked) (Whole.Refusal Why)}
+    (h : solve x fuel = .ok (.checked (.stopped st))) (hu : unsettled st = false) : Rejected x := by
+  have h' := (solve_ok h).2
+  unfold Whole.solve at h'
+  split at h'
+  · have hs := Whole.solve_of_solveChecked (Whole.Solved.checked.inj h')
+    exact .inr (.inr ⟨st, ⟨_, .refl _,
+      runs_of_inOrder ((solve_iff_runs _ (.stopped st)).1 ⟨fuel, hs⟩)⟩, hu⟩)
+  · cases h'
+
+/-- What the solver keeps, when it ends with the checker, is a certificate. No condition. -/
+theorem solve_certified {k : Kept (Frame Ty Tracked)}
+    (h : solve x fuel = .ok (.checked (.kept k))) : Certified x k :=
+  ⟨(solve_ok h).1, Whole.solve_certified (solve_ok h).2⟩
+
+end Solve
+
+/-! ## One mark for each item of the stack -/
+
+/-- The component of the frame has one mark for each item of its stack. -/
+def InStep (f : Frame Ty Tracked) : Prop := f.more.stack.length = f.state.stack.length
+
+/-- What a tree gives, as the scheme takes it, is its result. -/
+theorem ofResult_ok {α : Type} {r : Result Flow.Clause α} {a : α}
+    (h : (Whole.ofResult r : Except (Whole.Refusal Why) α) = .ok a) : r = .ok a := by
+  cases r <;> cases h
+  rfl
+
+/-- The entry of the method arrives in step. -/
+theorem entry_in_step {x : Input} {as : List (Nat × Frame Ty Tracked)}
+    (h : (Whole.steps (setting x)).entry = .ok as) : ∀ a ∈ as, InStep a.2 := by
+  refine (?_ : EachResult (fun as => ∀ a ∈ as, InStep a.2)
+    (Flow.method (given x) (Marks.carry x.declared))) as ((Rule.run_ok_iff _ _).2 (ofResult_ok h))
+  unfold Flow.method
+  repeat' first
+    | refine each_test fun _ => ?_
+    | refine each_done ?_
+  intro a ha
+  cases List.mem_singleton.1 ha
+  rfl
+
+/-- After an instruction that its rule accepts, every state that the rule gives has as many items as
+the component after the instruction has marks. -/
+theorem flow_in_step {x : Input} {pc : Nat} {dc : Decoded} {f : Frame Ty Tracked}
+    {fl : Flow Ty Tracked} (h : rule x pc dc f = .ok fl) (hf : InStep f) {g : Frame Ty Tracked}
+    (hg : fl.next = some g ∨ ∃ a, (a, g) ∈ fl.jumps) : InStep g := by
+  obtain ⟨i, σ, hi, hs, rfl⟩ := rule_ok h
+  have key : ∀ t : State Ty, (σ.next = some t ∨ ∃ a, (a, t) ∈ σ.jumps) →
+      InStep ⟨t, Marks.afterInstruction (seen x pc i f.state.stack) f.more⟩ := by
+    intro t ht
+    have d : Decisions (methodOf x) (facts x pc i f) i f.state := by
+      unfold rule at h
+      rw [hi] at h
+      cases e : decisions x.fuel (methodOf x) (facts x pc i f) i f.state with
+      | found d => exact d
+      | undecided j => simp [stepWith, e, Attempt.map] at h
+    obtain ⟨_, new, hn, e⟩ := counts_right x (M := methodOf x) rfl rfl (hs d) ht
+    have hf : f.more.stack.length = f.state.stack.length := hf
+    show (Marks.afterInstruction _ _).stack.length = t.stack.length
+    simp [Marks.afterInstruction, Marks.leftMarks_length, e, hn, hf, seen]
+  rcases hg with hg | ⟨a, hg⟩
+  · obtain ⟨t, ht, rfl⟩ := Option.map_eq_some_iff.1 hg
+    exact key t (.inl ht)
+  · obtain ⟨p, hp, e⟩ := List.mem_map.1 hg
+    cases e
+    exact key p.2 (.inr ⟨p.1, hp⟩)
+
+/-- From a frame that is in step, every arrival of an instruction is in step: those of the flow of its
+rule, and those at filters and handlers. -/
+theorem after_in_step {x : Input} {pc : Nat} {f : Frame Ty Tracked}
+    {as : List (Nat × Frame Ty Tracked)} (h : (Whole.steps (setting x)).after pc f = .ok as)
+    (hf : InStep f) : ∀ a ∈ as, InStep a.2 := by
+  unfold Whole.steps at h
+  dsimp only at h
+  split at h
+  · split at h
+    · cases h
+    · rename_i dc _
+      split at h
+      · cases h
+      · rename_i fl hr
+        have hr : rule x pc dc f = .ok fl := hr
+        refine (?_ : EachResult (fun as => ∀ a ∈ as, InStep a.2)
+          (Flow.instruction (given x) (Marks.carry x.declared) x.method.program pc dc f fl)) as
+          ((Rule.run_ok_iff _ _).2 (ofResult_ok h))
+        refine each_test fun _ => each_test fun _ => each_test fun _ => each_note (each_note
+          (each_note (each_done fun a ha => ?_)))
+        rcases (Flow.mem_arrivalsFrom ..).1 ha with ⟨g, hg, rfl⟩ | hj | ⟨_, e, _, _, s, hs, rfl⟩ |
+          ⟨_, e, _, _, _, rfl⟩ | ⟨_, j, _, e, _, _, _, _, rfl⟩
+        · exact flow_in_step hr hf (.inl hg)
+        · exact flow_in_step hr hf (.inr ⟨a.1, hj⟩)
+        · unfold Flow.EntryStack at hs
+          unfold Flow.entryEntered
+          split at hs
+          · obtain ⟨_, u, _, _, rfl⟩ := hs
+            simp [*, InStep, Flow.enter, Frame.withStack, State.withStack, Marks.carry,
+              Marks.intoHandler, Marks.entryMarks]
+          all_goals
+            subst hs
+            simp [*, InStep, Flow.enter, Frame.withStack, State.withStack, Marks.carry,
+              Marks.intoHandler, Marks.entryMarks]
+        · rfl
+        · rfl
+  · cases h
+
+/-- The merge of two stacks, computed, has the depth of the second. -/
+theorem stackMerge_depth {p : Program} (h : Height p) (test : Ty → Ty → Bool) {ss ts us : StackState}
+    (m : stackMerge h test ss ts = some us) : us.length = ts.length := by
+  induction ss generalizing ts us with
+  | nil => cases ts <;> cases m; rfl
+  | cons s ss ih =>
+    cases ts with
+    | nil => cases m
+    | cons t ts =>
+      cases e : merge h test s t <;> cases g : stackMerge h test ss ts <;>
+        simp [stackMerge, e, g] at m
+      subst m
+      simp [ih g]
+
+/-- Where the frame that arrives and the frame kept are in step, so is the frame that is kept then. -/
+theorem arrive_in_step {x : Input} {t : Nat} {f r : Frame Ty Tracked}
+    {o : Option (Frame Ty Tracked)} (h : (Whole.steps (setting x)).arrive t f o = .ok r)
+    (hf : InStep f) (ho : ∀ k ∈ o, InStep k) : InStep r := by
+  obtain ⟨_, _, h3, _, us, hs, m, hm, rfl⟩ := (Rule.run_ok_iff _ _).2 (ofResult_ok h)
+  show m.stack.length = us.length
+  cases o with
+  | none =>
+    cases hs
+    cases hm
+    exact hf
+  | some k =>
+    have hk : k.more.stack.length = k.state.stack.length := ho k rfl
+    have hf : f.more.stack.length = f.state.stack.length := hf
+    have hd : k.state.stack.length = f.state.stack.length := h3 k rfl
+    cases hm
+    rw [stackMerge_depth _ _ hs, ← hf]
+    exact Marks.meetStacks_length _ _ (by rw [hk, hf, hd])
+
+/-- What holds of every arrival of the entry, of every arrival from a frame of which it holds, and of
+the frame that an arrival leaves kept, holds of every frame that following keeps. -/
+theorem runs_keep {Fr E : Type} [DecidableEq Fr] {S : Steps Fr E} {P : Fr → Prop}
+    (entry : ∀ as, S.entry = .ok as → ∀ a ∈ as, P a.2)
+    (after : ∀ pc f as, S.after pc f = .ok as → P f → ∀ a ∈ as, P a.2)
+    (arrive : ∀ t f o r, S.arrive t f o = .ok r → P f → (∀ k ∈ o, P k) → P r)
+    {k : Kept Fr} (h : Runs S (.kept k)) : ∀ pc f, k.frame pc = some f → P f := by
+  let Q (w : Work Fr) : Prop := ∀ pc f, w.kept.frame pc = some f → P f
+  have one : ∀ {o as w w'}, landAll S o w as = .ok w' → (∀ a ∈ as, P a.2) → Q w → Q w' := by
+    intro o as
+    induction as with
+    | nil => intro w w' h _ hw; cases h; exact hw
+    | cons a as ih =>
+      intro w w' h ha hw
+      unfold landAll at h
+      split at h
+      · cases h
+      · rename_i w₁ h₁
+        refine ih h (fun b hb => ha b (List.mem_cons_of_mem _ hb)) ?_
+        obtain ⟨r, hr, ⟨_, rfl⟩ | ⟨e, _⟩⟩ := land_ok h₁
+        · exact hw
+        · intro pc f hf
+          rw [e, Kept.frame_set] at hf
+          split at hf
+          · cases hf
+            exact arrive _ _ _ _ hr (ha a List.mem_cons_self) fun k hk => hw _ _ hk
+          · exact hw pc f hf
+  cases h with
+  | done hs r _ =>
+    refine reaches_keeps (P := Q) (fun w w' pc hw hv => ?_) r ?_
+    · unfold visit at hv
+      split at hv
+      · cases hv; exact hw
+      · rename_i f hf
+        split at hv
+        · cases hv
+        · rename_i as ha
+          exact one hv (after pc f as ha (hw _ _ hf)) hw
+    · unfold start at hs
+      split at hs
+      · cases hs
+      · rename_i as he
+        exact one hs (entry as he) fun _ _ hf => nomatch hf
+
+/-- **In whatever following keeps, every frame has one mark for each item of its stack.** -/
+theorem kept_in_step {x : Input} {k : Kept (Frame Ty Tracked)}
+    (h : Runs (Whole.steps (setting x)) (.kept k)) : ∀ pc f, k.frame pc = some f → InStep f :=
+  runs_keep (fun _ => entry_in_step) (fun _ _ _ => after_in_step) (fun _ _ _ _ => arrive_in_step) h
 
 end Codicil.Method.Joined

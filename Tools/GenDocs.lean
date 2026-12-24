@@ -763,17 +763,19 @@ def notStatedText (openFindings : String) : String → String
     at, in which order, how often an instruction is looked at again when control arrives there once \
     more, and when the method as a whole is accepted. `Codicil/Method/Whole.lean` states that, over a \
     scheme for following a method (`Codicil/Method/Follow.lean`) which carries no reading of the \
-    standard. It takes what the rule of each instruction gives as something supplied, and is not \
-    joined to the rules of this library yet. So nothing here is a verdict on a method of real \
-    instructions. Findings " ++ openFindings ++ " record the open questions.\n\n"
+    standard. It takes what the rule of each instruction gives as something supplied. \
+    `Codicil/Method/Joined.lean` supplies it from the rules of this library, with what the judgment \
+    [method-marks](method-marks.md) keeps, and states there what it is for a method of real \
+    instructions to be accepted. Findings " ++ openFindings ++ " record the open questions.\n\n"
   | _ => "**What this page does not state.** This judgment states no condition, and no method is \
     rejected by a clause of it. The conditions that read what it keeps are those of the rules of the \
     instructions: when a constructor may return ([ret](../rules/ret.md)), what may be done with an \
     uninitialized `this` ([stloc](../rules/stloc.md), [dup](../rules/dup.md) and others), and what the \
     `this` pointer of a call has to be ([call](../rules/call.md)). A rule takes what it asks of `this` \
-    as given, and the last of the definitions below give it, as functions of what is kept. The module \
-    that joins those functions to the rules is not written yet. So nothing here is a verdict on a \
-    method of real instructions. How a method is followed is stated in `Codicil/Method/Whole.lean`, for \
+    as given, and the last of the definitions below give it, as functions of what is kept. Where a \
+    whole method is followed, `Codicil/Method/Joined.lean` gives the rules the answers of those \
+    functions, and states what it is for a method of real instructions to be accepted. How a method \
+    is followed is stated in `Codicil/Method/Whole.lean`, for \
     any component; that the trees of this judgment meet what it asks of one is proved in \
     `Codicil/Method/Marks/Laws.lean`. No clause cites findings " ++ openFindings ++ ": they are about what \
     the body of a method contains, and about what is not kept.\n\n"
@@ -852,8 +854,9 @@ def judgmentPage (data j : Json) : String := Id.run do
   else
     md := md ++ "No clause of it fails, so that a verdict can rest on them only through a rule of an \
       instruction that reads what is kept. Those marked have a reading that would reject more. The \
-      library does not yet carry them to the acceptance of an instruction: the module that joins \
-      what is kept to the rules is not written.\n\n"
+      library does not carry them to the acceptance of a method: `Codicil/Method/Joined.lean`, \
+      which gives the rules what is kept, states which methods are accepted, and does not list the \
+      findings that an acceptance rests on.\n\n"
   for id in SS j "findings" do
     let fi := lookup (A data "findings") id
     let mark :=

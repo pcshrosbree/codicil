@@ -10,7 +10,8 @@ Lean's kernel checks each example by evaluation. The examples show what the tree
 * Each tree by itself, with `Rule.run`.
 * What the component says: each function where it is true and where it is false.
 * Whole methods, followed with `Codicil/Method/Whole.lean` and a rule made up for the examples
-  (`standIn`). They show where the readings of the two authors come apart.
+  (`standIn`). They show where the readings of the two authors come apart. Methods followed with the
+  rules of the instructions themselves are in `Codicil/Method/Joined/Examples.lean`.
 
 In the whole methods each instruction is one address long, so that the instructions are at 0, 1, 2 and
 so on. No real method is encoded so.
@@ -266,7 +267,8 @@ inductive Why where
 def endsFlow : List Slice.Follower := [.ret, .throw, .br, .leave, .endfinally]
 
 /-- The rule of every whole method here, a stand-in made up for these examples. **It is not the rules of
-the instructions**, which another module joins to this component. Of the stack it reads the depth only:
+the instructions**, which `Codicil/Method/Joined.lean` joins to this component. Of the stack it reads the
+depth only:
 it drops what the instruction takes, and puts values of one class. It moves the component with
 `afterInstruction`. And it refuses exactly three things, each where a function of the component says so:
 a `ret` while a constructor is pending, a `stloc` of an uninitialized `this`, and a `starg 0` while

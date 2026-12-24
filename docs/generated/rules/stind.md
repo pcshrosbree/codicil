@@ -67,7 +67,7 @@ Found by following the rule's own references: [`LoadsStores.controlled`](../defi
 
 Points raised against this rule that are not settled. Each is to be taken up when the rule is drafted again.
 
-- Whether an uninitialized this may be used here is not settled (finding F-140). The working choice follows the words "No operations can be performed" of §III.1.8.1.4, and what they except. The state carries no mark for such a value: the rule takes the mark as an input. The judgment method-marks states which items of the stack are one, in the function `itemIsUninitThis` of `Codicil/Method/Marks.lean`. The module that joins that function to the record `Facts` of `Codicil/Instr.lean`, which the rules read, is not written.
+- Whether an uninitialized this may be used here is not settled (finding F-140). The working choice follows the words "No operations can be performed" of §III.1.8.1.4, and what they except. The state carries no mark for such a value: the rule takes the mark as an input. The judgment method-marks states which items of the stack are one, in the function `itemIsUninitThis` of `Codicil/Method/Marks.lean`. Where a whole method is followed, `Codicil/Method/Joined.lean` gives the rule the answer of that function, in the record `Facts` of `Codicil/Instr.lean`.
 - How wide a type an instruction may name for an address is not settled (finding F-144). The working choice takes assignable-to as it is printed, which relates int32 and int8, so that an instruction that names a four-byte type through an int8& is accepted. Another reading asks for equal verification types.
 
 ## Findings

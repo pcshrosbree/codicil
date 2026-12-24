@@ -966,12 +966,12 @@ theorem observation_identifiers_given :
 Points raised against a rule written so far that are not settled. Each is printed
 on the family's page, and is to be taken up when the rule is drafted again. -/
 
-/-- What the judgment on what is kept of `this` states of an input of a rule, and what is not written:
-`what` it states, in the function `function` of `Codicil/Method/Marks.lean`. -/
+/-- What the judgment on what is kept of `this` states of an input of a rule, and where the rule is
+given it: `what` it states, in the function `function` of `Codicil/Method/Marks.lean`. -/
 def keptOfThis (what function : String) : String :=
   "The judgment method-marks states " ++ what ++ ", in the function `" ++ function ++ "` of \
-    `Codicil/Method/Marks.lean`. The module that joins that function to the record `Facts` of \
-    `Codicil/Instr.lean`, which the rules read, is not written."
+    `Codicil/Method/Marks.lean`. Where a whole method is followed, `Codicil/Method/Joined.lean` \
+    gives the rule the answer of that function, in the record `Facts` of `Codicil/Instr.lean`."
 
 /-- `keptOfThis`, for a rule that reads whether an item of the stack is an uninitialized `this`. -/
 def itemKept : String := keptOfThis "which items of the stack are one" "itemIsUninitThis"
@@ -1032,7 +1032,9 @@ def fallThroughOpenPoint : String :=
 /-- The open point on the sequences that create a delegate. -/
 def delegateOpenPoint : String :=
   "Which addresses lie within a sequence that creates a delegate is an input of the rule. No \
-   judgment of the library reads them off the instructions."
+   judgment of the library reads them off the instructions. Where a whole method is followed \
+   (`Codicil/Method/Joined.lean`), no address is taken to lie within one: the instructions that \
+   begin such a sequence, ldftn and ldvirtftn, are not in the first slice."
 
 /-- The points that are open for the eight ordering branches. -/
 def orderingOpenPoints : List String :=
@@ -1056,9 +1058,10 @@ def callOpenPoints : List String :=
      no mark for such a value: the rule takes the marks as inputs. The judgment method-marks \
      states them, in the functions `receiverIsUninitThis` and `argumentIsUninitThis` of \
      `Codicil/Method/Marks.lean`. What a call of a constructor does to the marks is not in the \
-     result of the rule: that judgment states it, in its clause `method-marks.constructs`. The \
-     module that joins the functions to the record `Facts` of `Codicil/Instr.lean`, which the \
-     rules read, is not written."
+     result of the rule: that judgment states it, in its clause `method-marks.constructs`. Where \
+     a whole method is followed, `Codicil/Method/Joined.lean` gives the rule the answers of the \
+     functions, in the record `Facts` of `Codicil/Instr.lean`, and moves the marks as that \
+     judgment states."
   , "After tail., passing a managed pointer into the frame that is removed is not correct. The \
      state does not say where a pointer points, and the judgment method-marks keeps nothing of \
      where one came from (finding F-340), so the rule reports such a call as unverifiable and not \
@@ -1088,9 +1091,9 @@ def openPoints : List (String × List String) :=
          §III.1.8.1.4. The state carries no mark for such a value, so ldarg does not say that it \
          pushes one. The judgment method-marks states it, in its clause \
          `method-marks.loadsArgument0`, and the function `itemIsUninitThis` of \
-         `Codicil/Method/Marks.lean` gives the mark for the rules that read it. The module that \
-         joins that function to the record `Facts` of `Codicil/Instr.lean`, which the rules read, \
-         is not written."
+         `Codicil/Method/Marks.lean` gives the mark for the rules that read it. Where a whole \
+         method is followed, `Codicil/Method/Joined.lean` gives those rules the answer of that \
+         function, in the record `Facts` of `Codicil/Instr.lean`."
       , "The type of argument 0 in a virtual method of a value type is not settled: §I.8.6.1.5 \
          and §I.8.9.7 contradict §II.13.3 and the informative §I.12.1.6.2.4. The rule reads the type from its input, so \
          no outcome is reported as resting on it. Finding F-102." ])
@@ -1108,8 +1111,8 @@ def openPoints : List (String × List String) :=
          §III.1.8.1.4. The state carries no mark for such a value: the rule takes two marks as inputs, \
          one for argument 0 and one for the value stored. The judgment method-marks states them, in \
          the functions `argument0IsUninitThis` and `itemIsUninitThis` of `Codicil/Method/Marks.lean`. \
-         The module that joins those functions to the record `Facts` of `Codicil/Instr.lean`, which \
-         the rules read, is not written."
+         Where a whole method is followed, `Codicil/Method/Joined.lean` gives the rule the answers \
+         of those functions, in the record `Facts` of `Codicil/Instr.lean`."
       , "The type of argument 0 in a virtual method of a value type is not settled: §I.8.6.1.5 \
          and §I.8.9.7 contradict §II.13.3 and the informative §I.12.1.6.2.4. The rule reads the type from its input, so \
          no outcome is reported as resting on it. Finding F-102."
@@ -1150,9 +1153,9 @@ def openPoints : List (String × List String) :=
       , "Whether the this pointer is the result of ldarg 0, and whether the body stores to \
          argument 0 or takes its address, are inputs. The judgment method-marks states them, in \
          the functions `receiverIsArgument0` and `writesArgument0` of `Codicil/Method/Marks.lean`. \
-         The module that joins those functions to the records `Facts` and `Method` of \
-         `Codicil/Instr.lean`, which the rules read, is not written. That the condition \
-         does not bind a managed pointer to a value type is finding F-269." ])
+         Where a whole method is followed, `Codicil/Method/Joined.lean` gives the rule the \
+         answers of those functions, in the records `Facts` and `Method` of `Codicil/Instr.lean`. \
+         That the condition does not bind a managed pointer to a value type is finding F-269." ])
   , ("callvirt", callOpenPoints ++
       [ "Partition II says that callvirt shall not be used with unboxed value types. The \
          rule has no condition about value types. Finding F-018."

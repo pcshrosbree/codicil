@@ -1,11 +1,11 @@
 Codicil audit
 Lean 4.37.1
 
-Declarations checked: 18332 (7755 theorems, compiler-generated ones included).
-Source files scanned: 128.
+Declarations checked: 18870 (8105 theorems, compiler-generated ones included).
+Source files scanned: 130.
 Allowed axioms: [propext, Classical.choice, Quot.sound].
 
-#print axioms, for each of the 1339 theorems written in the source:
+#print axioms, for each of the 1398 theorems written in the source:
 
 'Codicil.Add.crossVerdict' depends on axioms: [propext]
 'Codicil.Add.eachClauseOnce' depends on axioms: [propext]
@@ -484,6 +484,65 @@ Allowed axioms: [propext, Classical.choice, Quot.sound].
 'Codicil.Method.Follow.Examples.refl_needed' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Codicil.Method.Grows.lands' does not depend on any axioms
 'Codicil.Method.Grows.same' does not depend on any axioms
+'Codicil.Method.Joined.Examples.StopsAt.rejected' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Codicil.Method.Joined.Examples.accepted_of_check' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Codicil.Method.Joined.Examples.below_solve' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Codicil.Method.Joined.Examples.callsItself_stops' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Codicil.Method.Joined.Examples.certified_of_keeps' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Codicil.Method.Joined.Examples.constructsAgain_accepted' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Codicil.Method.Joined.Examples.laterCall_accepted' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Codicil.Method.Joined.Examples.lexical_solve' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Codicil.Method.Joined.Examples.noCall_stops' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Codicil.Method.Joined.Examples.noStack_solve' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Codicil.Method.Joined.Examples.onArgument0_accepted' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Codicil.Method.Joined.Examples.stops_within' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Codicil.Method.Joined.Examples.strayBranch_not' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Codicil.Method.Joined.Examples.strayBranch_rejected' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Codicil.Method.Joined.Examples.strayBranch_whole' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Codicil.Method.Joined.Examples.unsettledStore_neither' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Codicil.Method.Joined.Examples.unsettledStore_solve' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Codicil.Method.Joined.Examples.usual_accepted' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Codicil.Method.Joined.after_in_step' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Codicil.Method.Joined.arrive_in_step' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Codicil.Method.Joined.counts_right' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Codicil.Method.Joined.each_bind' does not depend on any axioms
+'Codicil.Method.Joined.each_done' does not depend on any axioms
+'Codicil.Method.Joined.each_lines' depends on axioms: [propext, Classical.choice]
+'Codicil.Method.Joined.each_map' depends on axioms: [propext, Quot.sound]
+'Codicil.Method.Joined.each_note' does not depend on any axioms
+'Codicil.Method.Joined.each_test' does not depend on any axioms
+'Codicil.Method.Joined.entry_in_step' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Codicil.Method.Joined.flow_in_step' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Codicil.Method.Joined.followed_certified' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Codicil.Method.Joined.kept_in_step' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Codicil.Method.Joined.moved_head' does not depend on any axioms
+'Codicil.Method.Joined.moved_none' does not depend on any axioms
+'Codicil.Method.Joined.moved_pop' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Codicil.Method.Joined.moved_popN' does not depend on any axioms
+'Codicil.Method.Joined.moved_push' does not depend on any axioms
+'Codicil.Method.Joined.moved_top1' does not depend on any axioms
+'Codicil.Method.Joined.moved_top2' depends on axioms: [propext, Classical.choice]
+'Codicil.Method.Joined.moved_top3' depends on axioms: [propext, Classical.choice]
+'Codicil.Method.Joined.moves_branch' depends on axioms: [propext]
+'Codicil.Method.Joined.moves_each' depends on axioms: [propext, Quot.sound]
+'Codicil.Method.Joined.moves_exits' does not depend on any axioms
+'Codicil.Method.Joined.moves_fall' does not depend on any axioms
+'Codicil.Method.Joined.moves_or' depends on axioms: [propext]
+'Codicil.Method.Joined.not_accepted_and_rejected' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Codicil.Method.Joined.ofResult_ok' does not depend on any axioms
+'Codicil.Method.Joined.opRule_moves' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Codicil.Method.Joined.pushed_length' depends on axioms: [propext, Classical.choice]
+'Codicil.Method.Joined.rule_failed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Codicil.Method.Joined.rule_ok' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Codicil.Method.Joined.rule_undecided' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Codicil.Method.Joined.runs_keep' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Codicil.Method.Joined.settles' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Codicil.Method.Joined.solve_below' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Codicil.Method.Joined.solve_certified' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Codicil.Method.Joined.solve_lexical' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Codicil.Method.Joined.solve_ok' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Codicil.Method.Joined.solve_stopped' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Codicil.Method.Joined.stackMerge_depth' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Codicil.Method.Kept.frame_set' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Codicil.Method.Kept.mem_addresses' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Codicil.Method.ManagedBase.counterexample' depends on axioms: [propext, Classical.choice]
@@ -1347,7 +1406,7 @@ Allowed axioms: [propext, Classical.choice, Quot.sound].
 'Codicil.step_ok_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Codicil.step_total' depends on axioms: [propext, Classical.choice, Quot.sound]
 
-Generated by the Lean compiler and listed in ALLOWED.md (367):
+Generated by the Lean compiler and listed in ALLOWED.md (370):
 
   Codicil.Add.Clause.ctorIdx: constructor index, with a compiled replacement
   Codicil.Add.Clause.ctorIdx._impl: the compiled replacement of a constructor index, unsafe
@@ -1519,6 +1578,9 @@ Generated by the Lean compiler and listed in ALLOWED.md (367):
   Codicil.Method.Flow.FindingId.ctorIdx._impl: the compiled replacement of a constructor index, unsafe
   Codicil.Method.Flow.SlotKind.ctorIdx: constructor index, with a compiled replacement
   Codicil.Method.Flow.SlotKind.ctorIdx._impl: the compiled replacement of a constructor index, unsafe
+  Codicil.Method.Joined.Examples.search._unsafe_rec: the compiled copy of a recursive definition, partial
+  Codicil.Method.Joined.Why.ctorIdx: constructor index, with a compiled replacement
+  Codicil.Method.Joined.Why.ctorIdx._impl: the compiled replacement of a constructor index, unsafe
   Codicil.Method.Marks.Cited.ctorIdx: constructor index, with a compiled replacement
   Codicil.Method.Marks.Cited.ctorIdx._impl: the compiled replacement of a constructor index, unsafe
   Codicil.Method.Marks.Clause.ctorIdx: constructor index, with a compiled replacement

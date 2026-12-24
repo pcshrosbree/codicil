@@ -451,7 +451,10 @@ merge different pairs.
 
 **In the library meanwhile.** Option 1. By the maintainer's decision of 2026-12-23 it
 stands until the cases have been observed, the judgment has been joined to the rules of
-the instructions, and it has been examined whether following a method ends. F-328
+the instructions, and it has been examined whether following a method ends. The judgment
+has since been joined to the rules
+([`Codicil/Method/Joined.lean`](../../Codicil/Method/Joined.lean)); the cases have not
+been observed, and whether following a method ends has not been examined. F-328
 records the failed law (that the order decides
 nothing) and option 1 as the working choice. No clause of the four trees cites it: the
 trees are put together in [`Codicil/Method/Whole.lean`](../../Codicil/Method/Whole.lean),

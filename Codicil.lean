@@ -124,4 +124,6 @@ import Codicil.Method.Marks.Findings
 import Codicil.Method.Marks
 import Codicil.Method.Marks.Laws
 import Codicil.Method.Marks.Examples
+import Codicil.Method.Joined
+import Codicil.Method.Joined.Examples
 import Codicil.Registry

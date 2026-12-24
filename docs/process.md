@@ -694,8 +694,8 @@ the assistant proved that, and the statement was changed. No blind authors draft
 module. It reads the standard through the four trees only, and its header lists what it
 chooses beyond them: choices that the text does not make, on which the maintainer has
 not been asked to decide except where a question of the differences page covers one. It
-takes what the rule of each instruction gives as something supplied, so it is not yet a
-verdict on a method of real instructions.
+takes what the rule of each instruction gives as something supplied, so that by itself it
+is no verdict on a method of real instructions.
 
 The second, the batch `method-marks`, is drafted and reconciled too:
 [the differences](differences/method-marks.md). It says what the open component of a
@@ -707,13 +707,26 @@ the conditions that are kept under the working choices, each with its finding, a
 judgment gives what they read, as named functions. The differences page says what became
 of each condition of a draft. An assistant, an AI model that the lead directed, wrote the reconciled module
 to the lead's decisions on each difference, with its proofs and examples; the lead read
-it and wrote the pages. Three questions of reading are put to the maintainer (Y, Z and
+it and wrote the pages. Three questions of reading went to the maintainer (Y, Z and
 AA), with a note on three points where both authors read otherwise than a rule that is
-already published.
+already published. The maintainer decided on 2026-12-23: no ruling on Y and AA until
+their cases have been observed, and on Z that the library tracks no origin of a managed
+pointer for now. The library follows a working choice on each meanwhile.
 
-Two things are not written yet: the module that joins the two judgments to the rule for
-an instruction, by filling what a rule takes as given from what `method-marks` keeps; and
-a case that is a whole method, for the driver.
+The lead then joined the two judgments to the rule for an instruction
+([`Codicil/Method/Joined.lean`](../Codicil/Method/Joined.lean)): a method of real
+instructions is followed with the rule of each instruction, with the decisions on types
+found by the combined procedure of the batch `relations-decide`, and with what a rule
+takes as given about `this` filled from what `method-marks` keeps. As for the module that
+follows a method, the lead wrote the definitions and the statements of the theorems, and
+an assistant, an AI model that the lead directed, wrote the proofs and the examples. The
+advisor read the definitions before any proof was written and found two faults in them,
+which were mended first. No blind authors drafted this module. It reads no passage of the
+standard, and its header lists the six choices that the joining makes; the maintainer has
+not been asked to decide on them. The status table in the [README](../README.md) says
+what is proved of it and what is not claimed.
+
+One thing is not written yet: a case that is a whole method, for the driver.
 
 **Milestone releases.** Three milestones are planned:
 

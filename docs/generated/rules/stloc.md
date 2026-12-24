@@ -57,7 +57,7 @@ Found by following the rule's own references: [`LoadsStores.controlled`](../defi
 
 Points raised against this rule that are not settled. Each is to be taken up when the rule is drafted again.
 
-- Whether an uninitialized this may be used here is not settled (finding F-110). The working choice follows the words "No operations can be performed" of §III.1.8.1.4. The state carries no mark for such a value: the rule takes the mark as an input. The judgment method-marks states which items of the stack are one, in the function `itemIsUninitThis` of `Codicil/Method/Marks.lean`. The module that joins that function to the record `Facts` of `Codicil/Instr.lean`, which the rules read, is not written.
+- Whether an uninitialized this may be used here is not settled (finding F-110). The working choice follows the words "No operations can be performed" of §III.1.8.1.4. The state carries no mark for such a value: the rule takes the mark as an input. The judgment method-marks states which items of the stack are one, in the function `itemIsUninitThis` of `Codicil/Method/Marks.lean`. Where a whole method is followed, `Codicil/Method/Joined.lean` gives the rule the answer of that function, in the record `Facts` of `Codicil/Instr.lean`.
 - Whether a generic parameter may be constrained to a type that is not its own verification type, such as unsigned int32, is not settled (§II.9.11). Where it may, the other reading of finding F-031 accepts a store that the rule rejects.
 
 ## Findings
