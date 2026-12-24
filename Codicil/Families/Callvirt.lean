@@ -7,7 +7,8 @@ Most conditions are those that `call` has too, and stand in `Codicil/Groups/Call
 what `callvirt` asks and `call` does not, `constrained.` included: the prefix is no family of its own, and
 its conditions are clauses of this rule.
 
-**The method** takes a `this` pointer. It need not be virtual (finding F-019). There is no condition about
+**The method** takes a `this` pointer. It need not be virtual, with `constrained.` or without it (finding
+F-019). There is no condition about
 value types (finding F-018), and none about constructors (finding F-281). The `this` pointer is never an
 uninitialized `this` (finding F-279).
 
@@ -536,6 +537,8 @@ example : (run (onInstance value) [.byref int32] (on int32)
 example : run ofObject [int32, .byref left] (on left) = leaves [] := by decide
 example : run virtual [.byref left] (on left) = leaves [] := by decide
 example : run (onInstance shared) [.byref left] (on left) = leaves [] := by decide
+-- A method of its own that is not virtual (F-019): accepted.
+example : run (onInstance left) [.byref left] (on left) = leaves [] := by decide
 -- A method of an unrelated class: unverifiable.
 example : (run (onInstance right) [.byref left] (on left)).failed = [.subclass] := by decide
 example : (run (onInstance right) [.byref left] (on left)).verdict? = some .unverifiable := by decide

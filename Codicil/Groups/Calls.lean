@@ -161,17 +161,27 @@ def FindingId.info : FindingId → Finding
             effect := .verdictOnly } ] }
   | .subclass =>
     { number := 13
-      kind := .ambiguous
+      kind := .conflict
       about :=
         [ std .III [2, 1] "Verifiability, sentences 2 and 3"
         , std .III [2, 1] "Description, the three cases of thisType"
         , constrainedAmended
         , std .III [1, 8, 1, 2, 3] "rules 6 and 7"
         , std .III [1, 8, 1, 1] "the paragraph \"In the verification semantics\" (\"if the value type is Nullable<T> (Partition I.8.2.4), a value of type “boxed” T is introduced\")" ]
-      summary := "For constrained. callvirt the standard says that the rules of callvirt \
-        apply \"after the ptr transformation as described above\", and that \"This is \
+      summary := "For constrained. callvirt the standard says: \"In addition all the normal \
+        verification rules of the callvirt instruction apply after the ptr transformation as \
+        described above.\" The next sentence says: \"This is \
         equivalent to requiring that a boxed thisType must be a subclass of the class which \
-        method belongs to.\" \"Subclass\" is not one of the standard's type relations. Read \
+        method belongs to.\" The two sentences contradict each other. Take a value type that \
+        overrides a method of System.Object, or implements one of an interface, and a token that \
+        names that method by System.Object or by the interface. The \
+        transformation then leaves ptr as it is, a managed pointer to thisType. That is not \
+        verifier-assignable-to System.Object, to the interface or to boxed thisType, so the normal \
+        rules of callvirt reject the call. But boxed thisType derives from System.Object and \
+        implements the interface, and is what the second sentence asks about. For a generic \
+        parameter, verification cannot know which case of the transformation applies, so the first \
+        sentence gives no one type to test, and the second does. There are further questions. \
+        \"Subclass\" is not one of the standard's type relations. Read \
         literally, it leaves out a method that belongs to an interface thisType implements. Nor \
         does the text say what the boxed form is of a reference type or of Nullable<T>, or how a \
         method that belongs to the value type itself is compared: for such a method nothing is \
@@ -200,6 +210,14 @@ def FindingId.info : FindingId → Finding
             effect := .rejectsMore }
         , { reading := "The words \"a boxed thisType\" are said of a reference type too, which has no \
               boxed form. constrained. callvirt of a reference type is then never verifiable."
+            effect := .rejectsMore }
+        , { reading := "The first of the two sentences governs, and the second is a gloss that \
+              does not hold in every case: the normal rules of callvirt are applied to ptr as the \
+              transformation leaves it. Where thisType is a value type that implements the method, \
+              ptr stays a managed pointer to thisType. For a method that the token names by \
+              System.Object or by an interface, that pointer is not verifier-assignable-to the \
+              class of the method, and the call is rejected; the working choice accepts it. \
+              For a generic parameter the reading names no one case of the transformation."
             effect := .rejectsMore } ] }
   | .abstractCall =>
     { number := 17
@@ -242,7 +260,11 @@ def FindingId.info : FindingId → Finding
         , std .II [13, 3] "paragraph 2"
         , std .I [12, 1, 6, 2, 4] "the second item after paragraph 1, on a boxed instance, informative"
         , std .I [4, 2] "the sentence \"Unless text is identified as being informative, it is \
-            normative.\"" ]
+            normative.\""
+        , std .III [1, 8, 1, 2, 2] "paragraph 2, item 1"
+        , std .I [8, 9, 7] "item 3"
+        , std .I [12, 4, 1, 3] "paragraph 1, sentence 3"
+        , std .III [2, 1] "Verifiability, the sentence on a boxed thisType" ]
       summary := "§II.13.3 says that \"The callvirt instruction shall not be used with \
         unboxed value types (see Partition I), but it can be used on boxed value types.\" \
         §III.2.1 says that \"Normally the callvirt instruction is not valid on value \
@@ -250,13 +272,19 @@ def FindingId.info : FindingId → Finding
         on value types, the this pointer may be a managed pointer, not an instance \
         reference\". That passage is a note, and so informative. But Table II.2, in \
         §II.13.3 itself, gives \"managed pointer to value type\" as the type of this for \
-        callvirt on an instance method of a value type, boxed or unboxed. The informative \
+        callvirt on an instance method of a value type, boxed or unboxed. And §III.1.8.1.2.2 lists \
+        callvirt and constrained. callvirt separately, among the instructions that can take a \
+        controlled-mutability managed pointer \"As the object parameter\". The informative \
         §I.12.1.6.2.4 has callvirt for a boxed instance where the method is one \"inherited from a \
         base class\" or \"on interfaces implemented by the value type\". For a method introduced on \
         the value type itself it says: \"unbox the instance and call the method directly using the \
         value type as the class of the method\". So Partition II \
         does not say plainly what it is for callvirt to be used with an unboxed value type: \
-        that the method belongs to a value type, or that obj is a managed pointer to one."
+        that the method belongs to a value type, or that obj is a managed pointer to one. If it is \
+        the first, the question reaches constrained. callvirt too. What is compared after \
+        constrained. is finding F-013. Its working choice, in the clause callvirt.subclass, accepts \
+        both constrained. S callvirt S::ToString() and constrained. S callvirt S::NonVirtual(), \
+        for a value type S."
       workingChoice := "The rule for callvirt has no condition about value types. It accepts \
         a call whose obj is verifier-assignable-to the type of the this pointer that the method's \
         signature gives. What that type is for a method of a value type is finding F-268: a \
@@ -265,8 +293,23 @@ def FindingId.info : FindingId → Finding
         unboxed value type, and that the CLI converts a boxed value type to such a pointer when it \
         is passed as this to a virtual method that the value type implements."
       alternatives :=
-        [ { reading := "§II.13.3 governs: a callvirt whose obj is a managed pointer to a \
-              value type, or whose method belongs to a value type, is invalid."
+        [ { reading := "obj decides. An unboxed receiver, which is a managed pointer to a value type \
+              S, is forbidden on a callvirt without a prefix, and such a callvirt is invalid. This \
+              follows §II.13.3, paragraph 1, and the sentence of §III.2.1 that begins with \
+              \"Normally\". The reading says nothing against constrained. S callvirt, which is the \
+              way that §III.2.1 gives for such a receiver."
+            effect := .rejectsMore }
+        , { reading := "The method decides. A callvirt is invalid wherever the type that declares the \
+              method of the token is a value type S: with a boxed S as obj, and after constrained. S \
+              alike. §I.12.4.1.3 asks for a method on \"a class that is a direct ancestor of the \
+              class of the first argument\". By §I.8.9.7, item 3, \"A value type does not inherit; \
+              rather the base type specified in the class definition defines the base type of the \
+              boxed type\", so S is no ancestor of boxed S. §II.13.3 allows callvirt on boxed value \
+              types only, and Table II.2 gives a managed pointer as this for every instance \
+              method that a value type declares. §III.2.1 asks that boxed thisType be a \"subclass of the class \
+              which method belongs to\", and boxed S is no subclass of S. After constrained. this \
+              reading rejects what the working choice of finding F-013 accepts for a method of S, \
+              virtual or not."
             effect := .rejectsMore }
         , { reading := "Author 2's: obj is always an object reference, whatever the signature gives \
               for this, an explicit type included. A method of a value type is called with the boxed \
@@ -278,20 +321,46 @@ def FindingId.info : FindingId → Finding
       kind := .conflict
       about :=
         [ std .I [12, 4, 1, 3] "paragraph 1, sentence 3"
-        , std .III [4, 2] "Description, paragraph 1, sentence 3" ]
-      summary := "The description of callvirt says that \"callvirt can be used to call both \
+        , std .III [4, 2] "Description, paragraph 1, sentence 3"
+        , .augment "Static Interface Methods" "III.3.19, call - call a method (page 342)" .III [3, 19]
+        , std .III [2, 1] "the assembly format table, the cell under Description"
+        , std .III [2, 1] "Description, the sentence beginning \"This last case\", and the paragraph after it"
+        , std .III [2, 1] "the rationale at the end of the section"
+        , constrainedAmended
+        , .augment "Default Interface Methods" "Proposed specification change" .III [2, 1]
+        , .augment "ByRefLike types in generics" "III.2.1" .III [2, 1] ]
+      summary := "Shall the method that callvirt names be virtual? And shall it be so after \
+        constrained., even if not without the prefix? \
+        The description of callvirt says that \"callvirt can be used to call both \
         virtual and instance methods\", and sends the reader to §I.12.4.1.3 for how the \
         method is found. That section says: \"The method token shall refer to a virtual \
         method on a class that is a direct ancestor of the class of the first argument.\" \
         Read alone, it forbids callvirt on a method that is not virtual, and on a method of \
-        an interface, which is no ancestor of a class."
-      workingChoice := "§III.4.2 is followed: the method need not be virtual. Whether the \
+        an interface, which is no ancestor of a class. The augments document, in its edit of the \
+        second paragraph of the Description of call (§III.3.19), contrasts call with callvirt \"for \
+        calling virtual instance methods\". For constrained. callvirt, §III.2.1 has words in \
+        four places that suggest a virtual method. The table of the assembly format says \"Call a virtual method on a \
+        type constrained to be type T\". The Description speaks of \"a call to a virtual function\", \
+        and says that its last case \"can only occur when method was defined on System.Object, \
+        System.ValueType, or System.Enum and not overridden by thisType\". The rationale speaks of \
+        \"calling virtual functions\". The augments document gives the section a title that speaks \
+        of invoking \"an instance or static method\", and of loading a method pointer. It amends the \
+        sentence on the last case for default interface methods and byref-like types, and does not \
+        amend the other three places. No passage says in so many words that the method shall be \
+        virtual after the prefix."
+      workingChoice := "§III.4.2 is followed: the method need not be virtual, with constrained. or \
+        without it. Whether the \
         method belongs to a type that the first argument's type derives from or implements \
         is left to the condition on the type of obj."
       alternatives :=
         [ { reading := "§I.12.4.1.3 governs: the method must be a virtual method of a class \
               that is a direct ancestor of the class of obj. A callvirt on a method that is not \
               virtual, or on a method of an interface, is then invalid."
+            effect := .rejectsMore }
+        , { reading := "After constrained. the method shall be virtual, though without the prefix it \
+              need not be: §III.2.1 gives the prefix a meaning for a call of a virtual method only. \
+              constrained. callvirt of a method that is not virtual is then invalid, whether \
+              thisType is a value type or a reference type."
             effect := .rejectsMore } ] }
   | .byrefReturn =>
     { number := 23
@@ -413,6 +482,14 @@ def FindingId.info : FindingId → Finding
             effect := .rejectsMore }
         , { reading := "Each passage names one permitted way: for a virtual method of S both the \
               managed pointer and the boxed value are accepted."
+            effect := .acceptsMore }
+        , { reading := "§II.13.3, paragraph 1, governs for call: \"As with classes, both instance and \
+              virtual methods of a boxed or unboxed value type can be called using the call \
+              instruction.\" So call accepts a boxed S as well as a managed pointer to S, both for \
+              an instance method of S that is not virtual and for a virtual one. Against the first \
+              of these, paragraph 2 has the CLI convert a boxed value to a managed pointer only for \
+              \"a virtual method whose implementation is provided by the unboxed value type\". The \
+              reading says nothing of callvirt."
             effect := .acceptsMore } ] }
   | .argument0 =>
     { number := 269
