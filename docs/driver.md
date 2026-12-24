@@ -43,7 +43,8 @@ kernel, which checks every proof and every example of the library, does not chec
 that reads the case and prints the answer has no proof either. `scripts/check_tests.sh` compares
 its answers on the cases of [`tests/check/`](../tests/check/cases.txt) with the answers expected.
 Most of those cases are examples of the library, which the kernel has checked, and each names its
-example.
+example. A passing test shows that the driver gives the answer that the author of the test expected.
+That is self-consistency and nothing more: it is not evidence that a reading of the standard is right.
 
 **An answer is the project's reading, not a fact about an implementation.** Nothing in this
 library is yet a reference for any instruction (see the [status](../README.md#status-work-in-progress)).
