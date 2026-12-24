@@ -149,7 +149,7 @@ location types and for assignable-to.
 
 Other pairs are still `undecided`, at any fuel. Two instances of an interface with a
 covariant parameter are an example, where the argument of the first is not compatible with that of
-the second. A rule that tests verifier-assignable-to takes a decision of it as an input, and a
+the second and the program declares no other way from the first to the second. A rule that tests verifier-assignable-to takes a decision of it as an input, and a
 decision is a proof or a refutation: it has no third answer. So whoever supplies the
 decision from `decide` can meet `undecided` on such types, and must then find the decision
 another way or leave the instruction unsettled.

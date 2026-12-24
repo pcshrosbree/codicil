@@ -566,7 +566,7 @@ example : Types.Decide.decide program .working 40 (.ver int32 int64) = .doesNotH
 theorem numbersStore_stops : StopsAt numbersStore 4 1 [.stloc .verifiable] := by decide +kernel
 example : Rejected numbersStore := numbersStore_stops.rejected
 
-/-- An array of int32 of rank 1 that is no vector. -/
+/-- A general array of int32, of rank 2. -/
 def numbers : Ty := .array (.general 1) int32
 
 /-- `ldarg.1; stloc.1; ret`, where the argument is that array and the local variable is of the interface

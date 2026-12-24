@@ -412,10 +412,11 @@ only. The procedure is not complete. These stay `undecided` for verifier-assigna
 fuel:
 
 - two instances of an interface with a covariant parameter, where the argument of the first is not
-  compatible with that of the second;
+  compatible with that of the second and no row of `implementsAt` leads from the first to the second;
 - an array and an interface that no rule relates to it;
-- two arrays that are not related. In a whole method the merge can settle these, and the rules of the
-  instructions cannot (section 13).
+- two arrays that are not related. In a whole method the merge can settle these, where the rows meet
+  the conditions of section 13 and the fuel is enough to compare the element types; the rules of the
+  instructions cannot.
 
 These are examples and not a full list.
 
@@ -661,7 +662,7 @@ type is assignable to the second.
   of its own shape where its element type is shown not to be compatible with the other's; and that the
   null type is not assignable to an int32, a managed pointer or a boxed type.
 - Neither shows that an instance of an interface with a covariant parameter is not assignable to another
-  instance of it, where the arguments are not compatible; that a class which implements such an
+  instance of it, where the arguments are not compatible and no row leads from the one to the other; that a class which implements such an
   interface is not assignable to an interface that it does not implement; that an array is not
   assignable to an interface; or that a boxed generic parameter which is constrained to an unmanaged
   pointer type is not assignable to a type that is no array.
@@ -673,7 +674,8 @@ method is `undecided` can depend on which path reaches the meeting first.
 The rules of the instructions ask the weaker procedure, whatever the rows are, and under the reading that you
 choose. So storing an int32 in an int64 local variable is refused in a whole method too, and the method is
 `rejected`. What only the stronger one shows stays `undecided` in a rule: storing an array of int32 in a
-local variable that is an array of int64 is an example, although the merge of the two is settled. Under a
+local variable that is an array of int64 is an example, although the merge of the two is settled where
+the rows meet the three conditions and the fuel is the default. Under a
 reading other than `working` the rules do not ask the test for managed pointers.
 
 In every run in which no such question stopped the driver, it also runs the library's own solver on
