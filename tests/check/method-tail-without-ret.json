@@ -1,0 +1,60 @@
+{
+  "kind": "method",
+  "about": "The method of the examples of the library with tail. call and then nop.",
+  "method": {
+    "program": {
+      "objectName": 0,
+      "arrayName": 1,
+      "valueName": 2,
+      "enumName": 3,
+      "listName": 4,
+      "extendsAt": [
+        [1, [], ["named", "classType", 0, []]],
+        [2, [], ["named", "classType", 0, []]],
+        [3, [], ["named", "classType", 2, []]],
+        [5, [], ["named", "classType", 6, []]],
+        [6, [], ["named", "classType", 0, []]],
+        [9, [], ["named", "classType", 0, []]]
+      ],
+      "variance": [[4, ["invariant"]]]
+    },
+    "stringName": 30,
+    "handles": {
+      "method": ["named", "value", 20, []],
+      "type": ["named", "value", 21, []],
+      "field": ["named", "value", 22, []]
+    },
+    "args": [
+      ["named", "classType", 5, []],
+      ["named", "classType", 5, []],
+      ["named", "classType", 5, []]
+    ],
+    "locals": [["named", "classType", 5, []], ["integer", "w64", false]],
+    "localsInit": true,
+    "returns": "void",
+    "returnsByrefLike": false,
+    "code": {"starts": [0, 1, 2], "size": 3},
+    "table": [],
+    "nextOf": [[0, 1], [1, 2], [2, 3]],
+    "kindOf": [[6, "methodDef"]],
+    "calleeOf": [
+      [
+        6,
+        {
+          "owner": ["named", "classType", 5, []],
+          "takesThis": false,
+          "params": [],
+          "ret": "void"
+        }
+      ]
+    ],
+    "names": [[6, true]]
+  },
+  "instrs": [
+    [0, {"prefixes": ["tail"], "op": ["call", 6]}],
+    [1, {"prefixes": [], "op": "nop"}],
+    [2, {"prefixes": [], "op": "ret"}]
+  ],
+  "declared": {"hasThis": false, "instanceConstructor": false, "declaredByValueType": false},
+  "maxStack": 8
+}

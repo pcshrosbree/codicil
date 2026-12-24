@@ -1,0 +1,15 @@
+{
+  "answer": "certified",
+  "kept": [[0, {"stack": [], "owed": false, "marks": []}],
+   [1,
+    {"stack": [["array", "vector", ["integer", "w32", false]]],
+     "owed": false,
+     "marks": [{"raw": false, "direct": true}]}],
+   [2, {"stack": [], "owed": false, "marks": []}]],
+  "visited": 3,
+  "kind": "method",
+  "reading": "working",
+  "fuel": 40,
+  "visits": 300,
+  "commit": "COMMIT"
+}

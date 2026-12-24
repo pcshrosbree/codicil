@@ -1,5 +1,5 @@
 {
-  "kind": "method",
+  "kind": "assembly",
   "about": "An error of the input: a kind of case that the driver does not read.",
   "method": {
     "program": {

@@ -1,0 +1,5 @@
+{
+  "error": "use",
+  "message": "--visits is for a case of the kind \"method\", and this one is an instruction. Use: scripts/check.sh CASE.json [--reading NAME] [--fuel N] [--visits N]",
+  "commit": "COMMIT"
+}

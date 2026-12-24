@@ -1,0 +1,61 @@
+{
+  "kind": "method",
+  "about": "The same, without the table implementsInterface.",
+  "method": {
+    "program": {
+      "objectName": 0,
+      "arrayName": 1,
+      "valueName": 2,
+      "enumName": 3,
+      "listName": 4,
+      "extendsAt": [
+        [1, [], ["named", "classType", 0, []]],
+        [2, [], ["named", "classType", 0, []]],
+        [3, [], ["named", "classType", 2, []]],
+        [5, [], ["named", "classType", 6, []]],
+        [6, [], ["named", "classType", 0, []]],
+        [9, [], ["named", "classType", 0, []]]
+      ],
+      "variance": [[4, ["invariant"]]]
+    },
+    "stringName": 30,
+    "handles": {
+      "method": ["named", "value", 20, []],
+      "type": ["named", "value", 21, []],
+      "field": ["named", "value", 22, []]
+    },
+    "args": [
+      ["named", "classType", 5, []],
+      ["named", "classType", 5, []],
+      ["named", "classType", 5, []]
+    ],
+    "locals": [["named", "classType", 5, []], ["integer", "w64", false]],
+    "localsInit": true,
+    "returns": "void",
+    "returnsByrefLike": false,
+    "code": {"starts": [0, 1], "size": 2},
+    "table": [],
+    "nextOf": [[0, 1], [1, 2]],
+    "kindOf": [[7, "methodDef"], [8, "typeDef"]],
+    "typeOf": [[8, ["named", "classType", 5, []]]],
+    "calleeOf": [
+      [
+        7,
+        {
+          "owner": ["named", "iface", 7, []],
+          "takesThis": false,
+          "params": [],
+          "ret": "void",
+          "isVirtual": true
+        }
+      ]
+    ],
+    "names": [[7, true], [8, true]]
+  },
+  "instrs": [
+    [0, {"prefixes": [["constrained", 8]], "op": ["call", 7]}],
+    [1, {"prefixes": [], "op": "ret"}]
+  ],
+  "declared": {"hasThis": false, "instanceConstructor": false, "declaredByValueType": false},
+  "maxStack": 8
+}

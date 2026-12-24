@@ -607,15 +607,21 @@ rendered from the same data file as the pages in section 6. Until then the repos
 has no site tooling, no deployment workflow and no dependency for one.
 
 **A command-line driver.** The driver and its input format are written for one
-instruction: anyone can give the checker an instruction from outside, with the state
-before it and what the rules take as given, and get its verdict and the clauses that
-failed. [`driver.md`](driver.md) gives the format. The driver uses the same stable
+instruction and for a whole method. Anyone can give the checker an instruction from
+outside, with the state before it and what the rules take as given, and get its verdict
+and the clauses that failed. [`driver.md`](driver.md) gives the format. The driver uses the same stable
 identifiers as the generated data file (section 6). It is tooling, outside the
 specification library, and it adds no judgment of its own. It is tested, not proved:
 `scripts/check_tests.sh` compares its answers on the cases of
 [`tests/check/`](../tests/check/cases.txt) with those expected. The CI workflow does not run
-that script yet. A case that is a whole method is not written yet: it comes with the
-judgments on a method, in the same format. The driver ships with milestone 2.
+that script yet. For a case that is a whole method the driver builds the input of the
+module that follows a method of real instructions, runs the library's solver on it in one
+order of the visits, and prints what it gave: a certificate, a rejection, or no verdict.
+It makes two parts of that input itself. One is the measure along the base classes that
+the library asks for, with a proof that it is one, which the audit checks. The other is
+the test for the merge, which is the library's procedure; where the procedure does not
+settle a comparison that the merge needs, the driver answers `undecided`. The driver
+ships with milestone 2.
 
 **The batches of the first slice.** The rules for the first slice are to be drafted
 in six batches, each by two authors as in section 2. All six have been drafted and
@@ -729,7 +735,9 @@ standard, and its header lists the seven choices that the joining makes; the mai
 not been asked to decide on them. The status table in the [README](../README.md) says
 what is proved of it and what is not claimed.
 
-One thing is not written yet: a case that is a whole method, for the driver.
+The command-line driver then gained its second kind of case, a whole method (above,
+under *A command-line driver*): an assistant, an AI model that the lead directed, wrote
+it to the lead's design.
 
 **Milestone releases.** Three milestones are planned:
 

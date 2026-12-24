@@ -1,0 +1,13 @@
+{
+  "answer": "rejected",
+  "why": "stopped",
+  "where": {"at": "instruction", "address": 1},
+  "failed": [{"verdict": "unverifiable", "kind": "requires", "id": "stloc.sourceThis"}],
+  "restsOn": ["F-110"],
+  "basis": "a working choice under an open finding",
+  "kind": "method",
+  "reading": "working",
+  "fuel": 40,
+  "visits": 500,
+  "commit": "COMMIT"
+}

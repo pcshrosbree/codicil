@@ -1,0 +1,43 @@
+{
+  "kind": "method",
+  "about": "An error of the input: no row of nextOf, in a case with an instruction outside the slice.",
+  "method": {
+    "program": {
+      "objectName": 0,
+      "arrayName": 1,
+      "valueName": 2,
+      "enumName": 3,
+      "listName": 4,
+      "extendsAt": [
+        [1, [], ["named", "classType", 0, []]],
+        [2, [], ["named", "classType", 0, []]],
+        [3, [], ["named", "classType", 2, []]],
+        [5, [], ["named", "classType", 6, []]],
+        [6, [], ["named", "classType", 0, []]],
+        [9, [], ["named", "classType", 0, []]]
+      ],
+      "variance": [[4, ["invariant"]]]
+    },
+    "stringName": 30,
+    "handles": {
+      "method": ["named", "value", 20, []],
+      "type": ["named", "value", 21, []],
+      "field": ["named", "value", 22, []]
+    },
+    "args": [
+      ["named", "classType", 5, []],
+      ["named", "classType", 5, []],
+      ["named", "classType", 5, []]
+    ],
+    "locals": [["named", "classType", 5, []], ["integer", "w64", false]],
+    "localsInit": true,
+    "returns": "void",
+    "returnsByrefLike": false,
+    "code": {"starts": [0, 1], "size": 2},
+    "table": [],
+    "nextOf": [[0, 1]]
+  },
+  "instrs": [[0, {"prefixes": [], "op": "nop"}], [1, {"prefixes": [], "op": "ldelem.ref"}]],
+  "declared": {"hasThis": true, "instanceConstructor": false, "declaredByValueType": false},
+  "maxStack": 8
+}

@@ -1,0 +1,10 @@
+{
+  "answer": "rejected",
+  "why": "below zero",
+  "addresses": [0],
+  "kind": "method",
+  "reading": "working",
+  "fuel": 40,
+  "visits": 100,
+  "commit": "COMMIT"
+}

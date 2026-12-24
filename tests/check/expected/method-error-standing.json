@@ -1,0 +1,6 @@
+{
+  "error": "input",
+  "path": "standing[0][1]",
+  "message": "constructorOfOwn takes 1 argument(s), and 0 are given. It is written [\"constructorOfOwn\", itself]",
+  "commit": "COMMIT"
+}

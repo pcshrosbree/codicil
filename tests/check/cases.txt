@@ -196,3 +196,86 @@ use-fuel-not-a-number 21 ldloc-accepted.json --fuel many
 use-fuel-twice 21 ldloc-accepted.json --fuel 1 --fuel 2
 use-no-value 21 ldloc-accepted.json --fuel
 use-two-cases 21 ldloc-accepted.json add-accepted.json
+method-worked 30 method-worked.json
+method-usual 30 method-usual.json
+method-usual-three-visits 30 method-usual.json --visits 3
+method-usual-two-visits 33 method-usual.json --visits 2
+method-usual-one-visit 33 method-usual.json --visits 1
+method-usual-no-visit 33 method-usual.json --visits 0
+method-usual-no-fuel 30 method-usual.json --fuel 0
+method-usual-another-reading 30 method-usual.json --reading unmanagedAsOwnType
+method-ret-alone 31 method-ret-alone.json
+method-ret-alone-another-reading 31 method-ret-alone.json --reading vectorsInRule6
+method-ret-in-instance-method 30 method-ret-in-instance-method.json
+method-calls-itself 31 method-calls-itself.json
+method-calls-another-of-its-own 30 method-calls-another-of-its-own.json
+method-dup 31 method-dup.json
+method-stloc 31 method-stloc.json
+method-later-call 30 method-later-call.json
+method-constructs-again 30 method-constructs-again.json
+method-one-path 32 method-one-path.json
+method-one-path-null-last 30 method-one-path-null-last.json
+method-on-argument0 30 method-on-argument0.json
+method-on-argument1 31 method-on-argument1.json
+method-writes-argument0 31 method-writes-argument0.json
+method-given-and-not-read 30 method-given-and-not-read.json
+method-below-zero 31 method-below-zero.json
+method-stray-branch 31 method-stray-branch.json
+method-below-zero-and-lexical 31 method-below-zero-and-lexical.json
+method-lexical 31 method-lexical.json
+method-tail-without-ret 31 method-tail-without-ret.json
+method-tail-ret 30 method-tail-ret.json
+method-unsettled-store 32 method-unsettled-store.json
+method-no-stack 31 method-no-stack.json
+method-stack-of-one 30 method-stack-of-one.json
+method-no-localsinit 31 method-no-localsinit.json
+method-throws-this 31 method-throws-this.json
+method-creates-delegate 31 method-creates-delegate.json
+method-two-clauses 31 method-two-clauses.json
+method-stores-field 30 method-stores-field.json
+method-stores-field-default 31 method-stores-field-default.json
+method-stores-field-type-initializer 31 method-stores-field-type-initializer.json
+method-stores-static-field 30 method-stores-static-field.json
+method-stores-static-field-default 31 method-stores-static-field-default.json
+method-constrained-call 30 method-constrained-call.json
+method-constrained-call-default 31 method-constrained-call-default.json
+method-standing-default 31 method-standing-default.json
+method-value-type 30 method-value-type.json
+method-no-instruction 31 method-no-instruction.json
+method-undecided-arrival 32 method-undecided-arrival.json
+method-undecided-arrival-top-first 32 method-undecided-arrival-top-first.json
+method-undecided-arrival-below 32 method-undecided-arrival-below.json
+method-merge-fails-above 31 method-merge-fails-above.json
+method-merge-classes 30 method-merge-classes.json
+method-undecided-arrival-other-way 32 method-undecided-arrival-other-way.json
+method-merge-subclass 30 method-merge-subclass.json
+method-merge-superclass 30 method-merge-superclass.json
+method-merge-null 30 method-merge-null.json
+method-merge-to-null 32 method-merge-to-null.json
+method-merge-reading 32 method-merge-reading.json
+method-merge-reading-vectors 32 method-merge-reading.json --reading vectorsInRule6
+method-rule-reading 32 method-rule-reading.json
+method-rule-reading-vectors 30 method-rule-reading.json --reading vectorsInRule6
+method-another-depth 31 method-another-depth.json
+method-checker-faults 33 method-checker-faults.json
+method-rule-fuel 30 method-rule-fuel.json
+method-rule-without-fuel 32 method-rule-fuel.json --fuel 0
+method-merge-fuel 30 method-merge-fuel.json
+method-merge-without-fuel 32 method-merge-fuel.json --fuel 0
+method-outside 34 method-outside.json
+method-error-bases 20 method-error-bases.json
+method-error-bases-object 20 method-error-bases-object.json
+method-error-bases-itself 20 method-error-bases-itself.json
+method-error-nextOf 20 method-error-nextOf.json
+method-error-nextOf-before-outside 20 method-error-nextOf-before-outside.json
+method-error-after-outside 20 method-error-after-outside.json
+method-error-standing 20 method-error-standing.json
+method-error-declared 20 method-error-declared.json
+method-error-maxStack 20 method-error-maxStack.json
+method-error-instrs 20 method-error-instrs.json
+method-error-facts 20 method-error-facts.json
+use-visits-not-a-number 21 method-usual.json --visits many
+use-visits-twice 21 method-usual.json --visits 1 --visits 2
+use-visits-no-value 21 method-usual.json --visits
+use-visits-instruction 21 worked.json --visits 5
+use-visits-instruction-outside 21 outside.json --visits 5

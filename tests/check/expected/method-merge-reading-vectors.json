@@ -1,0 +1,23 @@
+{
+  "answer": "undecided",
+  "where": {"kept":
+   {"stack": [["array", ["general", 0], ["named", "classType", 5, []]]],
+    "owed": false,
+    "marks": [{"raw": false, "direct": true}]},
+   "from": ["instruction", 3],
+   "at": "arrival",
+   "arriving":
+   {"stack": [["array", "vector", ["named", "classType", 5, []]]],
+    "owed": false,
+    "marks": [{"raw": false, "direct": false}]},
+   "address": 5},
+  "judgment": ["ver",
+   ["array", "vector", ["named", "classType", 5, []]],
+   ["array", ["general", 0], ["named", "classType", 5, []]]],
+  "note": "The rules of the instructions take the reading of this run. The merge where paths meet reads the relation on types under the library's working choices, whatever the reading.",
+  "kind": "method",
+  "reading": "vectorsInRule6",
+  "fuel": 40,
+  "visits": 700,
+  "commit": "COMMIT"
+}

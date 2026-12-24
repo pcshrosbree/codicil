@@ -1,0 +1,10 @@
+{
+  "answer": "undecided",
+  "where": {"at": "instruction", "address": 1},
+  "judgment": ["ver", ["integer", "w32", false], ["integer", "w64", false]],
+  "kind": "method",
+  "reading": "working",
+  "fuel": 40,
+  "visits": 300,
+  "commit": "COMMIT"
+}

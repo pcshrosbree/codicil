@@ -1,0 +1,13 @@
+{
+  "answer": "rejected",
+  "why": "stopped",
+  "where": {"at": "instruction", "address": 2},
+  "failed": [{"verdict": "invalid", "kind": "requires", "id": "stfld.initializer"}],
+  "restsOn": ["F-161"],
+  "basis": "a working choice under an open finding",
+  "kind": "method",
+  "reading": "working",
+  "fuel": 40,
+  "visits": 400,
+  "commit": "COMMIT"
+}

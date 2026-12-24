@@ -1,0 +1,43 @@
+{
+  "kind": "method",
+  "about": "A vector is stored in a local variable that is a general array of rank 1. The rule of stloc reads the relation under the reading of the run.",
+  "method": {
+    "program": {
+      "objectName": 0,
+      "arrayName": 1,
+      "valueName": 2,
+      "enumName": 3,
+      "listName": 4,
+      "extendsAt": [
+        [1, [], ["named", "classType", 0, []]],
+        [2, [], ["named", "classType", 0, []]],
+        [3, [], ["named", "classType", 2, []]],
+        [5, [], ["named", "classType", 6, []]],
+        [6, [], ["named", "classType", 0, []]],
+        [9, [], ["named", "classType", 0, []]]
+      ],
+      "variance": [[4, ["invariant"]]]
+    },
+    "stringName": 30,
+    "handles": {
+      "method": ["named", "value", 20, []],
+      "type": ["named", "value", 21, []],
+      "field": ["named", "value", 22, []]
+    },
+    "args": [["array", "vector", ["named", "classType", 5, []]]],
+    "locals": [["array", ["general", 0], ["named", "classType", 5, []]]],
+    "localsInit": true,
+    "returns": "void",
+    "returnsByrefLike": false,
+    "code": {"starts": [0, 1, 2], "size": 3},
+    "table": [],
+    "nextOf": [[0, 1], [1, 2], [2, 3]]
+  },
+  "instrs": [
+    [0, {"prefixes": [], "op": ["ldarg", 0]}],
+    [1, {"prefixes": [], "op": ["stloc", 0]}],
+    [2, {"prefixes": [], "op": "ret"}]
+  ],
+  "declared": {"hasThis": false, "instanceConstructor": false, "declaredByValueType": false},
+  "maxStack": 8
+}

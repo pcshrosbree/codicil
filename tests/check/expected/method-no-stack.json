@@ -1,0 +1,20 @@
+{
+  "answer": "rejected",
+  "why": "stopped",
+  "where": {"kept": null,
+   "from": ["instruction", 0],
+   "at": "arrival",
+   "arriving":
+   {"stack": [["named", "classType", 5, []]],
+    "owed": true,
+    "marks": [{"raw": true, "direct": true}]},
+   "address": 1},
+  "failed": [{"verdict": "invalid", "kind": "requires", "id": "method-flow.maxStack"}],
+  "restsOn": ["F-321"],
+  "basis": "a working choice under an open finding",
+  "kind": "method",
+  "reading": "working",
+  "fuel": 40,
+  "visits": 300,
+  "commit": "COMMIT"
+}

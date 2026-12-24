@@ -1,0 +1,83 @@
+{
+  "kind": "method",
+  "about": "Codicil/Method/Joined/Examples.lean: def callsItself : Input := constructor [.ldarg 0, .ldarg 1, .ldarg 2, .call 3, .ret]",
+  "method": {
+    "program": {
+      "objectName": 0,
+      "arrayName": 1,
+      "valueName": 2,
+      "enumName": 3,
+      "listName": 4,
+      "extendsAt": [
+        [1, [], ["named", "classType", 0, []]],
+        [2, [], ["named", "classType", 0, []]],
+        [3, [], ["named", "classType", 2, []]],
+        [5, [], ["named", "classType", 6, []]],
+        [6, [], ["named", "classType", 0, []]],
+        [9, [], ["named", "classType", 0, []]]
+      ],
+      "variance": [[4, ["invariant"]]]
+    },
+    "stringName": 30,
+    "handles": {
+      "method": ["named", "value", 20, []],
+      "type": ["named", "value", 21, []],
+      "field": ["named", "value", 22, []]
+    },
+    "args": [
+      ["named", "classType", 5, []],
+      ["named", "classType", 5, []],
+      ["named", "classType", 5, []]
+    ],
+    "locals": [["named", "classType", 5, []], ["integer", "w64", false]],
+    "localsInit": true,
+    "returns": "void",
+    "returnsByrefLike": false,
+    "code": {"starts": [0, 1, 2, 3, 4], "size": 5},
+    "table": [],
+    "nextOf": [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5]],
+    "kindOf": [[3, "methodDef"]],
+    "ctorOf": [
+      [
+        3,
+        {
+          "owner": ["named", "classType", 5, []],
+          "params": [
+            ["named", "classType", 5, []],
+            ["named", "classType", 5, []]
+          ],
+          "isCtor": true,
+          "isAbstract": false,
+          "accessible": true
+        }
+      ]
+    ],
+    "calleeOf": [
+      [
+        3,
+        {
+          "owner": ["named", "classType", 5, []],
+          "takesThis": true,
+          "params": [
+            ["named", "classType", 5, []],
+            ["named", "classType", 5, []]
+          ],
+          "ret": "void",
+          "isChainConstructor": true
+        }
+      ]
+    ],
+    "names": [[3, true]]
+  },
+  "instrs": [
+    [0, {"prefixes": [], "op": ["ldarg", 0]}],
+    [1, {"prefixes": [], "op": ["ldarg", 1]}],
+    [2, {"prefixes": [], "op": ["ldarg", 2]}],
+    [3, {"prefixes": [], "op": ["call", 3]}],
+    [4, {"prefixes": [], "op": "ret"}]
+  ],
+  "declared": {"hasThis": true, "instanceConstructor": true, "declaredByValueType": false},
+  "maxStack": 8,
+  "standing": [[3, ["constructorOfOwn", true]]],
+  "inInstanceConstructor": [[0, true], [1, true], [2, true], [3, true], [4, true]]
+}

@@ -1,0 +1,13 @@
+{
+  "answer": "rejected",
+  "why": "stopped",
+  "where": {"at": "instruction", "address": 3},
+  "failed": [{"verdict": "unverifiable", "kind": "requires", "id": "newobj.sequence"}],
+  "restsOn": [],
+  "basis": "the text",
+  "kind": "method",
+  "reading": "working",
+  "fuel": 40,
+  "visits": 600,
+  "commit": "COMMIT"
+}

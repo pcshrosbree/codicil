@@ -1,0 +1,16 @@
+{
+  "answer": "certified",
+  "kept": [[0, {"stack": [], "owed": true, "marks": []}],
+   [1,
+    {"stack": [["named", "classType", 5, []]],
+     "owed": true,
+     "marks": [{"raw": true, "direct": true}]}],
+   [2, {"stack": [], "owed": false, "marks": []}]],
+  "visited": 3,
+  "note": "The rules of the instructions take the reading of this run. The merge where paths meet reads the relation on types under the library's working choices, whatever the reading.",
+  "kind": "method",
+  "reading": "unmanagedAsOwnType",
+  "fuel": 40,
+  "visits": 300,
+  "commit": "COMMIT"
+}

@@ -1,5 +1,5 @@
 {
   "error": "use",
-  "message": "--fuel needs a value. Use: scripts/check.sh CASE.json [--reading NAME] [--fuel N]",
+  "message": "--fuel needs a value. Use: scripts/check.sh CASE.json [--reading NAME] [--fuel N] [--visits N]",
   "commit": "COMMIT"
 }

@@ -1,0 +1,19 @@
+{
+  "answer": "certified",
+  "kept": [[0, {"stack": [], "owed": false, "marks": []}],
+   [1,
+    {"stack": [["named", "classType", 5, []]],
+     "owed": false,
+     "marks": [{"raw": false, "direct": true}]}],
+   [2,
+    {"stack": [["named", "classType", 5, []], ["named", "classType", 5, []]],
+     "owed": false,
+     "marks": [{"raw": false, "direct": false}, {"raw": false, "direct": true}]}],
+   [3, {"stack": [], "owed": false, "marks": []}]],
+  "visited": 4,
+  "kind": "method",
+  "reading": "working",
+  "fuel": 40,
+  "visits": 400,
+  "commit": "COMMIT"
+}

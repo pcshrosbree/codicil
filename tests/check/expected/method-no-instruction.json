@@ -1,0 +1,10 @@
+{
+  "answer": "rejected",
+  "why": "lexical",
+  "faults": [{"noInstruction": true, "address": 1}],
+  "kind": "method",
+  "reading": "working",
+  "fuel": 40,
+  "visits": 300,
+  "commit": "COMMIT"
+}

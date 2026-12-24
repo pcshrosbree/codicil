@@ -1,0 +1,12 @@
+{
+  "answer": "undecided",
+  "where": {"at": "instruction", "address": 1},
+  "judgment": ["ver",
+   ["array", "vector", ["named", "classType", 5, []]],
+   ["array", ["general", 0], ["named", "classType", 5, []]]],
+  "kind": "method",
+  "reading": "working",
+  "fuel": 40,
+  "visits": 300,
+  "commit": "COMMIT"
+}

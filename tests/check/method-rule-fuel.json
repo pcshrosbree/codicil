@@ -1,0 +1,61 @@
+{
+  "kind": "method",
+  "about": "A vector is stored in a local variable of an interface that IList extends. The comparison needs fuel.",
+  "method": {
+    "program": {
+      "objectName": 0,
+      "arrayName": 1,
+      "valueName": 2,
+      "enumName": 3,
+      "listName": 4,
+      "extendsAt": [
+        [1, [], ["named", "classType", 0, []]],
+        [2, [], ["named", "classType", 0, []]],
+        [3, [], ["named", "classType", 2, []]],
+        [5, [], ["named", "classType", 6, []]],
+        [6, [], ["named", "classType", 0, []]],
+        [9, [], ["named", "classType", 0, []]]
+      ],
+      "variance": [[4, ["invariant"]], [6, ["covariant"]]],
+      "implementsAt": [
+        [
+          [
+            "named",
+            "iface",
+            4,
+            [["integer", "w32", false]]
+          ],
+          [
+            [
+              "named",
+              "iface",
+              6,
+              [["integer", "w32", false]]
+            ]
+          ]
+        ]
+      ]
+    },
+    "stringName": 30,
+    "handles": {
+      "method": ["named", "value", 20, []],
+      "type": ["named", "value", 21, []],
+      "field": ["named", "value", 22, []]
+    },
+    "args": [["array", "vector", ["integer", "w32", false]]],
+    "locals": [["named", "iface", 6, [["integer", "w32", false]]]],
+    "localsInit": true,
+    "returns": "void",
+    "returnsByrefLike": false,
+    "code": {"starts": [0, 1, 2], "size": 3},
+    "table": [],
+    "nextOf": [[0, 1], [1, 2], [2, 3]]
+  },
+  "instrs": [
+    [0, {"prefixes": [], "op": ["ldarg", 0]}],
+    [1, {"prefixes": [], "op": ["stloc", 0]}],
+    [2, {"prefixes": [], "op": "ret"}]
+  ],
+  "declared": {"hasThis": false, "instanceConstructor": false, "declaredByValueType": false},
+  "maxStack": 8
+}

@@ -1,0 +1,22 @@
+{
+  "answer": "undecided",
+  "where": {"kept":
+   {"stack": [["named", "iface", 6, [["integer", "w32", false]]]],
+    "owed": false,
+    "marks": [{"raw": false, "direct": true}]},
+   "from": ["instruction", 3],
+   "at": "arrival",
+   "arriving":
+   {"stack": [["array", "vector", ["integer", "w32", false]]],
+    "owed": false,
+    "marks": [{"raw": false, "direct": false}]},
+   "address": 5},
+  "judgment": ["ver",
+   ["array", "vector", ["integer", "w32", false]],
+   ["named", "iface", 6, [["integer", "w32", false]]]],
+  "kind": "method",
+  "reading": "working",
+  "fuel": 0,
+  "visits": 700,
+  "commit": "COMMIT"
+}

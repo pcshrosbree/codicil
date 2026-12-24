@@ -1,0 +1,67 @@
+{
+  "kind": "method",
+  "about": "Two slots that are not settled: the one on top is reported.",
+  "method": {
+    "program": {
+      "objectName": 0,
+      "arrayName": 1,
+      "valueName": 2,
+      "enumName": 3,
+      "listName": 4,
+      "extendsAt": [
+        [1, [], ["named", "classType", 0, []]],
+        [2, [], ["named", "classType", 0, []]],
+        [3, [], ["named", "classType", 2, []]],
+        [5, [], ["named", "classType", 6, []]],
+        [6, [], ["named", "classType", 0, []]],
+        [9, [], ["named", "classType", 0, []]]
+      ],
+      "variance": [[4, ["invariant"]]]
+    },
+    "stringName": 30,
+    "handles": {
+      "method": ["named", "value", 20, []],
+      "type": ["named", "value", 21, []],
+      "field": ["named", "value", 22, []]
+    },
+    "args": [
+      ["named", "classType", 5, []],
+      ["named", "classType", 5, []],
+      ["named", "classType", 5, []]
+    ],
+    "locals": [["named", "classType", 5, []], ["integer", "w64", false]],
+    "localsInit": true,
+    "returns": "void",
+    "returnsByrefLike": false,
+    "code": {"starts": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10], "size": 11},
+    "table": [],
+    "nextOf": [
+      [0, 1],
+      [1, 2],
+      [2, 3],
+      [3, 4],
+      [4, 5],
+      [5, 6],
+      [6, 7],
+      [7, 8],
+      [8, 9],
+      [9, 10],
+      [10, 11]
+    ]
+  },
+  "instrs": [
+    [0, {"prefixes": [], "op": ["ldarg", 2]}],
+    [1, {"prefixes": [], "op": ["brfalse", "long", 4]}],
+    [2, {"prefixes": [], "op": ["ldcI4", 0]}],
+    [3, {"prefixes": [], "op": ["conv", "i"]}],
+    [4, {"prefixes": [], "op": ["ldcI4", 0]}],
+    [5, {"prefixes": [], "op": ["br", "long", 2]}],
+    [6, {"prefixes": [], "op": ["ldcI8", 0]}],
+    [7, {"prefixes": [], "op": ["ldcI8", 0]}],
+    [8, {"prefixes": [], "op": "pop"}],
+    [9, {"prefixes": [], "op": "pop"}],
+    [10, {"prefixes": [], "op": "ret"}]
+  ],
+  "declared": {"hasThis": false, "instanceConstructor": false, "declaredByValueType": false},
+  "maxStack": 8
+}

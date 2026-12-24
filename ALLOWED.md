@@ -45,11 +45,17 @@ in the library do not depend on the compiler: Lean's kernel evaluates them.
 ## Tools
 
 The files in `Tools/` are not part of the library, and nothing in the library imports them.
-The list at the top of this page is for the library, and the audit does not read them.
+The list at the top of this page is for the library, and the audit reads one of them only,
+`Tools/Height.lean`.
 
 - `Tools/Audit.lean` and `Tools/GenDocs.lean` import the `Lean` compiler library that ships
   with the Lean version pinned in `lean-toolchain`, to inspect the library's declarations.
 - `Tools/Check.lean`, the command-line driver, and `Tools/Case.lean`, which reads its input,
   use the JSON parser of the same library. The functions of `Tools/Case.lean` that read and
   write a type are `partial`. The driver runs as interpreted code, and no theorem depends on it.
+- `Tools/Follow.lean` runs the library's solver on a whole method for the driver. It uses nothing
+  that the library may not.
+- `Tools/Height.lean` finds the measure along the base classes of a program that the library asks
+  the driver for, and proves that it is one. The rules for the library hold for this file too, and
+  the audit checks it as it checks the library.
 - `Tools/Ids.lean` has the functions that give the identifiers, which the other tools share.

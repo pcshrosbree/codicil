@@ -1,5 +1,5 @@
 {
   "error": "use",
-  "message": "there is no option --verbose. Use: scripts/check.sh CASE.json [--reading NAME] [--fuel N]",
+  "message": "there is no option --verbose. Use: scripts/check.sh CASE.json [--reading NAME] [--fuel N] [--visits N]",
   "commit": "COMMIT"
 }

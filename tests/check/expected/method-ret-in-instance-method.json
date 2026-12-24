@@ -1,0 +1,10 @@
+{
+  "answer": "certified",
+  "kept": [[0, {"stack": [], "owed": false, "marks": []}]],
+  "visited": 1,
+  "kind": "method",
+  "reading": "working",
+  "fuel": 40,
+  "visits": 100,
+  "commit": "COMMIT"
+}

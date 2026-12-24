@@ -1,0 +1,20 @@
+{
+  "answer": "undecided",
+  "where": {"kept":
+   {"stack": [["integer", "w64", false]],
+    "owed": false,
+    "marks": [{"raw": false, "direct": false}]},
+   "from": ["instruction", 3],
+   "at": "arrival",
+   "arriving":
+   {"stack": [["integer", "w32", false]],
+    "owed": false,
+    "marks": [{"raw": false, "direct": false}]},
+   "address": 5},
+  "judgment": ["ver", ["integer", "w32", false], ["integer", "w64", false]],
+  "kind": "method",
+  "reading": "working",
+  "fuel": 40,
+  "visits": 700,
+  "commit": "COMMIT"
+}

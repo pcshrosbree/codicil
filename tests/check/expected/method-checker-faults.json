@@ -1,0 +1,35 @@
+{
+  "answer": "not finished",
+  "why": "checker",
+  "faults": [{"kept":
+    {"stack": [["named", "value", 8, []]],
+     "owed": false,
+     "marks": [{"raw": false, "direct": false}]},
+    "from": ["instruction", 3],
+    "fault": "arrivalRefused",
+    "failed": [{"verdict": "invalid", "kind": "requires", "id": "method-flow.sameKinds"}],
+    "at": "arrival",
+    "arriving":
+    {"stack": [["named", "classType", 12, []]],
+     "owed": false,
+     "marks": [{"raw": false, "direct": false}]},
+    "address": 5},
+   {"kept":
+    {"stack": [["named", "value", 8, []]],
+     "owed": false,
+     "marks": [{"raw": false, "direct": false}]},
+    "from": ["instruction", 4],
+    "fault": "arrivalRefused",
+    "failed": [{"verdict": "invalid", "kind": "requires", "id": "method-flow.sameKinds"}],
+    "at": "arrival",
+    "arriving":
+    {"stack": [["named", "classType", 11, []]],
+     "owed": false,
+     "marks": [{"raw": false, "direct": true}]},
+    "address": 5}],
+  "kind": "method",
+  "reading": "working",
+  "fuel": 40,
+  "visits": 700,
+  "commit": "COMMIT"
+}

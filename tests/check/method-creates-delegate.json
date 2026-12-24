@@ -1,0 +1,64 @@
+{
+  "kind": "method",
+  "about": "Codicil/Method/Joined/Examples.lean: def createsDelegate : Input := staticMethod [.ldnull, .ldcI4 0, .conv .i, .newobj 11, .pop, .ret]",
+  "method": {
+    "program": {
+      "objectName": 0,
+      "arrayName": 1,
+      "valueName": 2,
+      "enumName": 3,
+      "listName": 4,
+      "extendsAt": [
+        [1, [], ["named", "classType", 0, []]],
+        [2, [], ["named", "classType", 0, []]],
+        [3, [], ["named", "classType", 2, []]],
+        [5, [], ["named", "classType", 6, []]],
+        [6, [], ["named", "classType", 0, []]],
+        [9, [], ["named", "classType", 0, []]]
+      ],
+      "variance": [[4, ["invariant"]]]
+    },
+    "stringName": 30,
+    "handles": {
+      "method": ["named", "value", 20, []],
+      "type": ["named", "value", 21, []],
+      "field": ["named", "value", 22, []]
+    },
+    "args": [
+      ["named", "classType", 5, []],
+      ["named", "classType", 5, []],
+      ["named", "classType", 5, []]
+    ],
+    "locals": [["named", "classType", 5, []], ["integer", "w64", false]],
+    "localsInit": true,
+    "returns": "void",
+    "returnsByrefLike": false,
+    "code": {"starts": [0, 1, 2, 3, 4, 5], "size": 6},
+    "table": [],
+    "nextOf": [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [5, 6]],
+    "kindOf": [[11, "methodDef"]],
+    "ctorOf": [
+      [
+        11,
+        {
+          "owner": ["named", "delegate", 9, []],
+          "params": [],
+          "isCtor": true,
+          "isAbstract": false,
+          "accessible": true
+        }
+      ]
+    ],
+    "names": [[11, true]]
+  },
+  "instrs": [
+    [0, {"prefixes": [], "op": "ldnull"}],
+    [1, {"prefixes": [], "op": ["ldcI4", 0]}],
+    [2, {"prefixes": [], "op": ["conv", "i"]}],
+    [3, {"prefixes": [], "op": ["newobj", 11]}],
+    [4, {"prefixes": [], "op": "pop"}],
+    [5, {"prefixes": [], "op": "ret"}]
+  ],
+  "declared": {"hasThis": false, "instanceConstructor": false, "declaredByValueType": false},
+  "maxStack": 8
+}

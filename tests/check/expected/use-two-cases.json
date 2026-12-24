@@ -1,5 +1,5 @@
 {
   "error": "use",
-  "message": "more than one case is given. Use: scripts/check.sh CASE.json [--reading NAME] [--fuel N]",
+  "message": "more than one case is given. Use: scripts/check.sh CASE.json [--reading NAME] [--fuel N] [--visits N]",
   "commit": "COMMIT"
 }

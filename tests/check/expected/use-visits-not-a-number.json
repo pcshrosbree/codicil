@@ -1,0 +1,5 @@
+{
+  "error": "use",
+  "message": "\"many\" is not a natural number, which --visits takes. Use: scripts/check.sh CASE.json [--reading NAME] [--fuel N] [--visits N]",
+  "commit": "COMMIT"
+}

@@ -1,0 +1,44 @@
+{
+  "kind": "method",
+  "about": "Codicil/Method/Joined/Examples.lean: def throwsThis : Input := constructor [.ldarg 0, .throw]",
+  "method": {
+    "program": {
+      "objectName": 0,
+      "arrayName": 1,
+      "valueName": 2,
+      "enumName": 3,
+      "listName": 4,
+      "extendsAt": [
+        [1, [], ["named", "classType", 0, []]],
+        [2, [], ["named", "classType", 0, []]],
+        [3, [], ["named", "classType", 2, []]],
+        [5, [], ["named", "classType", 6, []]],
+        [6, [], ["named", "classType", 0, []]],
+        [9, [], ["named", "classType", 0, []]]
+      ],
+      "variance": [[4, ["invariant"]]]
+    },
+    "stringName": 30,
+    "handles": {
+      "method": ["named", "value", 20, []],
+      "type": ["named", "value", 21, []],
+      "field": ["named", "value", 22, []]
+    },
+    "args": [
+      ["named", "classType", 5, []],
+      ["named", "classType", 5, []],
+      ["named", "classType", 5, []]
+    ],
+    "locals": [["named", "classType", 5, []], ["integer", "w64", false]],
+    "localsInit": true,
+    "returns": "void",
+    "returnsByrefLike": false,
+    "code": {"starts": [0, 1], "size": 2},
+    "table": [],
+    "nextOf": [[0, 1], [1, 2]]
+  },
+  "instrs": [[0, {"prefixes": [], "op": ["ldarg", 0]}], [1, {"prefixes": [], "op": "throw"}]],
+  "declared": {"hasThis": true, "instanceConstructor": true, "declaredByValueType": false},
+  "maxStack": 8,
+  "inInstanceConstructor": [[0, true], [1, true]]
+}

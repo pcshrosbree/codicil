@@ -1,6 +1,8 @@
 import Lean.Data.Json
 import Codicil
 import Tools.Ids
+import Tools.Height
+import Tools.Follow
 
 /-!
 # Reading a case, and writing types
@@ -31,7 +33,7 @@ namespace Codicil.Tools
 
 /-! ## Problems -/
 
-/-- Why a case gives no instruction to check. -/
+/-- Why a case gives nothing to check. -/
 inductive Problem where
   /-- The document is not a case. `path` is the place in the document; empty for the whole. -/
   | input (path message : String)
@@ -92,9 +94,15 @@ structure Object where
   path : String
   json : Json
 
+/-- An object, whatever its fields. -/
+def anyObject (path : String) (j : Json) : Read Object :=
+  match j with
+  | .obj _ => .ok ⟨path, j⟩
+  | _ => bad path s!"an object is expected, and this is {describe j}"
+
 /-- An object with no field but those named. -/
 def object (known : List String) (path : String) (j : Json) : Read Object := do
-  let .obj fields := j | bad path s!"an object is expected, and this is {describe j}"
+  let .obj fields := j | anyObject path j
   for (name, _) in fields.toList do
     unless known.contains name do
       bad (dot path name) s!"there is no such field here. The fields are {", ".intercalate known}"
@@ -318,7 +326,13 @@ def byTy {ν : Type} (what : String) (value : String → Json → Read ν) :
     String → Json → Read (List (Ty × ν)) :=
   table ["type", what] (one ty) value
 
-def program (path : String) (j : Json) : Read Program := do
+/-- The program, and the rows of its table of base classes, which `heightOf` needs. -/
+structure ReadProgram where
+  program : Program
+  bases : List ((Nat × Args) × Ty)
+  fromRows : ∀ n a, program.extendsAt n a = bases.lookup (n, a)
+
+def program (path : String) (j : Json) : Read ReadProgram := do
   let o ← object [ "objectName", "arrayName", "valueName", "enumName", "listName", "extendsAt"
                  , "implementsAt", "variance", "constraints" ] path j
   let bases ← o.fieldOr "extendsAt" [] <| table ["name", "args", "type"]
@@ -328,13 +342,16 @@ def program (path : String) (j : Json) : Read Program := do
   let interfaces ← o.fieldOr "implementsAt" [] (byTy "interfaces" (list ty))
   let declared ← o.fieldOr "variance" [] (byNat "name" "variances" (list variance))
   let bounds ← o.fieldOr "constraints" [] (byNat "parameter" "types" (list ty))
-  return { objectName := ← o.field "objectName" nat, arrayName := ← o.field "arrayName" nat
-           valueName := ← o.field "valueName" nat, enumName := ← o.field "enumName" nat
-           listName := ← o.field "listName" nat
-           extendsAt := fun n a => bases.lookup (n, a)
-           implementsAt := fun t => (interfaces.lookup t).getD []
-           variance := fun n => (declared.lookup n).getD []
-           constraints := fun x => (bounds.lookup x).getD [] }
+  return { program :=
+             { objectName := ← o.field "objectName" nat, arrayName := ← o.field "arrayName" nat
+               valueName := ← o.field "valueName" nat, enumName := ← o.field "enumName" nat
+               listName := ← o.field "listName" nat
+               extendsAt := fun n a => bases.lookup (n, a)
+               implementsAt := fun t => (interfaces.lookup t).getD []
+               variance := fun n => (declared.lookup n).getD []
+               constraints := fun x => (bounds.lookup x).getD [] }
+           bases
+           fromRows := fun _ _ => rfl }
 
 /-! ## What a token names -/
 
@@ -412,14 +429,20 @@ def code (path : String) (j : Json) : Read Exceptions.Code := do
   let o ← object ["starts", "size"] path j
   return { starts := ← o.field "starts" (list nat), size := ← o.field "size" nat }
 
-/-- The method, and the rows of the two tables that have no default where a rule reads them. -/
+/-- The method, the rows of the two tables that have no default where a rule reads them, and those of
+the table of base classes. -/
 structure ReadMethod where
   method : Method
+  bases : List ((Nat × Args) × Ty)
+  fromRows : ∀ n a, method.program.extendsAt n a = bases.lookup (n, a)
   nextRows : List (Nat × Nat)
   invokeRows : List (Nat × Newobj.Signature)
 
-/-- The method, under the reading given. The reading is not part of the case. -/
-def method (reading : Types.Reading) (path : String) (j : Json) : Read ReadMethod := do
+/-- The method, under the reading given. The reading is not part of the case. In a case that is a
+whole method, the library reads neither `writesArgument0` nor `interior`
+(`Codicil.Method.Joined.methodOf`), and what the case has there, if anything, is not looked at. -/
+def method (reading : Types.Reading) (whole : Bool) (path : String) (j : Json) :
+    Read ReadMethod := do
   let o ← object [ "program", "nullable", "byrefLike", "stringName", "handles", "args", "locals"
                  , "localsInit", "returns", "returnsByrefLike", "writesArgument0", "code", "table"
                  , "interior", "nextOf", "kindOf", "typeOf", "fieldOf", "ctorOf", "invokeOf"
@@ -435,8 +458,9 @@ def method (reading : Types.Reading) (path : String) (j : Json) : Read ReadMetho
   let calleeOf ← o.fieldOr "calleeOf" [] (byNat "token" "method" callee)
   let stringLiteral ← o.fieldOr "stringLiteral" [] (byNat "token" "true or false" bool)
   let names ← o.fieldOr "names" [] (byNat "token" "true or false" bool)
+  let P ← o.field "program" program
   let m : Method :=
-    { program := ← o.field "program" program
+    { program := P.program
       reading
       nullable := fun t => nullable.lookup t
       byrefLike := fun t => (byrefLike.lookup t).getD false
@@ -447,11 +471,11 @@ def method (reading : Types.Reading) (path : String) (j : Json) : Read ReadMetho
       localsInit := ← o.field "localsInit" bool
       returns := ← o.field "returns" ty
       returnsByrefLike := ← o.field "returnsByrefLike" bool
-      writesArgument0 := ← o.field "writesArgument0" bool
+      writesArgument0 := ← if whole then pure false else o.field "writesArgument0" bool
       code := ← o.field "code" code
       table := ← o.field "table" (list entry)
-      interior := ← o.field "interior" (list nat)
-      -- `instruction` below asks for the row that a rule reads. The value here is not read.
+      interior := ← if whole then pure [] else o.field "interior" (list nat)
+      -- `instruction` and `wholeMethod` below ask for the rows that are read. The value here is not.
       nextOf := fun pc => (nextOf.lookup pc).getD 0
       kindOf := fun t => (kindOf.lookup t).getD .other
       typeOf := fun t => typeOf.lookup t
@@ -462,7 +486,7 @@ def method (reading : Types.Reading) (path : String) (j : Json) : Read ReadMetho
       calleeOf := fun t => calleeOf.lookup t
       stringLiteral := fun t => (stringLiteral.lookup t).getD false
       names := fun t => (names.lookup t).getD false }
-  return ⟨m, nextOf, invokeOf⟩
+  return ⟨m, P.bases, P.fromRows, nextOf, invokeOf⟩
 
 /-! ## The facts -/
 
@@ -616,20 +640,21 @@ def state (path : String) (j : Json) : Read (State Ty) := do
   let o ← object ["stack"] path j
   return { stack := ← o.field "stack" (list ty) }
 
+/-- An instruction, with its prefixes read and its operation not yet. -/
+def prefixed (path : String) (j : Json) : Read (Object × List Slice.Prefix) := do
+  let i ← object ["prefixes", "op"] path j
+  return (i, ← i.field "prefixes" (list slicePrefix))
+
 /-- A case that is one instruction. The operation is read last, so that an instruction outside
 the slice is reported as such only in a case that is otherwise well written. -/
 def instruction (reading : Types.Reading) (j : Json) : Read Case := do
   let o ← object ["kind", "about", "method", "facts", "pc", "instr", "state"] "" j
-  let kind ← o.field "kind" string
-  unless kind == "instruction" do
-    bad "kind" s!"\"{kind}\" is not a kind of case. The only kind so far is \"instruction\""
   let _ ← o.fieldOr "about" "" string
-  let ⟨M, nextRows, invokeRows⟩ ← o.field "method" (method reading)
+  let ⟨M, _, _, nextRows, invokeRows⟩ ← o.field "method" (method reading false)
   let F ← o.field "facts" facts
   let pc ← o.field "pc" nat
   let s ← o.field "state" state
-  let i ← o.field "instr" (object ["prefixes", "op"])
-  let prefixes ← i.field "prefixes" (list slicePrefix)
+  let (i, prefixes) ← o.field "instr" prefixed
   -- Two functions have no default that would not be a guess. A row is asked for where a rule may
   -- read one.
   if (nextRows.lookup pc).isNone then
@@ -641,11 +666,86 @@ def instruction (reading : Types.Reading) (j : Json) : Read Case := do
         where facts.sequence is not \"other\""
   return ⟨M, F, pc, ⟨prefixes, op⟩, s⟩
 
+def declared (path : String) (j : Json) : Read Method.Declared := do
+  let o ← object ["hasThis", "instanceConstructor", "declaredByValueType"] path j
+  return { hasThis := ← o.field "hasThis" bool
+           instanceConstructor := ← o.field "instanceConstructor" bool
+           declaredByValueType := ← o.field "declaredByValueType" bool }
+
+def standing (path : String) (j : Json) : Read Method.Standing := do
+  match ← constructor "a standing of a method"
+      [("constructorOfBase", []), ("constructorOfOwn", ["itself"]), ("other", [])] path j with
+  | ("constructorOfBase", _) => return .constructorOfBase
+  | ("constructorOfOwn", [(p, b)]) => return .constructorOfOwn (← bool p b)
+  | _ => return .other
+
+/-- An instruction of a whole method, or the name of one outside the slice. -/
+def instrOrName (path : String) (j : Json) : Read (Except String Instr) := do
+  let (i, prefixes) ← prefixed path j
+  match i.field "op" op with
+  | .ok op => return .ok ⟨prefixes, op⟩
+  | .error (.outside name) => return .error name
+  | .error e => throw e
+
+/-- A case that is a whole method, with the length of its list of instruction starts. -/
+structure MethodCase where
+  starts : Nat
+  /-- The inputs of `Codicil.Method.Joined.solve`, but for the number of visits; or the address and
+  the name of the first instruction that is outside the slice. -/
+  input : Except (Nat × String) Method.Joined.Input
+
+/-- A case that is a whole method. The driver makes two fields of the input: the measure along the
+base classes (`heightOf`), and the test for the merge (`workingTest`). An instruction outside the
+slice is reported as such only in a case that is otherwise well written. -/
+def wholeMethod (reading : Types.Reading) (fuel : Nat) (j : Json) : Read MethodCase := do
+  let o ← object [ "kind", "about", "method", "instrs", "declared", "maxStack", "standing"
+                 , "implementsInterface", "inTypeInitializer", "inInstanceConstructor" ] "" j
+  let _ ← o.fieldOr "about" "" string
+  let ⟨M, bases, fromRows, nextRows, _⟩ ← o.field "method" (method reading true)
+  let D ← o.field "declared" declared
+  let maxStack ← o.field "maxStack" nat
+  let standings ← o.fieldOr "standing" [] (byNat "token" "standing" standing)
+  let facts (name : String) := o.fieldOr name [] (byNat "address" "true or false" bool)
+  let implementsInterface ← facts "implementsInterface"
+  let inTypeInitializer ← facts "inTypeInitializer"
+  let inInstanceConstructor ← facts "inInstanceConstructor"
+  for pc in M.code.starts do
+    if (nextRows.lookup pc).isNone then
+      bad "method.nextOf" s!"there is no row for {pc}, the address of an instruction (code.starts)"
+  let some height := heightOf (basesOf M.program bases fromRows)
+    | bad "method.program.extendsAt" "the base classes of the program do not end: from some type, \
+        the chain of direct base classes comes back to a type that it has passed"
+  let rows ← o.field "instrs" (byNat "address" "instruction" instrOrName)
+  let input : Method.Joined.Input :=
+    { method := M
+      instrs := fun pc => (rows.lookup pc).bind Except.toOption
+      declared := D
+      maxStack
+      standing := fun t => (standings.lookup t).getD .other
+      implementsInterface := fun pc => (implementsInterface.lookup pc).getD false
+      inTypeInitializer := fun pc => (inTypeInitializer.lookup pc).getD false
+      inInstanceConstructor := fun pc => (inInstanceConstructor.lookup pc).getD false
+      fuel, height, test := workingTest M.program fuel }
+  let outside := rows.findSome? fun
+    | (pc, .error name) => some (pc, name)
+    | _ => none
+  return ⟨M.code.starts.length, match outside with | some i => .error i | none => .ok input⟩
+
+/-- A case of either kind. -/
+inductive AnyCase where
+  | instruction (c : Case)
+  | method (c : MethodCase)
+
 /-- Read the text of a case. `Json.parse` refuses an object that gives a field twice. -/
-def readCase (reading : Types.Reading) (text : String) : Read Case := do
+def readCase (reading : Types.Reading) (fuel : Nat) (text : String) : Read AnyCase := do
   match Json.parse text with
   | .error e => bad "" s!"the document is not JSON: {e}"
-  | .ok j => instruction reading j
+  | .ok j =>
+    match ← (← anyObject "" j).field "kind" string with
+    | "instruction" => return .instruction (← instruction reading j)
+    | "method" => return .method (← wholeMethod reading fuel j)
+    | kind => bad "kind" s!"\"{kind}\" is not a kind of case. The kinds are \"instruction\" and \
+        \"method\""
 
 /-! ## Checks on the tables above
 

@@ -1,0 +1,92 @@
+{
+  "kind": "method",
+  "about": "The method that stores an init-only field, without the table that says that the store stands in an instance constructor.",
+  "method": {
+    "program": {
+      "objectName": 0,
+      "arrayName": 1,
+      "valueName": 2,
+      "enumName": 3,
+      "listName": 4,
+      "extendsAt": [
+        [1, [], ["named", "classType", 0, []]],
+        [2, [], ["named", "classType", 0, []]],
+        [3, [], ["named", "classType", 2, []]],
+        [5, [], ["named", "classType", 6, []]],
+        [6, [], ["named", "classType", 0, []]],
+        [9, [], ["named", "classType", 0, []]]
+      ],
+      "variance": [[4, ["invariant"]]]
+    },
+    "stringName": 30,
+    "handles": {
+      "method": ["named", "value", 20, []],
+      "type": ["named", "value", 21, []],
+      "field": ["named", "value", 22, []]
+    },
+    "args": [
+      ["named", "classType", 5, []],
+      ["named", "classType", 5, []],
+      ["named", "classType", 5, []]
+    ],
+    "locals": [["named", "classType", 5, []], ["integer", "w64", false]],
+    "localsInit": true,
+    "returns": "void",
+    "returnsByrefLike": false,
+    "code": {"starts": [0, 1, 2, 3, 4, 5], "size": 6},
+    "table": [],
+    "nextOf": [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [5, 6]],
+    "kindOf": [[1, "methodDef"], [9, "fieldDef"]],
+    "fieldOf": [
+      [
+        9,
+        {
+          "owner": ["named", "classType", 5, []],
+          "type": ["named", "classType", 5, []],
+          "isStatic": false,
+          "literal": false,
+          "initOnly": true,
+          "overlappedObjectRef": false,
+          "accessible": true,
+          "overlapsAccessible": true
+        }
+      ]
+    ],
+    "ctorOf": [
+      [
+        1,
+        {
+          "owner": ["named", "classType", 6, []],
+          "params": [],
+          "isCtor": true,
+          "isAbstract": false,
+          "accessible": true
+        }
+      ]
+    ],
+    "calleeOf": [
+      [
+        1,
+        {
+          "owner": ["named", "classType", 6, []],
+          "takesThis": true,
+          "params": [],
+          "ret": "void",
+          "isChainConstructor": true
+        }
+      ]
+    ],
+    "names": [[1, true], [9, true]]
+  },
+  "instrs": [
+    [0, {"prefixes": [], "op": ["ldarg", 0]}],
+    [1, {"prefixes": [], "op": ["ldarg", 1]}],
+    [2, {"prefixes": [], "op": ["stfld", 9]}],
+    [3, {"prefixes": [], "op": ["ldarg", 0]}],
+    [4, {"prefixes": [], "op": ["call", 1]}],
+    [5, {"prefixes": [], "op": "ret"}]
+  ],
+  "declared": {"hasThis": true, "instanceConstructor": true, "declaredByValueType": false},
+  "maxStack": 8,
+  "standing": [[1, "constructorOfBase"]]
+}

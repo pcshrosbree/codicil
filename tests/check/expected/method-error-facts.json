@@ -1,0 +1,6 @@
+{
+  "error": "input",
+  "path": "facts",
+  "message": "there is no such field here. The fields are kind, about, method, instrs, declared, maxStack, standing, implementsInterface, inTypeInitializer, inInstanceConstructor",
+  "commit": "COMMIT"
+}

@@ -1,0 +1,5 @@
+{
+  "error": "use",
+  "message": "--visits is given twice. Use: scripts/check.sh CASE.json [--reading NAME] [--fuel N] [--visits N]",
+  "commit": "COMMIT"
+}

@@ -1,0 +1,14 @@
+{
+  "answer": "rejected",
+  "why": "stopped",
+  "where": {"at": "instruction", "address": 3},
+  "failed": [{"verdict": "unverifiable", "kind": "requires", "id": "stelem.initialized"},
+   {"verdict": "invalid", "kind": "requires", "id": "stelem.array"}],
+  "restsOn": ["F-140", "F-173"],
+  "basis": "a working choice under an open finding",
+  "kind": "method",
+  "reading": "working",
+  "fuel": 40,
+  "visits": 500,
+  "commit": "COMMIT"
+}

@@ -1,5 +1,5 @@
 {
   "error": "use",
-  "message": "\"Working\" is not a reading. The readings are working, vectorsInRule6, controlledAsOrdinary, unmanagedNativeAtIntermediate, unmanagedAsOwnType. Use: scripts/check.sh CASE.json [--reading NAME] [--fuel N]",
+  "message": "\"Working\" is not a reading. The readings are working, vectorsInRule6, controlledAsOrdinary, unmanagedNativeAtIntermediate, unmanagedAsOwnType. Use: scripts/check.sh CASE.json [--reading NAME] [--fuel N] [--visits N]",
   "commit": "COMMIT"
 }

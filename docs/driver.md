@@ -12,9 +12,10 @@
 > *`scripts/check.sh CASE.json` gives the library's checker one CIL instruction, with
 > the state before it and everything the rules take as given, and prints the checker's verdict:
 > accepted, invalid or unverifiable. A rejection names the clauses that failed. Where there is no
-> verdict, the answer is undecided or outside the slice, and neither of these is a rejection. The
-> case is a JSON file, and this page gives its format. The driver infers nothing: what the case
-> says is what the rules are given. It is tested, not proved.*
+> verdict, the answer is undecided or outside the slice, and neither of these is a rejection. A case
+> can also be a whole method, which the driver follows with the library's solver; its answers are
+> others, and section 13 gives them. The case is a JSON file, and this page gives its format. The
+> driver infers nothing: what the case says is what the rules are given. It is tested, not proved.*
 
 ## 1. What it does, and what its answer is worth
 
@@ -24,6 +25,12 @@ say. The driver, [`Tools/Check.lean`](../Tools/Check.lean), lets anyone run that
 without writing Lean. It reads the case, builds the inputs of `stepWith`
 ([`Codicil/Instr/Decide.lean`](../Codicil/Instr/Decide.lean)) from it, runs that function, and
 prints what it gave. It adds no judgment of its own.
+
+**There are two kinds of case.** One is an instruction, and sections 4 to 12 are about it. The other is
+a whole method, which the driver follows with the library's solver for methods
+([`Codicil/Method/Joined.lean`](../Codicil/Method/Joined.lean)). Sections 13 and 14 are about it. What
+this section says next of the answers is about an instruction; that the driver is tested and not
+proved, and that an answer is a reading, holds for both.
 
 There are five answers. Three are verdicts of the checker: `accepted`, `invalid` and
 `unverifiable`. The other two say that there is no verdict, and are not rejections: `undecided`,
@@ -47,7 +54,7 @@ Each verdict lists the open or ruled questions that it rests on. The list can be
 You need what the library needs: [elan](https://github.com/leanprover/elan), and nothing else.
 
 ```sh
-scripts/check.sh CASE.json [--reading NAME] [--fuel N]
+scripts/check.sh CASE.json [--reading NAME] [--fuel N] [--visits N]
 ```
 
 It can be run from any folder. The first run builds the library, which takes some minutes.
@@ -72,6 +79,8 @@ full.
   part, and then searches among them. The fuel bounds the number of rounds of the collection and the
   depth of the search. 0 is allowed. The second step then settles nothing, and what the first
   does not settle is `undecided`.
+- `--visits N` bounds the following of a whole method, and is an error of use for an instruction:
+  section 13.
 
 ## 3. How a case is written
 
@@ -94,7 +103,8 @@ name for name, by five rules.
 
 **Two lookups need a row,** because a default would be a guess that could decide the verdict:
 
-- `nextOf` needs a row for `pc`, the address of the instruction, in every case;
+- `nextOf` needs a row for `pc`, the address of the instruction, in every case that is an instruction.
+  In a whole method it needs one for every instruction (section 13);
 - `invokeOf` needs a row for the token of the constructor where the instruction is `newobj` and
   `facts.sequence` is not `"other"`. For the constructor of a delegate type, the row gives the
   signature of that type's `Invoke` method. For any other constructor the rule does not read the
@@ -118,7 +128,7 @@ each table. A table that needs no row may be left out, and is then empty.
 
 | Field | What it is | Declared as |
 |---|---|---|
-| `kind` | `"instruction"`, the only kind so far. A case that is a whole method is planned | — |
+| `kind` | `"instruction"`. The other kind of case, `"method"`, has other parts: section 13 | — |
 | `about` | A note of your own, a string. It may be left out, and the driver ignores it | — |
 | `method` | What is fixed for the method that holds the instruction: section 5 | `Method` in [`Codicil/Instr.lean`](../Codicil/Instr.lean) |
 | `facts` | What the rules take as given about the instruction: section 7 | `Facts` in [`Codicil/Instr.lean`](../Codicil/Instr.lean) |
@@ -341,6 +351,8 @@ if each has the receiver `"staticMethod"` or `"included"`.
 
 ## 10. The answer
 
+This section is about a case that is one instruction. Section 13 has the answers for a whole method.
+
 The output is one JSON document. The same case, reading and fuel give the same bytes, apart from
 the commit.
 
@@ -407,6 +419,7 @@ other reading would change compared with the working choice. `note` says so in t
 | 11 | `unverifiable` |
 | 12 | `undecided` |
 | 13 | `outside the slice` |
+| 30 to 34 | The answers for a whole method: section 13 |
 | 20 | An error of the input: the file is not a case |
 | 21 | An error of use: an option that does not exist, a file that cannot be read |
 | any other | The driver did not run to its end, for example because the library did not build. There is no answer |
@@ -420,17 +433,20 @@ at 1. An empty path is the whole document. The driver stops at the first error.
 
 - It parses no assembly code and no file format of the CLI, and it reads no assembly. You decode
   the instruction and look up its tokens.
-- **It infers nothing.** It does not compute any of the facts from the instruction, or a table from
-  another table. If `typeOf` says what a token names and `names` has no row for it, `ldtoken` is
+- **It infers nothing.** It does not compute any of the facts of section 7 from the instruction, or a
+  table from another table. In a whole method the library computes most of these facts itself, and
+  section 13 says which are still given. If `typeOf` says what a token names and `names` has no row for it, `ldtoken` is
   told that the token names nothing.
 - **It does not check that the inputs agree** with each other, that the program's declarations
   are well formed, that a type may occur where it stands, or that an operand fits its encoding.
   The exception is what a rule of the library tests itself: the rule for a short branch, for
   one, tests that its offset fits the short form. A case with inconsistent inputs gets the answer
   that the rules give for those inputs.
-- It checks one instruction. Whether a method is verifiable is a judgment on the whole method.
-  The library states one ([`Codicil/Method/Joined.lean`](../Codicil/Method/Joined.lean)), and the
-  driver does not take a whole method yet.
+- With a case that is one instruction, it checks that instruction and no more. Whether a method is
+  verifiable is a judgment on the whole method.
+- With a case that is a whole method, it follows the method in one order. It does not show that the
+  method is accepted in every order, and it gives no verdict `invalid` or `unverifiable`: the library
+  states none of a whole method. A method with an instruction outside the slice is not followed.
 
 ## 12. A worked case
 
@@ -511,4 +527,247 @@ answer is `accepted`, and `succ` is
 
 To write a case of your own, start from the case in [`tests/check/`](../tests/check/cases.txt)
 that is nearest to it. That folder has at least one case for each kind of answer, each prefix and
-each error.
+each error. The names of the cases that are whole methods begin with `method-`.
+
+## 13. A case that is a whole method
+
+The driver builds the input of `Codicil.Method.Joined.solve`
+([`Codicil/Method/Joined.lean`](../Codicil/Method/Joined.lean)) from the case, runs the library's
+solver on it, and prints what it gave. The solver starts at the entry of the method and follows it
+from instruction to instruction. It keeps for each address a *frame*: the stack before the
+instruction, and what the library keeps of `this`. The rule of each instruction is asked at its
+frame. Where two paths meet, the frame that arrives is merged with the one that is kept. The case is
+written by the five rules of section 3, and types, tokens and instructions as in sections 5 to 9.
+
+### Its fields
+
+They are those of `Input` in that file, name for name.
+
+| Field | What it is | Left out |
+|---|---|---|
+| `kind` | `"method"` | |
+| `about` | A note of your own, as in section 4 | It may be left out |
+| `method` | As in section 5, but for the three points below | |
+| `instrs` | A table with rows `[address, instruction]`. An instruction is an object with `prefixes` and `op`, as in section 8 | No row: no instruction is given at that address. If an instruction begins there by `code.starts`, the method is rejected. It is not an error of the input |
+| `declared` | What is given of the method's own declaration: an object with `hasThis`, `instanceConstructor` and `declaredByValueType`, each `true` or `false` (`Declared` in [`Tracked.lean`](../Codicil/Method/Tracked.lean)) | |
+| `maxStack` | The maximum depth of the stack that the method header declares | |
+| `standing` | A table with rows `[token, standing]`: how the method that a token names stands to the method that is checked. It is `"constructorOfBase"`, an instance constructor of the base class; `["constructorOfOwn", itself]`, one of the same class, where `itself` says whether it is this very method; or `"other"` | `"other"`: it is no such constructor |
+| `implementsInterface` | A table with rows `[address, true or false]`, for the instruction at the address. It says what the fact of that name says in section 7 | `false` |
+| `inTypeInitializer` | The same, for the fact of that name | `false` |
+| `inInstanceConstructor` | The same, for the fact of that name | `false` |
+
+**The defaults of the last four are statements about your method.** Without a row in `standing`, a
+constructor that calls the constructor of its base class is judged as one that calls none. Without
+the rows of `inInstanceConstructor`, a store to an init-only field is judged as one outside every
+constructor.
+
+`method` is different in three points:
+
+- `nextOf` needs a row for every address of `code.starts`. A missing one is an error of the input.
+- `writesArgument0` may be left out. The library computes it from the instructions. What the case has
+  there is not looked at.
+- `interior` may be left out too, and is not looked at. The library takes it as empty, since no
+  instruction of the slice loads a function. For the same reason it takes no `newobj` as part of a
+  sequence that creates a delegate. So `newobj` of the constructor of a delegate type is always
+  refused, and `invokeOf` needs no row.
+
+There is no `facts`. The library computes the facts about `this`, and whether the next instruction is
+`ret`. The three tables at the end of the list above give the others.
+
+**Nothing checks that the parts agree.** They are expected to. A token has a constructor's standing
+in `standing` exactly where its row of `calleeOf` has `isChainConstructor` as `true`. `declared` says
+what `args` and `inInstanceConstructor` say: whether there is a `this`, and whether the method is an
+instance constructor.
+
+### Two inputs that the driver makes
+
+**The bound on the base classes.** The merge of two types follows chains of direct base classes, and
+the library asks for a measure that shows that every such chain ends (`Height`). The driver finds one
+from the rows of `extendsAt`. Lean has checked the proof that it is one, and the proof that where the
+driver finds none, there is none ([`Tools/Height.lean`](../Tools/Height.lean)). So the driver finds
+none exactly where some chain does not end. A chain that does not end comes back to a type that it
+has passed, since the rows are finitely many. The case is then an error of the input, with the path
+`method.program.extendsAt`. Three things to know:
+
+- Every row counts, whether or not the method uses its type.
+- A type that no row covers ends its chain. That is no error.
+- Some steps have no row: from an array to System.Array, from an interface to System.Object, and from
+  a boxed type to System.ValueType or System.Enum. So a row by which System.Object extends an
+  interface makes a chain that does not end.
+
+**The test for the merge.** The merge asks whether one type is verifier-assignable-to another. The
+driver answers with the library's procedure, at the fuel of `--fuel`, and **always under the working
+choices**, whatever `--reading` says. The rules of the instructions decide under the reading that you
+choose. So with another reading the rules and the merge do not read the relation alike, and `note` says
+so in the output.
+
+The procedure does not settle every comparison, and the merge knows only yes and no. The driver must
+not make a "no" of "not settled". So before each arrival at an address where a frame is kept, it asks
+the procedure for each comparison that the merge would make, and for no other. It asks in the order of
+the merge: slot by slot from the top of the stack, first whether the type that arrives is assignable to
+the one that is kept, and, if not, the other way round. It stops at the first that is not settled, and
+the answer is `undecided`. It asks even where the arrival would be refused for another reason, such as
+two stacks of different depths, since the merge is computed there too. The check of the frames kept,
+at the end, asks in the same way. A comparison that is not settled there is a fault with a `judgment`,
+and the answer is `not finished`.
+
+Many comparisons are not settled at present. Examples are an int32 with an int64, and a class with
+the null type where the null type is the one that is kept. Ten times the default fuel does not settle
+these two. So whether a method is `undecided` can depend on which path reaches the meeting first.
+
+In every run in which no such question stopped the driver, it also runs the library's own solver on
+the same input, and compares the two answers. If they differ, it prints no answer, and the exit code
+is 1.
+
+### The visits
+
+A *visit* is one look at an instruction with the frame that is kept for it. An instruction whose frame
+changes is visited again. That following a method ends is not proved, so the number of visits is
+bounded, by `--visits N`. The default is 100 for each address of `code.starts`, and at least 100. 0 is
+allowed. Running out is an answer of its own.
+
+### The answers
+
+| `answer` | Exit code | When | Also printed |
+|---|---|---|---|
+| `certified` | 30 | The solver came to an end, and the library's checker found no fault in the frames kept | `kept`, `visited` |
+| `rejected` | 31 | An operand names an address below 0; or an instruction breaks a condition that reads no frame; or following was stopped by a refusal | `why`, and what goes with it; `restsOn` and `basis` |
+| `undecided` | 32 | Following was stopped at a comparison of types that is not settled, in the rule of an instruction or at an arrival | `judgment`, as in section 10, and `where` |
+| `not finished` | 33 | The visits ran out; or the checker found faults in the frames kept | `why`, and `todo` or `faults` |
+| `outside the slice` | 34 | An instruction of `instrs` has a name that the driver does not know, as in section 8. It is the first in the order of the rows | `address` and `instruction`, the name |
+
+Every answer also has `kind`, `reading`, `fuel`, `visits` (the bound) and `commit`. The errors, and
+their exit codes 20 and 21, are those of section 10. An error elsewhere in the case comes before
+`outside the slice`.
+
+Under a reading other than `working` there is a `note`, except for `outside the slice`. It says that
+the merge reads the relation under the working choices, and, where there is `restsOn`, what the `note`
+of section 10 says.
+
+**What each answer is worth.**
+
+- **`certified` is not "accepted".** The driver followed the method in one order of the visits, and
+  what it kept is a certificate (`solve_certified`): every instruction reached is accepted at its
+  frame, and every arrival leaves the frame kept as it is. That the method is accepted in every order
+  (`Accepted`) is more, and the driver does not show it. It prints no `restsOn` and no `basis`: the
+  library does not list what this answer rests on. That is not to say that it rests on the text alone.
+- **`rejected` is a rejection,** although only one order was followed: a method that is stopped by a
+  refusal in some order is rejected (`Rejected`, and `solve_stopped`). It does not say `invalid` or
+  `unverifiable`. The library states no such verdict of a whole method, and each clause has only its
+  own.
+- **`undecided` and `not finished` are no verdict.** The method may be accepted and it may be rejected.
+
+**The fields.**
+
+- `kept` has a row `[address, frame]` for each address that was reached, in the order of the
+  addresses. `visited` is the number of visits made.
+- A frame has `stack`, the types with the top first; `owed`, which says whether a constructor is still
+  owed, that is, whether on some path no call has counted as one of a constructor on `this`; and `marks`, one for each item of
+  the stack, the top first. A mark has `direct`, the item is the result of `ldarg 0` on every path, and
+  `raw`, the item is an uninitialized `this` on some path (`Mark` in
+  [`Marks.lean`](../Codicil/Method/Marks.lean)).
+- `why` says for `rejected` which of three it is:
+  - `"below zero"`, with `addresses`, those of the instructions that name an address below 0. Nothing
+    else was looked at. No clause is tested here, so there is no `restsOn` and no `basis`. The
+    condition that such an instruction breaks is that of the clause `method-flow.targetsBegin`.
+  - `"lexical"`, with `faults`: for each instruction with a fault, its `address`, and `failed` or, where
+    no instruction is given there, `noInstruction`. The method was not followed.
+  - `"stopped"`, with `where` and `failed`.
+- `where` has `at`, which is `"entry"`, `"instruction"` or `"arrival"`. For an instruction it has its
+  `address`. For an arrival it has the `address` at which control arrives; `from`, which is `"entry"` or
+  `["instruction", address]`; `arriving`, the frame that arrives; and `kept`, the frame kept there, or
+  `null`.
+- `failed` lists the clauses that failed. Each is an object with its identifier `id`, its `kind` and,
+  for a condition, its `verdict`, as in [`docs/generated/codicil.json`](generated/codicil.json). A
+  clause of the judgment on control flow has an identifier that begins with `method-flow.`. The others
+  are those of section 10.
+- `restsOn` and `basis` are found from the findings that the failed clauses cite, as in section 10.
+  Where no clause failed, they are left out.
+- `why` says for `not finished` which of two it is: `"visits"`, with `todo`, the addresses that were
+  left to visit; or `"checker"`, with `faults`. Each fault has the kind of the fault as `fault`
+  (`Fault` in [`Follow.lean`](../Codicil/Method/Follow.lean)), its place, written as in `where`, and what
+  goes with it.
+
+## 14. A worked method case
+
+The usual constructor of a class that extends System.Object: `ldarg.0`, `call` of the constructor of
+System.Object, `ret`. This is [`tests/check/method-worked.json`](../tests/check/method-worked.json), in
+full.
+
+```json
+{
+  "kind": "method",
+  "about": "The usual constructor: ldarg.0, call of the constructor of System.Object, ret",
+  "method": {
+    "program": {
+      "objectName": 0,
+      "arrayName": 1,
+      "valueName": 2,
+      "enumName": 3,
+      "listName": 4,
+      "extendsAt": [[5, [], ["named", "classType", 0, []]]]
+    },
+    "stringName": 30,
+    "handles": {
+      "method": ["named", "value", 20, []],
+      "type": ["named", "value", 21, []],
+      "field": ["named", "value", 22, []]
+    },
+    "args": [["named", "classType", 5, []]],
+    "locals": [],
+    "localsInit": true,
+    "returns": "void",
+    "returnsByrefLike": false,
+    "code": {"starts": [0, 1, 6], "size": 7},
+    "table": [],
+    "nextOf": [[0, 1], [1, 6], [6, 7]],
+    "kindOf": [[1, "methodRef"]],
+    "calleeOf": [
+      [
+        1,
+        {
+          "owner": ["named", "classType", 0, []],
+          "takesThis": true,
+          "params": [],
+          "ret": "void",
+          "isChainConstructor": true
+        }
+      ]
+    ]
+  },
+  "instrs": [
+    [0, {"prefixes": [], "op": ["ldarg", 0]}],
+    [1, {"prefixes": [], "op": ["call", 1]}],
+    [6, {"prefixes": [], "op": "ret"}]
+  ],
+  "declared": {"hasThis": true, "instanceConstructor": true, "declaredByValueType": false},
+  "maxStack": 8,
+  "standing": [[1, "constructorOfBase"]],
+  "inInstanceConstructor": [[0, true], [1, true], [6, true]]
+}
+```
+
+`scripts/check.sh tests/check/method-worked.json` prints this, with the commit of your checkout, and
+exits with code 30:
+
+```json
+{
+  "answer": "certified",
+  "kept": [[0, {"stack": [], "owed": true, "marks": []}],
+   [1,
+    {"stack": [["named", "classType", 5, []]],
+     "owed": true,
+     "marks": [{"raw": true, "direct": true}]}],
+   [6, {"stack": [], "owed": false, "marks": []}]],
+  "visited": 3,
+  "kind": "method",
+  "reading": "working",
+  "fuel": 40,
+  "visits": 300,
+  "commit": "…"
+}
+```
+
+Before the call, at address 1, a constructor is owed, and the item on the stack is an uninitialized
+`this`. Before the `ret`, at address 6, none is owed. Without the row of `standing` the answer is
+`rejected`, by the clause `ret.constructed` at address 6.

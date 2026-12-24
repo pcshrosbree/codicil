@@ -1,0 +1,17 @@
+{
+  "answer": "undecided",
+  "where": {"kept": {"stack": ["null"], "owed": true, "marks": [{"raw": false, "direct": false}]},
+   "from": ["instruction", 5],
+   "at": "arrival",
+   "arriving":
+   {"stack": [["named", "classType", 5, []]],
+    "owed": false,
+    "marks": [{"raw": false, "direct": true}]},
+   "address": 7},
+  "judgment": ["ver", ["named", "classType", 5, []], "null"],
+  "kind": "method",
+  "reading": "working",
+  "fuel": 40,
+  "visits": 1000,
+  "commit": "COMMIT"
+}

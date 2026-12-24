@@ -1,0 +1,14 @@
+{
+  "answer": "rejected",
+  "why": "lexical",
+  "faults": [{"failed":
+    [{"verdict": "invalid", "kind": "requires", "id": "method-flow.targetsBegin"}],
+    "address": 0}],
+  "restsOn": ["F-310", "F-200"],
+  "basis": "a working choice under an open finding",
+  "kind": "method",
+  "reading": "working",
+  "fuel": 40,
+  "visits": 200,
+  "commit": "COMMIT"
+}

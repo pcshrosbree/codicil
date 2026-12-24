@@ -1,0 +1,75 @@
+{
+  "kind": "method",
+  "about": "Codicil/Method/Joined/Examples.lean: theorem noStack_solve : solve { usual with maxStack := 0 } 4",
+  "method": {
+    "program": {
+      "objectName": 0,
+      "arrayName": 1,
+      "valueName": 2,
+      "enumName": 3,
+      "listName": 4,
+      "extendsAt": [
+        [1, [], ["named", "classType", 0, []]],
+        [2, [], ["named", "classType", 0, []]],
+        [3, [], ["named", "classType", 2, []]],
+        [5, [], ["named", "classType", 6, []]],
+        [6, [], ["named", "classType", 0, []]],
+        [9, [], ["named", "classType", 0, []]]
+      ],
+      "variance": [[4, ["invariant"]]]
+    },
+    "stringName": 30,
+    "handles": {
+      "method": ["named", "value", 20, []],
+      "type": ["named", "value", 21, []],
+      "field": ["named", "value", 22, []]
+    },
+    "args": [
+      ["named", "classType", 5, []],
+      ["named", "classType", 5, []],
+      ["named", "classType", 5, []]
+    ],
+    "locals": [["named", "classType", 5, []], ["integer", "w64", false]],
+    "localsInit": true,
+    "returns": "void",
+    "returnsByrefLike": false,
+    "code": {"starts": [0, 1, 2], "size": 3},
+    "table": [],
+    "nextOf": [[0, 1], [1, 2], [2, 3]],
+    "kindOf": [[1, "methodDef"]],
+    "ctorOf": [
+      [
+        1,
+        {
+          "owner": ["named", "classType", 6, []],
+          "params": [],
+          "isCtor": true,
+          "isAbstract": false,
+          "accessible": true
+        }
+      ]
+    ],
+    "calleeOf": [
+      [
+        1,
+        {
+          "owner": ["named", "classType", 6, []],
+          "takesThis": true,
+          "params": [],
+          "ret": "void",
+          "isChainConstructor": true
+        }
+      ]
+    ],
+    "names": [[1, true]]
+  },
+  "instrs": [
+    [0, {"prefixes": [], "op": ["ldarg", 0]}],
+    [1, {"prefixes": [], "op": ["call", 1]}],
+    [2, {"prefixes": [], "op": "ret"}]
+  ],
+  "declared": {"hasThis": true, "instanceConstructor": true, "declaredByValueType": false},
+  "maxStack": 0,
+  "standing": [[1, "constructorOfBase"]],
+  "inInstanceConstructor": [[0, true], [1, true], [2, true]]
+}
