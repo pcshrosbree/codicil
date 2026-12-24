@@ -660,8 +660,9 @@ true:
    open: the maintainer decided on 2026-12-21 that their working choices stand until the
    cases of requests OR-019 and OR-020 have been observed. The rule for `ldloc` was drafted
    afterwards in a batch of its own, `ldloc` (section 2), and is **reconciled** too:
-   [the differences](differences/ldloc.md). Its one question of reading is before the
-   maintainer. The rule for an instruction with its prefixes (`Codicil/Instr.lean`)
+   [the differences](differences/ldloc.md). Its one question of reading stays open: the
+   maintainer decided on 2026-12-24 that its working choice stands until the case of request
+   OR-003 has been observed. The rule for an instruction with its prefixes (`Codicil/Instr.lean`)
    includes all thirteen families.
 3. `numeric`: `add`, `sub`, `mul`, `and`, `or`, `xor`, `shl`, `ceq` and the `conv`
    instructions of the first slice (`conv.i`, `conv.i8`, `conv.u`, `conv.u2` and `conv.u8`).

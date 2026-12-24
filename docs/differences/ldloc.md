@@ -5,7 +5,9 @@
 > the type pushed. They differ on one question of reading, which is put to the maintainer
 > below as question S. A verifiable method must have its localsinit flag set, so that its
 > local variables are initialized at entry. May a proof that a variable has been assigned
-> take the place of the flag at a load? Author 1 says no, and author 2 says yes. The library
+> take the place of the flag at a load? Author 1 says no, and author 2 says yes. The
+> maintainer decided on 2026-12-24 to make no ruling until the case of an observation request
+> has been observed. Meanwhile the library
 > asks for the flag, as it did before. The other differences are of scope and form. The batch
 > adds four findings and rewrites one. The rule replaces the one that a single reader had
 > written as the example of the format.
@@ -161,11 +163,16 @@ option 3 from the other two. It does not tell option 1 from option 2, under both
 method is rejected: for that, an observation has to show how the load is judged apart from
 the method.
 
-**In the library meanwhile.** Option 1, which is also what the old rule had. The clause `init`
+**In the library meanwhile.** Option 1, which is also what the old rule had. By the maintainer's
+decision of 2026-12-24 it stands until the case has been observed. The clause `init`
 of the rules for `ldloc` and `ldloca` cites F-006. The finding records, as its other reading,
 that a proof of assignment is enough at a load, and says that the two authors differ. Examples
 in `Codicil/Families/Ldloc.lean` check that a load without the flag is unverifiable. The rule
 takes no input that says whether a variable has been assigned.
+
+**Decision (2026-12-24).** No ruling. The working choice, option 1, stands until the case of request
+OR-003 has been observed. Finding F-006 stays open, and nothing is added to
+[`RULINGS.md`](../../RULINGS.md).
 
 ## Part 2. Differences of scope and form, with the resolution
 
