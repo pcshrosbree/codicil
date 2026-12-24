@@ -300,8 +300,10 @@ raised that, and answered yes.
   exemption by annotation does not hold. It does not count the exemption by residence. Author 2's has four
   separate inputs: whether the module opts in at version 11 or above, whether `this` escapes, and whether each
   of the two exemptions holds. The library's rule takes no such input. A clause of `ret` records the passage,
-  and says that the question is not asked. The condition is for the judgment on a whole method, which is not
-  written yet.
+  and says that the question is not asked. The condition is for a judgment on a whole method. The judgments
+  written since do not state it: by the maintainer's decision on question Z of
+  [the batch `method-marks`](method-marks.md), the library follows no origin of a managed pointer for now
+  (findings F-213 and F-340).
 - **The rules on fall through.** A note in §I.12.4.2.8.2.7 says: "Since the conditional branches and switch
   have a fall-through case, they shall also obey the rules for fall through." Author 2 states three of
   those rules as clauses of these families. Author 1 leaves them to the judgment on a whole method. The
@@ -309,8 +311,9 @@ raised that, and answered yes.
   and no rule of the library states them. The clause on the result of each of these families says what is
   left out.
 - **Facts about a constructor.** Whether the operand is an uninitialized `this`, and whether a constructor has
-  called another constructor, are inputs. The state does not carry them. The judgment on a whole method is to
-  supply them.
+  called another constructor, are inputs. The state does not carry them. The judgment `method-marks`, written
+  since, says what they are, and the rules are given them where a whole method is followed
+  ([`Codicil/Method/Joined.lean`](../../Codicil/Method/Joined.lean)).
 - **The exception table.** The rules take the table as given. They do not check it against §I.12.4.2.7.
   This matters for F-005, F-075 and F-076 (Part 7).
 - **Values.** The rules do not ask which way a branch goes, whether the value of `endfilter` is 0 or 1

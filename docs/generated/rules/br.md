@@ -51,7 +51,7 @@ Found by following the rule's own references: [`Exceptions.branchSource`](../def
 
 Points raised against this rule that are not settled. Each is to be taken up when the rule is drafted again.
 
-- Which addresses lie within a sequence that creates a delegate is an input of the rule. No judgment of the library reads them off the instructions. Where a whole method is followed (`Codicil/Method/Joined.lean`), no address is taken to lie within one: the instructions that begin such a sequence, ldftn and ldvirtftn, are not in the first slice.
+- Which addresses lie within a sequence that creates a delegate is an input of the rule. No judgment of the library reads them off the instructions. Where a whole method is followed (`Codicil/Method/Joined.lean`), no address is taken to lie within one: each such sequence contains ldftn or ldvirtftn, which are not in the first slice.
 
 ## Findings
 

@@ -57,7 +57,7 @@ Found by following the rule's own references: [`Exceptions.leaveSource1`](../def
 Points raised against this rule that are not settled. Each is to be taken up when the rule is drafted again.
 
 - The descriptions of endfilter and endfinally say that it is not valid to execute a leave within a filter, a fault handler or a finally handler. The rule follows §I.12.4.2.8.2.8 alone and accepts such a leave when its target is within the same region. Finding F-020.
-- Which addresses lie within a sequence that creates a delegate is an input of the rule. No judgment of the library reads them off the instructions. Where a whole method is followed (`Codicil/Method/Joined.lean`), no address is taken to lie within one: the instructions that begin such a sequence, ldftn and ldvirtftn, are not in the first slice.
+- Which addresses lie within a sequence that creates a delegate is an input of the rule. No judgment of the library reads them off the instructions. Where a whole method is followed (`Codicil/Method/Joined.lean`), no address is taken to lie within one: each such sequence contains ldftn or ldvirtftn, which are not in the first slice.
 - Finding F-005 says that its readings of "disjoint" agree on every exception table that §I.12.4.2.7 allows. That is argued in the finding and is not proved in the library. The rule does not check the table against §I.12.4.2.7. The judgment on control flow in a whole method does, in its clause `method-flow.pairAllowed` and the clauses beside it.
 
 ## Findings

@@ -29,13 +29,16 @@ verifier-assignable-to.
 **What this module chooses.**
 
 1. *Two fields of the method are not taken as given.* `writesArgument0` is computed from the
-   instructions (`Marks.writesArgument0`), and `interior` is empty: the sequences that create a
-   delegate begin with `ldftn` or `ldvirtftn`, which are not in the first slice. For the same
-   reason the fact `sequence` of every `newobj` is that there is none.
+   instructions (`Marks.writesArgument0`), and `interior` is empty: each of the two sequences
+   that create a delegate contains `ldftn` or `ldvirtftn`, which are not in the first slice. For
+   the same reason the fact `sequence` of every `newobj` is that there is none.
 2. *The counts of an instruction are a table* (`counts`), by family and operand. They are not read
    off the stacks before and after: two stacks can be equal where an instruction has taken an
-   item and put one, as `isinst` does with its own class. `counts_right` proves that the table
-   says what each rule does to the stack.
+   item and put one, as `isinst` does with its own class. `counts_right` proves this much of the
+   table: the stack that a rule gives is the stack before it without its top `taken` items, with
+   `put` items on top. That does not fix the two numbers in every case. For `dup`, 0 and 1 would
+   do as well as 1 and 2, and the marks would come out the same; and nothing is said of the
+   numbers of an instruction whose rule gives no stack.
 3. *`leave` takes the whole stack*, since its rule gives its target the empty stack. So the
    counts of an instruction depend on the state.
 4. *An operand that names an address below 0* names no instruction, and `Decoded.targets` holds
@@ -49,6 +52,11 @@ verifier-assignable-to.
 6. *The instruction after an instruction is `ret`* where the family of the instruction decoded at
    the next address is `ret`, as the clause `tailThenRet` of the judgment on control flow reads
    it.
+7. *A certificate has one mark for each item of each stack that it keeps* (`InStep`). Where two
+   lists of marks meet, `method-marks` combines as far as the shorter goes. So an arrival would
+   leave as it is a frame that lacks a mark, and a rule would then read the item as no
+   uninitialized `this`. Following a method never keeps such a frame (`kept_in_step`), but a map
+   that is supplied can hold one, and `Whole.Certified` alone would pass it.
 
 **What is proved.** No method is both `Accepted` and `Rejected`. The table of counts is right
 (`counts_right`). What `rule` answers is what the rule of the instruction gives, whatever
@@ -59,8 +67,8 @@ address below 0, with faults against the conditions that read no frame, or with 
 one for a judgment that is not settled (`solve_below`, `solve_lexical`, `solve_stopped`). Its
 other answers, that the fuel ran out or that the checker faults what was kept, show neither
 judgment. What following keeps, in whatever order the addresses are visited, is a certificate,
-under a condition on the program and where the test is right (`followed_certified`). And every
-frame kept has one mark for each item of its stack (`kept_in_step`).
+under a condition on the program and where the test is right (`followed_certified`). In both, that
+every frame kept has one mark for each item of its stack is `kept_in_step`.
 
 **What is not proved.** That following a method ends. That a method is `Accepted` where the
 solver keeps a map: the solver follows one order. And that the facts move the right way for the
@@ -81,7 +89,12 @@ The parts are given apart, and nothing here checks that they agree. They are exp
 `standing` of a token says that the method is a constructor of the own class or of its base class
 exactly where the rules are given so (`Calls.Callee.isChainConstructor`, and `ctorOf` for
 `newobj`); and `declared` says of the method what `method.args` and `inInstanceConstructor` say
-(whether it has a `this`, and whether it is an instance constructor). -/
+(whether it has a `this`, and whether it is an instance constructor).
+
+The rules decide the relations on types under the reading of the method (`method.reading`). The
+merge does not take a reading: `Whole.TestRight` asks that `test` is right for
+verifier-assignable-to under the working choices. Where `method.reading` is another reading, the
+rules and the merge do not read the relation alike. -/
 structure Input where
   /-- The method, as the rules of the instructions take it. Its fields `writesArgument0` and
   `interior` are not read (`methodOf`). -/
@@ -147,7 +160,9 @@ def belowZero (x : Input) : List Nat :=
     (x.instrs pc).any fun i =>
       (offsets i.op).any fun o => (targetOf (x.method.nextOf pc) o).isNone
 
-/-- What the judgment `method-marks` is given of the operand of an operation. -/
+/-- What the judgment `method-marks` is given of the operand of an operation. For `newobj` the
+constructor is given as a method that has a `this` and is neither virtual nor final. Nothing rests
+on those three: that judgment reads the operand of a `call` or a `callvirt` only. -/
 def operand (x : Input) : Op → Operand
   | .ldarg n | .ldarga n | .starg n => .argument n
   | .ldloc n | .ldloca n | .stloc n => .localVariable n
@@ -277,11 +292,16 @@ def unsettled : Stop (Frame Ty Tracked) (Whole.Refusal Why) → Bool
   | .refused _ (.rule (.undecided _)) => true
   | _ => false
 
-/-- A certificate: no operand names an address below 0, and the map is a certificate of the
-setting (`Whole.Certified`). The first part is needed: an offset that names an address below 0
-gives no target to the judgment on control flow, which would pass such an instruction. -/
+/-- The component of the frame has one mark for each item of its stack. -/
+def InStep (f : Frame Ty Tracked) : Prop := f.more.stack.length = f.state.stack.length
+
+/-- A certificate: no operand names an address below 0, the map is a certificate of the setting
+(`Whole.Certified`), and every frame that it keeps has one mark for each item of its stack. The
+first part is needed: an offset that names an address below 0 gives no target to the judgment on
+control flow, which would pass such an instruction. So is the third: an arrival leaves as it is a
+frame that lacks a mark, and the rules read an item without a mark as no uninitialized `this`. -/
 def Certified (x : Input) (k : Kept (Frame Ty Tracked)) : Prop :=
-  belowZero x = [] ∧ Whole.Certified (setting x) k
+  belowZero x = [] ∧ Whole.Certified (setting x) k ∧ ∀ pc f, k.frame pc = some f → InStep f
 
 /-- Accepted: no operand names an address below 0, and the method is accepted in every order
 (`Whole.Accepted`, the working choice of finding F-328) with the rules of the library and what
@@ -676,82 +696,7 @@ theorem rule_undecided {j : Fact} (h : rule x pc dc f = .error (.undecided j)) :
 
 end Rule
 
-/-! ## Following and the certificate -/
-
-/-- The arrivals of a method of real instructions settle, where every type that a class or delegate is
-declared to extend has the kind of an object reference and the test for verifier-assignable-to is
-right. Nothing is asked of the component. -/
-theorem settles {x : Input} (hb : Whole.ObjectBases x.method.program)
-    (ht : Whole.TestRight (setting x)) : Settles (Whole.steps (setting x)) :=
-  Whole.steps_settle (setting x) hb ht (Marks.carry_settles x.declared)
-
-/-- Then what following keeps, in whatever order the addresses are visited, is a certificate. -/
-theorem followed_certified {x : Input} (hb : Whole.ObjectBases x.method.program)
-    (ht : Whole.TestRight (setting x)) (h0 : belowZero x = []) {k : Kept (Frame Ty Tracked)}
-    (h : Whole.Followed (setting x) k) : Certified x k :=
-  ⟨h0, Whole.followed_certified (settles hb ht) h⟩
-
-/-- No method is both. -/
-theorem not_accepted_and_rejected (x : Input) : ¬ (Accepted x ∧ Rejected x) := by
-  rintro ⟨⟨h0, hl, _, hn⟩, h | h | ⟨st, h, _⟩⟩
-  · exact h h0
-  · exact h hl
-  · exact hn st h
-
-/-! ## What the answers of the solver mean -/
-
-section Solve
-
-variable {x : Input} {fuel : Nat}
-
-/-- An answer beside the list of addresses is that of `Whole.solve`, and no operand names an address
-below 0. -/
-theorem solve_ok {a : Whole.Solved Tracked Why} (h : solve x fuel = .ok a) :
-    belowZero x = [] ∧ Whole.solve (setting x) fuel = a := by
-  unfold solve at h
-  split at h
-  · exact ⟨by assumption, Except.ok.inj h⟩
-  · cases h
-
-/-- A method with an operand that names an address below 0 is rejected. -/
-theorem solve_below {as : List Nat} (h : solve x fuel = .error as) : Rejected x := by
-  unfold solve at h
-  split at h
-  · cases h
-  · exact .inl (by assumption)
-
-/-- So is one with an instruction that breaks a condition that reads no frame. -/
-theorem solve_lexical {faults : List Whole.LexicalFault}
-    (h : solve x fuel = .ok (.lexical faults)) : Rejected x := by
-  refine .inr (.inl fun hl => ?_)
-  have h' := (solve_ok h).2
-  have none : Whole.lexicalFaults (setting x).given = [] := (Whole.lexical_iff_faults _).1 hl
-  unfold Whole.solve at h'
-  rw [none] at h'
-  cases h'
-
-/-- And one at which the solver is stopped, unless it is stopped for a judgment that is not settled. -/
-theorem solve_stopped {st : Stop (Frame Ty Tracked) (Whole.Refusal Why)}
-    (h : solve x fuel = .ok (.checked (.stopped st))) (hu : unsettled st = false) : Rejected x := by
-  have h' := (solve_ok h).2
-  unfold Whole.solve at h'
-  split at h'
-  · have hs := Whole.solve_of_solveChecked (Whole.Solved.checked.inj h')
-    exact .inr (.inr ⟨st, ⟨_, .refl _,
-      runs_of_inOrder ((solve_iff_runs _ (.stopped st)).1 ⟨fuel, hs⟩)⟩, hu⟩)
-  · cases h'
-
-/-- What the solver keeps, when it ends with the checker, is a certificate. No condition. -/
-theorem solve_certified {k : Kept (Frame Ty Tracked)}
-    (h : solve x fuel = .ok (.checked (.kept k))) : Certified x k :=
-  ⟨(solve_ok h).1, Whole.solve_certified (solve_ok h).2⟩
-
-end Solve
-
 /-! ## One mark for each item of the stack -/
-
-/-- The component of the frame has one mark for each item of its stack. -/
-def InStep (f : Frame Ty Tracked) : Prop := f.more.stack.length = f.state.stack.length
 
 /-- What a tree gives, as the scheme takes it, is its result. -/
 theorem ofResult_ok {α : Type} {r : Result Flow.Clause α} {a : α}
@@ -917,5 +862,91 @@ theorem runs_keep {Fr E : Type} [DecidableEq Fr] {S : Steps Fr E} {P : Fr → Pr
 theorem kept_in_step {x : Input} {k : Kept (Frame Ty Tracked)}
     (h : Runs (Whole.steps (setting x)) (.kept k)) : ∀ pc f, k.frame pc = some f → InStep f :=
   runs_keep (fun _ => entry_in_step) (fun _ _ _ => after_in_step) (fun _ _ _ _ => arrive_in_step) h
+
+/-! ## Following and the certificate -/
+
+/-- The arrivals of a method of real instructions settle, where every type that a class or delegate is
+declared to extend has the kind of an object reference and the test for verifier-assignable-to is
+right. Nothing is asked of the component. -/
+theorem settles {x : Input} (hb : Whole.ObjectBases x.method.program)
+    (ht : Whole.TestRight (setting x)) : Settles (Whole.steps (setting x)) :=
+  Whole.steps_settle (setting x) hb ht (Marks.carry_settles x.declared)
+
+/-- Then what following keeps, in whatever order the addresses are visited, is a certificate. -/
+theorem followed_certified {x : Input} (hb : Whole.ObjectBases x.method.program)
+    (ht : Whole.TestRight (setting x)) (h0 : belowZero x = []) {k : Kept (Frame Ty Tracked)}
+    (h : Whole.Followed (setting x) k) : Certified x k :=
+  ⟨h0, Whole.followed_certified (settles hb ht) h, kept_in_step h.2⟩
+
+/-- No method is both. -/
+theorem not_accepted_and_rejected (x : Input) : ¬ (Accepted x ∧ Rejected x) := by
+  rintro ⟨⟨h0, hl, _, hn⟩, h | h | ⟨st, h, _⟩⟩
+  · exact h h0
+  · exact h hl
+  · exact hn st h
+
+/-! ## What the answers of the solver mean -/
+
+section Solve
+
+variable {x : Input} {fuel : Nat}
+
+/-- An answer beside the list of addresses is that of `Whole.solve`, and no operand names an address
+below 0. -/
+theorem solve_ok {a : Whole.Solved Tracked Why} (h : solve x fuel = .ok a) :
+    belowZero x = [] ∧ Whole.solve (setting x) fuel = a := by
+  unfold solve at h
+  split at h
+  · exact ⟨by assumption, Except.ok.inj h⟩
+  · cases h
+
+/-- A method with an operand that names an address below 0 is rejected. -/
+theorem solve_below {as : List Nat} (h : solve x fuel = .error as) : Rejected x := by
+  unfold solve at h
+  split at h
+  · cases h
+  · exact .inl (by assumption)
+
+/-- So is one with an instruction that breaks a condition that reads no frame. -/
+theorem solve_lexical {faults : List Whole.LexicalFault}
+    (h : solve x fuel = .ok (.lexical faults)) : Rejected x := by
+  refine .inr (.inl fun hl => ?_)
+  have h' := (solve_ok h).2
+  have none : Whole.lexicalFaults (setting x).given = [] := (Whole.lexical_iff_faults _).1 hl
+  unfold Whole.solve at h'
+  rw [none] at h'
+  cases h'
+
+/-- And one at which the solver is stopped, unless it is stopped for a judgment that is not settled. -/
+theorem solve_stopped {st : Stop (Frame Ty Tracked) (Whole.Refusal Why)}
+    (h : solve x fuel = .ok (.checked (.stopped st))) (hu : unsettled st = false) : Rejected x := by
+  have h' := (solve_ok h).2
+  unfold Whole.solve at h'
+  split at h'
+  · have hs := Whole.solve_of_solveChecked (Whole.Solved.checked.inj h')
+    exact .inr (.inr ⟨st, ⟨_, .refl _,
+      runs_of_inOrder ((solve_iff_runs _ (.stopped st)).1 ⟨fuel, hs⟩)⟩, hu⟩)
+  · cases h'
+
+/-- What the solver keeps, when it ends with the checker, is a certificate. No condition. -/
+theorem solve_certified {k : Kept (Frame Ty Tracked)}
+    (h : solve x fuel = .ok (.checked (.kept k))) : Certified x k := by
+  obtain ⟨h0, h'⟩ := solve_ok h
+  refine ⟨h0, Whole.solve_certified h', kept_in_step (x := x) ?_⟩
+  unfold Whole.solve at h'
+  split at h'
+  · have hs := Whole.Solved.checked.inj h'
+    unfold solveChecked at hs
+    split at hs
+    · rename_i k' e
+      split at hs
+      · cases hs
+        exact runs_of_inOrder ((solve_iff_runs _ (.kept k)).1 ⟨fuel, e⟩)
+      · cases hs
+    · cases hs
+    · cases hs
+  · cases h'
+
+end Solve
 
 end Codicil.Method.Joined

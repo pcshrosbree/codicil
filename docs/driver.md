@@ -428,8 +428,9 @@ at 1. An empty path is the whole document. The driver stops at the first error.
   The exception is what a rule of the library tests itself: the rule for a short branch, for
   one, tests that its offset fits the short form. A case with inconsistent inputs gets the answer
   that the rules give for those inputs.
-- It checks one instruction. Whether a method is verifiable is a judgment on the whole method,
-  which the library does not state yet.
+- It checks one instruction. Whether a method is verifiable is a judgment on the whole method.
+  The library states one ([`Codicil/Method/Joined.lean`](../Codicil/Method/Joined.lean)), and the
+  driver does not take a whole method yet.
 
 ## 12. A worked case
 

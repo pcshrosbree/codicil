@@ -1033,8 +1033,8 @@ def fallThroughOpenPoint : String :=
 def delegateOpenPoint : String :=
   "Which addresses lie within a sequence that creates a delegate is an input of the rule. No \
    judgment of the library reads them off the instructions. Where a whole method is followed \
-   (`Codicil/Method/Joined.lean`), no address is taken to lie within one: the instructions that \
-   begin such a sequence, ldftn and ldvirtftn, are not in the first slice."
+   (`Codicil/Method/Joined.lean`), no address is taken to lie within one: each such sequence \
+   contains ldftn or ldvirtftn, which are not in the first slice."
 
 /-- The points that are open for the eight ordering branches. -/
 def orderingOpenPoints : List String :=
@@ -1211,7 +1211,9 @@ def openPoints : List (String × List String) :=
          type (finding F-102 for the loads and stores, and F-268 for the calls), and with the \
          boxed type the rule accepts a boxed value after dup; ldvirtftn."
       , "The instructions before newobj, what the function token names, and where the branches of \
-         the method go are inputs, which no judgment of the library supplies." ])
+         the method go are inputs, which no judgment of the library supplies. Where a whole method \
+         is followed (`Codicil/Method/Joined.lean`), the rule is given that there is no sequence: \
+         each sequence contains ldftn or ldvirtftn, which are not in the first slice." ])
   , ("stelem", [objectMarkPoint "F-140"])
   , ("ldtoken",
       [ "Whether a token may name a literal field is not settled (finding F-175). The rule accepts \

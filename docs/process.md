@@ -362,8 +362,10 @@ method exercises them until the slice has those two instructions. Until then a `
 of a delegate's constructor cannot meet the condition on the sequence in any method of
 the slice. Where it is valid otherwise, the rule of `newobj` makes it unverifiable when
 it is given that there is no sequence, by the sentence "No other cases are verifiable"
-of §III.4.21. The module that follows a method does not call the rules yet, so this is
-what the rule says, and not yet a verdict on a method.
+of §III.4.21. When the batch was drafted, the module that follows a method did not call
+the rules, so this was what the rule says, and not a verdict on a method. The module that
+joins them, written since (section 7), gives every `newobj` that there is no sequence, so
+that a method which creates a delegate is refused at its `newobj`.
 
 [`scripts/author_copy.py`](../scripts/author_copy.py) builds the folder from the
 manifest and writes a record of every file in it with its SHA-256. A line of the manifest

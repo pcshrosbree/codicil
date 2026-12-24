@@ -103,7 +103,7 @@ Points raised against this rule that are not settled. Each is to be taken up whe
 - Whether ldftn of a virtual instance method may make a delegate is not settled (finding F-167): item 1 of the conditions excludes it, and item 6 supposes it. A static virtual method passes item 1. The working choice rests on convention C-3.
 - Delegate-assignable-to is defined with the directions that §II.14.6.1 prints. Whether they are the ones that are meant is finding F-052.
 - Whether a delegate can be made verifiably for an instance method of a value type is not settled (finding F-176). Where the this signature of the method is a managed pointer, the rule accepts no target. The this signature is an input. For a virtual method of a value type the sources contradict each other on whether it is a managed pointer or the boxed type (finding F-102 for the loads and stores, and F-268 for the calls), and with the boxed type the rule accepts a boxed value after dup; ldvirtftn.
-- The instructions before newobj, what the function token names, and where the branches of the method go are inputs, which no judgment of the library supplies.
+- The instructions before newobj, what the function token names, and where the branches of the method go are inputs, which no judgment of the library supplies. Where a whole method is followed (`Codicil/Method/Joined.lean`), the rule is given that there is no sequence: each sequence contains ldftn or ldvirtftn, which are not in the first slice.
 
 ## Findings
 

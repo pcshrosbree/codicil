@@ -1,11 +1,11 @@
 Codicil audit
 Lean 4.37.1
 
-Declarations checked: 18870 (8105 theorems, compiler-generated ones included).
+Declarations checked: 18890 (8117 theorems, compiler-generated ones included).
 Source files scanned: 130.
 Allowed axioms: [propext, Classical.choice, Quot.sound].
 
-#print axioms, for each of the 1398 theorems written in the source:
+#print axioms, for each of the 1401 theorems written in the source:
 
 'Codicil.Add.crossVerdict' depends on axioms: [propext]
 'Codicil.Add.eachClauseOnce' depends on axioms: [propext]
@@ -493,12 +493,15 @@ Allowed axioms: [propext, Classical.choice, Quot.sound].
 'Codicil.Method.Joined.Examples.laterCall_accepted' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Codicil.Method.Joined.Examples.lexical_solve' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Codicil.Method.Joined.Examples.noCall_stops' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Codicil.Method.Joined.Examples.noMark_not' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Codicil.Method.Joined.Examples.noMark_whole' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Codicil.Method.Joined.Examples.noStack_solve' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Codicil.Method.Joined.Examples.onArgument0_accepted' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Codicil.Method.Joined.Examples.stops_within' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Codicil.Method.Joined.Examples.strayBranch_not' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Codicil.Method.Joined.Examples.strayBranch_rejected' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Codicil.Method.Joined.Examples.strayBranch_whole' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Codicil.Method.Joined.Examples.throwsThis_stops' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Codicil.Method.Joined.Examples.unsettledStore_neither' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Codicil.Method.Joined.Examples.unsettledStore_solve' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Codicil.Method.Joined.Examples.usual_accepted' depends on axioms: [propext, Classical.choice, Quot.sound]

@@ -11,6 +11,7 @@ and not that they read the standard correctly.
 * Two methods of question Y of `docs/differences/method-marks.md`, and its catch block.
 * A virtual method called on the result of `ldarg.0`, and on another value.
 * An operand that names an address below 0, and why `Certified` asks that there is none.
+* A map that lacks a mark, and why `Certified` asks for one mark for each item of each stack.
 * A method that the procedure does not settle: it is neither accepted nor rejected.
 * Each fact that a rule takes from the component, from the method or from what is given; what is
   given of each kind of operand; and the parts of the joining one at a time.
@@ -19,7 +20,7 @@ and not that they read the standard correctly.
 are at 0, 1, 2 and so on. No real method is encoded so. Nothing in the judgments reads the length but
 through the address of the next instruction.
 
-The test for verifier-assignable-to that the merge takes is a list (`test`). Two examples check it for
+The test for verifier-assignable-to that the merge takes is a list (`test`). Three examples check it for
 each pair of the types in it. It is not right for every pair of types, so `TestRight` is not claimed of
 these methods. Where one is accepted, it is by following every order.
 -/
@@ -97,14 +98,19 @@ example : ∀ s ∈ [C, B, root], test s .null = false ∧ ¬ Verifier program s
   ⟨(by decide : ∀ s ∈ [C, B, root], test s .null = false) s hs, fun h =>
     absurd (region_list program [C, B, root] (by decide) (by decide) (by decide) (by decide) h hs)
       (by decide)⟩
+/-- The pair that is left: null and null. -/
+example : test .null .null = true ∧ Verifier program .null .null := ⟨by decide, .equal⟩
 
 /-! ## The methods
+
+Each token names one thing. `calleeOf` answers for the methods that a `call` names, and `ctorOf` for the
+constructors that a `newobj` names; where both answer, for 1, 2 and 3, it is for the same constructor.
 
 | Token | It names |
 |---|---|
 | 1 | the constructor of `B`, the base class, without parameters |
 | 2 | a constructor of `C`, other than the method checked |
-| 3 | the constructor of `C` that is the method checked |
+| 3 | the constructor of `C` with two parameters of type `C`: the method checked, where that is a constructor |
 | 4 | `V`, a virtual method of `C`, not final, that returns a `C` |
 | 5 | `S`, a static method that takes a `C` |
 | 6 | a static method that takes and returns nothing |
@@ -114,11 +120,13 @@ example : ∀ s ∈ [C, B, root], test s .null = false ∧ ¬ Verifier program s
 | 10 | a static one |
 | 11 | the constructor of the delegate type `D` |
 | 12 | `V2`, as `V`, that takes a `C` |
+| 13 | a constructor of `C` that takes a `C` |
 -/
 
 def calleeOf : Nat → Option Calls.Callee
   | 1 => some { Call.Examples.onInstance B with isChainConstructor := true }
-  | 2 | 3 => some { Call.Examples.onInstance C with isChainConstructor := true }
+  | 2 => some { Call.Examples.onInstance C with isChainConstructor := true }
+  | 3 => some { Call.Examples.onInstance C [C, C] with isChainConstructor := true }
   | 4 => some { Call.Examples.onInstance C [] C with isVirtual := true }
   | 5 => some (Call.Examples.static [C])
   | 6 => some (Call.Examples.static [])
@@ -130,16 +138,40 @@ def calleeOf : Nat → Option Calls.Callee
 two that it has. -/
 def ctorOf : Nat → Option Objects.Ctor
   | 1 => some ⟨B, [], true, false, true⟩
-  | 2 | 3 => some ⟨C, [], true, false, true⟩
-  | 5 => some ⟨C, [C], true, false, true⟩
+  | 2 => some ⟨C, [], true, false, true⟩
+  | 3 => some ⟨C, [C, C], true, false, true⟩
   | 11 => some ⟨D, [], true, false, true⟩
+  | 13 => some ⟨C, [C], true, false, true⟩
   | _ => none
 
-def standing : Nat → Standing
+/-- Where both answer, they say the same of the class and of the parameters, and the rule of `call` is
+given that the method is a constructor of the own class or of its base class. -/
+example : ∀ t ∈ List.range 20, ∀ m ∈ calleeOf t, ∀ c ∈ ctorOf t,
+    m.owner = some c.owner ∧ m.params = c.params ∧ m.isChainConstructor = true := by decide
+
+/-- How the method of a token stands to the method checked, which `declared` describes. Token 3 is that
+method only where it is a constructor; in any other method it is one more constructor of `C`. -/
+def standing (declared : Declared) : Nat → Standing
   | 1 => .constructorOfBase
-  | 2 => .constructorOfOwn false
-  | 3 => .constructorOfOwn true
+  | 2 | 13 => .constructorOfOwn false
+  | 3 => .constructorOfOwn declared.instanceConstructor
   | _ => .other
+
+def typeOf : Nat → Option Ty
+  | 8 => some C
+  | _ => none
+
+def fieldOf : Nat → Option Objects.Field
+  | 9 => some { Stfld.Examples.initOnly with owner := C, type := C }
+  | 10 => some { Stfld.Examples.initOnlyStatic with owner := C, type := C }
+  | _ => none
+
+/-- A token names something where a lookup answers for it. -/
+def names (t : Nat) : Bool :=
+  (typeOf t).isSome || (fieldOf t).isSome || (calleeOf t).isSome || (ctorOf t).isSome
+
+-- These are the tokens of the table.
+example : (List.range 20).filter names = (List.range 14).drop 1 := by decide
 
 /-- A method with this code and these arguments, argument 0 first. Its local variable 0 is of type `C`,
 and 1 is an int64. It returns nothing. -/
@@ -164,29 +196,26 @@ def method (code : List Op) (args : List Ty) (table : Exceptions.Table Nat) : Co
     | 8 => .typeDef
     | 9 | 10 => .fieldDef
     | _ => .methodDef
-  typeOf
-    | 8 => some C
-    | _ => none
-  fieldOf
-    | 9 => some { Stfld.Examples.initOnly with owner := C, type := C }
-    | 10 => some { Stfld.Examples.initOnlyStatic with owner := C, type := C }
-    | _ => none
+  typeOf := typeOf
+  fieldOf := fieldOf
   ctorOf := ctorOf
   invokeOf _ := Newobj.Examples.plain
   calleeOf := calleeOf
   stringLiteral _ := false
-  names _ := false
+  names := names
 
-/-- The method as this module takes it. No instruction has a prefix. The procedure is given fuel 40. -/
+/-- The method as this module takes it. No instruction has a prefix. The procedure is given fuel 40. The
+instructions stand in an instance constructor of `C`, the class of both fields, exactly where the method
+is declared as one. -/
 def input (declared : Declared) (code : List Op) (table : Exceptions.Table Nat := []) : Input where
   method := method code [C, C, C] table
   instrs pc := code[pc]?.map (⟨[], ·⟩)
   declared := declared
   maxStack := 8
-  standing := standing
+  standing := standing declared
   implementsInterface := fun _ => false
   inTypeInitializer := fun _ => false
-  inInstanceConstructor := fun _ => false
+  inInstanceConstructor := fun _ => declared.instanceConstructor
   fuel := 40
   height := height
   test := test
@@ -318,11 +347,20 @@ example : Rejected (constructor [.ret]) := noCall_stops.rejected
 example : Accepted (instanceMethod [.ret]) :=
   accepted_of_check (rounds := 2) (fuel := 2) (by decide +kernel)
 
-/-- A constructor that calls itself, `ldarg.0; call C::.ctor; ret`: the call passes, and the `ret` is
-refused (F-332). -/
-theorem callsItself_stops :
-    StopsAt (constructor [.ldarg 0, .call 3, .ret]) 4 2 [.ret .constructed] := by decide +kernel
-example : Rejected (constructor [.ldarg 0, .call 3, .ret]) := callsItself_stops.rejected
+/-- ```
+0  ldarg.0
+1  ldarg.1
+2  ldarg.2
+3  call C::.ctor(C, C)
+4  ret
+```
+A constructor that calls itself, with its own two arguments. The call passes: `this` lies beneath the
+arguments, and each argument suits its parameter. But a call of the method itself does not count, so that
+a constructor is still owed and the `ret` is refused (F-332). -/
+def callsItself : Input := constructor [.ldarg 0, .ldarg 1, .ldarg 2, .call 3, .ret]
+
+theorem callsItself_stops : StopsAt callsItself 6 4 [.ret .constructed] := by decide +kernel
+example : Rejected callsItself := callsItself_stops.rejected
 
 /-- One that calls a different constructor of its class is accepted. -/
 example : Accepted (constructor [.ldarg 0, .call 2, .ret]) :=
@@ -438,8 +476,9 @@ example : ∀ op ∈ [Op.starg 0, .ldarga 0],
     StopsAt (staticMethod [.ldarg 0, .call 4, .pop, .ret, .ldnull, op, .ret]) 5 1
       [.call .argument0] := by decide +kernel
 
-/-- A store to another argument does not matter. What the given method says of `writesArgument0`, and of
-an address within a sequence that creates a delegate, is not read. -/
+/-- A store to another argument does not matter: the method is followed to an end. What the
+given method says of `writesArgument0`, and of an address within a sequence that creates a delegate, is not
+read. -/
 example : keeps (staticMethod [.ldarg 0, .call 4, .pop, .ldnull, .starg 1, .ret]) 7 = true := by
   decide +kernel
 example :
@@ -493,6 +532,28 @@ no frame. -/
 theorem lexical_solve : solve (instanceMethod [br 0 7, .ret]) 4 =
     .ok (.lexical [.failed 0 [.targetsBegin]]) := by decide +kernel
 example : Rejected (instanceMethod [br 0 7, .ret]) := solve_lexical lexical_solve
+
+/-! ## A map that lacks a mark -/
+
+/-- `ldarg.0; throw` in a constructor. -/
+def throwsThis : Input := constructor [.ldarg 0, .throw]
+
+/-- The `throw` is refused, by the clause that refuses an uninitialized `this`. -/
+theorem throwsThis_stops : StopsAt throwsThis 4 1 [.throw .initialized] := by decide +kernel
+example : Rejected throwsThis := throwsThis_stops.rejected
+
+/-- The entry frame at 0; and at 1 a stack with one item, a constructor owed, and no mark. -/
+def noMark : Kept (Frame Ty Tracked) := [(0, ⟨⟨[]⟩, ⟨true, []⟩⟩), (1, ⟨⟨[C]⟩, ⟨true, []⟩⟩)]
+
+/-- It is a certificate of the setting: the arrival at 1, whose item is marked, leaves the frame without a
+mark as it is, and the rule of `throw` reads the item there as no uninitialized `this`. -/
+theorem noMark_whole : Whole.Certified (setting throwsThis) noMark :=
+  (Whole.certified_iff_certify _ _).2 (by decide +kernel)
+
+/-- It is not `Certified`, since the frame at 1 has one item and no mark. No operand names an address
+below 0, so that it is the third part of `Certified` that fails. -/
+theorem noMark_not : belowZero throwsThis = [] ∧ ¬ Certified throwsThis noMark :=
+  ⟨by decide +kernel, fun h => absurd (h.2.2 1 _ rfl) (by unfold InStep; decide)⟩
 
 /-! ## A judgment that the procedure does not settle -/
 
@@ -586,7 +647,8 @@ example : solve { usual with method := { usual.method with localsInit := false }
 
 /-! ## The facts that the rules take, one at a time
 
-Each method is refused for the one fact that is named, or accepted for it. The facts
+Each method is refused for the one fact that is named, or is followed to an end for it. `keeps` shows the
+second, and not that the method is accepted in every order. The facts
 `constructorPending`, `topIsUninitThis` and `receiverIsArgument0` have examples above. -/
 
 /-- `argument0IsUninitThis`: while a constructor is owed, argument 0 may not be stored to (F-108), and
@@ -605,11 +667,13 @@ example : StopsAt (constructor [.ldarg 0, .ldcI4 0, .ldnull, .stelem, .ret]) 6 3
     StopsAt (instanceMethod [.ldarg 0, .ldcI4 0, .ldnull, .stelem, .ret]) 6 3 [.stelem .array] := by
   decide +kernel
 
-/-- `argumentIsUninitThis`: `this` as the argument of a static method, of a virtual one, and of a
-constructor that `newobj` calls. -/
+/-- `argumentIsUninitThis`: `this` as the argument of a static method; of a virtual one, `V2`, called by
+`callvirt` on the value of `ldarg.1`; and of a constructor that `newobj` calls. -/
 example : StopsAt (constructor [.ldarg 0, .call 5, .ret]) 4 1 [.call (.calls .initialized)] := by
   decide +kernel
-example : StopsAt (constructor [.ldarg 0, .newobj 5, .pop, .ret]) 5 1 [.newobj .initialized] := by
+example : StopsAt (constructor [.ldarg 1, .ldarg 0, .callvirt 12, .pop, .ret]) 6 2
+    [.callvirt (.calls .initialized)] := by decide +kernel
+example : StopsAt (constructor [.ldarg 0, .newobj 13, .pop, .ret]) 5 1 [.newobj .initialized] := by
   decide +kernel
 
 /-- `receiverIsUninitThis`: a method that is no constructor, called on `this`. -/
@@ -617,32 +681,44 @@ example : StopsAt (constructor [.ldarg 0, .call 4, .pop, .ret]) 5 1 [.call .chai
   decide +kernel
 
 /-- `nextIsRet`: after `tail.` it is read whether the next instruction is `ret`. Where it is not, the
-condition on the prefix that reads no frame fails first, and the method is not followed; the rule by
-itself says it too. -/
+condition on the prefix that reads no frame fails first, and the method is not followed. The rule by
+itself refuses the call too, by its own clause. -/
 example : keeps (prefixed (staticMethod [.call 6, .ret]) 0 [.tail]) 4 = true := by decide +kernel
 example :
     let x := prefixed (staticMethod [.call 6, .nop, .ret]) 0 [.tail]
     (facts x 0 ⟨[.tail], .call 6⟩ ⟨⟨[]⟩, ⟨false, []⟩⟩).nextIsRet = false ∧
+    rule x 0 ⟨[.tail], .call, [], 1⟩ ⟨⟨[]⟩, ⟨false, []⟩⟩ =
+      .error (.failed [.call (.calls .tailRet)]) ∧
     solve x 4 = .ok (.lexical [.failed 0 [.tailThenRet]]) := by decide +kernel
 
-/-- `implementsInterface`, which is given: `constrained. C call I::…`, a static virtual method. -/
+/-- `implementsInterface`, which is given: `constrained. C call I::…`, a static virtual method. The
+program does not say that `C` implements `I`. In the second part the fact is given against the program, to
+show the clause; and it is given at 0 alone, to show that it is read at the address of the call. -/
 example :
     let x := prefixed (staticMethod [.call 7, .ret]) 0 [.constrained 8]
     StopsAt x 4 0 [.call .implementor] ∧
       keeps { x with implementsInterface := fun pc => pc == 0 } 4 = true := by decide +kernel
 
 /-- `inInstanceConstructor`, which is given: a store to an init-only field of `this`, which may come
-before the call of the constructor. That the instruction stands in a type initializer does not allow
-it. -/
+before the call of the constructor. It is followed to an end as it is declared. -/
 def storesField : Input :=
   constructor [.ldarg 0, .ldarg 1, .stfld 9, .ldarg 0, callBase, .ret]
 
-example : StopsAt { storesField with inTypeInitializer := fun _ => true } 7 2
+example : keeps storesField 7 = true := by decide +kernel
+
+/-- Here the fact is given against the declaration, to show the clause: the instructions are said to stand
+in a type initializer, and in no instance constructor. Then the fact is given at 2 alone, which no method
+has, to show that it is read at the address of the store. -/
+example : StopsAt { storesField with
+      inInstanceConstructor := fun _ => false, inTypeInitializer := fun _ => true } 7 2
       [.stfld .initializer] ∧
     keeps { storesField with inInstanceConstructor := fun pc => pc == 2 } 7 = true := by
   decide +kernel
 
-/-- `inTypeInitializer`, which is given: the same for a static field. -/
+/-- `inTypeInitializer`, which is given: the same for a static field, in a static method. In the first part
+`inInstanceConstructor` is given against the declaration, to show the clause. In the second
+`inTypeInitializer` is given at 2 alone, to show that it is read at the address of the store; that is
+against the declaration too, since a type initializer takes no arguments and this method has three. -/
 example :
     let x := staticMethod [.ldarg 0, .ldarg 1, .stfld 10, .ret]
     StopsAt { x with inInstanceConstructor := fun _ => true } 5 2 [.stfld .initializer] ∧
@@ -655,10 +731,10 @@ def createsDelegate : Input := staticMethod [.ldnull, .ldcI4 0, .conv .i, .newob
 
 example : StopsAt createsDelegate 7 3 [.newobj .sequence] := by decide +kernel
 example (stack : List Ty) : counts createsDelegate stack (.newobj 11) = (2, 1) ∧
-    counts createsDelegate stack (.newobj 5) = (1, 1) := ⟨rfl, rfl⟩
+    counts createsDelegate stack (.newobj 13) = (1, 1) := ⟨rfl, rfl⟩
 
-/-- `newobj` of a constructor that is no delegate's. -/
-example : keeps (staticMethod [.ldarg 0, .newobj 5, .pop, .ret]) 5 = true := by decide +kernel
+/-- `newobj` of a constructor that is no delegate's: followed to an end. -/
+example : keeps (staticMethod [.ldarg 0, .newobj 13, .pop, .ret]) 5 = true := by decide +kernel
 
 /-! ## What is given of an operand
 
@@ -670,13 +746,16 @@ example (x : Input) (n : Nat) :
     [Op.ldarg n, .ldarga n, .starg n].map (operand x) = List.replicate 3 (.argument n) ∧
     [Op.ldloc n, .ldloca n, .stloc n].map (operand x) = List.replicate 3 (.localVariable n) :=
   ⟨rfl, rfl⟩
-example : [Op.call 1, .call 2, .call 3, .call 4, .call 5, .callvirt 4, .newobj 1].map (operand usual) =
+example : [Op.call 1, .call 2, .call 3, .call 4, .call 5, .callvirt 4, .newobj 1, .newobj 13].map
+      (operand usual) =
     [ .method ⟨true, false, false, .constructorOfBase⟩
     , .method ⟨true, false, false, .constructorOfOwn false⟩
     , .method ⟨true, false, false, .constructorOfOwn true⟩
     , .method ⟨true, true, false, .other⟩, .method ⟨false, false, false, .other⟩
-    , .method ⟨true, true, false, .other⟩, .method ⟨true, false, false, .constructorOfBase⟩ ] := by
-  decide
+    , .method ⟨true, true, false, .other⟩, .method ⟨true, false, false, .constructorOfBase⟩
+    , .method ⟨true, false, false, .constructorOfOwn false⟩ ] := by decide
+-- In a method that is no constructor, token 3 is not the method checked.
+example : operand onArgument0 (.call 3) = .method ⟨true, false, false, .constructorOfOwn false⟩ := rfl
 -- A token that names no method, and an instruction whose operand is not given.
 example : [Op.call 99, .callvirt 99, .newobj 99, .dup, .ldcI4 0].map (operand usual) =
     List.replicate 5 .other := by decide
@@ -710,6 +789,7 @@ example : ∀ op ∈ ([ .br .long (-5), .brfalse .long (-5), .brtrue .long (-5),
 
 /-- The map that keeps nothing is no certificate, although no operand names an address below 0. -/
 example : belowZero usual = [] ∧ ¬ Certified usual [] :=
-  ⟨by decide +kernel, fun h => absurd ((Whole.certified_iff_certify _ _).1 h.2) (by decide +kernel)⟩
+  ⟨by decide +kernel, fun h => absurd ((Whole.certified_iff_certify _ _).1 h.2.1)
+    (by decide +kernel)⟩
 
 end Codicil.Method.Joined.Examples

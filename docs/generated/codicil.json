@@ -14687,7 +14687,7 @@
     "Whether ldftn of a virtual instance method may make a delegate is not settled (finding F-167): item 1 of the conditions excludes it, and item 6 supposes it. A static virtual method passes item 1. The working choice rests on convention C-3.",
     "Delegate-assignable-to is defined with the directions that §II.14.6.1 prints. Whether they are the ones that are meant is finding F-052.",
     "Whether a delegate can be made verifiably for an instance method of a value type is not settled (finding F-176). Where the this signature of the method is a managed pointer, the rule accepts no target. The this signature is an input. For a virtual method of a value type the sources contradict each other on whether it is a managed pointer or the boxed type (finding F-102 for the loads and stores, and F-268 for the calls), and with the boxed type the rule accepts a boxed value after dup; ldvirtftn.",
-    "The instructions before newobj, what the function token names, and where the branches of the method go are inputs, which no judgment of the library supplies."],
+    "The instructions before newobj, what the function token names, and where the branches of the method go are inputs, which no judgment of the library supplies. Where a whole method is followed (`Codicil/Method/Joined.lean`), the rule is given that there is no sequence: each sequence contains ldftn or ldvirtftn, which are not in the first slice."],
    "id": "newobj",
    "forms": ["newobj ctor"],
    "findings":
@@ -14816,7 +14816,7 @@
     "id": "Codicil.Br.rule"},
    "parameters": "the offset of the target, and the form (long or short)",
    "openPoints":
-   ["Which addresses lie within a sequence that creates a delegate is an input of the rule. No judgment of the library reads them off the instructions. Where a whole method is followed (`Codicil/Method/Joined.lean`), no address is taken to lie within one: the instructions that begin such a sequence, ldftn and ldvirtftn, are not in the first slice."],
+   ["Which addresses lie within a sequence that creates a delegate is an input of the rule. No judgment of the library reads them off the instructions. Where a whole method is followed (`Codicil/Method/Joined.lean`), no address is taken to lie within one: each such sequence contains ldftn or ldvirtftn, which are not in the first slice."],
    "id": "br",
    "forms": ["br target", "br.s target"],
    "findings": ["F-200", "F-072", "F-073"],
@@ -14845,7 +14845,7 @@
    ["Whether an uninitialized this may be used here is not settled (finding F-202). The working choice follows the words \"No operations can be performed\" of §III.1.8.1.4. The state carries no mark for such a value: the rule takes the mark as an input. The judgment method-marks states which items of the stack are one, in the function `itemIsUninitThis` of `Codicil/Method/Marks.lean`. Where a whole method is followed, `Codicil/Method/Joined.lean` gives the rule the answer of that function, in the record `Facts` of `Codicil/Instr.lean`.",
     "Whether a method pointer may be the operand here is not settled (finding F-121). The rule makes the instruction invalid. The drafts of both authors of this rule took the pointer as a native int.",
     "The rule does not state the conditions on fall through: that control does not fall into a filter or a handler, or out of a protected block, a filter or a handler, and that it falls into a protected block only with an empty stack (§I.12.4.2.8.1 and the last note of §I.12.4.2.8.2.7). They bind every instruction that falls through, and the judgment on control flow in a whole method states them, in its clauses `method-flow.noFallIntoHandler`, `method-flow.noFallOutOfBlock` and `method-flow.fallsIntoTryEmpty`.",
-    "Which addresses lie within a sequence that creates a delegate is an input of the rule. No judgment of the library reads them off the instructions. Where a whole method is followed (`Codicil/Method/Joined.lean`), no address is taken to lie within one: the instructions that begin such a sequence, ldftn and ldvirtftn, are not in the first slice."],
+    "Which addresses lie within a sequence that creates a delegate is an input of the rule. No judgment of the library reads them off the instructions. Where a whole method is followed (`Codicil/Method/Joined.lean`), no address is taken to lie within one: each such sequence contains ldftn or ldvirtftn, which are not in the first slice."],
    "id": "brfalse",
    "forms":
    ["brfalse target",
@@ -14885,7 +14885,7 @@
     "Whether an uninitialized this may be used here is not settled (finding F-202). The working choice follows the words \"No operations can be performed\" of §III.1.8.1.4. The state carries no mark for such a value: the rule takes the mark as an input. The judgment method-marks states which items of the stack are one, in the function `itemIsUninitThis` of `Codicil/Method/Marks.lean`. Where a whole method is followed, `Codicil/Method/Joined.lean` gives the rule the answer of that function, in the record `Facts` of `Codicil/Instr.lean`.",
     "Whether a method pointer may be the operand here is not settled (finding F-121). The rule makes the instruction invalid. The drafts of both authors of this rule took the pointer as a native int.",
     "The rule does not state the conditions on fall through: that control does not fall into a filter or a handler, or out of a protected block, a filter or a handler, and that it falls into a protected block only with an empty stack (§I.12.4.2.8.1 and the last note of §I.12.4.2.8.2.7). They bind every instruction that falls through, and the judgment on control flow in a whole method states them, in its clauses `method-flow.noFallIntoHandler`, `method-flow.noFallOutOfBlock` and `method-flow.fallsIntoTryEmpty`.",
-    "Which addresses lie within a sequence that creates a delegate is an input of the rule. No judgment of the library reads them off the instructions. Where a whole method is followed (`Codicil/Method/Joined.lean`), no address is taken to lie within one: the instructions that begin such a sequence, ldftn and ldvirtftn, are not in the first slice."],
+    "Which addresses lie within a sequence that creates a delegate is an input of the rule. No judgment of the library reads them off the instructions. Where a whole method is followed (`Codicil/Method/Joined.lean`), no address is taken to lie within one: each such sequence contains ldftn or ldvirtftn, which are not in the first slice."],
    "id": "brtrue",
    "forms": ["brtrue target", "brtrue.s target", "brinst target", "brinst.s target"],
    "findings":
@@ -14919,7 +14919,7 @@
    ["Whether an uninitialized this may be used here is not settled (finding F-202). The working choice follows the words \"No operations can be performed\" of §III.1.8.1.4. The state carries no mark for such a value: the rule takes the mark as an input. The judgment method-marks states which items of the stack are one, in the function `itemIsUninitThis` of `Codicil/Method/Marks.lean`. Where a whole method is followed, `Codicil/Method/Joined.lean` gives the rule the answer of that function, in the record `Facts` of `Codicil/Instr.lean`.",
     "Whether a method pointer may be the operand here is not settled (finding F-121). The rule makes the instruction invalid. The drafts of both authors of this rule took the pointer as a native int.",
     "The rule does not state the conditions on fall through: that control does not fall into a filter or a handler, or out of a protected block, a filter or a handler, and that it falls into a protected block only with an empty stack (§I.12.4.2.8.1 and the last note of §I.12.4.2.8.2.7). They bind every instruction that falls through, and the judgment on control flow in a whole method states them, in its clauses `method-flow.noFallIntoHandler`, `method-flow.noFallOutOfBlock` and `method-flow.fallsIntoTryEmpty`.",
-    "Which addresses lie within a sequence that creates a delegate is an input of the rule. No judgment of the library reads them off the instructions. Where a whole method is followed (`Codicil/Method/Joined.lean`), no address is taken to lie within one: the instructions that begin such a sequence, ldftn and ldvirtftn, are not in the first slice."],
+    "Which addresses lie within a sequence that creates a delegate is an input of the rule. No judgment of the library reads them off the instructions. Where a whole method is followed (`Codicil/Method/Joined.lean`), no address is taken to lie within one: each such sequence contains ldftn or ldvirtftn, which are not in the first slice."],
    "id": "beq",
    "forms": ["beq target", "beq.s target"],
    "findings": ["F-202", "F-007", "F-121", "F-122", "F-129", "F-126", "F-200", "F-072", "F-073"],
@@ -14953,7 +14953,7 @@
    "openPoints":
    ["Whether a method pointer may be the operand here is not settled (finding F-121). The rule makes the instruction invalid. The drafts of both authors of this rule took the pointer as a native int.",
     "The rule does not state the conditions on fall through: that control does not fall into a filter or a handler, or out of a protected block, a filter or a handler, and that it falls into a protected block only with an empty stack (§I.12.4.2.8.1 and the last note of §I.12.4.2.8.2.7). They bind every instruction that falls through, and the judgment on control flow in a whole method states them, in its clauses `method-flow.noFallIntoHandler`, `method-flow.noFallOutOfBlock` and `method-flow.fallsIntoTryEmpty`.",
-    "Which addresses lie within a sequence that creates a delegate is an input of the rule. No judgment of the library reads them off the instructions. Where a whole method is followed (`Codicil/Method/Joined.lean`), no address is taken to lie within one: the instructions that begin such a sequence, ldftn and ldvirtftn, are not in the first slice."],
+    "Which addresses lie within a sequence that creates a delegate is an input of the rule. No judgment of the library reads them off the instructions. Where a whole method is followed (`Codicil/Method/Joined.lean`), no address is taken to lie within one: each such sequence contains ldftn or ldvirtftn, which are not in the first slice."],
    "id": "bge",
    "forms": ["bge target", "bge.s target"],
    "findings":
@@ -14986,7 +14986,7 @@
    "openPoints":
    ["Whether a method pointer may be the operand here is not settled (finding F-121). The rule makes the instruction invalid. The drafts of both authors of this rule took the pointer as a native int.",
     "The rule does not state the conditions on fall through: that control does not fall into a filter or a handler, or out of a protected block, a filter or a handler, and that it falls into a protected block only with an empty stack (§I.12.4.2.8.1 and the last note of §I.12.4.2.8.2.7). They bind every instruction that falls through, and the judgment on control flow in a whole method states them, in its clauses `method-flow.noFallIntoHandler`, `method-flow.noFallOutOfBlock` and `method-flow.fallsIntoTryEmpty`.",
-    "Which addresses lie within a sequence that creates a delegate is an input of the rule. No judgment of the library reads them off the instructions. Where a whole method is followed (`Codicil/Method/Joined.lean`), no address is taken to lie within one: the instructions that begin such a sequence, ldftn and ldvirtftn, are not in the first slice."],
+    "Which addresses lie within a sequence that creates a delegate is an input of the rule. No judgment of the library reads them off the instructions. Where a whole method is followed (`Codicil/Method/Joined.lean`), no address is taken to lie within one: each such sequence contains ldftn or ldvirtftn, which are not in the first slice."],
    "id": "bge.un",
    "forms": ["bge.un target", "bge.un.s target"],
    "findings": ["F-007", "F-121", "F-122", "F-129", "F-126", "F-206", "F-200", "F-072", "F-073"],
@@ -15018,7 +15018,7 @@
    "openPoints":
    ["Whether a method pointer may be the operand here is not settled (finding F-121). The rule makes the instruction invalid. The drafts of both authors of this rule took the pointer as a native int.",
     "The rule does not state the conditions on fall through: that control does not fall into a filter or a handler, or out of a protected block, a filter or a handler, and that it falls into a protected block only with an empty stack (§I.12.4.2.8.1 and the last note of §I.12.4.2.8.2.7). They bind every instruction that falls through, and the judgment on control flow in a whole method states them, in its clauses `method-flow.noFallIntoHandler`, `method-flow.noFallOutOfBlock` and `method-flow.fallsIntoTryEmpty`.",
-    "Which addresses lie within a sequence that creates a delegate is an input of the rule. No judgment of the library reads them off the instructions. Where a whole method is followed (`Codicil/Method/Joined.lean`), no address is taken to lie within one: the instructions that begin such a sequence, ldftn and ldvirtftn, are not in the first slice."],
+    "Which addresses lie within a sequence that creates a delegate is an input of the rule. No judgment of the library reads them off the instructions. Where a whole method is followed (`Codicil/Method/Joined.lean`), no address is taken to lie within one: each such sequence contains ldftn or ldvirtftn, which are not in the first slice."],
    "id": "bgt",
    "forms": ["bgt target", "bgt.s target"],
    "findings":
@@ -15051,7 +15051,7 @@
    "openPoints":
    ["Whether a method pointer may be the operand here is not settled (finding F-121). The rule makes the instruction invalid. The drafts of both authors of this rule took the pointer as a native int.",
     "The rule does not state the conditions on fall through: that control does not fall into a filter or a handler, or out of a protected block, a filter or a handler, and that it falls into a protected block only with an empty stack (§I.12.4.2.8.1 and the last note of §I.12.4.2.8.2.7). They bind every instruction that falls through, and the judgment on control flow in a whole method states them, in its clauses `method-flow.noFallIntoHandler`, `method-flow.noFallOutOfBlock` and `method-flow.fallsIntoTryEmpty`.",
-    "Which addresses lie within a sequence that creates a delegate is an input of the rule. No judgment of the library reads them off the instructions. Where a whole method is followed (`Codicil/Method/Joined.lean`), no address is taken to lie within one: the instructions that begin such a sequence, ldftn and ldvirtftn, are not in the first slice."],
+    "Which addresses lie within a sequence that creates a delegate is an input of the rule. No judgment of the library reads them off the instructions. Where a whole method is followed (`Codicil/Method/Joined.lean`), no address is taken to lie within one: each such sequence contains ldftn or ldvirtftn, which are not in the first slice."],
    "id": "bgt.un",
    "forms": ["bgt.un target", "bgt.un.s target"],
    "findings":
@@ -15084,7 +15084,7 @@
    "openPoints":
    ["Whether a method pointer may be the operand here is not settled (finding F-121). The rule makes the instruction invalid. The drafts of both authors of this rule took the pointer as a native int.",
     "The rule does not state the conditions on fall through: that control does not fall into a filter or a handler, or out of a protected block, a filter or a handler, and that it falls into a protected block only with an empty stack (§I.12.4.2.8.1 and the last note of §I.12.4.2.8.2.7). They bind every instruction that falls through, and the judgment on control flow in a whole method states them, in its clauses `method-flow.noFallIntoHandler`, `method-flow.noFallOutOfBlock` and `method-flow.fallsIntoTryEmpty`.",
-    "Which addresses lie within a sequence that creates a delegate is an input of the rule. No judgment of the library reads them off the instructions. Where a whole method is followed (`Codicil/Method/Joined.lean`), no address is taken to lie within one: the instructions that begin such a sequence, ldftn and ldvirtftn, are not in the first slice."],
+    "Which addresses lie within a sequence that creates a delegate is an input of the rule. No judgment of the library reads them off the instructions. Where a whole method is followed (`Codicil/Method/Joined.lean`), no address is taken to lie within one: each such sequence contains ldftn or ldvirtftn, which are not in the first slice."],
    "id": "ble",
    "forms": ["ble target", "ble.s target"],
    "findings":
@@ -15117,7 +15117,7 @@
    "openPoints":
    ["Whether a method pointer may be the operand here is not settled (finding F-121). The rule makes the instruction invalid. The drafts of both authors of this rule took the pointer as a native int.",
     "The rule does not state the conditions on fall through: that control does not fall into a filter or a handler, or out of a protected block, a filter or a handler, and that it falls into a protected block only with an empty stack (§I.12.4.2.8.1 and the last note of §I.12.4.2.8.2.7). They bind every instruction that falls through, and the judgment on control flow in a whole method states them, in its clauses `method-flow.noFallIntoHandler`, `method-flow.noFallOutOfBlock` and `method-flow.fallsIntoTryEmpty`.",
-    "Which addresses lie within a sequence that creates a delegate is an input of the rule. No judgment of the library reads them off the instructions. Where a whole method is followed (`Codicil/Method/Joined.lean`), no address is taken to lie within one: the instructions that begin such a sequence, ldftn and ldvirtftn, are not in the first slice."],
+    "Which addresses lie within a sequence that creates a delegate is an input of the rule. No judgment of the library reads them off the instructions. Where a whole method is followed (`Codicil/Method/Joined.lean`), no address is taken to lie within one: each such sequence contains ldftn or ldvirtftn, which are not in the first slice."],
    "id": "ble.un",
    "forms": ["ble.un target", "ble.un.s target"],
    "findings": ["F-007", "F-121", "F-122", "F-129", "F-126", "F-206", "F-200", "F-072", "F-073"],
@@ -15149,7 +15149,7 @@
    "openPoints":
    ["Whether a method pointer may be the operand here is not settled (finding F-121). The rule makes the instruction invalid. The drafts of both authors of this rule took the pointer as a native int.",
     "The rule does not state the conditions on fall through: that control does not fall into a filter or a handler, or out of a protected block, a filter or a handler, and that it falls into a protected block only with an empty stack (§I.12.4.2.8.1 and the last note of §I.12.4.2.8.2.7). They bind every instruction that falls through, and the judgment on control flow in a whole method states them, in its clauses `method-flow.noFallIntoHandler`, `method-flow.noFallOutOfBlock` and `method-flow.fallsIntoTryEmpty`.",
-    "Which addresses lie within a sequence that creates a delegate is an input of the rule. No judgment of the library reads them off the instructions. Where a whole method is followed (`Codicil/Method/Joined.lean`), no address is taken to lie within one: the instructions that begin such a sequence, ldftn and ldvirtftn, are not in the first slice."],
+    "Which addresses lie within a sequence that creates a delegate is an input of the rule. No judgment of the library reads them off the instructions. Where a whole method is followed (`Codicil/Method/Joined.lean`), no address is taken to lie within one: each such sequence contains ldftn or ldvirtftn, which are not in the first slice."],
    "id": "blt",
    "forms": ["blt target", "blt.s target"],
    "findings":
@@ -15182,7 +15182,7 @@
    "openPoints":
    ["Whether a method pointer may be the operand here is not settled (finding F-121). The rule makes the instruction invalid. The drafts of both authors of this rule took the pointer as a native int.",
     "The rule does not state the conditions on fall through: that control does not fall into a filter or a handler, or out of a protected block, a filter or a handler, and that it falls into a protected block only with an empty stack (§I.12.4.2.8.1 and the last note of §I.12.4.2.8.2.7). They bind every instruction that falls through, and the judgment on control flow in a whole method states them, in its clauses `method-flow.noFallIntoHandler`, `method-flow.noFallOutOfBlock` and `method-flow.fallsIntoTryEmpty`.",
-    "Which addresses lie within a sequence that creates a delegate is an input of the rule. No judgment of the library reads them off the instructions. Where a whole method is followed (`Codicil/Method/Joined.lean`), no address is taken to lie within one: the instructions that begin such a sequence, ldftn and ldvirtftn, are not in the first slice."],
+    "Which addresses lie within a sequence that creates a delegate is an input of the rule. No judgment of the library reads them off the instructions. Where a whole method is followed (`Codicil/Method/Joined.lean`), no address is taken to lie within one: each such sequence contains ldftn or ldvirtftn, which are not in the first slice."],
    "id": "blt.un",
    "forms": ["blt.un target", "blt.un.s target"],
    "findings": ["F-007", "F-121", "F-122", "F-129", "F-126", "F-206", "F-200", "F-072", "F-073"],
@@ -15215,7 +15215,7 @@
    ["Whether an uninitialized this may be used here is not settled (finding F-202). The working choice follows the words \"No operations can be performed\" of §III.1.8.1.4. The state carries no mark for such a value: the rule takes the mark as an input. The judgment method-marks states which items of the stack are one, in the function `itemIsUninitThis` of `Codicil/Method/Marks.lean`. Where a whole method is followed, `Codicil/Method/Joined.lean` gives the rule the answer of that function, in the record `Facts` of `Codicil/Instr.lean`.",
     "Whether a method pointer may be the operand here is not settled (finding F-121). The rule makes the instruction invalid. The drafts of both authors of this rule took the pointer as a native int.",
     "The rule does not state the conditions on fall through: that control does not fall into a filter or a handler, or out of a protected block, a filter or a handler, and that it falls into a protected block only with an empty stack (§I.12.4.2.8.1 and the last note of §I.12.4.2.8.2.7). They bind every instruction that falls through, and the judgment on control flow in a whole method states them, in its clauses `method-flow.noFallIntoHandler`, `method-flow.noFallOutOfBlock` and `method-flow.fallsIntoTryEmpty`.",
-    "Which addresses lie within a sequence that creates a delegate is an input of the rule. No judgment of the library reads them off the instructions. Where a whole method is followed (`Codicil/Method/Joined.lean`), no address is taken to lie within one: the instructions that begin such a sequence, ldftn and ldvirtftn, are not in the first slice."],
+    "Which addresses lie within a sequence that creates a delegate is an input of the rule. No judgment of the library reads them off the instructions. Where a whole method is followed (`Codicil/Method/Joined.lean`), no address is taken to lie within one: each such sequence contains ldftn or ldvirtftn, which are not in the first slice."],
    "id": "bne.un",
    "forms": ["bne.un target", "bne.un.s target"],
    "findings": ["F-202", "F-007", "F-121", "F-122", "F-129", "F-126", "F-200", "F-072", "F-073"],
@@ -15249,7 +15249,7 @@
    "openPoints":
    ["Whether a method pointer may be the operand here is not settled (finding F-121). The rule makes the instruction invalid. The drafts of both authors of this rule took the pointer as a native int.",
     "The rule does not state the conditions on fall through: that control does not fall into a filter or a handler, or out of a protected block, a filter or a handler, and that it falls into a protected block only with an empty stack (§I.12.4.2.8.1 and the last note of §I.12.4.2.8.2.7). They bind every instruction that falls through, and the judgment on control flow in a whole method states them, in its clauses `method-flow.noFallIntoHandler`, `method-flow.noFallOutOfBlock` and `method-flow.fallsIntoTryEmpty`.",
-    "Which addresses lie within a sequence that creates a delegate is an input of the rule. No judgment of the library reads them off the instructions. Where a whole method is followed (`Codicil/Method/Joined.lean`), no address is taken to lie within one: the instructions that begin such a sequence, ldftn and ldvirtftn, are not in the first slice."],
+    "Which addresses lie within a sequence that creates a delegate is an input of the rule. No judgment of the library reads them off the instructions. Where a whole method is followed (`Codicil/Method/Joined.lean`), no address is taken to lie within one: each such sequence contains ldftn or ldvirtftn, which are not in the first slice."],
    "id": "switch",
    "forms": ["switch (t1, t2 … tN)"],
    "findings": ["F-207", "F-201", "F-121", "F-122", "F-129", "F-200", "F-072", "F-073"],
@@ -15609,7 +15609,7 @@
    "parameters": "the offset of the target, and the form (long or short)",
    "openPoints":
    ["The descriptions of endfilter and endfinally say that it is not valid to execute a leave within a filter, a fault handler or a finally handler. The rule follows §I.12.4.2.8.2.8 alone and accepts such a leave when its target is within the same region. Finding F-020.",
-    "Which addresses lie within a sequence that creates a delegate is an input of the rule. No judgment of the library reads them off the instructions. Where a whole method is followed (`Codicil/Method/Joined.lean`), no address is taken to lie within one: the instructions that begin such a sequence, ldftn and ldvirtftn, are not in the first slice.",
+    "Which addresses lie within a sequence that creates a delegate is an input of the rule. No judgment of the library reads them off the instructions. Where a whole method is followed (`Codicil/Method/Joined.lean`), no address is taken to lie within one: each such sequence contains ldftn or ldvirtftn, which are not in the first slice.",
     "Finding F-005 says that its readings of \"disjoint\" agree on every exception table that §I.12.4.2.7 allows. That is argued in the finding and is not proved in the library. The rule does not check the table against §I.12.4.2.7. The judgment on control flow in a whole method does, in its clause `method-flow.pairAllowed` and the clauses beside it."],
    "id": "leave",
    "forms": ["leave target", "leave.s target"],
