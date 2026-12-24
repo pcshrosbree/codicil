@@ -687,7 +687,7 @@ is 1.
 A *visit* is one look at an instruction with the frame that is kept for it. An instruction whose frame
 changes is put down for another visit. The number of visits is bounded, by `--visits N`. The default is
 100 for each address of `code.starts`, and at least 100. 0 is allowed. Running out gives the answer
-`not finished`, with `"visits"` as its `why`.
+`not finished`, with `"visits"` as its `why` and the addresses left to visit in `todo`.
 
 The library proves that following a method ends, within a number of visits that it computes from the
 method, where the test for the merge is right for every two types and no class or delegate is declared

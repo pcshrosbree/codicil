@@ -9,8 +9,8 @@ Methods for `Codicil/Method/Joined/Ends.lean`, with the instructions, the rules 
 `Codicil/Method/Joined/Examples.lean`. Lean's kernel checks each example. No passage of the standard is
 read.
 
-* `usual`, a constructor: the list of its types and the bound, evaluated, and the number of visits that
-  its solver takes. The same for a method with a protected block. For one with `ldind.ref`: the list,
+* `usual`, a constructor: the list of its types and the bound, evaluated, and a number of visits that is
+  enough for its solver. The same for a method with a protected block. For one with `ldind.ref`: the list,
   and that its solver ends well inside the bound.
 * The same constructor with a right test in place of the list that the examples use: then every theorem of
   `Joined/Ends.lean` applies to it.
