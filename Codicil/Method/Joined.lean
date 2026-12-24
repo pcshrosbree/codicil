@@ -72,7 +72,9 @@ where no operand names an address below 0, under a condition on the program, and
 is right (`followed_certified`). In both, that every frame kept has one mark for each item of its
 stack is `kept_in_step`.
 
-**What is not proved.** That following a method ends. That a method is `Accepted` where the
+**What is not proved.** That following a method ends: `Codicil/Method/Whole/Ends.lean` proves
+it under conditions, and one of them, a finite list of the types that the rules give for a method,
+is not shown of these rules. That a method is `Accepted` where the
 solver keeps a map: the solver follows one order. And that the facts move the right way for the
 rules where paths meet, so that a rule which accepts at a frame kept after a meeting would accept
 at each frame that met there.

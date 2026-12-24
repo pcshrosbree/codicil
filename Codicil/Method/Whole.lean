@@ -39,14 +39,16 @@ these is a choice that the text does not make:
   each instruction at each frame: an instruction that is visited twice with the same frame has
   its arrivals in the same order both times.
 * `Accepted` asks that following ends in some order, as well as that it is stopped in none.
-  That following a method always ends is not proved, and without it "stopped in no order"
+  Following does not always end (`Codicil/Method/Whole/Ends/Examples.lean`), and without that "stopped in no order"
   would hold of a method that is never finished. So `Accepted` is not "following succeeds in
   every order" where some order goes on without end: such an order is neither a success nor a
   stop, and `Accepted` does not speak of it.
 * `Rejected` is not the opposite of `Accepted`. No method is both
   (`not_accepted_and_rejected`), and nothing here excludes a method that is neither: one whose
   following is stopped in no order and ends in none. With a rule and a component that are made
-  up, a loop whose component grows at each visit would be one; no example of it is proved here.
+  up, a loop whose component grows at each visit would be one;
+  `Codicil/Method/Whole/Ends/Examples.lean` has such a loop, and proves that the solver never
+  finishes it.
 
 **What is proved.** Each relation agrees with its function. Whether a map is a certificate
 does not depend on the order of the arrivals (`stable_reordered`). Where arrivals settle, in
@@ -56,7 +58,8 @@ The arrivals of a method settle where every type that a class or delegate is dec
 has the kind of an object reference, the test for verifier-assignable-to is right, and the open
 component settles (`steps_settle`). Each of the three parts asked of the component is needed
 (`settles_carry`), and the weaker condition on the program that the laws of the merge use is
-not enough (`noManagedBase_not_enough`). That following a method ends is not proved. The
+not enough (`noManagedBase_not_enough`). That following a method ends is not proved here:
+`Codicil/Method/Whole/Ends.lean` proves it under conditions. The
 examples have a method with a certificate that no order of the visits follows to an end with
 frames kept: every order that ends is stopped. So the two judgments are not one.
 

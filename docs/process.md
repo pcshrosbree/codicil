@@ -738,6 +738,26 @@ standard, and its header lists the seven choices that the joining makes; the mai
 not been asked to decide on them. The status table in the [README](../README.md) says
 what is proved of it and what is not claimed.
 
+The maintainer's decision on question W of `method-flow` waits, among other things, for
+an examination of whether following a method ends. The lead has begun it
+([`Codicil/Method/Follow/Ends.lean`](../Codicil/Method/Follow/Ends.lean),
+[`Codicil/Method/Whole/Ends.lean`](../Codicil/Method/Whole/Ends.lean)). The lead set the
+argument and the statements, and an assistant, an AI model that the lead directed, wrote
+the definitions in their final form, the proofs and the examples. One statement of the
+lead's was false as first written, about the ways of taking the next address for which
+the bound holds. The assistant proved that, and the statement was changed; some
+conditions also came out weaker than the lead had set them. No blind authors drafted these modules, and they read no passage of the
+standard. They prove that following ends under stated conditions, within a number of
+visits that can be computed beforehand. They do not yet show those conditions of the
+rules of the library, so nothing is proved of a method of real instructions.
+
+The tests that show that one type is not verifier-assignable-to another
+([`Codicil/Types/Decide/Apart.lean`](../Codicil/Types/Decide/Apart.lean) and the files
+beside it) were made in the same way, after the batch `relations-decide`: an assistant
+found them at the lead's direction and wrote the proofs and the examples to statements
+that the lead set, and the advisor reviewed the design before the combined procedure of
+that batch was changed to ask three of them. No blind authors drafted them.
+
 The command-line driver then gained its second kind of case, a whole method (above,
 under *A command-line driver*): an assistant, an AI model that the lead directed, wrote
 it to the lead's design.

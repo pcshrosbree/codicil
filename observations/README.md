@@ -154,6 +154,14 @@ instructions the project now has a rule.
   - F-260 to F-264, F-267, F-274 and F-289: requests are still to be written. The readings of each
     differ only in the kind of rejection.
   - F-265, F-266, F-270, F-272, F-273, F-275 to F-288 and F-290: requests are still to be written.
+- **The findings on a whole method,** F-305 to F-340. F-305 to F-328 are those of the judgment on
+  the flow of control and the evaluation stack
+  ([`docs/differences/method-flow.md`](../docs/differences/method-flow.md), questions T to X), and
+  F-329 to F-340 those of what is kept along the paths of a method about `this`
+  ([`docs/differences/method-marks.md`](../docs/differences/method-marks.md), questions Y, Z and
+  AA). No request is written for any of them. The maintainer's decisions on those questions wait
+  for their cases to be observed, so requests for them will be needed. By a decision of the
+  maintainer, further requests wait until requests OR-001 to OR-041 have been observed.
 - **Other readings added to findings that have a request.** F-013 now has five other readings. Case A
   of OR-008 separates two of them from the working choice: the literal reading of "subclass", which
   that request sets out, and the reading by which the first sentence on verifiability governs, which

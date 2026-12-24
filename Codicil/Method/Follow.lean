@@ -51,7 +51,8 @@ visits change no answer other than "out of fuel"; what the solver keeps is stabl
 arrivals settle (`Settles`), and the solver that ends with `check` needs no such condition;
 and where arrivals are monotone (`Monotone`) the solver is not stopped on a method for which
 some stable map exists, and keeps frames below that map. Neither condition is claimed of the
-standard here.
+standard here. Neither makes following end: `Codicil/Method/Follow/Ends.lean` has the condition
+under which it does.
 -/
 
 namespace Codicil.Method

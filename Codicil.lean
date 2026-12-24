@@ -9,6 +9,8 @@ import Codicil.Method.Frame
 import Codicil.Method.Tracked
 import Codicil.Method.Follow
 import Codicil.Method.Follow.Examples
+import Codicil.Method.Follow.Ends
+import Codicil.Method.Follow.Ends.Examples
 import Codicil.Unowned
 import Codicil.Tables.Numeric
 import Codicil.Tables.Objects
@@ -125,9 +127,12 @@ import Codicil.Method.Flow
 import Codicil.Method.Flow.Examples
 import Codicil.Method.Whole
 import Codicil.Method.Whole.Examples
+import Codicil.Method.Whole.Ends
+import Codicil.Method.Whole.Ends.Examples
 import Codicil.Method.Marks.Findings
 import Codicil.Method.Marks
 import Codicil.Method.Marks.Laws
+import Codicil.Method.Marks.Ends
 import Codicil.Method.Marks.Examples
 import Codicil.Method.Joined
 import Codicil.Method.Joined.Examples

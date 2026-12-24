@@ -454,7 +454,21 @@ stands until the cases have been observed, the judgment has been joined to the r
 the instructions, and it has been examined whether following a method ends. The judgment
 has since been joined to the rules
 ([`Codicil/Method/Joined.lean`](../../Codicil/Method/Joined.lean)); the cases have not
-been observed, and whether following a method ends has not been examined. F-328
+been observed. Whether following a method ends has been examined in part
+([`Codicil/Method/Follow/Ends.lean`](../../Codicil/Method/Follow/Ends.lean),
+[`Codicil/Method/Whole/Ends.lean`](../../Codicil/Method/Whole/Ends.lean)). It is proved to
+end, in every order of the visits and within a number of visits that can be computed
+beforehand, under four conditions: the test for verifier-assignable-to is right; no class
+or delegate is declared to extend a managed pointer; the types that the rules of the
+instructions give for the method lie in a finite list that has the base class of each of
+its types; and what is kept besides the stack has a bounded rank that every change raises,
+with rules that keep it in step with the stack.
+Under them `Accepted` is exactly "obeys the conditions that are asked at every
+instruction, and is stopped in no order", and every method is accepted or rejected. Two
+methods with made-up rules are proved never to be finished by the solver: one whose test
+is wrong, and one whose types lie in no finite list. **Not yet proved:** that the rules of this library
+give only types of a finite list for a method. Until it is, nothing is proved about
+whether following a method of real instructions ends. F-328
 records the failed law (that the order decides
 nothing) and option 1 as the working choice. No clause of the four trees cites it: the
 trees are put together in [`Codicil/Method/Whole.lean`](../../Codicil/Method/Whole.lean),
@@ -462,7 +476,8 @@ by definitions and not by clauses. That module states option 1 as `Accepted`: ev
 instruction obeys the conditions that are asked at every instruction, following ends in
 some order, and it is stopped in none. Where some order could go on without end,
 `Accepted` says nothing of that order, so it is not quite "succeeds in every order";
-that following a method always ends is not proved. The module also states option 3, as
+following does not end for every rule and test, as the two examples show, and that it
+ends for the rules of this library is not yet proved. The module also states option 3, as
 `Certified`, and proves how the two stand to each other.
 
 ### Question X. Two arrivals that the stack alone cannot tell apart (findings F-313 and F-318)
