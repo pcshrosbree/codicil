@@ -30,13 +30,15 @@ the conditions `Whole.Ending` and `Settles`.
 * `Whole.ObjectBases x.method.program`: every type that a class or delegate is declared to extend has the
   kind of an object reference.
 
-That the fuel does not run out needs only `NoPointerBase`, which follows from `ObjectBases`. That the
-checker finds no fault is proved from `ObjectBases` itself.
+Both are used with a right test throughout. That the fuel does not run out uses `NoPointerBase` of the
+program, which follows from `ObjectBases`. That the checker finds no fault uses `ObjectBases` itself,
+through `settles`.
 
 **What this does not say.**
 
-* The completeness is for the judgment `Accepted`: following is stopped in no order. That is the working
-  choice of finding F-328. Which judgment the standard asks for is question W of
+* The completeness is for the judgment `Accepted`: no operand names an address below 0, every instruction
+  obeys the conditions that read no frame, following ends in some order, and it is stopped in none. The
+  last part, which depends on the order, is the working choice of finding F-328. Which judgment the standard asks for is question W of
   `docs/differences/method-flow.md`. In particular, nothing here says that the solver finds every
   certificate: a method can have one and be stopped (`Codicil/Method/Whole/Examples.lean`).
 * The converse of `solve_accepts` fails. The solver follows one order. It can keep frames where another
@@ -153,8 +155,9 @@ theorem solve_answers (hn : bound x < fuel) :
     · exact .inr (.inr (.inl ⟨st, rfl⟩))
     · exact .inr (.inr (.inr ⟨k, rfl⟩))
 
-/-- **The solver is complete for the accepted methods.** With a right test, and more fuel than the bound,
-the solver ends on an accepted method with frames kept, and they are a certificate. -/
+/-- **The solver is complete for the accepted methods.** With a right test, bases of the kind of an object
+reference (`ObjectBases`), and more fuel than the bound, the solver ends on an accepted method with frames
+kept, and they are a certificate. -/
 theorem accepted_solved (a : Accepted x) (hn : bound x < fuel) :
     ∃ k, solve x fuel = .ok (.checked (.kept k)) ∧ Certified x k := by
   obtain ⟨k, e, _⟩ :=

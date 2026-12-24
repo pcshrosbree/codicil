@@ -477,8 +477,8 @@ to extend a managed pointer of either kind, a controlled-mutability one included
 more than the condition above. A method of twenty real instructions with a wrong test is
 proved never to be finished by the solver. Under the two conditions a method is accepted,
 or rejected, or stopped only at judgments on types that the procedure does not settle.
-With more fuel than that number of visits, and where every type that a class or delegate is
-declared to extend is of the kind of an object reference, the solver ends on every accepted
+With a right test, more fuel than that number of visits, and where every type that a class or
+delegate is declared to extend is of the kind of an object reference, the solver ends on every accepted
 method with frames kept, and they are a certificate
 ([`Codicil/Method/Joined/Complete.lean`](../../Codicil/Method/Joined/Complete.lean)). The
 converse fails, and its example bears on this question: a method of ten real instructions,

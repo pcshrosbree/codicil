@@ -743,8 +743,9 @@ an examination of whether following a method ends. The lead has made it
 ([`Codicil/Method/Follow/Ends.lean`](../Codicil/Method/Follow/Ends.lean),
 [`Codicil/Method/Whole/Ends.lean`](../Codicil/Method/Whole/Ends.lean),
 [`Codicil/Method/Joined/Ends.lean`](../Codicil/Method/Joined/Ends.lean)), and
-has stated what follows for the solver: with enough fuel it finds a certificate of every
-accepted method
+has stated what follows for the solver: with a test that is right for every two types,
+bases of the kind of an object reference, and more fuel than the bound on the visits, it
+finds a certificate of every accepted method
 ([`Codicil/Method/Joined/Complete.lean`](../Codicil/Method/Joined/Complete.lean)). The lead set the
 argument and the statements, and an assistant, an AI model that the lead directed, wrote
 the definitions in their final form, the proofs and the examples. One statement of the
