@@ -8,8 +8,8 @@ what `callvirt` asks and `call` does not, `constrained.` included: the prefix is
 its conditions are clauses of this rule.
 
 **The method** takes a `this` pointer. It need not be virtual, with `constrained.` or without it (finding
-F-019). There is no condition about
-value types (finding F-018), and none about constructors (finding F-281). The `this` pointer is never an
+F-019). No condition forbids a method that a value type declares (finding F-018), and none is
+about constructors (finding F-281). The `this` pointer is never an
 uninitialized `this` (finding F-279).
 
 **After `constrained.`** the value in the place of `this`, ptr, is a managed pointer to the type that the

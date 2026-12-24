@@ -217,7 +217,10 @@ def FindingId.info : FindingId → Finding
               ptr stays a managed pointer to thisType. For a method that the token names by \
               System.Object or by an interface, that pointer is not verifier-assignable-to the \
               class of the method, and the call is rejected; the working choice accepts it. \
-              For a generic parameter the reading names no one case of the transformation."
+              For a generic parameter the reading names no one case of the transformation. The \
+              reading also accepts something that the working choice rejects: a method that \
+              thisType implements whose signature gives an explicit this of the type of ptr, \
+              since ptr is then compared with that type as it stands."
             effect := .rejectsMore } ] }
   | .abstractCall =>
     { number := 17
@@ -285,9 +288,10 @@ def FindingId.info : FindingId → Finding
         constrained. is finding F-013. Its working choice, in the clause callvirt.subclass, accepts \
         both constrained. S callvirt S::ToString() and constrained. S callvirt S::NonVirtual(), \
         for a value type S."
-      workingChoice := "The rule for callvirt has no condition about value types. It accepts \
+      workingChoice := "The rule for callvirt does not forbid a method that a value type \
+        declares, with constrained. or without it. Without the prefix it accepts \
         a call whose obj is verifier-assignable-to the type of the this pointer that the method's \
-        signature gives. What that type is for a method of a value type is finding F-268: a \
+        signature gives; what is compared after constrained. is finding F-013. What that type is for a method of a value type is finding F-268: a \
         managed pointer to the value type, under its working choice. What the body of such a method \
         is coded to expect is a separate matter. §II.13.3 says that it is a managed pointer to the \
         unboxed value type, and that the CLI converts a boxed value type to such a pointer when it \
@@ -314,7 +318,9 @@ def FindingId.info : FindingId → Finding
         , { reading := "Author 2's: obj is always an object reference, whatever the signature gives \
               for this, an explicit type included. A method of a value type is called with the boxed \
               value, and a callvirt with a managed pointer as obj is invalid. This reading also \
-              accepts the boxed value, which the working choice rejects."
+              accepts the boxed value, which the working choice rejects. It does not say what it \
+              asks after constrained., where the prefix leaves a managed pointer for a method that \
+              the value type implements."
             effect := .rejectsMore } ] }
   | .virtualAncestor =>
     { number := 19
@@ -351,7 +357,8 @@ def FindingId.info : FindingId → Finding
       workingChoice := "§III.4.2 is followed: the method need not be virtual, with constrained. or \
         without it. Whether the \
         method belongs to a type that the first argument's type derives from or implements \
-        is left to the condition on the type of obj."
+        is left to the condition on the type of obj, and after constrained. to the comparison \
+        of finding F-013."
       alternatives :=
         [ { reading := "§I.12.4.1.3 governs: the method must be a virtual method of a class \
               that is a direct ancestor of the class of obj. A callvirt on a method that is not \

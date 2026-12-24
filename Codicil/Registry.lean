@@ -1166,7 +1166,8 @@ def openPoints : List (String × List String) :=
          That the condition does not bind a managed pointer to a value type is finding F-269." ])
   , ("callvirt", callOpenPoints ++
       [ "Partition II says that callvirt shall not be used with unboxed value types. The \
-         rule has no condition about value types, with constrained. or without it. Finding F-018."
+         rule does not forbid a method that a value type declares, with constrained. or without \
+         it; what is compared after constrained. is finding F-013. Finding F-018."
       , "§I.12.4.1.3 says that the method token shall refer to a virtual method on a class \
          that is a direct ancestor of the class of the first argument. The rule does not \
          require the method to be virtual. Nor does it after constrained., where §III.2.1 speaks \
