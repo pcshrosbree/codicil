@@ -8777,7 +8777,8 @@ structure Field where
   initOnly : Bool
   /-- It holds an object reference, and another field overlaps it. -/
   overlappedObjectRef : Bool
-  /-- It is accessible from the method that holds the instruction (§I.8.5.3). -/
+  /-- It is accessible from the method that holds the instruction (§I.8.5.3). For family access
+  the additional requirement of §I.8.5.3.2 on the item it is reached through is not included. -/
   accessible : Bool
   /-- Every field that overlaps it is accessible from that method. -/
   overlapsAccessible : Bool

@@ -2027,7 +2027,7 @@ Is ldflda on an uninitialized this among the exceptions that §III.1.8.1.4 makes
 
 Is the access of a field that is not accessible unverifiable, or does it only throw? The Verifiability paragraphs of ldflda and stfld say when a field is accessible: "A field is accessible only if every field that overlaps it is also accessible." That of ldsfld does not speak of access. The Exceptions paragraph of each of the three has a FieldAccessException for a field that is not. §I.8.8 says what a type-safe implementation accesses, and that verification is the check that code is type-safe. Both authors raised this. They answered alike on ldflda and stfld, and differently on ldsfld.
 
-**Working choice.** Unverifiable, for all three instructions, by §I.8.8. What makes a field accessible (§I.8.5.3) is input. The exception is for code that is run without having been verified.
+**Working choice.** Unverifiable, for all three instructions, by §I.8.8. What makes a field accessible (§I.8.5.3) is input. The exception is for code that is run without having been verified. For family access §I.8.5.3.2 asks more of verifiable code, about the item through which the field is reached: "the reference shall be made through an item whose exact type supports the exact type of the referent". That depends on the type of the obj on the stack, which ldflda and stfld take and ldsfld does not. It is not part of the input, and no rule tests it; finding F-287 says the same of the calls.
 
 **Other readings.**
 

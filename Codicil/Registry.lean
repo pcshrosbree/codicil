@@ -1007,6 +1007,14 @@ def boxedParameterPoint : String :=
     ldflda. The note of §II.9.11 supposes that such an access is possible once the value is boxed. \
     Finding F-152."
 
+/-- The open point on family access, for the instructions that reach a field through an item of the
+stack. -/
+def familyAccessPoint : String :=
+  "Whether the field is accessible is read as one fact about the field. For family access, \
+    §I.8.5.3.2 adds a requirement for verifiable code on the item the field is reached through. \
+    The input does not include it, and the rule does not state it. No judgment of the library \
+    states it. Finding F-155; finding F-287 says the same of the calls."
+
 /-- The open point on the uninitialized `this`, for the branches and other transfers of control that
 take the mark. -/
 def uninitThisOpenPoint : String :=
@@ -1181,10 +1189,11 @@ def openPoints : List (String × List String) :=
   , ("box", [objectMarkPoint "F-140"])
   , ("initobj", [widthPoint "F-144"])
   , ("isinst", [objectMarkPoint "F-140"])
-  , ("ldflda", [objectMarkPoint "F-154", boxedParameterPoint])
+  , ("ldflda", [objectMarkPoint "F-154", boxedParameterPoint, familyAccessPoint])
   , ("stfld",
       [ objectMarkPoint "F-159"
       , boxedParameterPoint
+      , familyAccessPoint
       , "Whether a store to an init-only field outside the initializer is invalid, unverifiable or \
          accepted is not settled (finding F-161). The rule makes it invalid for a static and for an \
          instance field. A write to such a field through its address is not tested."

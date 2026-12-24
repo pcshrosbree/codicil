@@ -78,7 +78,10 @@ def Clause.info : Clause → ClauseInfo Cited
       sources :=
         .text (std .III [4, 28] "Verifiability, sentence 4 (\"A field is accessible only if every field that overlaps it is also accessible.\")")
           :: accessSources
-      leftOut := some "What makes a field accessible (§I.8.5.3) is input." }
+      leftOut := some "What makes a field accessible (§I.8.5.3) is input. For family access \
+        §I.8.5.3.2 asks more of verifiable code: \"the reference shall be made through an item whose \
+        exact type supports the exact type of the referent\". That is not part of the input, and \
+        is not tested. No judgment of the library states it." }
   | .stack =>
     { kind := requires invalid
       text := "the stack holds at least two items, obj and above it value"

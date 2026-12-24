@@ -506,7 +506,11 @@ def FindingId.info : FindingId → Finding
         this. They answered alike on ldflda and stfld, and differently on ldsfld."
       workingChoice := "Unverifiable, for all three instructions, by §I.8.8. What makes a field \
         accessible (§I.8.5.3) is input. The exception is for code that is run without having been \
-        verified."
+        verified. For family access §I.8.5.3.2 asks more of verifiable code, about the item \
+        through which the field is reached: \"the reference shall be made through an item \
+        whose exact type supports the exact type of the referent\". That depends on the type of \
+        the obj on the stack, which ldflda and stfld take and ldsfld does not. It is not part of \
+        the input, and no rule tests it; finding F-287 says the same of the calls."
       alternatives :=
         [ { reading := "Author 1's: verification tests access where the Verifiability paragraph \
               speaks of it. ldsfld of a private field of another class is then accepted, and \
@@ -1318,7 +1322,8 @@ structure Field where
   initOnly : Bool
   /-- It holds an object reference, and another field overlaps it. -/
   overlappedObjectRef : Bool
-  /-- It is accessible from the method that holds the instruction (§I.8.5.3). -/
+  /-- It is accessible from the method that holds the instruction (§I.8.5.3). For family access
+  the additional requirement of §I.8.5.3.2 on the item it is reached through is not included. -/
   accessible : Bool
   /-- Every field that overlaps it is accessible from that method. -/
   overlapsAccessible : Bool
