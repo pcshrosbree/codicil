@@ -10,7 +10,8 @@ Methods for `Codicil/Method/Joined/Ends.lean`, with the instructions, the rules 
 read.
 
 * `usual`, a constructor: the list of its types and the bound, evaluated, and the number of visits that
-  its solver takes. The same for a method with a protected block, and for one with `ldind.ref`.
+  its solver takes. The same for a method with a protected block. For one with `ldind.ref`: the list,
+  and that its solver ends well inside the bound.
 * The same constructor with a right test in place of the list that the examples use: then every theorem of
   `Joined/Ends.lean` applies to it.
 * `unsettled`, with a right test: it is neither accepted nor rejected, so that the third case of
@@ -22,7 +23,7 @@ read.
   `NoPointerBase`. The solver ends on this method all the same: the example shows that the proof does not
   go through, and not that following can go on for ever.
 
-**A right test is not one that can be run.** `rightTest` answers by classical logic whether the relation
+**The right test of these examples cannot be run.** `rightTest` answers by classical logic whether the relation
 holds. No test in the library that can be run is proved to be right for every two types. The
 command-line driver uses the procedure that decides the relations, which is proved sound where it answers,
 and does not always answer. So the theorems of `Joined/Ends.lean` are about a right test, and nothing here

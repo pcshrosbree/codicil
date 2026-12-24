@@ -33,8 +33,9 @@ So with the conditions below:
 * `solve_not_outOfFuel`: the solver with more fuel than `bound x` never answers that the fuel ran out.
 * `accepted_iff`: a method is accepted exactly when no operand names an address below 0, every
   instruction obeys the conditions that read no frame, and following is stopped in no order.
-* `accepted_or_rejected`: a method is accepted, or rejected, or every stop of it is for a judgment on types
-  that the procedure does not settle. The third case is real
+* `accepted_or_rejected`: a method is accepted, or rejected, or neither. In the third case it passes the
+  two checks that read no frame, it is stopped, and every stop of it is for a judgment on types that the
+  procedure does not settle (`neither_iff`). The third case is real
   (`Codicil/Method/Joined/Ends/Examples.lean`).
 
 **The conditions.**
@@ -649,17 +650,19 @@ theorem neither_iff : ¬ Accepted x ∧ ¬ Rejected x ↔
     · rw [hu st hs] at e
       cases e
 
-/-- **Every method is accepted, or rejected, or stopped only for judgments that are not settled.** It is
+/-- **Every method is accepted, or rejected, or neither:** the third case is a method that passes the
+two checks which read no frame, and that is stopped, and for judgments that are not settled only. It is
 never both of the first two (`not_accepted_and_rejected`), and by `neither_iff` never the third with one
-of them. -/
+of them. The two checks belong to the third case: a method that is stopped only for such judgments is
+still rejected where an operand names an address below 0. -/
 theorem accepted_or_rejected : Accepted x ∨ Rejected x ∨
-    ((∃ st, Whole.Stopped (setting x) st) ∧
+    (belowZero x = [] ∧ Whole.Lexical (given x) ∧ (∃ st, Whole.Stopped (setting x) st) ∧
       ∀ st, Whole.Stopped (setting x) st → unsettled st = true) := by
   by_cases ha : Accepted x
   · exact .inl ha
   · by_cases hr : Rejected x
     · exact .inr (.inl hr)
-    · exact .inr (.inr ((neither_iff ht hp).1 ⟨ha, hr⟩).2.2)
+    · exact .inr (.inr ((neither_iff ht hp).1 ⟨ha, hr⟩))
 
 end Results
 

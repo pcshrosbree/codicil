@@ -459,7 +459,8 @@ been observed. Whether following a method ends has been examined
 [`Codicil/Method/Whole/Ends.lean`](../../Codicil/Method/Whole/Ends.lean)). It is proved to
 end, in every order of the visits and within a number of visits that can be computed
 beforehand, under four conditions: the test for verifier-assignable-to is right; no class
-or delegate is declared to extend a managed pointer; the types that the rules of the
+or delegate is declared to extend a managed pointer (a controlled-mutability pointer does
+not count as one for this condition); the types that the rules of the
 instructions give for the method, and those with which its filters and handlers are
 entered, lie in a finite list that has the base class of each of its types; and what is kept besides the stack has a bounded rank that every change raises,
 with rules that keep it in step with the stack.
@@ -472,7 +473,8 @@ no rule of the first slice builds a larger type out of one on the stack. So foll
 method of real instructions ends, in every order and within a number of visits that is
 computed from what is given of the method, under two conditions: the test for
 verifier-assignable-to is right for every two types, and no class or delegate is declared
-to extend a managed pointer. A method of twenty real instructions with a wrong test is
+to extend a managed pointer of either kind, a controlled-mutability one included, which is
+more than the condition above. A method of twenty real instructions with a wrong test is
 proved never to be finished by the solver. Under the two conditions a method is accepted,
 or rejected, or stopped only at judgments on types that the procedure does not settle.
 **Not proved:** anything for a test that is only sound where it answers, as the test of

@@ -685,12 +685,14 @@ is 1.
 ### The visits
 
 A *visit* is one look at an instruction with the frame that is kept for it. An instruction whose frame
-changes is visited again. The number of visits is bounded, by `--visits N`. The default is 100 for
-each address of `code.starts`, and at least 100. 0 is allowed. Running out is an answer of its own.
+changes is put down for another visit. The number of visits is bounded, by `--visits N`. The default is
+100 for each address of `code.starts`, and at least 100. 0 is allowed. Running out gives the answer
+`not finished`, with `"visits"` as its `why`.
 
 The library proves that following a method ends, within a number of visits that it computes from the
-method, where the test for the merge is right for every two types and no class is declared to extend a
-managed pointer ([`Codicil/Method/Joined/Ends.lean`](../Codicil/Method/Joined/Ends.lean)). That is no
+method, where the test for the merge is right for every two types and no class or delegate is declared
+to extend a managed pointer of either kind
+([`Codicil/Method/Joined/Ends.lean`](../Codicil/Method/Joined/Ends.lean)). That is no
 promise about a run of the driver. The driver's test is proved sound where it answers, and is not
 proved right for every two types. The driver does not compute that number, and does not check the
 condition on the program. So `--visits` remains a bound that a run can reach.

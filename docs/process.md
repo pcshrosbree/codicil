@@ -751,7 +751,8 @@ conditions also came out weaker than the lead had set them. No blind authors dra
 standard. They prove that following ends under stated conditions, within a number of
 visits that can be computed beforehand. The third module shows those conditions of the
 rules of the library, where the test for verifier-assignable-to is right for every two
-types and no class is declared to extend a managed pointer. There the assistant found
+types and no class or delegate is declared to extend a managed pointer of either kind.
+There the assistant found
 that the condition on the program which the lead had named was not enough, and that a
 method can be neither accepted nor rejected, and proved an example of each. No test that
 can be run is proved right for every two types, so nothing is proved of a run of the
