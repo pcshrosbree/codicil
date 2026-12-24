@@ -540,9 +540,10 @@ Before each push:
   ([`ALLOWED.md`](../ALLOWED.md));
 - the pages under [`docs/generated/`](generated/README.md) are regenerated, and what is
   committed must be exactly what the source generates;
+- the driver's tests pass (`scripts/check_tests.sh`);
 - the advisor reviews the final state of what is to be pushed.
 
-The first three also run in the repository's CI workflow, on every push to `main` and
+The first four also run in the repository's CI workflow, on every push to `main` and
 on every pull request. The workflow fails
 if any of them fails.
 
@@ -613,8 +614,8 @@ and the clauses that failed. [`driver.md`](driver.md) gives the format. The driv
 identifiers as the generated data file (section 6). It is tooling, outside the
 specification library, and it adds no judgment of its own. It is tested, not proved:
 `scripts/check_tests.sh` compares its answers on the cases of
-[`tests/check/`](../tests/check/cases.txt) with those expected. The CI workflow does not run
-that script yet. For a case that is a whole method the driver builds the input of the
+[`tests/check/`](../tests/check/cases.txt) with those expected. The CI workflow runs
+that script. For a case that is a whole method the driver builds the input of the
 module that follows a method of real instructions, runs the library's solver on it in one
 order of the visits, and prints what it gave: a certificate, a rejection, or no verdict.
 It makes two parts of that input itself. One is the measure along the base classes that

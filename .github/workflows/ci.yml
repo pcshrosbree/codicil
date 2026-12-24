@@ -61,3 +61,8 @@ jobs:
 
       - name: Brand assets match their manifest
         run: python3 scripts/check_manifest.py assets
+
+      # The driver is tested, not proved. This step compares its answers on the cases of
+      # tests/check/ with the answers expected.
+      - name: Driver tests
+        run: scripts/check_tests.sh
