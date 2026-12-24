@@ -169,8 +169,10 @@ the two are not related.
   is not said.
 
 Each of the two answers what `verifier` answers, or `doesNotHold` where `verifier`
-answers otherwise (`verifierApart_or`, `verifierMore_or`). For a program that meets the
-conditions, that can only be where `verifier` answers `undecided`. Neither is complete.
+answers otherwise (`verifierApart_or`, `verifierMore_or`). For `verifierApart`, and for
+`verifierMore` on a program that meets the conditions, that can only be where `verifier`
+answers `undecided`. On a program that does not meet them, `verifierMore` can answer
+`doesNotHold` for a judgment that holds, and that `verifier` finds. Neither is complete.
 [`Codicil/Types/Decide/Apart/Examples.lean`](../../Codicil/Types/Decide/Apart/Examples.lean)
 has pairs that both leave `undecided`: two instances of an interface with a covariant
 parameter, and an array with an interface.

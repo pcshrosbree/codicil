@@ -66,7 +66,8 @@ structure Rows (p : Program) : Prop where
 
 /-! ### The tests are false without them
 
-In each program below one row breaks one condition, and the relation that the test would refute holds. -/
+Each program below breaks the condition that its theorem names, and the relation that the test would
+refute holds there. -/
 
 namespace Needed
 

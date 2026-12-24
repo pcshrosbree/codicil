@@ -3,15 +3,15 @@ import Codicil.Types.Decide.Apart.Closure
 import Codicil.Types.Decide.Apart.Rows
 
 /-!
-# Two procedures for verifier-assignable-to that say "no" more often
+# Two procedures for verifier-assignable-to that answer `doesNotHold` more often
 
 `verifier` (`Codicil/Types/Decide.lean`) answers whether one type is verifier-assignable-to another. It
 finds many of the pairs that are related. Of those that are not it leaves many `undecided`, because its
-one way to say "no" for this relation looks one step from the first type and at named types only. The two
+one way to answer `doesNotHold` for this relation looks one step from the first type and at named types only. The two
 procedures here ask the tests of `Codicil/Types/Decide/Apart/Closure.lean` and
 `Codicil/Types/Decide/Apart/Rows.lean` as well:
 
-| | Tests | What its "no" needs |
+| | Tests | What its `doesNotHold` needs |
 |---|---|---|
 | `verifierApart` | `inert_not`, `list_not`, `pointer_not` | nothing |
 | `verifierMore` | those, and `chain_not`, `null_not`, `array_iff` | `Apart.Rows` of the program |
@@ -19,13 +19,16 @@ procedures here ask the tests of `Codicil/Types/Decide/Apart/Closure.lean` and
 Both take the steps of `decide` in their order, with the tests in the middle: the search from the goal;
 where that does not know, the tests; and where no test refutes, the search of a universe. The tests come
 before the search of a universe because they cost much less. For a program that meets the conditions the
-order changes no "yes" into a "no", since each step is proved right.
+order changes no `holds` into a `doesNotHold`, since each step is proved right.
 
-Each answers what `verifier` answers, or "no" where `verifier` does not know
-(`verifierApart_or`, `verifierMore_or`). So neither finds a pair that is related and that `verifier`
-leaves `undecided`.
+Each answers what `verifier` answers, or `doesNotHold` (`verifierApart_or`, `verifierMore_or`). So
+neither finds a pair that is related and that `verifier` leaves `undecided`. Where `verifier` and one of
+the two differ and the answer `doesNotHold` of that one is proved right, `verifier` answers `undecided`:
+so it is for `verifierApart` always, and for `verifierMore` on a program that meets `Apart.Rows`. On a
+program that does not meet them, `verifierMore` can answer `doesNotHold` where `verifier` answers
+`holds`, and is then wrong; `Codicil/Types/Decide/Apart/Examples.lean` ends with such a program.
 
-**`undecided` is not "no"** here either. `Codicil/Types/Decide/Apart/Examples.lean` has pairs that both
+**`undecided` is not `doesNotHold`** here either. `Codicil/Types/Decide/Apart/Examples.lean` has pairs that both
 leave `undecided`: two instances of an interface with variance, and an array with an interface.
 -/
 
@@ -134,7 +137,7 @@ def verifierWith (test : Ty → Ty → Bool) (p : Program) (fuel : Nat) (q r : T
 
 variable {test : Ty → Ty → Bool} {fuel : Nat} {q r : Ty}
 
-/-- With any test it is `verifier`, or its answer is "no". -/
+/-- With any test it is `verifier`, or its answer is `doesNotHold`. -/
 theorem verifierWith_or :
     verifierWith test p fuel q r = verifier p fuel q r ∨ verifierWith test p fuel q r = .doesNotHold := by
   unfold verifierWith verifier verifierIn decide
@@ -152,7 +155,7 @@ theorem verifierWith_holds (h : verifierWith test p fuel q r = .holds) : Verifie
   · exact verifier_holds (e.symm.trans h)
   · rw [e] at h; cases h
 
-/-- Its "no" is right where the test is. -/
+/-- Its answer `doesNotHold` is right where the test is. -/
 theorem verifierWith_doesNotHold (ht : ∀ {t u}, test t u = true → ¬ Holds p .working (.ver t u))
     (h : verifierWith test p fuel q r = .doesNotHold) : ¬ Verifier p q r := by
   unfold verifierWith at h
@@ -179,8 +182,9 @@ three tests that need nothing of the program. -/
 def verifierApart (p : Program) (fuel : Nat) (q r : Ty) : Outcome :=
   Apart.verifierWith (Apart.refutes p fuel) p fuel q r
 
-/-- The same with all six tests. **Its "no" is right only for a program that meets `Apart.Rows`**
-(`verifierMore_doesNotHold`): the function cannot see whether the program does. -/
+/-- The same with all six tests. **Its answer `doesNotHold` is proved right for a program that meets `Apart.Rows`**
+(`verifierMore_doesNotHold`), and can be wrong for another: the function cannot see whether the program
+does. -/
 def verifierMore (p : Program) (fuel : Nat) (q r : Ty) : Outcome :=
   Apart.verifierWith (Apart.refutesMore p fuel) p fuel q r
 
@@ -195,7 +199,7 @@ theorem verifierApart_holds (h : verifierApart p fuel q r = .holds) : Verifier p
 theorem verifierApart_doesNotHold (h : verifierApart p fuel q r = .doesNotHold) : ¬ Verifier p q r :=
   Apart.verifierWith_doesNotHold Apart.refutes_sound h
 
-/-- It answers what `verifier` answers, or "no". -/
+/-- It answers what `verifier` answers, or `doesNotHold`. -/
 theorem verifierApart_or :
     verifierApart p fuel q r = verifier p fuel q r ∨ verifierApart p fuel q r = .doesNotHold :=
   Apart.verifierWith_or
@@ -209,7 +213,7 @@ theorem verifierMore_doesNotHold (hr : Apart.Rows p) (h : verifierMore p fuel q 
     ¬ Verifier p q r :=
   Apart.verifierWith_doesNotHold (Apart.refutesMore_sound hr) h
 
-/-- It answers what `verifier` answers, or "no". -/
+/-- It answers what `verifier` answers, or `doesNotHold`. -/
 theorem verifierMore_or :
     verifierMore p fuel q r = verifier p fuel q r ∨ verifierMore p fuel q r = .doesNotHold :=
   Apart.verifierWith_or

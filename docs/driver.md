@@ -628,21 +628,31 @@ two stacks of different depths, since the merge is computed there too. The check
 at the end, asks in the same way. A comparison that is not settled there is a fault with a `judgment`,
 and the answer is `not finished`.
 
-What is settled, and what is not:
+Examples of what is shown and what is not. The direction matters: each line is about whether the first
+type is assignable to the second.
 
-- Both procedures settle an int32 with an int64, two managed pointers, and a class with the null type or
-  with another class, where no class of the pair extends or implements, directly or through others, an
-  interface or a delegate with a covariant or contravariant parameter.
-- Only the stronger one settles such a class with another class or with the null type, an array with a
-  class, two arrays whose
-  element types are settled, and whether the null type is assignable to a type that is not a reference
-  type.
-- Neither settles, where the one is not assignable to the other: two instances of an interface with a
-  covariant parameter, an array with an interface, or a boxed generic parameter that is constrained to
-  an unmanaged pointer type with a type that is no array.
+- Both procedures show that an int32 is not assignable to an int64, and that a managed pointer to an
+  int32 is not assignable to a managed pointer to an int64. Both show that a class is not assignable to
+  the null type, or to a class that its rows do not lead to. For that, the types that the rows of
+  `extendsAt` and `implementsAt` lead to from the class must be finitely many, all of them classes, value
+  types, interfaces or delegates; the fuel must reach them all; and no interface or delegate among them
+  may have a covariant or contravariant parameter.
+- Only the stronger one shows these, in the program of the checked examples
+  ([`Codicil/Types/Decide/Apart/Examples.lean`](../Codicil/Types/Decide/Apart/Examples.lean)): that a
+  class which implements an interface with a covariant parameter is not assignable to the null type, to
+  a class that is not among its base classes, or to an array; that an array is not assignable to the
+  null type, or to a class other than System.Array and its base classes; that an array is not assignable to an array of another shape, or to one
+  of its own shape where its element type is shown not to be compatible with the other's; and that the
+  null type is not assignable to an int32, a managed pointer or a boxed type.
+- Neither shows that an instance of an interface with a covariant parameter is not assignable to another
+  instance of it, where the arguments are not compatible; that a class which implements such an
+  interface is not assignable to an interface that it does not implement; that an array is not
+  assignable to an interface; or that a boxed generic parameter which is constrained to an unmanaged
+  pointer type is not assignable to a type that is no array.
 
-These are examples and not a full list. For the last three no fuel helps. Whether a method is
-`undecided` can depend on which path reaches the meeting first.
+These are examples and not a full list. More fuel does not help with the pairs of the last line: the
+tests do not apply to them, and the search of a universe never answers "no" for this relation. Whether a
+method is `undecided` can depend on which path reaches the meeting first.
 
 The rules of the instructions do not ask these two procedures. They ask the one of section 10, so that
 storing an int32 in an int64 local variable stays `undecided` in a whole method too.

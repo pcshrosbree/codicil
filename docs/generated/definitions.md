@@ -3447,13 +3447,14 @@ theorem verifierApart_holds (h : verifierApart p fuel q r = .holds) : Verifier p
 theorem verifierApart_doesNotHold (h : verifierApart p fuel q r = .doesNotHold) : ¬ Verifier p q r
   -- proved in the file
 
-/-- It answers what `verifier` answers, or "no". -/
+/-- It answers what `verifier` answers, or `doesNotHold`. -/
 theorem verifierApart_or :
     verifierApart p fuel q r = verifier p fuel q r ∨ verifierApart p fuel q r = .doesNotHold
   -- proved in the file
 
-/-- The same with all six tests. **Its "no" is right only for a program that meets `Apart.Rows`**
-(`verifierMore_doesNotHold`): the function cannot see whether the program does. -/
+/-- The same with all six tests. **Its answer `doesNotHold` is proved right for a program that meets `Apart.Rows`**
+(`verifierMore_doesNotHold`), and can be wrong for another: the function cannot see whether the program
+does. -/
 def verifierMore (p : Program) (fuel : Nat) (q r : Ty) : Outcome :=
   Apart.verifierWith (Apart.refutesMore p fuel) p fuel q r
 
@@ -3466,7 +3467,7 @@ theorem verifierMore_doesNotHold (hr : Apart.Rows p) (h : verifierMore p fuel q 
     ¬ Verifier p q r
   -- proved in the file
 
-/-- It answers what `verifier` answers, or "no". -/
+/-- It answers what `verifier` answers, or `doesNotHold`. -/
 theorem verifierMore_or :
     verifierMore p fuel q r = verifier p fuel q r ∨ verifierMore p fuel q r = .doesNotHold
   -- proved in the file
@@ -3578,11 +3579,12 @@ def inert : Ty → Bool
   | .array .. | .method .. | .boxed _ | .null | .byref _ | .controlled _ => false
   | _ => true
 
-/-- **A type of a closed list is related only to types of the list.** So a class is not
-verifier-assignable-to the null type, or to a class that is not among its base classes, where neither it
-nor what it extends and implements is an interface or delegate type with variance. It needs nothing of the
-program, and holds under every reading: the condition is on the list, which is finite, and can be
-computed. -/
+/-- **A type of a closed list is related only to types of the list.** The list has, for each of its
+types, everything that the tables of the program give `above` it, and each of its types is `fixed`. So a
+class in such a list is not verifier-assignable-to the null type, which no such list has, or to a class
+that the list lacks. That a class is not among the base classes of another does not suffice: the tables
+may lead to it in another way, and then the list has it. It needs nothing of the program, and holds under
+every reading: the condition is on the list, which is finite, and can be computed. -/
 theorem list_not {L : List Ty} (hc : closedList p L = true) {t u : Ty} (ht : t ∈ L) (hu : u ∉ L) :
     ¬ Holds p rd (.ver t u)
   -- proved in the file

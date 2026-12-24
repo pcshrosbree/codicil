@@ -620,7 +620,7 @@ order of the visits, and prints what it gave: a certificate, a rejection, or no 
 It makes two parts of that input itself. One is the measure along the base classes that
 the library asks for, with a proof that it is one, which the audit checks. The other is
 the test for the merge, which is one of two procedures of the library for
-verifier-assignable-to. The stronger one says "no" rightly only for a program whose
+verifier-assignable-to. The "no" of the stronger one is proved right for a program whose
 tables meet stated conditions; the driver asks it where the rows of the case meet them,
 with a proof of that, which the audit checks too, and asks the other where they do not.
 Where the procedure does not settle a comparison that the merge needs as the method is

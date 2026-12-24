@@ -208,11 +208,12 @@ def above (p : Program) (t : Ty) : List Ty := nextTypes p t ++ boxedTargets p t
 def closedList (p : Program) (L : List Ty) : Bool :=
   L.all (fixed p) && L.all fun t => (above p t).all fun u => decide (u ∈ L)
 
-/-- **A type of a closed list is related only to types of the list.** So a class is not
-verifier-assignable-to the null type, or to a class that is not among its base classes, where neither it
-nor what it extends and implements is an interface or delegate type with variance. It needs nothing of the
-program, and holds under every reading: the condition is on the list, which is finite, and can be
-computed. -/
+/-- **A type of a closed list is related only to types of the list.** The list has, for each of its
+types, everything that the tables of the program give `above` it, and each of its types is `fixed`. So a
+class in such a list is not verifier-assignable-to the null type, which no such list has, or to a class
+that the list lacks. That a class is not among the base classes of another does not suffice: the tables
+may lead to it in another way, and then the list has it. It needs nothing of the program, and holds under
+every reading: the condition is on the list, which is finite, and can be computed. -/
 theorem list_not {L : List Ty} (hc : closedList p L = true) {t u : Ty} (ht : t ∈ L) (hu : u ∉ L) :
     ¬ Holds p rd (.ver t u) := by
   simp only [closedList, Bool.and_eq_true, List.all_eq_true, decide_eq_true_eq] at hc
