@@ -460,8 +460,8 @@ been observed. Whether following a method ends has been examined in part
 end, in every order of the visits and within a number of visits that can be computed
 beforehand, under four conditions: the test for verifier-assignable-to is right; no class
 or delegate is declared to extend a managed pointer; the types that the rules of the
-instructions give for the method lie in a finite list that has the base class of each of
-its types; and what is kept besides the stack has a bounded rank that every change raises,
+instructions give for the method, and those with which its filters and handlers are
+entered, lie in a finite list that has the base class of each of its types; and what is kept besides the stack has a bounded rank that every change raises,
 with rules that keep it in step with the stack.
 Under them `Accepted` is exactly "obeys the conditions that are asked at every
 instruction, and is stopped in no order", and every method is accepted or rejected. Two
