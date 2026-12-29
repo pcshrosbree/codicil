@@ -1,29 +1,31 @@
 # Observation requests
 
-> **TL;DR:** A request asks what named implementations do with one small piece of CIL.
+> **TL;DR:** A request asks what named implementations do with a few small pieces of CIL.
 > It is written from the project's reading of the sources alone. Each request is about
-> one *finding*, a place where the sources are silent, ambiguous or in conflict. It
-> gives the instruction sequences that separate the candidate readings, and the verdict
-> each reading gives. It says nothing about what any implementation does. Observations
-> are made by people other than those who write the rules, after the reading is
-> committed.
+> one *finding* or a few related ones. A finding is a place where the sources are silent,
+> ambiguous or in conflict. The request gives the smallest pieces of CIL that separate the
+> candidate readings, and the verdict each reading gives. It says nothing about what any
+> implementation does. Observations are made by people other than those who write the rules,
+> after the reading is committed.
 
 The [charter](../CHARTER.md), section 3, says how implementations are observed and why
 no rule rests on an implementation. This folder holds the requests.
 
 ## What a request holds
 
-- **The finding** it is about, and the commit at which the finding, its *working
-  choice* and its other readings were recorded. The working choice is the reading the
+- **The finding** it is about, or the findings, and the commit at which each finding, its
+  *working choice* and its other readings were recorded. The working choice is the reading the
   rules follow while the finding is open. The reading comes first: a request is written
   only for a finding that is already committed.
-- **The cases.** Each is the smallest instruction sequence on which the readings give
-  different verdicts, written in the assembly syntax of ECMA-335, Partition II, with
-  the instruction in question marked.
+- **The cases.** Each is a smallest instruction sequence or method on which the readings
+  give different verdicts, written in the assembly syntax of ECMA-335, Partition II. The
+  instruction in question is marked, where the question is about one. It can also be about
+  the header of a method, a clause of its exception table, or a method with no instruction.
 - **The verdict under each reading:** accepted, unverifiable or invalid, for the marked
   instruction. If the rest of the method is verifiable, this is also the verdict for
   the method. Requests OR-043 to OR-060 are about conditions on a whole method, and give
-  the verdict for the method.
+  the verdict for the method. Where a case also turns on another finding, they say which of
+  its readings the verdict takes.
 - **What to record:** for each named implementation and version, whether it accepts the
   method as verifiable or rejects it, and, if it rejects it, with what message.
 
@@ -95,7 +97,7 @@ instructions the project now has a rule.
 | [OR-049](requests/OR-049.md) | F-315, F-316, F-317 and F-319 | What are a filter, a filtered handler and a fault handler entered with, and from where? |
 | [OR-050](requests/OR-050.md) | F-333, F-334, F-335 and F-336 | In a constructor, what holds where a path on which `this` is constructed meets one on which it is not? |
 | [OR-051](requests/OR-051.md) | F-337 and F-338 | Is `this` uninitialized where a filter or a handler of a constructor is entered? |
-| [OR-052](requests/OR-052.md) | F-340 | Does verification follow where a managed pointer came from, such as a byref parameter that `ceq` compares? |
+| [OR-052](requests/OR-052.md) | F-340 and F-213 | Does verification follow where a managed pointer came from, such as a byref parameter that `ceq` compares? |
 | [OR-053](requests/OR-053.md) | F-330, F-331, F-335, F-339 and F-269 | For a `call` of a virtual method that is not final, which value is "the result of ldarg.0", and which calls does the condition bind? |
 | [OR-054](requests/OR-054.md) | F-309 | Must a method without local variables have the localsinit bit set, and can a method with a tiny header be verifiable? |
 | [OR-055](requests/OR-055.md) | F-332 and F-279 | Which call ends the state in which `this` is uninitialized, and may a constructor call itself? |
@@ -116,10 +118,11 @@ instructions the project now has a rule.
   still to be written; they can tell the readings apart only on an implementation that
   distinguishes the two kinds.
 - **F-012.** A request is still to be written. A case needs `volatile.` before `ldsfld`.
-- **F-008, F-014, F-015 and F-016.** No clause written so far cites any of
-  these findings. The index by finding says, for each, what is still to be written.
-  The other readings of F-015 and F-016 have an effect that is not established; a
-  request is written for such a reading once its effect has been worked out.
+- **F-008 and F-014.** Requests are still to be written. Clauses of the judgment on the flow of
+  control and the stack cite them. OR-058 says what the other reading of F-014 gives for its case 5.
+- **F-015 and F-016.** No clause written so far cites either of these findings. The index by
+  finding says, for each, what is still to be written. Their other readings have an effect that is
+  not established; a request is written for such a reading once its effect has been worked out.
 - **F-051.** A request is still to be written. A store of a method pointer of one
   type to a local of another, as in OR-018, would separate its readings.
 - **F-052.** A request is still to be written. The rule for `newobj` now tests the relation
@@ -163,7 +166,6 @@ instructions the project now has a rule.
   row in the index:
   - F-200, F-201, F-203, F-208, F-211 and F-214: requests are still to be written. The readings of
     each differ only in the kind of rejection.
-  - F-213: the rule for `ret` states no condition on it. It is for the judgment on a whole method.
   - F-220, F-221 and F-223: no clause cites them.
   - F-222: a clause of the judgment on a whole method cites it. A request is still to be written;
     OR-060 names it and has no case for it.
@@ -182,15 +184,16 @@ instructions the project now has a rule.
   F-329 to F-340 those of what is kept along the paths of a method about `this`
   ([`docs/differences/method-marks.md`](../docs/differences/method-marks.md), questions Y, Z and
   AA). Requests OR-043 to OR-060 are about them, and give verdicts for whole methods.
-  - F-306 and F-307: the readings of each differ only in the kind of rejection. OR-044, OR-058 and OR-060 say
-    where their verdicts take the working choice of F-306.
+  - F-306 and F-307: the readings of each differ only in the kind of rejection. OR-043, OR-044, OR-058 and
+    OR-060 say where their verdicts take the working choice of F-306.
   - F-326: its readings differ only in the kind of rejection. With what the judgment on `this` keeps, two
     states never fail to combine, so no method separates them.
   - Of F-313, three readings change verdicts and have cases in OR-048. For two more, and for one of F-318, no
     method is known that separates them from the working choice. That is argued and not proved, and OR-048 says so.
-  - Three findings of earlier batches, which bullets above name, now have a row in the index too: F-212 (OR-056),
-    F-219 (one case, in OR-058) and F-279 (OR-055, for `call`; its reading on `callvirt` has no case yet). OR-053
-    has the readings of F-269 on an object reference, and OR-038 the one on a managed pointer.
+  - These requests also have cases for findings of earlier batches: F-212 (OR-056), F-213 (one case, in OR-052, where
+    `this` is passed to a method; none where it is returned), F-219 (one case, in OR-058) and F-279 (OR-055, for
+    `call`; its reading on `callvirt` has no case yet). OR-053 has the readings of F-269 on an object reference, and
+    OR-038 the one on a managed pointer.
 - **Other readings added to findings that have a request.** F-013 now has five other readings. Case A
   of OR-008 separates two of them from the working choice: the literal reading of "subclass", which
   that request sets out, and the reading by which the first sentence on verifiability governs, which
