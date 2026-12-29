@@ -8,6 +8,9 @@ inputs/
 # Lean build output.
 .lake/
 
+# The documentation site, as site/build.py writes it.
+_site/
+
 # Python caches.
 __pycache__/
 *.pyc

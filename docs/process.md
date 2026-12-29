@@ -601,11 +601,16 @@ as `R-001`, or a section number such as `III.3.19`. Links use these identifiers.
 
 ## 7. Planned work
 
-**A documentation site.** A site on GitHub Pages is planned. It is not built yet. Work
-on it starts when the first batch of rules for the first slice (the first group of
-instructions to be covered) has been reconciled and the maintainer says so. It will be
-rendered from the same data file as the pages in section 6. Until then the repository
-has no site tooling, no deployment workflow and no dependency for one.
+**A documentation site.** The maintainer asked for a site on GitHub Pages on 2026-12-28.
+The program that builds it is written: [`site/build.py`](../site/build.py), which
+[`site/README.md`](../site/README.md) describes. It renders static pages from the same
+data file as the pages in section 6, and from nothing else of the project. The addresses
+of its pages are the identifiers of that section. It copies the brand files that it uses
+as they are, and it carries the notice of [`NOTICE.md`](../NOTICE.md), since the pages
+quote the standard. It needs Python and no other dependency, and its pages hold no
+script. The builder is tested, not proved: its tests show that it does what their author
+expected, and nothing about the rules. The site is not published yet. The repository has
+no deployment workflow, and the CI workflow does not build the site.
 
 **A command-line driver.** The driver and its input format are written for one
 instruction and for a whole method. Anyone can give the checker an instruction from
