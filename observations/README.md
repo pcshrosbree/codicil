@@ -3,7 +3,7 @@
 > **TL;DR:** A request asks what named implementations do with a few small pieces of CIL.
 > It is written from the project's reading of the sources alone. Each request is about
 > one *finding* or a few related ones. A finding is a place where the sources are silent,
-> ambiguous or in conflict. The request gives the smallest pieces of CIL that separate the
+> ambiguous or in conflict. The request gives small pieces of CIL that separate the
 > candidate readings, and the verdict each reading gives. It says nothing about what any
 > implementation does. Observations are made by people other than those who write the rules,
 > after the reading is committed.
@@ -17,15 +17,17 @@ no rule rests on an implementation. This folder holds the requests.
   *working choice* and its other readings were recorded. The working choice is the reading the
   rules follow while the finding is open. The reading comes first: a request is written
   only for a finding that is already committed.
-- **The cases.** Each is a smallest instruction sequence or method on which the readings
-  give different verdicts, written in the assembly syntax of ECMA-335, Partition II. The
-  instruction in question is marked, where the question is about one. It can also be about
-  the header of a method, a clause of its exception table, or a method with no instruction.
+- **The cases.** They are small instruction sequences, methods or descriptions of a file, on
+  which the readings give different verdicts. They are written in the assembly syntax of
+  ECMA-335, Partition II, and a request names any encoding that a case needs beyond that
+  notation. The instruction in question is marked, where the question is about one. It can also
+  be about the header of a method, a clause of its exception table, or a method with no
+  instruction.
 - **The verdict under each reading:** accepted, unverifiable or invalid, for the marked
   instruction. If the rest of the method is verifiable, this is also the verdict for
   the method. Requests OR-043 to OR-060 are about conditions on a whole method, and give
-  the verdict for the method. Where a case also turns on another finding, they say which of
-  its readings the verdict takes.
+  the verdict for the method. They name other findings that were seen to bear on a
+  case, and the reading of each that the verdict takes. No request claims to name all of them.
 - **What to record:** for each named implementation and version, whether it accepts the
   method as verifiable or rejects it, and, if it rejects it, with what message.
 
@@ -97,7 +99,7 @@ instructions the project now has a rule.
 | [OR-049](requests/OR-049.md) | F-315, F-316, F-317 and F-319 | What are a filter, a filtered handler and a fault handler entered with, and from where? |
 | [OR-050](requests/OR-050.md) | F-333, F-334, F-335 and F-336 | In a constructor, what holds where a path on which `this` is constructed meets one on which it is not? |
 | [OR-051](requests/OR-051.md) | F-337 and F-338 | Is `this` uninitialized where a filter or a handler of a constructor is entered? |
-| [OR-052](requests/OR-052.md) | F-340 and F-213 | Does verification follow where a managed pointer came from, such as a byref parameter that `ceq` compares? |
+| [OR-052](requests/OR-052.md) | F-340 | Does verification follow where a managed pointer came from, such as a byref parameter that `ceq` compares? |
 | [OR-053](requests/OR-053.md) | F-330, F-331, F-335, F-339 and F-269 | For a `call` of a virtual method that is not final, which value is "the result of ldarg.0", and which calls does the condition bind? |
 | [OR-054](requests/OR-054.md) | F-309 | Must a method without local variables have the localsinit bit set, and can a method with a tiny header be verifiable? |
 | [OR-055](requests/OR-055.md) | F-332 and F-279 | Which call ends the state in which `this` is uninitialized, and may a constructor call itself? |
@@ -166,6 +168,8 @@ instructions the project now has a rule.
   row in the index:
   - F-200, F-201, F-203, F-208, F-211 and F-214: requests are still to be written. The readings of
     each differ only in the kind of rejection.
+  - F-213: no case separates its readings yet. Such a case returns the `this` of a method of a value type, and
+    so turns on F-210 as well. OR-052 says more, and has no case for it.
   - F-220, F-221 and F-223: no clause cites them.
   - F-222: a clause of the judgment on a whole method cites it. A request is still to be written;
     OR-060 names it and has no case for it.
@@ -190,10 +194,9 @@ instructions the project now has a rule.
     states never fail to combine, so no method separates them.
   - Of F-313, three readings change verdicts and have cases in OR-048. For two more, and for one of F-318, no
     method is known that separates them from the working choice. That is argued and not proved, and OR-048 says so.
-  - These requests also have cases for findings of earlier batches: F-212 (OR-056), F-213 (one case, in OR-052, where
-    `this` is passed to a method; none where it is returned), F-219 (one case, in OR-058) and F-279 (OR-055, for
-    `call`; its reading on `callvirt` has no case yet). OR-053 has the readings of F-269 on an object reference, and
-    OR-038 the one on a managed pointer.
+  - These requests also have cases for findings of earlier batches: F-212 (OR-056), F-219 (one case, in OR-058)
+    and F-279 (OR-055, for `call`; its reading on `callvirt` has no case yet). OR-053 has the
+    readings of F-269 on an object reference, and OR-038 the one on a managed pointer.
 - **Other readings added to findings that have a request.** F-013 now has five other readings. Case A
   of OR-008 separates two of them from the working choice: the literal reading of "subclass", which
   that request sets out, and the reading by which the first sentence on verifiability governs, which
