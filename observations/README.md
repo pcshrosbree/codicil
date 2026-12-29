@@ -44,6 +44,12 @@ Requests OR-019 to OR-033 say that the project has no rule yet for `ret`. There 
 the batch `branches`. The requests of that batch, OR-034 to OR-037, say for which of their
 instructions the project now has a rule.
 
+Requests OR-013 and OR-014 do not name finding F-217, which was recorded after them. By its
+other reading a `leave` also falls through to the next instruction. The `leave` that ends a
+protected block in their cases then falls out of the block and into the handler after it, and
+the cases are invalid under that reading, whatever the reading of the finding in question. The
+later requests that have such a block, OR-048 to OR-051 among them, say so of their own cases.
+
 ## Index
 
 | Request | Finding | Question |
