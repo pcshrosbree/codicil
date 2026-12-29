@@ -624,7 +624,7 @@ class AssetTests(Case):
 
 class PaletteTests(Case):
     def test_colours_off_the_palette(self):
-        for value in ("#FFFFFF", "#fff", "#FAF4E9CC", "white", "transparent",
+        for value in ("#FFFFFF", "#fff", "#FAF4E9CC",
                       "rgba(0, 0, 0, 0.5)", "rgba(38, 30, 26, 1.5)", "rgba(38, 30, 26, 50%)",
                       "rgba(38, 30, 26)", "rgba(38, 30, 26, x)", "rgba(var(--ink), 0.5)",
                       "color-mix(in srgb, #FAF4E9 50%, black)",
@@ -641,7 +641,8 @@ class PaletteTests(Case):
 
     def test_functions_that_are_not_known(self):
         for value, name in (("rgb(38 30 26)", "rgb"), ("hsl(0, 0%, 0%)", "hsl"),
-                            ("color-mix(((", "color-mix"), ("rgba(((", "rgba"),
+                            ("color-mix(((x)))", "color-mix"), ("rgba(((x)))", "rgba"),
+                            ("-x(1)", "-x"),
                             ("url(x.png)", "url"), ("URL( x )", "URL"), ("src(x)", "src"),
                             ("image(x)", "image"), ("image-set(x 1x)", "image-set"),
                             ("-webkit-image-set(x 1x)", "-webkit-image-set")):
@@ -649,6 +650,19 @@ class PaletteTests(Case):
                 self.css = f"p {{ background: {value}; }}\n"
                 self.fails("css", f"{name}() is not a function that the stylesheet may use "
                            f"(background: {' '.join(value.split())})")
+
+    def test_words_that_are_not_known(self):
+        for word in ("MenuText", "white", "transparent", "currentColor", "-x"):
+            with self.subTest(word):
+                self.css = f"p {{ color: {word}; }}\n"
+                self.fails("css", f"{word} is not a word that the stylesheet may use "
+                           f"(color: {word})")
+
+    def test_parentheses_that_do_not_balance(self):
+        for value in ("var(--text", "var(--text))", ")var(--text", ")("):
+            with self.subTest(value):
+                self.css = f"p {{ color: {value}; }}\n"
+                self.fails("css", f"parentheses that do not balance: color: {value}")
 
     def test_a_file_named_in_a_string(self):
         self.css = 'p { background: image-set("x.png" 1x); }\n'
@@ -672,6 +686,7 @@ class PaletteTests(Case):
                 ("@media print { p { b { margin: 0; } } }", place + "b"),
                 ("@font-face { }", place + "@font-face"),
                 ("@mediaprint { }", place + "@mediaprint"),
+                ("@media-print { p { margin: 0; } }", place + "@media-print"),
                 ("@supports (x) { p { margin: 0; } }", place + "@supports (x)"),
                 ("{ margin: 0; }", place),
                 ('@import "x.css";', "not a declaration of a rule: @import"),
@@ -828,10 +843,38 @@ class OutputTests(Output):
             with self.subTest(text):
                 self.one(self.html(text), f"html: x.html: {fault}")
 
-    def test_element_that_is_never_closed(self):
-        for tag in ("a", "blockquote", "p"):
+    def test_address_that_is_missing_or_empty(self):
+        for tag, name in (("a", "href"), ("img", "src"), ("source", "srcset"), ("link", "href")):
+            for attribute in ("", name, f'{name}=""', f'{name}=" "'):
+                with self.subTest((tag, attribute)):
+                    text = f"<{tag} {attribute}>" + ("x</a>" if tag == "a" else "")
+                    self.one(self.html(text),
+                             f"html: x.html: <{tag}> has no address in its {name}")
+        self.one(self.html('<source srcset="a.svg, ">'),
+                 "html: x.html: <source> has no address in its srcset")
+
+    def test_attribute_that_stands_twice(self):
+        self.one(self.html('<a href="https://example.org/" href="x">x</a>'),
+                 "html: x.html: <a> has an attribute twice")
+
+    def test_element_that_closes_itself(self):
+        for text in ("<br/>", '<img src="x" alt="x"/>', '<link href="x" />'):
+            with self.subTest(text):
+                self.assertEqual(self.html(text), [])
+        for tag in ("blockquote", "b"):
             with self.subTest(tag):
-                page = f"<p>x</p><{tag}>x".encode()
+                self.one(self.html(f"<{tag}/>"), f"html: x.html: <{tag}/> closes itself, and is "
+                         "not an element that may")
+
+    def test_address_of_an_element_that_closes_itself(self):
+        self.assertEqual(self.check(build.check_links, {"x.html": b'<img src="y" alt="y"/>'}),
+                         ["FAIL link: x.html: src='y' points to no file of the output"])
+
+    def test_element_that_is_never_closed(self):
+        for opened in ('a href="x"', "blockquote", "p"):
+            tag = opened.split()[0]
+            with self.subTest(tag):
+                page = f"<p>x</p><{opened}>x".encode()
                 self.one(self.check(build.check_html, {"x.html": page}),
                          f"html: x.html: <{tag}> is never closed")
 
@@ -1102,6 +1145,71 @@ class CommandTests(Case):
             self.refused("a link has appeared on the way to it", self.folder / "way/out")
         self.assertEqual(list(elsewhere.iterdir()), [])
 
+    def test_link_that_appears_before_a_folder_on_the_way_is_made(self):
+        elsewhere = self.folder / "elsewhere"
+        elsewhere.mkdir()
+        with self.during(lambda: (self.folder / "way").symlink_to(elsewhere)):
+            self.refused("a link has appeared on the way to it", self.folder / "way/new/out")
+        self.assertEqual(list(elsewhere.iterdir()), [])
+
+    def test_link_that_appears_while_a_folder_on_the_way_is_made(self):
+        way, elsewhere = self.folder / "way", self.folder / "elsewhere"
+        elsewhere.mkdir()
+        true = Path.mkdir
+
+        def false(path, *arguments, **named):
+            if path == way:
+                way.symlink_to(elsewhere)
+            else:
+                true(path, *arguments, **named)
+        with mock.patch.object(Path, "mkdir", false):
+            self.refused("a link has appeared on the way to it", way / "out")
+        self.assertEqual(list(elsewhere.iterdir()), [])
+
+    def test_empty_folder_that_is_filled_during_the_build(self):
+        self.out.mkdir()
+        with self.during(lambda: (self.out / "mine.txt").write_text("mine")):
+            self.refused(self.VACANT)
+        self.assertEqual(self.files(self.out), {"mine.txt": b"mine"})
+
+    def test_folder_that_cannot_be_listed(self):
+        self.out.mkdir()
+        true = Path.iterdir
+
+        def false(path):
+            if path == self.out:
+                raise PermissionError(13, "Permission denied", str(path))
+            return true(path)
+        with mock.patch.object(Path, "iterdir", false):
+            self.refused(f"[Errno 13] Permission denied: '{self.out}'")
+        self.assertEqual(list(self.out.iterdir()), [])
+
+    def test_failure_after_some_files_are_written(self):
+        true, written = build.write_new, []
+
+        def false(path, content):
+            if len(written) == 5:
+                raise OSError(28, "No space left on device")
+            true(path, content)
+            written.append(path)
+        with mock.patch.object(build, "write_new", false):
+            self.refused(f"[Errno 28] No space left on device. {self.INCOMPLETE}")
+        before = self.files(self.out)
+        self.assertEqual(len(before), 5)
+        self.refused(self.VACANT)
+        self.assertEqual(self.files(self.out), before)
+
+    def test_failure_in_reading_back(self):
+        true = Path.read_bytes
+
+        def false(path):
+            if path == self.out / "codicil.json":
+                raise OSError(5, "Input/output error")
+            return true(path)
+        with mock.patch.object(Path, "read_bytes", false):
+            self.refused(f"[Errno 5] Input/output error. {self.INCOMPLETE}")
+        self.refused(self.VACANT)
+
     def collides(self, happens, place):
         """Something appears in the place of a page or a folder after the last look: the build
         stops and says that the folder is incomplete, and the next build refuses it."""
@@ -1123,6 +1231,16 @@ class CommandTests(Case):
         target = self.folder / "target"
         self.collides(lambda: (self.out / "index.html").symlink_to(target), "index.html")
         self.assertFalse(target.exists())
+
+    def test_link_to_a_file_in_the_place_of_a_page(self):
+        target = self.folder / "target"
+        target.write_text("mine")
+        self.collides(lambda: (self.out / "index.html").symlink_to(target), "index.html")
+        self.assertEqual(target.read_text(), "mine")
+
+    def test_folder_in_the_place_of_a_page(self):
+        self.collides((self.out / "index.html").mkdir, "index.html")
+        self.assertEqual(list((self.out / "index.html").iterdir()), [])
 
     def test_link_in_the_place_of_a_folder(self):
         elsewhere = self.folder / "elsewhere"

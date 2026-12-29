@@ -48,20 +48,22 @@ things, that:
 - the data has exactly the fields that the builder knows;
 - every reference in the data resolves, but for a section or a declaration that the data does
   not record, in the four fields that `OUTSIDE` in `build.py` lists;
-- every link within the site leads to a page, and an anchor on it, that exist, and no link is
-  empty or stands inside another;
+- every link within the site leads to a file of the output, and to an anchor in it where it
+  names one; no link is empty or stands inside another;
 - the tags of each page close in order;
 - no two records have the same address, with one exception: a definition and a declaration of
   the same name in the same file share an entry;
 - in every string of the data but the Lean text there is no line break, the backticks pair up,
   and the only links are links to a rule;
 - each brand file that is copied has the size and the SHA-256 that the manifest gives;
-- each colour in the stylesheet is one of the brand's five, or one of them at an opacity, or a
-  `color-mix()` of two of them;
-- the stylesheet holds only rules, and `@media` blocks of rules, and uses no function that could
-  load a file;
+- each colour in the stylesheet is one of the site's five permitted brand colours, or one of
+  them at an opacity, or a `color-mix()` of two of them;
+- the stylesheet holds only rules, and `@media` blocks of rules, and its values use only the
+  functions and the plain words that `build.py` lists, none of which loads a file or names a
+  colour;
 - the block quotes of the notice page are those of `NOTICE.md`, word for word and in order;
-- no page has a script element, or a stylesheet, icon or image from another site;
+- no page or copied file has a script element, and no page has a stylesheet, icon or image from
+  another site;
 - no page or copied file holds `data`, `home` or `tmp` between two slashes, the start of a path
   on the building machine; no other form of path is looked for;
 - two renderings of the same data are the same;

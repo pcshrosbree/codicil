@@ -1380,6 +1380,8 @@ TOOL_ADDRESS = re.compile(rb"figma\.com", re.I)
 
 # The elements that have no closing tag. The renderer closes every other element that it opens.
 VOID = {"meta", "link", "img", "source", "br"}
+# The address that an element is for.
+NEEDED = {"a": "href", "link": "href", "img": "src", "source": "srcset"}
 
 
 class Reader(HTMLParser):
@@ -1401,19 +1403,26 @@ class Reader(HTMLParser):
         self.fault = self.fault or fault
 
     def handle_starttag(self, tag, attributes):
-        for name, value in attributes:
-            if name == "id":
-                self.ids.append(value or "")
-            if name in URL_ATTRIBUTES:
-                values = [part.split()[0] for part in value.split(",") if part.strip()] \
-                    if name == "srcset" else [value or ""]
-                self.addresses += [(tag, dict(attributes), name, v) for v in values]
+        given = dict(attributes)
+        if len(given) != len(attributes):
+            self.found(f"<{tag}> has an attribute twice")
+        if "id" in given:
+            self.ids.append(given["id"] or "")
+        for name in URL_ATTRIBUTES:
+            if name in given or name == NEEDED.get(tag):
+                value = given.get(name) or ""
+                parts = value.split(",") if name == "srcset" else [value]
+                if not all(part.strip() for part in parts):
+                    self.found(f"<{tag}> has no address in its {name}")
+                    continue
+                self.addresses += [(tag, given, name, part.split()[0] if name == "srcset" else part)
+                                   for part in parts]
         if tag == "a":
             if "a" in self.open:
                 self.found("a link stands inside a link")
             self.label = ""
         if tag == "img":
-            self.label += dict(attributes).get("alt") or ""
+            self.label += given.get("alt") or ""
         if tag == "blockquote":
             if "blockquote" in self.open:
                 self.found("a block quote stands inside a block quote")
@@ -1422,6 +1431,12 @@ class Reader(HTMLParser):
             self.quotes[-1] += " "
         if tag not in VOID:
             self.open.append(tag)
+
+    def handle_startendtag(self, tag, attributes):
+        if tag in VOID:
+            self.handle_starttag(tag, attributes)
+        else:
+            self.found(f"<{tag}/> closes itself, and is not an element that may")
 
     def handle_endtag(self, tag):
         if self.open[-1:] != [tag]:
@@ -1438,8 +1453,8 @@ class Reader(HTMLParser):
 
 
 def check_html(files, readers, failures):
-    """The tags of a page close in order; no link is empty or stands inside another; every id
-    can be one, and none stands twice in a page."""
+    """The tags of a page close in order; no link is empty or stands inside another; every link,
+    image and stylesheet has an address; every id can be one, and none stands twice in a page."""
     for path, reader in readers.items():
         if reader.fault:
             failures.add("html", f"{path}: {reader.fault}")
@@ -1504,25 +1519,11 @@ PART = r"(#[0-9A-Fa-f]{6})(?:\s+(100|[0-9]{1,2}(?:\.[0-9]+)?)%)?"
 MIX = re.compile(rf"in srgb\s*,\s*{PART}\s*,\s*{PART}")
 # The other functions that a value may use. None of them can load a file or make a colour.
 FUNCTIONS = {"var", "minmax"}
-COLOUR_WORDS = set("""
-aliceblue antiquewhite aqua aquamarine azure beige bisque black blanchedalmond blue blueviolet
-brown burlywood cadetblue chartreuse chocolate coral cornflowerblue cornsilk crimson cyan darkblue
-darkcyan darkgoldenrod darkgray darkgreen darkgrey darkkhaki darkmagenta darkolivegreen darkorange
-darkorchid darkred darksalmon darkseagreen darkslateblue darkslategray darkslategrey darkturquoise
-darkviolet deeppink deepskyblue dimgray dimgrey dodgerblue firebrick floralwhite forestgreen
-fuchsia gainsboro ghostwhite gold goldenrod gray green greenyellow grey honeydew hotpink indianred
-indigo ivory khaki lavender lavenderblush lawngreen lemonchiffon lightblue lightcoral lightcyan
-lightgoldenrodyellow lightgray lightgreen lightgrey lightpink lightsalmon lightseagreen
-lightskyblue lightslategray lightslategrey lightsteelblue lightyellow lime limegreen linen magenta
-maroon mediumaquamarine mediumblue mediumorchid mediumpurple mediumseagreen mediumslateblue
-mediumspringgreen mediumturquoise mediumvioletred midnightblue mintcream mistyrose moccasin
-navajowhite navy oldlace olive olivedrab orange orangered orchid palegoldenrod palegreen
-paleturquoise palevioletred papayawhip peachpuff peru pink plum powderblue purple rebeccapurple red
-rosybrown royalblue saddlebrown salmon sandybrown seagreen seashell sienna silver skyblue slateblue
-slategray slategrey snow springgreen steelblue tan teal thistle tomato turquoise violet wheat white
-whitesmoke yellow yellowgreen transparent currentcolor accentcolor accentcolortext activetext
-buttonborder buttonface buttontext canvas canvastext field fieldtext graytext highlight
-highlighttext linktext mark marktext selecteditem selecteditemtext visitedtext
+# The plain words that a value may use: those that the stylesheet does use. None names a colour.
+WORDS = set("""
+absolute anywhere auto block border-box collapse dark flex grid hidden inline-block italic left light
+max-content none nowrap solid top underline wrap normal
+georgia serif ui-monospace sfmono-regular menlo consolas monospace
 """.split())
 
 
@@ -1532,8 +1533,9 @@ class CssError(Exception):
 
 def declarations(css):
     """Every declaration of the stylesheet. It may hold rules, and @media blocks that hold
-    rules, and nothing else: no other at-rule, no rule inside a rule, and no escape, which could
-    hide a name. So every declaration is read, and nothing is imported."""
+    rules, and nothing else: no other at-rule, no rule inside a rule, no parenthesis without its
+    other half, and no escape, which could hide a name. So every declaration is read, and nothing
+    is imported."""
     css = re.sub(r"/\*.*?\*/|\"[^\"\n\\]*\"|'[^'\n\\]*'", " ", css, flags=re.S)
     stray = re.search(r"[\"'\\]|/\*", css)
     if stray:
@@ -1541,8 +1543,15 @@ def declarations(css):
     blocks = []     # the blocks that are open: "@media" or "rule"
     for part, mark in re.findall(r"([^{};]*)([{};]|$)", css):
         words = " ".join(part.split())
+        depth = 0
+        for c in words:
+            depth += (c == "(") - (c == ")")
+            if depth < 0:
+                break
+        if depth:
+            raise CssError(f"parentheses that do not balance: {words}")
         if mark == "{":
-            media = re.match(r"@media\b", words) and not blocks
+            media = re.match(r"@media(?![\w-])", words) and not blocks
             if not media and (words[:1] in ("", "@") or blocks not in ([], ["@media"])):
                 raise CssError(f"a block that is not a rule, or not in its place: {words}")
             blocks.append("@media" if media else "rule")
@@ -1574,8 +1583,9 @@ def on_palette(call):
 
 def check_stylesheet(css, failures):
     """The stylesheet has the form that `declarations` reads; every colour is one of the
-    palette's five, or an rgba() or a color-mix() of them; and no other function is used than
-    those of FUNCTIONS, so that no function loads a file."""
+    palette's five, or an rgba() or a color-mix() of them; and a value uses no other function than
+    those of FUNCTIONS and no other word than those of WORDS, so that none loads a file or names a
+    colour."""
     try:
         found = list(declarations(css))
     except CssError as e:
@@ -1586,13 +1596,18 @@ def check_stylesheet(css, failures):
         wrong = [c.group(0) for c in COLOUR_CALL.finditer(value) if not on_palette(c)]
         value = COLOUR_CALL.sub(" ", value)
         wrong += [h for h in re.findall(r"#[0-9A-Za-z]+", value) if h.upper() not in PALETTE]
-        wrong += [w for w in re.findall(r"(?<![\w#-])[A-Za-z][\w-]*", value)
-                  if w.lower() in COLOUR_WORDS]
         for colour in wrong:
             failures.add("palette", f"{colour} is not on the palette ({declaration})")
-        for name in re.findall(r"([\w-]*)\(", value):
-            if name and name.lower() not in FUNCTIONS:
-                failures.add("css", f"{name}() is not a function that the stylesheet may use "
+        # Each name, with the parenthesis after it if it is a function. A custom property, whose
+        # name begins with two hyphens, is not looked for: its value is checked where it is set.
+        names = re.findall(r"(?<![\w#-])(-?[^\W\d][\w-]*)(\(?)", value)
+        functions = [n for n, call in names if call and n.lower() not in FUNCTIONS]
+        for name in functions:
+            failures.add("css", f"{name}() is not a function that the stylesheet may use "
+                         f"({declaration})")
+        if not functions:       # what stands inside an unknown function says nothing more
+            for name in [n for n, call in names if not call and n.lower() not in WORDS]:
+                failures.add("css", f"{name} is not a word that the stylesheet may use "
                              f"({declaration})")
 
 
@@ -1687,12 +1702,21 @@ def check_vacant(out):
                          "builder deletes nothing")
 
 
-def make_folder(out):
-    """Make the output folder, unless it is there and empty. This is decided now: the pages took
-    time to render, and making the folders on the way can change where a path leads."""
-    out.parent.mkdir(parents=True, exist_ok=True)
+def check_unmoved(out):
     if out.resolve() != out:
         raise UsageError(f"--out {out}: a link has appeared on the way to it")
+
+
+def make_folder(out):
+    """Make the output folder, unless it is there and empty. This is decided now, since the pages
+    took time to render: before any folder is made on the way to it, and again after.
+
+    What the builder does not guard against is another process that puts a link in the place of a
+    folder between one of these checks and the call that follows it, or while the files are being
+    written. What it writes then goes where the link leads, though it still replaces nothing."""
+    check_unmoved(out)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    check_unmoved(out)
     check_vacant(out)
     if not out.exists():
         out.mkdir()
