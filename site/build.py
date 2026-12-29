@@ -1522,7 +1522,7 @@ FUNCTIONS = {"var", "minmax"}
 # The plain words that a value may use: those that the stylesheet does use. None names a colour.
 WORDS = set("""
 absolute anywhere auto block border-box collapse dark flex grid hidden inline-block italic left light
-max-content none nowrap solid top underline wrap normal
+max-content none nowrap solid top wrap normal
 georgia serif ui-monospace sfmono-regular menlo consolas monospace
 """.split())
 
@@ -1535,7 +1535,13 @@ def declarations(css):
     """Every declaration of the stylesheet. It may hold rules, and @media blocks that hold
     rules, and nothing else: no other at-rule, no rule inside a rule, no parenthesis without its
     other half, and no escape, which could hide a name. So every declaration is read, and nothing
-    is imported."""
+    is imported.
+
+    A string ends at the end of its line. A carriage return or a form feed ends a line too, so one
+    that stands alone is refused: it could close a string that is taken here to go on."""
+    css = css.replace("\r\n", "\n")
+    if re.search(r"[\r\f]", css):
+        raise CssError("a carriage return or a form feed that is not part of a line ending")
     css = re.sub(r"/\*.*?\*/|\"[^\"\n\\]*\"|'[^'\n\\]*'", " ", css, flags=re.S)
     stray = re.search(r"[\"'\\]|/\*", css)
     if stray:
@@ -1600,8 +1606,10 @@ def check_stylesheet(css, failures):
             failures.add("palette", f"{colour} is not on the palette ({declaration})")
         # Each name, with the parenthesis after it if it is a function. A custom property, whose
         # name begins with two hyphens, is not looked for: its value is checked where it is set.
+        # But a name of that form before a parenthesis is a function, and no function has one.
         names = re.findall(r"(?<![\w#-])(-?[^\W\d][\w-]*)(\(?)", value)
         functions = [n for n, call in names if call and n.lower() not in FUNCTIONS]
+        functions += re.findall(r"(?<![\w#-])(--[\w-]*)\(", value)
         for name in functions:
             failures.add("css", f"{name}() is not a function that the stylesheet may use "
                          f"({declaration})")

@@ -200,7 +200,10 @@ class Case(unittest.TestCase):
         return status, said.getvalue()
 
     def fails(self, check, message):
-        """The build fails with this one failure, says nothing else, and writes nothing."""
+        """The build fails with this one failure, says nothing else, and writes nothing. Each
+        call has a folder of its own, so that one case cannot change what the next one meets."""
+        self.count = getattr(self, "count", 0) + 1
+        self.out = self.folder / f"out{self.count}"
         self.assertEqual(self.build(), (1, f"FAIL {check}: {message}\n"))
         self.assertEqual(self.complained, "")
         self.assertFalse(self.out.exists(), "a failed build wrote its output")
@@ -642,7 +645,7 @@ class PaletteTests(Case):
     def test_functions_that_are_not_known(self):
         for value, name in (("rgb(38 30 26)", "rgb"), ("hsl(0, 0%, 0%)", "hsl"),
                             ("color-mix(((x)))", "color-mix"), ("rgba(((x)))", "rgba"),
-                            ("-x(1)", "-x"),
+                            ("-x(1)", "-x"), ("--x(1)", "--x"),
                             ("url(x.png)", "url"), ("URL( x )", "URL"), ("src(x)", "src"),
                             ("image(x)", "image"), ("image-set(x 1x)", "image-set"),
                             ("-webkit-image-set(x 1x)", "-webkit-image-set")):
@@ -663,6 +666,19 @@ class PaletteTests(Case):
             with self.subTest(value):
                 self.css = f"p {{ color: {value}; }}\n"
                 self.fails("css", f"parentheses that do not balance: color: {value}")
+
+    def test_a_line_ending_that_could_close_a_string(self):
+        # Between the two quotation marks a reader of CSS ends the string at the line ending,
+        # and reads the colour; the check must not take the whole for one string.
+        for ending in ("\r", "\f"):
+            with self.subTest(repr(ending)):
+                self.css = f'p {{ content: "{ending}; color: red; content: "{ending}; }}\n'
+                self.fails("css", "a carriage return or a form feed that is not part of a "
+                           "line ending")
+
+    def test_line_endings_of_two_characters(self):
+        self.css = "p { margin: 0; }\r\nq { margin: 0; }\r\n"
+        self.assertIn("site.css", self.builds())
 
     def test_a_file_named_in_a_string(self):
         self.css = 'p { background: image-set("x.png" 1x); }\n'
@@ -1180,7 +1196,9 @@ class CommandTests(Case):
             if path == self.out:
                 raise PermissionError(13, "Permission denied", str(path))
             return true(path)
-        with mock.patch.object(Path, "iterdir", false):
+        # The folder is looked at before the work: the pages are never rendered.
+        with mock.patch.object(Path, "iterdir", false), \
+                mock.patch.object(build, "render_files", side_effect=AssertionError("rendered")):
             self.refused(f"[Errno 13] Permission denied: '{self.out}'")
         self.assertEqual(list(self.out.iterdir()), [])
 
