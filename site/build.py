@@ -27,6 +27,7 @@ import json
 import os
 import posixpath
 import re
+import stat
 import sys
 from html.parser import HTMLParser
 from pathlib import Path
@@ -109,6 +110,10 @@ EFFECTS = {
     "verdictOnly": "changes only the verdict of a rejection (invalid or unverifiable)",
     "notEstablished": "has no established effect on a verdict",
 }
+# What `couldReject` means on the page of a rule or of a judgment that cites the finding. The
+# generator's page of findings does not show the flag, and neither does a finding's page here.
+ACCEPTANCE_RESTS = "an acceptance rests on it"
+WOULD_REJECT = "a reading of it would reject more"
 VERDICTS = {"invalid": "invalid", "unverifiable": "unverifiable"}
 LINES = {"test": "test", "bind": "bind", "note": "note", "done": "done"}
 
@@ -282,6 +287,11 @@ def spans(text, families):
         raise MarkupError("line break outside a lean field")
     out = []
 
+    def words(part):
+        if "](" in part:
+            raise MarkupError("unknown link")
+        out.append(("text", part))
+
     def plain(part):
         if "`" in part:
             raise MarkupError("unmatched backtick")
@@ -290,12 +300,12 @@ def spans(text, families):
             rule = RULE_LINK.fullmatch(m.group(2))
             if not rule or rule.group(1) not in families:
                 raise MarkupError(f"unknown link {m.group(0)}")
-            out.append(("text", part[at:m.start()]))
+            if not m.group(1).strip():
+                raise MarkupError(f"link with an empty label {m.group(0)}")
+            words(part[at:m.start()])
             out.append(("rule", m.group(1), rule.group(1)))
             at = m.end()
-        if "](" in part[at:]:
-            raise MarkupError("unknown link")
-        out.append(("text", part[at:]))
+        words(part[at:])
 
     at = 0
     for m in SPAN.finditer(text):
@@ -327,6 +337,11 @@ def check_markup(data, failures):
             spans(text, families)
         except MarkupError as e:
             failures.add("markup", f"{where}: {e}")
+    # A heading of the augments document is shown as a link, and no link may hold another.
+    for a in data["augments"]:
+        if ANY_LINK.search(SPAN.sub("", a["heading"])):
+            failures.add("markup", f"the heading on line {a['line']} of the augments document "
+                         "holds a link, and is itself shown as a link")
 
 
 # ---------------------------------------------------------------------------
@@ -477,6 +492,8 @@ def cite_of(p):
 # ---------------------------------------------------------------------------
 # Addresses
 
+# What an `id` may be: not empty, and without white space or control characters.
+ANCHOR = re.compile(r"[^\s\x00-\x1f\x7f-\x9f]+")
 PAGE_NAME = re.compile(r"[A-Za-z0-9_-][A-Za-z0-9._-]*")
 LEAN_FILE = re.compile(r"([A-Za-z0-9_-]+/)*[A-Za-z0-9_-]+\.lean")
 FIXED_PAGES = [
@@ -488,6 +505,10 @@ FIXED_PAGES = [
 
 def definition_page(file):
     return "definitions/" + file.removesuffix(".lean").replace("/", ".") + ".html"
+
+
+def tree_anchor(site):
+    return f"tree-{site}" if site else ""
 
 
 def assign_addresses(data, failures):
@@ -505,10 +526,12 @@ def assign_addresses(data, failures):
             failures.add("address", f"{what} and {pages[key]} both have the page {path}")
         pages[key] = what
 
-    def entry(kind, name, path, fragment=""):
+    def entry(kind, name, path, fragment=None):
         what = f"{kind} {name}"
-        if fragment and re.search(r"\s", fragment):
+        if fragment is not None and not ANCHOR.fullmatch(fragment):
             failures.add("address", f"{what}: the identifier cannot be an anchor")
+            return
+        fragment = fragment or ""
         if (kind, name) in address:
             failures.add("address", f"{what}: two records have this identifier")
         elif (path, fragment) in owners:
@@ -534,6 +557,9 @@ def assign_addresses(data, failures):
         own_page("groups", g["id"], "groups")
     for j in data["judgments"]:
         own_page("judgments", j["id"], "judgments")
+        for t in j["trees"]:
+            entry("trees", f"{j['id']} {t['site']}", f"judgments/{j['id']}.html",
+                  tree_anchor(t["site"]))
     for f in data["findings"]:
         own_page("findings", f["id"], "findings")
     for s in data["sections"]:
@@ -544,6 +570,13 @@ def assign_addresses(data, failures):
         entry("conventions", c["id"], "conventions.html", c["id"])
     for a in data["augments"]:
         entry("augments", a["line"], "augments.html", f"line-{a['line']}")
+    # A citation names a heading by its area and its words.
+    lines = {}
+    for a in data["augments"]:
+        first = lines.setdefault((a["area"], a["heading"]), a["line"])
+        if first != a["line"]:
+            failures.add("address", f"the headings on lines {first} and {a['line']} of the "
+                         "augments document have the same area and words")
 
     files = []
     for record in data["definitions"] + data["declarations"]:
@@ -921,11 +954,14 @@ class Site:
         links = [self.ref("declarations", i) for i in self.used_by(name)]
         return f"<p>{', '.join(links)}</p>\n" if links else "<p>None.</p>\n"
 
-    def finding_table(self, label, ids):
-        return table(label, ["Finding", "Kind", "Working choice", "An acceptance can rest on it"], [
-            (self.ref("findings", i), esc(FINDING_KINDS[self.findings[i]["kind"]]),
-             self.text(self.findings[i]["workingChoice"]),
-             "yes" if self.findings[i]["couldReject"] else "no") for i in ids])
+    def finding_table(self, label, ids, mark=""):
+        """A table of findings. `mark` stands beside each finding that has a reading which
+        could reject what the working choice accepts; the words are the generator's own."""
+        return table(label, ["Finding", "Kind", "Working choice"], [
+            (self.ref("findings", i) + (f" ({mark})" if mark and self.findings[i]["couldReject"]
+                                        else ""),
+             esc(FINDING_KINDS[self.findings[i]["kind"]]),
+             self.text(self.findings[i]["workingChoice"])) for i in ids])
 
     def family(self, f):
         self.here = set(f["clauses"])
@@ -949,7 +985,8 @@ class Site:
                 body += f"<p>{self.text(f['crossVerdictReason'])}</p>\n"
         body += "<h2>Open points</h2>\n" + bullets(self.text(p) for p in f["openPoints"])
         body += "<h2>Findings that its clauses cite</h2>\n"
-        body += self.finding_table("Findings that its clauses cite", f["findings"])
+        body += self.finding_table("Findings that its clauses cite", f["findings"],
+                                   ACCEPTANCE_RESTS)
         body += "<h2>Declarations that it uses</h2>\n" + self.uses(f["id"])
         self.add(self.page, f["id"], body, [("Rules", "rules/index.html")])
 
@@ -965,13 +1002,13 @@ class Site:
         self.here = {c for t in j["trees"] for c in t["clauses"]}
         body = f"<h1>Judgment: {code(j['id'])}</h1>\n<p>{self.text(j['what'])}</p>\n"
         body += facts([
-            ("Trees", ", ".join(self.to(code(t["site"]), self.page, f"tree-{t['site']}")
+            ("Trees", ", ".join(self.to(code(t["site"]), self.page, tree_anchor(t["site"]))
                                 for t in j["trees"])),
             ("Written by", esc(WRITTEN_BY[j["writtenBy"]])),
         ])
         for t in j["trees"]:
             label = f"Clauses of the tree {t['site']}"
-            body += f'<h2 id="{esc("tree-" + t["site"])}">The tree {code(t["site"])}</h2>\n'
+            body += f'<h2 id="{esc(tree_anchor(t["site"]))}">The tree {code(t["site"])}</h2>\n'
             body += f"<p>{self.text(t['about'])}</p>\n" + self.clause_table(label, t["clauses"])
             body += f"<h3>The tree in Lean</h3>\n<p>{code(t['id'])}</p>\n" + lean(t["lean"])
             body += "<h3>Each clause, with its sources</h3>\n"
@@ -979,7 +1016,10 @@ class Site:
         body += "<h2>Definitions written with it</h2>\n"
         body += bullets(self.ref("definitions", i) for i in j["definitions"])
         body += "<h2>Findings that its clauses cite</h2>\n"
-        body += self.finding_table("Findings that its clauses cite", j["findings"])
+        # As the generator does: no acceptance rests on a judgment that states no condition.
+        conditions = any(self.clauses[c]["kind"] != "defines" for c in self.here)
+        body += self.finding_table("Findings that its clauses cite", j["findings"],
+                                   ACCEPTANCE_RESTS if conditions else WOULD_REJECT)
         body += "<h2>Findings that no clause cites</h2>\n"
         body += self.finding_table("Findings that no clause cites", j["notCited"])
         body += "<h2>Declarations that it uses</h2>\n" + self.uses(j["id"])
@@ -1012,7 +1052,6 @@ class Site:
             ("Kind", self.to(esc(FINDING_KINDS[f["kind"]]), f"findings/{f['kind']}.html")),
             ("Ruling", self.ref("rulings", f["ruling"]) if f["ruling"] else "none"),
             ("Convention", self.ref("conventions", f["convention"]) if f["convention"] else "none"),
-            ("An acceptance can rest on it", "yes" if f["couldReject"] else "no"),
         ])
         body += f"<h2>Working choice</h2>\n<p>{self.text(f['workingChoice'])}</p>\n"
         body += "<h2>Other readings</h2>\n"
@@ -1315,7 +1354,7 @@ def render_notice(text, sources):
 
 
 def notice_quotes(text):
-    """The text of each block quote of the notice file, read without the renderer."""
+    """The text of each block quote of the notice file, in order, read without the renderer."""
     quotes, current = [], []
     for line in text.split("\n") + [""]:
         if line.startswith(">"):
@@ -1331,15 +1370,22 @@ def notice_quotes(text):
 
 URL_ATTRIBUTES = ("href", "src", "srcset")
 ABSOLUTE = re.compile(r"\s*([A-Za-z][A-Za-z0-9+.-]*:|//)")
-MACHINE_PATHS = ("/data/", "/home/", "/tmp/")
+# Written so that this file does not hold the strings that it looks for.
+MACHINE_PATHS = tuple(f"/{name}/" for name in ("data", "home", "tmp"))
+TOOL = re.compile(rb"figma", re.I)
+TOOL_ADDRESS = re.compile(rb"figma\.com", re.I)
 
 
 class Reader(HTMLParser):
-    """What the checks need of a page: its ids, its addresses, its tags and its text."""
+    """What the checks need of a page: its ids, its addresses, the text of its block quotes,
+    and whether a link stands inside a link."""
 
     def __init__(self, source):
         super().__init__(convert_charrefs=True)
-        self.ids, self.addresses, self.words = [], [], []
+        self.ids, self.addresses, self.quotes = [], [], []
+        self.links = 0          # how many links are open
+        self.quoting = False    # whether a block quote is open
+        self.nested = False
         self.feed(source)
         self.close()
 
@@ -1351,24 +1397,40 @@ class Reader(HTMLParser):
                 values = [part.split()[0] for part in value.split(",") if part.strip()] \
                     if name == "srcset" else [value or ""]
                 self.addresses += [(tag, dict(attributes), name, v) for v in values]
-        self.words.append("" if tag in ("a", "code", "strong", "em") else " ")
+        if tag == "a":
+            self.nested = self.nested or self.links > 0
+            self.links += 1
+        if tag == "blockquote":
+            self.quoting = True
+            self.quotes.append("")
+        elif self.quoting and tag not in ("a", "code", "strong", "em"):
+            self.quotes[-1] += " "
+
+    def handle_endtag(self, tag):
+        if tag == "a":
+            self.links -= 1
+        if tag == "blockquote":
+            self.quoting = False
 
     def handle_data(self, text):
-        self.words.append(text)
-
-    @property
-    def text(self):
-        return " ".join("".join(self.words).split())
+        if self.quoting:
+            self.quotes[-1] += text
 
 
 def check_links(files, readers, failures):
     """Every relative address points to a file of the output and, where it has a fragment,
-    to an id of that file; and no id stands twice in a page."""
+    to an id of that file; every id can be one, and none stands twice in a page; and no link
+    stands inside a link."""
     ids = {path: set(r.ids) for path, r in readers.items()}
     for path, reader in readers.items():
         if len(ids[path]) != len(reader.ids):
             twice = sorted({i for i in reader.ids if reader.ids.count(i) > 1})
             failures.add("address", f"{path}: the id {', '.join(twice)} stands twice in the page")
+        for i in reader.ids:
+            if not ANCHOR.fullmatch(i or ""):
+                failures.add("address", f"{path}: {i!r} cannot be an id")
+        if reader.nested:
+            failures.add("link", f"{path}: a link stands inside a link")
         for tag, _, name, value in reader.addresses:
             if ABSOLUTE.match(value):
                 continue
@@ -1392,7 +1454,7 @@ def check_content(files, readers, failures):
         # text chunk of the image; the assets are copied as they are. In those files only
         # the address of the program's site is refused.
         image = path.startswith("assets/") and path.endswith((".png", ".ico"))
-        if (b"figma.com" if image else b"figma") in content.lower():
+        if (TOOL_ADDRESS if image else TOOL).search(content):
             failures.add("content", f"{path}: contains the word figma")
         if b"<script" in content.lower():
             failures.add("content", f"{path}: contains a script")
@@ -1412,7 +1474,11 @@ def check_content(files, readers, failures):
 PALETTE = {"#FAF4E9": "Paper", "#261E1A": "Ink", "#EDE5D8": "Board",
            "#92352D": "Wax red", "#F09B88": "Warm red"}
 PALETTE_RGB = {tuple(int(h[i:i + 2], 16) for i in (1, 3, 5)) for h in PALETTE}
-COLOUR_FUNCTIONS = {"rgb", "hsl", "hsla", "hwb", "lab", "lch", "oklab", "oklch", "color",
+COLOUR_CALL = re.compile(r"(?<![\w-])(rgba|color-mix)\(((?:[^()]|\([^()]*\))*)\)", re.I)
+RGBA = re.compile(r"([0-9]+)\s*,\s*([0-9]+)\s*,\s*([0-9]+)\s*,\s*(?:0|1|0?\.[0-9]+|1\.0+)")
+PERCENT = r"(?:\s+(?:100|[0-9]{1,2}(?:\.[0-9]+)?)%)?"
+MIX = re.compile(rf"in srgb\s*,\s*(#[0-9A-Fa-f]{{6}}){PERCENT}\s*,\s*(#[0-9A-Fa-f]{{6}}){PERCENT}")
+COLOUR_FUNCTIONS = {"rgba", "color-mix", "rgb", "hsl", "hsla", "hwb", "lab", "lch", "oklab", "oklch", "color",
                     "light-dark", "device-cmyk"}
 COLOUR_WORDS = set("""
 aliceblue antiquewhite aqua aquamarine azure beige bisque black blanchedalmond blue blueviolet
@@ -1437,41 +1503,47 @@ highlighttext linktext mark marktext selecteditem selecteditemtext visitedtext
 
 
 def check_palette(css, failures):
-    """Every colour is one of the palette's five, or an rgba() or color-mix() of them. The
-    arguments of a color-mix() are read like any other value."""
+    """Every colour is one of the palette's five; one of them at an opacity, as rgba() with a
+    fourth argument from 0 to 1; or two of them mixed by color-mix(), in sRGB, with no other
+    argument than a percentage for each."""
     css = re.sub(r"/\*.*?\*/", " ", css, flags=re.S)
     css = re.sub(r"\"[^\"\n]*\"|'[^'\n]*'", " ", css)
     for block in re.findall(r"\{([^{}]*)\}", css):
         for declaration in block.split(";"):
             value = declaration.partition(":")[2]
             shown = " ".join(declaration.split())
+            for call in list(COLOUR_CALL.finditer(value)):
+                known = MIX if call.group(1).lower() == "color-mix" else RGBA
+                m = known.fullmatch(call.group(2).strip())
+                if not m or (known is RGBA and tuple(map(int, m.groups())) not in PALETTE_RGB) \
+                        or (known is MIX and not {h.upper() for h in m.groups()} <= set(PALETTE)):
+                    failures.add("palette", f"{call.group(0)} is not on the palette ({shown})")
+            value = COLOUR_CALL.sub(" ", value)
             for h in re.findall(r"#[0-9A-Za-z]+", value):
                 if h.upper() not in PALETTE:
                     failures.add("palette", f"{h} is not on the palette ({shown})")
-            for arguments in re.findall(r"\brgba\(([^)]*)\)", value, re.I):
-                parts = [p.strip() for p in arguments.split(",")]
-                if len(parts) != 4 or not all(p.isdigit() for p in parts[:3]) \
-                        or tuple(map(int, parts[:3])) not in PALETTE_RGB:
-                    failures.add("palette", f"rgba({arguments}) is not on the palette ({shown})")
             for word in re.findall(r"(?<![\w#-])[A-Za-z][\w-]*", value):
                 if word.lower() in COLOUR_WORDS or word.lower() in COLOUR_FUNCTIONS:
                     failures.add("palette", f"{word} is not on the palette ({shown})")
 
 
 def check_notice(notice, page, failures):
-    """Every block quote of the notice file stands in the page word for word."""
-    shown = Reader(page).text
-    quotes = notice_quotes(notice)
-    if not quotes:
+    """The block quotes of the page are those of the notice file, one to one, in order and word
+    for word."""
+    wanted = notice_quotes(notice)
+    shown = [" ".join(q.split()) for q in Reader(page).quotes]
+    if not wanted:
         failures.add("notice", "the notice file has no block quote")
-    for q in quotes:
-        if q not in shown:
-            failures.add("notice", f"the block quote beginning {q[:40]!r} is not in "
-                         "notice.html word for word")
+    for i in range(max(len(wanted), len(shown))):
+        if wanted[i:i + 1] != shown[i:i + 1]:
+            words = f"beginning {wanted[i][:40]!r}" if i < len(wanted) else "that is not in the file"
+            failures.add("notice", f"block quote {i + 1}, {words}: notice.html does not have the "
+                         "block quotes of the notice file, in order and word for word")
+            break
 
 
 def check_copies(files, originals, failures):
-    """Every copied file is byte for byte its original."""
+    """Every copied file, read back from the output folder, is byte for byte its original."""
     for path, original in originals.items():
         if files.get(path) != original:
             failures.add("copy", f"{path} differs from the file it is a copy of")
@@ -1499,7 +1571,14 @@ def read_assets(folder, wanted, failures):
         if len(fields) < 3:
             failures.add("asset", f"MANIFEST.tsv: a line of {len(fields)} fields")
             continue
-        manifest[fields[0]] = (fields[1], fields[2])
+        if not re.fullmatch(r"[0-9]+", fields[1]):
+            failures.add("asset", f"MANIFEST.tsv: the size of {fields[0]} is not a number")
+        elif not re.fullmatch(r"[0-9a-f]{64}", fields[2]):
+            failures.add("asset", f"MANIFEST.tsv: the digest of {fields[0]} is not 64 "
+                         "hexadecimal digits")
+        elif fields[0] in manifest:
+            failures.add("asset", f"MANIFEST.tsv: {fields[0]} is on two lines")
+        manifest.setdefault(fields[0], (fields[1], fields[2]))
     out = {}
     for name in wanted:
         if name not in manifest:
@@ -1522,50 +1601,91 @@ def read_assets(folder, wanted, failures):
 # ---------------------------------------------------------------------------
 # Writing
 
+def resolve_out(given):
+    """The folder that --out names, with every link on the way to it followed. Every later step
+    uses this path and not the one given."""
+    if ".." in given.parts:
+        raise UsageError(f"--out {given}: has a '..' in it")
+    if given.is_symlink():
+        raise UsageError(f"--out {given}: is a link")
+    return given.resolve()
+
+
 def previous_output(out):
     """The files of a previous output of the builder in the folder `out`, or an empty list.
 
     The folder may be missing, empty, or a previous output: then it holds the marker file,
-    which lists its files, and nothing that the marker does not list. Any other folder is
-    refused, and nothing in it is touched."""
-    if out.is_symlink() or (out.exists() and not out.is_dir()):
+    which lists its files, and nothing but regular files that the marker lists. Any other
+    folder is refused, and nothing in it is touched."""
+    def refuse(error):
+        raise UsageError(f"--out {out}: cannot be read: {error}")
+
+    if not os.path.lexists(out):
+        return []
+    if not stat.S_ISDIR(out.lstat().st_mode):
         raise UsageError(f"--out {out}: not a folder")
-    if not out.exists():
-        return []
-    found = []
-    for folder, folders, names in os.walk(out):
-        for name in names + [f for f in folders if (Path(folder) / f).is_symlink()]:
-            found.append((Path(folder) / name).relative_to(out).as_posix())
+    found, others = [], []
+    for folder, folders, names in os.walk(out, onerror=refuse):
+        for name in names + folders:
+            path = Path(folder) / name
+            mode = path.lstat().st_mode
+            if stat.S_ISREG(mode):
+                found.append(path.relative_to(out).as_posix())
+            elif not stat.S_ISDIR(mode):
+                others.append(path.relative_to(out).as_posix())
         if not names and not folders and Path(folder) != out:
-            found.append(Path(folder).relative_to(out).as_posix() + "/")
-    if not found:
+            others.append(Path(folder).relative_to(out).as_posix())
+    if not found and not others:
         return []
-    marker = out / MARKER
-    listed = marker.read_text(encoding="utf-8").splitlines() \
-        if marker.is_file() and not marker.is_symlink() else []
-    if not listed or listed[0] != MARKER_HEAD:
+    if MARKER not in found:
         raise UsageError(f"--out {out}: neither empty nor an output of the builder")
-    strange = sorted(set(found) - set(listed[1:]) - {MARKER})
+    marker = out / MARKER
+    if marker.lstat().st_nlink != 1:
+        raise UsageError(f"--out {out}: its marker file has another name elsewhere")
+    listed = marker.read_text(encoding="utf-8", errors="replace").splitlines()
+    if listed[:1] != [MARKER_HEAD]:
+        raise UsageError(f"--out {out}: neither empty nor an output of the builder")
+    strange = sorted(others + [n for n in found if n != MARKER and n not in listed[1:]])
     if strange:
-        raise UsageError(f"--out {out}: holds a file that the builder did not write, {strange[0]}")
+        raise UsageError(f"--out {out}: holds something that the builder did not write, "
+                         f"{strange[0]}")
     return found
 
 
-def write_output(out, files, old):
+def write_new(path, content):
+    """Write a file that is not there yet. Nothing that stands at its place is opened: neither a
+    file nor what a link leads to."""
+    with open(os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o666), "wb") as f:
+        f.write(content)
+
+
+def write_output(out, files):
+    """Replace a previous output, or fill a new folder. Whose the folder is, is decided here,
+    from what is there now: the pages took time to render, and making the folders on the way
+    to it can change where a path leads."""
+    out.parent.mkdir(parents=True, exist_ok=True)
+    if out.resolve() != out:
+        raise UsageError(f"--out {out}: a link has appeared on the way to it")
+    old = previous_output(out)
+    out.mkdir(exist_ok=True)
+    # The marker goes last and comes back first, so that an output that is cut short is still
+    # known as the builder's.
     for name in old:
         if name != MARKER:
             (out / name).unlink()
     for name in sorted({p for n in old for p in map(str, Path(n).parents) if p != "."},
                        key=len, reverse=True):
         (out / name).rmdir()
-    out.mkdir(parents=True, exist_ok=True)
-    # The marker comes first, so that an output that is cut short is still known as ours.
-    marker = "\n".join([MARKER_HEAD] + sorted(files)) + "\n"
-    (out / MARKER).write_bytes(marker.encode("utf-8"))
+    if old:
+        (out / MARKER).unlink()
+    write_new(out / MARKER, ("\n".join([MARKER_HEAD] + sorted(files)) + "\n").encode("utf-8"))
+    made = {"."}
     for name, content in sorted(files.items()):
-        path = out / name
-        path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_bytes(content)
+        for parent in reversed(Path(name).parents):
+            if str(parent) not in made:
+                (out / parent).mkdir()      # and fail if anything stands there
+                made.add(str(parent))
+        write_new(out / name, content)
 
 
 def read(path):
@@ -1590,18 +1710,21 @@ def render_files(data, address, commit, base_url, notice):
     return {path: text.encode("utf-8") for path, text in pages.items()}
 
 
-def check_output(files, originals, notice, css, failures):
+def check_output(files, notice, css, failures):
     readers = {path: Reader(content.decode("utf-8")) for path, content in files.items()
                if path.endswith(".html")}
     check_links(files, readers, failures)
     check_content(files, readers, failures)
-    check_copies(files, originals, failures)
     check_palette(css, failures)
     check_notice(notice, files["notice.html"].decode("utf-8"), failures)
 
 
 def build(options, failures, css_path):
-    old = previous_output(options.out)
+    try:
+        out = resolve_out(options.out)
+        previous_output(out)    # a folder that is not the builder's is refused before the work
+    except OSError as e:
+        raise UsageError(f"--out {options.out}: {e}") from e
     raw = read(options.data)
     try:
         data = json.loads(raw.decode("utf-8"))
@@ -1631,12 +1754,14 @@ def build(options, failures, css_path):
     check_same(files, again, failures)
     pages = len(files)
     files.update(originals)
-    check_output(files, originals, notice, css, failures)
+    check_output(files, notice, css, failures)
     failures.stop_if_any()
 
-    write_output(options.out, files, old)
-    check_copies({name: (options.out / name).read_bytes() for name in originals}, originals,
-                 failures)
+    try:
+        write_output(out, files)
+    except OSError as e:
+        raise UsageError(f"--out {out}: {e}") from e
+    check_copies({name: read(out / name) for name in originals}, originals, failures)
     failures.stop_if_any()
     return (f"Built {pages} pages and {len(originals)} copied files, "
             f"{sum(map(len, files.values()))} bytes, from commit {options.commit[:12]}; "

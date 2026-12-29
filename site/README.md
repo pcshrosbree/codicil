@@ -1,5 +1,8 @@
 # The documentation site
 
+> *The program in this folder renders the documentation site from the project's data file and
+> checks what it renders. Below are the command, what it reads, and what it checks.*
+
 This folder holds the program that builds the project's documentation site as static HTML.
 Nothing in it is part of the specification library or of its proofs.
 
@@ -16,9 +19,11 @@ python3 site/build.py --data docs/generated/codicil.json --assets assets --notic
 python3 -m unittest discover -s site
 ```
 
-Open `_site/index.html` to read the result. `--base-url URL` adds the tags for link previews,
-which need the site's own address; every other link is the same with or without it. The output
-folder must be missing, empty or an earlier output of the builder.
+Open `_site/index.html` to read the result. `--base-url URL` adds the tags that need the
+site's own address, and the preview image that one of them names; the rest of a page is the
+same with or without it. The output folder must be missing, empty, or an earlier output of the
+builder with nothing added. It may not itself be a link, and its path may not contain `..`. The
+builder refuses any other folder and leaves it as it is.
 
 ## What it reads
 
@@ -33,19 +38,31 @@ exist.
 
 ## What it checks
 
-A build that fails a check says which on a line beginning `FAIL`. It checks that:
+A build that fails a check names it on a line beginning `FAIL`, and writes nothing, unless the
+failure is in the last check below. It checks, among other things, that:
 
-- the data has the fields that the builder knows, and no others;
-- every reference resolves, except to a section or a declaration that the data does not record;
-- every link within the site leads to a page and a place that exist;
-- no two records have the same address;
-- the strings of the data hold only the markup that the builder supports;
-- each brand file matches the manifest, and every copied file is exact;
-- the stylesheet's colours are on the brand's palette;
-- every block quote of `NOTICE.md` is on the notice page word for word;
-- the pages hold no script and no path of the machine that built them, and load nothing from
-  another site;
-- two renderings of the same data are the same.
+- the data has exactly the fields that the builder knows;
+- every reference in the data resolves, but for a section or a declaration that the data does
+  not record, in the four fields that `OUTSIDE` in `build.py` lists;
+- every link within the site leads to a page, and an anchor on it, that exist, and no link
+  stands inside another;
+- no two records have the same address, with one exception: a definition and a declaration of
+  the same name in the same file share an entry;
+- in every string of the data but the Lean text there is no line break, the backticks pair up,
+  and the only links are links to a rule;
+- each brand file that is copied has the size and the SHA-256 that the manifest gives;
+- each colour in the stylesheet is one of the brand's five, or one of them at an opacity, or a
+  `color-mix()` of two of them;
+- the block quotes of the notice page are those of `NOTICE.md`, word for word and in order;
+- no page has a script element, or a stylesheet, icon or image from another site;
+- no page or copied file holds `data`, `home` or `tmp` between two slashes, the start of a path
+  on the building machine; no other form of path is looked for;
+- two renderings of the same data are the same;
+- each copied file, read back from the output folder, is the same as its original.
+
+The brand's SVG files are copied as they are. The builder does not look in them for references
+to other files. `scripts/check_assets.py` does that when someone runs it; the CI workflow
+checks the brand files against their manifest only.
 
 These checks are about the site. They say nothing about whether a rule reads the standard
 correctly.

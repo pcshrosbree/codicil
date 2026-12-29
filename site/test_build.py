@@ -124,6 +124,9 @@ class Page(HTMLParser):
     def __init__(self, text):
         super().__init__(convert_charrefs=True)
         self.open, self.headings, self.codes, self.wrong = [], [], [], []
+        self.anchors = {}       # the address of each link -> the text of its label
+        self.places = []        # the tag and id of each element that has one
+        self.address = None
         self.feed(text)
         self.close()
         if self.open:
@@ -134,6 +137,14 @@ class Page(HTMLParser):
             self.headings.append(int(tag[1]))
         if tag == "code":
             self.codes.append("")
+        attributes = dict(attributes)
+        if "id" in attributes:
+            self.places.append((tag, attributes["id"]))
+        if tag == "a":
+            if "a" in self.open:
+                self.wrong.append(f"a link in a link at {self.getpos()}")
+            self.address = attributes["href"]
+            self.anchors.setdefault(self.address, "")
         if tag not in self.VOID:
             self.open.append(tag)
 
@@ -144,6 +155,8 @@ class Page(HTMLParser):
     def handle_data(self, text):
         if "code" in self.open:
             self.codes[-1] += text
+        if "a" in self.open:
+            self.anchors[self.address] += text
 
 
 class Case(unittest.TestCase):
@@ -187,14 +200,13 @@ class Case(unittest.TestCase):
         return status, said.getvalue()
 
     def fails(self, check, words, *more):
-        """The build fails, with failures of this check only, one of which has these words."""
+        """The build fails with exactly one failure, of this check and with these words."""
         status, said = self.build(*more)
         self.assertEqual(status, 1, said)
         lines = said.splitlines()
-        self.assertTrue(lines)
-        for line in lines:
-            self.assertTrue(line.startswith(f"FAIL {check}: "), line)
-        self.assertTrue(any(words in line for line in lines), said)
+        self.assertEqual(len(lines), 1, said)
+        self.assertTrue(lines[0].startswith(f"FAIL {check}: "), said)
+        self.assertIn(words, lines[0])
         self.assertFalse(self.out.exists(), "a failed build wrote its output")
 
     def builds(self, *more):
@@ -361,14 +373,30 @@ class AddressTests(Case):
         self.fails("address", "both have the page definitions/Codicil.x.y.html")
 
     def test_two_records_at_one_place(self):
-        with mock.patch.object(build, "definition_page", lambda file: "rulings.html"), \
-                mock.patch.object(build, "FIXED_PAGES", ["index.html"]):
-            data = self.data
-            data["definitions"] = [definition("R-001")]
-            failures = build.Failures()
-            build.assign_addresses(data, failures)
-        self.assertIn("FAIL address: definitions R-001 and rulings R-001 both have the address "
-                      "rulings.html#R-001", failures.lines)
+        # A clause named like the anchor of a tree on the page of the same judgment.
+        text = json.dumps(self.data, ensure_ascii=False)
+        self.raw = text.replace('"jud.one"', '"tree-entry"')
+        self.fails("address", "clauses tree-entry and trees jud entry both have the address "
+                   "judgments/jud.html#tree-entry")
+
+    def test_two_trees_at_one_place(self):
+        trees = self.data["judgments"][0]["trees"]
+        trees.append({**trees[0], "clauses": []})
+        self.fails("address", "trees jud entry: two records have this identifier")
+
+    def test_tree_that_is_no_anchor(self):
+        for site in ("on entry", "", "a\u00a0b", "a\x01b"):
+            with self.subTest(site):
+                self.data["judgments"][0]["trees"][0]["site"] = site
+                self.fails("address", f"trees jud {site}: the identifier cannot be an anchor")
+
+    def test_two_headings_with_the_same_words(self):
+        self.data["augments"].append({**self.data["augments"][0], "line": 9})
+        self.fails("address", "the headings on lines 7 and 9 of the augments document")
+
+    def test_the_same_words_in_two_areas(self):
+        self.data["augments"].append({**self.data["augments"][0], "line": 9, "area": "Other"})
+        self.builds()
 
     def test_family_named_like_a_fixed_page(self):
         text = json.dumps(self.data, ensure_ascii=False)
@@ -442,6 +470,26 @@ class MarkupTests(Case):
         self.data["groups"][0]["what"] = "see [`fam`](../rules/fam.md)"
         self.fails("markup", "groups[grp].what: unknown link")
 
+    def test_broken_link_before_a_good_one(self):
+        self.data["groups"][0]["what"] = "see a](b and [x](../rules/fam.md)"
+        self.fails("markup", "groups[grp].what: unknown link")
+
+    def test_link_with_an_empty_label(self):
+        for label in ("", " "):
+            with self.subTest(label):
+                self.data["groups"][0]["what"] = f"see [{label}](../rules/fam.md)"
+                self.fails("markup", "groups[grp].what: link with an empty label")
+
+    def test_heading_that_holds_a_link(self):
+        text = json.dumps(self.data, ensure_ascii=False)
+        self.raw = text.replace("Heading", "Heading [x](../rules/fam.md)")
+        self.fails("markup", "the heading on line 7 of the augments document holds a link")
+
+    def test_heading_with_a_link_in_a_code_span(self):
+        text = json.dumps(self.data, ensure_ascii=False)
+        self.raw = text.replace("Heading", "Heading `[x](../rules/fam.md)`")
+        self.builds()
+
     def test_line_break(self):
         self.data["findings"][0]["summary"] = "one\ntwo"
         self.fails("markup", "findings[F-001].summary: line break")
@@ -506,6 +554,25 @@ class AssetTests(Case):
         self.assertEqual(self.read_manifest("path\tbytes\tsha256\tpixels\nx\t1\n"), [
             "FAIL asset: MANIFEST.tsv: a line of 2 fields"])
 
+    def manifest_row(self, *rows):
+        return self.read_manifest("path\tbytes\tsha256\tpixels\n"
+                                  + "".join("\t".join(row) + "\n" for row in rows))
+
+    def test_manifest_with_a_path_on_two_lines(self):
+        row = ("x", "1", "0" * 64, "")
+        self.assertEqual(self.manifest_row(row, row), [
+            "FAIL asset: MANIFEST.tsv: x is on two lines"])
+
+    def test_manifest_with_a_size_that_is_no_number(self):
+        self.assertEqual(self.manifest_row(("x", "1k", "0" * 64, "")), [
+            "FAIL asset: MANIFEST.tsv: the size of x is not a number"])
+
+    def test_manifest_with_a_digest_of_another_form(self):
+        for digest in ("0" * 63, "g" * 64):
+            with self.subTest(digest):
+                self.assertEqual(self.manifest_row(("x", "1", digest, "")), [
+                    "FAIL asset: MANIFEST.tsv: the digest of x is not 64 hexadecimal digits"])
+
     def test_only_the_assets_in_use_are_copied(self):
         copied = {n.removeprefix("assets/") for n in self.builds() if n.startswith("assets/")}
         self.assertEqual(copied, set(build.ASSETS))
@@ -515,7 +582,14 @@ class PaletteTests(Case):
     def test_colours_off_the_palette(self):
         for value in ("#FFFFFF", "#fff", "#FAF4E9CC", "white", "transparent",
                       "rgba(0, 0, 0, 0.5)", "rgb(38 30 26)", "hsl(0, 0%, 0%)",
-                      "color-mix(in srgb, #FAF4E9 50%, black)"):
+                      "rgba(38, 30, 26, 1.5)", "rgba(38, 30, 26, 50%)", "rgba(38, 30, 26)",
+                      "rgba(38, 30, 26, x)", "rgba(var(--ink), 0.5)",
+                      "color-mix(in srgb, #FAF4E9 50%, black)",
+                      "color-mix(in srgb, #FAF4E9 50%, #000000)",
+                      "color-mix(in srgb, #FAF4E9 150%, #261E1A)",
+                      "color-mix(in srgb, #FAF4E9 5px, #261E1A)",
+                      "color-mix(in hsl, #FAF4E9, #261E1A)",
+                      "color-mix(in srgb, var(--x), #261E1A)", "color-mix(((", "rgba((("):
             with self.subTest(value):
                 self.css = f"p {{ color: {value}; }}\n"
                 self.fails("palette", "is not on the palette (color: ")
@@ -523,7 +597,9 @@ class PaletteTests(Case):
     def test_colours_on_the_palette(self):
         self.css = ("/* red */ :root { --red: #faf4e9; }\n@media (prefers-color-scheme: dark) {\n"
                     "p { color: var(--red); border: 1px solid rgba(38, 30, 26, 0.2);\n"
-                    "background: color-mix(in srgb, #FAF4E9 8%, #261E1A); } }\n")
+                    "background: color-mix(in srgb, #FAF4E9 8%, #261E1A);\n"
+                    "outline: 1px solid rgba(250,244,233,1); fill: rgba(250, 244, 233, 0);\n"
+                    "stroke: color-mix(in srgb, #92352d, #F09B88 12.5%); } }\n")
         self.builds()
 
 
@@ -539,12 +615,40 @@ class NoticeTests(Case):
 
     def test_quotation_that_is_not_word_for_word(self):
         self.notice += "\n> A quotation with a *mark* in it.\n"
-        self.fails("notice", "the block quote beginning 'A quotation with a *mark*")
+        self.fails("notice", "block quote 3, beginning 'A quotation with a *mark*")
 
-    def test_quotation_left_out(self):
+    def quotes(self, page, notice="> One two.\n\n> Three.\n"):
         failures = build.Failures()
-        build.check_notice("> One two.\n", "<p>One.</p><p>two</p>", failures)
-        self.assertEqual(len(failures.lines), 1)
+        build.check_notice(notice, page, failures)
+        return failures.lines
+
+    def one_quote(self, lines, number, words):
+        self.assertEqual(len(lines), 1, lines)
+        self.assertTrue(lines[0].startswith(f"FAIL notice: block quote {number}, {words}"), lines)
+
+    def test_quotations_as_in_the_file(self):
+        self.assertEqual(self.quotes("<blockquote>\n<p>One\ntwo.</p>\n</blockquote><p>x</p>"
+                                     "<blockquote><p>Three.</p></blockquote>"), [])
+
+    def test_quotation_changed(self):
+        self.one_quote(self.quotes("<blockquote>One.</blockquote><blockquote>Three.</blockquote>"),
+                       1, "beginning 'One two.'")
+
+    def test_quotation_outside_a_block_quote(self):
+        self.one_quote(self.quotes("<blockquote>One two.</blockquote><p>Three.</p>"),
+                       2, "beginning 'Three.'")
+
+    def test_quotation_shown_once_for_two(self):
+        self.one_quote(self.quotes("<blockquote>One.</blockquote>", "> One.\n\n> One.\n"),
+                       2, "beginning 'One.'")
+
+    def test_quotation_shown_twice_for_one(self):
+        self.one_quote(self.quotes("<blockquote>One.</blockquote>" * 2, "> One.\n"),
+                       2, "that is not in the file")
+
+    def test_quotations_in_another_order(self):
+        self.one_quote(self.quotes("<blockquote>Three.</blockquote>"
+                                   "<blockquote>One two.</blockquote>"), 1, "beginning 'One two.'")
 
     def test_notice_without_a_quotation(self):
         self.notice = "# Notice\n\nNothing.\n"
@@ -592,6 +696,18 @@ class OutputTests(Output):
         files = self.changed("rules/fam.html", "<h2>Clauses</h2>", '<h2 id="fam.one">Clauses</h2>')
         self.one(self.check(build.check_links, files), "the id fam.one stands twice")
 
+    def test_id_that_cannot_be_one(self):
+        for name in ("a b", ""):
+            with self.subTest(name):
+                files = self.changed("rules/fam.html", "<h2>Clauses</h2>",
+                                     f'<h2 id="{name}">Clauses</h2>')
+                self.one(self.check(build.check_links, files), f"{name!r} cannot be an id")
+
+    def test_link_inside_a_link(self):
+        files = self.changed("index.html", '">Notice</a>',
+                             '">Notice <em><a href="index.html">x</a></em></a>')
+        self.one(self.check(build.check_links, files), "a link stands inside a link")
+
     def test_link_outside_the_repository(self):
         files = self.changed("index.html", 'href="notice.html"', 'href="https://example.org/"')
         self.one(self.check(build.check_content, files), "a link outside the repository")
@@ -625,14 +741,21 @@ class OutputTests(Output):
                 self.fails("content", "the stylesheet loads a file")
 
     def test_machine_paths(self):
-        for path in ("/data/", "/home/", "/tmp/"):
+        for path in (f"/{name}/" for name in ("data", "home", "tmp")):
             with self.subTest(path):
-                self.data["rulings"][0]["note"] = f"see {path}x"
-                self.fails("content", f"contains the machine path {path}")
+                self.css = CSS + f"/* see {path}x */\n"
+                self.fails("content", f"site.css: contains the machine path {path}")
+
+    def test_the_pages_and_the_data_file_are_both_searched(self):
+        path = "/{}/".format("home")
+        self.data["rulings"][0]["note"] = f"see {path}x"
+        self.assertEqual(self.build(), (1, "".join(
+            f"FAIL content: {name}: contains the machine path {path}\n"
+            for name in ("rulings.html", "codicil.json"))))
 
     def test_the_name_of_the_drawing_tool(self):
-        self.data["rulings"][0]["note"] = "drawn in FigMa"
-        self.fails("content", "contains the word figma")
+        self.css = CSS + "/* drawn in FigMa */\n"
+        self.fails("content", "site.css: contains the word figma")
 
     def image(self, text):
         content = self.assets[build.TOUCH_ICON] = text
@@ -644,7 +767,7 @@ class OutputTests(Output):
         self.builds()
 
     def test_a_link_to_the_drawing_tool_inside_an_image(self):
-        self.image(b"tEXt see Figma.com/x")
+        self.image(b"tEXt see Figma" + b".com/x")
         self.fails("content", f"assets/{build.TOUCH_ICON}: contains the word figma")
 
     def test_copies_are_exact(self):
@@ -682,21 +805,11 @@ class WiringTests(Case):
         with self.spoil(change):
             self.fails("address", "the id groups stands twice")
 
-    def test_the_first_copies_are_checked(self):
-        true = build.check_copies
-
-        def false(files, originals, failures):
-            files = dict(files)
-            files["codicil.json"] += b" "
-            true(files, originals, failures)
-        with mock.patch.object(build, "check_copies", false):
-            self.fails("copy", "codicil.json differs")
-
     def test_the_files_written_are_checked(self):
         true = build.write_output
 
-        def false(out, files, old):
-            true(out, files, old)
+        def false(out, files):
+            true(out, files)
             (out / "codicil.json").write_bytes(b"{}")
         with mock.patch.object(build, "write_output", false):
             status, said = self.build()
@@ -746,22 +859,177 @@ class CommandTests(Case):
     def test_folder_that_is_not_the_builders(self):
         self.out.mkdir()
         (self.out / "mine.txt").write_text("mine")
-        self.assertEqual(self.build()[0], 2)
-        self.assertIn("neither empty nor an output of the builder", self.complained)
+        self.refused("neither empty nor an output of the builder")
         self.assertEqual([p.name for p in self.out.iterdir()], ["mine.txt"])
 
     def test_strange_file_in_a_previous_output(self):
         self.builds()
         (self.out / "rules/mine.txt").write_text("mine")
-        self.assertEqual(self.build()[0], 2)
-        self.assertIn("rules/mine.txt", self.complained)
+        self.refused("holds something that the builder did not write, rules/mine.txt")
         self.assertTrue((self.out / "rules/fam.html").exists())
+
+    def refused(self, words, out=None):
+        """The build is refused as a wrong use, with these words."""
+        status, said = self.build(out=out)
+        self.assertEqual((status, said), (2, ""), self.complained)
+        self.assertIn(words, self.complained)
+
+    def mine(self):
+        """A folder that is not the builder's, with a file that it must not touch."""
+        folder = self.folder / "existing"
+        folder.mkdir()
+        (folder / "index.html").write_text("mine")
+        return folder
+
+    def untouched(self, folder):
+        self.assertEqual([(p.name, p.read_text()) for p in folder.iterdir()],
+                         [("index.html", "mine")])
 
     def test_folder_that_is_a_link(self):
         self.builds()
         link = self.folder / "link"
         link.symlink_to(self.out, target_is_directory=True)
-        self.assertEqual(self.build(out=link)[0], 2)
+        self.refused("is a link", link)
+
+    def test_path_that_goes_up(self):
+        folder = self.mine()
+        self.refused("has a '..' in it", self.folder / "missing/../existing")
+        self.untouched(folder)
+        self.assertFalse((self.folder / "missing").exists())
+
+    def test_path_through_a_link_is_resolved_first(self):
+        real = self.folder / "real"
+        real.mkdir()
+        (self.folder / "way").symlink_to(real, target_is_directory=True)
+        self.assertEqual(self.build(out=self.folder / "way/out")[0], 0, self.complained)
+        self.assertTrue((real / "out/index.html").is_file())
+
+    def test_out_that_is_a_file(self):
+        self.out.write_text("mine")
+        self.refused("not a folder")
+        self.assertEqual(self.out.read_text(), "mine")
+
+    def during(self, happens):
+        """Something happens while the pages are rendered, after the first look at the folder."""
+        true = build.render_files
+
+        def false(*arguments):
+            if not self.happened:
+                self.happened = True
+                happens()
+            return true(*arguments)
+        self.happened = False
+        return mock.patch.object(build, "render_files", false)
+
+    def test_folder_that_appears_during_the_build(self):
+        with self.during(lambda: self.mine().rename(self.out)):
+            self.refused("neither empty nor an output of the builder")
+        self.untouched(self.out)
+
+    def test_file_that_appears_during_the_build(self):
+        self.builds()
+        with self.during(lambda: (self.out / "mine.txt").write_text("mine")):
+            self.refused("holds something that the builder did not write, mine.txt")
+        self.assertEqual((self.out / "mine.txt").read_text(), "mine")
+
+    def test_link_that_appears_on_the_way_during_the_build(self):
+        elsewhere = self.folder / "elsewhere"
+        elsewhere.mkdir()
+        with self.during(lambda: (self.folder / "way").symlink_to(elsewhere)):
+            self.refused("a link has appeared on the way to it", self.folder / "way/out")
+        self.assertEqual(list(elsewhere.iterdir()), [])
+
+    def marker_text(self):
+        return build.MARKER_HEAD + "\nindex.html\n"
+
+    def test_marker_that_is_a_link(self):
+        folder = self.mine()
+        (self.folder / "marker").write_text(self.marker_text())
+        (folder / build.MARKER).symlink_to(self.folder / "marker")
+        self.refused("neither empty nor an output of the builder", folder)
+        self.assertEqual((folder / "index.html").read_text(), "mine")
+
+    def test_marker_with_another_name(self):
+        folder = self.mine()
+        (self.folder / "marker").write_text(self.marker_text())
+        os.link(self.folder / "marker", folder / build.MARKER)
+        self.refused("its marker file has another name elsewhere", folder)
+        self.assertEqual((self.folder / "marker").read_text(), self.marker_text())
+
+    def test_marker_of_another_program(self):
+        folder = self.mine()
+        (folder / build.MARKER).write_text("another\nindex.html\n")
+        self.refused("neither empty nor an output of the builder", folder)
+
+    def test_listed_name_that_is_a_link(self):
+        self.builds()
+        target = self.folder / "target.html"
+        target.write_text("mine")
+        (self.out / "rulings.html").unlink()
+        (self.out / "rulings.html").symlink_to(target)
+        self.refused("holds something that the builder did not write, rulings.html")
+        self.assertTrue((self.out / "rulings.html").is_symlink())
+        self.assertEqual(target.read_text(), "mine")
+
+    def test_empty_folder_in_a_previous_output(self):
+        self.builds()
+        (self.out / "mine").mkdir()
+        self.refused("holds something that the builder did not write, mine")
+        self.assertTrue((self.out / "mine").is_dir())
+
+    def test_folder_that_cannot_be_read(self):
+        self.builds()
+        true = os.scandir
+
+        def false(path):
+            if str(path).endswith("rules"):
+                raise PermissionError(13, "Permission denied", str(path))
+            return true(path)
+        with mock.patch.object(os, "scandir", false):
+            self.refused("cannot be read: ")
+
+    def write(self, name):
+        """Write one file into a folder that a race has filled after the last look at it."""
+        with mock.patch.object(build, "previous_output", lambda out: []):
+            build.write_output(self.out.resolve(), {name: b"built"})
+
+    def test_new_file_does_not_follow_a_link(self):
+        self.out.mkdir()
+        target = self.folder / "target"
+        (self.out / "index.html").symlink_to(target)
+        with self.assertRaises(FileExistsError):
+            self.write("index.html")
+        self.assertFalse(target.exists())
+
+    def test_new_file_does_not_replace_a_file(self):
+        folder = self.mine()
+        self.out = folder
+        with self.assertRaises(FileExistsError):
+            self.write("index.html")
+        self.assertEqual((folder / "index.html").read_text(), "mine")
+
+    def test_new_folder_does_not_follow_a_link(self):
+        self.out.mkdir()
+        elsewhere = self.folder / "elsewhere"
+        elsewhere.mkdir()
+        (self.out / "rules").symlink_to(elsewhere, target_is_directory=True)
+        with self.assertRaises(FileExistsError):
+            self.write("rules/fam.html")
+        self.assertEqual(list(elsewhere.iterdir()), [])
+
+    def test_folder_is_looked_at_before_the_work(self):
+        folder = self.mine()
+        with mock.patch.object(build, "render_files", side_effect=AssertionError("rendered")):
+            self.refused("neither empty nor an output of the builder", folder)
+
+    def test_error_in_the_first_look_is_reported(self):
+        with mock.patch.object(build, "previous_output",
+                               side_effect=PermissionError(13, "Permission denied")):
+            self.refused("Permission denied")
+
+    def test_error_in_writing_is_reported(self):
+        self.folder.joinpath("file").write_text("mine")
+        self.refused("--out ", self.folder / "file/out")
 
     def test_previous_output_is_replaced(self):
         self.builds()
@@ -777,11 +1045,53 @@ class CommandTests(Case):
         self.assertEqual(before["rulings.html"], (self.out / "rulings.html").read_bytes())
 
 
+class FlagTests(Case):
+    """`couldReject` is shown where the generator shows it, in the generator's words."""
+
+    RESTS = "(an acceptance rests on it)"
+    MORE = "(a reading of it would reject more)"
+
+    def shown(self, flag, kind="requires"):
+        self.data["findings"][0]["couldReject"] = flag
+        tree = clause("jud.one", kind=kind)
+        if kind != "requires":
+            del tree["verdict"]
+        self.data["clauses"][3] = tree
+        files = {n: b.decode() for n, b in self.builds().items() if n.endswith(".html")}
+        return {n: [w for w in (self.RESTS, self.MORE) if w in text]
+                for n, text in files.items() if self.RESTS in text or self.MORE in text}
+
+    def test_a_judgment_that_states_a_condition(self):
+        for kind in ("requires", "allows"):
+            with self.subTest(kind):
+                self.assertEqual(self.shown(True, kind), {
+                    "rules/fam.html": [self.RESTS], "judgments/jud.html": [self.RESTS]})
+
+    def test_a_judgment_that_states_none(self):
+        self.assertEqual(self.shown(True, "defines"), {
+            "rules/fam.html": [self.RESTS], "judgments/jud.html": [self.MORE]})
+
+    def test_a_finding_without_the_flag(self):
+        self.assertEqual(self.shown(False), {})
+
+    def test_a_finding_that_no_clause_cites_has_no_mark(self):
+        self.data["findings"][1]["couldReject"] = True
+        self.assertEqual(self.shown(False), {})
+
+
 class OrderTests(unittest.TestCase):
     def test_numbers_are_compared_as_numbers(self):
         self.assertEqual(sorted(["F-10", "F-9"], key=build.natural), ["F-9", "F-10"])
         self.assertEqual(sorted(["III.3.19", "III.3", "III.3.9", "II.4"], key=build.section_order),
                          ["II.4", "III.3", "III.3.9", "III.3.19"])
+
+
+class OwnFilesTests(unittest.TestCase):
+    def test_the_files_of_the_folder_hold_no_machine_path_and_no_address_of_the_tool(self):
+        words = [f"/{name}/" for name in ("data", "home", "tmp")] + ["figma" + ".com"]
+        for path in sorted((ROOT / "site").glob("*.*")):
+            text = path.read_text(encoding="utf-8").lower()
+            self.assertEqual([w for w in words if w in text], [], path.name)
 
 
 class RepositoryTests(unittest.TestCase):
@@ -825,16 +1135,60 @@ class RepositoryTests(unittest.TestCase):
         self.assertEqual(len(pages("sections")), len(d["sections"]))
         self.assertEqual(self.files["codicil.json"], self.raw)
 
-    def test_every_record_is_on_the_page_of_identifiers(self):
-        page = self.files["identifiers.html"].decode()
-        self.assertEqual(page.split("<main")[1].split("</main")[0].count("<li>"),
-                         sum(map(len, self.data.values())))
+    def expected(self):
+        """The address that each record should have, worked out from the brief's table and not
+        by the builder: (label on the page of identifiers, address)."""
+        d = self.data
+        out = [(r["id"], f"rules/{r['id']}.html") for r in d["families"]]
+        out += [(r["id"], f"groups/{r['id']}.html") for r in d["groups"]]
+        out += [(r["id"], f"judgments/{r['id']}.html") for r in d["judgments"]]
+        out += [(r["id"], f"findings/{r['id']}.html") for r in d["findings"]]
+        out += [("§" + r["id"], f"sections/{r['id']}.html") for r in d["sections"]]
+        out += [(r["id"], f"rulings.html#{r['id']}") for r in d["rulings"]]
+        out += [(r["id"], f"conventions.html#{r['id']}") for r in d["conventions"]]
+        out += [(f"line {a['line']}", f"augments.html#line-{a['line']}") for a in d["augments"]]
+        for r in d["definitions"] + d["declarations"]:
+            file = r["file"][:-len(".lean")].replace("/", ".")
+            out.append((r["id"], f"definitions/{file}.html#{r['id']}"))
+        homes = {}
+        for g in d["groups"]:
+            homes.update((c, f"groups/{g['id']}.html") for c in g["clauses"])
+        for f in d["families"]:
+            homes.update((c, f"rules/{f['id']}.html") for c in f["clauses"])
+        for j in d["judgments"]:
+            homes.update((c, f"judgments/{j['id']}.html") for t in j["trees"]
+                         for c in t["clauses"])
+        self.assertEqual(set(homes), {c["id"] for c in d["clauses"]})
+        return out + [(c, f"{page}#{c}") for c, page in homes.items()]
 
-    def test_every_clause_has_its_place(self):
-        found = sum(re.search(rf'<section class="entry" id="{re.escape(c)}">',
-                              self.files[f"rules/{f['id']}.html"].decode()) is not None
-                    for f in self.data["families"] for c in f["clauses"])
-        self.assertEqual(found, sum(len(f["clauses"]) for f in self.data["families"]))
+    def test_the_page_of_identifiers(self):
+        text = self.files["identifiers.html"].decode().split("<main")[1].split("</main")[0]
+        page = Page("<main" + text + "</main>")
+        shown = sorted(re.findall(r'<li><a href="([^"]*)">', text))
+        expected = self.expected()
+        # In an address, the one character of an identifier that is not plain is a `?`.
+        wanted = {(address.replace("?", "%3F"), label) for label, address in expected}
+        self.assertEqual(shown, sorted(a.replace("?", "%3F") for _, a in expected))
+        # A definition and its declaration share an address, whose label then stands twice.
+        labels = {a: page.anchors[a][:len(page.anchors[a]) // shown.count(a)] for a in shown}
+        self.assertEqual(set(labels.items()), wanted)
+
+    def test_every_record_stands_at_its_address(self):
+        places = {n: Page(b.decode()).places for n, b in self.files.items()
+                  if n.endswith(".html")}
+        for label, address in self.expected():
+            page, _, anchor = address.partition("#")
+            tag = "tr" if page == "augments.html" else "section"
+            if anchor:
+                self.assertEqual(places[page].count((tag, anchor)), 1, address)
+            else:
+                heading = re.search("<h1>(.*?)</h1>", self.files[page].decode()).group(1)
+                self.assertTrue(re.sub("<[^>]*>", "", heading).endswith(label), address)
+
+    def test_a_group_shows_all_its_clauses(self):
+        for g in self.data["groups"]:
+            places = Page(self.files[f"groups/{g['id']}.html"].decode()).places
+            self.assertEqual([i for tag, i in places if tag == "section"], g["clauses"])
 
     def test_pages_are_well_formed(self):
         for name, content in self.files.items():
