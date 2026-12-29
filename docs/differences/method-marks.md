@@ -242,7 +242,8 @@ draft is an option above.
 **In the library meanwhile.** Option 3. By the maintainer's decision of 2026-12-23 there
 is no ruling until the cases have been observed, and the working choice stands: a later
 call counts (finding F-334), and a value is restricted only for what it is on one and
-the same path (finding F-336). No observation request has been written for them yet.
+the same path (finding F-336). Observation request
+[OR-050](../../observations/requests/OR-050.md) has cases on them.
 
 ### Question Z. Does the judgment follow where a managed pointer came from? (finding F-340)
 
@@ -398,7 +399,8 @@ a rationale explains a condition without adding one. The case is a good one to o
 
 **In the library meanwhile.** Option 1. By the maintainer's decision of 2026-12-23 there
 is no ruling until the case has been observed, and the working choice stands (finding
-F-330). No observation request has been written for it yet.
+F-330). Observation request [OR-053](../../observations/requests/OR-053.md) has a case
+on it.
 
 ### A note for the maintainer: three points on which both authors read otherwise than a rule
 

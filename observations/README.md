@@ -22,7 +22,8 @@ no rule rests on an implementation. This folder holds the requests.
   the instruction in question marked.
 - **The verdict under each reading:** accepted, unverifiable or invalid, for the marked
   instruction. If the rest of the method is verifiable, this is also the verdict for
-  the method.
+  the method. Requests OR-043 to OR-060 are about conditions on a whole method, and give
+  the verdict for the method.
 - **What to record:** for each named implementation and version, whether it accepts the
   method as verifiable or rejects it, and, if it rejects it, with what message.
 
@@ -85,6 +86,24 @@ instructions the project now has a rule.
 | [OR-040](requests/OR-040.md) | F-001 | Is a call with an argument or a `this` of the wrong type invalid, or only unverifiable? |
 | [OR-041](requests/OR-041.md) | F-271 | May `call` name an instance method of an interface that has a body? |
 | [OR-042](requests/OR-042.md) | F-018, F-019 and F-013 | May `constrained. callvirt` name a method that a value type declares? And must the method be virtual? |
+| [OR-043](requests/OR-043.md) | F-310 | Do the conditions on branch targets, on `tail.` and on fall through bind an instruction that no path reaches? |
+| [OR-044](requests/OR-044.md) | F-324 and F-325 | Where two paths meet, may a slot hold values of different kinds, such as an `int32` and a `native int`, or of different types? |
+| [OR-045](requests/OR-045.md) | F-308 and F-314 | What type may a catch handler name, and what does it receive where that is a value type? |
+| [OR-046](requests/OR-046.md) | F-328 | Is a method verifiable if following it succeeds in one order of the paths and fails in another? |
+| [OR-047](requests/OR-047.md) | F-327 | Is an instruction checked again when a merge changes the state kept for it? |
+| [OR-048](requests/OR-048.md) | F-313, F-318 and F-320 | From which instructions does control arrive at a handler, and what do `leave` and `endfinally` cause? |
+| [OR-049](requests/OR-049.md) | F-315, F-316, F-317 and F-319 | What are a filter, a filtered handler and a fault handler entered with, and from where? |
+| [OR-050](requests/OR-050.md) | F-333, F-334, F-335 and F-336 | In a constructor, what holds where a path on which `this` is constructed meets one on which it is not? |
+| [OR-051](requests/OR-051.md) | F-337 and F-338 | Is `this` uninitialized where a filter or a handler of a constructor is entered? |
+| [OR-052](requests/OR-052.md) | F-340 | Does verification follow where a managed pointer came from, such as a byref parameter that `ceq` compares? |
+| [OR-053](requests/OR-053.md) | F-330, F-331, F-335, F-339 and F-269 | For a `call` of a virtual method that is not final, which value is "the result of ldarg.0", and which calls does the condition bind? |
+| [OR-054](requests/OR-054.md) | F-309 | Must a method without local variables have the localsinit bit set, and can a method with a tiny header be verifiable? |
+| [OR-055](requests/OR-055.md) | F-332 and F-279 | Which call ends the state in which `this` is uninitialized, and may a constructor call itself? |
+| [OR-056](requests/OR-056.md) | F-212 and F-329 | Must the constructor of `System.Object`, or of a value type, call another constructor before it returns? |
+| [OR-057](requests/OR-057.md) | F-321 | Do unreached code and the entries of handlers count towards the maximum stack? |
+| [OR-058](requests/OR-058.md) | F-322, F-323 and F-219 | Must the stack be empty at an instruction after a `br`, a `throw` or a `leave` unless an earlier branch names it, and does that bind the start of a handler? |
+| [OR-059](requests/OR-059.md) | F-311 | May a `br` or a `leave` go to a call with the `tail.` prefix? |
+| [OR-060](requests/OR-060.md) | F-305 and F-312 | May a path end at an `endfinally`, or never end? And may a method have no instruction? |
 
 ## Findings without a request
 
@@ -145,23 +164,33 @@ instructions the project now has a rule.
   - F-200, F-201, F-203, F-208, F-211 and F-214: requests are still to be written. The readings of
     each differ only in the kind of rejection.
   - F-213: the rule for `ret` states no condition on it. It is for the judgment on a whole method.
-  - F-219 to F-223: no clause cites them.
-  - F-205 to F-207, F-209, F-212 and F-215 to F-218: requests are still to be written.
+  - F-220, F-221 and F-223: no clause cites them.
+  - F-222: a clause of the judgment on a whole method cites it. A request is still to be written;
+    OR-060 names it and has no case for it.
+  - F-205 to F-207, F-209 and F-215 to F-218: requests are still to be written.
   - F-224, a part of F-134 until 2026-12-22: a request is still to be written, for `bge`, `bgt`, `ble`
     and `blt` on two managed pointers.
 - **The other findings of the calls and of the list of prefixes,** F-260 to F-290 without a row in the
   index:
   - F-260 to F-264, F-267, F-274 and F-289: requests are still to be written. The readings of each
     differ only in the kind of rejection.
-  - F-265, F-266, F-270, F-272, F-273, F-275 to F-288 and F-290: requests are still to be written.
-- **The findings on a whole method,** F-305 to F-340. F-305 to F-328 are those of the judgment on
-  the flow of control and the evaluation stack
+  - F-265, F-266, F-270, F-272, F-273, F-275 to F-278, F-280 to F-288 and F-290: requests are still
+    to be written.
+- **The findings on a whole method,** F-305 to F-340 without a row in the index. F-305 to F-328 are those
+  of the judgment on the flow of control and the evaluation stack
   ([`docs/differences/method-flow.md`](../docs/differences/method-flow.md), questions T to X), and
   F-329 to F-340 those of what is kept along the paths of a method about `this`
   ([`docs/differences/method-marks.md`](../docs/differences/method-marks.md), questions Y, Z and
-  AA). No request is written for any of them. The maintainer's decisions on those questions wait
-  for their cases to be observed, so requests for them will be needed. By a decision of the
-  maintainer, further requests wait until requests OR-001 to OR-041 have been observed.
+  AA). Requests OR-043 to OR-060 are about them, and give verdicts for whole methods.
+  - F-306 and F-307: the readings of each differ only in the kind of rejection. OR-044, OR-058 and OR-060 say
+    where their verdicts take the working choice of F-306.
+  - F-326: its readings differ only in the kind of rejection. With what the judgment on `this` keeps, two
+    states never fail to combine, so no method separates them.
+  - Of F-313, three readings change verdicts and have cases in OR-048. For two more, and for one of F-318, no
+    method is known that separates them from the working choice. That is argued and not proved, and OR-048 says so.
+  - Three findings of earlier batches, which bullets above name, now have a row in the index too: F-212 (OR-056),
+    F-219 (one case, in OR-058) and F-279 (OR-055, for `call`; its reading on `callvirt` has no case yet). OR-053
+    has the readings of F-269 on an object reference, and OR-038 the one on a managed pointer.
 - **Other readings added to findings that have a request.** F-013 now has five other readings. Case A
   of OR-008 separates two of them from the working choice: the literal reading of "subclass", which
   that request sets out, and the reading by which the first sentence on verifiability governs, which
