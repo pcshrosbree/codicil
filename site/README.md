@@ -21,9 +21,12 @@ python3 -m unittest discover -s site
 
 Open `_site/index.html` to read the result. `--base-url URL` adds the tags that need the
 site's own address, and the preview image that one of them names; the rest of a page is the
-same with or without it. The output folder must be missing, empty, or an earlier output of the
-builder with nothing added. It may not itself be a link, and its path may not contain `..`. The
-builder refuses any other folder and leaves it as it is.
+same with or without it.
+
+The output folder must be missing or empty. To build again, remove it first: the builder deletes
+nothing and replaces nothing. It refuses any other folder and leaves it as it is. The folder may
+not itself be a link, and its path may not contain `..`. If writing fails part-way, the builder
+says that the folder is incomplete, and it must be removed before the next build.
 
 ## What it reads
 
@@ -39,13 +42,15 @@ exist.
 ## What it checks
 
 A build that fails a check names it on a line beginning `FAIL`, and writes nothing, unless the
-failure is in the last check below. It checks, among other things, that:
+failure is in the last check below, which reads what was written. It checks, among other
+things, that:
 
 - the data has exactly the fields that the builder knows;
 - every reference in the data resolves, but for a section or a declaration that the data does
   not record, in the four fields that `OUTSIDE` in `build.py` lists;
-- every link within the site leads to a page, and an anchor on it, that exist, and no link
-  stands inside another;
+- every link within the site leads to a page, and an anchor on it, that exist, and no link is
+  empty or stands inside another;
+- the tags of each page close in order;
 - no two records have the same address, with one exception: a definition and a declaration of
   the same name in the same file share an entry;
 - in every string of the data but the Lean text there is no line break, the backticks pair up,
@@ -53,6 +58,8 @@ failure is in the last check below. It checks, among other things, that:
 - each brand file that is copied has the size and the SHA-256 that the manifest gives;
 - each colour in the stylesheet is one of the brand's five, or one of them at an opacity, or a
   `color-mix()` of two of them;
+- the stylesheet holds only rules, and `@media` blocks of rules, and uses no function that could
+  load a file;
 - the block quotes of the notice page are those of `NOTICE.md`, word for word and in order;
 - no page has a script element, or a stylesheet, icon or image from another site;
 - no page or copied file holds `data`, `home` or `tmp` between two slashes, the start of a path

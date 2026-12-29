@@ -15,7 +15,8 @@ The work goes in four steps:
 3. check the rendered output;
 4. write it, and read the copied files back.
 
-Nothing is written unless every check of steps 1 to 3 passes. Each failure is printed on a
+Nothing is written unless every check of steps 1 to 3 passes. The output folder must be missing
+or empty: the builder deletes nothing, and replaces nothing. Each failure is printed on a
 line beginning FAIL, with the name of the check. The exit status is 0 on success, 1 if a
 check fails and 2 on a usage error.
 """
@@ -27,7 +28,6 @@ import json
 import os
 import posixpath
 import re
-import stat
 import sys
 from html.parser import HTMLParser
 from pathlib import Path
@@ -83,8 +83,6 @@ ASSETS = [LOGO, LOGO_DARK, FAVICON_SVG, FAVICON, FAVICON_DARK, TOUCH_ICON]
 
 STYLESHEET = "site.css"
 DATA_FILE = "codicil.json"
-MARKER = ".codicil-site"
-MARKER_HEAD = "Written by site/build.py. The files of this folder, one on each line:"
 
 # The codes of the data, with the label that each is shown as.
 # Every code but the first is the work of one author, and the label says so: the generator's
@@ -234,6 +232,7 @@ SCHEMA = {
 
 def check_shape(value, spec, where, failures):
     """Fail on a missing field, an unknown field, or a value of another type."""
+    name = where or "the data file"
     if isinstance(spec, Opt):
         if value is not None:
             check_shape(value, spec.inner, where, failures)
@@ -254,14 +253,14 @@ def check_shape(value, spec, where, failures):
             check_shape(item, spec[0], f"{where}[{i}]", failures)
     elif isinstance(spec, dict):
         if not isinstance(value, dict):
-            failures.add("data", f"{where}: expected an object")
+            failures.add("data", f"{name}: expected an object")
             return
         for key in spec:
             if key not in value:
-                failures.add("data", f"{where}: the field {key!r} is missing")
+                failures.add("data", f"{name}: the field {key!r} is missing")
         for key, item in value.items():
             if key not in spec:
-                failures.add("data", f"{where}: the field {key!r} is not known to the builder")
+                failures.add("data", f"{name}: the field {key!r} is not known to the builder")
             else:
                 check_shape(item, spec[key], f"{where}.{key}" if where else key, failures)
     elif type(value) is not spec:
@@ -337,8 +336,11 @@ def check_markup(data, failures):
             spans(text, families)
         except MarkupError as e:
             failures.add("markup", f"{where}: {e}")
-    # A heading of the augments document is shown as a link, and no link may hold another.
+    # A heading of the augments document is shown as a link: it needs words, and holds no link.
     for a in data["augments"]:
+        if not a["heading"].replace("`", "").strip():
+            failures.add("markup", f"the heading on line {a['line']} of the augments document "
+                         "is blank")
         if ANY_LINK.search(SPAN.sub("", a["heading"])):
             failures.add("markup", f"the heading on line {a['line']} of the augments document "
                          "holds a link, and is itself shown as a link")
@@ -1376,61 +1378,85 @@ TOOL = re.compile(rb"figma", re.I)
 TOOL_ADDRESS = re.compile(rb"figma\.com", re.I)
 
 
+# The elements that have no closing tag. The renderer closes every other element that it opens.
+VOID = {"meta", "link", "img", "source", "br"}
+
+
 class Reader(HTMLParser):
     """What the checks need of a page: its ids, its addresses, the text of its block quotes,
-    and whether a link stands inside a link."""
+    and the first fault in its tags or its links, if there is one."""
 
     def __init__(self, source):
         super().__init__(convert_charrefs=True)
         self.ids, self.addresses, self.quotes = [], [], []
-        self.links = 0          # how many links are open
-        self.quoting = False    # whether a block quote is open
-        self.nested = False
+        self.open = []      # the elements that are open, the outermost first
+        self.label = ""     # what the last link opened shows: text, or the words for an image
+        self.fault = None
         self.feed(source)
         self.close()
+        if self.open:
+            self.found(f"<{self.open[-1]}> is never closed")
+
+    def found(self, fault):
+        self.fault = self.fault or fault
 
     def handle_starttag(self, tag, attributes):
         for name, value in attributes:
             if name == "id":
-                self.ids.append(value)
+                self.ids.append(value or "")
             if name in URL_ATTRIBUTES:
                 values = [part.split()[0] for part in value.split(",") if part.strip()] \
                     if name == "srcset" else [value or ""]
                 self.addresses += [(tag, dict(attributes), name, v) for v in values]
         if tag == "a":
-            self.nested = self.nested or self.links > 0
-            self.links += 1
+            if "a" in self.open:
+                self.found("a link stands inside a link")
+            self.label = ""
+        if tag == "img":
+            self.label += dict(attributes).get("alt") or ""
         if tag == "blockquote":
-            self.quoting = True
+            if "blockquote" in self.open:
+                self.found("a block quote stands inside a block quote")
             self.quotes.append("")
-        elif self.quoting and tag not in ("a", "code", "strong", "em"):
+        elif "blockquote" in self.open and tag not in ("a", "code", "strong", "em"):
             self.quotes[-1] += " "
+        if tag not in VOID:
+            self.open.append(tag)
 
     def handle_endtag(self, tag):
-        if tag == "a":
-            self.links -= 1
-        if tag == "blockquote":
-            self.quoting = False
+        if self.open[-1:] != [tag]:
+            self.found(f"</{tag}> does not close the element that is open")
+            return
+        self.open.pop()
+        if tag == "a" and not self.label.strip():
+            self.found("a link shows no text and no image with a text for it")
 
     def handle_data(self, text):
-        if self.quoting:
+        self.label += text
+        if "blockquote" in self.open:
             self.quotes[-1] += text
+
+
+def check_html(files, readers, failures):
+    """The tags of a page close in order; no link is empty or stands inside another; every id
+    can be one, and none stands twice in a page."""
+    for path, reader in readers.items():
+        if reader.fault:
+            failures.add("html", f"{path}: {reader.fault}")
+        seen = set()
+        for i in reader.ids:
+            if not ANCHOR.fullmatch(i):
+                failures.add("address", f"{path}: {i!r} cannot be an id")
+            elif i in seen:
+                failures.add("address", f"{path}: the id {i} stands twice in the page")
+            seen.add(i)
 
 
 def check_links(files, readers, failures):
     """Every relative address points to a file of the output and, where it has a fragment,
-    to an id of that file; every id can be one, and none stands twice in a page; and no link
-    stands inside a link."""
+    to an id of that file."""
     ids = {path: set(r.ids) for path, r in readers.items()}
     for path, reader in readers.items():
-        if len(ids[path]) != len(reader.ids):
-            twice = sorted({i for i in reader.ids if reader.ids.count(i) > 1})
-            failures.add("address", f"{path}: the id {', '.join(twice)} stands twice in the page")
-        for i in reader.ids:
-            if not ANCHOR.fullmatch(i or ""):
-                failures.add("address", f"{path}: {i!r} cannot be an id")
-        if reader.nested:
-            failures.add("link", f"{path}: a link stands inside a link")
         for tag, _, name, value in reader.addresses:
             if ABSOLUTE.match(value):
                 continue
@@ -1458,8 +1484,6 @@ def check_content(files, readers, failures):
             failures.add("content", f"{path}: contains the word figma")
         if b"<script" in content.lower():
             failures.add("content", f"{path}: contains a script")
-        if path.endswith(".css") and re.search(rb"url\(|@import|@font-face", content, re.I):
-            failures.add("content", f"{path}: the stylesheet loads a file")
     for path, reader in readers.items():
         for tag, attributes, name, value in reader.addresses:
             if not ABSOLUTE.match(value):
@@ -1476,10 +1500,10 @@ PALETTE = {"#FAF4E9": "Paper", "#261E1A": "Ink", "#EDE5D8": "Board",
 PALETTE_RGB = {tuple(int(h[i:i + 2], 16) for i in (1, 3, 5)) for h in PALETTE}
 COLOUR_CALL = re.compile(r"(?<![\w-])(rgba|color-mix)\(((?:[^()]|\([^()]*\))*)\)", re.I)
 RGBA = re.compile(r"([0-9]+)\s*,\s*([0-9]+)\s*,\s*([0-9]+)\s*,\s*(?:0|1|0?\.[0-9]+|1\.0+)")
-PERCENT = r"(?:\s+(?:100|[0-9]{1,2}(?:\.[0-9]+)?)%)?"
-MIX = re.compile(rf"in srgb\s*,\s*(#[0-9A-Fa-f]{{6}}){PERCENT}\s*,\s*(#[0-9A-Fa-f]{{6}}){PERCENT}")
-COLOUR_FUNCTIONS = {"rgba", "color-mix", "rgb", "hsl", "hsla", "hwb", "lab", "lch", "oklab", "oklch", "color",
-                    "light-dark", "device-cmyk"}
+PART = r"(#[0-9A-Fa-f]{6})(?:\s+(100|[0-9]{1,2}(?:\.[0-9]+)?)%)?"
+MIX = re.compile(rf"in srgb\s*,\s*{PART}\s*,\s*{PART}")
+# The other functions that a value may use. None of them can load a file or make a colour.
+FUNCTIONS = {"var", "minmax"}
 COLOUR_WORDS = set("""
 aliceblue antiquewhite aqua aquamarine azure beige bisque black blanchedalmond blue blueviolet
 brown burlywood cadetblue chartreuse chocolate coral cornflowerblue cornsilk crimson cyan darkblue
@@ -1502,29 +1526,74 @@ highlighttext linktext mark marktext selecteditem selecteditemtext visitedtext
 """.split())
 
 
-def check_palette(css, failures):
-    """Every colour is one of the palette's five; one of them at an opacity, as rgba() with a
-    fourth argument from 0 to 1; or two of them mixed by color-mix(), in sRGB, with no other
-    argument than a percentage for each."""
-    css = re.sub(r"/\*.*?\*/", " ", css, flags=re.S)
-    css = re.sub(r"\"[^\"\n]*\"|'[^'\n]*'", " ", css)
-    for block in re.findall(r"\{([^{}]*)\}", css):
-        for declaration in block.split(";"):
-            value = declaration.partition(":")[2]
-            shown = " ".join(declaration.split())
-            for call in list(COLOUR_CALL.finditer(value)):
-                known = MIX if call.group(1).lower() == "color-mix" else RGBA
-                m = known.fullmatch(call.group(2).strip())
-                if not m or (known is RGBA and tuple(map(int, m.groups())) not in PALETTE_RGB) \
-                        or (known is MIX and not {h.upper() for h in m.groups()} <= set(PALETTE)):
-                    failures.add("palette", f"{call.group(0)} is not on the palette ({shown})")
-            value = COLOUR_CALL.sub(" ", value)
-            for h in re.findall(r"#[0-9A-Za-z]+", value):
-                if h.upper() not in PALETTE:
-                    failures.add("palette", f"{h} is not on the palette ({shown})")
-            for word in re.findall(r"(?<![\w#-])[A-Za-z][\w-]*", value):
-                if word.lower() in COLOUR_WORDS or word.lower() in COLOUR_FUNCTIONS:
-                    failures.add("palette", f"{word} is not on the palette ({shown})")
+class CssError(Exception):
+    pass
+
+
+def declarations(css):
+    """Every declaration of the stylesheet. It may hold rules, and @media blocks that hold
+    rules, and nothing else: no other at-rule, no rule inside a rule, and no escape, which could
+    hide a name. So every declaration is read, and nothing is imported."""
+    css = re.sub(r"/\*.*?\*/|\"[^\"\n\\]*\"|'[^'\n\\]*'", " ", css, flags=re.S)
+    stray = re.search(r"[\"'\\]|/\*", css)
+    if stray:
+        raise CssError(f"an escape, or a string or comment that is not closed, at {stray.group(0)}")
+    blocks = []     # the blocks that are open: "@media" or "rule"
+    for part, mark in re.findall(r"([^{};]*)([{};]|$)", css):
+        words = " ".join(part.split())
+        if mark == "{":
+            media = re.match(r"@media\b", words) and not blocks
+            if not media and (words[:1] in ("", "@") or blocks not in ([], ["@media"])):
+                raise CssError(f"a block that is not a rule, or not in its place: {words}")
+            blocks.append("@media" if media else "rule")
+            continue
+        if words:
+            if blocks[-1:] != ["rule"] or ":" not in words:
+                raise CssError(f"not a declaration of a rule: {words}")
+            yield words
+        if mark == "}":
+            if not blocks:
+                raise CssError("a block is closed that is not open")
+            blocks.pop()
+    if blocks:
+        raise CssError("a block is not closed")
+
+
+def on_palette(call):
+    """Whether an rgba() is a colour of the palette at an opacity from 0 to 1, or a color-mix() is
+    of two of them, in sRGB, with no other argument than a percentage for each."""
+    if call.group(1).lower() == "rgba":
+        m = RGBA.fullmatch(call.group(2).strip())
+        return bool(m) and tuple(map(int, m.groups())) in PALETTE_RGB
+    m = MIX.fullmatch(call.group(2).strip())
+    if not m or not {m.group(1).upper(), m.group(3).upper()} <= set(PALETTE):
+        return False
+    # Two percentages that come to nothing give no colour.
+    return None in (m.group(2), m.group(4)) or float(m.group(2)) + float(m.group(4)) > 0
+
+
+def check_stylesheet(css, failures):
+    """The stylesheet has the form that `declarations` reads; every colour is one of the
+    palette's five, or an rgba() or a color-mix() of them; and no other function is used than
+    those of FUNCTIONS, so that no function loads a file."""
+    try:
+        found = list(declarations(css))
+    except CssError as e:
+        failures.add("css", str(e))
+        return
+    for declaration in found:
+        value = declaration.partition(":")[2]
+        wrong = [c.group(0) for c in COLOUR_CALL.finditer(value) if not on_palette(c)]
+        value = COLOUR_CALL.sub(" ", value)
+        wrong += [h for h in re.findall(r"#[0-9A-Za-z]+", value) if h.upper() not in PALETTE]
+        wrong += [w for w in re.findall(r"(?<![\w#-])[A-Za-z][\w-]*", value)
+                  if w.lower() in COLOUR_WORDS]
+        for colour in wrong:
+            failures.add("palette", f"{colour} is not on the palette ({declaration})")
+        for name in re.findall(r"([\w-]*)\(", value):
+            if name and name.lower() not in FUNCTIONS:
+                failures.add("css", f"{name}() is not a function that the stylesheet may use "
+                             f"({declaration})")
 
 
 def check_notice(notice, page, failures):
@@ -1568,7 +1637,7 @@ def read_assets(folder, wanted, failures):
         return {}
     for line in lines[1:]:
         fields = line.split("\t")
-        if len(fields) < 3:
+        if len(fields) != 4:
             failures.add("asset", f"MANIFEST.tsv: a line of {len(fields)} fields")
             continue
         if not re.fullmatch(r"[0-9]+", fields[1]):
@@ -1611,80 +1680,40 @@ def resolve_out(given):
     return given.resolve()
 
 
-def previous_output(out):
-    """The files of a previous output of the builder in the folder `out`, or an empty list.
+def check_vacant(out):
+    """The output folder must be missing or empty. Nothing in any other is touched."""
+    if os.path.lexists(out) and (not out.is_dir() or any(out.iterdir())):
+        raise UsageError(f"--out {out}: not an empty folder. Remove it, or name another; the "
+                         "builder deletes nothing")
 
-    The folder may be missing, empty, or a previous output: then it holds the marker file,
-    which lists its files, and nothing but regular files that the marker lists. Any other
-    folder is refused, and nothing in it is touched."""
-    def refuse(error):
-        raise UsageError(f"--out {out}: cannot be read: {error}")
 
-    if not os.path.lexists(out):
-        return []
-    if not stat.S_ISDIR(out.lstat().st_mode):
-        raise UsageError(f"--out {out}: not a folder")
-    found, others = [], []
-    for folder, folders, names in os.walk(out, onerror=refuse):
-        for name in names + folders:
-            path = Path(folder) / name
-            mode = path.lstat().st_mode
-            if stat.S_ISREG(mode):
-                found.append(path.relative_to(out).as_posix())
-            elif not stat.S_ISDIR(mode):
-                others.append(path.relative_to(out).as_posix())
-        if not names and not folders and Path(folder) != out:
-            others.append(Path(folder).relative_to(out).as_posix())
-    if not found and not others:
-        return []
-    if MARKER not in found:
-        raise UsageError(f"--out {out}: neither empty nor an output of the builder")
-    marker = out / MARKER
-    if marker.lstat().st_nlink != 1:
-        raise UsageError(f"--out {out}: its marker file has another name elsewhere")
-    listed = marker.read_text(encoding="utf-8", errors="replace").splitlines()
-    if listed[:1] != [MARKER_HEAD]:
-        raise UsageError(f"--out {out}: neither empty nor an output of the builder")
-    strange = sorted(others + [n for n in found if n != MARKER and n not in listed[1:]])
-    if strange:
-        raise UsageError(f"--out {out}: holds something that the builder did not write, "
-                         f"{strange[0]}")
-    return found
+def make_folder(out):
+    """Make the output folder, unless it is there and empty. This is decided now: the pages took
+    time to render, and making the folders on the way can change where a path leads."""
+    out.parent.mkdir(parents=True, exist_ok=True)
+    if out.resolve() != out:
+        raise UsageError(f"--out {out}: a link has appeared on the way to it")
+    check_vacant(out)
+    if not out.exists():
+        out.mkdir()
 
 
 def write_new(path, content):
-    """Write a file that is not there yet. Nothing that stands at its place is opened: neither a
-    file nor what a link leads to."""
+    """Write a file that is not there yet. Nothing that stands in its place is opened: neither
+    a file nor what a link leads to."""
     with open(os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o666), "wb") as f:
         f.write(content)
 
 
 def write_output(out, files):
-    """Replace a previous output, or fill a new folder. Whose the folder is, is decided here,
-    from what is there now: the pages took time to render, and making the folders on the way
-    to it can change where a path leads."""
-    out.parent.mkdir(parents=True, exist_ok=True)
-    if out.resolve() != out:
-        raise UsageError(f"--out {out}: a link has appeared on the way to it")
-    old = previous_output(out)
-    out.mkdir(exist_ok=True)
-    # The marker goes last and comes back first, so that an output that is cut short is still
-    # known as the builder's.
-    for name in old:
-        if name != MARKER:
-            (out / name).unlink()
-    for name in sorted({p for n in old for p in map(str, Path(n).parents) if p != "."},
-                       key=len, reverse=True):
-        (out / name).rmdir()
-    if old:
-        (out / MARKER).unlink()
-    write_new(out / MARKER, ("\n".join([MARKER_HEAD] + sorted(files)) + "\n").encode("utf-8"))
+    """Write the files into the empty folder `out`. Every folder and every file is new: if
+    anything stands in the place of one, this fails."""
     made = {"."}
     for name, content in sorted(files.items()):
-        for parent in reversed(Path(name).parents):
-            if str(parent) not in made:
-                (out / parent).mkdir()      # and fail if anything stands there
-                made.add(str(parent))
+        for parent in map(str, reversed(Path(name).parents)):
+            if parent not in made:
+                (out / parent).mkdir()
+                made.add(parent)
         write_new(out / name, content)
 
 
@@ -1713,16 +1742,17 @@ def render_files(data, address, commit, base_url, notice):
 def check_output(files, notice, css, failures):
     readers = {path: Reader(content.decode("utf-8")) for path, content in files.items()
                if path.endswith(".html")}
+    check_html(files, readers, failures)
     check_links(files, readers, failures)
     check_content(files, readers, failures)
-    check_palette(css, failures)
+    check_stylesheet(css, failures)
     check_notice(notice, files["notice.html"].decode("utf-8"), failures)
 
 
 def build(options, failures, css_path):
     try:
         out = resolve_out(options.out)
-        previous_output(out)    # a folder that is not the builder's is refused before the work
+        check_vacant(out)       # so that a folder in use is refused before the work
     except OSError as e:
         raise UsageError(f"--out {options.out}: {e}") from e
     raw = read(options.data)
@@ -1758,10 +1788,16 @@ def build(options, failures, css_path):
     failures.stop_if_any()
 
     try:
-        write_output(out, files)
+        make_folder(out)
     except OSError as e:
         raise UsageError(f"--out {out}: {e}") from e
-    check_copies({name: read(out / name) for name in originals}, originals, failures)
+    try:
+        write_output(out, files)
+        written = {name: (out / name).read_bytes() for name in originals}
+    except OSError as e:
+        raise UsageError(f"--out {out}: {e}. The folder is incomplete, and must be removed before "
+                         "the next build") from e
+    check_copies(written, originals, failures)
     failures.stop_if_any()
     return (f"Built {pages} pages and {len(originals)} copied files, "
             f"{sum(map(len, files.values()))} bytes, from commit {options.commit[:12]}; "
