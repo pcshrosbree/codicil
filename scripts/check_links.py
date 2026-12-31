@@ -25,20 +25,24 @@ Among what it refuses:
 - a code fence that is not closed, with the indentation of its opening, before the list item
   or block quote that holds it ends, and one in a numbered item right after a line of text;
 - a block quote that starts on the line of a list item, or is indented like code;
-- code, a tag, a comment or a link with a bar in it, in a table;
+- code, a tag, a comment or a link with a bar in it, in a table, unless a backslash stands
+  before the bar;
 - a comment that is not closed on its line, unless it is at the very start of one;
 - an HTML tag that is not written plainly, has a > inside it, or has content that is not read
   as Markdown is, such as <pre>;
-- an address with a space, a parenthesis, a bracket, a backslash or an "&" in it, one with a
-  ":" that is not of the web or of mail, and one that starts with a single /;
+- an address with a space, a backslash or an "&" in it, one with a ":" that is not of the web
+  or of mail, and one that starts with a single /; and, outside an HTML tag, an address with a
+  bracket in it, or with a parenthesis if it does not stand between < and >;
+- a link whose words run on to a line that is indented like code, as they may in a list item;
 - a definition of a reference, [name]: address, that is not plain, and a srcset that is not;
 - a footnote;
 - a tracked file that is missing from the working tree, or is a symbolic link.
 
 The anchors it knows are the id and the name of an <a>, and the headings written with # at
 the start of a line, with the anchors that GitHub gives them. A heading with anything but
-words and code in it (a link, an image, a tag, emphasis, an escape) gives no anchor here, and
-neither does an underlined heading or one in a block quote, so that a link to one fails.
+words and code in it (a link, an image, a tag, emphasis, an escape), with an underscore beside
+code, or with a space just inside the backticks of code, gives no anchor here. Neither does an
+underlined heading or one in a block quote. A link to any of these fails.
 
 Two things it does not see. A reference that has no definition, [text][name], is not
 reported, since plain text can look the same. An anchor into a file that is not .md is not
@@ -331,7 +335,7 @@ class Page:
     def heading(self, text):
         """Add the anchor of a heading, if it is plain."""
         words = re.sub(r"(?<!`)`(?![ `])([^`]*[^` ])`(?!`)", r"\1", text)
-        outside = re.sub(r"(?<!`)`(?![ `])([^`]*[^` ])`(?!`)", "`", text).replace("`", "'")
+        outside = re.sub(r"(?<!`)`(?![ `])([^`]*[^` ])`(?!`)", "'", text)
         if (re.search(r"[][<>*&\\`~$\t]|:\w+:", outside)
                 or re.search(r"(?<![^\W_])_|_(?![^\W_])", outside)):
             return

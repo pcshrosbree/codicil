@@ -90,6 +90,14 @@ class Texts(unittest.TestCase):
         self.bad("[a] ](b.md)", LINK)
         self.good("[a [b](b.md) c](b.md)")
 
+    def test_brackets_and_parentheses_that_are_read(self):
+        self.bad('<a href="c[d].md">b</a>', FILE + "c[d].md")
+        self.bad("[b](<c(d).md>)", FILE + "c(d).md")
+
+    def test_words_of_a_link_on_a_line_like_code_are_refused(self):
+        self.good("[a\nb](b.md)\n\n- [a\n  b](b.md)")
+        self.bad("10. [a\n    b](b.md)", (2, LINK))
+
     def test_addresses_that_are_refused(self):
         self.bad("[b](b&period;md)", "cannot read the address b&period;md")
         self.bad("[b](b.md:)", "cannot read the address b.md:")
@@ -255,7 +263,8 @@ class Texts(unittest.TestCase):
         for heading, anchor in (("[Own](b.md)", "own"), ("Own <b>a</b>", "own-a"), ("*Own*", "own"),
                                 ("_Own_", "own"), ("_Use `x`_", "_use-x_"), ("`a`_b_`c`", "a_b_c"), ("Own &amp; a", "own-amp-a"),
                                 ("Own\\_a", "own_a"), ("~Own~", "own"), ("$Own$", "own"),
-                                (":own:", "own"), ("`` Own ``", "own"), ("` Own `", "own")):
+                                (":own:", "own"), ("`` Own ``", "own"), ("` Own `", "own"),
+                                ("A ` b ` C", "a--b--c"), ("A ` b ` C", "a-b-c"), ("`own`_a", "own_a")):
             self.bad("[x](b.md#%s)" % anchor, ANCHOR + "b.md#" + anchor, b="# " + heading)
 
 
