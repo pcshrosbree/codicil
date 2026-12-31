@@ -747,8 +747,8 @@ an assistant, an AI model that the lead directed, wrote the proofs and the examp
 advisor read the definitions before any proof was written and found two faults in them,
 which were mended first. No blind authors drafted this module. It reads no passage of the
 standard, and its header lists the seven choices that the joining makes; the maintainer has
-not been asked to decide on them. The status table in the [README](../README.md) says
-what is proved of it and what is not claimed.
+not been asked to decide on them. [`docs/status.md`](status.md) says what is proved of it
+and what is not claimed.
 
 The maintainer's decision on question W of `method-flow` waits, among other things, for
 an examination of whether following a method ends. The lead has made it
