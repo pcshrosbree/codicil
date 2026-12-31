@@ -2519,10 +2519,17 @@ def on_palette(call):
 
 # The one form in which the stylesheet may name a file: a face of the site's typeface, in a file
 # of the folder of fonts. The block is read whole, and anything else in it is refused.
-FONT_FACE = re.compile(
+FONT_FACE = (
     r'@font-face\s*\{\s*font-family:\s*"Newsreader";\s*font-style:\s*(?:normal|italic);\s*'
     r'font-weight:\s*[1-9]00(?: [1-9]00)?;\s*font-display:\s*swap;\s*'
-    r'src:\s*url\("(fonts/[A-Za-z0-9-]+\.woff2)"\)\s*format\("woff2"\);\s*\}')
+    r'src:\s*url\("(?P<file>fonts/[A-Za-z0-9-]+\.woff2)"\)\s*format\("woff2"\);\s*\}')
+# The pieces of a stylesheet, as far as finding its font faces needs them: a comment and a
+# string, which are the same two that `declarations` removes; a font face; a brace; and any
+# other character that is not white space. At each place the first that fits is taken, so what
+# stands inside a comment or a string is never taken for anything else.
+PIECE = re.compile(
+    r"(?P<comment>/\*.*?\*/)|(?P<string>\"[^\"\n\\]*\"|'[^'\n\\]*')"
+    r"|(?P<face>" + FONT_FACE + r")|(?P<brace>[{}])|(?P<other>\S)", re.S)
 
 
 # The licence that the font files come under. It stands with them, and is copied with them.
@@ -2530,10 +2537,31 @@ FONT_LICENCE = "OFL.txt"
 
 
 def font_faces(css):
-    """The stylesheet without its font faces of the one permitted form, and the files that they
-    name. A font face of another form is left in, and the reading of the rest then fails on it."""
-    named = FONT_FACE.findall(css)
-    return FONT_FACE.sub("", css), named
+    """The stylesheet without its font faces, and the files that they name.
+
+    A font face counts only where a browser reads one: as a statement of the stylesheet itself,
+    of the one permitted form. So it stands outside every comment and every string; outside
+    every block, an `@media` block too; and at the beginning of a statement, with nothing
+    before it since the beginning of the stylesheet, or since the brace that closed the last
+    statement, but white space and comments.
+
+    What is written like a font face anywhere else is left in the stylesheet, and so is a font
+    face of another form. In a comment or a string it is then no more than the words of that
+    comment or string, and names no file. Anywhere else the reading of the rest fails on it."""
+    named, out, at, depth, clean = [], [], 0, 0, True
+    for piece in PIECE.finditer(css):
+        if piece.group("comment"):
+            continue
+        if piece.group("face") and clean:
+            named.append(piece.group("file"))
+            out += [css[at:piece.start()], " "]
+            at = piece.end()
+            continue
+        brace = piece.group("brace")
+        depth += (brace == "{") - (brace == "}")
+        # A statement can begin here only after a brace that closes one, outside every block.
+        clean = brace == "}" and depth == 0
+    return "".join(out) + css[at:], named
 
 
 def check_stylesheet(css, failures, fonts=None):

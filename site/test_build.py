@@ -1791,6 +1791,71 @@ class FontTests(Case):
         self.font_rows = [["not", "a", "manifest"]]
         self.assertEqual([name for name in self.builds() if name.startswith("fonts/")], [])
 
+    def faces(self, css):
+        """The files that the font faces of a stylesheet name, and what its check says."""
+        return build.font_faces(css)[1], self.said(css, fonts=None)
+
+    def test_a_face_counts_at_the_beginning_of_a_statement(self):
+        other = self.FACE.replace("Face-Regular", "Face-Italic")
+        for css in (self.FACE + CSS, CSS + self.FACE, CSS + self.FACE + other + CSS,
+                    "/* a comment */ " + self.FACE + " /* another */ " + other,
+                    "@media print { p { margin: 0; } }\n" + self.FACE, "\n\t " + self.FACE):
+            with self.subTest(css):
+                named, lines = self.faces(css)
+                self.assertEqual(lines, [])
+                self.assertEqual(named, ["fonts/Face-Regular.woff2", "fonts/Face-Italic.woff2"][
+                    :css.count("@font-face")])
+
+    def test_a_face_inside_a_comment_is_a_comment(self):
+        """It names no file, and is no failure. The second and third have a closing brace
+        before the face, where a statement could begin if the comment were not one."""
+        face = self.FACE.strip()
+        for css in (f"/* {face} */\n" + CSS, f"/* p {{ margin: 0; }} {face} */\n" + CSS,
+                    CSS + f"/* }} {face} */", f"/*{face}*/"):
+            with self.subTest(css):
+                self.assertEqual(self.faces(css), ([], []))
+
+    def test_a_face_in_a_comment_is_not_copied_and_needs_no_folder(self):
+        self.css = "/* " + self.FACE.strip() + " */\n" + CSS
+        self.assertEqual([name for name in self.builds() if name.startswith("fonts/")], [])
+        self.fonts = {"Face-Regular.woff2": b"made-up bytes of a font", "OFL.txt": b"a licence"}
+        self.assertEqual([name for name in self.builds() if name.startswith("fonts/")], [])
+
+    def test_a_face_inside_a_string_is_a_string(self):
+        face = self.FACE.strip()
+        for css in (f"p::after {{ content: '{face}'; }}\n",
+                    f"p {{ margin: 0; }} q::after {{ content: 'x }} {face}'; }}\n",
+                    f"p::after {{ content: '}} {face}'; }}\n"):
+            with self.subTest(css):
+                self.assertEqual(self.faces(css), ([], []))
+
+    def test_a_face_inside_a_block_is_refused(self):
+        face = self.FACE.strip()
+        place = "FAIL css: a block that is not a rule, or not in its place: @font-face"
+        for css in (f"p {{ {face} }}\n", f"p {{ margin: 0; {face} }}\n",
+                    f"@media print {{ {face} }}\n",
+                    f"@media print {{ p {{ margin: 0; }} {face} }}\n"):
+            with self.subTest(css):
+                self.assertEqual(self.faces(css), ([], [place]))
+
+    def test_a_face_that_does_not_begin_a_statement_is_refused(self):
+        """A browser takes the words before it for a selector, and reads no font face."""
+        face = self.FACE.strip()
+        for before in ("p ", "/", "p, ", "x; ", '"a" ', "@media print "):
+            with self.subTest(before):
+                named, lines = self.faces(before + face + "\n" + CSS)
+                self.assertEqual(named, [])
+                self.assertTrue(lines and all(line.startswith("FAIL css: ") for line in lines),
+                                lines)
+
+    def test_nothing_before_and_after_a_face_is_joined_by_taking_it_out(self):
+        """A slash before and a star after would open a comment, and hide what follows."""
+        css = "/" + self.FACE.strip() + "* p { background: url(x.png); } */\n" + CSS
+        named, lines = self.faces(css)
+        self.assertEqual(named, [])
+        self.assertIn("FAIL css: url() is not a function that the stylesheet may use "
+                      "(background: url(x.png))", lines)
+
     def test_a_face_of_another_form(self):
         for old, new in (('url("fonts/Face-Regular.woff2")', 'url("https://example.org/a.woff2")'),
                          ('url("fonts/Face-Regular.woff2")', 'url("../Face-Regular.woff2")'),
