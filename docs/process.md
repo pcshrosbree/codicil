@@ -542,11 +542,13 @@ Before each push:
   committed must be exactly what the source generates;
 - the driver's tests pass (`scripts/check_tests.sh`);
 - the documentation site builds, and its builder's tests pass;
+- the links between the files of the repository are checked (`scripts/check_links.py`);
 - the advisor reviews the final state of what is to be pushed.
 
-The first five also run in the repository's CI workflow, on every push to `main` and
-on every pull request. The workflow fails
-if any of them fails.
+The first six also run in the repository's CI workflow, on every push to `main` and
+on every pull request. The workflow also checks the brand files against their manifest,
+the shell scripts with shellcheck and its own workflow files with actionlint. The
+workflow fails if any of them fails.
 
 These checks show that the proofs hold and that the pages match the source. They do
 not show that a rule reads the standard correctly. That is checked by reading the rule
