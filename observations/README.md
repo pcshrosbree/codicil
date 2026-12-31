@@ -50,6 +50,87 @@ protected block in their cases then falls out of the block and into the handler 
 the cases are invalid under that reading, whatever the reading of the finding in question. The
 later requests that have such a block, OR-048 to OR-051 among them, say so of their own cases.
 
+## How a request spells a type
+
+The assembly syntax of Partition II lets a user-defined type be written with the keyword `class`
+or `valuetype` before its name, or without one. Every request spells types by these four points:
+
+1. **No keyword before a user-defined type that an instruction takes, or that is the owner of a
+   member.** The owner is the type before `::` in a reference to a method or a field. In these two
+   places the type is written without `class` or `valuetype`: `box S`, `constrained. C` and
+   `call instance void S::N()`.
+2. **The keyword stays in a signature, and where the type is part of a larger type.** The types of
+   parameters, local variables, return values and fields keep it, as in `valuetype S& p`. So do
+   the types in the signature of a member that an instruction refers to, as in
+   `call void TakesD(class D)`. A generic instantiation and an array type keep it in every place:
+   ``class G`1<int32>``, `valuetype S[]`.
+3. **Never `valuetype` or `class` before the name that a built-in type has in the library.** In a
+   signature the type has its own name, such as `unsigned int32`. Where an instruction takes the
+   type by its name in the library, point 1 applies: `[mscorlib]System.UInt32`, not
+   `valuetype [mscorlib]System.UInt32`.
+4. **For now, a constraint of a generic parameter keeps the spelling it has,** as in
+   `<(class B) T>`.
+
+The rule chooses one spelling. It does not say that the other is invalid. §II.7.1 says that “the
+grammar permits the use of a slightly simpler representation for specifying types”; its example is
+`System.GC` in place of `class System.GC`. It calls such representations type specifications: a
+*TypeSpec* is a *TypeReference*, a *Type*, or a scope alone. Where Partition II gives a grammar for
+the owner of a member, the owner is a *TypeSpec*, as in `.override TypeSpec ‘::’ MethodName`
+(§II.10.2). For the type that an instruction takes, we have found no grammar in Partitions I to
+III. Partition III names the operand, as in `constrained. thisType`, and says what it is:
+“thisType shall be a valid typedef, typeref, or typespec metadata token” (§III.2.1).
+
+The examples of Partition II have both spellings. Without a keyword:
+`newarr [mscorlib]System.Double` (§II.10.5.3) and
+`call instance void [System.Drawing]System.Drawing.Size::.ctor(int32, int32)` (§II.13.2), whose
+owner is a value type. With one:
+`initobj valuetype [System.Drawing]System.Drawing.Size` (§II.13.2) and
+`box valuetype [mscorlib]System.Int32` (§II.13.3). One passage requires the keyword for the
+unboxed form of a value type. §II.13.1 says: “The unboxed form of a value type shall be referred
+to by using the valuetype keyword followed by a type reference.” We have found no passage that
+says whether this covers the type that an instruction takes and the owner of a member. That the
+requests write a value type there without the keyword is the requests' choice.
+
+The reason for the choice is what the text says each spelling stands for:
+
+- A name without a keyword is a *TypeReference*. §II.7.3 says: “User-defined types are referenced
+  either using their full name and a resolution scope or, if one is available in the same module,
+  a type definition”.
+- A name with a keyword is a *Type*, and “The grammar non-terminal Type describes an individual
+  entry in a signature” (§II.7). The type that an instruction takes and the owner of a member are
+  both outside the signatures of methods, fields and local variables. A signature for a type on
+  its own is the one that a TypeSpec token indexes. §II.23.2.14 lists the forms of that signature:
+  a pointer, a method pointer, an array and a generic instantiation. A class or a value type that
+  is given only by its token is not among them. We have found no passage that says what metadata
+  the spelling with the keyword stands for in these two places.
+
+So a request uses the spelling without the keyword, which needs no signature. Item 5 under
+“Signatures” in the augments document names further forms that the list of §II.23.2.14 lacks. It
+also says that a class or a value type followed by its token does not make sense as a TypeSpec,
+since such tokens “can be used directly”.
+
+In every case, where the type that an instruction takes or the owner of a member is a non-generic
+user-defined type, the token intended is that type's own TypeDef or TypeRef (and for a member in
+the same module, its MethodDef or FieldDef), not a TypeSpec.
+
+For point 2: in a signature the grammar asks for a *Type*, and a name without a keyword is not one
+(§II.7.1). A generic instantiation and an array can only be written as a *Type* and are made from
+one, and each is among the forms of §II.23.2.14.
+
+For point 3: §II.7.2 says that the built-in types “shall be referenced in signatures only using
+their special encodings (i.e., not using the general purpose valuetype TypeReference syntax)”.
+§II.23.2.16 says of the two ways to encode such a type in a signature: “Only the short form is
+valid.” Both passages are about signatures. Where an instruction takes such a type by its name in
+the library, point 1 applies.
+
+For point 4: the grammar of §II.10.1.7 makes a constraint a *Type*, and a user-defined type
+written as a *Type* has the keyword. An example in the same section has none:
+``.class Dict`2<(I1,I2)K, (Base)V> { … }``. The requests leave constraints as they are written.
+
+Requests OR-007, OR-008, OR-009, OR-038, OR-040, OR-041 and OR-042 were first written with the
+keyword in the places of point 1. They were brought to this rule on 2026-12-31, and each has a
+note of that date. Only the spelling changed.
+
 ## Index
 
 | Request | Finding | Question |
