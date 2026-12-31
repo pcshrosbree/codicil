@@ -7,6 +7,10 @@ assets/** -text
 *.png binary
 *.ico binary
 *.pdf binary
+*.woff2 binary
+
+# The site's fonts and their licence are kept byte for byte as published.
+site/fonts/** -text -whitespace
 
 # Generated files: collapsed in diffs on GitHub.
 docs/generated/** linguist-generated=true

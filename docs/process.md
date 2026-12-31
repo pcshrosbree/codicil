@@ -612,13 +612,16 @@ are in one file, [`site/text.json`](../site/text.json), which the lead writes an
 advisor reviews; the builder holds titles, headings and labels, and the line on the
 project's status. The addresses of its pages are the identifiers of that section. It copies
 the brand files that it uses as they are, and it carries the notice of
-[`NOTICE.md`](../NOTICE.md), since the pages quote the standard. It needs Python and no
-other dependency. Each page has one script, written by hand, which adds a search and
+[`NOTICE.md`](../NOTICE.md), since the pages quote the standard. The site is set in
+Newsreader. [`site/fonts/`](../site/fonts/) holds the publisher's four font files,
+unchanged, and their licence. The builder checks each font file and the licence against a
+manifest before it copies them. The notice names the four font files. The builder needs
+Python and no other dependency. Each page has one script, written by hand, which adds a search and
 filters. For the search, the script loads one more file of the site, which the builder
 makes from the data. Every page reads and links without the script, no script is written
 into a page, and nothing is loaded from another site. The builder is tested, not proved:
-its tests show that it does what their author expected, and nothing about the rules. The site is published by the workflow `pages.yml`
-each time the CI workflow has succeeded on `main`. The CI workflow builds the site and
+its tests show that it does what their author expected, and nothing about the rules. The
+site is published by the workflow `pages.yml` each time the CI workflow has succeeded on `main`. The CI workflow builds the site and
 publishes nothing.
 
 **A command-line driver.** The driver and its input format are written for one

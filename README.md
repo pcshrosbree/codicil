@@ -206,7 +206,11 @@ These licences cover the work of this project. They do not cover quoted text:
 The codicil name and logo are covered by the same licence as the project's work; see
 [`assets/README.md`](assets/README.md).
 
-[`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md) is the exception to the MIT and Apache-2.0
-licences: it is adapted from the
+Two other parts of the repository are not under the MIT and Apache-2.0 licences. The
+documentation site uses four faces of Newsreader by Production Type: Regular, Italic,
+Medium and SemiBold. The four font files in [`site/fonts/`](site/fonts/) are © 2020 The
+Newsreader Project Authors. They are licensed under the SIL Open Font License 1.1
+([`site/fonts/OFL.txt`](site/fonts/OFL.txt)).
+[`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md) is adapted from the
 [Contributor Covenant](https://www.contributor-covenant.org/version/3/0/), version
 3.0, and is licensed under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).

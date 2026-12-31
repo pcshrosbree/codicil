@@ -14,8 +14,9 @@ indent_size = 4
 [*.lean]
 max_line_length = 100
 
-# Brand assets are kept byte for byte as exported.
-[assets/**]
+# Brand assets are kept byte for byte as exported, and the site's fonts and their licence as
+# published.
+[{assets,site/fonts}/**]
 charset = unset
 end_of_line = unset
 insert_final_newline = unset

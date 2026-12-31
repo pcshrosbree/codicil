@@ -1,4 +1,4 @@
-# Notice: text quoted from ECMA-335 and from the .NET runtime's augments document
+# Notice: text quoted from ECMA-335 and from the .NET runtime's augments document, and the typeface of the documentation site
 
 This repository is a commentary on ECMA-335, *Common Language Infrastructure (CLI)*,
 6th edition, June 2012. It quotes sentences, list items and table entries of that
@@ -100,3 +100,16 @@ not cover the quoted text.
 > LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 > OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 > SOFTWARE.
+
+## The typeface of the documentation site
+
+The documentation site is set in Newsreader, a typeface by Production Type. Four of its
+font files are under `site/fonts/` in this repository, and the site serves them:
+`Newsreader16pt-Regular.woff2`, `Newsreader16pt-Italic.woff2`,
+`Newsreader16pt-Medium.woff2` and `Newsreader16pt-SemiBold.woff2`. They come from the
+repository productiontype/Newsreader on GitHub, at commit
+`cfcb4f7af0e52c25e8df2a2431814c8e5fe2e155`, and are unchanged. They are under the SIL Open
+Font License, Version 1.1, and not under the licences of this repository. The full text of
+that licence is in `site/fonts/OFL.txt`, and the site serves it beside the fonts. Their
+copyright notice reads: Copyright 2020 The Newsreader Project Authors
+(`http://github.com/productiontype/Newsreader`).
