@@ -70,14 +70,30 @@ these from the repository root:
 lake build
 scripts/audit.sh
 scripts/docs.sh
+scripts/check_tests.sh
+python3 scripts/check_manifest.py assets
+python3 scripts/check_links.py
+python3 -m unittest discover -s scripts
+python3 -m unittest discover -s site
+python3 site/build.py --data docs/generated/codicil.json --assets assets \
+  --notice NOTICE.md --out _site --commit "$(git rev-parse HEAD)"
 ```
 
-All three must succeed, and `docs/generated/` and `RULINGS.md` must be up to date:
-`scripts/docs.sh` writes both.
+All of them must succeed, and `docs/generated/` and `RULINGS.md` must be up to date:
+`scripts/audit.sh` and `scripts/docs.sh` write them. The last command builds the
+documentation site; it needs the folder `_site/` to be missing or empty.
 
 The library may not use `sorry` (Lean's placeholder for a missing proof), new axioms,
 or the other constructs listed in [`ALLOWED.md`](ALLOWED.md). It imports only Lean's
 core library.
+
+## Contributions made with AI tools
+
+You may use AI tools. You answer for what you submit, however it was made, including its
+licence and where it came from. The rule on implementations above holds for the tool as
+well: do not give it the source code of a CIL verifier or a CLR implementation to work
+from, and do not submit a claim about the standard that you have not checked against the
+passage it quotes.
 
 ## Brand assets
 

@@ -7,8 +7,10 @@ finding records a place where the standard is silent, ambiguous or in conflict w
 itself.
 
 **Where the quotations are.** They are in the source citations and findings under
-`Codicil/`, in the pages generated from them under `docs/generated/`, and in the
-documents under `docs/`. Each quotation is set in quotation marks and is given with
+`Codicil/`; in the pages and the data file generated from them under `docs/generated/`,
+and in the documentation site, which is built from that data file; in the documents under
+`docs/`; in `DIFFERENCES.md` and `RULINGS.md`; and in files under `observations/` and
+`authoring/`. Each quotation is set in quotation marks and is given with
 its partition and section of ECMA-335. Quoted text is reproduced as it stands in the
 standard. A quotation may be a continuous part of a sentence, given without ellipses;
 where words inside a quotation are left out, an ellipsis marks the place.

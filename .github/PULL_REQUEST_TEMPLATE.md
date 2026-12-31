@@ -10,7 +10,7 @@ addresses. -->
       and shared definition is drafted by two authors independently, and their drafts
       are then reconciled.
       See CONTRIBUTING.md.)
-- [ ] `lake build`, `scripts/audit.sh` and `scripts/docs.sh` all succeed.
+- [ ] The commands listed in CONTRIBUTING.md, under "Other changes", all succeed.
 - [ ] `docs/generated/` and `RULINGS.md` are up to date.
 - [ ] Nothing in this pull request is derived from the source code or the behaviour
       of a CIL verifier or CLR implementation. Each claim it makes about the standard
