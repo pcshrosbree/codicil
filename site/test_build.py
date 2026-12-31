@@ -190,6 +190,9 @@ class Case(unittest.TestCase):
         self.script = SCRIPT
         self.text = words()         # the text file beside the stylesheet
         self.raw_text = None        # or what the text file holds instead; False for no file
+        self.fonts = {}             # the files of the folder of fonts, by name
+        self.font_rows = None       # or the lines of their manifest, if not made from them
+        self.font_head = ["path", "bytes", "sha256", "source"]
         self.raw = None
         self.assets = {name: f"made-up bytes of {name}".encode()
                        for name in build.ASSETS + [build.PREVIEW]}
@@ -218,6 +221,15 @@ class Case(unittest.TestCase):
             (self.folder / "text.json").write_bytes(raw_text)
         elif raw_text is not False:
             (self.folder / "text.json").write_text(raw_text, encoding="utf-8")
+        if self.fonts or self.font_rows is not None:
+            (self.folder / "fonts").mkdir(exist_ok=True)
+            for name, content in self.fonts.items():
+                (self.folder / "fonts" / name).write_bytes(content)
+            lines = self.font_rows if self.font_rows is not None else [
+                [name, str(len(b)), hashlib.sha256(b).hexdigest(), "made up"]
+                for name, b in self.fonts.items()]
+            (self.folder / "fonts/MANIFEST.tsv").write_text(
+                "".join("\t".join(r) + "\n" for r in [self.font_head, *lines]), encoding="utf-8")
         said, complained = io.StringIO(), io.StringIO()
         arguments = ["--data", str(self.folder / "data.json"), "--assets",
                      str(self.folder / "assets"), "--notice", str(self.folder / "notice.md"),
@@ -1707,6 +1719,102 @@ class SideTests(Case):
                           page)
 
 
+class FontTests(Case):
+    """The stylesheet names a file in one form only: a face of the typeface, under fonts/."""
+
+    FACE = ('@font-face { font-family: "Newsreader"; font-style: normal; font-weight: 400; '
+            'font-display: swap; src: url("fonts/Face-Regular.woff2") format("woff2"); }\n')
+
+    def said(self, css, fonts=("fonts/Face-Regular.woff2",)):
+        failures = build.Failures()
+        build.check_stylesheet(css, failures, None if fonts is None else set(fonts))
+        return failures.lines
+
+    def test_a_face_whose_file_is_copied(self):
+        self.css = self.FACE + CSS
+        self.fonts = {"Face-Regular.woff2": b"made-up bytes of a font", "OFL.txt": b"a licence",
+                      "Other.woff2": b"a font that the stylesheet does not name"}
+        files = self.builds()
+        self.assertEqual({name: b for name, b in files.items() if name.startswith("fonts/")}, {
+            "fonts/Face-Regular.woff2": b"made-up bytes of a font", "fonts/OFL.txt": b"a licence"})
+        self.assertEqual(self.said(self.FACE + CSS), [])
+        self.assertEqual(self.said(self.FACE.replace("normal", "italic").replace("400", "200 800")
+                                   + CSS), [])
+
+    def test_a_face_whose_file_is_not_among_the_files_of_the_site(self):
+        self.assertEqual(self.said(self.FACE + CSS, fonts=("fonts/Other.woff2",)), [
+            "FAIL css: the stylesheet names the font file fonts/Face-Regular.woff2, which is not "
+            "among the files of the site"])
+
+    def test_a_face_whose_file_is_not_in_the_manifest_or_not_there(self):
+        self.css = self.FACE + CSS
+        self.fonts = {"OFL.txt": b"a licence"}
+        self.fails("font", "Face-Regular.woff2: not in MANIFEST.tsv")
+        self.font_rows = [["OFL.txt", "9", hashlib.sha256(b"a licence").hexdigest(), "made up"],
+                          ["Face-Regular.woff2", "4", hashlib.sha256(b"face").hexdigest(), "made up"]]
+        self.fails("font", "Face-Regular.woff2: cannot be read")
+
+    def test_font_files_without_their_licence(self):
+        self.css = self.FACE + CSS
+        self.fonts = {"Face-Regular.woff2": b"made-up bytes of a font"}
+        self.fails("font", "OFL.txt: not in MANIFEST.tsv")
+
+    def test_a_font_file_of_another_size_or_digest(self):
+        self.css = self.FACE + CSS
+        self.fonts = {"Face-Regular.woff2": b"face", "OFL.txt": b"a licence"}
+        licence = ["OFL.txt", "9", hashlib.sha256(b"a licence").hexdigest(), "made up"]
+        self.font_rows = [licence, ["Face-Regular.woff2", "5", hashlib.sha256(b"face").hexdigest(),
+                                    "made up"]]
+        self.fails("font", "Face-Regular.woff2: 4 bytes, and MANIFEST.tsv says 5")
+        self.font_rows = [licence, ["Face-Regular.woff2", "4", hashlib.sha256(b"fact").hexdigest(),
+                                    "made up"]]
+        self.fails("font", "Face-Regular.woff2: its SHA-256 is not the one in MANIFEST.tsv")
+        self.font_rows = [["OFL.txt", "9", hashlib.sha256(b"A licence").hexdigest(), "made up"],
+                          ["Face-Regular.woff2", "4", hashlib.sha256(b"face").hexdigest(), "made up"]]
+        self.fails("font", "OFL.txt: its SHA-256 is not the one in MANIFEST.tsv")
+
+    def test_a_manifest_of_the_fonts_with_other_columns(self):
+        self.css = self.FACE + CSS
+        self.fonts = {"Face-Regular.woff2": b"face", "OFL.txt": b"a licence"}
+        self.font_head = ["path", "bytes", "sha256", "pixels"]
+        self.fails("font", "MANIFEST.tsv: its columns are not path, bytes, sha256, source")
+
+    def test_a_face_and_no_folder_of_fonts(self):
+        self.css = self.FACE + CSS
+        self.assertEqual(self.build(), (2, ""))
+        self.assertEqual(self.complained, f"error: {self.folder / 'fonts' / 'MANIFEST.tsv'}: No "
+                         "such file or directory\n")
+        self.assertFalse(self.out.exists())
+
+    def test_a_stylesheet_without_a_face_reads_no_folder_of_fonts(self):
+        self.fonts = {"Face-Regular.woff2": b"face"}
+        self.font_rows = [["not", "a", "manifest"]]
+        self.assertEqual([name for name in self.builds() if name.startswith("fonts/")], [])
+
+    def test_a_face_of_another_form(self):
+        for old, new in (('url("fonts/Face-Regular.woff2")', 'url("https://example.org/a.woff2")'),
+                         ('url("fonts/Face-Regular.woff2")', 'url("../Face-Regular.woff2")'),
+                         ('url("fonts/Face-Regular.woff2")', 'url("fonts/../site.css")'),
+                         ('url("fonts/Face-Regular.woff2")', 'url("fonts/a/b.woff2")'),
+                         ('url("fonts/Face-Regular.woff2")', "url(fonts/Face-Regular.woff2)"),
+                         ('"Newsreader"', '"Other"'),
+                         ("font-display: swap;", "font-display: swap; unicode-range: U+0-7F;"),
+                         ('format("woff2");', 'format("woff2"), url("fonts/Face-Regular.woff2");'),
+                         ("font-weight: 400", "font-weight: 450")):
+            with self.subTest(new):
+                self.assertIn(old, self.FACE)
+                # Without the list of the files copied, so that the form alone is what fails:
+                # a file that is not there would be refused for that reason too.
+                lines = self.said(self.FACE.replace(old, new) + CSS, fonts=None)
+                self.assertEqual(len(lines), 1, lines)
+                self.assertTrue(lines[0].startswith("FAIL css: "), lines)
+
+    def test_a_file_named_anywhere_else(self):
+        lines = self.said(self.FACE + 'body { background: url("fonts/Face-Regular.woff2"); }\n')
+        self.assertEqual(lines, ["FAIL css: url() is not a function that the stylesheet may use "
+                                 "(background: url( ))"])
+
+
 class TextTests(Case):
     """The text file: every sentence of the pages that is not the data's, by its name."""
 
@@ -2552,6 +2660,26 @@ class RepositoryTests(unittest.TestCase):
             words = build.plain(s, (), build.text_documents())
             self.assertTrue(words in shown or words in search or f'placeholder="{words}"' in index,
                             s)
+
+    def test_the_font_files_and_their_licence(self):
+        """Each file of the folder of fonts is in its manifest, with its size, its SHA-256 and
+        where it comes from at a commit of the publisher's repository; each is in the output
+        as it is, the licence among them; and the manifest is not."""
+        folder = ROOT / "site/fonts"
+        lines = (folder / "MANIFEST.tsv").read_text(encoding="utf-8").splitlines()
+        rows = [line.split("\t") for line in lines[1:]]
+        self.assertEqual(sorted(row[0] for row in rows),
+                         sorted(p.name for p in folder.iterdir() if p.name != "MANIFEST.tsv"))
+        for name, size, digest, source in rows:
+            content = (folder / name).read_bytes()
+            self.assertEqual((str(len(content)), hashlib.sha256(content).hexdigest()),
+                             (size, digest), name)
+            self.assertEqual(self.files["fonts/" + name], content)
+            self.assertRegex(source, r"^https://github\.com/productiontype/Newsreader/blob/"
+                             r"[0-9a-f]{40}/\S+$")
+        self.assertIn(b"SIL OPEN FONT LICENSE Version 1.1", self.files["fonts/OFL.txt"])
+        self.assertEqual(sorted(n for n in self.files if n.startswith("fonts/")),
+                         sorted("fonts/" + row[0] for row in rows))
 
     def test_a_group_shows_all_its_clauses(self):
         for g in self.data["groups"]:

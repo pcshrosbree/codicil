@@ -2,6 +2,11 @@
    (assets/README.md), or one of them at an opacity, or a mix of two of them: site/build.py
    checks this. Light or dark follows the reader's own setting; nothing on a page changes it. */
 
+@font-face { font-family: "Newsreader"; font-style: normal; font-weight: 400; font-display: swap; src: url("fonts/Newsreader16pt-Regular.woff2") format("woff2"); }
+@font-face { font-family: "Newsreader"; font-style: italic; font-weight: 400; font-display: swap; src: url("fonts/Newsreader16pt-Italic.woff2") format("woff2"); }
+@font-face { font-family: "Newsreader"; font-style: normal; font-weight: 500; font-display: swap; src: url("fonts/Newsreader16pt-Medium.woff2") format("woff2"); }
+@font-face { font-family: "Newsreader"; font-style: normal; font-weight: 600; font-display: swap; src: url("fonts/Newsreader16pt-SemiBold.woff2") format("woff2"); }
+
 :root {
   color-scheme: light dark;
   --ground: #FAF4E9;

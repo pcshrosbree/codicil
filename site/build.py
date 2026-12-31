@@ -2517,7 +2517,35 @@ def on_palette(call):
     return None in (m.group(2), m.group(4)) or float(m.group(2)) + float(m.group(4)) > 0
 
 
-def check_stylesheet(css, failures):
+# The one form in which the stylesheet may name a file: a face of the site's typeface, in a file
+# of the folder of fonts. The block is read whole, and anything else in it is refused.
+FONT_FACE = re.compile(
+    r'@font-face\s*\{\s*font-family:\s*"Newsreader";\s*font-style:\s*(?:normal|italic);\s*'
+    r'font-weight:\s*[1-9]00(?: [1-9]00)?;\s*font-display:\s*swap;\s*'
+    r'src:\s*url\("(fonts/[A-Za-z0-9-]+\.woff2)"\)\s*format\("woff2"\);\s*\}')
+
+
+# The licence that the font files come under. It stands with them, and is copied with them.
+FONT_LICENCE = "OFL.txt"
+
+
+def font_faces(css):
+    """The stylesheet without its font faces of the one permitted form, and the files that they
+    name. A font face of another form is left in, and the reading of the rest then fails on it."""
+    named = FONT_FACE.findall(css)
+    return FONT_FACE.sub("", css), named
+
+
+def check_stylesheet(css, failures, fonts=None):
+    css, named = font_faces(css)
+    for name in named:
+        if fonts is not None and name not in fonts:
+            failures.add("css", f"the stylesheet names the font file {name}, which is not among "
+                         "the files of the site")
+    check_rules(css, failures)
+
+
+def check_rules(css, failures):
     """The stylesheet has the form that `declarations` reads; every colour is one of the
     palette's five, or an rgba() or a color-mix() of them; and a value uses no other function than
     those of FUNCTIONS and no other word than those of WORDS, so that none loads a file or names a
@@ -2581,42 +2609,44 @@ def check_same(first, second, failures):
 # ---------------------------------------------------------------------------
 # Assets
 
-def read_assets(folder, wanted, failures):
-    """The bytes of each asset, after checking its size and SHA-256 against the manifest."""
+def read_assets(folder, wanted, failures, check="asset", last="pixels", to="assets/"):
+    """The bytes of each file wanted of a folder, after checking its size and SHA-256 against
+    the folder's manifest. By default the brand's assets; the font files are read the same
+    way, under a check, a last column and a place in the output of their own."""
     manifest = {}
     lines = read_text(folder / "MANIFEST.tsv").splitlines()
-    if not lines or lines[0].split("\t") != ["path", "bytes", "sha256", "pixels"]:
-        failures.add("asset", "MANIFEST.tsv: its columns are not path, bytes, sha256, pixels")
+    if not lines or lines[0].split("\t") != ["path", "bytes", "sha256", last]:
+        failures.add(check, f"MANIFEST.tsv: its columns are not path, bytes, sha256, {last}")
         return {}
     for line in lines[1:]:
         fields = line.split("\t")
         if len(fields) != 4:
-            failures.add("asset", f"MANIFEST.tsv: a line of {len(fields)} fields")
+            failures.add(check, f"MANIFEST.tsv: a line of {len(fields)} fields")
             continue
         if not re.fullmatch(r"[0-9]+", fields[1]):
-            failures.add("asset", f"MANIFEST.tsv: the size of {fields[0]} is not a number")
+            failures.add(check, f"MANIFEST.tsv: the size of {fields[0]} is not a number")
         elif not re.fullmatch(r"[0-9a-f]{64}", fields[2]):
-            failures.add("asset", f"MANIFEST.tsv: the digest of {fields[0]} is not 64 "
+            failures.add(check, f"MANIFEST.tsv: the digest of {fields[0]} is not 64 "
                          "hexadecimal digits")
         elif fields[0] in manifest:
-            failures.add("asset", f"MANIFEST.tsv: {fields[0]} is on two lines")
+            failures.add(check, f"MANIFEST.tsv: {fields[0]} is on two lines")
         manifest.setdefault(fields[0], (fields[1], fields[2]))
     out = {}
     for name in wanted:
         if name not in manifest:
-            failures.add("asset", f"{name}: not in MANIFEST.tsv")
+            failures.add(check, f"{name}: not in MANIFEST.tsv")
             continue
         try:
             content = (folder / name).read_bytes()
         except OSError:
-            failures.add("asset", f"{name}: cannot be read")
+            failures.add(check, f"{name}: cannot be read")
             continue
         size, digest = manifest[name]
         if str(len(content)) != size:
-            failures.add("asset", f"{name}: {len(content)} bytes, and MANIFEST.tsv says {size}")
+            failures.add(check, f"{name}: {len(content)} bytes, and MANIFEST.tsv says {size}")
         if hashlib.sha256(content).hexdigest() != digest:
-            failures.add("asset", f"{name}: its SHA-256 is not the one in MANIFEST.tsv")
-        out["assets/" + name] = content
+            failures.add(check, f"{name}: its SHA-256 is not the one in MANIFEST.tsv")
+        out[to + name] = content
     return out
 
 
@@ -2712,7 +2742,7 @@ def check_output(files, notice, css, failures, base_url=""):
     check_html(files, readers, failures)
     check_links(files, readers, failures)
     check_content(files, readers, failures, base_url)
-    check_stylesheet(css, failures)
+    check_stylesheet(css, failures, {path for path in files if path.startswith("fonts/")})
     check_notice(notice, files["notice.html"].decode("utf-8"), failures)
 
 
@@ -2730,7 +2760,7 @@ def build(options, failures, css_path):
         raise Stop() from e
     notice = read_text(options.notice)
     css = read_text(css_path)
-    # The text file stands beside the stylesheet, as the script does.
+    # The text file stands beside the stylesheet, as the script and the fonts do.
     raw_text = read(css_path.parent / TEXT_FILE)
 
     check_shape(data, SCHEMA, "", failures)
@@ -2747,6 +2777,13 @@ def build(options, failures, css_path):
     address = assign_addresses(data, failures)
     wanted = ASSETS + ([PREVIEW] if options.base_url else [])
     originals = read_assets(options.assets, wanted, failures)
+    # The font files that the stylesheet names stand in the folder of fonts beside it, with
+    # their licence and a manifest. Each is checked against the manifest and copied as it is;
+    # nothing else of the folder is copied. A stylesheet that names no font file needs no folder.
+    faces = [name.removeprefix("fonts/") for name in font_faces(css)[1]]
+    if faces:
+        originals.update(read_assets(css_path.parent / "fonts", faces + [FONT_LICENCE], failures,
+                                     "font", "source", "fonts/"))
     failures.stop_if_any()
 
     originals[DATA_FILE] = raw

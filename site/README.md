@@ -12,6 +12,9 @@ Nothing in it is part of the specification library or of its proofs.
   without it.
 - `text.json`: the full sentences on the pages that do not come from the data, but for one
   that the builder holds. See "The text of the pages".
+- `fonts/`: the four faces of Newsreader that the stylesheet names; `OFL.txt`, the SIL Open Font
+  License 1.1, which they come under; and `MANIFEST.tsv`, which gives the size, the SHA-256
+  and the source of each. The files are the publisher's own, unchanged.
 - `test_build.py`: the builder's tests.
 - `fixed-pages.txt`: the addresses of pages that do not correspond to records, such as the
   indexes. A test compares this list with the built site, so that a change to the builder
@@ -45,8 +48,10 @@ says that the folder is incomplete, and it must be removed before the next build
 
 The project's data on the pages comes from `docs/generated/codicil.json` and from nothing
 else. The builder also reads the brand files that it copies, with `assets/MANIFEST.tsv`; the
-stylesheet and the script, which it copies as they are; `text.json`; and `NOTICE.md`, which it
-renders whole, because the pages quote ECMA-335 and the augments document.
+stylesheet and the script, which it copies as they are; the font files that the stylesheet
+names and their licence, which it copies after checking each against `fonts/MANIFEST.tsv`;
+`text.json`; and `NOTICE.md`, which it renders whole, because the pages quote ECMA-335 and the
+augments document.
 
 The pages link to the documents written by hand, such as `CHARTER.md` and `docs/process.md`,
 at the commit given. The builder does not render or open them, so it cannot tell whether they
@@ -138,9 +143,12 @@ things, that:
 - each brand file that is copied has the size and the SHA-256 that the manifest gives;
 - each colour in the stylesheet is one of the site's five permitted brand colours, or one of
   them at an opacity, or a `color-mix()` of two of them;
-- the stylesheet holds only rules, and `@media` blocks of rules, and its values use only the
-  functions and the plain words that `build.py` lists, none of which loads a file or names a
-  colour;
+- the stylesheet names a file in one form only, a font face of the site's typeface in a file
+  of `fonts/`; each such file, and the licence, has the size and the SHA-256 that
+  `fonts/MANIFEST.tsv` gives, and no other file of that folder is copied;
+- besides those font faces, the stylesheet holds only rules, and `@media` blocks of rules, and
+  its values use only the functions and the plain words that `build.py` lists, none of which
+  loads a file or names a colour;
 - the block quotes of the notice page are those of `NOTICE.md`, word for word and in order;
 - each page has one script element, which loads `site.js` by its relative address, and no
   other; no page holds a script written into it, or an attribute that runs code, and no other
