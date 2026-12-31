@@ -610,8 +610,9 @@ of its pages are the identifiers of that section. It copies the brand files that
 as they are, and it carries the notice of [`NOTICE.md`](../NOTICE.md), since the pages
 quote the standard. It needs Python and no other dependency, and its pages hold no
 script. The builder is tested, not proved: its tests show that it does what their author
-expected, and nothing about the rules. The site is not published yet. The repository has
-no deployment workflow, and the CI workflow builds the site and publishes nothing.
+expected, and nothing about the rules. The site is published by the workflow `pages.yml`
+each time the CI workflow has succeeded on `main`. The CI workflow builds the site and
+publishes nothing.
 
 **A command-line driver.** The driver and its input format are written for one
 instruction and for a whole method. Anyone can give the checker an instruction from

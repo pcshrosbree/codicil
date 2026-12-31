@@ -1,0 +1,67 @@
+name: Pages
+
+# Publishes the documentation site. It runs when the CI workflow has succeeded for a push to
+# main, and builds the site from the commit that CI checked. It can also be started by hand,
+# from main. The site is rendered from the committed docs/generated/codicil.json; the CI
+# workflow has checked that this file is what the source regenerates.
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# One deployment at a time. A deployment that has started is left to finish.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build the site
+    # A run of CI for a pull request, from a fork or not, never gets here: the event must be
+    # a push, and the branch main.
+    if: >-
+      (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') ||
+      (github.event_name == 'workflow_run' &&
+       github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.event == 'push' &&
+       github.event.workflow_run.head_branch == 'main')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+          persist-credentials: false
+
+      # Standard-library Python only: nothing is installed. The builder checks what it
+      # renders, and fails the job if a check fails.
+      - name: Build the site from the committed data file
+        run: |
+          python3 site/build.py \
+            --data docs/generated/codicil.json --assets assets --notice NOTICE.md \
+            --out _site --commit "$(git rev-parse HEAD)" \
+            --base-url "https://pcshrosbree.github.io/codicil/"
+
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: _site
+
+  deploy:
+    name: Deploy to GitHub Pages
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
