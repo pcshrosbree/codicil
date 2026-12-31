@@ -12,26 +12,33 @@ sites, those that start with // among them.
 
 **What the check cannot read for certain, it fails.** It reads plain Markdown, and does not
 try to do with the rest what GitHub does. So a failure can mean that a link is broken, or
-that the text beside it has to be written more plainly. Among what it refuses:
+that the text beside it has to be written more plainly.
+
+The check is there to find links and anchors broken by mistake in plain Markdown. It is not
+a full Markdown parser, and it is no defence against a text written to deceive it: such a
+text may still hide a broken link where GitHub reads it otherwise than this check does.
+
+Among what it refuses:
 
 - a backtick without a partner in its own paragraph, heading, list item or table row, one
   after a backslash, and one inside an HTML tag or a block of HTML;
 - a code fence that is not closed, with the indentation of its opening, before the list item
   or block quote that holds it ends, and one in a numbered item right after a line of text;
 - a block quote that starts on the line of a list item, or is indented like code;
-- a comment that is not closed on its line, unless it is at the very start of one; and an HTML tag that is not
-  written plainly, or whose content is not read as Markdown is, such as <pre>;
-- an address with a space, a parenthesis, a backslash or an "&" in it, one with a ":" that is
-  not of the web or of mail, and one that starts with a single /;
+- code, a tag, a comment or a link with a bar in it, in a table;
+- a comment that is not closed on its line, unless it is at the very start of one;
+- an HTML tag that is not written plainly, has a > inside it, or has content that is not read
+  as Markdown is, such as <pre>;
+- an address with a space, a parenthesis, a bracket, a backslash or an "&" in it, one with a
+  ":" that is not of the web or of mail, and one that starts with a single /;
 - a definition of a reference, [name]: address, that is not plain, and a srcset that is not;
 - a footnote;
 - a tracked file that is missing from the working tree, or is a symbolic link.
 
-The anchors it knows are the id and the name of an <a>, and the headings written
-with # at the start of a line, with the anchors that GitHub gives them. A heading with
-anything but words and code in it (a link, an image, a tag, emphasis, an escape) gives no
-anchor here, and neither does an underlined heading or one in a block quote, so that a link
-to one fails.
+The anchors it knows are the id and the name of an <a>, and the headings written with # at
+the start of a line, with the anchors that GitHub gives them. A heading with anything but
+words and code in it (a link, an image, a tag, emphasis, an escape) gives no anchor here, and
+neither does an underlined heading or one in a block quote, so that a link to one fails.
 
 Two things it does not see. A reference that has no definition, [text][name], is not
 reported, since plain text can look the same. An anchor into a file that is not .md is not
@@ -78,14 +85,14 @@ BLOCKS = re.compile(
 RAW = {"iframe", "noembed", "noframes", "plaintext", "pre", "script", "style", "svg", "math",
        "template", "textarea", "title", "xmp"}
 
-ADDRESS = r"(?:<([^<>\n\\`]*)>|([^\s()<>\\`]+))"
+ADDRESS = r"(?:<([^\s<>\\`\[\]]*)>|([^\s()<>\\`\[\]]+))"
 TITLE = r"(?:[ \t]+(?:\"[^\"\\`<\[\n]*\"|'[^'\\`<\[\n]*'))?"
 INLINE = re.compile(r"\]\(%s%s\)" % (ADDRESS, TITLE))
 LABEL = re.compile(r"\[(?:[^\[\]\\]|\\.)+\]:", re.S)
 DEFINITION = re.compile(r"\[(?!\^)[^\[\]\\`<\n]+\]:[ \t]*%s%s[ \t]*$" % (ADDRESS, TITLE), re.M)
-SRCSET = re.compile(r"[^\s,]+(?: +[0-9.]+[wx])?(?:, *[^\s,]+(?: +[0-9.]+[wx])?)*")
+SRCSET = re.compile(r"[^\s,]+(?: +[0-9.]+[wx])?(?:, +[^\s,]+(?: +[0-9.]+[wx])?)*")
 ELSEWHERE = re.compile(r"(?:https?:)?//|mailto:")
-SPECIAL = re.compile(r"[\\`<\]]")
+SPECIAL = re.compile(r"[\\`<\[\]]")
 
 
 class Page:
@@ -177,7 +184,7 @@ class Page:
     def fence(self, number, depth, opening):
         """Read a code fence; give the number of the line after it."""
         start, indent, marks = number, len(opening.group(1)), opening.group(2)
-        if indent > 3 and not opening.group(1).strip():
+        if opening.group(1).startswith("    "):
             self.fault(start, "a code fence indented by more than three spaces")
         while number < len(self.lines):
             line = self.lines[number]
@@ -225,7 +232,7 @@ class Page:
         def fault(what):
             self.fault(first + text.count("\n", 0, at), what)
 
-        at = 0
+        at = brackets = 0
         while True:
             special = SPECIAL.search(text, at)
             if not special:
@@ -235,32 +242,38 @@ class Page:
             if mark == "\\":
                 if html or text.startswith(("`", "<!--"), at + 1):
                     fault("a backslash here")
-                at += 2
+                end = at + 2
             elif mark == "`":
                 run = re.compile("`+").match(text, at).group(0)
                 close = re.compile(r"(?<!`)%s(?!`)" % run).search(text, at + len(run))
+                end = close.end() if close and not html else at + len(run)
                 if html:
                     fault("a backtick in a block of HTML")
                 elif not close:
                     fault("a backtick without a partner")
-                elif table and re.search(r"(?<!\\)\|", text[at:close.end()]):
-                    fault("a bar in code, in a table")
-                at = close.end() if close and not html else at + len(run)
             elif mark == "<":
-                at = self.angle(text, at, here, fault)
+                end = self.angle(text, at, here, fault)
+            elif mark == "[":
+                brackets += 1
+                end = at + 1
             elif text.startswith("](", at):
-                link = INLINE.match(text, at)
+                link = INLINE.match(text, at) if brackets else None
                 if link:
                     self.link(here, link)
-                    at = link.end()
                 else:
                     fault("a link")
-                    at += 2
+                brackets -= bool(brackets)
+                end = link.end() if link else at + 2
             elif text.startswith("]:", at):
                 fault("a definition of a reference")
-                at += 2
+                end = at + 2
             else:
-                at += 1
+                brackets -= bool(brackets)
+                end = at + 1
+            # GitHub cuts a row into cells before it reads anything else.
+            if table and re.search(r"(?<!\\)\|", text[at:end]):
+                fault("a bar in code, a tag, a comment or a link, in a table")
+            at = end
 
     def angle(self, text, at, line, fault):
         """Read what starts with <; give the place after it."""
@@ -281,6 +294,8 @@ class Page:
             return at + 1
         if "`" in tag.group(0):
             fault("a backtick in an HTML tag")
+        if ">" in tag.group(0)[:-1]:
+            fault("a > in an HTML tag")
         if (tag.group(1) or "").lower() in RAW:
             fault("the content of <%s>" % tag.group(1))
         start = text[text.rfind("\n", 0, at) + 1:at]
@@ -316,7 +331,7 @@ class Page:
     def heading(self, text):
         """Add the anchor of a heading, if it is plain."""
         words = re.sub(r"(?<!`)`(?![ `])([^`]*[^` ])`(?!`)", r"\1", text)
-        outside = re.sub(r"(?<!`)`(?![ `])([^`]*[^` ])`(?!`)", "x", text)
+        outside = re.sub(r"(?<!`)`(?![ `])([^`]*[^` ])`(?!`)", "`", text).replace("`", "'")
         if (re.search(r"[][<>*&\\`~$\t]|:\w+:", outside)
                 or re.search(r"(?<![^\W_])_|_(?![^\W_])", outside)):
             return

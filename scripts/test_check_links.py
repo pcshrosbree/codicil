@@ -85,13 +85,18 @@ class Texts(unittest.TestCase):
             found = self.failures(text, "")
             self.assertIn("FAIL docs/a.md:1: " + LINK, found, text)
         self.bad("[b](<>)", EMPTY)
+        self.bad("](<https://example.org/ [b](c.md)>)", LINK, TAG, C)
+        self.bad("[a](b.md) ](b.md)", LINK)
+        self.bad("[a] ](b.md)", LINK)
+        self.good("[a [b](b.md) c](b.md)")
 
     def test_addresses_that_are_refused(self):
         self.bad("[b](b&period;md)", "cannot read the address b&period;md")
         self.bad("[b](b.md:)", "cannot read the address b.md:")
         self.bad("[b](/README.md)", "cannot read the address /README.md")
         self.bad("[b](../docs//b.md)", "cannot read the address ../docs//b.md")
-        self.bad("[b](<c d.md>)", "cannot read the address c d.md")
+        self.bad("[b](<c d.md>)", LINK)
+        self.bad("[b](c[d].md)", LINK)
 
     def test_definitions(self):
         self.bad("[b][r]\n\n[r]: c.md", (3, C))
@@ -118,7 +123,7 @@ class Texts(unittest.TestCase):
         self.bad("<a href='c.md'>b</a>", C)
         self.bad("<img src=c.md>", C)
         self.bad('<a HREF = "c.md">b</a>', C)
-        self.bad('<img alt="a > b" src="c.md"/>', C)
+        self.bad('<img src="c.md"/>', C)
         self.bad('a <b>c</b>\n<img\n  src="c.md">', (2, C))
 
     def test_tags_that_are_refused(self):
@@ -126,6 +131,8 @@ class Texts(unittest.TestCase):
         self.bad('<img src="b.md"alt="b">', TAG)
         self.bad("a <!X> b", TAG)
         self.bad("a <?x> b", TAG)
+        self.bad('<img alt="a > b" src="c.md">', "cannot read a > in an HTML tag", C)
+        self.bad('<span title=">">\n# Own\n</span>', "cannot read a > in an HTML tag")
         self.bad("a </b c> b", TAG)
         self.bad("a <pre> b", "cannot read the content of <pre>")
         self.bad('a <img alt="`" src="c.md" title="`">', "cannot read a backtick in an HTML tag", C)
@@ -147,9 +154,9 @@ class Texts(unittest.TestCase):
         self.bad("<p>\n> <p>\n>\n> `a`", (4, HTML_TICK), (4, HTML_TICK))
 
     def test_srcset(self):
-        self.good('<source srcset="b.md, b.md 2x,b.md 1.5x">')
+        self.good('<source srcset="b.md, b.md 2x, b.md 1.5x">')
         self.bad('<source srcset="b.md 1x, c.md 2x">', C)
-        for value in ("", '=""', '="b.md,"', '="b.md 2x 3x"', '="b.md\u00a02x, c.md 2x"'):
+        for value in ("", '=""', '="b.md,"', '="b.md,b.md 1x"', '="b.md 2x 3x"', '="b.md\u00a02x, c.md 2x"'):
             self.bad("a <source srcset%s>" % value, SRCSET)
 
     def test_comments(self):
@@ -198,8 +205,10 @@ class Texts(unittest.TestCase):
         self.bad("- a\n\n    > b", (3, quote))
         self.good("> - a\n\n- b\n  > c")
 
-    def test_a_bar_in_code_in_a_table_is_refused(self):
-        self.bad("| a |\n|---|\n| `b|c` |", (3, "cannot read a bar in code, in a table"))
+    def test_a_bar_within_a_cell_is_refused(self):
+        bar = (3, "cannot read a bar in code, a tag, a comment or a link, in a table")
+        for cell in ("`b|c`", '<b class="|">', "<!-- | -->", '[b](b.md "|")', "<https://a.b/|>"):
+            self.bad("| a |\n|---|\n| %s |" % cell, bar)
         self.good("| a |\n|---|\n| `b\\|c` |\n\n`b|c`")
 
     def test_fences(self):
@@ -219,7 +228,9 @@ class Texts(unittest.TestCase):
         self.bad("- ~~~\n    ~~~", (2, INDENT))
         self.bad("a\n2. ~~~\n   b\n   ~~~",
                  (2, "cannot read a code fence in a numbered item, after a line of text"))
-        self.bad("    ~~~\n    ~~~", "cannot read a code fence indented by more than three spaces")
+        deep = "cannot read a code fence indented by more than three spaces"
+        self.bad("    ~~~\n    ~~~", deep)
+        self.bad("a\n    - ~~~\n      b\n      ~~~", (2, deep))
 
     # Anchors
 
@@ -242,7 +253,7 @@ class Texts(unittest.TestCase):
 
     def test_a_heading_with_markup_gives_no_anchor(self):
         for heading, anchor in (("[Own](b.md)", "own"), ("Own <b>a</b>", "own-a"), ("*Own*", "own"),
-                                ("_Own_", "own"), ("_Use `x`_", "_use-x_"), ("Own &amp; a", "own-amp-a"),
+                                ("_Own_", "own"), ("_Use `x`_", "_use-x_"), ("`a`_b_`c`", "a_b_c"), ("Own &amp; a", "own-amp-a"),
                                 ("Own\\_a", "own_a"), ("~Own~", "own"), ("$Own$", "own"),
                                 (":own:", "own"), ("`` Own ``", "own"), ("` Own `", "own")):
             self.bad("[x](b.md#%s)" % anchor, ANCHOR + "b.md#" + anchor, b="# " + heading)
