@@ -1,0 +1,51 @@
+{
+ "ABOUT": "A formal reading of CIL verification under ECMA-335, written and proved in Lean 4. Every rule cites the standard clause by clause; where the standard is silent or ambiguous, that is recorded as a finding.",
+ "WHY": "You are not asked to trust the authors. You are asked to read a rule beside the passage it cites and say where it is wrong.",
+ "JUMP": "Jump to an instruction, a clause, a finding, a section or a definition",
+ "NOTHING_FOUND": "Nothing found. Press Enter for the list of every identifier.",
+ "READING": "A rule covers one instruction, or a family of instructions. A clause is one thing a rule says. It has a one-line statement in English, for the reader. The line of the rule that carries the clause is its formal statement.",
+ "NOTES": [
+  "The clause’s name.",
+  "It is also its address: every clause can be linked to.",
+
+  "The verdict when the condition fails.",
+  "A rejected instruction is either `invalid` (not correct CIL) or `unverifiable` (correct CIL outside the verifiable subset). The two verdicts are never merged.",
+
+  "The statement in English.",
+  "It is for the reader; Lean does not check that it agrees with the formal line.",
+
+  "The line of the rule in Lean",
+  "that carries the clause.",
+
+  "Where the clause comes from:",
+  "a place in the standard, a heading of the augments document, or a finding. Any words that a source quotes are those of the text it names.",
+
+  "What the clause rests on:",
+  "the text of the sources, or a working choice under an open finding."
+ ],
+ "CHART_INTRO": "Choose a part to see what it is.",
+ "CHART": [
+  "A rule is a clause tree.",
+  "Read it from the top. A `test` clause holds when its condition does. A `bind` clause holds when it finds a value, which the lines below may use. A `note` clause always holds. A `done` clause defines the result. A clause is checked only when every `bind` clause above it holds.",
+
+  "The verdict is computed from all the clauses that fail.",
+  "`invalid` if any failed clause is a validity condition; `unverifiable` if some clause failed and none of the failed clauses is a validity condition. The two verdicts are never merged.",
+
+  "A source for every clause,",
+  "held as data beside the rule: the partition, section and paragraph of the standard, a heading of the augments document, or a finding. No clause has an empty list of sources.",
+
+  "A finding is a place where the sources are silent, ambiguous or in conflict.",
+  "It has a working choice: the reading the rules use until the question is ruled on. It also gives every other reading the sources allow, each with its effect. A clause whose statement depends on a finding cites the finding among its sources. A finding is also recorded when the definitions do not satisfy a law that was expected of them.",
+
+  "Read each clause beside the passage it cites.",
+  "A proof that the rules and the checker agree shows that they say the same thing. It does not show that either reads the standard correctly. A rule can misread the passage it cites, cite the wrong passage, or miss a condition the standard states."
+ ],
+ "CHECK": "Does the clause say what the passage says?",
+ "REPORT": "[Showing it wrong](README.md#showing-it-wrong), in the repository’s README, says how to report a mistake. [SOURCES.md](SOURCES.md) gives the edition of each source; the standard and the augments document are not redistributed here.",
+ "DATA_NOTE": "[codicil.json](codicil.json) is the data from which these pages are made.",
+ "SUBJECTS_NOTE": "The families are grouped by subject. The project chose the grouping so that a rule can be found; it says nothing about how the standard is read.",
+ "CLAUSES_NOTE": "The clauses stand in the order in which the rule states them. A clause is checked only when every clause that it needs holds, so they are shown in stages.",
+ "LEAN_NOTE": "Each line of Lean that states a clause of this page links to that clause.",
+ "FINDINGS_NOTE": "A finding is a place where the sources are silent, ambiguous or in conflict. It has a working choice: the reading the rules use until the question is ruled on. It also gives every other reading the sources allow, each with its effect. A finding is also recorded when the definitions do not satisfy a law that was expected of them.",
+ "MISSING": "Nothing stands at this address. Search for an instruction, a clause, a finding, a section or a definition by its name, or begin at one of these pages."
+}

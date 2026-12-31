@@ -8,7 +8,14 @@ Nothing in it is part of the specification library or of its proofs.
 
 - `build.py`: the builder. It needs Python 3.10 or later and nothing else.
 - `site.css`: the one stylesheet, written by hand.
+- `site.js`: the one script, written by hand. You can read every page and follow its links
+  without it.
+- `text.json`: every full sentence on the pages that does not come from the data. See "The
+  text of the pages".
 - `test_build.py`: the builder's tests.
+- `fixed-pages.txt`: the addresses of pages that do not correspond to records, such as the
+  indexes. A test compares this list with the built site, so that a change to the builder
+  cannot drop one of these pages unnoticed.
 
 ## Build and test
 
@@ -19,9 +26,14 @@ python3 site/build.py --data docs/generated/codicil.json --assets assets --notic
 python3 -m unittest discover -s site
 ```
 
-Open `_site/index.html` to read the result. `--base-url URL` adds the tags that need the
-site's own address, and the preview image that one of them names; the rest of a page is the
-same with or without it.
+Open `_site/index.html` to read the result. With `--base-url URL`, the builder adds the tags
+that give each page's address, and the preview image that one of them names. It also writes
+`sitemap.xml`, which lists every page's address, and `404.html`, which the host shows at an
+address the site does not have. The rest of each page is the same with or without the option.
+
+`404.html` is served at the missing address, whatever its depth, so it cannot name the site's
+files relative to itself as the other pages do. It has one `base` element with the site's
+address, and no other page has one.
 
 The output folder must be missing or empty. To build again, remove it first: the builder deletes
 nothing and replaces nothing. It refuses any other folder and leaves it as it is. The folder may
@@ -32,12 +44,46 @@ says that the folder is incomplete, and it must be removed before the next build
 
 The project's data on the pages comes from `docs/generated/codicil.json` and from nothing
 else. The builder also reads the brand files that it copies, with `assets/MANIFEST.tsv`; the
-stylesheet; and `NOTICE.md`, which it renders whole, because the pages quote ECMA-335 and the
-augments document.
+stylesheet and the script, which it copies as they are; `text.json`; and `NOTICE.md`, which it
+renders whole, because the pages quote ECMA-335 and the augments document.
 
 The pages link to the documents written by hand, such as `CHARTER.md` and `docs/process.md`,
 at the commit given. The builder does not render or open them, so it cannot tell whether they
 exist.
+
+## The text of the pages
+
+The builder holds titles, headings and labels. `text.json` gives a name to every full sentence
+on the pages that does not come from the data: for example, what the first page says of the
+project, how a rule is read, and the notes above a list. The build fails if a name is missing,
+or if the file has a name that the pages never use.
+
+The file is in this folder because the builder needs it here, but its words are not the
+builder's. A change to `text.json` is a change to what the project says of itself. It is made
+or approved by the lead and reviewed by the advisor before it is published, as the project's
+other documents are ([`docs/process.md`](../docs/process.md), section 4). A review of the code
+alone is not enough. A test checks that any text that `text.json` repeats from `README.md`
+matches it word for word.
+
+Each entry is a string or, where the pages show several strings, a list. For a note or a part
+of the chart there are two strings in order: the words set in bold, and then the rest. Strings
+follow the same conventions as in the data: paired backticks mark code. The only other markup
+is a link, in the form `[label](address)`, to the data file or to a document that the first
+page lists, with a heading of the document after a `#` if one is wanted.
+
+## The script and the search file
+
+The pages work without the script. With it, a search box lists what it finds as you type, the
+key `/` moves to the box, a list can be filtered, and the table of contents beside a long page
+marks the section being read. Without it, a search box opens the page of identifiers. Light or
+dark follows the reader's own setting; the script stores nothing and loads nothing from another
+site.
+
+The script loads one file, `search-index.js`, when a search box is first used. The builder makes
+that file from the data. For each record the file holds its kind, its name, one field of its
+text and its address. It also holds the notice from the data, because the text can quote
+ECMA-335 and the augments document. And it carries, from `text.json`, what the script says when
+it finds nothing: the script has no sentence of its own.
 
 ## What it checks
 
@@ -46,6 +92,8 @@ failure is in the last check below, which reads what was written. It checks, amo
 things, that:
 
 - the data has exactly the fields that the builder knows;
+- no string of the data or of `text.json` holds an unpaired surrogate, which JSON can
+  represent and a page cannot;
 - every reference in the data resolves, but for a section or a declaration that the data does
   not record, in the four fields that `OUTSIDE` in `build.py` lists;
 - every link within the site leads to a file of the output, and to an anchor in it where it
@@ -55,6 +103,9 @@ things, that:
   the same name in the same file share an entry;
 - in each string of the data (except the Lean text and the text of the notice) there is no
   line break, the backticks pair up, and every link is a link to a rule;
+- `text.json` has each text that the pages show, once, and no other; each is a string or a list
+  of the right number of strings, none blank and none with a line break; its backticks pair up,
+  and its only links are to the data file or to a document that the first page lists;
 - every family of instructions appears in exactly one subject, and only once in it (the index
   of the rules is made from the subjects);
 - the notice that the data file carries is the file `NOTICE.md`, character for character;
@@ -65,8 +116,14 @@ things, that:
   functions and the plain words that `build.py` lists, none of which loads a file or names a
   colour;
 - the block quotes of the notice page are those of `NOTICE.md`, word for word and in order;
-- no page or copied file has a script element, and no page has a stylesheet, icon or image from
-  another site;
+- each page has one script element, which loads `site.js` by its relative address, and no
+  other; no page holds a script written into it, or an attribute that runs code, and no other
+  file of the output holds a script element;
+- no page has a script, stylesheet, icon or image from another site, and no form sends anything
+  to one;
+- `404.html` has one `base` element, with the address given as `--base-url` and nothing else,
+  and no link to an anchor on `404.html` itself, since the `base` element would send that link
+  to the first page; no other page has a `base` element;
 - no page or copied file holds `data`, `home` or `tmp` between two slashes, the start of a path
   on the building machine; no other form of path is looked for;
 - two renderings of the same data are the same;

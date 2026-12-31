@@ -607,11 +607,14 @@ as `R-001`, or a section number such as `III.3.19`. Links use these identifiers.
 **A documentation site.** The maintainer asked for a site on GitHub Pages on 2026-12-28.
 The program that builds it is written: [`site/build.py`](../site/build.py), which
 [`site/README.md`](../site/README.md) describes. It renders static pages from the same
-data file as the pages in section 6, and from nothing else of the project. The addresses
-of its pages are the identifiers of that section. It copies the brand files that it uses
-as they are, and it carries the notice of [`NOTICE.md`](../NOTICE.md), since the pages
-quote the standard. It needs Python and no other dependency, and its pages hold no
-script. The builder is tested, not proved: its tests show that it does what their author
+data file as the pages in section 6. What the pages say that is not in the data is in one
+file of sentences, [`site/text.json`](../site/text.json), which the lead writes and the
+advisor reviews. The addresses of its pages are the identifiers of that section. It copies
+the brand files that it uses as they are, and it carries the notice of
+[`NOTICE.md`](../NOTICE.md), since the pages quote the standard. It needs Python and no
+other dependency. Each page loads one script, written by hand, which adds a search and
+filters; every page reads and links without it, no script is written into a page, and
+nothing is loaded from another site. The builder is tested, not proved: its tests show that it does what their author
 expected, and nothing about the rules. The site is published by the workflow `pages.yml`
 each time the CI workflow has succeeded on `main`. The CI workflow builds the site and
 publishes nothing.

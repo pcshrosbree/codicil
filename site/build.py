@@ -6,7 +6,9 @@
 
 The project data on the pages comes from the file given as --data and from nothing else.
 Besides it, the builder reads the asset files that it copies and their manifest, the
-stylesheet beside this file, and the notice file. Standard library only; no network.
+stylesheet, the script and the text file beside this file, and the notice file. The text file,
+text.json, holds every sentence of the pages that is not the data's. Standard library only; no
+network.
 
 The work goes in four steps:
 
@@ -35,7 +37,8 @@ from urllib.parse import quote, unquote
 
 # ---------------------------------------------------------------------------
 # Fixed text and constants. The builder states no fact about the project that is not in
-# the data: what stands here is titles, headings and labels.
+# the data: what stands here is titles, headings and labels. Every whole sentence of the pages
+# that is not the data's is in the text file, by a name of TEXT.
 
 REPOSITORY = "https://github.com/pcshrosbree/codicil"
 TITLE = "Codicil"
@@ -46,6 +49,7 @@ STATUS_TARGET = "README.md#status-work-in-progress"
 # Hand-written pages of the repository. They are linked at the built commit, never opened.
 DOCUMENTS = [
     ("README.md", "blob"),
+    ("docs/status.md", "blob"),
     ("CHARTER.md", "blob"),
     ("SOURCES.md", "blob"),
     ("RULINGS.md", "blob"),
@@ -61,8 +65,7 @@ DOCUMENTS = [
 NAVIGATION = [
     ("Home", "index.html", ""),
     ("Rules", "rules/index.html", ""),
-    ("Groups", "index.html", "groups"),
-    ("Judgments", "index.html", "judgments"),
+    ("Judgments", "rules/index.html", "judgments"),
     ("Findings", "findings/index.html", ""),
     ("Rulings", "rulings.html", ""),
     ("Conventions", "conventions.html", ""),
@@ -112,9 +115,6 @@ EFFECTS = {
 # generator's page of findings does not show the flag, and neither does a finding's page here.
 ACCEPTANCE_RESTS = "an acceptance rests on it"
 WOULD_REJECT = "a reading of it would reject more"
-# What the index of the rules says of the subjects that it groups the families under.
-SUBJECTS_NOTE = ("The families are grouped by subject, so that a rule can be found. The grouping is "
-                 "the project’s own, and is no reading of the standard.")
 VERDICTS = {"invalid": "invalid", "unverifiable": "unverifiable"}
 LINES = {"test": "test", "bind": "bind", "note": "note", "done": "done"}
 
@@ -285,6 +285,8 @@ def check_shape(value, spec, where, failures):
 SPAN = re.compile(r"`([^`]+)`")
 ANY_LINK = re.compile(r"\[([^\]]*)\]\(([^)]*)\)")
 RULE_LINK = re.compile(r"\.\./rules/([A-Za-z0-9._-]+)\.md")
+# In the text file only: a file by its path, and a heading of it.
+DOCUMENT_LINK = re.compile(r"([A-Za-z0-9._/-]+)(?:#[a-z0-9-]+)?")
 BREAKS = re.compile("[\n\r\v\f\x85\u2028\u2029]")
 
 
@@ -292,8 +294,10 @@ class MarkupError(Exception):
     pass
 
 
-def spans(text, families):
-    """Split a string into ("text", s), ("code", s) and ("rule", label, family)."""
+def spans(text, families, documents=()):
+    """Split a string into ("text", s), ("code", s) and ("rule", label, family). A string of
+    the text file is given `documents`, the files that a link of it may name, and may hold
+    ("document", label, address) too; a string of the data is given none."""
     if BREAKS.search(text):
         raise MarkupError("line break outside a lean field")
     out = []
@@ -309,12 +313,17 @@ def spans(text, families):
         at = 0
         for m in ANY_LINK.finditer(part):
             rule = RULE_LINK.fullmatch(m.group(2))
-            if not rule or rule.group(1) not in families:
+            document = DOCUMENT_LINK.fullmatch(m.group(2))
+            if rule and rule.group(1) in families:
+                found = ("rule", m.group(1), rule.group(1))
+            elif document and document.group(1) in documents:
+                found = ("document", m.group(1), m.group(2))
+            else:
                 raise MarkupError(f"unknown link {m.group(0)}")
             if not m.group(1).strip():
                 raise MarkupError(f"link with an empty label {m.group(0)}")
             words(part[at:m.start()])
-            out.append(("rule", m.group(1), rule.group(1)))
+            out.append(found)
             at = m.end()
         words(part[at:])
 
@@ -325,6 +334,25 @@ def spans(text, families):
         at = m.end()
     plain(text[at:])
     return [s for s in out if s[1]]
+
+
+# Half of a surrogate pair. JSON can write one by itself, as `\ud800`, and Python reads it;
+# no file in UTF-8 can hold it, so no page could be written.
+SURROGATE = re.compile(r"[\ud800-\udfff]")
+
+
+def lone_surrogates(value, where=""):
+    """The place of every string of a value read from JSON, at any depth and in any field,
+    that holds half of a surrogate pair."""
+    if isinstance(value, dict):
+        for key, item in value.items():
+            yield from lone_surrogates(item, f"{where}.{key}" if where else key)
+    elif isinstance(value, list):
+        for i, item in enumerate(value):
+            name = item.get("id", i) if isinstance(item, dict) else i
+            yield from lone_surrogates(item, f"{where}[{name}]")
+    elif isinstance(value, str) and SURROGATE.search(value):
+        yield where
 
 
 def strings(value, where=""):
@@ -358,6 +386,81 @@ def check_markup(data, failures):
         if ANY_LINK.search(SPAN.sub("", a["heading"])):
             failures.add("markup", f"the heading on line {a['line']} of the augments document "
                          "holds a link, and is itself shown as a link")
+
+
+# ---------------------------------------------------------------------------
+# The text file: the sentences of the pages that are not the data's
+
+TEXT_FILE = "text.json"
+# Each text by its name, with the number of its strings: one is a string, more are a list of
+# that many. The notes and the parts of the chart are pairs: the words that are set in bold,
+# with their own stop, and then the rest.
+TEXT = {
+    "ABOUT": 1, "WHY": 1, "JUMP": 1, "NOTHING_FOUND": 1, "READING": 1, "NOTES": 12,
+    "CHART_INTRO": 1, "CHART": 10, "CHECK": 1, "REPORT": 1, "DATA_NOTE": 1, "SUBJECTS_NOTE": 1,
+    "CLAUSES_NOTE": 1, "LEAN_NOTE": 1, "FINDINGS_NOTE": 1, "MISSING": 1,
+}
+# The texts that are shown where no mark can be: in an attribute, and by the script.
+UNMARKED = ("JUMP", "NOTHING_FOUND")
+
+
+def text_documents():
+    """What a link of the text file may name: the data file, which is linked as a file of the
+    site, or a document of the repository, which is linked at the built commit."""
+    return {DATA_FILE} | {path for path, view in DOCUMENTS if view == "blob"}
+
+
+def check_text(raw, failures):
+    """The text file is an object that has every name of TEXT and no other, each once. Each
+    text is a string, or a list of as many strings as TEXT says; no string is blank; each has
+    the markup of the data's strings, and a link of it names what `text_documents` allows.
+    Returns the texts."""
+    def once(pairs):
+        names = [name for name, _ in pairs]
+        for name in names:
+            if names.count(name) > 1:
+                failures.add("text", f"{name} stands more than once")
+        return dict(pairs)
+
+    try:
+        text = json.loads(raw.decode("utf-8"), object_pairs_hook=once)
+    except ValueError as e:
+        failures.add("text", f"not a JSON file in UTF-8: {e}")
+        return {}
+    if not isinstance(text, dict):
+        failures.add("text", "not an object")
+        return {}
+    for name in text:
+        if name not in TEXT:
+            failures.add("text", f"{name} is not a text that the pages show")
+    for name, count in TEXT.items():
+        if name not in text:
+            failures.add("text", f"{name} is missing")
+            continue
+        given = [text[name]] if count == 1 else text[name]
+        if (not isinstance(given, list) or len(given) != count
+                or not all(isinstance(s, str) for s in given)):
+            failures.add("text", f"{name} is not "
+                         + ("a string" if count == 1 else f"a list of {count} strings"))
+            continue
+        for s in given:
+            if SURROGATE.search(s):
+                failures.add("text", f"{name} has half of a surrogate pair")
+                continue
+            if BREAKS.search(s):
+                failures.add("text", f"{name} has a line break")
+                continue
+            try:
+                parts = spans(s, (), text_documents())
+            except MarkupError as e:
+                failures.add("text", f"{name}: {e}")
+                continue
+            if not s.strip():
+                failures.add("text", f"{name} has a blank string")
+            if name in UNMARKED and any(part[0] != "text" for part in parts):
+                failures.add("text", f"{name} is shown where no mark can be, and has a code "
+                             "span or a link")
+    return text
 
 
 # ---------------------------------------------------------------------------
@@ -547,6 +650,11 @@ FIXED_PAGES = [
     "conventions.html", "definitions/index.html", "sections/index.html", "augments.html",
     "identifiers.html", "notice.html",
 ]
+# Made only when the site's address is given. The page for a missing address is served by the
+# host at any address that the site does not have; the sitemap lists the pages for a search
+# engine.
+MISSING = "404.html"
+SITEMAP = "sitemap.xml"
 
 
 def definition_page(file):
@@ -599,7 +707,10 @@ def assign_addresses(data, failures):
         page(f"findings/{kind}.html", f"the list of findings of the kind {kind}")
     for f in data["families"]:
         own_page("families", f["id"], "rules")
-    # A subject has no page of its own: it is a heading of the index of the rules.
+    # A subject has no page of its own: it is a heading of the index of the rules, and may not
+    # take the place of one of that page's own headings.
+    for anchor in RULES_ANCHORS:
+        owners["rules/index.html", anchor] = "a heading of the index of the rules"
     for s in data["subjects"]:
         entry("subjects", s["id"], "rules/index.html", s["id"])
     for g in data["groups"]:
@@ -747,15 +858,61 @@ def relative(page, target, fragment=""):
                    else posixpath.basename(page))
 
 
+STATUS_LABEL = "Work in progress."
+LICENCE = "README.md#licence"
+POLICIES = [("Contributing", "CONTRIBUTING.md"), ("Security", "SECURITY.md"),
+            ("Code of conduct", "CODE_OF_CONDUCT.md")]
+SCRIPT = "site.js"
+SEARCH_FILE = "search-index.js"
+SEARCH_NAME = "CODICIL_SEARCH"
+# The entry of the navigation that the pages of a folder belong to.
+NAV_OF = {
+    "rules": ("rules/index.html", ""), "groups": ("rules/index.html", ""),
+    "judgments": ("rules/index.html", "judgments"), "findings": ("findings/index.html", ""),
+    "sections": ("sections/index.html", ""), "definitions": ("definitions/index.html", ""),
+}
+# The places of the index of the rules that no subject may take.
+RULES_ANCHORS = ("groups", "judgments")
+# In plain words of the data: a quotation mark, or what may name a finding or a section.
+PROSE_TOKEN = re.compile(r"[\"“”]|(?<![\w-])F-[0-9]+(?![\w-])|§[IVX]+(?:\.[0-9]+)*(?!\w)")
+# In a citation, as HTML: the words between quotation marks.
+QUOTED = re.compile(r"“[^”]*”|&quot;.*?&quot;")
+# What a clause rests on, as the class of its badge. The words shown are the data's.
+BASES = {"the text": "text", "a working choice under an open finding": "choice"}
+# The kinds of clause, in the order of a tally, with the words for a count and for a filter.
+TALLY = [("invalid", "invalid if it fails"), ("unverifiable", "unverifiable if it fails"),
+         ("allows", "record what is accepted"), ("defines", "define the result")]
+FILTER_WORDS = {"invalid": "invalid if it fails", "unverifiable": "unverifiable if it fails",
+                "allows": "records what is accepted", "defines": "defines the result"}
+SHORT_EFFECTS = {"acceptsMore": "accepts more", "rejectsMore": "rejects more",
+                 "verdictOnly": "changes only the verdict",
+                 "notEstablished": "effect not established"}
+# The kinds of entry of the search file, in the order of their weight, and the fields of the
+# data that an entry may show: an identifier or a form as its name, and one of these beside it.
+SEARCH_KINDS = ["Instruction", "Rule", "Judgment", "Shared clauses", "Finding", "Ruling",
+                "Convention", "Section", "Clause", "Definition", "Declaration", "Augments"]
+
+
+def short(name, prefix):
+    """The name of a clause without the name of its rule."""
+    return name[len(prefix) + 1:] if name.startswith(prefix + ".") else name
+
+
+def plain(text):
+    """A string of the data without its marks: no backtick, and of a link its label."""
+    return ANY_LINK.sub(lambda m: m.group(1), text).replace("`", "")
+
+
 class Site:
     """The pages, from the data. Everything here assumes that the data has been checked."""
 
-    def __init__(self, data, address, commit, base_url, notice):
+    def __init__(self, data, address, commit, base_url, notice, text):
         self.data = data
         self.address = address
         self.commit = commit
         self.base_url = base_url
         self.notice = notice
+        self.fixed = text   # the texts of the text file, by name
         self.families = {f["id"] for f in data["families"]}
         self.clauses = {c["id"]: c for c in data["clauses"]}
         self.findings = {f["id"]: f for f in data["findings"]}
@@ -770,6 +927,8 @@ class Site:
                 self.files.append(record["file"])
         self.page = ""      # the page being rendered; links are relative to it
         self.here = set()   # the clauses shown on that page
+        self.own = None     # the finding that the page is the page of, which it does not link to
+        self.shared = {c: g["id"] for g in data["groups"] for c in g["clauses"]}
         self.pages = {}
 
     # Links
@@ -816,6 +975,27 @@ class Site:
                 out.append(esc(span[1]))
         return "".join(out)
 
+    def say(self, name, at=None):
+        """A text of the text file, or one string of a text that is a list: escaped, with its
+        code spans and its links. A link whose label is its address is shown as code."""
+        value = self.fixed[name] if at is None else self.fixed[name][at]
+        out = []
+        for span in spans(value, (), text_documents()):
+            if span[0] == "code":
+                out.append(code(span[1]))
+            elif span[0] == "document":
+                label = code(span[1]) if span[1] == span[2] else esc(span[1])
+                file, _, fragment = span[2].partition("#")
+                out.append(self.to(label, file, fragment) if file == DATA_FILE else
+                           f'<a href="{esc(self.repo(span[2]))}">{label}</a>')
+            else:
+                out.append(esc(span[1]))
+        return "".join(out)
+
+    def pairs(self, name):
+        """A text that is a list of pairs: of each, the words set in bold and the rest."""
+        return [(self.say(name, n), self.say(name, n + 1)) for n in range(0, TEXT[name], 2)]
+
     def place(self, p):
         if p["kind"] == "standard":
             return f"{self.section(p['section'])}, {self.text(p['locator'])}"
@@ -829,21 +1009,31 @@ class Site:
 
     # The frame of a page
 
-    def add(self, path, title, body, trail=()):
-        """Wrap the body of the page being rendered and keep it."""
+    def add(self, path, title, body, trail=(), side=""):
+        """Wrap the body of the page being rendered and keep it. `side` is the column beside the
+        text of a long page: what the page holds, in short, and its contents."""
         assert path == self.page
         name = TITLE if title == TITLE else f"{title} – {TITLE}"
 
-        def asset(name):
-            return esc(relative(path, "assets/" + name))
+        def asset(file):
+            return esc(relative(path, "assets/" + file))
 
+        def at(target):
+            return esc(relative(path, target))
+
+        missing = path == MISSING
         head = [
             '<meta charset="utf-8">',
+            # The page for a missing address is served at any address, so it names its own
+            # addresses from the site's. It comes before every address of the page.
+            *([f'<base href="{esc(self.base_url)}">', '<meta name="robots" content="noindex">']
+              if missing else []),
             '<meta name="viewport" content="width=device-width, initial-scale=1">',
             '<meta name="color-scheme" content="light dark">',
             f"<title>{esc(name)}</title>",
             f'<meta name="description" content="{esc(TAGLINE)}">',
-            f'<link rel="stylesheet" href="{esc(relative(path, STYLESHEET))}">',
+            f'<link rel="stylesheet" href="{at(STYLESHEET)}">',
+            f'<script src="{at(SCRIPT)}" defer></script>',
             f'<link rel="icon" type="image/svg+xml" sizes="any" href="{asset(FAVICON_SVG)}" '
             'media="(prefers-color-scheme: light)">',
             f'<link rel="icon" sizes="16x16 32x32 48x48" href="{asset(FAVICON)}" '
@@ -856,8 +1046,8 @@ class Site:
             f'<meta property="og:description" content="{esc(TAGLINE)}">',
             '<meta property="og:type" content="website">',
         ]
-        if self.base_url:
-            url = self.base_url + ("" if path == "index.html" else path)
+        if self.base_url and not missing:
+            url = self.canonical(path)
             head += [
                 f'<link rel="canonical" href="{esc(url)}">',
                 f'<meta property="og:url" content="{esc(url)}">',
@@ -866,29 +1056,74 @@ class Site:
                 '<meta property="og:image:height" content="630">',
                 f'<meta property="og:image:alt" content="{esc(TITLE)}">',
             ]
+        current = NAV_OF.get(path.split("/")[0], (path, "")) if "/" in path else (path, "")
         nav = "".join(
-            "<li>" + (f'<a href="{esc(relative(path, target))}" aria-current="page">{label}</a>'
-                      if target == path and not fragment else self.to(label, target, fragment))
-            + "</li>\n" for label, target, fragment in NAVIGATION)
+            f'<li><a href="{esc(relative(path, target, fragment))}"'
+            + (' aria-current="page"' if (target, fragment) == (path, "") else
+               ' aria-current="true"' if (target, fragment) == current else "")
+            + f">{label}</a></li>\n" for label, target, fragment in NAVIGATION)
         crumbs = ""
         if trail:
-            crumbs = ('<p class="trail">' + " / ".join(self.to(esc(label), target)
-                                                       for label, target in trail) + "</p>\n")
+            crumbs = ('<p class="label trail">' + " / ".join(
+                self.to(esc(step[0]), *step[1:]) for step in trail) + "</p>\n")
+        links = [self.to("Notice", "notice.html"),
+                 f'<a href="{esc(self.repo(LICENCE))}">Licence</a>']
+        links += [f'<a href="{esc(self.repo(file))}">{label}</a>' for label, file in POLICIES]
+        links += [self.to("The data of these pages", DATA_FILE),
+                  f'<a href="{REPOSITORY}">The repository</a>']
         self.pages[path] = (
             '<!DOCTYPE html>\n<html lang="en">\n<head>\n' + "\n".join(head) + "\n</head>\n<body>\n"
-            '<a class="skip" href="#main">Skip to the content</a>\n'
-            "<header>\n"
-            f'<a class="logo" href="{esc(relative(path, "index.html"))}"><picture>'
+            # A link to a place of the page itself would follow the base element.
+            + ("" if missing else '<a class="skip" href="#main">Skip to the content</a>\n') +
+            f'<p class="status"><span class="wrap"><strong>{STATUS_LABEL}</strong> {STATUS} '
+            f'<a href="{esc(self.repo(STATUS_TARGET))}">Status, in the repository’s README</a>'
+            "</span></p>\n"
+            '<header class="wrap top">\n'
+            f'<a class="logo" href="{at("index.html")}"><picture>'
             f'<source media="(prefers-color-scheme: dark)" srcset="{asset(LOGO_DARK)}">'
-            f'<img src="{asset(LOGO)}" alt="{TITLE}" width="248"></picture></a>\n'
-            f'<nav aria-label="Site">\n<ul>\n{nav}</ul>\n</nav>\n'
-            f'<p class="status">{STATUS} <a href="{esc(self.repo(STATUS_TARGET))}">'
-            "Status, in the repository’s README</a></p>\n"
-            f'</header>\n<main id="main">\n{crumbs}{body}</main>\n<footer>\n'
+            f'<img src="{asset(LOGO)}" alt="{TITLE}" width="248" height="76"></picture></a>\n'
+            + self.search("q", "Search the specification") +
+            "</header>\n"
+            f'<nav class="wrap nav" aria-label="Site">\n<ul>\n{nav}</ul>\n</nav>\n'
+            f'<div class="wrap page{"" if side else " solo"}">\n{side}'
+            f'<main id="main">\n{crumbs}{body}</main>\n</div>\n'
+            '<footer class="wrap">\n'
             f'<p>Built from commit <a href="{REPOSITORY}/commit/{self.commit}">'
-            f"<code>{self.commit[:12]}</code></a>. {self.to('Notice', 'notice.html')}. "
-            f"{self.to('The data of these pages', DATA_FILE)}. "
-            f'<a href="{REPOSITORY}">The repository</a>.</p>\n</footer>\n</body>\n</html>\n')
+            f"<code>{self.commit[:12]}</code></a>.</p>\n"
+            f"<p>{' · '.join(links)}</p>\n</footer>\n</body>\n</html>\n")
+
+    def canonical(self, path):
+        """The address of a page of the site, where the site's address is given."""
+        return self.base_url + ("" if path == "index.html" else path)
+
+    def search(self, name, placeholder, cls="search"):
+        """The search box. It is a form that works without the script: it opens the page of
+        identifiers with the words as a filter. With the script it lists what it finds."""
+        return (f'<form class="{cls}" role="search" method="get" '
+                f'action="{esc(relative(self.page, "identifiers.html"))}">'
+                f'<label class="vh" for="{name}">Search the site</label>'
+                f'<input id="{name}" name="q" type="search" autocomplete="off" spellcheck="false" '
+                f'placeholder="{esc(placeholder)}">'
+                '<div class="results" hidden></div></form>\n')
+
+    def side(self, summary, contents, pager=""):
+        """The column beside the text: a summary, the contents of the page as links to its
+        places, and the pages before and after it. `contents` is (level, label, fragment)."""
+        items = "".join(
+            f'<li class="l{level}"><a href="#{esc(quote(fragment, safe=""))}">{label}</a></li>\n'
+            for level, label, fragment in contents)
+        return ('<aside class="side">\n' + summary +
+                '<details open><summary class="label">On this page</summary>\n'
+                f'<nav aria-label="On this page"><ol>\n{items}</ol></nav>\n</details>\n{pager}</aside>\n')
+
+    def pager(self, kind, order, name):
+        at = order.index(name)
+        sign = "§" if kind == "sections" else ""
+        before = (self.ref(kind, order[at - 1], "← " + sign + esc(order[at - 1]))
+                  if at else "<span></span>")
+        after = (self.ref(kind, order[at + 1], sign + esc(order[at + 1]) + " →")
+                 if at + 1 < len(order) else "<span></span>")
+        return f'<p class="pager">{before}{after}</p>\n'
 
     def render(self):
         """Every page, as a dictionary from address to HTML."""
@@ -909,69 +1144,110 @@ class Site:
         jobs += [("augments.html", self.augments, ()),
                  ("identifiers.html", self.identifiers, ()),
                  ("notice.html", self.notice_page, ())]
+        if self.base_url:
+            jobs.append((MISSING, self.missing, ()))
         for path, write, arguments in jobs:
             self.page = path
             self.here = set()
+            self.own = None
             write(*arguments)
         return self.pages
 
-    # Home
+    # Pieces that several pages share
 
-    def home(self):
-        d = self.data
-        rows = [
-            (self.to("Families of instructions", "rules/index.html"), "families"),
-            (self.to("Groups of shared clauses", "index.html", "groups"), "groups"),
-            (self.to("Judgments on a whole method", "index.html", "judgments"), "judgments"),
-            (self.to("Clauses of the rules, groups and judgments", "identifiers.html", "clauses"),
-             "clauses"),
-            (self.to("Findings", "findings/index.html"), "findings"),
-            (self.to("Rulings", "rulings.html"), "rulings"),
-            (self.to("Conventions", "conventions.html"), "conventions"),
-            (self.to("Shared definitions, by file", "definitions/index.html"), "definitions"),
-            (self.to("Declarations that the rules use, by file", "definitions/index.html"),
-             "declarations"),
-            (self.to("Sections of the standard", "sections/index.html"), "sections"),
-            (self.to("Headings of the augments document", "augments.html"), "augments"),
-        ]
-        body = f"<h1>{TITLE}</h1>\n<p class=\"tagline\">{TAGLINE}</p>\n"
-        body += "<h2>Lists</h2>\n"
-        body += table("Lists", ["List", "Entries"], [(link, len(d[k])) for link, k in rows])
-        body += "<h2>Findings by kind</h2>\n"
-        body += table("Findings by kind", ["Kind", "Findings"], [
-            (self.to(esc(FINDING_KINDS[k]), f"findings/{k}.html"),
-             sum(f["kind"] == k for f in d["findings"])) for k in self.kinds])
-        body += '<h2 id="groups">Groups of shared clauses</h2>\n'
-        body += table("Groups of shared clauses", ["Group", "What it is", "Clauses"], [
-            (self.ref("groups", g["id"]), self.text(g["what"]), len(g["clauses"]))
-            for g in d["groups"]])
-        body += '<h2 id="judgments">Judgments on a whole method</h2>\n'
-        body += table("Judgments on a whole method", ["Judgment", "What it is", "Clauses"], [
-            (self.ref("judgments", j["id"]), self.text(j["what"]),
-             sum(len(t["clauses"]) for t in j["trees"])) for j in d["judgments"]])
-        body += "<h2>Documents in the repository</h2>\n"
-        body += bullets(f'<a href="{esc(self.repo(path, view))}">{code(path)}</a>'
-                        for path, view in DOCUMENTS)
-        body += "<h2>Data</h2>\n"
-        body += bullets([self.to(f"{code(DATA_FILE)}, the data that these pages show", DATA_FILE)])
-        self.add(self.page, TITLE, body)
+    @staticmethod
+    def h2(label, anchor, count=None):
+        tail = f' <span class="count">{count}</span>' if count is not None else ""
+        return f'<h2 id="{esc(anchor)}">{label}{tail}</h2>\n'
 
-    # Rules, groups and judgments
+    def prose(self, value):
+        """A string of the data as `text` gives it, and in its plain words each finding and
+        each section that the data records is a link to its page. No word changes. Nothing is
+        linked inside a code span or a link, nor between quotation marks: a quotation of the
+        standard or of the augments document stays as it stands. Where the marks of a string do
+        not pair up, nothing in it is linked."""
+        parts = spans(value, self.families)
+        plain = "".join(s[1] for s in parts if s[0] == "text")
+        if plain.count('"') % 2 or plain.count("“") != plain.count("”"):
+            return self.text(value)
+        out, quoted = [], False
+        for span in parts:
+            if span[0] == "code":
+                out.append(code(span[1]))
+                continue
+            if span[0] == "rule":
+                out.append(self.ref("families", span[2], esc(span[1])))
+                continue
+            at = 0
+            for m in PROSE_TOKEN.finditer(span[1]):
+                token = m.group(0)
+                if token in '"“”':
+                    quoted = token == "“" or (token == '"' and not quoted)
+                    continue
+                kind, key = ("findings", token) if token[0] == "F" else ("sections", token[1:])
+                if quoted or (kind, key) not in self.address or key == self.own:
+                    continue
+                out += [esc(span[1][at:m.start()]), self.ref(kind, key)]
+                at = m.end()
+            out.append(esc(span[1][at:]))
+        return "".join(out)
 
-    def rules(self):
-        """The families under their subjects, in the order of the subjects and, within each, of
-        its list: the data gives both."""
-        family = {f["id"]: f for f in self.data["families"]}
-        body = f"<h1>Families of instructions</h1>\n<p>{SUBJECTS_NOTE}</p>\n"
-        for s in self.data["subjects"]:
-            label = f"Families of instructions: {s['title']}"
-            body += f'<h2 id="{esc(s["id"])}">{self.text(s["title"])}</h2>\n'
-            body += table(label, ["Family", "Forms", "Described in", "Clauses", "Open points",
-                                  "Written by"], [
-                (self.ref("families", f["id"]), ", ".join(map(code, f["forms"])),
-                 self.place(f["describedIn"]), len(f["clauses"]), len(f["openPoints"]),
-                 esc(WRITTEN_BY[f["writtenBy"]])) for f in map(family.get, s["families"])])
-        self.add(self.page, "Rules", body)
+    def cites(self, places):
+        """Citations as rows: where, in a column of its own, and the passage. The words in
+        quotation marks are set apart, and hold no link."""
+        rows = []
+        for p in places:
+            if p["kind"] == "standard":
+                passage = QUOTED.sub(lambda m: f'<span class="quoted">{m.group(0)}</span>',
+                                     self.text(p["locator"]))
+                rows.append(f'<li><span class="where">{self.section(p["section"])}</span>'
+                            f"<span>{passage}</span></li>\n")
+            else:
+                line = self.headings[p["area"], p["heading"]]
+                passage = (f"{self.text(p['area'])}, "
+                           f"“{self.ref('augments', line, self.text(p['heading']))}”")
+                if p["kind"] == "augment":
+                    passage += f", amending {self.section(p['section'])}"
+                rows.append(f'<li><span class="where label">Augments</span><span>{passage}</span>'
+                            "</li>\n")
+        return '<ul class="cites">\n' + "".join(rows) + "</ul>\n"
+
+    def lean(self, text, links=None):
+        """Lean text, one element for each line, so that a long line wraps with the rest of it
+        set in and nothing scrolls sideways. A line that is the line of one clause of the page
+        is a link to that clause. The text itself is unchanged."""
+        out, comment = [], False
+        lines = text.split("\n")
+        for n, line in enumerate(lines):
+            stripped = line.strip()
+            indent = len(line) - len(line.lstrip(" "))
+            cls = "l" + (f" i{min(indent - indent % 2, 8)}" if indent >= 2 else "")
+            comment = comment or stripped.startswith("/-")
+            target = None if comment else (links or {}).get(stripped)
+            if comment:
+                cls += " c"
+            comment = comment and not stripped.endswith("-/")
+            shown = esc(line) + ("\n" if n + 1 < len(lines) else "")
+            if target:
+                out.append(f'<a class="{cls}" href="#{esc(quote(target, safe=""))}">{shown}</a>')
+            else:
+                out.append(f'<span class="{cls}">{shown}</span>')
+        return "<pre><code>" + "".join(out) + "</code></pre>\n"
+
+    def clause_lines(self, ids, text):
+        """The lines of a Lean text that are, each, the line of exactly one of the clauses."""
+        lines = [line.strip() for line in text.split("\n")]
+        found = {}
+        for i in ids:
+            own = self.clauses[i]["lean"].strip()
+            if lines.count(own) == 1:
+                found[own] = None if own in found else i
+        return {line: i for line, i in found.items() if i}
+
+    @staticmethod
+    def mark_of(c):
+        """What a clause is, as one word: its verdict if it is a condition, or its kind."""
+        return c["verdict"] if c["kind"] == "requires" else c["kind"]
 
     @staticmethod
     def kind_of(c):
@@ -981,33 +1257,177 @@ class Site:
             return "defines part of the result" if c["line"] == "note" else "defines the result"
         return "records what is accepted"
 
-    def clause_table(self, label, ids):
-        return table(label, ["Clause", "Line", "Kind", "Statement"], [
-            (self.ref("clauses", i), esc(self.clauses[i]["line"]), self.kind_of(self.clauses[i]),
-             self.text(self.clauses[i]["text"])) for i in ids])
+    def badge(self, c):
+        """The verdict of a condition, in words and in a form of its own: `invalid` is filled,
+        `unverifiable` is outlined with a broken line. The two never look alike."""
+        if c["kind"] == "requires":
+            verdict = esc(VERDICTS[c["verdict"]])
+            return f'<span class="badge {verdict}"><b>{verdict}</b> if it fails</span>'
+        return f'<span class="badge plain">{self.kind_of(c)}</span>'
 
-    def clause_entries(self, ids, level):
+    @staticmethod
+    def basis(c):
+        cls = BASES.get(c["basis"], "plain")
+        return f'<span class="badge basis {cls}">rests on {esc(c["basis"])}</span>'
+
+    def marks(self, ids, linked=True):
+        """One small mark for each clause, in order: the shape of a rule at a glance."""
         out = []
         for i in ids:
             c = self.clauses[i]
-            pairs = [("Line", esc(c["line"])), ("Kind", self.kind_of(c))]
-            if c["needs"]:
-                pairs.append(("Needs", ", ".join(self.ref("clauses", n) for n in c["needs"])))
-            if c["leftOut"] is not None:
-                pairs.append(("Left out", self.text(c["leftOut"])))
-            pairs.append(("Sources", bullets(self.source(s) for s in c["sources"])))
-            pairs.append(("Rests on", self.text(c["basis"])))
-            out.append(f'<section class="entry" id="{esc(i)}">\n<h{level}>{self.ref("clauses", i)}'
-                       f"</h{level}>\n<p>{self.text(c['text'])}</p>\n{lean(c['lean'])}"
-                       f"{facts(pairs)}</section>\n")
-        return "".join(out)
+            mark = (f'<span class="m {self.mark_of(c)}"></span>'
+                    f'<span class="vh">{esc(i)}: {re.sub("<[^>]*>", "", self.kind_of(c))}</span>')
+            out.append(f"<li>{self.ref('clauses', i, mark) if linked else mark}</li>")
+        return '<ul class="marks">' + "".join(out) + "</ul>\n"
+
+    def tally(self, ids):
+        """How many clauses of each kind: counted here, from the clauses."""
+        count = {}
+        for i in ids:
+            mark = self.mark_of(self.clauses[i])
+            count[mark] = count.get(mark, 0) + 1
+        return '<ul class="tally">' + "".join(
+            f'<li><span class="m {mark}"></span><strong>{count[mark]}</strong> {words}</li>'
+            for mark, words in TALLY if mark in count) + "</ul>\n"
+
+    def stages(self, ids):
+        """The clauses in runs that need the same clauses: a clause is checked only when every
+        `bind` clause that it needs holds, so each run is checked under one condition."""
+        out = []
+        for i in ids:
+            needs = tuple(self.clauses[i]["needs"])
+            if not out or out[-1][0] != needs:
+                out.append((needs, []))
+            out[-1][1].append(i)
+        return out
+
+    def stage_title(self, needs, prefix):
+        if not needs:
+            return "Checked always"
+        names = [code(short(n, prefix)) for n in needs]
+        return ("Checked once " + (", ".join(names[:-1]) + " and " if len(names) > 1 else "")
+                + names[-1] + (" hold" if len(names) > 1 else " holds"))
+
+    def finding_chips(self, ids, mark):
+        out = []
+        for i in ids:
+            f = self.findings[i]
+            chip = self.ref("findings", i)
+            if mark and f["couldReject"]:
+                chip += f'<span class="rests" title="{esc(mark)}">●<span class="vh"> ({esc(mark)})</span></span>'
+            if f["ruling"]:
+                chip += " " + self.ref("rulings", f["ruling"])
+            out.append(f"<li>{chip}</li>")
+        return '<ul class="chips">' + "".join(out) + "</ul>"
+
+    def clause(self, i, number, level, mark="", prefix="", pins=False, anchor=True):
+        """One clause: its name, what it is, its statement beside its line of Lean, and where
+        it comes from."""
+        c = self.clauses[i]
+        head, _, last = i.rpartition(".")
+
+        def pin(n):
+            return f'<span class="pin">{n}</span>' if pins else ""
+
+        places = [s["place"] for s in c["sources"] if "place" in s]
+        cited = [s["finding"] for s in c["sources"] if "finding" in s]
+        rows = []
+        if places:
+            rows.append(("Sources", pin(5) + self.cites(places)))
+        if cited:
+            rows.append(("Findings", self.finding_chips(cited, mark)))
+        if c["needs"]:
+            rows.append(("Needs", ", ".join(self.ref("clauses", n) for n in c["needs"])))
+        if c["leftOut"] is not None:
+            rows.append(("Left out", self.prose(c["leftOut"])))
+        shared = self.shared.get(i)
+        tags = f'<span class="tag">{esc(c["line"])}</span>'
+        if shared and self.page != f"groups/{shared}.html":
+            tags += " " + self.ref("groups", shared, f'<span class="tag">shared: {esc(shared)}</span>')
+        name = f"{esc(head)}.<b>{esc(last)}</b>" if head else f"<b>{esc(i)}</b>"
+        return (
+            f'<li class="clause {self.mark_of(c)}"' + (f' id="{esc(i)}"' if anchor else "")
+            + f' data-kind="{self.mark_of(c)}" data-own="{"no" if shared else "yes"}"'
+            f' data-left="{"yes" if c["leftOut"] is not None else "no"}">\n'
+            f'<header><span class="no">{number:02d}</span>'
+            f'<h{level} class="id">{pin(1)}{self.ref("clauses", i, name)}</h{level}> {tags}'
+            f'<span class="badges">{pin(2)}{self.badge(c)} {pin(6)}{self.basis(c)}</span></header>\n'
+            f'<div class="pair"><p class="says">{pin(3)}{self.prose(c["text"])}</p>\n'
+            f'<div>{pin(4)}{self.lean(c["lean"])}</div></div>\n'
+            + ("<dl>\n" + "".join(f"<dt>{k}</dt><dd>{v}</dd>\n" for k, v in rows) + "</dl>\n"
+               if rows else "") + "</li>\n")
+
+    def clause_list(self, ids, prefix, place, mark=""):
+        """The clauses of a rule or of a tree, stage by stage. `place` begins the id of each
+        stage, so that two trees of one page do not share one. Returns the HTML, and the
+        contents of it for the column beside the text."""
+        stages = self.stages(ids)
+        out, contents, number = [], [], 0
+        if len(stages) > 1:
+            out.append('<ol class="stages">\n' + "".join(
+                f'<li><a href="#{esc(place)}-{n}"><span class="label">Stage {n}</span>'
+                f"<strong>{self.stage_title(needs, prefix)}</strong>"
+                f"<span>{len(part)} clauses</span>{self.marks(part, linked=False)}</a></li>\n"
+                for n, (needs, part) in enumerate(stages, 1)) + "</ol>\n")
+        for n, (needs, part) in enumerate(stages, 1):
+            level = 3
+            if len(stages) > 1:
+                level = 4
+                out.append(f'<h3 class="stage" id="{esc(place)}-{n}"><span class="label">Stage {n}'
+                           f"</span> {self.stage_title(needs, prefix)}</h3>\n")
+                contents.append((2, f"Stage {n} <span class=\"count\">{len(part)}</span>",
+                                 f"{place}-{n}"))
+            out.append('<ol class="clauses">\n')
+            for i in part:
+                number += 1
+                out.append(self.clause(i, number, level, mark, prefix))
+                contents.append((3, f'<span class="m {self.mark_of(self.clauses[i])}"></span>'
+                                    + esc(short(i, prefix)), i))
+            out.append("</ol>\n")
+        return "".join(out), contents
+
+    def filters(self, target, facets, word=None):
+        """A form that the script turns into filters of the elements that `target` selects.
+        Without the script it is hidden, and every element is shown."""
+        out = [f'<form class="filters" data-for="{esc(target)}" hidden>']
+        for facet, legend, options in facets:
+            out.append(f'<fieldset data-facet="{facet}"><legend class="label">{legend}</legend>'
+                       + "".join(f'<label><input type="checkbox" value="{esc(v)}">{esc(w)}</label>'
+                                 for v, w in options) + "</fieldset>")
+        if word:
+            out.append(f'<label class="vh" for="filter">{esc(word)}</label>'
+                       f'<input id="filter" name="q" type="search" placeholder="{esc(word)}">')
+        return "".join(out) + "<output></output></form>\n"
+
+    def clause_filters(self, ids):
+        kinds = [self.mark_of(self.clauses[i]) for i in ids]
+        options = [(mark, FILTER_WORDS[mark]) for mark, _ in TALLY if mark in kinds]
+        facets = [("kind", "Show", options)]
+        if any(i in self.shared for i in ids) and self.page.startswith("rules/"):
+            facets.append(("own", "Clauses", [("yes", "its own"), ("no", "shared")]))
+        if any(self.clauses[i]["leftOut"] is not None for i in ids):
+            facets.append(("left", "Left out", [("yes", "with a note of what is left out")]))
+        return self.filters("li.clause", facets)
+
+    def brief_clauses(self, ids):
+        if not ids:
+            return "<p>None.</p>\n"
+        return '<ul class="brief">\n' + "".join(
+            f'<li><span class="id">{self.ref("clauses", i)}</span>'
+            f'<span class="badges">{self.badge(self.clauses[i])}</span>'
+            f'<span class="says">{self.text(self.clauses[i]["text"])}</span></li>\n'
+            for i in ids) + "</ul>\n"
+
+    def names(self, links):
+        links = list(links)
+        return ('<ul class="names">\n' + "".join(f"<li>{x}</li>\n" for x in links) + "</ul>\n"
+                if links else "<p>None.</p>\n")
 
     def used_by(self, name):
         return [d["id"] for d in self.data["declarations"] if name in d["usedBy"]]
 
     def uses(self, name):
-        links = [self.ref("declarations", i) for i in self.used_by(name)]
-        return f"<p>{', '.join(links)}</p>\n" if links else "<p>None.</p>\n"
+        return self.names(self.ref("declarations", i) for i in self.used_by(name))
 
     def finding_table(self, label, ids, mark=""):
         """A table of findings. `mark` stands beside each finding that has a reading which
@@ -1016,76 +1436,311 @@ class Site:
             (self.ref("findings", i) + (f" ({mark})" if mark and self.findings[i]["couldReject"]
                                         else ""),
              esc(FINDING_KINDS[self.findings[i]["kind"]]),
-             self.text(self.findings[i]["workingChoice"])) for i in ids])
+             self.prose(self.findings[i]["workingChoice"])) for i in ids])
+
+    def finding_badges(self, f, linked=True):
+        kind = esc(FINDING_KINDS[f["kind"]])
+        out = [self.to(kind, f"findings/{f['kind']}.html").replace("<a ", '<a class="badge kind" ')
+               if linked else f'<span class="badge kind">{kind}</span>']
+        if f["ruling"]:
+            out.append(self.ref("rulings", f["ruling"], f"ruled: {esc(f['ruling'])}")
+                       .replace("<a ", '<a class="badge ruled" '))
+        else:
+            out.append('<span class="badge open">open: a working choice</span>')
+        if f["convention"]:
+            out.append(self.ref("conventions", f["convention"],
+                                f"convention {esc(f['convention'])}")
+                       .replace("<a ", '<a class="badge plain" '))
+        return '<span class="badges">' + " ".join(out) + "</span>"
+
+    # Home
+
+    def example(self):
+        """The clause that the landing page takes apart: the first condition of the data that
+        has a passage, a finding and a note of what is left out; or the first clause of all."""
+        for f in self.data["families"]:
+            for i in f["clauses"]:
+                c = self.clauses[i]
+                kinds = {"place" if "place" in s else "finding" for s in c["sources"]}
+                if c["kind"] == "requires" and len(kinds) == 2 and c["leftOut"] is not None:
+                    return f, c
+        f = self.data["families"][0]
+        return f, self.clauses[f["clauses"][0]]
+
+    def figures(self):
+        """The row of figures. Each is counted here from the data, under the data's own name
+        for what is counted; none is written into the builder."""
+        d = self.data
+        parts = {}
+        for s in d["sections"]:
+            parts[s["id"].split(".")[0]] = parts.get(s["id"].split(".")[0], 0) + 1
+        cells = [
+            (len(d["families"]), "Families of instructions", "rules/index.html", "",
+             f"{sum(len(f['forms']) for f in d['families'])} forms"),
+            (len(d["judgments"]), "Judgments on a whole method", "rules/index.html", "judgments",
+             f"{sum(len(j['trees']) for j in d['judgments'])} trees"),
+            (len(d["clauses"]), "Clauses", "identifiers.html", "clauses",
+             f"{sum(c['kind'] == 'requires' for c in d['clauses'])} conditions"),
+            (len(d["findings"]), "Findings", "findings/index.html", "",
+             f"{sum(f['ruling'] is not None for f in d['findings'])} ruled"),
+            (len(d["sections"]), "Sections of the standard", "sections/index.html", "",
+             " · ".join(f"{k}: {n}" for k, n in parts.items())),
+            (len(d["definitions"]), "Shared definitions", "definitions/index.html", "",
+             f"in {len({x['file'] for x in d['definitions']})} files"),
+        ]
+        return '<ul class="figures">\n' + "".join(
+            f'<li><a href="{esc(relative(self.page, target, fragment))}">'
+            f'<span class="n">{count}</span><span class="what">{label}</span>'
+            f'<span class="more">{esc(more)}</span></a></li>\n'
+            for count, label, target, fragment, more in cells) + "</ul>\n"
+
+    def chart(self, family, c):
+        """How a rule is read, as five boxes that can be chosen, each with its explanation. It
+        works without the script: the boxes are the labels of five radio buttons."""
+        place = next((s["place"] for s in c["sources"] if "place" in s), None)
+        finding = next((s["finding"] for s in c["sources"] if "finding" in s), None)
+        lines = "".join(f"<code>{esc(self.clauses[i]['lean'])}</code>" for i in family["clauses"][:4])
+        boxes = [
+            ("A rule", f'<span class="mono">{lines}</span>'),
+            ("A verdict", '<span class="badge invalid"><b>invalid</b></span> '
+                          '<span class="badge unverifiable"><b>unverifiable</b></span>'),
+            ("A source", esc(place["cite"]) if place else ""),
+            ("A finding", (f"{esc(finding)}: {esc(FINDING_KINDS[self.findings[finding]['kind']])}"
+                           if finding else "")),
+            ("Your check", self.say("CHECK")),
+        ]
+        out = ['<div class="chart">\n']
+        out += [f'<input class="vh" type="radio" name="part" id="part-{n}"'
+                f'{" checked" if n == 1 else ""}>' for n in range(1, 6)]
+        out.append('\n<div class="boxes">\n' + "".join(
+            f'<label class="box b{n}" for="part-{n}"><span class="label">{n:02d} · {title}</span>'
+            f"<span>{inside}</span></label>\n" for n, (title, inside) in enumerate(boxes, 1))
+            + "</div>\n")
+        out += [f'<div class="panel p{n}"><p><strong>{title}</strong> {words}</p></div>\n'
+                for n, (title, words) in enumerate(self.pairs("CHART"), 1)]
+        return "".join(out) + "</div>\n"
+
+    def home(self):
+        d = self.data
+        family, c = self.example()
+
+        tries = [self.ref("families", family["id"]), self.ref("clauses", c["id"])]
+        tries += [self.ref("findings", f["id"]) for f in self.sorted_findings[:1]]
+        tries += [self.ref("judgments", j["id"]) for j in d["judgments"][:1]]
+        if "section" in family["describedIn"]:
+            tries.append(self.section(family["describedIn"]["section"]))
+        body = (
+            '<div class="hero">\n<div>\n<p class="label">ECMA-335 / Lean 4</p>\n'
+            f"<h1>{TAGLINE}</h1>\n</div>\n"
+            f'<div>\n<p class="lead">{self.say("ABOUT")}</p>\n<p>{self.say("WHY")}</p>\n'
+            "</div>\n</div>\n"
+            '<div class="jump">\n'
+            + self.search("jump", self.fixed["JUMP"], "search big")
+            + '<p class="try"><span class="label">Try</span> ' + " ".join(tries) + "</p>\n</div>\n"
+            + self.figures())
+
+        self.here = set()
+        body += self.h2("How a rule reads", "reading")
+        body += (f"<p>{self.say('READING')}</p>\n"
+                 '<div class="anatomy">\n<ol class="clauses">\n'
+                 + self.clause(c["id"], 1, 3, pins=True, anchor=False)
+                 + '</ol>\n<ol class="notes">\n'
+                 + "".join(f'<li><span class="pin">{n}</span><strong>{head}</strong> {words}</li>\n'
+                           for n, (head, words) in enumerate(self.pairs("NOTES"), 1))
+                 + "</ol>\n</div>\n")
+        body += self.h2("From a passage to a verdict", "chart")
+        body += f"<p>{self.say('CHART_INTRO')}</p>\n" + self.chart(family, c)
+        body += f"<p>{self.say('REPORT')}</p>\n"
+
+        failed = [f for f in self.sorted_findings if f["kind"] == "failedLaw"]
+        body += self.h2("Laws that do not hold, and rulings", "laws")
+        if failed:
+            body += (f'<h3 class="label">{esc(FINDING_KINDS["failedLaw"])}</h3>\n'
+                     '<ul class="ledger">\n' + "".join(
+                         f'<li><div class="key">{self.ref("findings", f["id"])}'
+                         f"{self.finding_badges(f, linked=False)}</div>"
+                         f'<div><p>{self.text(f["summary"])}</p>'
+                         f'<p class="quiet"><strong>Working choice.</strong> '
+                         f'{self.text(f["workingChoice"])}</p></div></li>\n'
+                         for f in failed) + "</ul>\n")
+        if d["rulings"]:
+            body += ('<h3 class="label">Rulings</h3>\n<ul class="ledger">\n' + "".join(
+                f'<li><div class="key">{self.ref("rulings", r["id"])}'
+                f'<span class="quiet">{esc(r["date"])}</span>'
+                f'<span class="quiet">on {self.ref("findings", r["finding"])}</span></div>'
+                f'<div><p>{self.text(self.findings[r["finding"]]["summary"])}</p>'
+                f'<p class="quiet"><strong>Chosen.</strong> {self.text(r["chosen"])}</p></div></li>\n'
+                for r in d["rulings"]) + "</ul>\n")
+
+        body += self.h2("Documents in the repository", "documents")
+        body += self.names(f'<a href="{esc(self.repo(path, view))}">{code(path)}</a>'
+                           for path, view in DOCUMENTS)
+        body += f"<p>{self.say('DATA_NOTE')}</p>\n"
+        self.add(self.page, TITLE, body)
+
+    # Rules, groups and judgments
+
+    def family_card(self, f):
+        forms = [x for x in f["forms"] if x != f["id"]]
+        return (f'<li><a href="{esc(relative(self.page, "rules/" + f["id"] + ".html"))}">'
+                f'<span class="op">{esc(f["id"])}</span>'
+                f'<span class="more">{esc(f["describedIn"]["cite"])}</span>'
+                f'<span class="more">{len(f["clauses"])} clauses · {len(f["findings"])} findings'
+                "</span>"
+                + (f'<span class="forms">{esc(" · ".join(forms))}</span>' if forms else "")
+                + self.marks(f["clauses"], linked=False) + "</a></li>\n")
+
+    def rules(self):
+        """The families under their subjects, in the order of the subjects and, within each, of
+        its list: the data gives both. Then the groups of shared clauses and the judgments."""
+        d = self.data
+        family = {f["id"]: f for f in d["families"]}
+        body = ('<div class="head">\n<h1>Families of instructions</h1>\n'
+                f'<p class="lead">{self.say("SUBJECTS_NOTE")}</p>\n'
+                + self.tally([c["id"] for c in d["clauses"]])
+                + self.filters("ul.families > li", [], "Filter: an instruction or a section")
+                + "</div>\n")
+        contents = []
+        for s in d["subjects"]:
+            contents.append((1, self.text(s["title"]), s["id"]))
+            body += ("<section data-empties>\n"
+                     + self.h2(self.text(s["title"]), s["id"], len(s["families"]))
+                     + ('<ul class="families">\n' + "".join(
+                         self.family_card(family[x]) for x in s["families"]) + "</ul>\n"
+                        if s["families"] else "<p>None.</p>\n") + "</section>\n")
+        contents += [(1, "Groups of shared clauses", "groups"),
+                     (1, "Judgments on a whole method", "judgments")]
+        body += self.h2("Groups of shared clauses", "groups", len(d["groups"]))
+        body += '<ul class="cards">\n' + "".join(
+            f'<li><span class="title">{self.ref("groups", g["id"])}</span>'
+            f'<p>{self.text(g["what"])}</p>{self.marks(g["clauses"], linked=False)}</li>\n'
+            for g in d["groups"]) + "</ul>\n"
+        body += self.h2("Judgments on a whole method", "judgments", len(d["judgments"]))
+        body += '<ul class="cards">\n' + "".join(
+            f'<li><span class="title">{self.ref("judgments", j["id"])}</span>'
+            f'<p>{self.text(j["what"])}</p>'
+            f'{self.marks([c for t in j["trees"] for c in t["clauses"]], linked=False)}</li>\n'
+            for j in d["judgments"]) + "</ul>\n"
+        self.add(self.page, "Rules", body, side=self.side("", contents))
+
+    def summary(self, name, ids):
+        return (f'<div class="summary"><p class="name">{code(name)}</p>'
+                f"<p><strong>{len(ids)}</strong> clauses</p>{self.tally(ids)}</div>\n")
 
     def family(self, f):
         self.here = set(f["clauses"])
-        body = f"<h1>{code(f['id'])}</h1>\n"
-        body += facts([
-            ("Forms", ", ".join(map(code, f["forms"]))),
-            ("Parameters", self.text(f["parameters"])),
-            ("Described in", self.place(f["describedIn"])),
-            ("Written by", esc(WRITTEN_BY[f["writtenBy"]])),
-        ])
-        body += "<h2>Clauses</h2>\n" + self.clause_table("Clauses", f["clauses"])
-        body += "<h2>The rule in Lean</h2>\n"
-        body += f"<p>{code(f['rule']['id'])}</p>\n" + lean(f["rule"]["lean"])
-        body += "<h2>Each clause, with its sources</h2>\n" + self.clause_entries(f["clauses"], 3)
+        ids = f["clauses"]
+        subject = next((s for s in self.data["subjects"] if f["id"] in s["families"]), None)
+        trail = [("Rules", "rules/index.html")]
+        if subject:
+            trail.append((subject["title"].replace("`", ""), "rules/index.html", subject["id"]))
+        body = ('<div class="head">\n'
+                f"<h1>{code(f['id'])}</h1>\n"
+                '<ul class="forms" aria-label="Forms">'
+                + "".join(f"<li>{code(x)}</li>" for x in f["forms"]) + "</ul>\n"
+                '<dl class="meta">\n'
+                f"<dt>Parameters</dt><dd>{self.text(f['parameters'])}</dd>\n"
+                f"<dt>Described in</dt><dd>{self.place(f['describedIn'])}</dd>\n"
+                f"<dt>Written by</dt><dd>{esc(WRITTEN_BY[f['writtenBy']])}</dd>\n</dl>\n"
+                + self.marks(ids) + "</div>\n")
+        listed, inner = self.clause_list(ids, f["id"], "stage", ACCEPTANCE_RESTS)
+        body += self.h2("Clauses", "clauses", len(ids))
+        body += (f'<p class="quiet">{self.say("CLAUSES_NOTE")} <span class="rests">●</span> '
+                 f"{ACCEPTANCE_RESTS}. "
+                 + self.to("How a rule reads", "index.html", "reading") + ".</p>\n"
+                 + self.clause_filters(ids) + listed)
+        body += self.h2("The rule in Lean", "lean")
+        body += (f'<p class="quiet">{code(f["rule"]["id"])}. {self.say("LEAN_NOTE")}</p>\n'
+                 + self.lean(f["rule"]["lean"], self.clause_lines(ids, f["rule"]["lean"])))
+        contents = [(1, "Clauses", "clauses")] + inner + [(1, "The rule in Lean", "lean")]
         if f["crossVerdict"] or f["crossVerdictReason"] is not None:
-            body += "<h2>Validity clauses that need a verifiability clause</h2>\n"
+            body += self.h2("Validity clauses that need a verifiability clause", "cross")
             body += table("Validity clauses that need a verifiability clause", ["Clause", "Needs"], [
                 (self.ref("clauses", x["clause"]), self.ref("clauses", x["needs"]))
                 for x in f["crossVerdict"]])
             if f["crossVerdictReason"] is not None:
-                body += f"<p>{self.text(f['crossVerdictReason'])}</p>\n"
-        body += "<h2>Open points</h2>\n" + bullets(self.text(p) for p in f["openPoints"])
-        body += "<h2>Findings that its clauses cite</h2>\n"
+                body += f"<p>{self.prose(f['crossVerdictReason'])}</p>\n"
+            contents.append((1, "Validity clauses that need a verifiability clause", "cross"))
+        body += self.h2("Open points", "open", len(f["openPoints"]))
+        body += bullets(self.prose(p) for p in f["openPoints"])
+        body += self.h2("Findings that its clauses cite", "findings", len(f["findings"]))
         body += self.finding_table("Findings that its clauses cite", f["findings"],
                                    ACCEPTANCE_RESTS)
-        body += "<h2>Declarations that it uses</h2>\n" + self.uses(f["id"])
-        self.add(self.page, f["id"], body, [("Rules", "rules/index.html")])
+        body += self.h2("Declarations that it uses", "declarations") + self.uses(f["id"])
+        contents += [(1, "Open points", "open"), (1, "Findings that its clauses cite", "findings"),
+                     (1, "Declarations that it uses", "declarations")]
+        order = [x for s in self.data["subjects"] for x in s["families"]]
+        self.add(self.page, f["id"], body, trail,
+                 self.side(self.summary(f["id"], ids), contents,
+                           self.pager("families", order, f["id"])))
 
     def group(self, g):
         self.here = set(g["clauses"])
-        body = f"<h1>Shared clauses: {code(g['id'])}</h1>\n<p>{self.text(g['what'])}</p>\n"
-        body += "<h2>Clauses</h2>\n" + self.clause_table("Clauses", g["clauses"])
-        body += "<h2>Each clause, with its sources</h2>\n" + self.clause_entries(g["clauses"], 3)
-        body += "<h2>Declarations that it uses</h2>\n" + self.uses(g["id"])
-        self.add(self.page, f"Shared clauses: {g['id']}", body, [("Home", "index.html")])
+        ids = g["clauses"]
+        body = ('<div class="head">\n'
+                f"<h1>Shared clauses: {code(g['id'])}</h1>\n"
+                f'<p class="lead">{self.text(g["what"])}</p>\n' + self.marks(ids) + "</div>\n")
+        listed, inner = self.clause_list(ids, g["id"], "stage")
+        body += (self.h2("Clauses", "clauses", len(ids))
+                 + f'<p class="quiet">{self.say("CLAUSES_NOTE")}</p>\n'
+                 + self.clause_filters(ids) + listed)
+        body += self.h2("Declarations that it uses", "declarations") + self.uses(g["id"])
+        contents = [(1, "Clauses", "clauses")] + inner + [
+            (1, "Declarations that it uses", "declarations")]
+        self.add(self.page, f"Shared clauses: {g['id']}", body,
+                 [("Rules", "rules/index.html"),
+                  ("Groups of shared clauses", "rules/index.html", "groups")],
+                 self.side(self.summary(g["id"], ids), contents))
 
     def judgment(self, j):
         self.here = {c for t in j["trees"] for c in t["clauses"]}
-        body = f"<h1>Judgment: {code(j['id'])}</h1>\n<p>{self.text(j['what'])}</p>\n"
-        body += facts([
-            ("Trees", ", ".join(self.to(code(t["site"]), self.page, tree_anchor(t["site"]))
-                                for t in j["trees"])),
-            ("Written by", esc(WRITTEN_BY[j["writtenBy"]])),
-        ])
-        for t in j["trees"]:
-            label = f"Clauses of the tree {t['site']}"
-            body += f'<h2 id="{esc(tree_anchor(t["site"]))}">The tree {code(t["site"])}</h2>\n'
-            body += f"<p>{self.text(t['about'])}</p>\n" + self.clause_table(label, t["clauses"])
-            body += f"<h3>The tree in Lean</h3>\n<p>{code(t['id'])}</p>\n" + lean(t["lean"])
-            body += "<h3>Each clause, with its sources</h3>\n"
-            body += self.clause_entries(t["clauses"], 4)
-        body += "<h2>Definitions written with it</h2>\n"
-        body += bullets(self.ref("definitions", i) for i in j["definitions"])
-        body += "<h2>Findings that its clauses cite</h2>\n"
+        every = [c for t in j["trees"] for c in t["clauses"]]
         # As the generator does: no acceptance rests on a judgment that states no condition.
         conditions = any(self.clauses[c]["kind"] != "defines" for c in self.here)
-        body += self.finding_table("Findings that its clauses cite", j["findings"],
-                                   ACCEPTANCE_RESTS if conditions else WOULD_REJECT)
-        body += "<h2>Findings that no clause cites</h2>\n"
+        mark = ACCEPTANCE_RESTS if conditions else WOULD_REJECT
+        body = ('<div class="head">\n'
+                f"<h1>Judgment: {code(j['id'])}</h1>\n"
+                f'<p class="lead">{self.text(j["what"])}</p>\n'
+                '<dl class="meta">\n'
+                f"<dt>Written by</dt><dd>{esc(WRITTEN_BY[j['writtenBy']])}</dd>\n</dl>\n</div>\n")
+        body += self.h2("Its trees", "trees", len(j["trees"]))
+        body += '<ul class="cards">\n' + "".join(
+            f'<li><span class="title">'
+            f'{self.to(code(t["site"]), self.page, tree_anchor(t["site"]))}</span>'
+            f'<p>{self.text(t["about"])}</p>{self.marks(t["clauses"])}</li>\n'
+            for t in j["trees"]) + "</ul>\n"
+        contents = [(1, "Its trees", "trees")]
+        for t in j["trees"]:
+            anchor = tree_anchor(t["site"])
+            listed, inner = self.clause_list(t["clauses"], j["id"], f"stage-{t['site']}", mark)
+            body += self.h2(f"The tree {code(t['site'])}", anchor, len(t["clauses"]))
+            body += f"<p>{self.text(t['about'])}</p>\n" + listed
+            body += (f'<h3>The tree in Lean</h3>\n<p class="quiet">{code(t["id"])}</p>\n'
+                     + self.lean(t["lean"], self.clause_lines(t["clauses"], t["lean"])))
+            contents += [(1, f"The tree {code(t['site'])}", anchor)] + inner
+        body += self.h2("Definitions written with it", "definitions", len(j["definitions"]))
+        body += self.names(self.ref("definitions", i) for i in j["definitions"])
+        body += self.h2("Findings that its clauses cite", "findings", len(j["findings"]))
+        body += self.finding_table("Findings that its clauses cite", j["findings"], mark)
+        body += self.h2("Findings that no clause cites", "not-cited", len(j["notCited"]))
         body += self.finding_table("Findings that no clause cites", j["notCited"])
-        body += "<h2>Declarations that it uses</h2>\n" + self.uses(j["id"])
-        self.add(self.page, f"Judgment: {j['id']}", body, [("Home", "index.html")])
+        body += self.h2("Declarations that it uses", "declarations") + self.uses(j["id"])
+        contents += [(1, "Definitions written with it", "definitions"),
+                     (1, "Findings that its clauses cite", "findings"),
+                     (1, "Findings that no clause cites", "not-cited"),
+                     (1, "Declarations that it uses", "declarations")]
+        self.add(self.page, f"Judgment: {j['id']}", body,
+                 [("Rules", "rules/index.html"),
+                  ("Judgments on a whole method", "rules/index.html", "judgments")],
+                 self.side(self.summary(j["id"], every), contents))
 
     # Findings, rulings and conventions
 
     def finding_list(self, kind):
         chosen = [f for f in self.sorted_findings if kind is None or f["kind"] == kind]
         label = "Findings" if kind is None else f"Findings: {FINDING_KINDS[kind]}"
-        body = f"<h1>{esc(label)}</h1>\n<ul class=\"row\">\n"
+        body = f'<div class="head">\n<h1>{esc(label)}</h1>\n<p class="lead">{self.say("FINDINGS_NOTE")}</p>\n'
+        body += '<ul class="row">\n'
         for k in [None] + self.kinds:
             name = "all" if k is None else FINDING_KINDS[k]
             count = sum(k is None or f["kind"] == k for f in self.sorted_findings)
@@ -1094,37 +1749,55 @@ class Site:
             body += (f'<li><a href="{esc(relative(self.page, target))}"{current}>'
                      f"{esc(name)}</a> ({count})</li>\n")
         body += "</ul>\n"
-        body += table(label, ["Finding", "Kind", "Summary", "Clauses", "Ruling"], [
-            (self.ref("findings", f["id"]), esc(FINDING_KINDS[f["kind"]]), self.text(f["summary"]),
-             len(f["clauses"]), self.ref("rulings", f["ruling"]) if f["ruling"] else "none")
-            for f in chosen])
-        self.add(self.page, label, body,
-                 [("Findings", "findings/index.html")] if kind else ())
+        facets = [("kind", "Kind", [(k, FINDING_KINDS[k]) for k in self.kinds])] if kind is None else []
+        facets += [("state", "State", [("ruled", "ruled"), ("open", "open")]),
+                   ("effect", "A reading, against the working choice",
+                    list(SHORT_EFFECTS.items()))]
+        body += self.filters("ul.brief > li", facets, "Filter by a word") + "</div>\n"
+        body += '<ul class="brief">\n' + "".join(
+            f'<li data-kind="{f["kind"]}" data-state="{"ruled" if f["ruling"] else "open"}" '
+            f'data-effect="{" ".join(sorted({r["effect"] for r in f["readings"]}))}">'
+            f'<span class="id">{self.ref("findings", f["id"])}</span>'
+            f"{self.finding_badges(f, linked=kind is None)}"
+            f'<span class="says">{self.text(f["summary"])}</span></li>\n'
+            for f in chosen) + "</ul>\n"
+        self.add(self.page, label, body, [("Findings", "findings/index.html")] if kind else ())
 
     def finding(self, f):
-        body = f"<h1>{esc(f['id'])}</h1>\n<p>{self.text(f['summary'])}</p>\n"
-        body += facts([
-            ("Kind", self.to(esc(FINDING_KINDS[f["kind"]]), f"findings/{f['kind']}.html")),
-            ("Ruling", self.ref("rulings", f["ruling"]) if f["ruling"] else "none"),
-            ("Convention", self.ref("conventions", f["convention"]) if f["convention"] else "none"),
-        ])
-        body += f"<h2>Working choice</h2>\n<p>{self.text(f['workingChoice'])}</p>\n"
-        body += "<h2>Other readings</h2>\n"
+        self.own = f["id"]
+        depend = [d["id"] for d in self.data["definitions"] if f["id"] in d["findings"]]
+        body = (f'<div class="head">\n<h1>{esc(f["id"])}</h1>\n'
+                f"<p>{self.finding_badges(f)}</p>\n"
+                f'<p class="lead">{self.prose(f["summary"])}</p>\n</div>\n')
+        body += self.h2("Working choice", "choice")
+        body += f'<div class="box chosen"><p>{self.prose(f["workingChoice"])}</p></div>\n'
+        body += self.h2("Other readings", "readings", len(f["readings"]))
         if f["readings"]:
-            body += "<ol>\n" + "".join(
-                f"<li><p>{self.text(r['reading'])}</p>\n<p>Effect: this reading "
-                f"{esc(EFFECTS[r['effect']])}.</p></li>\n" for r in f["readings"]) + "</ol>\n"
+            body += '<ol class="readings">\n' + "".join(
+                f'<li><span class="n">{n}</span><p>{self.prose(r["reading"])}</p>\n'
+                f'<p class="effect"><span class="label">Effect</span> This reading '
+                f"{esc(EFFECTS[r['effect']])}.</p></li>\n"
+                for n, r in enumerate(f["readings"], 1)) + "</ol>\n"
         else:
             body += "<p>None.</p>\n"
-        body += "<h2>Passages it is about</h2>\n" + bullets([self.place(p) for p in f["about"]])
-        body += "<h2>Clauses that cite it</h2>\n"
-        body += self.clause_table("Clauses that cite it", f["clauses"])
-        body += "<h2>Definitions that depend on it</h2>\n"
-        body += bullets([self.ref("definitions", d["id"]) for d in self.data["definitions"]
-                         if f["id"] in d["findings"]])
+        body += self.h2("Passages it is about", "passages", len(f["about"]))
+        body += self.cites(f["about"]) if f["about"] else "<p>None.</p>\n"
+        body += self.h2("Clauses that cite it", "clauses", len(f["clauses"]))
+        body += self.brief_clauses(f["clauses"])
+        body += self.h2("Definitions that depend on it", "definitions", len(depend))
+        body += self.names(self.ref("definitions", i) for i in depend)
+        contents = [(1, "Working choice", "choice"), (1, "Other readings", "readings"),
+                    (1, "Passages it is about", "passages"),
+                    (1, "Clauses that cite it", "clauses"),
+                    (1, "Definitions that depend on it", "definitions")]
         if f["pending"] is not None:
-            body += f"<h2>Pending</h2>\n<p>{self.text(f['pending'])}</p>\n"
-        self.add(self.page, f["id"], body, [("Findings", "findings/index.html")])
+            body += self.h2("Pending", "pending") + f"<p>{self.prose(f['pending'])}</p>\n"
+            contents.append((1, "Pending", "pending"))
+        order = [x["id"] for x in self.sorted_findings]
+        self.add(self.page, f["id"], body,
+                 [("Findings", "findings/index.html"),
+                  (FINDING_KINDS[f["kind"]], f"findings/{f['kind']}.html")],
+                 self.side("", contents, self.pager("findings", order, f["id"])))
 
     def rulings(self):
         body = "<h1>Rulings</h1>\n"
@@ -1136,7 +1809,8 @@ class Site:
             pairs.append(("Note", self.text(r["note"])))
             body += (f'<section class="entry" id="{esc(r["id"])}">\n<h2>{esc(r["id"])}</h2>\n'
                      f"{facts(pairs)}</section>\n")
-        self.add(self.page, "Rulings", body)
+        contents = [(1, esc(r["id"]), r["id"]) for r in self.data["rulings"]]
+        self.add(self.page, "Rulings", body, side=self.side("", contents))
 
     def conventions(self):
         body = "<h1>Conventions</h1>\n"
@@ -1148,22 +1822,27 @@ class Site:
                      + "<h3>Findings that apply it</h3>\n"
                      + (f"<p>{', '.join(self.ref('findings', i) for i in applied)}</p>\n"
                         if applied else "<p>None.</p>\n") + "</section>\n")
-        self.add(self.page, "Conventions", body)
+        contents = [(1, esc(c["id"]), c["id"]) for c in self.data["conventions"]]
+        self.add(self.page, "Conventions", body, side=self.side("", contents))
 
     # Definitions
 
     def definitions(self):
-        body = "<h1>Definitions</h1>\n<h2>Files</h2>\n"
         d = self.data
+        body = ('<div class="head">\n<h1>Definitions</h1>\n'
+                + self.filters("tbody tr", [], "Filter: a file or a definition") + "</div>\n"
+                + "<section data-empties>\n" + self.h2("Files", "files", len(self.files)))
         body += table("Files", ["File", "Shared definitions", "Declarations that the rules use"], [
             (self.to(code(file), definition_page(file)),
              sum(x["file"] == file for x in d["definitions"]),
              sum(x["file"] == file for x in d["declarations"])) for file in self.files])
-        body += "<h2>Shared definitions</h2>\n"
+        body += ("</section>\n<section data-empties>\n"
+                 + self.h2("Shared definitions", "shared", len(d["definitions"])))
         body += table("Shared definitions", ["Definition", "Defines", "Written by"], [
             (self.ref("definitions", x["id"]), self.text(x["defines"]),
-             esc(WRITTEN_BY[x["writtenBy"]])) for x in d["definitions"]])
-        self.add(self.page, "Definitions", body)
+             esc(WRITTEN_BY[x["writtenBy"]])) for x in d["definitions"]]) + "</section>\n"
+        self.add(self.page, "Definitions", body, side=self.side("", [
+            (1, "Files", "files"), (1, "Shared definitions", "shared")]))
 
     def lines_link(self, d):
         address = f"{self.repo(d['file'])}#L{d['first']}-L{d['last']}"
@@ -1178,10 +1857,13 @@ class Site:
         declared = {d["id"]: d for d in self.data["declarations"] if d["file"] == file}
         body = f"<h1>{code(file)}</h1>\n"
         body += f'<p><a href="{esc(self.repo(file))}">This file in the repository</a></p>\n'
+        contents = []
         if defined:
-            body += "<h2>Shared definitions</h2>\n"
+            body += self.h2("Shared definitions", "shared", len(defined))
+            contents.append((1, "Shared definitions", "shared"))
         for d in defined:
             same = declared.pop(d["id"], None)
+            contents.append((3, esc(short(d["id"], "Codicil")), d["id"]))
             pairs = [("Defines", self.text(d["defines"])),
                      ("Written by", esc(WRITTEN_BY[d["writtenBy"]]))]
             if d["onFail"] is not None:
@@ -1206,12 +1888,15 @@ class Site:
                 body += f"<h4>The declaration</h4>\n{lean(same['lean'])}"
             body += "</section>\n"
         if declared:
-            body += "<h2>Declarations that the rules use</h2>\n"
+            body += self.h2("Declarations that the rules use", "declarations", len(declared))
+            contents.append((1, "Declarations that the rules use", "declarations"))
         for d in declared.values():
+            contents.append((3, esc(short(d["id"], "Codicil")), d["id"]))
             body += (f'<section class="entry" id="{esc(d["id"])}">\n<h3>{code(d["id"])}</h3>\n'
                      + facts([("Source", self.lines_link(d)), ("Used by", self.users(d))])
                      + lean(d["lean"]) + "</section>\n")
-        self.add(self.page, file, body, [("Definitions", "definitions/index.html")])
+        self.add(self.page, file, body, [("Definitions", "definitions/index.html")],
+                 self.side("", contents) if contents else "")
 
     # Sections and augments
 
@@ -1230,34 +1915,50 @@ class Site:
                 if any(p.get("section") == section for p in f["about"])]
 
     def sections(self):
-        body = "<h1>Sections of the standard</h1>\n"
-        body += table("Sections of the standard",
-                      ["Section", "Cited by", "Clauses that cite it", "Findings about it"], [
-                          (self.ref("sections", s["id"]), self.citers(s),
-                           len(self.citing_clauses(s["id"])), len(self.about(s["id"])))
-                          for s in self.sorted_sections])
-        self.add(self.page, "Sections of the standard", body)
+        """The sections that are cited, under their partitions."""
+        parts = []
+        for s in self.sorted_sections:
+            part = s["id"].split(".")[0]
+            if not parts or parts[-1][0] != part:
+                parts.append((part, []))
+            parts[-1][1].append(s)
+        body = ('<div class="head">\n<h1>Sections of the standard</h1>\n'
+                + self.filters("tbody tr", [], "Filter: a section or a rule") + "</div>\n")
+        contents = []
+        for part, sections in parts:
+            anchor = f"partition-{part}"
+            contents.append((1, f"Partition {esc(part)}", anchor))
+            body += ("<section data-empties>\n"
+                     + self.h2(f"Partition {esc(part)}", anchor, len(sections))
+                     + table(f"Sections of Partition {part}",
+                             ["Section", "Cited by", "Clauses that cite it", "Findings about it"], [
+                                 (self.ref("sections", s["id"]), self.citers(s),
+                                  len(self.citing_clauses(s["id"])), len(self.about(s["id"])))
+                                 for s in sections]) + "</section>\n")
+        self.add(self.page, "Sections of the standard", body, side=self.side("", contents))
 
     def citers(self, s):
         return ", ".join(self.any_ref(x, CITERS) for x in s["citedBy"]) or "none"
 
     def one_section(self, s):
         name = s["id"]
-        body = f"<h1>§{esc(name)}</h1>\n<h2>Cited by</h2>\n<p>{self.citers(s)}</p>\n"
-        body += "<h2>Clauses that cite it</h2>\n"
+        citing = self.citing_clauses(name)
+        body = (f"<h1>§{esc(name)}</h1>\n" + self.h2("Cited by", "cited-by")
+                + f"<p>{self.citers(s)}</p>\n")
+        body += self.h2("Clauses that cite it", "clauses", len(citing))
         body += table("Clauses that cite it", ["Clause", "Statement", "Places cited"], [
             (self.ref("clauses", c["id"]), self.text(c["text"]),
              "<br>".join(self.place(p) for p in found))
-            for c, found in self.citing_clauses(name)])
-        body += "<h2>Findings about it</h2>\n"
+            for c, found in citing])
+        body += self.h2("Findings about it", "findings", len(self.about(name)))
         body += table("Findings about it", ["Finding", "Kind", "Summary"], [
             (self.ref("findings", f["id"]), esc(FINDING_KINDS[f["kind"]]), self.text(f["summary"]))
             for f in self.about(name)])
         applied = [c["id"] for c in self.data["conventions"]
                    if any(p.get("section") == name for p in c["restsOn"])]
-        body += "<h2>Conventions that rest on it</h2>\n"
+        body += self.h2("Conventions that rest on it", "conventions", len(applied))
         body += bullets([self.ref("conventions", i) for i in applied])
-        body += "<h2>Headings of the augments document</h2>\n"
+        body += self.h2("Headings of the augments document", "augments", len(s["augments"]))
         if not s["augments"]:
             body += "<p>None.</p>\n"
         for line in s["augments"]:
@@ -1272,8 +1973,14 @@ class Site:
             body += table(f"Notes on line {line}", ["Note", "For"], [
                 (self.text(reason), ", ".join(self.any_ref(x, CITERS) for x in names))
                 for reason, names in reasons.items()]) if reasons else "<p>No note.</p>\n"
+        contents = [(1, "Cited by", "cited-by"), (1, "Clauses that cite it", "clauses"),
+                    (1, "Findings about it", "findings"),
+                    (1, "Conventions that rest on it", "conventions"),
+                    (1, "Headings of the augments document", "augments")]
+        order = [x["id"] for x in self.sorted_sections]
         self.add(self.page, f"§{name}", body,
-                 [("Sections of the standard", "sections/index.html")])
+                 [("Sections of the standard", "sections/index.html")],
+                 self.side("", contents, self.pager("sections", order, name)))
 
     def augments(self):
         rows, ids = [], []
@@ -1288,7 +1995,8 @@ class Site:
                          "<br>".join(self.section(x) for x in a["amends"]),
                          "<br>".join(misprints), self.text(a["note"])))
             ids.append(f"line-{a['line']}")
-        body = "<h1>Headings of the augments document</h1>\n"
+        body = ('<div class="head">\n<h1>Headings of the augments document</h1>\n'
+                + self.filters("tbody tr", [], "Filter: a heading or a section") + "</div>\n")
         body += table("Headings of the augments document",
                       ["Line", "Area", "Heading", "Amends", "Misprints", "Note"], rows, ids)
         self.add(self.page, "Headings of the augments document", body)
@@ -1300,20 +2008,98 @@ class Site:
                  ("clauses", "Clauses"), ("findings", "Findings"), ("rulings", "Rulings"),
                  ("conventions", "Conventions"), ("definitions", "Definitions"),
                  ("declarations", "Declarations"), ("sections", "Sections of the standard")]
-        body = "<h1>Identifiers</h1>\n"
+        body = ('<div class="head">\n<h1>Identifiers</h1>\n'
+                + self.filters("ul.names > li", [], "Filter by a part of a name") + "</div>\n")
+        contents = []
         for kind, label in lists:
             order = section_order if kind == "sections" else natural
             names = sorted((r["id"] for r in self.data[kind]), key=order)
-            body += f'<h2 id="{kind}">{label}</h2>\n<ul class="names">\n'
-            body += "".join(f"<li>{self.ref(kind, n)}</li>\n" for n in names) + "</ul>\n"
-        body += '<h2 id="augments">Headings of the augments document, by line</h2>\n'
-        body += '<ul class="names">\n'
-        body += "".join("<li>" + self.ref("augments", a["line"], f"line {a['line']}") + "</li>\n"
-                        for a in self.data["augments"]) + "</ul>\n"
-        self.add(self.page, "Identifiers", body)
+            contents.append((1, label, kind))
+            body += ("<section data-empties>\n" + self.h2(label, kind, len(names))
+                     + '<ul class="names">\n'
+                     + "".join(f"<li>{self.ref(kind, n)}</li>\n" for n in names)
+                     + "</ul>\n</section>\n")
+        contents.append((1, "Headings of the augments document", "augments"))
+        body += ("<section data-empties>\n"
+                 + self.h2("Headings of the augments document, by line", "augments",
+                           len(self.data["augments"])) + '<ul class="names">\n'
+                 + "".join("<li>" + self.ref("augments", a["line"], f"line {a['line']}") + "</li>\n"
+                           for a in self.data["augments"]) + "</ul>\n</section>\n")
+        self.add(self.page, "Identifiers", body, side=self.side("", contents))
+
+    # The search file
+
+    def search_items(self):
+        """What the search finds: for each record a kind, a name, some words of the data beside
+        it, and its address. The name is an identifier or a form; the words are one field of
+        the record, whole, without its marks. No other field of the data goes in."""
+        d, items = self.data, []
+
+        def put(kind, name, words, collection, key):
+            page, fragment = self.address[collection, key]
+            items.append([SEARCH_KINDS.index(kind), name, plain(words),
+                          page + ("#" + quote(fragment, safe="") if fragment else "")])
+
+        for f in d["families"]:
+            for form in f["forms"]:
+                if form != f["id"]:
+                    put("Instruction", form, f["id"], "families", f["id"])
+            put("Rule", f["id"], " · ".join(f["forms"]), "families", f["id"])
+        for j in d["judgments"]:
+            put("Judgment", j["id"], j["what"], "judgments", j["id"])
+        for g in d["groups"]:
+            put("Shared clauses", g["id"], g["what"], "groups", g["id"])
+        for f in self.sorted_findings:
+            put("Finding", f["id"], f["summary"], "findings", f["id"])
+        for r in d["rulings"]:
+            put("Ruling", r["id"], f"{r['finding']}, {r['date']}", "rulings", r["id"])
+        for c in d["conventions"]:
+            put("Convention", c["id"], c["statement"], "conventions", c["id"])
+        for s in self.sorted_sections:
+            put("Section", "§" + s["id"], "", "sections", s["id"])
+        for c in d["clauses"]:
+            put("Clause", c["id"], c["text"], "clauses", c["id"])
+        for x in d["definitions"]:
+            put("Definition", x["id"], x["defines"], "definitions", x["id"])
+        defined = {x["id"] for x in d["definitions"]}
+        for x in d["declarations"]:
+            if x["id"] not in defined:
+                put("Declaration", x["id"], "", "declarations", x["id"])
+        for a in d["augments"]:
+            put("Augments", plain(a["heading"]), a["area"], "augments", a["line"])
+        return items
+
+    def search_file(self):
+        """The search file: one assignment of one value, which is JSON. It carries the data's
+        notice, since it repeats words of the data and can be fetched by itself. `<` is written
+        as an escape, so that the file holds no tag."""
+        value = {"notice": self.data["notice"], "none": self.fixed["NOTHING_FOUND"],
+                 "kinds": SEARCH_KINDS, "items": self.search_items()}
+        text = json.dumps(value, ensure_ascii=False, separators=(",", ":"))
+        return f"window.{SEARCH_NAME}=" + text.replace("<", "\\u003c") + ";\n"
 
     def notice_page(self):
         self.add(self.page, "Notice", render_notice(self.notice, self.repo("SOURCES.md")))
+
+    # What is made only when the site's address is given
+
+    def missing(self):
+        """The page for an address that the site does not have: the search, and where to begin."""
+        begin = [self.to(label, target, fragment) for label, target, fragment in NAVIGATION
+                 if label in ("Home", "Rules", "Findings", "Identifiers")]
+        body = ('<div class="head">\n<h1>No page at this address</h1>\n'
+                f'<p class="lead">{self.say("MISSING")}</p>\n</div>\n<div class="jump">\n'
+                + self.search("jump", self.fixed["JUMP"], "search big") + "</div>\n"
+                '<ul class="row">\n' + "".join(f"<li>{link}</li>\n" for link in begin) + "</ul>\n")
+        self.add(self.page, "No page at this address", body)
+
+    def sitemap(self):
+        """The addresses of the pages, each as the page gives it in its canonical link. The
+        page for a missing address is not among them."""
+        return ('<?xml version="1.0" encoding="UTF-8"?>\n'
+                '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+                + "".join(f"<url><loc>{esc(self.canonical(page))}</loc></url>\n"
+                          for page in self.pages if page != MISSING) + "</urlset>\n")
 
 
 # ---------------------------------------------------------------------------
@@ -1423,7 +2209,7 @@ def notice_quotes(text):
 # ---------------------------------------------------------------------------
 # The checks of the output
 
-URL_ATTRIBUTES = ("href", "src", "srcset")
+URL_ATTRIBUTES = ("href", "src", "srcset", "action")
 ABSOLUTE = re.compile(r"\s*([A-Za-z][A-Za-z0-9+.-]*:|//)")
 # Written so that this file does not hold the strings that it looks for.
 MACHINE_PATHS = tuple(f"/{name}/" for name in ("data", "home", "tmp"))
@@ -1432,9 +2218,9 @@ TOOL_ADDRESS = re.compile(rb"figma\.com", re.I)
 
 
 # The elements that have no closing tag. The renderer closes every other element that it opens.
-VOID = {"meta", "link", "img", "source", "br"}
+VOID = {"meta", "link", "img", "source", "br", "input", "base"}
 # The address that an element is for.
-NEEDED = {"a": "href", "link": "href", "img": "src", "source": "srcset"}
+NEEDED = {"a": "href", "link": "href", "img": "src", "source": "srcset", "script": "src"}
 
 
 class Reader(HTMLParser):
@@ -1444,6 +2230,9 @@ class Reader(HTMLParser):
     def __init__(self, source):
         super().__init__(convert_charrefs=True)
         self.ids, self.addresses, self.quotes = [], [], []
+        self.scripts = []   # the attributes of each script element
+        self.bases = []     # the attributes of each base element
+        self.handlers = []  # each attribute that names what to run when something happens
         self.open = []      # the elements that are open, the outermost first
         self.label = ""     # what the last link opened shows: text, or the words for an image
         self.fault = None
@@ -1461,6 +2250,11 @@ class Reader(HTMLParser):
             self.found(f"<{tag}> has an attribute twice")
         if "id" in given:
             self.ids.append(given["id"] or "")
+        if tag == "script":
+            self.scripts.append(given)
+        if tag == "base":
+            self.bases.append(given)
+        self.handlers += [f"<{tag} {name}>" for name in given if name.startswith("on")]
         for name in URL_ATTRIBUTES:
             if name in given or name == NEEDED.get(tag):
                 value = given.get(name) or ""
@@ -1503,6 +2297,8 @@ class Reader(HTMLParser):
         self.label += text
         if "blockquote" in self.open:
             self.quotes[-1] += text
+        if self.open[-1:] == ["script"] and text.strip():
+            self.found("a script is written into the page")
 
 
 def check_html(files, readers, failures):
@@ -1528,6 +2324,10 @@ def check_links(files, readers, failures):
         for tag, _, name, value in reader.addresses:
             if ABSOLUTE.match(value):
                 continue
+            if path == MISSING and value.startswith("#"):
+                failures.add("link", f"{path}: {name}={value!r} is a place of the page itself; "
+                             "the page has a base element, which would send it to another page")
+                continue
             target, _, fragment = value.partition("#")
             target = posixpath.normpath(posixpath.join(posixpath.dirname(path), unquote(target))) \
                 if target else path
@@ -1537,9 +2337,9 @@ def check_links(files, readers, failures):
                 failures.add("link", f"{path}: {name}={value!r} points to no id of {target}")
 
 
-def check_content(files, readers, failures):
+def check_content(files, readers, failures, base_url=""):
     """No machine path, no mention of the drawing tool, no script, nothing loaded from
-    another site."""
+    another site. `base_url` is the site's address, if the build was given one."""
     for path, content in files.items():
         for word in MACHINE_PATHS:
             if word.encode() in content:
@@ -1550,11 +2350,25 @@ def check_content(files, readers, failures):
         image = path.startswith("assets/") and path.endswith((".png", ".ico"))
         if (TOOL_ADDRESS if image else TOOL).search(content):
             failures.add("content", f"{path}: contains the word figma")
-        if b"<script" in content.lower():
+        if b"<script" in content.lower() and path not in readers:
             failures.add("content", f"{path}: contains a script")
     for path, reader in readers.items():
+        # A page has one script element: the site's own script, by its relative address, to be
+        # run after the page is read. Nothing else on a page runs anything.
+        wanted = [{"src": relative(path, SCRIPT), "defer": None}]
+        if reader.scripts != wanted:
+            failures.add("content", f"{path}: its script elements are not the one that loads "
+                         f"{SCRIPT}, {reader.scripts!r}")
+        for handler in reader.handlers:
+            failures.add("content", f"{path}: {handler} names something to run")
+        # One page names its addresses from the site's own: the page for a missing address.
+        # It has one base element, with the site's address and nothing else; no other page has
+        # a base element at all.
+        if reader.bases != ([{"href": base_url}] if path == MISSING else []):
+            failures.add("content", f"{path}: its base elements are not as they must be, "
+                         f"{reader.bases!r}")
         for tag, attributes, name, value in reader.addresses:
-            if not ABSOLUTE.match(value):
+            if not ABSOLUTE.match(value) or tag == "base":
                 continue
             if tag == "a" and name == "href":
                 if value != REPOSITORY and not value.startswith(REPOSITORY + "/"):
@@ -1571,12 +2385,14 @@ RGBA = re.compile(r"([0-9]+)\s*,\s*([0-9]+)\s*,\s*([0-9]+)\s*,\s*(?:0|1|0?\.[0-9
 PART = r"(#[0-9A-Fa-f]{6})(?:\s+(100|[0-9]{1,2}(?:\.[0-9]+)?)%)?"
 MIX = re.compile(rf"in srgb\s*,\s*{PART}\s*,\s*{PART}")
 # The other functions that a value may use. None of them can load a file or make a colour.
-FUNCTIONS = {"var", "minmax"}
+FUNCTIONS = {"var", "minmax", "calc", "repeat"}
 # The plain words that a value may use: those that the stylesheet does use. None names a colour.
 WORDS = set("""
 absolute anywhere auto block border-box collapse dark flex grid hidden inline-block italic left light
 max-content none nowrap solid top wrap normal
-georgia serif ui-monospace sfmono-regular menlo consolas monospace
+georgia serif ui-monospace sfmono-regular menlo consolas monospace palatino
+auto-fill auto-fit baseline center dashed dotted inherit inline-flex pointer pre-wrap relative
+space-between start static sticky uppercase
 """.split())
 
 
@@ -1819,17 +2635,22 @@ def read_text(path):
 # ---------------------------------------------------------------------------
 # The build
 
-def render_files(data, address, commit, base_url, notice):
-    pages = Site(data, address, commit, base_url, notice).render()
-    return {path: text.encode("utf-8") for path, text in pages.items()}
+def render_files(data, address, commit, base_url, notice, text):
+    """The pages, and the search file, which is made from the same data."""
+    site = Site(data, address, commit, base_url, notice, text)
+    files = {path: text.encode("utf-8") for path, text in site.render().items()}
+    files[SEARCH_FILE] = site.search_file().encode("utf-8")
+    if base_url:
+        files[SITEMAP] = site.sitemap().encode("utf-8")
+    return files
 
 
-def check_output(files, notice, css, failures):
+def check_output(files, notice, css, failures, base_url=""):
     readers = {path: Reader(content.decode("utf-8")) for path, content in files.items()
                if path.endswith(".html")}
     check_html(files, readers, failures)
     check_links(files, readers, failures)
-    check_content(files, readers, failures)
+    check_content(files, readers, failures, base_url)
     check_stylesheet(css, failures)
     check_notice(notice, files["notice.html"].decode("utf-8"), failures)
 
@@ -1848,10 +2669,15 @@ def build(options, failures, css_path):
         raise Stop() from e
     notice = read_text(options.notice)
     css = read_text(css_path)
+    # The text file stands beside the stylesheet, as the script does.
+    raw_text = read(css_path.parent / TEXT_FILE)
 
     check_shape(data, SCHEMA, "", failures)
     failures.stop_if_any()
+    for where in lone_surrogates(data):
+        failures.add("data", f"{where}: half of a surrogate pair, which no page can hold")
     check_markup(data, failures)
+    text = check_text(raw_text, failures)
     check_notice_of_data(data, notice, failures)
     outside = check_references(data, failures)
     address = assign_addresses(data, failures)
@@ -1861,16 +2687,18 @@ def build(options, failures, css_path):
 
     originals[DATA_FILE] = raw
     originals[STYLESHEET] = css.encode("utf-8")
+    # The script stands beside the stylesheet, and is copied as it is.
+    originals[SCRIPT] = read(css_path.parent / SCRIPT)
     try:
-        files = render_files(data, address, options.commit, options.base_url, notice)
-        again = render_files(data, address, options.commit, options.base_url, notice)
+        files = render_files(data, address, options.commit, options.base_url, notice, text)
+        again = render_files(data, address, options.commit, options.base_url, notice, text)
     except NoticeError as e:
         failures.add("notice", str(e))
         raise Stop() from e
     check_same(files, again, failures)
-    pages = len(files)
+    pages = sum(path.endswith(".html") for path in files)
     files.update(originals)
-    check_output(files, notice, css, failures)
+    check_output(files, notice, css, failures, options.base_url)
     failures.stop_if_any()
 
     try:
@@ -1898,7 +2726,9 @@ def parse(arguments):
     parser.add_argument("--notice", required=True, type=Path, help="the notice file, NOTICE.md")
     parser.add_argument("--out", required=True, type=Path, help="the folder to write")
     parser.add_argument("--commit", required=True, help="the full hash of the built commit")
-    parser.add_argument("--base-url", default="", help="the site's address, for link previews")
+    parser.add_argument("--base-url", default="",
+                        help="the site's address: for link previews, for the page that the "
+                             "host shows at a missing address, and for the sitemap")
     options = parser.parse_args(arguments)
     if not re.fullmatch(r"[0-9a-f]{40}", options.commit):
         parser.error("--commit: not a full commit hash (40 hexadecimal digits, small letters)")
