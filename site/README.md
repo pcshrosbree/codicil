@@ -145,7 +145,9 @@ things, that:
 - each colour in the stylesheet is one of the site's five permitted brand colours, or one of
   them at an opacity, or a `color-mix()` of two of them;
 - the stylesheet names a file only in an `@font-face` rule for the site's typeface, and each
-  such rule names a file of `fonts/`;
+  such rule names a file of `fonts/`; the rule is a statement of the stylesheet itself, not
+  inside the block of another rule or of `@media`; what is written inside a comment or a
+  string names no file;
 - each font file that the stylesheet names, and the licence, has the size and the SHA-256
   that `fonts/MANIFEST.tsv` gives;
 - no other file of `fonts/` is copied;
