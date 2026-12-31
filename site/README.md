@@ -71,7 +71,8 @@ things, that:
 
 The brand's SVG files are copied as they are. The builder does not look in them for references
 to other files. `scripts/check_assets.py` does that when someone runs it; the CI workflow
-checks the brand files against their manifest only.
+checks the brand files against their manifest only. It also runs this folder's tests and
+builds the site.
 
 These checks are about the site. They say nothing about whether a rule reads the standard
 correctly.

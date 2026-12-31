@@ -541,9 +541,10 @@ Before each push:
 - the pages under [`docs/generated/`](generated/README.md) are regenerated, and what is
   committed must be exactly what the source generates;
 - the driver's tests pass (`scripts/check_tests.sh`);
+- the documentation site builds, and its builder's tests pass;
 - the advisor reviews the final state of what is to be pushed.
 
-The first four also run in the repository's CI workflow, on every push to `main` and
+The first five also run in the repository's CI workflow, on every push to `main` and
 on every pull request. The workflow fails
 if any of them fails.
 
@@ -610,7 +611,7 @@ as they are, and it carries the notice of [`NOTICE.md`](../NOTICE.md), since the
 quote the standard. It needs Python and no other dependency, and its pages hold no
 script. The builder is tested, not proved: its tests show that it does what their author
 expected, and nothing about the rules. The site is not published yet. The repository has
-no deployment workflow, and the CI workflow does not build the site.
+no deployment workflow, and the CI workflow builds the site and publishes nothing.
 
 **A command-line driver.** The driver and its input format are written for one
 instruction and for a whole method. Anyone can give the checker an instruction from

@@ -62,6 +62,15 @@ jobs:
       - name: Brand assets match their manifest
         run: python3 scripts/check_manifest.py assets
 
+      # The documentation site: its builder's tests pass, and the site builds from the
+      # committed data file. Nothing is published here.
+      - name: Documentation site builds
+        run: |
+          python3 -m unittest discover -s site
+          python3 site/build.py \
+            --data docs/generated/codicil.json --assets assets --notice NOTICE.md \
+            --out "$RUNNER_TEMP/site" --commit "$(git rev-parse HEAD)"
+
       # The driver is tested, not proved. This step compares its answers on the cases of
       # tests/check/ with the answers expected.
       - name: Driver tests
