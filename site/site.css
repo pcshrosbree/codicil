@@ -50,7 +50,10 @@ a:focus-visible, input:focus-visible, summary:focus-visible, label:focus-visible
 .skip { position: absolute; left: -100rem; }
 .skip:focus { left: 1rem; top: 0.5rem; padding: 0.25rem 0.75rem; background: var(--ground); }
 .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; white-space: nowrap; opacity: 0; }
-[hidden] { display: none; }
+/* What has the attribute `hidden` is not shown, whatever other rule sets its display: the
+   attribute is named three times so that this rule outweighs each of them. The filters are
+   hidden until the script shows them, and the script hides the rows that a filter leaves out. */
+[hidden][hidden][hidden] { display: none; }
 
 .wrap { display: block; max-width: 82rem; margin: 0 auto; padding: 0 2.5rem; }
 

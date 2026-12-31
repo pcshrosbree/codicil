@@ -80,10 +80,29 @@ dark follows the reader's own setting; the script stores nothing and loads nothi
 site.
 
 The script loads one file, `search-index.js`, when a search box is first used. The builder makes
-that file from the data. For each record the file holds its kind, its name, one field of its
-text and its address. It also holds the notice from the data, because the text can quote
-ECMA-335 and the augments document. And it carries, from `text.json`, what the script says when
-it finds nothing: the script has no sentence of its own.
+that file from the data. It holds the entries of the table below and nothing else of the data:
+for each, its kind, its name, at most one field of the record beside the name, and its address.
+A field goes in whole, without its marks. It also holds the notice from the data, because the
+text can quote ECMA-335 and the augments document. And it carries, from `text.json`, what the
+script says when it finds nothing: the script has no sentence of its own.
+
+| Kind | Name | The field beside it |
+|---|---|---|
+| Instruction | each form of a family, but for the family's own name | the family's name |
+| Rule | the family's name | its forms |
+| Judgment | its name | `what` |
+| Shared clauses | the group's name | `what` |
+| Finding | its identifier | `summary` |
+| Ruling | its identifier | `finding` |
+| Convention | its identifier | `statement` |
+| Section | its number, after the sign `§` | none |
+| Clause | its name | `text` |
+| Definition | its name | `defines` |
+| Declaration | its name, unless it shares the entry of a definition | none |
+| Augments | the heading | `area` |
+
+A subject and a tree of a judgment have an address and no entry of their own. A search finds
+the families of a subject, and the judgment and the clauses of a tree.
 
 ## What it checks
 

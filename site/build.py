@@ -105,11 +105,13 @@ FINDING_KINDS = {
     "silent": "silent",
     "failedLaw": "a law that does not hold",
 }
+# What a reading does, against the working choice: each code with the name of the sentence
+# that says it, which is in the text file.
 EFFECTS = {
-    "acceptsMore": "accepts something the working choice rejects",
-    "rejectsMore": "rejects something the working choice accepts",
-    "verdictOnly": "changes only the verdict of a rejection (invalid or unverifiable)",
-    "notEstablished": "has no established effect on a verdict",
+    "acceptsMore": "EFFECT_ACCEPTS_MORE",
+    "rejectsMore": "EFFECT_REJECTS_MORE",
+    "verdictOnly": "EFFECT_VERDICT_ONLY",
+    "notEstablished": "EFFECT_NOT_ESTABLISHED",
 }
 # What `couldReject` means on the page of a rule or of a judgment that cites the finding. The
 # generator's page of findings does not show the flag, and neither does a finding's page here.
@@ -398,7 +400,9 @@ TEXT_FILE = "text.json"
 TEXT = {
     "ABOUT": 1, "WHY": 1, "JUMP": 1, "NOTHING_FOUND": 1, "READING": 1, "NOTES": 12,
     "CHART_INTRO": 1, "CHART": 10, "CHECK": 1, "REPORT": 1, "DATA_NOTE": 1, "SUBJECTS_NOTE": 1,
-    "CLAUSES_NOTE": 1, "LEAN_NOTE": 1, "FINDINGS_NOTE": 1, "MISSING": 1,
+    "CLAUSES_NOTE": 1, "LEAN_NOTE": 1, "FINDINGS_NOTE": 1, "MISSING": 1, "BUILT_FROM": 1,
+    "EFFECT_ACCEPTS_MORE": 1, "EFFECT_REJECTS_MORE": 1, "EFFECT_VERDICT_ONLY": 1,
+    "EFFECT_NOT_ESTABLISHED": 1,
 }
 # The texts that are shown where no mark can be: in an attribute, and by the script.
 UNMARKED = ("JUMP", "NOTHING_FOUND")
@@ -874,7 +878,27 @@ NAV_OF = {
 # The places of the index of the rules that no subject may take.
 RULES_ANCHORS = ("groups", "judgments")
 # In plain words of the data: a quotation mark, or what may name a finding or a section.
-PROSE_TOKEN = re.compile(r"[\"“”]|(?<![\w-])F-[0-9]+(?![\w-])|§[IVX]+(?:\.[0-9]+)*(?!\w)")
+# A quotation mark is a double mark, or a single one that does not stand between two letters:
+# there it is an apostrophe.
+MARKS = "\"“”'‘’"
+MARK = r"[\"“”]|(?<!\w)['‘’]|['‘’](?!\w)"
+MARK_KINDS = {'"': "straight double", "“": "curly double", "”": "curly double",
+              "'": "straight single", "‘": "curly single", "’": "curly single"}
+PROSE_TOKEN = re.compile(MARK + r"|(?<![\w-])F-[0-9]+(?![\w-])|§[IVX]+(?:\.[0-9]+)*(?!\w)")
+
+
+def marks_pair(texts):
+    """Whether the quotations of a string can be told from the rest of it, given its plain
+    words span by span: its quotation marks are all of one kind, and they pair, each opening
+    mark closed before the next opens. A quotation inside a quotation is not followed: where the
+    marks are of two kinds, or do not pair, nothing in the string counts as outside a
+    quotation."""
+    found = [mark for text in texts for mark in re.findall(MARK, text)]
+    if len({MARK_KINDS[mark] for mark in found}) > 1:
+        return False
+    if found and found[0] in "\"'":
+        return len(found) % 2 == 0
+    return re.fullmatch("(?:[“‘][”’])*", "".join(found)) is not None
 # In a citation, as HTML: the words between quotation marks.
 QUOTED = re.compile(r"“[^”]*”|&quot;.*?&quot;")
 # What a clause rests on, as the class of its badge. The words shown are the data's.
@@ -898,9 +922,10 @@ def short(name, prefix):
     return name[len(prefix) + 1:] if name.startswith(prefix + ".") else name
 
 
-def plain(text):
-    """A string of the data without its marks: no backtick, and of a link its label."""
-    return ANY_LINK.sub(lambda m: m.group(1), text).replace("`", "")
+def plain(text, families=(), documents=()):
+    """A string without its marks, from the same spans as the renderer takes: its words, the
+    text of each code span whatever that holds, and of a link its label. No word changes."""
+    return "".join(span[1] for span in spans(text, families, documents))
 
 
 class Site:
@@ -1088,7 +1113,7 @@ class Site:
             f'<div class="wrap page{"" if side else " solo"}">\n{side}'
             f'<main id="main">\n{crumbs}{body}</main>\n</div>\n'
             '<footer class="wrap">\n'
-            f'<p>Built from commit <a href="{REPOSITORY}/commit/{self.commit}">'
+            f'<p>{self.say("BUILT_FROM")} <a href="{REPOSITORY}/commit/{self.commit}">'
             f"<code>{self.commit[:12]}</code></a>.</p>\n"
             f"<p>{' · '.join(links)}</p>\n</footer>\n</body>\n</html>\n")
 
@@ -1167,8 +1192,7 @@ class Site:
         standard or of the augments document stays as it stands. Where the marks of a string do
         not pair up, nothing in it is linked."""
         parts = spans(value, self.families)
-        plain = "".join(s[1] for s in parts if s[0] == "text")
-        if plain.count('"') % 2 or plain.count("“") != plain.count("”"):
+        if not marks_pair([s[1] for s in parts if s[0] == "text"]):
             return self.text(value)
         out, quoted = [], False
         for span in parts:
@@ -1181,8 +1205,8 @@ class Site:
             at = 0
             for m in PROSE_TOKEN.finditer(span[1]):
                 token = m.group(0)
-                if token in '"“”':
-                    quoted = token == "“" or (token == '"' and not quoted)
+                if token in MARKS:
+                    quoted = not quoted     # the marks are of one kind, and pair: `marks_pair`
                     continue
                 kind, key = ("findings", token) if token[0] == "F" else ("sections", token[1:])
                 if quoted or (kind, key) not in self.address or key == self.own:
@@ -1261,9 +1285,15 @@ class Site:
         """The verdict of a condition, in words and in a form of its own: `invalid` is filled,
         `unverifiable` is outlined with a broken line. The two never look alike."""
         if c["kind"] == "requires":
-            verdict = esc(VERDICTS[c["verdict"]])
-            return f'<span class="badge {verdict}"><b>{verdict}</b> if it fails</span>'
+            return self.verdict(c["verdict"], " if it fails")
         return f'<span class="badge plain">{self.kind_of(c)}</span>'
+
+    @staticmethod
+    def verdict(code, tail=""):
+        """A verdict in its own word and its own form: `invalid` is filled, `unverifiable` is
+        outlined with a broken line. Wherever a page shows a verdict, it is shown by this."""
+        word = esc(VERDICTS[code])
+        return f'<span class="badge {word}"><b>{word}</b>{tail}</span>'
 
     @staticmethod
     def basis(c):
@@ -1464,7 +1494,7 @@ class Site:
                 kinds = {"place" if "place" in s else "finding" for s in c["sources"]}
                 if c["kind"] == "requires" and len(kinds) == 2 and c["leftOut"] is not None:
                     return f, c
-        f = self.data["families"][0]
+        f = next(f for f in self.data["families"] if f["clauses"])  # there is one: `build`
         return f, self.clauses[f["clauses"][0]]
 
     def figures(self):
@@ -1502,8 +1532,7 @@ class Site:
         lines = "".join(f"<code>{esc(self.clauses[i]['lean'])}</code>" for i in family["clauses"][:4])
         boxes = [
             ("A rule", f'<span class="mono">{lines}</span>'),
-            ("A verdict", '<span class="badge invalid"><b>invalid</b></span> '
-                          '<span class="badge unverifiable"><b>unverifiable</b></span>'),
+            ("A verdict", self.verdict("invalid") + " " + self.verdict("unverifiable")),
             ("A source", esc(place["cite"]) if place else ""),
             ("A finding", (f"{esc(finding)}: {esc(FINDING_KINDS[self.findings[finding]['kind']])}"
                            if finding else "")),
@@ -1775,8 +1804,8 @@ class Site:
         if f["readings"]:
             body += '<ol class="readings">\n' + "".join(
                 f'<li><span class="n">{n}</span><p>{self.prose(r["reading"])}</p>\n'
-                f'<p class="effect"><span class="label">Effect</span> This reading '
-                f"{esc(EFFECTS[r['effect']])}.</p></li>\n"
+                f'<p class="effect"><span class="label">Effect</span> '
+                f"{self.say(EFFECTS[r['effect']])}</p></li>\n"
                 for n, r in enumerate(f["readings"], 1)) + "</ol>\n"
         else:
             body += "<p>None.</p>\n"
@@ -1867,7 +1896,7 @@ class Site:
             pairs = [("Defines", self.text(d["defines"])),
                      ("Written by", esc(WRITTEN_BY[d["writtenBy"]]))]
             if d["onFail"] is not None:
-                pairs.append(("Verdict if it fails", esc(VERDICTS[d["onFail"]])))
+                pairs.append(("Verdict if it fails", self.verdict(d["onFail"])))
             if d["leftOut"] is not None:
                 pairs.append(("Left out", self.text(d["leftOut"])))
             pairs.append(("Written from", bullets(self.place(p) for p in d["cites"])))
@@ -2030,14 +2059,30 @@ class Site:
     # The search file
 
     def search_items(self):
-        """What the search finds: for each record a kind, a name, some words of the data beside
-        it, and its address. The name is an identifier or a form; the words are one field of
-        the record, whole, without its marks. No other field of the data goes in."""
+        """What the search finds: [kind, name, words, address] for each entry of this table,
+        and nothing else of the data. The words are one field of the record, whole, without its
+        marks, or nothing.
+
+            Instruction     each form of a family but the family's own name     the family
+            Rule            the family's name                                   its forms
+            Judgment        its name                                            `what`
+            Shared clauses  the group's name                                    `what`
+            Finding         its identifier                                      `summary`
+            Ruling          its identifier                                      `finding`
+            Convention      its identifier                                      `statement`
+            Section         its number, after the sign                          nothing
+            Clause          its name                                            `text`
+            Definition      its name                                            `defines`
+            Declaration     its name, unless it shares a definition's entry     nothing
+            Augments        the heading                                         `area`
+
+        A subject and a tree of a judgment have an address and no entry: the families of the
+        one and the judgment and the clauses of the other are found."""
         d, items = self.data, []
 
         def put(kind, name, words, collection, key):
             page, fragment = self.address[collection, key]
-            items.append([SEARCH_KINDS.index(kind), name, plain(words),
+            items.append([SEARCH_KINDS.index(kind), name, plain(words, self.families),
                           page + ("#" + quote(fragment, safe="") if fragment else "")])
 
         for f in d["families"]:
@@ -2052,7 +2097,7 @@ class Site:
         for f in self.sorted_findings:
             put("Finding", f["id"], f["summary"], "findings", f["id"])
         for r in d["rulings"]:
-            put("Ruling", r["id"], f"{r['finding']}, {r['date']}", "rulings", r["id"])
+            put("Ruling", r["id"], r["finding"], "rulings", r["id"])
         for c in d["conventions"]:
             put("Convention", c["id"], c["statement"], "conventions", c["id"])
         for s in self.sorted_sections:
@@ -2061,12 +2106,13 @@ class Site:
             put("Clause", c["id"], c["text"], "clauses", c["id"])
         for x in d["definitions"]:
             put("Definition", x["id"], x["defines"], "definitions", x["id"])
-        defined = {x["id"] for x in d["definitions"]}
+        # A declaration that shares the entry of a definition, having its name in its file, is
+        # found as that definition. Any other has an entry of its own.
         for x in d["declarations"]:
-            if x["id"] not in defined:
+            if self.address["declarations", x["id"]] != self.address.get(("definitions", x["id"])):
                 put("Declaration", x["id"], "", "declarations", x["id"])
         for a in d["augments"]:
-            put("Augments", plain(a["heading"]), a["area"], "augments", a["line"])
+            put("Augments", plain(a["heading"], self.families), a["area"], "augments", a["line"])
         return items
 
     def search_file(self):
@@ -2676,6 +2722,9 @@ def build(options, failures, css_path):
     failures.stop_if_any()
     for where in lone_surrogates(data):
         failures.add("data", f"{where}: half of a surrogate pair, which no page can hold")
+    if not any(f["clauses"] for f in data["families"]):
+        failures.add("data", "no family of instructions has a clause, and the first page takes "
+                     "one clause apart as its example")
     check_markup(data, failures)
     text = check_text(raw_text, failures)
     check_notice_of_data(data, notice, failures)

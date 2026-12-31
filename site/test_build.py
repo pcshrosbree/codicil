@@ -126,7 +126,9 @@ def words():
     """A made-up text file: every text that the builder asks for, each with words of its own.
     The names are written out here, and are not taken from the builder."""
     names = ("ABOUT WHY JUMP NOTHING_FOUND READING CHART_INTRO CHECK REPORT DATA_NOTE "
-             "SUBJECTS_NOTE CLAUSES_NOTE LEAN_NOTE FINDINGS_NOTE MISSING").split()
+             "SUBJECTS_NOTE CLAUSES_NOTE LEAN_NOTE FINDINGS_NOTE MISSING BUILT_FROM "
+             "EFFECT_ACCEPTS_MORE EFFECT_REJECTS_MORE EFFECT_VERDICT_ONLY "
+             "EFFECT_NOT_ESTABLISHED").split()
     text = {name: f"The words of {name}." for name in names}
     text["NOTES"] = [f"Note {n}." for n in range(12)]
     text["CHART"] = [f"Part {n}." for n in range(10)]
@@ -312,6 +314,24 @@ class DataTests(Case):
         self.out = self.folder / "pair"
         self.assertEqual(self.build()[0], 0)
         self.assertIn("a \U0001F600 b", (self.out / "findings/F-001.html").read_text("utf-8"))
+
+    def test_no_clause_for_the_first_page_to_take_apart(self):
+        """Every collection empty: one named failure, and no exception."""
+        self.data = {name: [] if isinstance(value, list) else value
+                     for name, value in small().items()}
+        self.fails("data", "no family of instructions has a clause, and the first page takes one "
+                   "clause apart as its example")
+        self.data = small()
+        self.data["families"] = [family("fam")]
+        self.data["groups"][0]["clauses"] = ["grp.one", "fam.one", "fam.two"]
+        self.fails("data", "no family of instructions has a clause, and the first page takes one "
+                   "clause apart as its example")
+
+    def test_the_example_is_of_the_first_family_that_has_a_clause(self):
+        self.data["families"].insert(0, family("none"))
+        self.data["subjects"][0]["families"].insert(0, "none")
+        anatomy = self.page("index.html").split('<div class="anatomy">')[1].split("</ol>")[0]
+        self.assertIn(">fam.<b>one</b></a>", anatomy)
 
     def test_missing_field(self):
         del self.data["rulings"][0]["note"]
@@ -1264,6 +1284,56 @@ class SearchTests(Case):
                 if anchor:
                     self.assertIn(anchor, ids[page])
 
+    def test_every_entry_of_the_small_data(self):
+        """One record of every kind, each entry whole: its kind, its name, the one field
+        beside it or nothing, and its address."""
+        kinds = build.SEARCH_KINDS
+        self.assertEqual(kinds, ["Instruction", "Rule", "Judgment", "Shared clauses", "Finding",
+                                 "Ruling", "Convention", "Section", "Clause", "Definition",
+                                 "Declaration", "Augments"])
+        self.assertEqual([[kinds[k], name, words, at] for k, name, words, at in
+                          self.value()[2]["items"]], [
+            ["Instruction", "fam x", "fam", "rules/fam.html"],
+            ["Rule", "fam", "fam x", "rules/fam.html"],
+            ["Judgment", "jud", "a judgment", "judgments/jud.html"],
+            ["Shared clauses", "grp", "a group", "groups/grp.html"],
+            ["Finding", "F-001", "a question", "findings/F-001.html"],
+            ["Finding", "F-002", "a question", "findings/F-002.html"],
+            ["Ruling", "R-001", "F-001", "rulings.html#R-001"],
+            ["Convention", "C-1", "a convention", "conventions.html#C-1"],
+            ["Section", "§III.1", "", "sections/III.1.html"],
+            ["Clause", "fam.one", "a statement", "rules/fam.html#fam.one"],
+            ["Clause", "fam.two", "a statement", "rules/fam.html#fam.two"],
+            ["Clause", "grp.one", "a statement", "groups/grp.html#grp.one"],
+            ["Clause", "jud.one", "a statement", "judgments/jud.html#jud.one"],
+            ["Definition", "Codicil.A", "a thing", "definitions/Codicil.One.html#Codicil.A"],
+            ["Declaration", "Codicil.B", "", "definitions/Codicil.One.html#Codicil.B"],
+            ["Augments", "Heading", "Area", "augments.html#line-7"]])
+
+    def test_a_declaration_that_shares_the_entry_of_a_definition_has_none(self):
+        self.data["declarations"].append(declaration("Codicil.A"))
+        found = [item[1:] for item in self.value()[2]["items"] if item[1] == "Codicil.A"]
+        self.assertEqual(found, [["Codicil.A", "a thing", "definitions/Codicil.One.html#Codicil.A"]])
+
+    def test_a_declaration_named_like_a_definition_of_another_file_has_its_own(self):
+        self.data["declarations"].append(declaration("Codicil.A", file="Codicil/Two.lean"))
+        found = [item[1:] for item in self.value()[2]["items"] if item[1] == "Codicil.A"]
+        self.assertEqual(found, [["Codicil.A", "a thing", "definitions/Codicil.One.html#Codicil.A"],
+                                 ["Codicil.A", "", "definitions/Codicil.Two.html#Codicil.A"]])
+
+    def test_the_words_of_an_entry_are_those_of_the_data_without_its_marks(self):
+        """A code span keeps what it holds, link notation too; a link gives its label."""
+        self.data["findings"][0]["summary"] = "a `[x](y)` and `code`, [the rule](../rules/fam.md)"
+        self.data["augments"][0]["heading"] = "Heading `[a](b)`"
+        for c in self.data["clauses"]:
+            for s in c["sources"]:
+                if s.get("place", {}).get("kind") == "augment":
+                    s["place"].update(heading="Heading `[a](b)`",
+                                      cite="Augments, Area, “Heading `[a](b)`”, amending §III.1")
+        items = self.value()[2]["items"]
+        self.assertIn("a [x](y) and code, the rule", [item[2] for item in items])
+        self.assertIn("Heading [a](b)", [item[1] for item in items])
+
     def test_the_notice_is_the_data_s(self):
         self.assertEqual(self.value()[2]["notice"], self.data["notice"])
         self.notice = NOTICE + "\nMore.\n"
@@ -1290,7 +1360,8 @@ class SearchTests(Case):
             for n, record in enumerate(d[kind]):
                 record[field] = f"IN{kind}{n}"
         outside = [(d["findings"], ("workingChoice", "pending")), (d["clauses"], ("lean", "leftOut")),
-                   (d["families"], ("parameters",)), (d["rulings"], ("chosen", "note", "basis")),
+                   (d["families"], ("parameters",)),
+                   (d["rulings"], ("chosen", "note", "basis", "date")),
                    (d["definitions"], ("lean", "leftOut")), (d["declarations"], ("lean",)),
                    (d["augments"], ("note",))]
         for records, fields in outside:
@@ -1353,10 +1424,58 @@ class ProseTests(Case):
                 self.assertNotIn("<a ", site.prose(words))
                 self.assertEqual(site.prose(words), site.text(words))
 
+    def test_a_quotation_inside_a_quotation_stops_every_link(self):
+        """The marks are of two kinds, so the builder does not say where the quotation ends."""
+        for words in ('it says “the "inner" words and F-001” there, and F-002',
+                      'it says "the “inner” words and F-001" there, and F-002',
+                      "it says “the ‘inner’ words and §III.1” there, and F-002",
+                      "it says ‘the “inner” words and §III.1’ there, and F-002",
+                      "it says 'the \"inner\" words and F-001' there, and F-002",
+                      "“one” and 'two' and F-001"):
+            with self.subTest(words):
+                site = self.site()
+                self.assertEqual(site.prose(words), site.text(words))
+
+    def test_a_quotation_in_single_marks_is_a_quotation(self):
+        for words in ("the finding 'F-001' is named", "the finding ‘F-001’ is named",
+                      "see ‘§III.1 and F-001’ there", "see '§III.1' there"):
+            with self.subTest(words):
+                self.assertNotIn("<a ", self.site().prose(words))
+        self.assertEqual(self.site().prose("‘F-001’ is F-002, and 'F-001' is not"),
+                         self.site().text("‘F-001’ is F-002, and 'F-001' is not"))
+        self.assertEqual(self.site().prose("‘F-001’ is F-002"),
+                         '‘F-001’ is <a href="../findings/F-002.html">F-002</a>')
+        self.assertEqual(self.site().prose("‘one’ F-001 ‘two’ §III.1 ‘F-002’"),
+                         '‘one’ <a href="../findings/F-001.html">F-001</a> ‘two’ '
+                         '<a href="../sections/III.1.html">§III.1</a> ‘F-002’')
+
+    def test_an_apostrophe_is_no_quotation_mark(self):
+        for words in ("the method's flag and the clause’s name, see F-001",
+                      "it isn't “F-002” but F-001", "the rule’s 'F-002' and F-001"):
+            with self.subTest(words):
+                site = self.site()
+                shown = site.prose(words)
+                self.assertEqual(re.findall(r'<a href="([^"]*)">', shown), ["../findings/F-001.html"])
+                self.assertEqual(re.sub(r"<[^>]*>", "", shown), site.text(words))
+        # A single mark at the end of a word could close a quotation, and is taken for one: it
+        # has no partner, so nothing in the string is linked.
+        for words in ("the clauses' names, see F-001", "the clauses’ names, see F-001",
+                      "’tis F-001", "a mark ‘ alone and F-001", "closed ’ before ‘ opened, F-001"):
+            with self.subTest(words):
+                site = self.site()
+                self.assertEqual(site.prose(words), site.text(words))
+
     def test_after_a_quotation_a_link_is_made_again(self):
-        self.assertEqual(self.site().prose('"§III.1" is in §III.1 and “F-001” is F-001'),
+        self.assertEqual(self.site().prose('"§III.1" is in §III.1 and "F-001" is F-001'),
                          '&quot;§III.1&quot; is in <a href="../sections/III.1.html">§III.1</a> and '
+                         '&quot;F-001&quot; is <a href="../findings/F-001.html">F-001</a>')
+        self.assertEqual(self.site().prose("“§III.1” is in §III.1 and “F-001” is F-001"),
+                         '“§III.1” is in <a href="../sections/III.1.html">§III.1</a> and '
                          '“F-001” is <a href="../findings/F-001.html">F-001</a>')
+        # Marks of two kinds in one string, though neither is inside the other: nothing is linked.
+        site = self.site()
+        words = '"§III.1" is in §III.1 and “F-001” is F-001'
+        self.assertEqual(site.prose(words), site.text(words))
 
     def test_marks_that_do_not_pair_up_stop_every_link(self):
         for words in ('5" wide, see F-001', "an “open quotation, see F-001", "a close” and F-001"):
@@ -1419,6 +1538,27 @@ class VerdictTests(Case):
             self.assertIn(f'<li><span class="m {verdict}"></span><strong>1</strong> {verdict} if '
                           "it fails</li>", page)
 
+    def test_a_definition_shows_its_verdict_in_the_same_forms(self):
+        self.data["definitions"] += [definition("Codicil.C", onFail="unverifiable"),
+                                     definition("Codicil.D")]
+        self.data["definitions"][0]["onFail"] = "invalid"
+        page = self.page("definitions/Codicil.One.html")
+        entries = dict(re.findall(r'<section class="entry" id="([^"]*)">(.*?)</section>', page,
+                                  re.S))
+        shown = r'<dt>Verdict if it fails</dt><dd><span class="badge (\w+)"><b>(\w+)</b></span></dd>'
+        self.assertEqual(re.findall(shown, entries["Codicil.A"]), [("invalid", "invalid")])
+        self.assertEqual(re.findall(shown, entries["Codicil.C"]),
+                         [("unverifiable", "unverifiable")])
+        self.assertNotIn("Verdict if it fails", entries["Codicil.D"])
+        # No verdict is written on these pages in another form than the badge.
+        for word in ("invalid", "unverifiable"):
+            self.assertEqual(page.count(word), 2 * page.count(f'<span class="badge {word}"><b>'))
+
+    def test_the_first_page_shows_the_two_verdicts_in_the_same_forms(self):
+        page = self.page("index.html")
+        self.assertIn('<span class="badge invalid"><b>invalid</b></span> '
+                      '<span class="badge unverifiable"><b>unverifiable</b></span>', page)
+
     def test_the_stylesheet_gives_each_verdict_a_form_of_its_own(self):
         css = re.sub(r"/\*.*?\*/", "", (ROOT / "site/site.css").read_text(encoding="utf-8"),
                      flags=re.S)
@@ -1440,6 +1580,43 @@ class VerdictTests(Case):
         self.assertNotIn("background", form(".badge.unverifiable")[0])
         self.assertIn("background", form(".m.invalid")[0])
         self.assertEqual([s for s, _ in rules if ".m.unverifiable" in s], [])
+
+
+class HiddenTests(unittest.TestCase):
+    """What has the attribute `hidden` is not shown: the filters until the script shows them,
+    and the rows that a filter leaves out. The stylesheet's own rules must not undo that."""
+
+    def test_no_rule_that_sets_a_display_outweighs_the_rule_that_hides(self):
+        css = re.sub(r"/\*.*?\*/", "", (ROOT / "site/site.css").read_text(encoding="utf-8"),
+                     flags=re.S)
+        rules = [(s.strip(), b.strip()) for s, b in re.findall(r"([^{}]+)\{([^{}]*)\}", css)]
+        hiding = [(s, b) for s, b in rules if "[hidden]" in s]
+        self.assertEqual(hiding, [("[hidden][hidden][hidden]", "display: none;")])
+
+        def weight(selector):
+            """The classes, attributes and pseudo-classes of a selector."""
+            return len(re.findall(r"\.[\w-]+|\[[^\]]*\]|(?<!:):(?!:)[\w-]+", selector))
+
+        self.assertEqual(weight(hiding[0][0]), 3)
+        seen = 0
+        for selectors, body in rules:
+            if not re.search(r"(?<![\w-])display\s*:", body) or (selectors, body) == hiding[0]:
+                continue
+            for selector in (s.strip() for s in selectors.split(",")):
+                seen += 1
+                if "#" in selector:
+                    # The parts of the chart are chosen by id; none of them is ever hidden by
+                    # the attribute.
+                    self.assertRegex(selector, r"^#part-[1-5]:checked ~ \.p[1-5]$")
+                else:
+                    self.assertLess(weight(selector), 3, selector)
+        self.assertGreater(seen, 40)
+
+    def test_what_the_script_hides_and_shows_has_the_attribute(self):
+        """The script does not set a display itself: it sets and removes `hidden`."""
+        script = (ROOT / "site/site.js").read_text(encoding="utf-8")
+        self.assertNotIn("display", script)
+        self.assertIn(".hidden = ", script)
 
 
 class SideTests(Case):
@@ -1502,9 +1679,20 @@ class TextTests(Case):
         self.fails("text", message)
 
     def test_each_text_is_shown_where_it_belongs(self):
+        effects = {"acceptsMore": "EFFECT_ACCEPTS_MORE", "rejectsMore": "EFFECT_REJECTS_MORE",
+                   "verdictOnly": "EFFECT_VERDICT_ONLY", "notEstablished": "EFFECT_NOT_ESTABLISHED"}
+        self.assertEqual(build.EFFECTS, effects)
+        self.data["findings"][0]["readings"] = [{"reading": f"a reading, {code}", "effect": code}
+                                                for code in effects]
         files = self.builds("--base-url", BASE)
+        for code, name in effects.items():
+            self.assertIn(f"<p>a reading, {code}</p>\n"
+                          f'<p class="effect"><span class="label">Effect</span> The words of '
+                          f"{name}.</p>", files["findings/F-001.html"].decode("utf-8"))
         where = {"index.html": ["ABOUT", "WHY", "JUMP", "READING", "NOTES", "CHART_INTRO",
-                                "CHART", "CHECK", "REPORT", "DATA_NOTE"],
+                                "CHART", "CHECK", "REPORT", "DATA_NOTE", "BUILT_FROM"],
+                 "findings/F-001.html": list(effects.values()) + ["BUILT_FROM"],
+                 "notice.html": ["BUILT_FROM"],
                  "rules/index.html": ["SUBJECTS_NOTE"], "rules/fam.html": ["CLAUSES_NOTE", "LEAN_NOTE"],
                  "groups/grp.html": ["CLAUSES_NOTE"], "findings/index.html": ["FINDINGS_NOTE"],
                  "findings/silent.html": ["FINDINGS_NOTE"], "404.html": ["MISSING", "JUMP"],
@@ -2325,7 +2513,7 @@ class RepositoryTests(unittest.TestCase):
         index = html.unescape(self.files["index.html"].decode("utf-8"))
         search = self.files[build.SEARCH_FILE].decode("utf-8")
         for s in strings:
-            words = build.plain(s)
+            words = build.plain(s, (), build.text_documents())
             self.assertTrue(words in shown or words in search or f'placeholder="{words}"' in index,
                             s)
 

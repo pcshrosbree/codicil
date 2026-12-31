@@ -12,7 +12,8 @@
 
   // ---- The search
 
-  // The value of the search file: { none: what to say when nothing is found, kinds: [...],
+  // The value of the search file: { notice: the notice that the data carries, which the script
+  // does not use; none: what to say when nothing is found; kinds: [...];
   // items: [[kind, name, words, address], ...] }. The script has no sentence of its own.
   var found = null;
   var waiting = [];
@@ -42,7 +43,7 @@
       else { return 0; }
     }
     if (name === whole || name === "§" + whole) { total += 100; }
-    return total - item[0];     // the kinds stand in the order of their weight
+    return total;     // above 0: every word was found
   }
 
   function find(text) {
@@ -51,10 +52,12 @@
     if (!words.length) { return hits; }
     for (var i = 0; i < found.items.length; i++) {
       var s = score(found.items[i], words, whole);
-      if (s > 0) { hits.push([s, i]); }
+      if (s > 0) { hits.push([s, found.items[i][0], i]); }
     }
-    hits.sort(function (a, b) { return b[0] - a[0] || a[1] - b[1]; });
-    return hits.slice(0, 14).map(function (h) { return found.items[h[1]]; });
+    // The better match first; of two as good, the kind of the greater weight (the kinds stand
+    // in that order); then the order of the file.
+    hits.sort(function (a, b) { return b[0] - a[0] || a[1] - b[1] || a[2] - b[2]; });
+    return hits.slice(0, 14).map(function (h) { return found.items[h[2]]; });
   }
 
   function search(form, n) {
@@ -118,9 +121,13 @@
       if (e.key === "ArrowDown") { e.preventDefault(); move(1); }
       else if (e.key === "ArrowUp") { e.preventDefault(); move(-1); }
       else if (e.key === "Escape") { close(); }
-      else if (e.key === "Enter" && chosen >= 0) {
+      else if (e.key === "Enter" && !list.hidden) {
+        // With the list open, Enter goes to the result chosen, or to the first. When nothing
+        // was found it goes to the list of every identifier, without the words, as the list
+        // says. With the list closed, the form is sent as it is without the script.
+        var links = list.querySelectorAll("a");
         e.preventDefault();
-        window.location.href = list.querySelectorAll("a")[chosen].href;
+        window.location.href = links.length ? links[Math.max(chosen, 0)].href : form.action;
       }
     });
     document.addEventListener("click", function (e) { if (!form.contains(e.target)) { close(); } });
