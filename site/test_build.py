@@ -1451,7 +1451,7 @@ class ProseTests(Case):
 
     def test_an_apostrophe_is_no_quotation_mark(self):
         for words in ("the method's flag and the clause’s name, see F-001",
-                      "it isn't “F-002” but F-001", "the rule’s 'F-002' and F-001"):
+                      "it isn't “F-002” but F-001", "the rule’s ‘F-002’ and F-001"):
             with self.subTest(words):
                 site = self.site()
                 shown = site.prose(words)
@@ -1464,6 +1464,42 @@ class ProseTests(Case):
             with self.subTest(words):
                 site = self.site()
                 self.assertEqual(site.prose(words), site.text(words))
+
+    def test_curly_marks_of_two_kinds_stop_every_link(self):
+        """Side by side, each pair well formed, or one kind opened and the other closed: only
+        the rule on kinds refuses these, since each sequence of marks pairs by itself."""
+        for words in ("“one” and ‘two’ and F-001", "‘one’ F-001 “two” §III.1",
+                      "a “double opened and a single closed’ and F-001",
+                      "a ‘single opened and a double closed” and F-001"):
+            with self.subTest(words):
+                site = self.site()
+                self.assertEqual(site.prose(words), site.text(words))
+
+    def test_a_straight_single_mark_that_counts_stops_every_link(self):
+        """It may open a quotation, close one or end a possessive, and a count cannot tell
+        which: in the first string four of them are an even number, and two are possessives."""
+        for words in ("The authors' example 'see F-001' matches the editors' draft.",
+                      "the finding 'F-001' is named, and F-002",
+                      "see 'the words' there, and F-001 and §III.1",
+                      "Both authors' drafts cite F-001",
+                      "the rule’s 'F-002' and F-001"):
+            with self.subTest(words):
+                site = self.site()
+                self.assertEqual(site.prose(words), site.text(words))
+
+    def test_the_possessive_of_an_identifier_is_no_quotation(self):
+        shown = self.site().prose("F-002's reading is F-001, in §III.1’s words")
+        self.assertEqual(re.findall(r'<a href="([^"]*)">', shown), [
+            "../findings/F-002.html", "../findings/F-001.html", "../sections/III.1.html"])
+
+    def test_an_opening_single_mark_always_counts(self):
+        """Between two word characters too, where a closing mark would be an apostrophe."""
+        for words in ("1‘F-001’2 and F-002", "a‘F-001’s and §III.1"):
+            with self.subTest(words):
+                site = self.site()
+                self.assertEqual(site.prose(words), site.text(words))
+        self.assertEqual(self.site().prose("x‘F-001’ and F-002"),
+                         'x‘F-001’ and <a href="../findings/F-002.html">F-002</a>')
 
     def test_after_a_quotation_a_link_is_made_again(self):
         self.assertEqual(self.site().prose('"§III.1" is in §III.1 and "F-001" is F-001'),

@@ -38,7 +38,8 @@ from urllib.parse import quote, unquote
 # ---------------------------------------------------------------------------
 # Fixed text and constants. The builder states no fact about the project that is not in
 # the data: what stands here is titles, headings and labels. Every whole sentence of the pages
-# that is not the data's is in the text file, by a name of TEXT.
+# that is not the data's is in the text file, by a name of TEXT, but for the line on the status
+# below, and "None." and "No note." under an empty list.
 
 REPOSITORY = "https://github.com/pcshrosbree/codicil"
 TITLE = "Codicil"
@@ -878,10 +879,10 @@ NAV_OF = {
 # The places of the index of the rules that no subject may take.
 RULES_ANCHORS = ("groups", "judgments")
 # In plain words of the data: a quotation mark, or what may name a finding or a section.
-# A quotation mark is a double mark, or a single one that does not stand between two letters:
-# there it is an apostrophe.
+# A quotation mark is a double mark, an opening single mark, or another single mark that does
+# not stand between two word characters: there it is taken for an apostrophe.
 MARKS = "\"“”'‘’"
-MARK = r"[\"“”]|(?<!\w)['‘’]|['‘’](?!\w)"
+MARK = r"[\"“”‘]|(?<!\w)['’]|['’](?!\w)"
 MARK_KINDS = {'"': "straight double", "“": "curly double", "”": "curly double",
               "'": "straight single", "‘": "curly single", "’": "curly single"}
 PROSE_TOKEN = re.compile(MARK + r"|(?<![\w-])F-[0-9]+(?![\w-])|§[IVX]+(?:\.[0-9]+)*(?!\w)")
@@ -889,16 +890,30 @@ PROSE_TOKEN = re.compile(MARK + r"|(?<![\w-])F-[0-9]+(?![\w-])|§[IVX]+(?:\.[0-9
 
 def marks_pair(texts):
     """Whether the quotations of a string can be told from the rest of it, given its plain
-    words span by span: its quotation marks are all of one kind, and they pair, each opening
-    mark closed before the next opens. A quotation inside a quotation is not followed: where the
-    marks are of two kinds, or do not pair, nothing in the string counts as outside a
-    quotation."""
+    words span by span. Where they cannot, nothing in the string counts as outside a quotation,
+    and nothing in it is linked.
+
+    They can be told if the quotation marks are all of one kind and pair. Straight double marks
+    pair if their number is even. Curly marks, double or single, pair if each opening mark is
+    closed before the next opens: a quotation inside a quotation is not followed. **A straight
+    single mark that counts is never followed:** it may open a quotation, close one or end a
+    possessive (`the authors' drafts`), and no count of such marks can tell which, so a string
+    that has one links nothing.
+
+    A single mark between two word characters is taken for an apostrophe and does not count;
+    digits and the underscore are word characters, since the possessive of an identifier has
+    that form (`F-268's`). An opening curly mark is never an apostrophe, and always counts."""
     found = [mark for text in texts for mark in re.findall(MARK, text)]
-    if len({MARK_KINDS[mark] for mark in found}) > 1:
+    kinds = {MARK_KINDS[mark] for mark in found}
+    if len(kinds) > 1:
         return False
-    if found and found[0] in "\"'":
+    if kinds == {"straight double"}:
         return len(found) % 2 == 0
+    # No mark, or curly marks, which say which of them opens. A straight single mark is not one
+    # of them, so a string with such a mark ends here, and is refused.
     return re.fullmatch("(?:[“‘][”’])*", "".join(found)) is not None
+
+
 # In a citation, as HTML: the words between quotation marks.
 QUOTED = re.compile(r"“[^”]*”|&quot;.*?&quot;")
 # What a clause rests on, as the class of its badge. The words shown are the data's.
