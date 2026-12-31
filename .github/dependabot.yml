@@ -4,10 +4,12 @@ updates:
     directory: /
     schedule:
       interval: monthly
-    # A new release waits a week before it is proposed. Security updates do not wait.
+    # A version update is proposed only once the release is at least a week old. Security
+    # updates do not wait.
     cooldown:
       default-days: 7
     # Minor and patch updates come as one pull request, a major update as its own.
     groups:
       actions-minor-and-patch:
+        patterns: ["*"]
         update-types: [minor, patch]

@@ -81,7 +81,8 @@ python3 site/build.py --data docs/generated/codicil.json --assets assets \
 
 All of them must succeed, and `docs/generated/` and `RULINGS.md` must be up to date:
 `scripts/audit.sh` and `scripts/docs.sh` write them. The last command builds the
-documentation site; it needs the folder `_site/` to be missing or empty.
+documentation site; it needs the folder `_site/` to be missing or empty. You need Python
+3.10 or later and a git checkout, not a downloaded archive.
 
 The library may not use `sorry` (Lean's placeholder for a missing proof), new axioms,
 or the other constructs listed in [`ALLOWED.md`](ALLOWED.md). It imports only Lean's
