@@ -45,7 +45,7 @@
  "DATA_NOTE": "[codicil.json](codicil.json) is the data from which these pages are made.",
  "SUBJECTS_NOTE": "The families are grouped by subject. The project chose the grouping so that a rule can be found; it says nothing about how the standard is read.",
  "CLAUSES_NOTE": "The clauses stand in the order in which the rule states them. A clause is checked only when every clause that it needs holds, so they are shown in stages.",
- "LEAN_NOTE": "Each line of Lean that states a clause of this page links to that clause.",
+ "LEAN_NOTE": "A line of Lean outside a comment links to a clause of this page where it states that clause and no other, and stands once in the text.",
  "FINDINGS_NOTE": "A finding is a place where the sources are silent, ambiguous or in conflict. It has a working choice: the reading the rules use until the question is ruled on. It also gives every other reading the sources allow, each with its effect. A finding is also recorded when the definitions do not satisfy a law that was expected of them.",
  "MISSING": "Nothing stands at this address. Search for an instruction, a clause, a finding, a section or a definition by its name, or begin at one of these pages.",
  "BUILT_FROM": "Built from commit",

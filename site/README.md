@@ -10,8 +10,8 @@ Nothing in it is part of the specification library or of its proofs.
 - `site.css`: the one stylesheet, written by hand.
 - `site.js`: the one script, written by hand. You can read every page and follow its links
   without it.
-- `text.json`: every full sentence on the pages that does not come from the data. See "The
-  text of the pages".
+- `text.json`: the full sentences on the pages that do not come from the data, but for one
+  that the builder holds. See "The text of the pages".
 - `test_build.py`: the builder's tests.
 - `fixed-pages.txt`: the addresses of pages that do not correspond to records, such as the
   indexes. A test compares this list with the built site, so that a change to the builder
@@ -28,8 +28,9 @@ python3 -m unittest discover -s site
 
 Open `_site/index.html` to read the result. With `--base-url URL`, the builder adds the tags
 that give each page's address, and the preview image that one of them names. It also writes
-`sitemap.xml`, which lists every page's address, and `404.html`, which the host shows at an
-address the site does not have. The rest of each page is the same with or without the option.
+`404.html`, which the host shows at an address the site does not have, and `sitemap.xml`, which
+lists the address of every other page. The rest of each page is the same with or without the
+option.
 
 `404.html` is served at the missing address, whatever its depth, so it cannot name the site's
 files relative to itself as the other pages do. It has one `base` element with the site's
@@ -53,23 +54,28 @@ exist.
 
 ## The text of the pages
 
-The builder holds titles, headings and labels. `text.json` gives a name to every full sentence
-on the pages that does not come from the data: for example, what the first page says of the
-project, how a rule is read, and the notes above a list. The build fails if a name is missing,
-or if the file has a name that the pages never use.
+The builder holds titles, headings and labels, and one sentence: the line on the project's
+status at the top of every page. Under an empty list it writes "None." or "No note."
+`text.json` gives a name to every other full sentence on the pages that does not come from the
+data: for example, what the first page says of the project, how a rule is read, and the notes
+above a list. The build fails if a name is missing, or if the file has a name that the pages
+never use.
 
 The file is in this folder because the builder needs it here, but its words are not the
 builder's. A change to `text.json` is a change to what the project says of itself. It is made
 or approved by the lead and reviewed by the advisor before it is published, as the project's
 other documents are ([`docs/process.md`](../docs/process.md), section 4). A review of the code
-alone is not enough. A test checks that any text that `text.json` repeats from `README.md`
-matches it word for word.
+alone is not enough. Two of its texts repeat the repository's `README.md`: what the project is,
+and why it exists. A test checks that each stands in the README word for word.
 
 Each entry is a string or, where the pages show several strings, a list. For a note or a part
 of the chart there are two strings in order: the words set in bold, and then the rest. Strings
 follow the same conventions as in the data: paired backticks mark code. The only other markup
 is a link, in the form `[label](address)`, to the data file or to a document that the first
-page lists, with a heading of the document after a `#` if one is wanted.
+page lists, with a heading of the document after a `#` if one is wanted. The document is a
+file: the folder `docs/differences/`, which the first page also lists, cannot be linked. Two
+texts take no markup, because they are shown where none can be: the words in the search box,
+and what the script says when it finds nothing.
 
 ## The script and the search file
 
@@ -124,7 +130,8 @@ things, that:
   line break, the backticks pair up, and every link is a link to a rule;
 - `text.json` has each text that the pages show, once, and no other; each is a string or a list
   of the right number of strings, none blank and none with a line break; its backticks pair up,
-  and its only links are to the data file or to a document that the first page lists;
+  and its only links are to the data file or to a file among the documents that the first page
+  lists; the two texts that are shown where no markup can be have none;
 - every family of instructions appears in exactly one subject, and only once in it (the index
   of the rules is made from the subjects);
 - the notice that the data file carries is the file `NOTICE.md`, character for character;
