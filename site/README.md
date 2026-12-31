@@ -53,8 +53,11 @@ things, that:
 - the tags of each page close in order;
 - no two records have the same address, with one exception: a definition and a declaration of
   the same name in the same file share an entry;
-- in every string of the data but the Lean text there is no line break, the backticks pair up,
-  and the only links are links to a rule;
+- in each string of the data (except the Lean text and the text of the notice) there is no
+  line break, the backticks pair up, and every link is a link to a rule;
+- every family of instructions appears in exactly one subject, and only once in it (the index
+  of the rules is made from the subjects);
+- the notice that the data file carries is the file `NOTICE.md`, character for character;
 - each brand file that is copied has the size and the SHA-256 that the manifest gives;
 - each colour in the stylesheet is one of the site's five permitted brand colours, or one of
   them at an opacity, or a `color-mix()` of two of them;

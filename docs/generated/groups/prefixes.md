@@ -2,7 +2,7 @@
 
 > Generated from the Lean source by `scripts/docs.sh`. Do not edit.
 
-The lines that the list of prefixes on an instruction adds to its rule.
+The lines that the list of prefixes on an instruction adds to its rule. The page of [callvirt](../rules/callvirt.md) explains the columns of the table and what a finding and a working choice are.
 
 | Clause | Line | Kind | Needs | Statement | Sources | Rests on | Lean |
 |---|---|---|---|---|---|---|---|

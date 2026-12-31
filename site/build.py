@@ -112,6 +112,9 @@ EFFECTS = {
 # generator's page of findings does not show the flag, and neither does a finding's page here.
 ACCEPTANCE_RESTS = "an acceptance rests on it"
 WOULD_REJECT = "a reading of it would reject more"
+# What the index of the rules says of the subjects that it groups the families under.
+SUBJECTS_NOTE = ("The families are grouped by subject, so that a rule can be found. The grouping is "
+                 "the project’s own, and is no reading of the standard.")
 VERDICTS = {"invalid": "invalid", "unverifiable": "unverifiable"}
 LINES = {"test": "test", "bind": "bind", "note": "note", "done": "done"}
 
@@ -227,7 +230,16 @@ SCHEMA = {
         "line": int, "area": str, "heading": str, "amends": [str], "note": str,
         "misprints": [{"printed": str, "section": str, "finding": Opt(str)}],
     }],
+    "subjects": [{"id": str, "title": str, "families": [str]}],
+    "notice": {"file": str, "text": str},
 }
+
+# The top-level values that are lists of records. `notice` is the one that is not: an object.
+COLLECTIONS = [name for name, spec in SCHEMA.items() if isinstance(spec, list)]
+# The file that the data's notice names, and the one string besides the Lean text that is not
+# checked as a string of the data: it is the text of that file, with its lines and its marks.
+NOTICE_FILE = "NOTICE.md"
+VERBATIM = ("notice", "text")
 
 
 def check_shape(value, spec, where, failures):
@@ -316,10 +328,12 @@ def spans(text, families):
 
 
 def strings(value, where=""):
-    """Every string of the data that is not in a `lean` field, with its place."""
+    """Every string of the data that is not in a `lean` field, with its place. The text of the
+    notice, the field `text` of the top-level `notice`, is left out as well, and no other field
+    of that name is."""
     if isinstance(value, dict):
         for key, item in value.items():
-            if key != "lean":
+            if key != "lean" and (where, key) != VERBATIM:
                 yield from strings(item, f"{where}.{key}" if where else key)
     elif isinstance(value, list):
         for i, item in enumerate(value):
@@ -438,6 +452,9 @@ def references(data):
             yield "sections.notes.by", s["id"], CITERS, n["by"]
         for x in s["augments"]:
             yield "sections.augments", s["id"], ("augments",), x
+    for s in data["subjects"]:
+        for x in s["families"]:
+            yield "subjects.families", s["id"], ("families",), x
     for a in data["augments"]:
         for x in a["amends"]:
             yield "augments.amends", a["line"], ("sections",), x
@@ -453,7 +470,7 @@ def references(data):
 
 
 def known_names(data):
-    names = {k: {r["id"] for r in data[k]} for k in data if k != "augments"}
+    names = {k: {r["id"] for r in data[k]} for k in COLLECTIONS if k != "augments"}
     names["augments"] = {a["line"] for a in data["augments"]}
     names["headings"] = {(a["area"], a["heading"]) for a in data["augments"]}
     return names
@@ -480,7 +497,34 @@ def check_references(data, failures):
         if p["cite"] != cite_of(p):
             failures.add("data", f"{field} of {record}: the citation {p['cite']!r} does not "
                          "agree with its fields")
+    check_subjects(data, failures)
     return outside
+
+
+def check_subjects(data, failures):
+    """Every family is in exactly one subject, once: the index of the rules is made from the
+    subjects, and a family that is in none would be on no index."""
+    subject = {}
+    for s in data["subjects"]:
+        for x in s["families"]:
+            if x in subject:
+                failures.add("reference", f"subjects.families of {s['id']}: the family {x!r} "
+                             + ("stands twice" if subject[x] == s["id"]
+                                else f"is in the subject {subject[x]} too"))
+            subject.setdefault(x, s["id"])
+    for f in data["families"]:
+        if f["id"] not in subject:
+            failures.add("reference", f"subjects: the family {f['id']!r} is in no subject")
+
+
+def check_notice_of_data(data, notice, failures):
+    """The notice that travels in the data file is the notice file, character for character."""
+    if data["notice"]["file"] != NOTICE_FILE:
+        failures.add("notice", f"the data file names its notice {data['notice']['file']!r}, "
+                     f"not {NOTICE_FILE!r}")
+    if data["notice"]["text"] != notice:
+        failures.add("notice", "the notice in the data file is not the text of the notice file, "
+                     "character for character")
 
 
 def cite_of(p):
@@ -555,6 +599,9 @@ def assign_addresses(data, failures):
         page(f"findings/{kind}.html", f"the list of findings of the kind {kind}")
     for f in data["families"]:
         own_page("families", f["id"], "rules")
+    # A subject has no page of its own: it is a heading of the index of the rules.
+    for s in data["subjects"]:
+        entry("subjects", s["id"], "rules/index.html", s["id"])
     for g in data["groups"]:
         own_page("groups", g["id"], "groups")
     for j in data["judgments"]:
@@ -912,12 +959,18 @@ class Site:
     # Rules, groups and judgments
 
     def rules(self):
-        body = "<h1>Families of instructions</h1>\n"
-        body += table("Families of instructions",
-                      ["Family", "Forms", "Described in", "Clauses", "Open points", "Written by"], [
-                          (self.ref("families", f["id"]), ", ".join(map(code, f["forms"])),
-                           self.place(f["describedIn"]), len(f["clauses"]), len(f["openPoints"]),
-                           esc(WRITTEN_BY[f["writtenBy"]])) for f in self.data["families"]])
+        """The families under their subjects, in the order of the subjects and, within each, of
+        its list: the data gives both."""
+        family = {f["id"]: f for f in self.data["families"]}
+        body = f"<h1>Families of instructions</h1>\n<p>{SUBJECTS_NOTE}</p>\n"
+        for s in self.data["subjects"]:
+            label = f"Families of instructions: {s['title']}"
+            body += f'<h2 id="{esc(s["id"])}">{self.text(s["title"])}</h2>\n'
+            body += table(label, ["Family", "Forms", "Described in", "Clauses", "Open points",
+                                  "Written by"], [
+                (self.ref("families", f["id"]), ", ".join(map(code, f["forms"])),
+                 self.place(f["describedIn"]), len(f["clauses"]), len(f["openPoints"]),
+                 esc(WRITTEN_BY[f["writtenBy"]])) for f in map(family.get, s["families"])])
         self.add(self.page, "Rules", body)
 
     @staticmethod
@@ -1799,6 +1852,7 @@ def build(options, failures, css_path):
     check_shape(data, SCHEMA, "", failures)
     failures.stop_if_any()
     check_markup(data, failures)
+    check_notice_of_data(data, notice, failures)
     outside = check_references(data, failures)
     address = assign_addresses(data, failures)
     wanted = ASSETS + ([PREVIEW] if options.base_url else [])

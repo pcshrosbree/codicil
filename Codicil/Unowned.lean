@@ -36,9 +36,10 @@ def FindingId.info : FindingId → Finding
       workingChoice := "Read both citations as §III.1.8.1.2.3."
       alternatives :=
         [ { reading := "Read as printed: the merge uses what §III.1.8.1.2.2 defines. That \
-              subclause defines no compatibility function. It says only that a \
-              controlled-mutability managed pointer can be merged with a managed pointer of \
-              the same type. Rules 1 and 2 of the merge would then have no defined meaning. \
+              subclause defines no compatibility function. On merging it says only: “At \
+              control flow points, a controlled-mutability managed pointer can be merged \
+              with a managed pointer of the same type to yield a controlled-mutability \
+              managed pointer.” Rules 1 and 2 of the merge would then have no defined meaning. \
               The merges the text defines would be that one and rule 3, which merges two \
               object types to their closest common supertype."
             effect := .rejectsMore } ] }

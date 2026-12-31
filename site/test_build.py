@@ -114,6 +114,8 @@ def small():
         "augments": [{"line": 7, "area": "Area", "heading": "Heading", "amends": ["III.1"],
                       "note": "", "misprints": [
                           {"printed": "III.l", "section": "III.1", "finding": "F-001"}]}],
+        "subjects": [{"id": "sub", "title": "A subject", "families": ["fam"]}],
+        "notice": {"file": "NOTICE.md", "text": NOTICE},
     }
 
 
@@ -167,6 +169,7 @@ class Case(unittest.TestCase):
         self.out = self.folder / "out"
         self.data = small()
         self.notice = NOTICE
+        self.same_notice = True     # the data's notice is given the text of the notice file
         self.css = CSS
         self.raw = None
         self.assets = {name: f"made-up bytes of {name}".encode()
@@ -183,6 +186,8 @@ class Case(unittest.TestCase):
         rows = [["path", "bytes", "sha256", "pixels"], *self.manifest.values()]
         (self.folder / "assets/MANIFEST.tsv").write_text(
             "".join("\t".join(r) + "\n" for r in rows), encoding="utf-8")
+        if self.raw is None and self.same_notice:
+            self.data["notice"]["text"] = self.notice
         raw = self.raw if self.raw is not None else json.dumps(self.data, ensure_ascii=False)
         (self.folder / "data.json").write_text(raw, encoding="utf-8")
         (self.folder / "notice.md").write_text(self.notice, encoding="utf-8")
@@ -288,6 +293,11 @@ class DataTests(Case):
         self.data["families"][0]["rule"] = "x"
         self.fails("data", "families[0].rule: expected an object")
 
+    def test_the_notice_is_an_object_and_no_list(self):
+        self.same_notice = False
+        self.data["notice"] = [self.data["notice"]]
+        self.fails("data", "notice: expected an object")
+
     def test_unknown_code(self):
         self.data["findings"][0]["readings"][0]["effect"] = "other"
         self.fails("data",
@@ -384,6 +394,69 @@ class ReferenceTests(Case):
         self.data["definitions"][0]["others"] = ["Other.thing"]
         self.fails("reference",
                    "definitions.others of Codicil.A: 'Other.thing' names nothing in the data")
+
+
+def family(name):
+    """A family with no clause, beside the one of the small data."""
+    return {**copy.deepcopy(small()["families"][0]), "id": name, "clauses": [], "findings": []}
+
+
+class SubjectTests(Case):
+    """The subjects that the index of the rules groups the families under."""
+
+    def test_subject_that_names_no_family(self):
+        self.data["subjects"][0]["families"] = ["fam", "other"]
+        self.fails("reference", "subjects.families of sub: 'other' names nothing in the data")
+
+    def test_family_in_no_subject(self):
+        self.data["families"].append(family("left"))
+        self.fails("reference", "subjects: the family 'left' is in no subject")
+
+    def test_family_twice_in_one_subject(self):
+        self.data["subjects"][0]["families"] = ["fam", "fam"]
+        self.fails("reference", "subjects.families of sub: the family 'fam' stands twice")
+
+    def test_family_in_two_subjects(self):
+        self.data["subjects"].append({"id": "two", "title": "Another", "families": ["fam"]})
+        self.fails("reference",
+                   "subjects.families of two: the family 'fam' is in the subject sub too")
+
+    def test_two_subjects_with_one_identifier(self):
+        self.data["subjects"].append({"id": "sub", "title": "Another", "families": []})
+        self.fails("address", "subjects sub: two records have this identifier")
+
+    def test_subject_that_is_no_anchor(self):
+        for name in ("a b", "", "a\u00a0b"):
+            with self.subTest(name):
+                self.data["subjects"][0]["id"] = name
+                self.fails("address", f"subjects {name}: the identifier cannot be an anchor")
+
+    def test_title_is_checked_as_a_string_of_the_data(self):
+        self.data["subjects"][0]["title"] = "see [this](page.md)"
+        self.fails("markup", "subjects[sub].title: unknown link [this](page.md)")
+
+    def test_the_index_of_the_rules_follows_the_subjects(self):
+        """The headings are the subjects, in their order, each at its address; under each stand
+        its families, in the order of its list and not of the list of families."""
+        self.data["families"] += [family("a"), family("b"), family("c")]
+        self.data["subjects"] = [
+            {"id": "second", "title": "Two `x`", "families": ["c", "fam"]},
+            {"id": "first", "title": "One", "families": ["b", "a"]}]
+        text = self.page("rules/index.html")
+        page = Page(text)
+        self.assertEqual([i for tag, i in page.places if tag == "h2"], ["second", "first"])
+        self.assertIn('<h2 id="second">Two <code>x</code></h2>', text)
+        pages = [f"{name}.html" for name in ("c", "fam", "b", "a")]
+        self.assertEqual([address for address, _ in page.anchors if address in pages], pages)
+        first = text.index('<h2 id="first">')
+        self.assertLess(text.index('href="fam.html"'), first)
+        self.assertLess(first, text.index('href="b.html"'))
+        self.assertIn(f"<p>{build.SUBJECTS_NOTE}</p>", text)
+
+    def test_a_subject_without_a_family_is_shown_as_empty(self):
+        self.data["subjects"].append({"id": "none", "title": "Nothing yet", "families": []})
+        self.assertIn('<h2 id="none">Nothing yet</h2>\n<p>None.</p>',
+                      self.page("rules/index.html"))
 
 
 class AddressTests(Case):
@@ -532,6 +605,22 @@ class MarkupTests(Case):
     def test_line_break(self):
         self.data["findings"][0]["summary"] = "one\ntwo"
         self.fails("markup", "findings[F-001].summary: line break outside a lean field")
+
+    def test_only_the_text_of_the_notice_and_the_lean_text_are_not_checked(self):
+        """Of the strings, `strings` leaves out the `text` of the top-level `notice` and every
+        `lean`. A field named `text` or `notice` anywhere else is checked like any other."""
+        data = {"notice": {"file": "a", "text": "b\nc"}, "text": "d",
+                "families": [{"id": "f", "text": "e", "lean": "g\nh",
+                              "notice": {"text": "i", "file": "j"}}]}
+        self.assertEqual(sorted(build.strings(data)), [
+            ("families[f].id", "f"), ("families[f].notice.file", "j"),
+            ("families[f].notice.text", "i"), ("families[f].text", "e"),
+            ("notice.file", "a"), ("text", "d")])
+
+    def test_the_notice_of_the_small_data_would_fail_the_check_of_strings(self):
+        """So that the exemption is what lets it build: its text has what the check refuses."""
+        with self.assertRaises(build.MarkupError):
+            build.spans(self.data["notice"]["text"], {"fam"})
 
     def test_escaping(self):
         self.assertEqual(self.summary('a < b & "c" > d'), "a &lt; b &amp; &quot;c&quot; &gt; d")
@@ -747,6 +836,28 @@ class NoticeTests(Case):
         self.fails("notice",
                    "block quote 3, beginning 'A quotation with a *mark* in it.': notice.html does"
                    " not have the block quotes of the notice file, in order and word for word")
+
+    def test_notice_of_the_data_file_that_is_not_the_notice_file(self):
+        """One character more, one fewer, another line ending, another letter, or nothing."""
+        self.same_notice = False
+        for text in (NOTICE + "\n", NOTICE[:-1], NOTICE.replace("\n", "\r\n"),
+                     NOTICE.replace("First", "first"), " " + NOTICE, ""):
+            with self.subTest(text[:12] + "…" + text[-6:]):
+                self.data["notice"]["text"] = text
+                self.fails("notice", "the notice in the data file is not the text of the notice "
+                           "file, character for character")
+
+    def test_notice_file_that_changes_and_the_data_file_does_not(self):
+        self.same_notice = False
+        self.notice = NOTICE + "\nOne more paragraph.\n"
+        self.fails("notice", "the notice in the data file is not the text of the notice file, "
+                   "character for character")
+
+    def test_notice_of_the_data_file_that_names_another_file(self):
+        for name in ("notice.md", "docs/NOTICE.md", ""):
+            with self.subTest(name):
+                self.data["notice"]["file"] = name
+                self.fails("notice", f"the data file names its notice {name!r}, not 'NOTICE.md'")
 
     def quotes(self, page, notice="> One two.\n\n> Three.\n"):
         failures = build.Failures()
@@ -1430,6 +1541,21 @@ class RepositoryTests(unittest.TestCase):
             else:
                 heading = re.search("<h1>(.*?)</h1>", self.files[page].decode()).group(1)
                 self.assertTrue(re.sub("<[^>]*>", "", heading).endswith(label), address)
+
+    def test_the_index_of_the_rules_has_every_subject_and_every_family_once(self):
+        d = self.data
+        page = Page(self.files["rules/index.html"].decode())
+        self.assertEqual([i for tag, i in page.places if tag == "h2"],
+                         [s["id"] for s in d["subjects"]])
+        pages = {f"{f['id']}.html" for f in d["families"]}
+        self.assertEqual([address for address, _ in page.anchors if address in pages],
+                         [f"{name}.html" for s in d["subjects"] for name in s["families"]])
+        self.assertEqual(sorted(name for s in d["subjects"] for name in s["families"]),
+                         sorted(f["id"] for f in d["families"]))
+
+    def test_the_notice_of_the_data_file_is_the_notice_file(self):
+        self.assertEqual(self.data["notice"], {
+            "file": "NOTICE.md", "text": (ROOT / "NOTICE.md").read_bytes().decode("utf-8")})
 
     def test_a_group_shows_all_its_clauses(self):
         for g in self.data["groups"]:

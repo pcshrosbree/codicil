@@ -765,8 +765,9 @@ def FindingId.info : FindingId → Finding
         (finding F-324) does not remove the question: the types of those counterexamples are all \
         object references, which have one kind. Both authors raised this and answered alike."
       workingChoice := "A method is accepted only if following it succeeds in every order in which its \
-        arrivals can be taken. The algorithm sets a minimum that every implementation accepts, \
-        whichever order it follows."
+        arrivals can be taken. The text names no order, and says that the algorithm “creates a \
+        minimum level for all compliant implementations of the CLI”; a method that is accepted \
+        in every order is within that minimum whichever order is followed."
       alternatives :=
         [ { reading := "A method is accepted if following it succeeds in some order."
             effect := .acceptsMore }

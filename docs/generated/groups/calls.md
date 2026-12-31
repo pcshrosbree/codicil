@@ -2,7 +2,7 @@
 
 > Generated from the Lean source by `scripts/docs.sh`. Do not edit.
 
-A clause is one named condition or step of a rule. These are the clauses shared by the rules for calls, shown as the rule for callvirt states them, since it uses all of them. The page of any family, such as [callvirt](../rules/callvirt.md), explains the columns of the table and what a finding and a working choice are.
+A clause is one named condition or step of a rule. These are the clauses shared by the rules for calls, shown as the rule for callvirt states them, since it uses all of them. The page of [callvirt](../rules/callvirt.md) explains the columns of the table and what a finding and a working choice are.
 
 | Clause | Line | Kind | Needs | Statement | Sources | Rests on | Lean |
 |---|---|---|---|---|---|---|---|

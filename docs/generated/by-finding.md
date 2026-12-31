@@ -3143,7 +3143,7 @@ The merge rules, and the introduction to the verification type system, cite §II
 
 **Other readings.**
 
-- Read as printed: the merge uses what §III.1.8.1.2.2 defines. That subclause defines no compatibility function. It says only that a controlled-mutability managed pointer can be merged with a managed pointer of the same type. Rules 1 and 2 of the merge would then have no defined meaning. The merges the text defines would be that one and rule 3, which merges two object types to their closest common supertype. *Effect: it rejects something the working choice accepts.*
+- Read as printed: the merge uses what §III.1.8.1.2.2 defines. That subclause defines no compatibility function. On merging it says only: “At control flow points, a controlled-mutability managed pointer can be merged with a managed pointer of the same type to yield a controlled-mutability managed pointer.” Rules 1 and 2 of the merge would then have no defined meaning. The merges the text defines would be that one and rule 3, which merges two object types to their closest common supertype. *Effect: it rejects something the working choice accepts.*
 
 **Ruling.** None yet.
 
@@ -4588,7 +4588,7 @@ Control arrives again at an instruction that has been checked, and the merge rep
 
 In which order are the paths followed, and does the order matter? The text names none. It would not matter if the merge gave one result for every order in which three states arrive. That law fails, by rules 3 and 4 of the merge. The order can decide whether the merge succeeds (`Codicil.Method.Orders.order_decides_success`), and, where two orders both succeed, which state is stored (`Codicil.Method.Orders.order_decides_result`), and so whether a later use of it is accepted. For class types, under the conditions of `Codicil.Method.classes_orders_agree`, exchanging the last two of three arrivals decides less: if the merges succeed in one order they succeed in the other, and each slot of either result is verifier-assignable-to the same slot of the other. The other orders of three arrivals are not treated. That the kinds of two slots that meet must be the same (finding F-324) does not remove the question: the types of those counterexamples are all object references, which have one kind. Both authors raised this and answered alike.
 
-**Working choice.** A method is accepted only if following it succeeds in every order in which its arrivals can be taken. The algorithm sets a minimum that every implementation accepts, whichever order it follows.
+**Working choice.** A method is accepted only if following it succeeds in every order in which its arrivals can be taken. The text names no order, and says that the algorithm “creates a minimum level for all compliant implementations of the CLI”; a method that is accepted in every order is within that minimum whichever order is followed.
 
 **Other readings.**
 

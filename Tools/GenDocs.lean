@@ -13,7 +13,8 @@ Run with `scripts/docs.sh`. It works in two steps, kept apart.
    method, every clause with its kind, its sources and its Lean line, the findings with their readings, the
    rulings, the conventions, the shared definitions, every definition the rules
    use, the headings of the augments document, and the sections of the standard
-   that are cited.
+   that are cited. It also holds a grouping of the families by subject, for an
+   index, and the text of `NOTICE.md`, so that the notice goes wherever the file goes.
 2. **Pages.** The file is read back, and every Markdown page under
    `docs/generated/`, and `RULINGS.md` at the root of the repository, is rendered
    from it and from nothing else.
@@ -43,6 +44,56 @@ def sectionId (p : Partition) (sect : List Nat) : String :=
   p.numeral ++ String.join (sect.map fun n => "." ++ toString n)
 
 def strs (xs : List String) : Json := Json.arr (xs.map Json.str).toArray
+
+/-- The families in groups by subject, for an index: an identifier, a title, and the
+families in the order in which an index lists them. This is an aid for finding a rule. It
+is the project's own grouping and no reading of the standard: no rule, clause or verdict
+depends on it. Which families go together, and their order inside each group, are as in
+`Follower.all` in `Codicil/Slice.lean`; the order of the groups is the README's. `collect`
+fails unless every family stands in exactly one entry. -/
+def subjects : List (String × String × List String) :=
+  [ ("loads-stores", "Loads and stores",
+      [ "ldarg", "ldarga", "starg", "ldloc", "ldloca", "stloc", "ldc.i4", "ldc.i8", "ldnull"
+      , "ldstr", "dup", "pop", "nop" ])
+  , ("numeric", "Numeric instructions",
+      [ "add", "sub", "mul", "and", "or", "xor", "shl", "ceq", "conv" ])
+  , ("objects", "Objects, fields, arrays and addresses",
+      [ "box", "initobj", "isinst", "ldflda", "ldsfld", "stfld", "ldobj", "ldind", "stind"
+      , "newarr", "newobj", "stelem", "ldtoken" ])
+  , ("branches", "Branches and other transfers of control",
+      [ "br", "brfalse", "brtrue", "beq", "bge", "bge.un", "bgt", "bgt.un", "ble", "ble.un"
+      , "blt", "blt.un", "bne.un", "switch", "ret", "leave", "throw", "rethrow", "endfilter"
+      , "endfinally" ])
+  , ("calls", "Calls", [ "call", "callvirt" ]) ]
+
+/-- What is wrong with a grouping by subject, given the names of all the families: a family
+in no entry, a family in more than one place, a name that is no family, an identifier that
+two entries share. Empty when every family stands in exactly one entry, once. -/
+def subjectFaults (subjects : List (String × String × List String)) (families : List String) :
+    List String :=
+  let listed := subjects.flatMap fun (_, _, fs) => fs
+  let ids := subjects.map fun (id, _, _) => id
+  (families.filter fun f => !listed.contains f).map (fun f => s!"the family {f} is in no subject")
+  ++ (listed.eraseDups.filter fun f => listed.count f > 1).map
+      (fun f => s!"the family {f} is listed more than once")
+  ++ (listed.eraseDups.filter fun f => !families.contains f).map
+      (fun f => s!"{f} is listed and is no family")
+  ++ (ids.eraseDups.filter fun i => ids.count i > 1).map
+      (fun i => s!"two subjects have the identifier {i}")
+
+-- `subjectFaults` on tables that are wrong, one fault each, and on one that is right. These
+-- fail when this file is elaborated if the check stops finding the fault.
+#guard subjectFaults [("a", "A", ["x"])] ["x", "y"] == ["the family y is in no subject"]
+#guard subjectFaults [("a", "A", ["x", "x"])] ["x"] == ["the family x is listed more than once"]
+#guard subjectFaults [("a", "A", ["x"]), ("b", "B", ["x"])] ["x"]
+  == ["the family x is listed more than once"]
+#guard subjectFaults [("a", "A", ["x", "z"])] ["x"] == ["z is listed and is no family"]
+#guard subjectFaults [("a", "A", ["x"]), ("a", "B", ["y"])] ["x", "y"]
+  == ["two subjects have the identifier a"]
+#guard subjectFaults [("a", "A", ["x"]), ("b", "B", ["y"])] ["x", "y"] == []
+
+/-- The file whose text the data file carries as its notice. -/
+def noticeFile : System.FilePath := "NOTICE.md"
 
 def placeJson : Place → Json
   | .standard p sect para =>
@@ -425,8 +476,7 @@ def collect : CommandElabM Json := do
     Json.mkObj [("id", "calls"),
       ("what", "A clause is one named condition or step of a rule. These are the clauses \
         shared by the rules for calls, shown as the rule for callvirt states them, since it \
-        uses all of them. The page of any family, such as [callvirt](../rules/callvirt.md), \
-        explains the columns of the table and what a finding and a working choice are."),
+        uses all of them."),
       ("clauses", strs (callsClauses.map clauseId))] ]
   let findings := (Findings.all (F := FindingId)).map fun x =>
     let fi := Findings.info x
@@ -503,8 +553,18 @@ def collect : CommandElabM Json := do
       [ ("id", sectionId p sect), ("citedBy", strs (users.map (·.name)))
       , ("augments", Json.arr (touching.map fun a => toJson a.line).toArray)
       , ("notes", Json.arr notes.toArray) ]
+  -- The index by subject: every family in exactly one entry.
+  let faults := subjectFaults subjects (families.map (·.name))
+  unless faults.isEmpty do
+    throwError "the grouping of the families by subject is wrong: {faults}"
+  let subjectsJ := subjects.map fun (id, title, fs) =>
+    Json.mkObj [("id", id), ("title", title), ("families", strs fs)]
+  -- The notice travels with the file: the text of NOTICE.md as it stands, unchanged.
+  let notice ← IO.FS.readFile noticeFile
   return Json.mkObj
-    [ ("families", Json.arr fams), ("groups", Json.arr groups), ("judgments", Json.arr judgments)
+    [ ("notice", Json.mkObj [("file", noticeFile.toString), ("text", notice)])
+    , ("subjects", Json.arr subjectsJ.toArray)
+    , ("families", Json.arr fams), ("groups", Json.arr groups), ("judgments", Json.arr judgments)
     , ("clauses", Json.arr clauses)
     , ("findings", Json.arr findings.toArray), ("rulings", Json.arr rulingsJ.toArray)
     , ("conventions", Json.arr conventions.toArray), ("definitions", Json.arr defs)
@@ -1130,7 +1190,12 @@ run_cmd do
   for f in A data "families" do
     IO.FS.writeFile (out / "rules" / s!"{S f "id"}.md") (familyPage data f)
   for g in A data "groups" do
-    let md := s!"# Shared clauses: {S g "id"}\n\n" ++ header ++ S g "what" ++ "\n\n"
+    -- The sentence on a family's page is true of these pages, so it is added here and is
+    -- not in the data, which other renderings read. It names one page: a family that cites
+    -- no finding has a page that does not explain what a finding is.
+    let md := s!"# Shared clauses: {S g "id"}\n\n" ++ header ++ S g "what"
+      ++ " The page of [callvirt](../rules/callvirt.md) explains the columns of the table \
+        and what a finding and a working choice are.\n\n"
       ++ clauseRows 1 data (SS g "clauses")
       ++ "\n## Definitions the group uses\n\n"
       ++ "Found by following the references of the group's own lines: "
