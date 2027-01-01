@@ -146,8 +146,14 @@ things, that:
   them at an opacity, or a `color-mix()` of two of them;
 - the stylesheet names a file only in an `@font-face` rule for the site's typeface, and each
   such rule names a file of `fonts/`; the rule is a statement of the stylesheet itself, not
-  inside the block of another rule or of `@media`; what is written inside a comment or a
-  string names no file;
+  inside the block of another rule or of `@media`, and it begins where every brace, square
+  bracket and parenthesis before it is closed; in it only a space, a tab and a line ending
+  count as white space;
+- the text `url(`, in capitals or small letters, stands nowhere in the stylesheet but in
+  those `@font-face` rules; it is looked for in the stylesheet as written, so a comment or a
+  string that holds it fails the build too. The reason: an address written without quotation
+  marks is the one place, besides a string, where CSS does not read `/*` as the opening of a
+  comment, and the builder reads comments by a pattern that does not know it;
 - each font file that the stylesheet names, and the licence, has the size and the SHA-256
   that `fonts/MANIFEST.tsv` gives;
 - no other file of `fonts/` is copied;
@@ -173,6 +179,11 @@ The brand's SVG files are copied as they are. The builder does not look in them 
 to other files. `scripts/check_assets.py` does that when someone runs it; the CI workflow
 checks the brand files against their manifest only. It also runs this folder's tests and
 builds the site.
+
+The builder reads the stylesheet by patterns, not with a CSS parser. The checks of it are
+there so that a change to the project's own stylesheet cannot make a page load a file
+unnoticed. What they cannot read for certain, they refuse: an escape, for example, or the
+text `url(` in a comment.
 
 These checks are about the site. They say nothing about whether a rule reads the standard
 correctly.

@@ -2518,7 +2518,7 @@ def on_palette(call):
 
 
 # The white space of CSS, and no other. Python's `\s` also takes the no-break space and more,
-# which in CSS are letters of a name.
+# none of which is white space in CSS; the no-break space is a letter of a name there.
 SPACE = r"[ \t\n\r\f]"
 # The one form in which the stylesheet may name a file: a face of the site's typeface, in a file
 # of the folder of fonts. The block is read whole, and anything else in it is refused. Where
@@ -2593,7 +2593,8 @@ def check_stylesheet(css, failures, fonts=None):
     written without quotation marks is the one place, besides a string, where CSS does not read
     `/*` as the opening of a comment, so with such an address in the text a rule could stand
     where this builder sees a comment. Without one, the builder's comments are CSS's. If the
-    text is found, nothing else is said of the stylesheet: its comments cannot be trusted."""
+    text is found, the rest of the stylesheet is not read, since its comments cannot be
+    trusted; a font file that is not among the site's is reported all the same."""
     rest, named = font_faces(css)
     for name in named:
         if fonts is not None and name not in fonts:
