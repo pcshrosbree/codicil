@@ -2517,19 +2517,32 @@ def on_palette(call):
     return None in (m.group(2), m.group(4)) or float(m.group(2)) + float(m.group(4)) > 0
 
 
+# The white space of CSS, and no other. Python's `\s` also takes the no-break space and more,
+# which in CSS are letters of a name.
+SPACE = r"[ \t\n\r\f]"
 # The one form in which the stylesheet may name a file: a face of the site's typeface, in a file
-# of the folder of fonts. The block is read whole, and anything else in it is refused.
+# of the folder of fonts. The block is read whole, and anything else in it is refused. Where
+# white space may stand, the pattern is written with `_`.
 FONT_FACE = (
-    r'@font-face\s*\{\s*font-family:\s*"Newsreader";\s*font-style:\s*(?:normal|italic);\s*'
-    r'font-weight:\s*[1-9]00(?: [1-9]00)?;\s*font-display:\s*swap;\s*'
-    r'src:\s*url\("(?P<file>fonts/[A-Za-z0-9-]+\.woff2)"\)\s*format\("woff2"\);\s*\}')
+    r'@font-face_\{_font-family:_"Newsreader";_font-style:_(?:normal|italic);_'
+    r'font-weight:_[1-9]00(?: [1-9]00)?;_font-display:_swap;_'
+    r'src:_url\("(?P<file>fonts/[A-Za-z0-9-]+\.woff2)"\)_format\("woff2"\);_\}'
+).replace("_", SPACE + "*")
 # The pieces of a stylesheet, as far as finding its font faces needs them: a comment and a
-# string, which are the same two that `declarations` removes; a font face; a brace; and any
-# other character that is not white space. At each place the first that fits is taken, so what
-# stands inside a comment or a string is never taken for anything else.
+# string, which are the same two that `declarations` removes; a font face; a bracket of one of
+# the three kinds; and any other character that is not white space. At each place the first
+# that fits is taken, so what stands inside a comment or a string is never taken for anything
+# else.
+#
+# CSS reads `/*` as the opening of a comment everywhere but in a string and in an address
+# written without quotation marks, `url(/*)`. These patterns know the string and do not know
+# the address. That is sound only because `check_stylesheet` refuses the text `url(` wherever
+# it stands outside a font face that counts, and in such a face the address is in quotation
+# marks.
 PIECE = re.compile(
     r"(?P<comment>/\*.*?\*/)|(?P<string>\"[^\"\n\\]*\"|'[^'\n\\]*')"
-    r"|(?P<face>" + FONT_FACE + r")|(?P<brace>[{}])|(?P<other>\S)", re.S)
+    r"|(?P<face>" + FONT_FACE + r")|(?P<bracket>[{}\[\]()])|(?P<other>[^ \t\n\r\f])", re.S)
+PAIRS = {"{": "}", "[": "]", "(": ")"}
 
 
 # The licence that the font files come under. It stands with them, and is copied with them.
@@ -2542,13 +2555,15 @@ def font_faces(css):
     A font face counts only where a browser reads one: as a statement of the stylesheet itself,
     of the one permitted form. So it stands outside every comment and every string; outside
     every block, an `@media` block too; and at the beginning of a statement, with nothing
-    before it since the beginning of the stylesheet, or since the brace that closed the last
-    statement, but white space and comments.
+    before it but white space and comments since the beginning of the stylesheet, or since the
+    brace that closed the last statement. A brace closes a statement only if it closes a brace,
+    and no brace, square bracket or parenthesis is then left open: in `p[{}` the square bracket
+    is open, and no statement has ended. A closing bracket that does not fit the last one
+    opened closes nothing, as in CSS. White space is CSS's own: a no-break space is a letter.
 
     What is written like a font face anywhere else is left in the stylesheet, and so is a font
-    face of another form. In a comment or a string it is then no more than the words of that
-    comment or string, and names no file. Anywhere else the reading of the rest fails on it."""
-    named, out, at, depth, clean = [], [], 0, 0, True
+    face of another form. `check_stylesheet` then fails on its `url(`."""
+    named, out, at, opened, clean = [], [], 0, [], True
     for piece in PIECE.finditer(css):
         if piece.group("comment"):
             continue
@@ -2557,20 +2572,41 @@ def font_faces(css):
             out += [css[at:piece.start()], " "]
             at = piece.end()
             continue
-        brace = piece.group("brace")
-        depth += (brace == "{") - (brace == "}")
-        # A statement can begin here only after a brace that closes one, outside every block.
-        clean = brace == "}" and depth == 0
+        bracket = piece.group("bracket")
+        closes = bool(bracket) and bool(opened) and PAIRS[opened[-1]] == bracket
+        if closes:
+            opened.pop()
+        elif bracket in PAIRS:
+            opened.append(bracket)
+        # A statement can begin here only after a brace that closes one, with nothing left open.
+        clean = closes and bracket == "}" and not opened
     return "".join(out) + css[at:], named
 
 
 def check_stylesheet(css, failures, fonts=None):
-    css, named = font_faces(css)
+    """The font faces of the stylesheet name files that the site has, and the rest of it is as
+    `check_rules` says.
+
+    Before the rest is read, the text `url(`, in any case of its letters, must stand nowhere in
+    it: not in a rule, not before a block, not in a comment and not in a string. It is looked
+    for in the stylesheet as written, with only the font faces that count taken out. An address
+    written without quotation marks is the one place, besides a string, where CSS does not read
+    `/*` as the opening of a comment, so with such an address in the text a rule could stand
+    where this builder sees a comment. Without one, the builder's comments are CSS's. If the
+    text is found, nothing else is said of the stylesheet: its comments cannot be trusted."""
+    rest, named = font_faces(css)
     for name in named:
         if fonts is not None and name not in fonts:
             failures.add("css", f"the stylesheet names the font file {name}, which is not among "
                          "the files of the site")
-    check_rules(css, failures)
+    stray = re.search(r"url\(", rest, flags=re.I)
+    if stray:
+        around = " ".join(rest[max(0, stray.start() - 24):stray.end() + 24].split())
+        failures.add("css", f"url( stands where it may not, at: {around}. It may stand only in "
+                     "a font face that is a statement of the stylesheet itself, and not in a "
+                     "comment or a string")
+        return
+    check_rules(rest, failures)
 
 
 def check_rules(css, failures):

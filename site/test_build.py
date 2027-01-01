@@ -31,6 +31,10 @@ COMMIT = "0123456789abcdef0123456789abcdef01234567"
 BASE = "https://example.org/docs/"
 CSS = "body { color: #261E1A; background: #FAF4E9; }\n"
 SCRIPT = "/* a made-up script */\n"
+# What the check of the stylesheet says of the text `url(`, before and after the place.
+URL_FAIL = "FAIL css: url( stands where it may not, at: "
+URL_WHY = (". It may stand only in a font face that is a statement of the stylesheet itself, and "
+           "not in a comment or a string")
 NOTICE = """# Notice of **this** test
 
 A paragraph with *one* mark, `code` and a link to [`SOURCES.md`](SOURCES.md).
@@ -820,7 +824,7 @@ class PaletteTests(Case):
         for value, name in (("rgb(38 30 26)", "rgb"), ("hsl(0, 0%, 0%)", "hsl"),
                             ("color-mix(((x)))", "color-mix"), ("rgba(((x)))", "rgba"),
                             ("-x(1)", "-x"), ("--x(1)", "--x"),
-                            ("url(x.png)", "url"), ("URL( x )", "URL"), ("src(x)", "src"),
+                            ("src(x)", "src"), ("format(x)", "format"),
                             ("image(x)", "image"), ("image-set(x 1x)", "image-set"),
                             ("-webkit-image-set(x 1x)", "-webkit-image-set")):
             with self.subTest(value):
@@ -1795,66 +1799,148 @@ class FontTests(Case):
         """The files that the font faces of a stylesheet name, and what its check says."""
         return build.font_faces(css)[1], self.said(css, fonts=None)
 
+    def refused(self, css):
+        """No font face of the stylesheet counts, and it fails on its `url(` and nothing else."""
+        named, lines = self.faces(css)
+        self.assertEqual(named, [])
+        self.assertEqual(len(lines), 1, lines)
+        self.assertTrue(lines[0].startswith(URL_FAIL), lines)
+
     def test_a_face_counts_at_the_beginning_of_a_statement(self):
         other = self.FACE.replace("Face-Regular", "Face-Italic")
         for css in (self.FACE + CSS, CSS + self.FACE, CSS + self.FACE + other + CSS,
                     "/* a comment */ " + self.FACE + " /* another */ " + other,
-                    "@media print { p { margin: 0; } }\n" + self.FACE, "\n\t " + self.FACE):
+                    "@media print { p { margin: 0; } }\n" + self.FACE, "\n\t " + self.FACE,
+                    "p[x] { margin: 0; } q:not(p) { margin: 0; }\n" + self.FACE):
             with self.subTest(css):
                 named, lines = self.faces(css)
                 self.assertEqual(lines, [])
                 self.assertEqual(named, ["fonts/Face-Regular.woff2", "fonts/Face-Italic.woff2"][
                     :css.count("@font-face")])
 
-    def test_a_face_inside_a_comment_is_a_comment(self):
-        """It names no file, and is no failure. The second and third have a closing brace
-        before the face, where a statement could begin if the comment were not one."""
+    def test_the_white_space_of_a_face_is_that_of_css(self):
+        """A tab, a line feed, a carriage return and a form feed may stand where a space may."""
+        spaced = self.FACE.strip().replace("@font-face {", "@font-face\t\r\n{\n").replace(
+            "; ", ";\f\t\r").replace(": ", ":\n ")
+        self.assertNotEqual(spaced, self.FACE.strip())
+        self.assertEqual(self.faces("\r\n\t" + spaced + "\r\n" + CSS),
+                         (["fonts/Face-Regular.woff2"], []))
+        # Outside a font face a carriage return or a form feed that stands alone is refused as
+        # before: there it could close a string.
+        self.assertEqual(self.faces("\f" + spaced + "\n" + CSS), (
+            ["fonts/Face-Regular.woff2"],
+            ["FAIL css: a carriage return or a form feed that is not part of a line ending"]))
+
+    def test_a_space_that_css_takes_for_a_letter_is_no_white_space(self):
+        """A no-break space is a letter of a name in CSS, and so are the other spaces that are
+        not in its list. With one of them in it or before it, a browser reads no font face."""
+        face = self.FACE.strip()
+        for space in ("\u00a0", "\u2003", "\u3000", "\u0085", "\u001f", "\v"):
+            for css in (face.replace("@font-face {", f"@font-face{space}{{"),
+                        face.replace("@font-face {", f"@font-face {{{space}"),
+                        face.replace("; font-style", f";{space}font-style"),
+                        face.replace("src: url", f"src:{space}url"),
+                        face.replace(" }", f"{space}}}"), space + face, CSS + space + face):
+                with self.subTest(space=repr(space), css=css):
+                    self.assertNotEqual(css, face)
+                    self.refused(css + "\n" + CSS)
+
+    def test_a_face_inside_a_comment_names_no_file_and_is_refused(self):
+        """It is a comment, and a comment may not hold `url(`. The second and third have a
+        closing brace before the face, where a statement could begin if the comment were not
+        one."""
         face = self.FACE.strip()
         for css in (f"/* {face} */\n" + CSS, f"/* p {{ margin: 0; }} {face} */\n" + CSS,
                     CSS + f"/* }} {face} */", f"/*{face}*/"):
             with self.subTest(css):
-                self.assertEqual(self.faces(css), ([], []))
+                self.refused(css)
 
-    def test_a_face_in_a_comment_is_not_copied_and_needs_no_folder(self):
+    def test_a_face_in_a_comment_is_not_copied_and_the_build_fails(self):
         self.css = "/* " + self.FACE.strip() + " */\n" + CSS
-        self.assertEqual([name for name in self.builds() if name.startswith("fonts/")], [])
         self.fonts = {"Face-Regular.woff2": b"made-up bytes of a font", "OFL.txt": b"a licence"}
-        self.assertEqual([name for name in self.builds() if name.startswith("fonts/")], [])
+        status, said = self.build()
+        self.assertEqual((status, said.count("\n"), self.complained), (1, 1, ""))
+        self.assertTrue(said.startswith(URL_FAIL) and said.endswith(URL_WHY + "\n"), said)
+        self.assertFalse(self.out.exists())
 
-    def test_a_face_inside_a_string_is_a_string(self):
+    def test_a_face_inside_a_string_names_no_file_and_is_refused(self):
         face = self.FACE.strip()
         for css in (f"p::after {{ content: '{face}'; }}\n",
                     f"p {{ margin: 0; }} q::after {{ content: 'x }} {face}'; }}\n",
                     f"p::after {{ content: '}} {face}'; }}\n"):
             with self.subTest(css):
-                self.assertEqual(self.faces(css), ([], []))
+                self.refused(css)
 
     def test_a_face_inside_a_block_is_refused(self):
         face = self.FACE.strip()
-        place = "FAIL css: a block that is not a rule, or not in its place: @font-face"
         for css in (f"p {{ {face} }}\n", f"p {{ margin: 0; {face} }}\n",
                     f"@media print {{ {face} }}\n",
                     f"@media print {{ p {{ margin: 0; }} {face} }}\n"):
             with self.subTest(css):
-                self.assertEqual(self.faces(css), ([], [place]))
+                self.refused(css)
 
     def test_a_face_that_does_not_begin_a_statement_is_refused(self):
         """A browser takes the words before it for a selector, and reads no font face."""
         face = self.FACE.strip()
-        for before in ("p ", "/", "p, ", "x; ", '"a" ', "@media print "):
+        for before in ("p ", "/", "p, ", "x; ", '"a" ', "@media print ", "[x] ", "(x) ", "} ",
+                       "p { margin: 0; } ] ", "p { margin: 0; } ) "):
             with self.subTest(before):
-                named, lines = self.faces(before + face + "\n" + CSS)
-                self.assertEqual(named, [])
-                self.assertTrue(lines and all(line.startswith("FAIL css: ") for line in lines),
-                                lines)
+                self.refused(before + face + "\n" + CSS)
+
+    def test_a_brace_closes_a_statement_only_with_every_bracket_closed(self):
+        """In each of these a square bracket or a parenthesis is open when the brace closes, so
+        in CSS no statement has ended, and what follows is no font face."""
+        face = self.FACE.strip()
+        for before in ("p[{}", "p[ { margin: 0; } ", "p:not({}", "p( { } ", "p[ ( { } ) ",
+                       "p { ( } ", "p { [ } ", "p:not( { ) } ", "p[ { ] } ", "p { } q[ { } "):
+            with self.subTest(before):
+                self.refused(before + face + "\n" + CSS)
+        # And with them closed again, a statement has ended.
+        for before in ("p[{}] { margin: 0; } ", "p:not(q) { margin: 0; } "):
+            with self.subTest(before):
+                self.assertEqual(build.font_faces(before + face)[1], ["fonts/Face-Regular.woff2"])
 
     def test_nothing_before_and_after_a_face_is_joined_by_taking_it_out(self):
-        """A slash before and a star after would open a comment, and hide what follows."""
-        css = "/" + self.FACE.strip() + "* p { background: url(x.png); } */\n" + CSS
-        named, lines = self.faces(css)
-        self.assertEqual(named, [])
-        self.assertIn("FAIL css: url() is not a function that the stylesheet may use "
-                      "(background: url(x.png))", lines)
+        """A slash before and a star after would open a comment, and hide what follows: here a
+        colour that is not on the palette."""
+        css = "/" + self.FACE.strip() + "* p { color: #123456; } */\n" + CSS
+        self.refused(css)
+
+    def test_the_text_url_stands_nowhere_but_in_a_face_that_counts(self):
+        """In a rule, before a block, in a comment, in a string; in any case of its letters."""
+        for css in ("p { background: url(x.png); }\n", "p { background: URL( x ); }\n",
+                    "p { background: Url(x.png); }\n", "/* url(x.png) */\n" + CSS,
+                    "/* URL(x.png) */\n" + CSS, "/* see url( */\n" + CSS,
+                    "p::after { content: 'url(x.png)'; }\n", 'p::after { content: "uRl("; }\n',
+                    "@media (x:url(y.png)) { p { margin: 0; } }\n",
+                    "p:not(url(y.png)) { margin: 0; }\n", "p { --x: url(x.png); }\n",
+                    self.FACE + 'body { background: url("fonts/Face-Regular.woff2"); }\n',
+                    self.FACE + "/* url( */\n", self.FACE * 2 + "p { margin: 0; } /*URL(*/"):
+            with self.subTest(css):
+                lines = self.said(css, fonts=None)
+                self.assertEqual(len(lines), 1, lines)
+                self.assertTrue(lines[0].startswith(URL_FAIL) and lines[0].endswith(URL_WHY), lines)
+        self.assertEqual(self.said("p { background: url(x.png); }\n", fonts=None),
+                         [URL_FAIL + "p { background: url(x.png); }" + URL_WHY])
+        self.css = "p { background: url(x.png); }\n"
+        self.fails("css", URL_FAIL[len("FAIL css: "):] + "p { background: url(x.png); }" + URL_WHY)
+
+    def test_a_comment_that_css_does_not_read_as_one_cannot_hide_a_rule(self):
+        """In CSS `/*` inside an address without quotation marks is part of the address. The
+        builder would take all from the first `/*` to the last `*/` for a comment, and see no
+        rule; a browser reads three statements, and the second loads a file."""
+        hidden = ("@media (x:url(/*)){}\nbody { background: url(x.png); }\n"
+                  "@media (x:url(*/)){}\n")
+        for css in (hidden, CSS + hidden, self.FACE + hidden,
+                    # What is hidden need not itself hold the text: a colour off the palette,
+                    "@media (x:url(/*)){}\nbody { color: #123456; }\n@media (x:url(*/)){}\n",
+                    # or a font face, which the builder would not see and a browser would read.
+                    "@media (x:url(/*)){}\n" + self.FACE + "@media (x:url(*/)){}\n",
+                    "p { background: url(/*); }\nbody { color: #123456; }\np { margin: 0; } /* */\n"):
+            with self.subTest(css):
+                lines = self.said(css, fonts=None)
+                self.assertEqual(len(lines), 1, lines)
+                self.assertTrue(lines[0].startswith(URL_FAIL), lines)
 
     def test_a_face_of_another_form(self):
         for old, new in (('url("fonts/Face-Regular.woff2")', 'url("https://example.org/a.woff2")'),
@@ -1876,8 +1962,8 @@ class FontTests(Case):
 
     def test_a_file_named_anywhere_else(self):
         lines = self.said(self.FACE + 'body { background: url("fonts/Face-Regular.woff2"); }\n')
-        self.assertEqual(lines, ["FAIL css: url() is not a function that the stylesheet may use "
-                                 "(background: url( ))"])
+        self.assertEqual(lines, [URL_FAIL + 'body { background: url("fonts/Face-Regular.woff'
+                                 + URL_WHY])
 
 
 class TextTests(Case):
